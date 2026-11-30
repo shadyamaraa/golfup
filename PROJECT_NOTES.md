@@ -157,8 +157,9 @@ over the whole screen (`src/course-map.js`). The map is **not part of this
 repository**: it has its own repository and is served from its own Hosting
 site in the same Firebase project, `https://course.ubgolf.club/`, published
 by hand from the PC that holds the survey data. The app only opens
-`?hole=<1..18>&view=<2d|3d>` in a frame. A trial for now: admins only
-(`COURSE_MAP_STAGE` in `src/course-map.js`; `'all'` / `'off'`).
+`?hole=<1..18>&view=<2d|3d>` in a frame. Shown to every member who is
+scoring (`COURSE_MAP_STAGE = 'all'` in `src/course-map.js`; `'admin'` /
+`'off'` take it back).
 Everything is in `docs/course-map.md`.
 
 ## Known Cautions

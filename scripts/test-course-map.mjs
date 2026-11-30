@@ -25,6 +25,14 @@ test('the stage is one of the three the switch knows', () => {
   assert.ok(['admin', 'all', 'off'].includes(COURSE_MAP_STAGE));
 });
 
+test('as shipped: every member who is scoring is shown the buttons, not the admins alone', () => {
+  assert.equal(COURSE_MAP_STAGE, 'all');
+  assert.match(courseMapButtonsHTML(SKY, MEMBER), /data-gs="map" data-view="2d"[\s\S]*data-gs="map" data-view="3d"/);
+  assert.match(courseMapButtonsHTML(SKY, ADMIN), /data-view="3d"/);
+  assert.equal(courseMapButtonsHTML(SKY, null), '', 'no one signed in');
+  assert.equal(courseMapButtonsHTML({ location: 'Somewhere Else GC' }, MEMBER), '', 'a course without a map');
+});
+
 test('courseMapVisibleTo: off → no one, admin → admins, all → anyone signed in', () => {
   assert.equal(courseMapVisibleTo('off', ADMIN), false);
   assert.equal(courseMapVisibleTo('admin', ADMIN), true);

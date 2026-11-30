@@ -19,9 +19,11 @@ reloaded.
 - A course without a map shows no buttons. Today only Sky Resort / Mt. Bogd
   has one.
 
-It is a **trial**: only admins see the buttons (`COURSE_MAP_STAGE = 'admin'`
-in `src/course-map.js`). `'all'` shows them to every member who is scoring,
-`'off'` to no one. Before `'all'`, see «Before opening it to everyone».
+Every member who is scoring sees the buttons (`COURSE_MAP_STAGE = 'all'` in
+`src/course-map.js`, since 2026-11-30 on the owner's word; it was the
+admins' trial before). `'admin'` shows them to admins only, `'off'` to no
+one — either is a one-word change back. What was listed to do first and is
+not done is under «Open to everyone — what is still open».
 
 ## Two parts, two repositories
 
@@ -97,19 +99,23 @@ localStorage.courseMapUrl = 'http://localhost:8000/'   // the map folder's serve
 localStorage.removeItem('courseMapUrl')
 ```
 
-## Before opening it to everyone
+## Open to everyone — what is still open
 
-`COURSE_MAP_STAGE = 'all'` is a one-word change, but first:
+These were to be settled before `'all'`. It was opened with them known; all
+three are on the map's side or to be seen on a phone, none in this
+repository:
 
 1. **Imagery licence.** Around the drone photograph the map draws Esri's
    World Imagery from the keyless endpoint, which is not licensed for a
    commercial product. Get an ArcGIS Location Platform key (or drop the
-   surrounding imagery) on the map side first.
+   surrounding imagery) on the map side. Still so on 2026-11-30: the
+   published page asks `arcgisonline.com/…/World_Imagery/…` with no key.
 2. **GPS inside the frame on iPhone.** The map shows the player's own
    position; inside a cross-origin frame that needs the `allow="geolocation"`
    the frame has, and has to be seen working on an iPhone in Safari and in
    the installed app. If it does not, the fallback is opening the map as a
-   page of its own instead of a frame.
+   page of its own instead of a frame. Without it the map still opens and
+   shows the hole; only the player's own dot is missing.
 3. **Mobile data.** The first open on a phone downloads roughly 15 MB (the
    terrain is 10 MB of it); after that the data is revalidated, not
    downloaded again.
