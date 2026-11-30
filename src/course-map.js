@@ -9,9 +9,11 @@
 import { resolveCourse, physicalHole } from './courses.js';
 import { t } from './i18n.js';
 
-// A trial, the way GHIN was: 'admin' shows the buttons to admins only, 'all'
-// to every member who is scoring, 'off' to no one.
-export const COURSE_MAP_STAGE = 'admin';
+// Who is shown the buttons: 'all' — every member who is scoring (since
+// 2026-11-30; it was the admins' trial before), 'admin' — admins only,
+// 'off' — no one. What is still open on the map's side is in
+// docs/course-map.md («Open to everyone — what is still open»).
+export const COURSE_MAP_STAGE = 'all';
 
 // Course key (src/courses.js) → the address of its map. A course without an
 // entry has no map, and its games show no buttons.

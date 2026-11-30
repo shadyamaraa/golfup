@@ -1,5 +1,24 @@
 # CHANGELOG_AI.md
 
+## 2026-11-30 (Course map: 2D / 3D for every member who is scoring)
+
+The owner asked for the map to be shown to everyone, not the admins alone.
+
+- `src/course-map.js`: `COURSE_MAP_STAGE` `'admin'` → `'all'`. The «Нүхний
+  зураг» 2D / 3D buttons under the hole title of the casual game scorer are
+  now shown to any signed-in member scoring a game at a course that has a
+  map (Sky Resort / Mt. Bogd today). Nothing else changes; `'admin'` or
+  `'off'` takes it back.
+- Opened with three things known and not done — none of them in this
+  repository (`docs/course-map.md`, «Open to everyone — what is still
+  open»): the map's surrounding imagery is Esri's keyless World Imagery,
+  which is not licensed for a commercial product (checked on the published
+  page today: still so); the player's own position inside the frame has
+  not been seen working on an iPhone; the first open is some 15 MB of
+  mobile data.
+- Tests: `scripts/test-course-map.mjs` (9) — what ships is pinned: a
+  member is shown the buttons.
+
 ## 2026-11-27 (Course map: the hole on the scorer, in 2D and 3D)
 
 The club's map of Mt. Bogd — the drone photograph with the distances to the
