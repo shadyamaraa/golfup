@@ -54,19 +54,25 @@ const SWITCHES = [
   { key: 'zoomLock', label: 'cmSwZoomLock', hint: 'cmSwZoomLockHint', okWhen: true },
 ];
 
-/** The admin tab's body: the three switches, each with what it is and whether its state is allowed in a round. */
+/**
+ * The admin tab's body: the three switches, each with what it is and whether
+ * its state is allowed in a round. `failed` — the saved switches could not be
+ * read: they are shown locked, with a button to read again, because a flip
+ * writes all three and would put the defaults over the two it did not see.
+ */
 export function courseMapAdminHTML(raw, { failed = false, busy = false } = {}) {
   const s = courseMapSettings(raw);
   const when = raw && Number.isFinite(raw.updatedAt) ? new Date(raw.updatedAt).toLocaleString() : '';
   return `
     <p style="font-size:0.85rem; color:var(--text-muted); margin:0 0 14px;">${t('cmSwIntro')}</p>
-    ${failed ? `<p style="font-size:0.85rem; color:var(--danger-color); margin:0 0 12px;">${t('cmSwLoadFailed')}</p>` : ''}
+    ${failed ? `<p style="font-size:0.85rem; color:var(--danger-color); margin:0 0 12px;">${t('cmSwLoadFailed')}
+      <button type="button" class="btn btn-outline btn-sm" data-cm-retry style="margin-left:8px;">${t('cmSwRetry')}</button></p>` : ''}
     ${SWITCHES.map(sw => {
       const ok = s[sw.key] === sw.okWhen;
       return `
       <div class="cm-switch" style="padding:10px 0; border-top:1px solid var(--border-color);">
         <label class="toggle-label">
-          <input type="checkbox" data-cm-switch="${sw.key}" ${s[sw.key] ? 'checked' : ''} ${busy ? 'disabled' : ''}>
+          <input type="checkbox" data-cm-switch="${sw.key}" ${s[sw.key] ? 'checked' : ''} ${busy || failed ? 'disabled' : ''}>
           <span style="font-weight:600;">${t(sw.label)}</span>
           <span data-cm-state="${ok ? 'ok' : 'warn'}" style="margin-left:auto; font-size:0.75rem; white-space:nowrap; color:${ok ? 'var(--emerald)' : 'var(--amber)'};">${t(ok ? 'cmSwOk' : 'cmSwWarn')}</span>
         </label>

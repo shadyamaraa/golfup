@@ -118,7 +118,9 @@ They are one setting for everyone, not per game.
   switch whether its state is allowed in a round. `renderAdminCourseMapTab()`
   in `src/app.js` wires it: a flip is saved at once and the tab is redrawn
   from what was saved, so a refused write shows the switch back where it
-  was.
+  was. If the saved switches cannot be read the tab shows them locked with
+  a «read again» button — a flip writes all three, and from an unread state
+  that would put the defaults over the two it did not see.
 - The map's side — what each switch turns off, and the scale arithmetic — is
   in the map repository's README («Админы унтраалга»).
 - Whether the map's fixed elevation labels and contours are «information

@@ -139,7 +139,13 @@ test('admin tab: a row per switch, checked as saved, and whether that state is a
   assert.doesNotMatch(html, /Last changed:/, 'nothing saved yet');
 });
 
-test('admin tab: a failed read says so, and a save in flight locks the switches', () => {
-  assert.match(courseMapAdminHTML(null, { failed: true }), /Could not read the settings/);
-  assert.equal((courseMapAdminHTML(null, { busy: true }).match(/ disabled>/g) || []).length, 3);
+test('admin tab: a failed read says so and locks the switches — a flip would write the defaults over what was not read', () => {
+  const html = courseMapAdminHTML(null, { failed: true });
+  assert.match(html, /Could not read the settings/);
+  assert.equal((html.match(/ disabled>/g) || []).length, 3, 'all three locked');
+  assert.match(html, /data-cm-retry[^>]*>Read again</);
+  const fine = courseMapAdminHTML(null);
+  assert.doesNotMatch(fine, / disabled>/, 'read fine: editable');
+  assert.doesNotMatch(fine, /data-cm-retry/);
+  assert.equal((courseMapAdminHTML(null, { busy: true }).match(/ disabled>/g) || []).length, 3, 'a save in flight locks them too');
 });

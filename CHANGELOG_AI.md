@@ -31,6 +31,9 @@ them.
   (61, 3 new — run on the emulator). `npm run test:mp`: 738 pass. The tab
   was opened in a headless browser in local mode (mn, en): flips, toast,
   state labels; a member is not let into the admin panel.
+- If the saved switches cannot be read the tab shows them locked with
+  «Дахин унших»: a flip writes all three, and from an unread state that
+  would have put the defaults over the two it did not see (review finding).
 
 ## 2026-11-30 (Course map: 2D / 3D for every member who is scoring)
 

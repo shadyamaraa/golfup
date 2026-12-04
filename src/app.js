@@ -10494,14 +10494,18 @@ async function renderAdminCourseMapTab() {
   host.innerHTML = `<div class="loading-spinner" style="margin:20px auto;"></div>`;
   let raw = null, failed = false;
   try { raw = await store.loadCourseMapSettings(); } catch (_) { failed = true; }
-  const paint = (busy = false) => {
-    host.innerHTML = courseMapAdminHTML(raw, { failed, busy });
+  const paint = () => {
+    host.innerHTML = courseMapAdminHTML(raw, { failed });
+    host.querySelector('[data-cm-retry]')?.addEventListener('click', () => renderAdminCourseMapTab());
+    // Not read: the switches are locked. A flip writes all three, and from
+    // here that would put the defaults over the two that were never seen.
+    if (failed) return;
     host.querySelectorAll('[data-cm-switch]').forEach(el => el.addEventListener('change', async () => {
       const record = courseMapSettingsRecord({ ...courseMapSettings(raw), [el.dataset.cmSwitch]: el.checked }, currentUser?.id);
       host.querySelectorAll('[data-cm-switch]').forEach(x => { x.disabled = true; });
       try {
         await store.saveCourseMapSettings(record);
-        raw = record; failed = false;
+        raw = record;
         showToast(t('cmSwSaved'), 'success');
       } catch (_) {
         showToast(t('cmSwSaveFailed'), 'error');
