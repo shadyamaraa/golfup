@@ -1,5 +1,43 @@
 # CHANGELOG_AI.md
 
+## 2026-12-04 (Course map: an admin switches what the Rules do not allow in a round)
+
+The owner asked for the map's features that the Rules of Golf forbid during
+a round (Rule 4.3) to be switched from the admin panel, the ball view among
+them.
+
+- **Admin → «Газрын зураг»** (new tab): three switches, saved at once —
+  the ball view on a green, the elevation-adjusted «plays» distances with
+  the shot's elevation profile, and a zoom lock at 1:550. Each row says
+  whether its state is allowed in a round. As shipped everything is as it
+  was (both features on, the lock off).
+- `settings/courseMap` (new database node): read by anyone — the map is a
+  separate site and reads it itself, without sign-in — written by an admin
+  only, three booleans plus `updatedAt` / `updatedBy` and nothing else.
+  **`database.rules.json` changed** for it, with the owner's go-ahead; the
+  production deploy publishes the rules.
+- `src/course-map.js`: `COURSE_MAP_DEFAULTS`, `courseMapSettings()`,
+  `courseMapSwitchRecord()`, `courseMapAdminHTML()`. `src/store.js`:
+  `loadCourseMapSettings()`, `updateCourseMapSettings()`. `src/app.js`: the
+  tab and `renderAdminCourseMapTab()`. i18n: `cmAdminTab`, `cmSw*` (mn, en,
+  ko).
+- The map's half (it reads the node and applies it; the «Стиль» button is
+  gone from the player's map) is map v29 in the map's own repository. Until
+  that is published the switches are saved but change nothing on the map;
+  until this is deployed the map finds no node and keeps its defaults.
+- `docs/course-map.md`: «The admin's switches»; the imagery-licence item is
+  marked settled (the map has used the club's own Esri key since v27).
+- Tests: `scripts/test-course-map.mjs` (14, 5 new), `scripts/test-rules.mjs`
+  (61, 3 new — run on the emulator). `npm run test:mp`: 738 pass. The tab
+  was opened in a headless browser in local mode (mn, en): flips, toast,
+  state labels; a member is not let into the admin panel.
+- If the saved switches cannot be read the tab shows them locked with
+  «Дахин унших»: a flip writes all three, and from an unread state that
+  would have put the defaults over the two it did not see (review finding).
+- A flip changes one switch inside a transaction, merged with what the
+  server holds — not written whole from the tab's copy, which may be older
+  than another admin's flip (review finding).
+
 ## 2026-11-30 (Course map: 2D / 3D for every member who is scoring)
 
 The owner asked for the map to be shown to everyone, not the admins alone.

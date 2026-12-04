@@ -38,6 +38,7 @@ import { renderPublicHome, renderClubStatsPage, holesSectionHTML } from './publi
 import { shareGame } from './game-share.js';
 import { gameHoleCount } from './handicap.js';
 import { courseTees, coursePar, courseList } from './courses.js';
+import { courseMapSwitchRecord, courseMapAdminHTML } from './course-map.js';
 import { renderSpFlights } from './strokeplay-flights.js';
 import { renderMatchCenter, stripSummary, historyHTML } from './matchplay-view.js';
 import { tnKind, matchState, mpSchedule, mpNextMatch, sessionDate, rosterPid, matchLocked, teamColorOf, tnRosterCount } from './matchplay.js';
@@ -6024,6 +6025,7 @@ async function renderAdminPanel() {
           <button id="admin-tab-btn-tn" class="btn btn-outline btn-sm" style="gap:5px;">${icon('hole', { size: 14 })} ${t('tnAdminTab')}</button>
           <button id="admin-tab-btn-sched" class="btn btn-outline btn-sm" style="gap:5px;">${icon('time', { size: 14 })} ${t('scScheduleTitle')}</button>
           <button id="admin-tab-btn-mtbogd" class="btn btn-outline btn-sm" style="gap:5px;">${icon('ball-tee', { size: 14 })} ${t('adminMtbogdTab')}</button>
+          <button id="admin-tab-btn-map" class="btn btn-outline btn-sm" style="gap:5px;">${icon('hole', { size: 14 })} ${t('cmAdminTab')}</button>
         </div>
 
         <div id="admin-tab-users">
@@ -6186,6 +6188,7 @@ async function renderAdminPanel() {
         </div>
 
         <div id="admin-tab-mtbogd" style="display:none;"></div>
+        <div id="admin-tab-map" style="display:none;"></div>
         <div id="admin-tab-sched" style="display:none;">
           <div id="admin-sched-content"><div class="loading-spinner" style="margin:20px auto;"></div></div>
         </div>
@@ -6205,6 +6208,7 @@ async function renderAdminPanel() {
   const tabTn = document.getElementById('admin-tab-btn-tn');
   const tabSched = document.getElementById('admin-tab-btn-sched');
   const tabMtbogd = document.getElementById('admin-tab-btn-mtbogd');
+  const tabMap = document.getElementById('admin-tab-btn-map');
   const sectionUsers = document.getElementById('admin-tab-users');
   const sectionCircles = document.getElementById('admin-tab-circles');
   const sectionNoCircle = document.getElementById('admin-tab-nocircle');
@@ -6216,8 +6220,9 @@ async function renderAdminPanel() {
   const sectionTn = document.getElementById('admin-tab-tn');
   const sectionSched = document.getElementById('admin-tab-sched');
   const sectionMtbogd = document.getElementById('admin-tab-mtbogd');
-  const allTabs = [tabUsers, tabCircles, tabNoCircle, tabLookup, tabMenu, tabNews, tabStats, tabRank, tabTn, tabSched, tabMtbogd];
-  const allSections = [sectionUsers, sectionCircles, sectionNoCircle, sectionLookup, sectionMenu, sectionNews, sectionStats, sectionRank, sectionTn, sectionSched, sectionMtbogd];
+  const sectionMap = document.getElementById('admin-tab-map');
+  const allTabs = [tabUsers, tabCircles, tabNoCircle, tabLookup, tabMenu, tabNews, tabStats, tabRank, tabTn, tabSched, tabMtbogd, tabMap];
+  const allSections = [sectionUsers, sectionCircles, sectionNoCircle, sectionLookup, sectionMenu, sectionNews, sectionStats, sectionRank, sectionTn, sectionSched, sectionMtbogd, sectionMap];
   const switchTab = (activeTab, activeSection) => {
     allTabs.forEach(t => t.className = 'btn btn-outline btn-sm');
     allSections.forEach(s => s.style.display = 'none');
@@ -6255,6 +6260,10 @@ async function renderAdminPanel() {
   tabMtbogd.addEventListener('click', async () => {
     switchTab(tabMtbogd, sectionMtbogd);
     await renderAdminMtbogdTab();
+  });
+  tabMap.addEventListener('click', async () => {
+    switchTab(tabMap, sectionMap);
+    await renderAdminCourseMapTab();
   });
 
   // No-circle tab: open edit modal
@@ -10476,6 +10485,38 @@ function rankingBaselineHTML(current) {
 }
 
 // Admin → Чансаа: current ranking + Excel upload (▲/▼ vs the last real change).
+// ---- Admin → Газрын зураг: the course map's three switches ----
+// What they are and why is in src/course-map.js and docs/course-map.md. A
+// change is saved at once and reaches the map the next time it is opened.
+async function renderAdminCourseMapTab() {
+  const host = document.getElementById('admin-tab-map');
+  if (!host) return;
+  host.innerHTML = `<div class="loading-spinner" style="margin:20px auto;"></div>`;
+  let raw = null, failed = false;
+  try { raw = await store.loadCourseMapSettings(); } catch (_) { failed = true; }
+  const paint = () => {
+    host.innerHTML = courseMapAdminHTML(raw, { failed });
+    host.querySelector('[data-cm-retry]')?.addEventListener('click', () => renderAdminCourseMapTab());
+    // Not read: the switches are locked. A flip writes all three, and from
+    // here that would put the defaults over the two that were never seen.
+    if (failed) return;
+    host.querySelectorAll('[data-cm-switch]').forEach(el => el.addEventListener('change', async () => {
+      const key = el.dataset.cmSwitch, value = el.checked;
+      host.querySelectorAll('[data-cm-switch]').forEach(x => { x.disabled = true; });
+      try {
+        // Only this switch, merged with what the server holds now: the tab's
+        // copy may be older than another admin's flip.
+        raw = await store.updateCourseMapSettings(cur => courseMapSwitchRecord(cur, key, value, currentUser?.id));
+        showToast(t('cmSwSaved'), 'success');
+      } catch (_) {
+        showToast(t('cmSwSaveFailed'), 'error');
+      }
+      paint();   // from what is stored: a refused change shows the switch back, and another admin's flips show too
+    }));
+  };
+  paint();
+}
+
 // ---- Admin → MTBogd: every recent MTBogd-course game against its booking ----
 // Groups by bookingState(); the actions reuse the game page's handlers.
 async function renderAdminMtbogdTab() {
