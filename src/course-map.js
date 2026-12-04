@@ -22,18 +22,20 @@ const COURSE_MAPS = {
 };
 
 // ---- The admin's switches (Admin → «Газрын зураг»; database: settings/courseMap) ----
-// Three things on the map that the Rules of Golf (Rule 4.3, use of equipment)
-// do not allow during a round: the ball view on a green (it measures the
-// elevation from the ball and suggests a distance), the elevation-adjusted
-// «plays» distances with the shot's elevation profile, and enlarging the map
-// past the scale a green may be shown at. An admin switches them before a
-// competition and back after. The map is a separate site and takes nothing
+// What on the map the Rules of Golf (Rule 4.3, use of equipment) restrict
+// during a round: the ball view on a green (it measures the elevation from
+// the ball and suggests a distance), the elevation-adjusted «plays»
+// distances with the shot's elevation profile, enlarging the map past the
+// scale a green may be shown at — and the green's slope picture itself,
+// which is allowed at that scale unless a Committee's Local Rule forbids
+// green-reading materials. An admin switches them before a competition and
+// back after. The map is a separate site and takes nothing
 // from this app: it reads the node itself each time it opens, so the
 // switches reach a map opened from the scorer and one opened at its own
 // address alike. The defaults are how the map behaved before the switches.
-export const COURSE_MAP_DEFAULTS = Object.freeze({ ballView: true, plays: true, zoomLock: false });
+export const COURSE_MAP_DEFAULTS = Object.freeze({ ballView: true, plays: true, greenSlope: true, zoomLock: false });
 
-/** The switches as the map reads them: the three known keys, booleans only, the default for anything else. */
+/** The switches as the map reads them: the known keys, booleans only, the default for anything else. */
 export function courseMapSettings(raw) {
   const out = { ...COURSE_MAP_DEFAULTS };
   if (raw && typeof raw === 'object') {
@@ -44,7 +46,7 @@ export function courseMapSettings(raw) {
 
 /**
  * What a flip of ONE switch makes of the node as the server holds it: that
- * switch changed, the other two as they are there (their defaults when the
+ * switch changed, the others as they are there (their defaults when the
  * node is new), when and by whom. It is run inside a transaction
  * (store.updateCourseMapSettings), never from the tab's own copy — two
  * admins with the tab open would otherwise undo each other's flips.
@@ -55,18 +57,21 @@ export function courseMapSwitchRecord(current, key, value, userId, now = Date.no
   return { ...next, updatedAt: now, updatedBy: String(userId || '').slice(0, 64) };
 }
 
-// A switch is within the Rules when the feature is off — or, for the lock, on.
+// `ok(s)` — is this switch's state within the Rules, given all of them: a
+// feature that is off, the lock that is on, and the slope picture either off
+// or shown under the lock (it may not be larger than 1:480).
 const SWITCHES = [
-  { key: 'ballView', label: 'cmSwBallView', hint: 'cmSwBallViewHint', okWhen: false },
-  { key: 'plays', label: 'cmSwPlays', hint: 'cmSwPlaysHint', okWhen: false },
-  { key: 'zoomLock', label: 'cmSwZoomLock', hint: 'cmSwZoomLockHint', okWhen: true },
+  { key: 'ballView', label: 'cmSwBallView', hint: 'cmSwBallViewHint', ok: s => !s.ballView },
+  { key: 'plays', label: 'cmSwPlays', hint: 'cmSwPlaysHint', ok: s => !s.plays },
+  { key: 'greenSlope', label: 'cmSwGreen', hint: 'cmSwGreenHint', ok: s => !s.greenSlope || s.zoomLock },
+  { key: 'zoomLock', label: 'cmSwZoomLock', hint: 'cmSwZoomLockHint', ok: s => s.zoomLock },
 ];
 
 /**
- * The admin tab's body: the three switches, each with what it is and whether
- * its state is allowed in a round. `failed` — the saved switches could not be
+ * The admin tab's body: the switches, each with what it is and whether its
+ * state is allowed in a round. `failed` — the saved switches could not be
  * read: they are shown locked, with a button to read again, because a flip
- * writes all three and would put the defaults over the two it did not see.
+ * writes them all and would put the defaults over those it did not see.
  */
 export function courseMapAdminHTML(raw, { failed = false, busy = false } = {}) {
   const s = courseMapSettings(raw);
@@ -76,7 +81,7 @@ export function courseMapAdminHTML(raw, { failed = false, busy = false } = {}) {
     ${failed ? `<p style="font-size:0.85rem; color:var(--danger-color); margin:0 0 12px;">${t('cmSwLoadFailed')}
       <button type="button" class="btn btn-outline btn-sm" data-cm-retry style="margin-left:8px;">${t('cmSwRetry')}</button></p>` : ''}
     ${SWITCHES.map(sw => {
-      const ok = s[sw.key] === sw.okWhen;
+      const ok = sw.ok(s);
       return `
       <div class="cm-switch" style="padding:10px 0; border-top:1px solid var(--border-color);">
         <label class="toggle-label">

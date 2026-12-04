@@ -1048,3 +1048,14 @@ test('course map switches: a flip is merged with what is stored — two admins d
   await denied(flip(m1, 'plays', false, 'm1'), 'a member cannot flip one this way either');
   assert.equal((await get(ref(visitor, 'settings/courseMap'))).val().plays, true);
 });
+
+test('course map switches: the green slope is a fourth switch, optional so that what was saved before it still stands', async () => {
+  await ok(set(ref(admin, 'settings/courseMap'), { ...CM, greenSlope: false }), 'with the green slope');
+  assert.equal((await get(ref(visitor, 'settings/courseMap/greenSlope'))).val(), false);
+  await denied(set(ref(admin, 'settings/courseMap'), { ...CM, greenSlope: 'off' }), 'true or false only');
+  await ok(set(ref(admin, 'settings/courseMap'), CM), 'the three alone, as saved before the switch existed');
+  await ok(flip(admin, 'greenSlope', false, 'admin1'), 'and a flip adds it');
+  const now = (await get(ref(visitor, 'settings/courseMap'))).val();
+  assert.equal(now.greenSlope, false);
+  assert.equal(now.zoomLock, true, 'the rest as it was');
+});

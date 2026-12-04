@@ -247,6 +247,7 @@
         "ballView": { ".validate": "newData.isBoolean()" },
         "plays": { ".validate": "newData.isBoolean()" },
         "zoomLock": { ".validate": "newData.isBoolean()" },
+        "greenSlope": { ".validate": "newData.isBoolean()" },
         "updatedAt": { ".validate": "newData.isNumber()" },
         "updatedBy": { ".validate": "newData.isString() && newData.val().length <= 64" },
         "$other": { ".validate": false }
