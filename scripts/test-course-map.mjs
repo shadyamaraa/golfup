@@ -103,27 +103,30 @@ test('a developer\'s own map is used on localhost only', () => {
 // ---- The admin's switches (settings/courseMap) ----
 
 test('switches: the defaults are how the map behaved before there were any', () => {
-  assert.deepEqual({ ...COURSE_MAP_DEFAULTS }, { ballView: true, plays: true, zoomLock: false });
-  assert.deepEqual(courseMapSettings(null), { ballView: true, plays: true, zoomLock: false });
+  assert.deepEqual({ ...COURSE_MAP_DEFAULTS }, { ballView: true, plays: true, greenSlope: true, zoomLock: false });
+  assert.deepEqual(courseMapSettings(null), { ballView: true, plays: true, greenSlope: true, zoomLock: false });
   assert.deepEqual(courseMapSettings(undefined), courseMapSettings({}));
 });
 
-test('switches: only the three known keys, only true or false', () => {
-  assert.deepEqual(courseMapSettings({ ballView: false, plays: false, zoomLock: true, updatedAt: 5, junk: 1 }),
-    { ballView: false, plays: false, zoomLock: true });
-  assert.deepEqual(courseMapSettings({ ballView: 'false', plays: 0, zoomLock: 'yes' }), { ballView: true, plays: true, zoomLock: false },
+test('switches: only the known keys, only true or false', () => {
+  assert.deepEqual(courseMapSettings({ ballView: false, plays: false, greenSlope: false, zoomLock: true, updatedAt: 5, junk: 1 }),
+    { ballView: false, plays: false, greenSlope: false, zoomLock: true });
+  assert.deepEqual(courseMapSettings({ ballView: 'false', plays: 0, greenSlope: null, zoomLock: 'yes' }), { ballView: true, plays: true, greenSlope: true, zoomLock: false },
     'anything that is not a boolean is the default');
-  assert.deepEqual(courseMapSettings({ plays: false }), { ballView: true, plays: false, zoomLock: false }, 'a missing key is its default');
-  assert.deepEqual(courseMapSettings('nonsense'), { ballView: true, plays: true, zoomLock: false });
+  assert.deepEqual(courseMapSettings({ plays: false }), { ballView: true, plays: false, greenSlope: true, zoomLock: false }, 'a missing key is its default');
+  assert.deepEqual(courseMapSettings({ ballView: false, plays: false, zoomLock: true }), { ballView: false, plays: false, greenSlope: true, zoomLock: true },
+    'a node saved before the green switch existed: the slope stays on');
+  assert.deepEqual(courseMapSettings('nonsense'), { ballView: true, plays: true, greenSlope: true, zoomLock: false });
 });
 
 test('switches: a flip changes one switch of what the server holds — the shape the database rule asks for', () => {
   assert.deepEqual(courseMapSwitchRecord(null, 'ballView', false, 'admin1', 1700000000000),
-    { ballView: false, plays: true, zoomLock: false, updatedAt: 1700000000000, updatedBy: 'admin1' }, 'a new node: the other two at their defaults');
-  const held = { ballView: false, plays: false, zoomLock: false, updatedAt: 5, updatedBy: 'other' };
+    { ballView: false, plays: true, greenSlope: true, zoomLock: false, updatedAt: 1700000000000, updatedBy: 'admin1' }, 'a new node: the others at their defaults');
+  const held = { ballView: false, plays: false, greenSlope: false, zoomLock: false, updatedAt: 5, updatedBy: 'other' };
   assert.deepEqual(courseMapSwitchRecord(held, 'zoomLock', true, 'admin1', 9),
-    { ballView: false, plays: false, zoomLock: true, updatedAt: 9, updatedBy: 'admin1' }, 'what another admin saved meanwhile is kept');
-  assert.deepEqual(courseMapSwitchRecord(held, 'nonsense', true, 'a', 9), { ballView: false, plays: false, zoomLock: false, updatedAt: 9, updatedBy: 'a' }, 'an unknown key changes nothing');
+    { ballView: false, plays: false, greenSlope: false, zoomLock: true, updatedAt: 9, updatedBy: 'admin1' }, 'what another admin saved meanwhile is kept');
+  assert.deepEqual(courseMapSwitchRecord(held, 'nonsense', true, 'a', 9), { ballView: false, plays: false, greenSlope: false, zoomLock: false, updatedAt: 9, updatedBy: 'a' }, 'an unknown key changes nothing');
+  assert.equal(courseMapSwitchRecord(null, 'greenSlope', false, 'a', 9).greenSlope, false);
   assert.equal(courseMapSwitchRecord(held, 'plays', 'yes', 'a', 9).plays, false, 'only true switches a thing on');
   assert.equal(courseMapSwitchRecord(null, 'plays', true, 'x'.repeat(200), 1).updatedBy.length, 64);
   assert.equal(courseMapSwitchRecord(null, 'plays', true, null, 1).updatedBy, '');
@@ -131,26 +134,35 @@ test('switches: a flip changes one switch of what the server holds — the shape
 
 test('admin tab: a row per switch, checked as saved, and whether that state is allowed in a round', () => {
   const html = courseMapAdminHTML(null);
-  assert.equal((html.match(/data-cm-switch=/g) || []).length, 3);
+  assert.equal((html.match(/data-cm-switch=/g) || []).length, 4);
   assert.match(html, /data-cm-switch="ballView" checked/);
   assert.match(html, /data-cm-switch="plays" checked/);
+  assert.match(html, /data-cm-switch="greenSlope" checked/);
   assert.match(html, /data-cm-switch="zoomLock"  ?>/, 'the lock is off by default');
-  assert.equal((html.match(/data-cm-state="warn"/g) || []).length, 3, 'as shipped none of the three is within the Rules');
+  assert.equal((html.match(/data-cm-state="warn"/g) || []).length, 4, 'as shipped none of them is within the Rules');
   const safe = courseMapAdminHTML({ ballView: false, plays: false, zoomLock: true, updatedAt: 1700000000000 });
-  assert.equal((safe.match(/data-cm-state="ok"/g) || []).length, 3);
+  assert.equal((safe.match(/data-cm-state="ok"/g) || []).length, 4, 'the slope picture is on, and within the Rules under the lock');
   assert.doesNotMatch(safe, /data-cm-switch="ballView" checked/);
   assert.match(safe, /data-cm-switch="zoomLock" checked/);
   assert.match(safe, /Last changed:/);
   assert.doesNotMatch(html, /Last changed:/, 'nothing saved yet');
 });
 
+test('admin tab: the green slope is within the Rules when it is off, or shown under the zoom lock', () => {
+  const state = (s) => courseMapAdminHTML(s).match(/data-cm-switch="greenSlope"[\s\S]*?data-cm-state="(\w+)"/)[1];
+  assert.equal(state({ greenSlope: true, zoomLock: false }), 'warn', 'on, and it can be enlarged past 1:480');
+  assert.equal(state({ greenSlope: true, zoomLock: true }), 'ok');
+  assert.equal(state({ greenSlope: false, zoomLock: false }), 'ok');
+  assert.doesNotMatch(courseMapAdminHTML({ greenSlope: false }), /data-cm-switch="greenSlope" checked/);
+});
+
 test('admin tab: a failed read says so and locks the switches — a flip would write the defaults over what was not read', () => {
   const html = courseMapAdminHTML(null, { failed: true });
   assert.match(html, /Could not read the settings/);
-  assert.equal((html.match(/ disabled>/g) || []).length, 3, 'all three locked');
+  assert.equal((html.match(/ disabled>/g) || []).length, 4, 'all of them locked');
   assert.match(html, /data-cm-retry[^>]*>Read again</);
   const fine = courseMapAdminHTML(null);
   assert.doesNotMatch(fine, / disabled>/, 'read fine: editable');
   assert.doesNotMatch(fine, /data-cm-retry/);
-  assert.equal((courseMapAdminHTML(null, { busy: true }).match(/ disabled>/g) || []).length, 3, 'a save in flight locks them too');
+  assert.equal((courseMapAdminHTML(null, { busy: true }).match(/ disabled>/g) || []).length, 4, 'a save in flight locks them too');
 });

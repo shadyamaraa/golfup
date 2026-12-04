@@ -1,5 +1,30 @@
 # CHANGELOG_AI.md
 
+## 2026-12-04 (Course map: the green slope is a switch too)
+
+The owner asked for the «Green» slope view to be switched from the admin
+panel as well.
+
+- Admin → «Газрын зураг»: a fourth row, **Green-ий налуу (Green товч)** —
+  `greenSlope`, on as shipped. Off: the map offers no Green button and
+  shows no slope arrows on greens. Its state reads «Дүрэмд нийцнэ» when it
+  is off, or on with the zoom lock on (a slope picture may not be larger
+  than 1:480); the hint says to switch it off when the Committee forbids
+  green-reading materials.
+- `src/course-map.js`: `COURSE_MAP_DEFAULTS.greenSlope`; each row's state is
+  now worked out from all the switches (`ok(s)`), not from its own alone.
+- `database.rules.json`: `greenSlope` is a boolean, optional — a node saved
+  before the switch existed (three keys) is still valid, and the map reads a
+  missing key as «on».
+- The map's half is map v30 in the map's repository; until it is published
+  the row is saved but changes nothing.
+- i18n: `cmSwGreen`, `cmSwGreenHint`; `cmSwIntro` no longer says «three»
+  (mn, en, ko). `docs/course-map.md` updated.
+- Tests: `scripts/test-course-map.mjs` (15), `scripts/test-rules.mjs` (63 on
+  the emulator). `npm run test:mp`: 739 pass. The tab opened in a headless
+  browser in local mode: four rows, the slope's state with and without the
+  lock.
+
 ## 2026-12-04 (Course map: an admin switches what the Rules do not allow in a round)
 
 The owner asked for the map's features that the Rules of Golf forbid during

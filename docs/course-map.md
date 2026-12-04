@@ -89,7 +89,7 @@ How the overlay behaves, and why:
 
 ## The admin's switches
 
-Three things on the map are not allowed during a round by the Rules of Golf
+Four things on the map are restricted during a round by the Rules of Golf
 (Rule 4.3, use of equipment), and an admin can switch each of them:
 **Admin → «Газрын зураг»**.
 
@@ -97,15 +97,18 @@ Three things on the map are not allowed during a round by the Rules of Golf
 |---|---|---|---|
 | `ballView` | the view opened by a tap on a green — distance, height difference, the «Caddie» distance | on | off |
 | `plays` | the elevation-adjusted «plays …» distances and the shot's elevation profile | on | off |
+| `greenSlope` | the «Green» button — the coloured slope picture of the green — and the slope arrows on greens (also those «Рельеф» shows) | on | off, or on under the zoom lock; off when the Committee forbids green-reading materials (Model Local Rule G-12) |
 | `zoomLock` | the map cannot be enlarged past 1:550 (an image of a green may be 1:480 at most; the margin is for screens larger than the 6.1-inch phone the map assumes) | off | on |
 
 As shipped the map behaves as it did before the switches: nothing changes
-until an admin flips one. The idea is to bring all three to «Дүрэмд нийцнэ»
+until an admin flips one. The idea is to bring them all to «Дүрэмд нийцнэ»
 before a competition, or a round that counts for handicap, and back after.
 They are one setting for everyone, not per game.
 
-- Stored at `settings/courseMap` — `{ ballView, plays, zoomLock, updatedAt,
-  updatedBy }`. Anyone may read it; only an admin may write it, and only
+- Stored at `settings/courseMap` — `{ ballView, plays, zoomLock, greenSlope,
+  updatedAt, updatedBy }` (`greenSlope` came second, 2026-12-04, and is
+  optional in the rules so that what was saved before it still stands; a
+  node without it means the slope is on). Anyone may read it; only an admin may write it, and only
   that shape (`database.rules.json`).
 - **The map reads the node itself** (`…/settings/courseMap.json`, no
   sign-in) each time it opens — this app passes it nothing. So a map opened
