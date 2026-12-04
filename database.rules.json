@@ -239,6 +239,19 @@
         ".write": "auth != null && (auth.uid === $uid || root.child('mpDevices').child(auth.uid).child('role').val() === 'admin')"
       }
     },
+    "settings": {
+      "courseMap": {
+        ".read": true,
+        ".write": "auth != null && auth.token.memberId != null && root.child('users').child(auth.token.memberId).child('role').val() === 'admin'",
+        ".validate": "newData.hasChildren(['ballView', 'plays', 'zoomLock'])",
+        "ballView": { ".validate": "newData.isBoolean()" },
+        "plays": { ".validate": "newData.isBoolean()" },
+        "zoomLock": { ".validate": "newData.isBoolean()" },
+        "updatedAt": { ".validate": "newData.isNumber()" },
+        "updatedBy": { ".validate": "newData.isString() && newData.val().length <= 64" },
+        "$other": { ".validate": false }
+      }
+    },
     "tables": { ".read": true, ".write": true },
     "orders": { ".read": true, ".write": true }
   }

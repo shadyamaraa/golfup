@@ -87,6 +87,44 @@ How the overlay behaves, and why:
   touched the map, focus is inside the frame. The button and Back always
   work.
 
+## The admin's switches
+
+Three things on the map are not allowed during a round by the Rules of Golf
+(Rule 4.3, use of equipment), and an admin can switch each of them:
+**Admin → «Газрын зураг»**.
+
+| Switch | What it is | As shipped | Within the Rules when |
+|---|---|---|---|
+| `ballView` | the view opened by a tap on a green — distance, height difference, the «Caddie» distance | on | off |
+| `plays` | the elevation-adjusted «plays …» distances and the shot's elevation profile | on | off |
+| `zoomLock` | the map cannot be enlarged past 1:550 (an image of a green may be 1:480 at most; the margin is for screens larger than the 6.1-inch phone the map assumes) | off | on |
+
+As shipped the map behaves as it did before the switches: nothing changes
+until an admin flips one. The idea is to bring all three to «Дүрэмд нийцнэ»
+before a competition, or a round that counts for handicap, and back after.
+They are one setting for everyone, not per game.
+
+- Stored at `settings/courseMap` — `{ ballView, plays, zoomLock, updatedAt,
+  updatedBy }`. Anyone may read it; only an admin may write it, and only
+  that shape (`database.rules.json`).
+- **The map reads the node itself** (`…/settings/courseMap.json`, no
+  sign-in) each time it opens — this app passes it nothing. So a map opened
+  at its own address follows the switches as well, and a change reaches a
+  player the next time they open the map. Offline, the map uses the state it
+  read last on that phone.
+- `courseMapSettings(raw)` gives the three booleans with the default for
+  anything missing or odd; `courseMapSettingsRecord()` is what a flip
+  writes; `courseMapAdminHTML()` is the tab's body, which also says for each
+  switch whether its state is allowed in a round. `renderAdminCourseMapTab()`
+  in `src/app.js` wires it: a flip is saved at once and the tab is redrawn
+  from what was saved, so a refused write shows the switch back where it
+  was.
+- The map's side — what each switch turns off, and the scale arithmetic — is
+  in the map repository's README («Админы унтраалга»).
+- Whether the map's fixed elevation labels and contours are «information
+  gathered before the round» as a printed yardage book is has not been
+  confirmed with the R&A or the national association; they are not switched.
+
 ## Trying both sides on one PC
 
 The published build always opens the published map. On `localhost` only, the
@@ -105,11 +143,11 @@ These were to be settled before `'all'`. It was opened with them known; all
 three are on the map's side or to be seen on a phone, none in this
 repository:
 
-1. **Imagery licence.** Around the drone photograph the map draws Esri's
-   World Imagery from the keyless endpoint, which is not licensed for a
-   commercial product. Get an ArcGIS Location Platform key (or drop the
-   surrounding imagery) on the map side. Still so on 2026-11-30: the
-   published page asks `arcgisonline.com/…/World_Imagery/…` with no key.
+1. **Imagery licence — settled 2026-12-01.** The imagery around the drone
+   photograph is Esri's World Imagery, now asked with the club's own ArcGIS
+   Location Platform key (map v27), with Esri's attribution on the map. The
+   key is restricted to the map's address and expires on 2027-11-01; it
+   lives on the owner's PC and the published map, not in either repository.
 2. **GPS inside the frame on iPhone.** The map shows the player's own
    position; inside a cross-origin frame that needs the `allow="geolocation"`
    the frame has, and has to be seen working on an iPhone in Safari and in
@@ -133,4 +171,9 @@ repository:
 `scripts/test-course-map.mjs` (in `npm run test:mp`): who sees the buttons,
 which courses have a map, the address for a hole — the back nine, bad holes,
 a bad view — and that the localhost override is ignored by a published
-build.
+build; the switches' defaults, that only booleans under the three known keys
+count, the record a flip writes, and the admin tab's rows.
+
+`scripts/test-rules.mjs` (`npm run test:rules`, the database emulator):
+`settings/courseMap` is read by anyone, written by an admin only, and only
+in the shape the map understands.

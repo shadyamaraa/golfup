@@ -999,3 +999,35 @@ test('programs: a program is removed whole — its poster and every request with
   await ok(update(root(admin), removeProgramWrites('f2', 'pOff', [])), 'an admin clears a switched-off coach\'s');
 });
 
+// ---- settings/courseMap: the course map's switches (src/course-map.js) ----
+// The map is a separate site with no sign-in, so the node is read by anyone;
+// only an admin may change it, and only to the shape the map understands.
+
+const CM = { ballView: false, plays: false, zoomLock: true, updatedAt: 1700000000000, updatedBy: 'admin1' };
+
+test('course map switches: read by anyone, signed in or not', async () => {
+  await ok(get(ref(visitor, 'settings/courseMap')), 'a visitor');
+  await ok(get(ref(anon, 'settings/courseMap')), 'an anonymous device');
+  await ok(get(ref(m1, 'settings/courseMap')), 'a member');
+  await denied(get(ref(visitor, 'settings')), 'the rest of settings is not opened by this');
+});
+
+test('course map switches: written by an admin only', async () => {
+  await denied(set(ref(visitor, 'settings/courseMap'), CM), 'a visitor');
+  await denied(set(ref(anon, 'settings/courseMap'), CM), 'an anonymous device');
+  await denied(set(ref(m1, 'settings/courseMap'), CM), 'a member');
+  await denied(set(ref(held, 'settings/courseMap'), CM), 'a member on hold');
+  await ok(set(ref(admin, 'settings/courseMap'), CM), 'an admin');
+  assert.deepEqual((await get(ref(visitor, 'settings/courseMap'))).val(), CM, 'and what the map then reads');
+  await ok(set(ref(sysAdmin, 'settings/courseMap'), { ...CM, zoomLock: false }), 'the system admin');
+  await denied(set(ref(m1, 'settings/courseMap/ballView'), true), 'a member cannot flip one switch either');
+});
+
+test('course map switches: only the shape the map understands', async () => {
+  await denied(set(ref(admin, 'settings/courseMap'), { ballView: false, plays: false }), 'all three switches are required');
+  await denied(set(ref(admin, 'settings/courseMap'), { ...CM, ballView: 'no' }), 'a switch is true or false');
+  await denied(set(ref(admin, 'settings/courseMap'), { ...CM, extra: 1 }), 'nothing else is stored there');
+  await denied(set(ref(admin, 'settings/courseMap'), { ...CM, updatedBy: 'x'.repeat(65) }), 'a name of sensible length');
+  await ok(set(ref(admin, 'settings/courseMap'), { ballView: true, plays: true, zoomLock: false }), 'the three alone are enough');
+  await ok(remove(ref(admin, 'settings/courseMap')), 'an admin may clear it: the map falls back to its defaults');
+});

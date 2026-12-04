@@ -11,7 +11,10 @@ globalThis.localStorage = {
   removeItem(k) { delete this._v[k]; }
 };
 
-const { COURSE_MAP_STAGE, courseMapVisibleTo, courseMapUrl, courseMapButtonsHTML } = await import('../src/course-map.js');
+const {
+  COURSE_MAP_STAGE, courseMapVisibleTo, courseMapUrl, courseMapButtonsHTML,
+  COURSE_MAP_DEFAULTS, courseMapSettings, courseMapSettingsRecord, courseMapAdminHTML,
+} = await import('../src/course-map.js');
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -95,4 +98,48 @@ test('a developer\'s own map is used on localhost only', () => {
     localStorage.removeItem('courseMapUrl');
     delete globalThis.location;
   }
+});
+
+// ---- The admin's switches (settings/courseMap) ----
+
+test('switches: the defaults are how the map behaved before there were any', () => {
+  assert.deepEqual({ ...COURSE_MAP_DEFAULTS }, { ballView: true, plays: true, zoomLock: false });
+  assert.deepEqual(courseMapSettings(null), { ballView: true, plays: true, zoomLock: false });
+  assert.deepEqual(courseMapSettings(undefined), courseMapSettings({}));
+});
+
+test('switches: only the three known keys, only true or false', () => {
+  assert.deepEqual(courseMapSettings({ ballView: false, plays: false, zoomLock: true, updatedAt: 5, junk: 1 }),
+    { ballView: false, plays: false, zoomLock: true });
+  assert.deepEqual(courseMapSettings({ ballView: 'false', plays: 0, zoomLock: 'yes' }), { ballView: true, plays: true, zoomLock: false },
+    'anything that is not a boolean is the default');
+  assert.deepEqual(courseMapSettings({ plays: false }), { ballView: true, plays: false, zoomLock: false }, 'a missing key is its default');
+  assert.deepEqual(courseMapSettings('nonsense'), { ballView: true, plays: true, zoomLock: false });
+});
+
+test('switches: what is written is all three, when and by whom — the shape the database rule asks for', () => {
+  const r = courseMapSettingsRecord({ ballView: false }, 'admin1', 1700000000000);
+  assert.deepEqual(r, { ballView: false, plays: true, zoomLock: false, updatedAt: 1700000000000, updatedBy: 'admin1' });
+  assert.equal(courseMapSettingsRecord({}, 'x'.repeat(200), 1).updatedBy.length, 64);
+  assert.equal(courseMapSettingsRecord({}, null, 1).updatedBy, '');
+});
+
+test('admin tab: a row per switch, checked as saved, and whether that state is allowed in a round', () => {
+  const html = courseMapAdminHTML(null);
+  assert.equal((html.match(/data-cm-switch=/g) || []).length, 3);
+  assert.match(html, /data-cm-switch="ballView" checked/);
+  assert.match(html, /data-cm-switch="plays" checked/);
+  assert.match(html, /data-cm-switch="zoomLock"  ?>/, 'the lock is off by default');
+  assert.equal((html.match(/data-cm-state="warn"/g) || []).length, 3, 'as shipped none of the three is within the Rules');
+  const safe = courseMapAdminHTML({ ballView: false, plays: false, zoomLock: true, updatedAt: 1700000000000 });
+  assert.equal((safe.match(/data-cm-state="ok"/g) || []).length, 3);
+  assert.doesNotMatch(safe, /data-cm-switch="ballView" checked/);
+  assert.match(safe, /data-cm-switch="zoomLock" checked/);
+  assert.match(safe, /Last changed:/);
+  assert.doesNotMatch(html, /Last changed:/, 'nothing saved yet');
+});
+
+test('admin tab: a failed read says so, and a save in flight locks the switches', () => {
+  assert.match(courseMapAdminHTML(null, { failed: true }), /Could not read the settings/);
+  assert.equal((courseMapAdminHTML(null, { busy: true }).match(/ disabled>/g) || []).length, 3);
 });

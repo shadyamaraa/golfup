@@ -1313,6 +1313,20 @@ export function onSponsorChanged(callback) {
   return onValue(r, (snap) => callback(snap.exists() ? snap.val() : null));
 }
 
+// ---- Course map switches (RTDB, single object — src/course-map.js) ----
+// Read by the map itself, which is a separate site: the node is public to
+// read and only an admin may write it (database.rules.json).
+export async function loadCourseMapSettings() {
+  if (!useFirebase || !db) return null;
+  const snap = await get(ref(db, 'settings/courseMap'));
+  return snap.exists() ? snap.val() : null;
+}
+
+export async function saveCourseMapSettings(record) {
+  if (!useFirebase || !db) return;
+  await set(ref(db, 'settings/courseMap'), record);
+}
+
 // ---- Tournaments (RTDB) ----
 // A tournament record carries its own denormalized leaderboard (`entries`),
 // the same shape `ranking` uses, so the strip and the leaderboard page need a

@@ -21,6 +21,61 @@ const COURSE_MAPS = {
   sky: 'https://course.ubgolf.club/',
 };
 
+// ---- The admin's switches (Admin → «Газрын зураг»; database: settings/courseMap) ----
+// Three things on the map that the Rules of Golf (Rule 4.3, use of equipment)
+// do not allow during a round: the ball view on a green (it measures the
+// elevation from the ball and suggests a distance), the elevation-adjusted
+// «plays» distances with the shot's elevation profile, and enlarging the map
+// past the scale a green may be shown at. An admin switches them before a
+// competition and back after. The map is a separate site and takes nothing
+// from this app: it reads the node itself each time it opens, so the
+// switches reach a map opened from the scorer and one opened at its own
+// address alike. The defaults are how the map behaved before the switches.
+export const COURSE_MAP_DEFAULTS = Object.freeze({ ballView: true, plays: true, zoomLock: false });
+
+/** The switches as the map reads them: the three known keys, booleans only, the default for anything else. */
+export function courseMapSettings(raw) {
+  const out = { ...COURSE_MAP_DEFAULTS };
+  if (raw && typeof raw === 'object') {
+    for (const k of Object.keys(out)) if (typeof raw[k] === 'boolean') out[k] = raw[k];
+  }
+  return out;
+}
+
+/** What is written when an admin flips a switch: all three, when and by whom. */
+export function courseMapSettingsRecord(settings, userId, now = Date.now()) {
+  return { ...courseMapSettings(settings), updatedAt: now, updatedBy: String(userId || '').slice(0, 64) };
+}
+
+// A switch is within the Rules when the feature is off — or, for the lock, on.
+const SWITCHES = [
+  { key: 'ballView', label: 'cmSwBallView', hint: 'cmSwBallViewHint', okWhen: false },
+  { key: 'plays', label: 'cmSwPlays', hint: 'cmSwPlaysHint', okWhen: false },
+  { key: 'zoomLock', label: 'cmSwZoomLock', hint: 'cmSwZoomLockHint', okWhen: true },
+];
+
+/** The admin tab's body: the three switches, each with what it is and whether its state is allowed in a round. */
+export function courseMapAdminHTML(raw, { failed = false, busy = false } = {}) {
+  const s = courseMapSettings(raw);
+  const when = raw && Number.isFinite(raw.updatedAt) ? new Date(raw.updatedAt).toLocaleString() : '';
+  return `
+    <p style="font-size:0.85rem; color:var(--text-muted); margin:0 0 14px;">${t('cmSwIntro')}</p>
+    ${failed ? `<p style="font-size:0.85rem; color:var(--danger-color); margin:0 0 12px;">${t('cmSwLoadFailed')}</p>` : ''}
+    ${SWITCHES.map(sw => {
+      const ok = s[sw.key] === sw.okWhen;
+      return `
+      <div class="cm-switch" style="padding:10px 0; border-top:1px solid var(--border-color);">
+        <label class="toggle-label">
+          <input type="checkbox" data-cm-switch="${sw.key}" ${s[sw.key] ? 'checked' : ''} ${busy ? 'disabled' : ''}>
+          <span style="font-weight:600;">${t(sw.label)}</span>
+          <span data-cm-state="${ok ? 'ok' : 'warn'}" style="margin-left:auto; font-size:0.75rem; white-space:nowrap; color:${ok ? 'var(--emerald)' : 'var(--amber)'};">${t(ok ? 'cmSwOk' : 'cmSwWarn')}</span>
+        </label>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-left:28px;">${t(sw.hint)}</div>
+      </div>`;
+    }).join('')}
+    ${when ? `<p style="font-size:0.75rem; color:var(--text-muted); margin:12px 0 0;">${t('cmSwUpdated')} ${when}</p>` : ''}`;
+}
+
 /** Who sees the course map: 'off', 'admin' (the trial) or 'all'. */
 export function courseMapVisibleTo(stage, user) {
   if (!user) return false;
