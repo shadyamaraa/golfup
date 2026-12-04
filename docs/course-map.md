@@ -113,12 +113,16 @@ They are one setting for everyone, not per game.
   player the next time they open the map. Offline, the map uses the state it
   read last on that phone.
 - `courseMapSettings(raw)` gives the three booleans with the default for
-  anything missing or odd; `courseMapSettingsRecord()` is what a flip
-  writes; `courseMapAdminHTML()` is the tab's body, which also says for each
-  switch whether its state is allowed in a round. `renderAdminCourseMapTab()`
-  in `src/app.js` wires it: a flip is saved at once and the tab is redrawn
-  from what was saved, so a refused write shows the switch back where it
-  was. If the saved switches cannot be read the tab shows them locked with
+  anything missing or odd; `courseMapSwitchRecord(current, key, value, …)`
+  is what a flip of one switch makes of the node; `courseMapAdminHTML()` is
+  the tab's body, which also says for each switch whether its state is
+  allowed in a round. `renderAdminCourseMapTab()` in `src/app.js` wires it.
+- **A flip changes one switch, in a transaction**
+  (`store.updateCourseMapSettings`): it is merged with what the server holds
+  at that moment, not written from the tab's own copy, so two admins with
+  the tab open do not undo each other. The tab is then redrawn from what is
+  stored — a refused write shows the switch back where it was, and another
+  admin's flips show too. If the saved switches cannot be read the tab shows them locked with
   a «read again» button — a flip writes all three, and from an unread state
   that would put the defaults over the two it did not see.
 - The map's side — what each switch turns off, and the scale arithmetic — is

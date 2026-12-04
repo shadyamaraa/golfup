@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getDatabase, ref, set, get, update, remove, onValue, push, query, limitToLast } from 'firebase/database';
+import { getDatabase, ref, set, get, update, remove, onValue, push, query, limitToLast, runTransaction } from 'firebase/database';
 import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken, signOut } from 'firebase/auth';
 import { isFirebaseConfigured, firebaseConfig } from './config.js';
 import { samePhone, withoutPassword } from './phone-auth.js';
@@ -1316,15 +1316,21 @@ export function onSponsorChanged(callback) {
 // ---- Course map switches (RTDB, single object — src/course-map.js) ----
 // Read by the map itself, which is a separate site: the node is public to
 // read and only an admin may write it (database.rules.json).
+let localCourseMap = null;   // local mode (no Firebase): kept for the session only
 export async function loadCourseMapSettings() {
-  if (!useFirebase || !db) return null;
+  if (!useFirebase || !db) return localCourseMap;
   const snap = await get(ref(db, 'settings/courseMap'));
   return snap.exists() ? snap.val() : null;
 }
 
-export async function saveCourseMapSettings(record) {
-  if (!useFirebase || !db) return;
-  await set(ref(db, 'settings/courseMap'), record);
+// `change(current)` gives the node's next value from the one the server
+// holds — a transaction, so a flip made from a tab that has been open a
+// while is merged with what another admin saved meanwhile. Resolves with
+// the value now stored.
+export async function updateCourseMapSettings(change) {
+  if (!useFirebase || !db) return (localCourseMap = change(localCourseMap));
+  const res = await runTransaction(ref(db, 'settings/courseMap'), (current) => change(current));
+  return res.snapshot.exists() ? res.snapshot.val() : null;
 }
 
 // ---- Tournaments (RTDB) ----

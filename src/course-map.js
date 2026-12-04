@@ -42,9 +42,17 @@ export function courseMapSettings(raw) {
   return out;
 }
 
-/** What is written when an admin flips a switch: all three, when and by whom. */
-export function courseMapSettingsRecord(settings, userId, now = Date.now()) {
-  return { ...courseMapSettings(settings), updatedAt: now, updatedBy: String(userId || '').slice(0, 64) };
+/**
+ * What a flip of ONE switch makes of the node as the server holds it: that
+ * switch changed, the other two as they are there (their defaults when the
+ * node is new), when and by whom. It is run inside a transaction
+ * (store.updateCourseMapSettings), never from the tab's own copy — two
+ * admins with the tab open would otherwise undo each other's flips.
+ */
+export function courseMapSwitchRecord(current, key, value, userId, now = Date.now()) {
+  const next = courseMapSettings(current);
+  if (key in next) next[key] = value === true;
+  return { ...next, updatedAt: now, updatedBy: String(userId || '').slice(0, 64) };
 }
 
 // A switch is within the Rules when the feature is off — or, for the lock, on.

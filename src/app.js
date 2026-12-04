@@ -38,7 +38,7 @@ import { renderPublicHome, renderClubStatsPage, holesSectionHTML } from './publi
 import { shareGame } from './game-share.js';
 import { gameHoleCount } from './handicap.js';
 import { courseTees, coursePar, courseList } from './courses.js';
-import { courseMapSettings, courseMapSettingsRecord, courseMapAdminHTML } from './course-map.js';
+import { courseMapSwitchRecord, courseMapAdminHTML } from './course-map.js';
 import { renderSpFlights } from './strokeplay-flights.js';
 import { renderMatchCenter, stripSummary, historyHTML } from './matchplay-view.js';
 import { tnKind, matchState, mpSchedule, mpNextMatch, sessionDate, rosterPid, matchLocked, teamColorOf, tnRosterCount } from './matchplay.js';
@@ -10501,16 +10501,17 @@ async function renderAdminCourseMapTab() {
     // here that would put the defaults over the two that were never seen.
     if (failed) return;
     host.querySelectorAll('[data-cm-switch]').forEach(el => el.addEventListener('change', async () => {
-      const record = courseMapSettingsRecord({ ...courseMapSettings(raw), [el.dataset.cmSwitch]: el.checked }, currentUser?.id);
+      const key = el.dataset.cmSwitch, value = el.checked;
       host.querySelectorAll('[data-cm-switch]').forEach(x => { x.disabled = true; });
       try {
-        await store.saveCourseMapSettings(record);
-        raw = record;
+        // Only this switch, merged with what the server holds now: the tab's
+        // copy may be older than another admin's flip.
+        raw = await store.updateCourseMapSettings(cur => courseMapSwitchRecord(cur, key, value, currentUser?.id));
         showToast(t('cmSwSaved'), 'success');
       } catch (_) {
         showToast(t('cmSwSaveFailed'), 'error');
       }
-      paint();   // from what is saved: a refused change shows the switch back where it was
+      paint();   // from what is stored: a refused change shows the switch back, and another admin's flips show too
     }));
   };
   paint();

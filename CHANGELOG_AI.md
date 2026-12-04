@@ -17,8 +17,8 @@ them.
   **`database.rules.json` changed** for it, with the owner's go-ahead; the
   production deploy publishes the rules.
 - `src/course-map.js`: `COURSE_MAP_DEFAULTS`, `courseMapSettings()`,
-  `courseMapSettingsRecord()`, `courseMapAdminHTML()`. `src/store.js`:
-  `loadCourseMapSettings()`, `saveCourseMapSettings()`. `src/app.js`: the
+  `courseMapSwitchRecord()`, `courseMapAdminHTML()`. `src/store.js`:
+  `loadCourseMapSettings()`, `updateCourseMapSettings()`. `src/app.js`: the
   tab and `renderAdminCourseMapTab()`. i18n: `cmAdminTab`, `cmSw*` (mn, en,
   ko).
 - The map's half (it reads the node and applies it; the «Стиль» button is
@@ -34,6 +34,9 @@ them.
 - If the saved switches cannot be read the tab shows them locked with
   «Дахин унших»: a flip writes all three, and from an unread state that
   would have put the defaults over the two it did not see (review finding).
+- A flip changes one switch inside a transaction, merged with what the
+  server holds — not written whole from the tab's copy, which may be older
+  than another admin's flip (review finding).
 
 ## 2026-11-30 (Course map: 2D / 3D for every member who is scoring)
 

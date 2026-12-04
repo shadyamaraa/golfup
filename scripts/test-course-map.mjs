@@ -13,7 +13,7 @@ globalThis.localStorage = {
 
 const {
   COURSE_MAP_STAGE, courseMapVisibleTo, courseMapUrl, courseMapButtonsHTML,
-  COURSE_MAP_DEFAULTS, courseMapSettings, courseMapSettingsRecord, courseMapAdminHTML,
+  COURSE_MAP_DEFAULTS, courseMapSettings, courseMapSwitchRecord, courseMapAdminHTML,
 } = await import('../src/course-map.js');
 
 import test from 'node:test';
@@ -117,11 +117,16 @@ test('switches: only the three known keys, only true or false', () => {
   assert.deepEqual(courseMapSettings('nonsense'), { ballView: true, plays: true, zoomLock: false });
 });
 
-test('switches: what is written is all three, when and by whom — the shape the database rule asks for', () => {
-  const r = courseMapSettingsRecord({ ballView: false }, 'admin1', 1700000000000);
-  assert.deepEqual(r, { ballView: false, plays: true, zoomLock: false, updatedAt: 1700000000000, updatedBy: 'admin1' });
-  assert.equal(courseMapSettingsRecord({}, 'x'.repeat(200), 1).updatedBy.length, 64);
-  assert.equal(courseMapSettingsRecord({}, null, 1).updatedBy, '');
+test('switches: a flip changes one switch of what the server holds — the shape the database rule asks for', () => {
+  assert.deepEqual(courseMapSwitchRecord(null, 'ballView', false, 'admin1', 1700000000000),
+    { ballView: false, plays: true, zoomLock: false, updatedAt: 1700000000000, updatedBy: 'admin1' }, 'a new node: the other two at their defaults');
+  const held = { ballView: false, plays: false, zoomLock: false, updatedAt: 5, updatedBy: 'other' };
+  assert.deepEqual(courseMapSwitchRecord(held, 'zoomLock', true, 'admin1', 9),
+    { ballView: false, plays: false, zoomLock: true, updatedAt: 9, updatedBy: 'admin1' }, 'what another admin saved meanwhile is kept');
+  assert.deepEqual(courseMapSwitchRecord(held, 'nonsense', true, 'a', 9), { ballView: false, plays: false, zoomLock: false, updatedAt: 9, updatedBy: 'a' }, 'an unknown key changes nothing');
+  assert.equal(courseMapSwitchRecord(held, 'plays', 'yes', 'a', 9).plays, false, 'only true switches a thing on');
+  assert.equal(courseMapSwitchRecord(null, 'plays', true, 'x'.repeat(200), 1).updatedBy.length, 64);
+  assert.equal(courseMapSwitchRecord(null, 'plays', true, null, 1).updatedBy, '');
 });
 
 test('admin tab: a row per switch, checked as saved, and whether that state is allowed in a round', () => {

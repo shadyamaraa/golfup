@@ -14,7 +14,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { initializeApp, deleteApp } from 'firebase/app';
-import { getDatabase, connectDatabaseEmulator, ref, get, set, update, remove } from 'firebase/database';
+import { getDatabase, connectDatabaseEmulator, ref, get, set, update, remove, runTransaction } from 'firebase/database';
 import { mergeMember, baselineOf, memberWrites } from '../src/member-record.js';
 import {
   slotId, slotWrites, bookingWrites, cancelWrites, lessonKey, CANCEL_MS,
@@ -1030,4 +1030,21 @@ test('course map switches: only the shape the map understands', async () => {
   await denied(set(ref(admin, 'settings/courseMap'), { ...CM, updatedBy: 'x'.repeat(65) }), 'a name of sensible length');
   await ok(set(ref(admin, 'settings/courseMap'), { ballView: true, plays: true, zoomLock: false }), 'the three alone are enough');
   await ok(remove(ref(admin, 'settings/courseMap')), 'an admin may clear it: the map falls back to its defaults');
+});
+
+// How the admin tab saves: one switch, inside a transaction (store.updateCourseMapSettings).
+const flip = (db, key, value, by) => runTransaction(ref(db, 'settings/courseMap'),
+  cur => ({ ballView: true, plays: true, zoomLock: false, ...(cur || {}), [key]: value, updatedAt: 1700000000001, updatedBy: by }));
+
+test('course map switches: a flip is merged with what is stored — two admins do not undo each other', async () => {
+  await ok(remove(ref(admin, 'settings/courseMap')));
+  await ok(flip(admin, 'ballView', false, 'admin1'), 'the first flip makes the node, the other two at their defaults');
+  assert.deepEqual((await get(ref(visitor, 'settings/courseMap'))).val(),
+    { ballView: false, plays: true, zoomLock: false, updatedAt: 1700000000001, updatedBy: 'admin1' });
+  await ok(flip(sysAdmin, 'zoomLock', true, 'admin_uid'), 'another admin, another switch');
+  const now = (await get(ref(visitor, 'settings/courseMap'))).val();
+  assert.equal(now.ballView, false, 'the first admin\'s flip is still there');
+  assert.equal(now.zoomLock, true);
+  await denied(flip(m1, 'plays', false, 'm1'), 'a member cannot flip one this way either');
+  assert.equal((await get(ref(visitor, 'settings/courseMap'))).val().plays, true);
 });
