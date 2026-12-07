@@ -90,6 +90,22 @@ export const PennantIcon = ({ size = 16, color }: P) => (
 export const ArrowRightIcon = ({ size = 20, color }: P) => (
   <Svg {...base(size)} aria-hidden><Path d="M5 12h14M13 6l6 6-6 6" {...line(color)} /></Svg>
 );
+// The club hub (13) and Account (22): what each row is, a row that leaves the app, the way out.
+export const CoachIcon = ({ size = 20, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M2.5 9.5 12 5l9.5 4.5L12 14 2.5 9.5z" {...line(color, 1.75)} /><Path d="M6.5 11.5V16c1.5 1.3 3.4 2 5.5 2s4-.7 5.5-2v-4.5" {...line(color, 1.75)} /><Path d="M21.5 9.5V15" {...line(color, 1.75)} /></Svg>
+);
+export const MembersIcon = ({ size = 20, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Circle cx={9} cy={8} r={3.5} {...line(color, 1.75)} /><Path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5" {...line(color, 1.75)} /><Path d="M16 4.7a3.5 3.5 0 0 1 0 6.6" {...line(color, 1.75)} /><Path d="M18.5 14.9c1.8.9 3 2.6 3 5.1" {...line(color, 1.75)} /></Svg>
+);
+export const ChartIcon = ({ size = 20, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M3 20h18" {...line(color, 1.75)} /><Path d="M6 20v-8" {...line(color, 1.75)} /><Path d="M12 20V5" {...line(color, 1.75)} /><Path d="M18 20V9" {...line(color, 1.75)} /></Svg>
+);
+export const ExternalIcon = ({ size = 18, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M14 5h5v5" {...line(color, 1.75)} /><Path d="M19 5l-8 8" {...line(color, 1.75)} /><Path d="M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" {...line(color, 1.75)} /></Svg>
+);
+export const SignOutIcon = ({ size = 18, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M14 4h5v16h-5" {...line(color)} /><Path d="M4 12h10" {...line(color)} /><Path d="M10 8l4 4-4 4" {...line(color)} /></Svg>
+);
 
 // The sky over a game (04): the seven drawings V1 has for it (src/icons.js,
 // wx-*), so a forecast looks the same in both apps. The names are the ones

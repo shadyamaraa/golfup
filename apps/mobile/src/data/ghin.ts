@@ -11,3 +11,9 @@ export async function loadGhinFor(member: Member) {
   const [hi, scores] = await Promise.all([read(`ghin/${member.id}`), read(`ghinScores/${member.id}`)]);
   return { hi: ghinFor(member, hi), scores: ghinFor(member, scores) };
 }
+
+/** The index alone (ghin/{id}), for a screen that shows the number and not the scores behind it. */
+export async function loadGhinIndexFor(member: Member) {
+  const hi = await get(ref(db, `ghin/${member.id}`)).then(s => (s.exists() ? s.val() : null)).catch(() => null);
+  return ghinFor(member, hi);
+}

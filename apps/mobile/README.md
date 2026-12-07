@@ -25,16 +25,19 @@ No developer account is needed to run it in Expo Go or a simulator.
 | `src/play/` | The games list's, the game page's and the scorecard's rules: what a row, a page and a card show, worked out from the data alone, with tests; and the scorecard's screen, which two routes show |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
+| `src/club/` | The club hub's rules (`club-model.ts`, with tests): the member's food order that is on its way, the news, and V1's page for each part not rebuilt yet |
+| `src/account/` | The Account screen's rules (`account-model.ts`, with tests): the member's card, their Handicap Index®, who sees the admin row, the count of notices; and the hook that keeps that count current |
 | `src/sign-in/` | The sign-in's rules: when a code runs out, the SMS link |
-| `src/ui/` | Tiles, buttons, text, icons |
+| `src/ui/` | Tiles, buttons, text, icons, a tab's header, the rows of a list that leads somewhere (`rows.tsx`), sheets and questions (`sheet.tsx`) |
 | `src/theme/tokens.ts` | B · Tour colours, fonts, sizes. No raw colour in a screen |
-| `src/i18n/` | Words (mn, en), how a day is written (`dates.ts`) and the handicap marks (`marks.ts`, see `docs/handicap-terms.md`) |
+| `src/i18n/` | Words (mn, en) and the language the app speaks now, how a day is written (`dates.ts`) and the handicap marks (`marks.ts`, see `docs/handicap-terms.md`) |
 | `test/` | `node --test` |
 
 Shared logic (formats, GHIN®, sign-in helpers, game times, the games
 list's rules, a game's card and how a hole is entered on it, how a forecast
 is read, what making a game means, how a score card's contests are ranked, a
-QR code, where a hole's map opens) comes from `packages/core` as
+QR code, where a hole's map opens, how a member's notices are counted) comes
+from `packages/core` as
 `@ubgolf/core/<module>`; V1 uses the same files.
 
 ## What works
@@ -73,8 +76,19 @@ QR code, where a hole's map opens) comes from `packages/core` as
   in one table; the member's own round at a glance; sharing, a QR code
   drawn in the app, and V1's printable page. It opens from a game's page
   and from a played game's row — see «The scorecard» below.
-- Клуб, Account, and the «Тэмцээн» half of Тоглох, open the V1 page for
-  now.
+- 13 · Клубын төв (the «Клуб» tab): food ordering with the member's own
+  order while it is on its way, the ways to coaching, the members and the
+  ranking, the club's news, and the four services that are not offered yet.
+  The hub is the app's own; what its rows lead to is still V1's page — see
+  «The club hub» below.
+- 22 · Account: the member's card (with their Handicap Index® when GHIN®
+  gives one), the notices with their count — which the tab itself carries
+  in the bottom bar — the profile, the settings, the language, the admin
+  console for an admin, and the way out, which asks first. See «Account»
+  below.
+- Монгол and English, switched on the Account screen and kept on the phone
+  — see «The language» below.
+- The «Тэмцээн» half of Тоглох opens the V1 page for now.
 
 ## What a V2 screen still hands to V1
 
@@ -84,7 +98,8 @@ entered in it. What changes who is in a game that exists still opens V1's
 page in the in-app browser, because in V1 each of these writes the roster,
 the MTBogd tee-time booking and other members' notifications together. The
 other formats' score entry and cards, and the printable card, open there
-too:
+too. So does everything the club hub and the Account screen lead to, until
+each part is rebuilt:
 
 | On the screen | Opens in V1 |
 |---|---|
@@ -96,6 +111,13 @@ too:
 | «Scorecard» and a played game's row with a score, when the game is not stroke play; «Хэвлэх / PDF» on any card | `#/scorecard/{id}` |
 | «Хоол захиалах» | `#/order/{id}` |
 | «Тэмцээн» | `#/tournaments` |
+| Клуб: «Хоолны цэс» | `#/menu` |
+| Клуб: «Миний захиалга» | `#/orders/{id}` when one order is on its way, else `#/orders` |
+| Клуб: «Дасгалжуулагч», «Гишүүд», «Чансаа ба статистик» | `#/coaching`, `#/users`, `#/stats` |
+| Клуб: a piece of news with a link | the link itself |
+| Account: «Мэдэгдэл» | `#/` (V1 has no page for the notices: they are under the bell on its home) |
+| Account: «Профайл ба гандикап», «Тохиргоо» | `#/profile`, `#/profile/edit` |
+| Account: «Удирдлага» (admins) | `#/admin`, in the phone's own browser |
 
 ## Where the list and the page part from V1, on purpose
 
@@ -462,6 +484,134 @@ Where it parts from the design (12):
   number columns close up and the tabs tighten, so a name keeps its room;
   under 350 the three buttons' words are set smaller.
 
+## The club hub (13)
+
+The «Клуб» tab. The hub is drawn by the app; every row on it leads to a page
+of V1 for now (`CLUB_PAGES` in `src/club/club-model.ts`), and becomes a
+screen of the app when that part is rebuilt. Nothing on it writes.
+
+From the top:
+
+- **«Хоол захиалга»**, with the restaurant's name and «Хоолны цэс», which
+  opens V1's menu.
+- **«Миний захиалга».** While the member has an order on its way the row is
+  yellow and says when it was made, how many dishes and how much
+  («12:40 · 2 зүйл · 67,800₮»), with its state: «Бэлдэж байна» for an order
+  the kitchen has (V1's `paid`), «Хүлээгдэж байна» for one whose QPay payment
+  has not arrived (`pending`). It leads to that order's page in V1; when
+  several are on their way it shows the newest and leads to the list. With
+  none, the row is plain, says «Захиалгын түүх» and leads to the list. It is
+  live while the hub is looked at: served, it turns plain by itself.
+- **«Дасгалжуулагч», «Гишүүд», «Чансаа ба статистик»**: V1's coaching,
+  members and statistics pages (the statistics page leads on to the
+  ranking).
+- **«Мэдээ»**: the club's news (`news/`), newest first — a picture, a title
+  on two lines at most, and the «leaves the app» arrow on a piece that has a
+  link, which opens in the in-app browser. With no news it shows V1's own
+  line for that, «UB Golf клубт тавтай морилно уу».
+- **«Тун удахгүй»**: the four services V1's page lists the same way. They
+  are named and cannot be pressed.
+
+How the order is read. V1's «Миний захиалга» reads every order the club has
+ever had and picks the member's own out in the browser. The hub does not: an
+order's key is the moment it was made (`o_<ms>_…`), so it asks the database
+for the keys from twelve hours back and on (`onOrdersSince` in
+`src/data/club.ts`) — a read by key, which needs no index. What comes back
+is still everyone's orders of those hours, and `myOrder` keeps the member's
+own; asking for one member's alone needs an index on `createdBy`, which is a
+change to the database rules and waits for a yes (`TASKS.md`). The read
+starts when the tab is looked at and stops when the member leaves it.
+
+An address an admin typed for a piece of news is opened only if it is a web
+address (`webAddress`): `http` and `https` as they stand; one with no scheme
+is read against V1's site, the way V1's own page reads it («#/tournament/…»
+is that page of V1); `javascript:`, `data:`, `tel:` and the like are
+dropped, and such a piece of news has no link. A picture that does not load
+leaves the club's mark in its box.
+
+Where it parts from the design (13):
+
+- **No «148 гишүүн»** on the members row. The count would mean reading the
+  whole members list every time the hub opens; a counter the server keeps
+  is asked in the plan (Screen decisions, 13).
+- **The picture is the news' own**; the design draws a placeholder.
+- **A second order state**, «Хүлээгдэж байна», which the design does not
+  draw: V1 has it.
+- **On a phone narrower than the design** the order's line and the «Тун
+  удахгүй» cells wrap to a second line instead of being cut.
+
+## Account (22)
+
+The «Account» tab. Like the hub, the screen is the app's own and its rows
+lead to V1's pages for now (`ACCOUNT_PAGES` in
+`src/account/account-model.ts`).
+
+- **The member's card**: initials, the name as the app writes it
+  («Б. Тэмүүлэн»), and «2026 оноос гишүүн» — the year the member's record
+  was made (`createdAt`, the year V1's profile shows as «Гишүүн болсон»;
+  for a record with no date, the moment in the member's id; nothing when
+  neither says). On the right, the **Handicap Index®** — only as GHIN®
+  gives it, for a member who is shown GHIN® (see «Handicaps»); trial data
+  is marked as such. Everyone else has no number there: the app works out
+  no handicap.
+- **«Мэдэгдэл»**, with the count of notices that stand. The same count is
+  the red badge on the Account tab of the bottom bar. It is V1's bell,
+  counted by V1's rule, now shared (`packages/core/src/notices.js`): one
+  for a game however many notices are about it, none for a game that has
+  started — so it drops by itself when a game begins. Past 99 it reads
+  «99+». The row opens V1's home, where the list is under the bell: V1 has
+  no page for the notices, and the app's own (02) is the next screen to
+  build.
+- **«Профайл ба гандикап»** opens V1's profile. Its second line says what
+  the member will find there: «Course Handicap™ · сүүлийн 20 оноо ·
+  статистик» for a member who is shown GHIN®, «Статистик · миний
+  тоглолтууд» for anyone else — V1's page has no Course Handicap™ for them.
+- **«Тохиргоо»** opens V1's profile form: details, password, bank account,
+  GHIN® number, notification settings.
+- **«Хэл»** — see «The language» below.
+- **«Удирдлага»**, for an admin only, under «Зөвхөн админд харагдана»: V1's
+  admin console, opened in the phone's own browser and not the one inside
+  the app — an admin works there for a while. If the phone will not open a
+  browser, it opens inside the app.
+- **«Гарах»** asks first, with V1's own question («Та системээс гарах
+  уу?»). Signing out leads to the sign-in screen.
+- **The version** is the app's real one (`version` in `app.json`), and
+  under it the trademark notice the USGA® guide asks for wherever its marks
+  are used.
+
+Where it parts from the design (22):
+
+- **«Монгол · English»**, without «한국어»: the app has no Korean
+  dictionary (V1 has one). Asked in the plan (Screen decisions, 22).
+- **The profile row's second line** changes with the member, as above; the
+  design draws the GHIN® member's.
+- **The version** reads 0.1.0 until it is raised for a release; the design
+  writes 2.0.0.
+- **The bottom bar** has the count but not the rolling ball of the design
+  (see «Not yet»).
+
+## The language
+
+The app speaks Mongolian until told otherwise. «Хэл» on the Account screen
+opens a sheet with the languages it has a dictionary for (`LANGS` in
+`src/i18n/index.ts`), each named in its own words. The choice is kept on the
+phone (`ubgolf_lang`, `src/data/lang.ts`) and read again before the first
+screen is drawn the next time, so the app does not open in one language and
+turn into another. V1 keeps its own choice in the browser; the two do not
+know of each other.
+
+A screen reads its words when it is drawn (`t()`), so a change of language
+is a new drawing of every screen: the root layout gives its navigator the
+language as its `key` (`src/app/_layout.tsx`). Where the member is — the
+tab, a game open in «Тоглох» — is kept, because the router holds that
+outside the screens; what a screen itself was holding (a chosen filter, how
+far a list was scrolled) starts again. The sheet closes first and the
+language is taken up a moment after, so the panel is gone before the screens
+under it are drawn again. `test/lang.test.ts` fails if the root layout
+loses the key.
+
+A new language is a dictionary in `src/i18n/index.ts` and a line in `LANGS`.
+
 ## Handicaps
 
 The app works out no handicap of its own (decided 2026-12-07,
@@ -497,6 +647,21 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   connection and its return, the handicap sheet, ending and opening a
   round, and the ways in and out. The number pad over the handicap sheet,
   the phone's back gesture and the in-app browser on the map were not.
+- **The club hub and the Account screen were not tried on a phone.** Both
+  were driven in a browser with the data layer replaced, at 430, 390 and
+  320 points wide, in both languages: an order on its way, paid and unpaid,
+  being served, two at once, an old one and someone else's; news with and
+  without a link, with a picture that does not load and with addresses that
+  are not web addresses; members with and without a Handicap Index®, with
+  trial data, with a nickname only; no notices, three, more than 99, and
+  one whose game starts; every row, the admin row and its fallback, the
+  question before signing out. Changing the language was tried there too —
+  from the Account tab with a game open in «Тоглох» — and the member stayed
+  where they were. On a phone the screens are drawn by other code: how the
+  change of language looks there, the in-app browser and the phone's own
+  browser have not been tried.
+- **The bottom bar's rolling ball** (the design's notch under the chosen
+  tab) is not built; the bar is plain navy.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,
   for scoring with no signal. The JS SDK is what runs in Expo Go with no
   developer account, and it holds unsent strokes only while the app is open

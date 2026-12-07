@@ -1,5 +1,6 @@
 // Pages V2 has not rebuilt yet open in V1 (plan: «Зөөж амжаагүй хуудас
 // V1-ээр нээгдэнэ»), so the first release has no missing feature.
+import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 
 export const V1_URL = 'https://ubgolf.club';
@@ -11,4 +12,15 @@ export function openV1(hashPath = '/') {
 /** A page that is not ours (a data source's own site), in the in-app browser. */
 export function openWeb(url: string) {
   return WebBrowser.openBrowserAsync(url);
+}
+
+/**
+ * A page of V1 in the phone's own browser, and not the one inside the app:
+ * for the admin console, where an admin works for a while, across tabs, and
+ * is already signed in if they have used it there before (the in-app
+ * browser may not share that sign-in). Rejects when the phone has no
+ * browser to open it with.
+ */
+export function openV1Outside(hashPath = '/') {
+  return Linking.openURL(`${V1_URL}/#${hashPath}`);
 }

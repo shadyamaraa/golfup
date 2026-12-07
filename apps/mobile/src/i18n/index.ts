@@ -326,10 +326,53 @@ const mn = {
   hcpInvalid: '0-ээс 54 хүртэлх бүхэл тоо оруулна уу.',
   hcpRemove: 'HCP арилгах',
   save: 'Хадгалах',
-  // Not built yet in V2
-  openInWeb: 'Вебээр нээх',
-  notYet: 'Энэ хэсэг V2-т удахгүй орно. Одоохондоо вебээр нээгдэнэ.',
+  // Club (13). The services' names and lines are V1's (its services page).
+  svFood: 'Хоол захиалга',
+  svFoodDesc: 'Меню үзэж, талбай эсвэл клуб байр луу захиал',
+  foodMenu: 'Хоолны цэс',
+  myOrders: 'Миний захиалга',
+  orderHistory: 'Захиалгын түүх',
+  orderPiece: '1 зүйл',
+  orderPieces: '{n} зүйл',
+  trackPreparing: 'Бэлдэж байна',
+  orderStatusPending: 'Хүлээгдэж байна',
+  svCoach: 'Дасгалжуулагч',
+  svCoachDesc: 'Гольфийн хичээл',
+  clubMembers: 'Гишүүд',
+  clubMembersDesc: 'Тойрог, дансны мэдээлэл',
+  clubRanking: 'Чансаа ба статистик',
+  clubRankingDesc: 'Клубын чансаа · Eagle · Birdie · статистик',
+  newsTag: 'Мэдээ',
+  newsWelcomeTitle: 'UB Golf клубт тавтай морилно уу',
+  opensInBrowser: 'Хөтөч дээр нээгдэнэ',
+  comingSoon: 'Тун удахгүй',
+  svTee: 'Талбай',
+  svTeeDesc: 'Тийтайм захиалах',
+  svRent: 'Тоног төхөөрөмж',
+  svRentDesc: 'Цохиур, тэрэг түрээс',
+  svShop: 'Прошоп',
+  svShopDesc: 'Хувцас, хэрэгсэл',
+  svEvent: 'Үйл явдал',
+  svEventDesc: 'Тэмцээн, арга хэмжээ',
+  // Account (22)
+  memberSince: '{year} оноос гишүүн',
+  notices: 'Мэдэгдэл',
+  noticesDesc: 'Урилга, tee time, тэмцээний дүн, хичээл',
+  noticesCount: '{n} мэдэгдэл',
+  profileHandicap: 'Профайл ба гандикап',
+  profileHandicapDesc: '{courseHandicap} · сүүлийн 20 оноо · статистик',
+  profilePlainDesc: 'Статистик · миний тоглолтууд',
+  settings: 'Тохиргоо',
+  settingsDesc: 'Мэдээлэл, нууц үг, данс, {ghin} дугаар, мэдэгдэл',
+  language: 'Хэл',
+  adminOnly: 'Зөвхөн админд харагдана',
+  adminConsole: 'Удирдлага',
+  adminConsoleDesc: 'Админы веб консол хөтөч дээр нээгдэнэ',
   signOut: 'Гарах',
+  confirmLogout: 'Та системээс гарах уу?',
+  appVersion: '{app} · хувилбар {v}',
+  // A page V2 has not rebuilt yet
+  openInWeb: 'Вебээр нээх',
   loading: 'Ачаалж байна…',
 };
 
@@ -649,16 +692,79 @@ const en: Dict = {
   hcpInvalid: 'Enter a whole number from 0 to 54.',
   hcpRemove: 'Remove the HCP',
   save: 'Save',
-  openInWeb: 'Open on the web',
-  notYet: 'This part comes to V2 soon. For now it opens on the web.',
+  svFood: 'Food order',
+  svFoodDesc: 'Browse the menu, deliver to the course or clubhouse',
+  foodMenu: 'Menu',
+  myOrders: 'My Orders',
+  orderHistory: 'Order history',
+  orderPiece: '1 item',
+  orderPieces: '{n} items',
+  trackPreparing: 'Preparing',
+  orderStatusPending: 'Pending',
+  svCoach: 'Coaching',
+  svCoachDesc: 'Book a lesson',
+  clubMembers: 'Members',
+  clubMembersDesc: 'Circles, bank details',
+  clubRanking: 'Ranking and statistics',
+  clubRankingDesc: 'Club ranking · eagles · birdies · statistics',
+  newsTag: 'News',
+  newsWelcomeTitle: 'Welcome to UB Golf Club',
+  opensInBrowser: 'Opens in the browser',
+  comingSoon: 'Coming soon',
+  svTee: 'Book tee time',
+  svTeeDesc: 'Pick your slot',
+  svRent: 'Equipment',
+  svRentDesc: 'Rent clubs & carts',
+  svShop: 'Pro shop',
+  svShopDesc: 'Apparel & gear',
+  svEvent: 'Events',
+  svEventDesc: 'Tournaments & more',
+  memberSince: 'Member since {year}',
+  notices: 'Notifications',
+  noticesDesc: 'Invitations, tee times, tournament results, lessons',
+  noticesCount: '{n} notifications',
+  profileHandicap: 'Profile and handicap',
+  profileHandicapDesc: '{courseHandicap} · last 20 scores · statistics',
+  profilePlainDesc: 'Statistics · my games',
+  settings: 'Settings',
+  settingsDesc: 'Details, password, bank account, {ghin} number, notifications',
+  language: 'Language',
+  adminOnly: 'Only admins see this',
+  adminConsole: 'Admin',
+  adminConsoleDesc: 'The admin web console opens in the browser',
   signOut: 'Sign out',
+  confirmLogout: 'Are you sure you want to logout?',
+  appVersion: '{app} · version {v}',
+  openInWeb: 'Open on the web',
   loading: 'Loading…',
 };
 
 export type Key = keyof Dict;
+export type Lang = 'mn' | 'en';
+
+/**
+ * The languages the app speaks, each named in its own words. V1 has Korean
+ * as well; this app has no Korean dictionary yet.
+ */
+export const LANGS: { code: Lang; name: string; short: string }[] = [
+  { code: 'mn', name: 'Монгол', short: 'MN' },
+  { code: 'en', name: 'English', short: 'EN' },
+];
+export const isLang = (v: unknown): v is Lang => LANGS.some(l => l.code === v);
+
 let lang: 'mn' | 'en' = 'mn';
-export function setLang(l: 'mn' | 'en') { lang = l; }
+const watchers = new Set<() => void>();
+/** Speak this language from now on. Whoever watches (the root layout) is told, and draws every screen again. */
+export function setLang(l: Lang) {
+  if (l === lang) return;
+  lang = l;
+  for (const tell of [...watchers]) tell();
+}
 export function getLang() { return lang; }
+export function onLangChanged(cb: () => void) {
+  watchers.add(cb);
+  return () => { watchers.delete(cb); };
+}
 export function t(key: Key, vars?: Record<string, string | number>): string {
   let s = (lang === 'en' ? en : mn)[key] ?? mn[key] ?? key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v));

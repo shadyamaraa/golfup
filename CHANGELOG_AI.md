@@ -1,5 +1,60 @@
 # CHANGELOG_AI.md
 
+## 2026-12-07 (V2: the club hub and Account)
+
+The V2 app's «Клуб» and «Account» tabs are its own screens now (13 and 22)
+and no longer a line that says «not yet». Both lead on to V1's pages for
+what is not rebuilt: nothing in this change writes anything but the
+language chosen, which is kept on the phone.
+
+- **`packages/core/src/notices.js`, new** — how a member's notices are
+  counted (`activeNoticeCount`) and which have passed (`noticeExpired`).
+  **V1's bell is rewired to it and counts what it counted**
+  (`src/app.js`: `activeNotifCount`, `renderNotifications`).
+  `scripts/test-notices.mjs`, new, 8 tests, in `npm run test:mp`, holds the
+  two to V1's old lines.
+- **13 · Клубын төв** (`apps/mobile/src/app/(tabs)/club.tsx`): food
+  ordering with the member's own order while it is on its way — when it was
+  made, how many dishes, how much, and «Бэлдэж байна» or «Хүлээгдэж байна»;
+  the ways to coaching, the members and the statistics; the club's news;
+  and the four services under «Тун удахгүй». Its rules are in
+  `src/club/club-model.ts` (20 tests).
+- **The member's order is read by key**, from twelve hours back, and only
+  while the hub is looked at (`src/data/club.ts`): V1's «Миний захиалга»
+  reads every order there has ever been. No index is added; one member's
+  orders alone would need one (`TASKS.md`).
+- **A news link is opened only if it is a web address** (`webAddress`):
+  `javascript:`, `data:`, `tel:` and the like are dropped, and an address
+  with no scheme is read against V1's site, as V1's page reads it.
+- **22 · Account** (`src/app/(tabs)/account.tsx`): the member's card with
+  «2026 оноос гишүүн» and — only as GHIN® gives it — their Handicap Index®;
+  the notices with their count; the profile; the settings; the language;
+  for an admin, V1's console in the phone's own browser; the way out, which
+  asks first; the app's version and the trademark notice. Its rules are in
+  `src/account/account-model.ts` (13 tests).
+- **The Account tab carries the count of notices** in the bottom bar: V1's
+  bell, moved. It drops by itself when a game starts
+  (`src/account/use-notice-count.ts`).
+- **The language can be changed**: Монгол or English, on the Account
+  screen, kept on the phone (`src/data/lang.ts`) and read before the first
+  screen is drawn. The root layout draws every screen again in the new
+  language and the member stays where they were
+  (`src/app/_layout.tsx`; `test/lang.test.ts`, 5 tests).
+- **Shared parts**: `TabHeader` in `src/ui/kit.tsx` (the games list uses it
+  too, and looks as it did), the rows of a list that leads somewhere in
+  `src/ui/rows.tsx`, five icons. `src/ui/not-yet.tsx` is gone.
+- **Where the screens part from the designs**, all in
+  `apps/mobile/README.md` («The club hub», «Account»): no «148 гишүүн» (it
+  would mean reading the whole members list); «Монгол · English» without
+  Korean; the profile row says what V1's page really holds for that member;
+  the version is the app's real one; the bottom bar has no rolling ball
+  yet.
+- **Checked**: `tsc`, ESLint with Expo's config (from a scratch copy, as
+  before), the app's 212 tests, V1's 832 and its build. Both screens were
+  driven in a browser with the data layer replaced, at 430, 390 and 320
+  points wide, in both languages. **Not tried on a phone**: the README
+  lists what that leaves open.
+
 ## 2026-12-07 (V2: score entry)
 
 The V2 app enters a stroke-play game's scores itself (screen 09): a flight

@@ -3,31 +3,56 @@
 // tabs: it takes the whole phone, with no bottom bar, and comes up from the
 // «+» in the middle of it. So is score entry (09), and the game's card when
 // score entry opens it: «back» from the card leads to the hole being entered.
-import { useEffect } from 'react';
+//
+// The language is the root's too: the one chosen on this phone is read
+// before anything is drawn, and when the member changes it (Account → «Хэл»)
+// every screen is drawn again in it, each staying where it was.
+import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { RobotoCondensed_600SemiBold, RobotoCondensed_700Bold } from '@expo-google-fonts/roboto-condensed';
+import { loadLang } from '../data/lang';
 import { SessionProvider, useSession } from '../data/use-session';
+import { setLang } from '../i18n';
+import { useLang } from '../i18n/use-lang';
 import { color } from '../theme/tokens';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
+/** True once the language kept on this phone has been read (and taken up, when there is one). */
+function useSavedLang() {
+  const [read, setRead] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    loadLang().then((saved) => {
+      if (!alive) return;
+      if (saved) setLang(saved);
+      setRead(true);
+    });
+    return () => { alive = false; };
+  }, []);
+  return read;
+}
+
 function Gate() {
   const { state } = useSession();
+  const lang = useLang();
+  const langReady = useSavedLang();
   const [fontsReady] = useFonts({
     Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold,
     RobotoCondensed_600SemiBold, RobotoCondensed_700Bold,
   });
-  const ready = fontsReady && state !== 'loading';
+  const ready = fontsReady && langReady && state !== 'loading';
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
   if (!ready) return null;
 
   return (
     <>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ground } }}>
+      {/* A screen reads its words when it is drawn, so a new language is a new drawing of them all: the key. */}
+      <Stack key={lang} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ground } }}>
         <Stack.Protected guard={state === 'signed-in'}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="new-game" options={{ animation: 'slide_from_bottom' }} />

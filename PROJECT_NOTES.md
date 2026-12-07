@@ -183,9 +183,28 @@ Everything is in `docs/course-map.md`.
 - V2 screens so far: sign-in, Нүүр, Тоглох (games list, a game's page),
   making a game in three steps (`/new-game`), a stroke-play game's score
   entry (`/score/[id]`) and its scorecard (`/play/scorecard/[id]`, read
-  only). What changes who is in a game that exists still opens V1's page,
-  as do the other formats' score entry and cards and the printable card —
-  the table is in `apps/mobile/README.md`.
+  only), the club hub (the «Клуб» tab) and Account. What changes who is in
+  a game that exists still opens V1's page, as do the other formats' score
+  entry and cards, the printable card, and everything the hub and Account
+  lead to (the menu, an order, coaching, the members, the statistics, the
+  profile and its form, the admin console) — the table is in
+  `apps/mobile/README.md`.
+- A member's notices are counted by one rule,
+  `packages/core/src/notices.js`: one for a game however many notices are
+  about it, none for a game that has started. V1's header bell uses it
+  (`activeNotifCount`, and `renderNotifications` for what has passed); in
+  V2 it is the count on the Account tab. `scripts/test-notices.mjs` holds
+  it to what V1 counted.
+- V2 speaks Mongolian and English (V1 also Korean). The choice is made on
+  its Account screen and kept on the phone; V1's choice in the browser is a
+  separate one. A V2 screen reads its words when it is drawn, so the root
+  layout draws every screen again when the language changes
+  (`apps/mobile/README.md`, «The language»).
+- V2's club hub reads the member's food order by key, from twelve hours
+  back (`orders/` keys are `o_<ms>_…`), and only while the hub is looked
+  at — never the whole `orders/` list, which V1's «Миний захиалга» reads.
+  One member's orders alone would need an index on `createdBy`: a rules
+  change, not made.
 - Entering a casual game's card is one set of rules,
   `packages/core/src/game-card.js`: who marks whom, what «+» and «−» make
   of a hole, the hole a group opens on, who ends the round, the figure

@@ -94,6 +94,43 @@
         the team formats) still opens V1's page.
       - On a real phone, still to try: the whole screen — it has written
         no real stroke yet.
+- [ ] V2, the club hub and Account — for the owner to decide (2026-12-07;
+      see `apps/mobile/README.md`, «The club hub», «Account», «The
+      language»):
+      - **The rows open V1's pages for now**: the menu, an order,
+        coaching, the members, the statistics, the profile and its form.
+        Each becomes a screen of the app when it is rebuilt.
+      - «Мэдэгдэл» opens V1's home, where the list is under the bell: V1
+        has no page for the notices. The app's own (02) is the next
+        screen to build.
+      - The member's order is read by key, from twelve hours back: no
+        index is needed, but everyone's orders of those hours come down
+        and the app keeps the member's own. One member's orders alone
+        need an index on `orders` by `createdBy` — a change to
+        `database.rules.json`, which waits for a yes.
+      - «148 гишүүн» on the members row is not shown: it means reading
+        the whole members list each time, or a counter the server keeps
+        (a function and a deploy).
+      - Korean: V1 speaks it, the app does not (it has no dictionary).
+        Wanted in V2?
+      - «2026 оноос гишүүн» is the year the member's record was made, the
+        year V1's profile shows. If the club's membership year is another
+        one, it needs a field of its own.
+      - «Талбай · Тийтайм захиалах» and «Үйл явдал» stand under «Тун
+        удахгүй», as in V1 and the design, though the «+» already books a
+        tee time and tournaments exist: keep, rename or drop them?
+      - Whether the admin's row belongs in the app, and whether «Хэл»
+        stays on Account or moves into the settings (both in the plan).
+      - The bottom bar's rolling ball (the design's notch) is not built.
+      - On a real phone, still to try: both screens, the change of
+        language (every screen is drawn again, and where the member is
+        should stay), the in-app browser, and the phone's own browser for
+        the admin console.
+- [ ] V1 bell: a notice whose game's date or time cannot be read is listed
+      under the bell but not counted on it (`activeNoticeCount` against
+      `noticeExpired`, `packages/core/src/notices.js`, which keeps both as
+      V1 had them). Decide whether such a notice counts (found 2026-12-07;
+      V1 left as it is).
 - [ ] V1 scorer and board, found while V2's score entry was built
       (2026-12-07; V1 left as it is). Decide whether V1 follows V2:
       - Until its first tap the scorer follows the round, so a stroke

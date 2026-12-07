@@ -3,7 +3,21 @@
 // a yellow tile only for what waits on the member, navy only for live play.
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type PressableProps, type TextProps, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, font, radius, space, touch } from '../theme/tokens';
+
+/**
+ * The navy band a tab opens with: its name, under the phone's status bar.
+ * It stays where it is; what is under it scrolls.
+ */
+export function TabHeader({ title }: { title: string }) {
+  const top = useSafeAreaInsets().top;
+  return (
+    <View style={[s.header, { paddingTop: top }]}>
+      <Text style={s.headerTitle} accessibilityRole="header" numberOfLines={1}>{title}</Text>
+    </View>
+  );
+}
 
 export function Tile({ title, aside, children, tone = 'plain', style }: {
   title?: string; aside?: ReactNode; children?: ReactNode; tone?: 'plain' | 'ask' | 'live'; style?: ViewStyle;
@@ -77,6 +91,8 @@ export function Initials({ text, size = 28, tone = 'plain' }: { text: string; si
 }
 
 const s = StyleSheet.create({
+  header: { backgroundColor: color.navy, paddingHorizontal: 16 },
+  headerTitle: { fontFamily: font.display, fontSize: 22, lineHeight: 56, color: color.white, textTransform: 'uppercase', letterSpacing: 0.44 },
   tag: { borderRadius: radius.tag, paddingHorizontal: 6, paddingVertical: 2 },
   tagLive: { backgroundColor: color.red },
   tagNavy: { backgroundColor: color.navy },

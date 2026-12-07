@@ -6,15 +6,21 @@
 // The «+» is not a place to be in: it opens the wizard (app/new-game) over
 // the tabs, and the tab the member was on is still there when they come
 // back out of it.
+//
+// Account carries the count of the member's notices: V1's header bell,
+// which the app has moved to that tab (its «Мэдэгдэл» row).
 import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { View } from 'react-native';
+import { badgeText } from '../../account/account-model';
+import { useNoticeCount } from '../../account/use-notice-count';
 import { t } from '../../i18n';
 import { color, font } from '../../theme/tokens';
 import { ClubIcon, FlagIcon, HomeIcon, PlusIcon, UserIcon } from '../../ui/icons';
 
 export default function TabsLayout() {
   const router = useRouter();
+  const notices = useNoticeCount();
   return (
     <Tabs
       screenOptions={{
@@ -43,7 +49,17 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen name="club" options={{ title: t('tabClub'), tabBarIcon: ({ color: c }) => <ClubIcon color={c} /> }} />
-      <Tabs.Screen name="account" options={{ title: t('tabAccount'), tabBarIcon: ({ color: c }) => <UserIcon color={c} /> }} />
+      <Tabs.Screen
+        name="account"
+        options={{
+          title: t('tabAccount'),
+          tabBarIcon: ({ color: c }) => <UserIcon color={c} />,
+          // No badge at all for none: the bar draws one for anything but undefined.
+          tabBarBadge: badgeText(notices) || undefined,
+          tabBarBadgeStyle: { backgroundColor: color.red, fontFamily: font.textBold, fontSize: 11 },
+          tabBarAccessibilityLabel: notices > 0 ? `${t('tabAccount')}, ${t('noticesCount', { n: notices })}` : undefined,
+        }}
+      />
     </Tabs>
   );
 }

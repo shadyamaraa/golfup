@@ -7,7 +7,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BUILTIN_CIRCLES, loadCircles, type Circle } from '../../../data/circles';
 import { onGames, type Game } from '../../../data/games';
 import { onFollows } from '../../../data/members';
@@ -19,7 +18,7 @@ import { FILTERS, feed, type Filter, type GameRow, type PastRow, type Tag as Row
 import { scorecardPath } from '../../../play/scorecard-model';
 import { color, font } from '../../../theme/tokens';
 import { ArchiveIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, LockIcon } from '../../../ui/icons';
-import { Button, Chip, T, Tag, Tile } from '../../../ui/kit';
+import { Button, Chip, T, TabHeader, Tag, Tile } from '../../../ui/kit';
 
 // The archive grows for ever: it is drawn a page at a time.
 const ARCHIVE_PAGE = 30;
@@ -34,7 +33,6 @@ const TAG: Record<RowTag, { key: 'tagLive' | 'invite' | 'full' | 'open'; tone: '
 export default function Play() {
   const { member } = useSession();
   const router = useRouter();
-  const top = useSafeAreaInsets().top;
   const [games, setGames] = useState<Game[] | null>(null);
   const [follows, setFollows] = useState<Record<string, boolean>>({});
   const [circles, setCircles] = useState<Circle[]>(BUILTIN_CIRCLES);
@@ -69,9 +67,7 @@ export default function Play() {
 
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
-      <View style={[s.header, { paddingTop: top }]}>
-        <Text style={s.title} accessibilityRole="header">{t('tabPlay')}</Text>
-      </View>
+      <TabHeader title={t('tabPlay')} />
 
       <View style={s.sections} accessibilityRole="tablist">
         <View style={s.section} accessibilityRole="tab" accessibilityState={{ selected: true }}>
@@ -201,8 +197,6 @@ function ShelfHead({ icon, title, count, open, onPress }: { icon: ReactNode; tit
 }
 
 const s = StyleSheet.create({
-  header: { backgroundColor: color.navy, paddingHorizontal: 16 },
-  title: { fontFamily: font.display, fontSize: 22, lineHeight: 56, color: color.white, textTransform: 'uppercase', letterSpacing: 0.44 },
   sections: { height: 44, flexDirection: 'row', backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
   section: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   sectionText: { fontFamily: font.textBold, fontSize: 12, letterSpacing: 0.72, color: color.muted },
