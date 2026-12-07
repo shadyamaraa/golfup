@@ -1,0 +1,82 @@
+// What the home screen (01 · Нүүр) shows, worked out from the data alone so
+// it can be tested without a phone. The blocks and their order follow the
+// screen decisions in the V2 plan: main card, invitations, upcoming games,
+// Handicap Index with the last 20 scores.
+import { myComingGames, isGameLive, isMyGame, gameStartMs, isGamePast, countAllPlayers, ensureGroups } from '@ubgolf/core/game-time';
+import { ghinScoreRows, ghinDiffText } from '@ubgolf/core/ghin';
+import { formatHandicapIndex } from '../i18n/marks.ts';
+
+type AnyGame = { id: string; date?: string; time?: string; location?: string; groupSize?: number; [k: string]: any };
+type AnyNotice = { id: string; type?: string; from?: string; gameId?: string; gameDate?: string; gameTime?: string; gameLocation?: string };
+
+const DAYS_MN = ['Ня', 'Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя'];
+const DAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** The phone's own calendar day, 'YYYY-MM-DD' (not UTC's). */
+export function localDay(now: Date) {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+}
+
+export function greetingKey(now: Date): 'goodMorning' | 'goodDay' | 'goodEvening' {
+  const h = now.getHours();
+  if (h >= 4 && h < 12) return 'goodMorning';
+  if (h >= 18 || h < 4) return 'goodEvening';
+  return 'goodDay';
+}
+
+/** «Маргааш · Ня 5/16», «Өнөөдөр · Бя 5/15», «Да 5/18». */
+export function dayLabel(date: string, now: Date, words: { today: string; tomorrow: string }, lang: 'mn' | 'en' = 'mn') {
+  const d = new Date(`${date}T00:00:00`);
+  if (isNaN(d.getTime())) return date;
+  const today = new Date(now); today.setHours(0, 0, 0, 0);
+  const days = Math.round((d.getTime() - today.getTime()) / 86400000);
+  const short = `${(lang === 'en' ? DAYS_EN : DAYS_MN)[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
+  if (days === 0) return `${words.today} · ${short}`;
+  if (days === 1) return `${words.tomorrow} · ${short}`;
+  return short;
+}
+
+export type MainCard = { game: AnyGame; live: boolean; players: number; slots: number };
+
+export function mainCard(games: AnyGame[], memberId: string, now = Date.now()): MainCard | null {
+  const first = myComingGames(games, memberId, now)[0];
+  if (!first) return null;
+  const g = first.g;
+  const groups = ensureGroups(g.groups);
+  return { game: g, live: isGameLive(g, now), players: countAllPlayers(g), slots: (Number(g.groupSize) || 4) * groups.length };
+}
+
+/** Coming games after the main card's, soonest first (the home shows two). */
+export function upcoming(games: AnyGame[], memberId: string, now = Date.now()): AnyGame[] {
+  return myComingGames(games, memberId, now).slice(1).map((x: { g: AnyGame }) => x.g);
+}
+
+/**
+ * Invitations still to answer: an `invite` notice for a game that is still
+ * to be played and that the member is not already in. Newest first, one per game.
+ */
+export function openInvites(notices: AnyNotice[], games: AnyGame[], memberId: string, now = Date.now()) {
+  const byId = new Map(games.map(g => [g.id, g]));
+  const seen = new Set<string>();
+  return notices.filter((n) => {
+    if (n.type !== 'invite' || !n.gameId || seen.has(n.gameId)) return false;
+    const g = byId.get(n.gameId);
+    if (!g || isGamePast(g, now) || isNaN(gameStartMs(g)) || isMyGame(g, memberId)) return false;
+    seen.add(n.gameId);
+    return true;
+  }).map(n => ({ notice: n, game: byId.get(n.gameId!)! }));
+}
+
+export type ScoreCell = { score: string; diff: string; used: boolean };
+
+/** The Handicap Index® (as the USGA guide writes it) and the scores it is worked out from, oldest last, at most 20. */
+export function handicapBlock(hi: unknown, scores: unknown) {
+  const cells: ScoreCell[] = ghinScoreRows(scores)
+    .filter((s: any) => !s.pending)
+    .slice(0, 20)
+    .map((s: any) => ({ score: String(s.score ?? '—'), diff: ghinDiffText(s.diff) || '—', used: !!s.used }));
+  const rec = hi as { hi?: unknown; found?: boolean } | null;
+  const index = !rec || rec.found === false ? '—' : formatHandicapIndex(rec.hi);
+  return { index, cells };
+}

@@ -162,6 +162,16 @@ scoring (`COURSE_MAP_STAGE = 'all'` in `src/course-map.js`; `'admin'` /
 `'off'` take it back).
 Everything is in `docs/course-map.md`.
 
+## V2 (mobile app) — started 2026-12-07
+
+- `packages/core/` — logic shared by V1 and V2 (no DOM, no Firebase). V1
+  imports it through one-line files in `src/`; do not put a view or a store
+  call there.
+- `apps/mobile/` — the Expo app (SDK 58). Its own `package.json`; see
+  `apps/mobile/README.md`. Same Firebase project and functions as V1.
+- Handicap wording follows the USGA marks guide: `docs/handicap-terms.md`.
+- While V2 is built, V1 gets bug fixes only.
+
 ## Known Cautions
 
 - `src/app.js` is large and contains most UI logic. Keep edits focused.

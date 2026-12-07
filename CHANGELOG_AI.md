@@ -1,5 +1,40 @@
 # CHANGELOG_AI.md
 
+## 2026-12-07 (V2 step 1: monorepo, shared core, the Expo app's first screens)
+
+The owner said to start V2 on Expo, and shared the USGA's terminology and
+marks guide to be followed from the start.
+
+- **`packages/core`** (`@ubgolf/core`): 21 modules with no DOM and no
+  Firebase moved out of `src/` — handicap, game formats, match play, stroke
+  play, stableford, GHIN, courses, coaching, sign-in helpers, the member
+  record, config. `src/<name>.js` is now a one-line re-export, so no V1 view
+  or test import changed. New `game-time.js` holds the game-time rules that
+  were inside `src/app.js` (start, live, past, whose game), with
+  `scripts/test-game-time.mjs`.
+- **`apps/mobile`**: Expo SDK 58, React Native 0.88, TypeScript, Expo Router.
+  Not an npm workspace — it has its own `package.json` and lockfile, links
+  the core as a `file:` dependency, and the root `npm ci` / `npm run build`
+  (and both deploy workflows) do not touch it.
+  - Sign-in the V1 way: `phoneVerifyStart` / `phoneVerifyCheck` (SMS to
+    144773) and `passwordLogin`; the custom token's `memberId` claim is the
+    session, kept in AsyncStorage.
+  - 01 · Нүүр from the agreed design (B · Tour): next game, invitations,
+    upcoming, Handicap Index® with the last 20 scores. The other four tabs
+    open the V1 page.
+  - Data only through `src/data/*`; tokens in `src/theme/tokens.ts`.
+- **Handicap terms**: `docs/handicap-terms.md` and
+  `apps/mobile/src/i18n/marks.ts` — the marks with their symbols, never
+  translated or suffixed; a Handicap Index® to one decimal with «+»; the
+  trademark notice on Account. The design canvas and both prototypes were
+  brought in line (the table is in the doc).
+- Nothing in `functions/`, `database.rules.json`, `firebase.json` or the
+  workflows changed. V1's own wording is unchanged.
+- Checks: `npm run test:mp` 744 pass; `npm run build` passes; in
+  `apps/mobile` `tsc --noEmit` clean, `npm test` 9 pass, `expo export` for
+  web and Android bundles; the sign-in screen and the home (with sample
+  data) seen in a headless browser at 390 px.
+
 ## 2026-12-04 (Course map: the green slope is a switch too)
 
 The owner asked for the «Green» slope view to be switched from the admin
