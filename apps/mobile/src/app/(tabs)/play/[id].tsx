@@ -19,10 +19,16 @@
 // What the page shows afterwards is the game itself, read live — nothing is
 // drawn ahead of the database.
 //
+// The money of a tee-time booking — the member's own green fee, and for the
+// organiser the booking's total — is what the club last said, kept on the
+// game. While the page is looked at the club is asked again, and its answer
+// is written on the game for every player's page (src/play/
+// use-booking-money.ts): that is how a seat taken in the app gets its price.
+//
 // Inviting, adding a player and editing still happen on V1's page, which
 // those buttons open. So does score entry of the other formats.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WEATHER_SOURCE } from '@ubgolf/core/weather';
@@ -40,6 +46,7 @@ import { money } from '../../../i18n/money';
 import { gamePage, memberIdsOf, shareText, type Flight, type PlayerRow } from '../../../play/game-model';
 import { refusalText } from '../../../play/join-model';
 import { scorecardPath } from '../../../play/scorecard-model';
+import { useBookingMoney } from '../../../play/use-booking-money';
 import { wantsWeather, weatherBlock, type WeatherBlock } from '../../../play/weather-model';
 import { scoreEntryPath } from '../../../score/score-model';
 import { color, font, touch } from '../../../theme/tokens';
@@ -86,6 +93,9 @@ export default function GameScreen() {
   useEffect(() => (memberId ? onFollowers(memberId, setFollowers) : undefined), [memberId]);
   useEffect(() => { loadCircles().then(setCircles); }, []);
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(timer); }, []);
+  // The club is asked what the tee-time booking costs and who has paid, and
+  // its answer is kept on the game — which is where the page reads it from.
+  const { ask: moneyAsk, readAt: moneyReadAt } = useBookingMoney(game, member);
 
   // The names on the page: only the members this game mentions are read, and
   // read again when who they are changes — not on every score entered.
@@ -114,8 +124,8 @@ export default function GameScreen() {
     [game, forecast, wxKey, now, lang],
   );
   const page = useMemo(
-    () => (game && member ? gamePage(game, { viewer: member, members, follows, followers, circles, now, t }) : null),
-    [game, member, members, follows, followers, circles, now],
+    () => (game && member ? gamePage(game, { viewer: member, members, follows, followers, circles, now, money: moneyAsk, moneyReadAt, t }) : null),
+    [game, member, members, follows, followers, circles, now, moneyAsk, moneyReadAt],
   );
   const words = { today: t('today'), tomorrow: t('tomorrow') };
   // Opened from the list or from the home screen, the list is underneath; opened by its address alone, it is put there.
@@ -245,7 +255,7 @@ export default function GameScreen() {
           </Tile>
         )}
 
-        {page.mySeat && (
+        {page.mySeat && (typeof page.mySeat === 'object' ? (
           <Tile tone={page.mySeat.paid ? 'plain' : 'ask'}>
             <View style={{ gap: 2 }}>
               <Text style={s.tileTitle} accessibilityRole="header">{t('yourGreenFee')}</Text>
@@ -255,7 +265,18 @@ export default function GameScreen() {
                 : <T kind="small" style={{ fontFamily: font.textSemi, color: color.red }}>{`${t('bookSeatUnpaid')} · ${t('bookPayAtClubhouse')}`}</T>}
             </View>
           </Tile>
-        )}
+        ) : (
+          // A seat taken since the club's seats were last read: its price is on its way, or could not be had.
+          <Tile tone="ask">
+            <View style={{ gap: 2 }}>
+              <View style={s.codeRow}>
+                <Text style={s.tileTitle} accessibilityRole="header">{t('yourGreenFee')}</Text>
+                {page.mySeat === 'asking' && <ActivityIndicator color={color.muted} />}
+              </View>
+              <Text style={s.feeState} accessibilityLiveRegion="polite">{t(page.mySeat === 'asking' ? 'feeAsking' : 'feeUnknown')}</Text>
+            </View>
+          </Tile>
+        ))}
 
         {page.syncFailed && (
           <Tile tone="ask">
@@ -274,6 +295,20 @@ export default function GameScreen() {
               <Text style={s.tileTitle} accessibilityRole="header">{t('bookCode')}</Text>
               <Text style={s.code} selectable>{page.bookingCode}</Text>
             </View>
+            {page.bookingMoney && (typeof page.bookingMoney === 'object' ? (
+              <View style={{ gap: 2 }}>
+                <View style={s.codeRow}>
+                  <Text style={s.totalLabel}>{t('orderTotal')}</Text>
+                  <Text style={s.total}>{money(page.bookingMoney.total)}</Text>
+                </View>
+                {page.bookingMoney.detail ? <T kind="small">{page.bookingMoney.detail}</T> : null}
+              </View>
+            ) : (
+              <View style={s.codeRow}>
+                <Text style={[s.feeState, { flex: 1 }]} accessibilityLiveRegion="polite">{t(page.bookingMoney === 'asking' ? 'feeAsking' : 'feeUnknown')}</Text>
+                {page.bookingMoney === 'asking' && <ActivityIndicator color={color.muted} />}
+              </View>
+            ))}
           </Tile>
         )}
 
@@ -559,6 +594,9 @@ const s = StyleSheet.create({
   fee: { fontFamily: font.display, fontSize: 24, lineHeight: 28, color: color.ink, fontVariant: ['tabular-nums'] },
   codeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   code: { fontFamily: font.display, fontSize: 20, lineHeight: 24, letterSpacing: 2, color: color.ink },
+  feeState: { fontFamily: font.textMedium, fontSize: 13, lineHeight: 18, color: color.ink },
+  totalLabel: { fontFamily: font.textSemi, fontSize: 14, lineHeight: 20, color: color.ink },
+  total: { fontFamily: font.display, fontSize: 20, lineHeight: 24, color: color.ink, fontVariant: ['tabular-nums'] },
   shelf: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingTop: 14 },
   shelfHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 },
   count: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 22, color: color.muted, fontVariant: ['tabular-nums'] },

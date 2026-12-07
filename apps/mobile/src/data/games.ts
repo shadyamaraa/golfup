@@ -36,8 +36,31 @@ export type Game = {
   bookingId?: string | number;
   bookingCode?: string | number;                          // what the clubhouse asks the organiser for
   bookingCancelled?: boolean;
-  bookingQuote?: { due?: Record<string, number>; paid?: Record<string, boolean> };
+  bookingQuote?: BookingQuote;
+  bookingPaid?: boolean;                                  // the club says every seat is paid
+  paidAt?: string | null;
+  paidAmount?: number | null;
   [k: string]: unknown;
+};
+
+/**
+ * A tee-time booking's money as the club last told it, kept on the game so
+ * that every player's page shows it (@ubgolf/core/booking-sync,
+ * bookingQuoteOf). The database keeps no null and no empty map: any part the
+ * club did not say is simply not there.
+ */
+export type BookingQuote = {
+  amount?: number;                    // the club's total
+  unit?: number | null;               // one seat, and a club member's seat
+  memberUnit?: number | null;
+  seats?: number | null;
+  customerType?: string | null;       // whose rate the booker has: 'member' | 'guest'
+  paidSeats?: number | null;
+  balanceDue?: number | null;
+  allPaid?: boolean;
+  due?: Record<string, number>;       // what each player owes, by member id
+  paid?: Record<string, boolean>;     // who has paid
+  at?: number;                        // when the club was asked
 };
 
 export function onGames(cb: (games: Game[]) => void) {
@@ -112,6 +135,23 @@ export async function leaveWaitingList(gameId: string, memberId: string): Promis
     const rest = list.filter(p => p.id !== memberId);
     return rest.length === list.length ? undefined : rest;   // not on it: nothing is written
   }, { applyLocally: false });
+}
+
+/** What the club says of a game's booking, as the game keeps it: the quote, and the paid flag with its two fields. */
+export type BookingMoneyFields = Partial<Pick<Game, 'bookingQuote' | 'bookingPaid' | 'paidAt' | 'paidAmount'>>;
+const MONEY_FIELDS = ['bookingQuote', 'bookingPaid', 'paidAt', 'paidAmount'] as const;
+
+/**
+ * Keep on a game what the club says of its booking's money — where V1 keeps
+ * it, in one write (V1: store.saveBookingQuote, markBookingPaid,
+ * markBookingUnpaid). Those four fields and no other: whatever else it is
+ * handed is left out, and the rest of the game is not touched.
+ *
+ * This writes on a real game: the app has no test database.
+ */
+export function saveBookingMoney(gameId: string, fields: BookingMoneyFields): Promise<void> {
+  const kept = Object.fromEntries(MONEY_FIELDS.filter(key => fields[key] !== undefined).map(key => [key, fields[key]]));
+  return Object.keys(kept).length ? update(ref(db, `games/${gameId}`), kept) : Promise.resolve();
 }
 
 /** A new game's record, written as V1 writes one: an update at games/{id}. */

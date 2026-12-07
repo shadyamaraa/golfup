@@ -22,7 +22,7 @@ No developer account is needed to run it in Expo Go or a simulator.
 | `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry) and `scorecard/[id]` (the card, when score entry opens it). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, and a game's scorecard (`scorecard/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it |
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*` |
 | `src/home/` | The home screen's rules, as plain functions with tests |
-| `src/play/` | The games list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; and the scorecard's screen, which two routes show |
+| `src/play/` | The games list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; the scorecard's screen, which two routes show; and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/club/` | The club hub's rules (`club-model.ts`, with tests): the member's food order that is on its way, the news, and V1's page for each part not rebuilt yet |
@@ -37,10 +37,15 @@ No developer account is needed to run it in Expo Go or a simulator.
 Shared logic (formats, GHIN®, sign-in helpers, game times, the games
 list's rules, a game's card and how a hole is entered on it, how a forecast
 is read, what making a game means, who sits where in a game and what
-joining or leaving one means, how a score card's contests are ranked, a QR
-code, where a hole's map opens, how a member's notices are counted and
-folded into rows) comes from `packages/core` as
-`@ubgolf/core/<module>`; V1 uses the same files.
+joining or leaving one means, when a game's page asks the club about its
+booking's money and what the answer changes on the game, how a score
+card's contests are ranked, a QR code, where a hole's map opens, how a
+member's notices are counted and folded into rows) comes from
+`packages/core` as `@ubgolf/core/<module>`. V1 runs on the same files, but
+for four the app alone uses so far: `qr.js`, and `game-create.js`,
+`game-join.js` and `booking-money.js`, which hold what V1's own pages still
+do in their own lines — each with a test that checks it against those
+lines.
 
 ## What works
 
@@ -61,11 +66,14 @@ folded into rows) comes from `packages/core` as
   own rules, shared in `packages/core/src/game-list.js`.
 - 04 · Тоглолтын хуудас, a game's page (`/play/[id]`), read live: tee time,
   course, format, organiser; the member's place on the waiting list; their
-  green fee on a booked tee time and the organiser's booking code; the
-  flights with each player's card so far; the waiting list; the weather at
-  tee time; notes; invitations. Following a player and the share sheet
-  work here, and so do **joining the game and leaving it**. **What they
-  change is real** — see «Joining a game and leaving it» below.
+  green fee on a booked tee time, and for the organiser the booking code
+  with the booking's total; the flights with each player's card so far; the
+  waiting list; the weather at tee time; notes; invitations. Following a
+  player and the share sheet work here, and so do **joining the game and
+  leaving it**. **What they change is real** — see «Joining a game and
+  leaving it» below. On a booked tee time the page **asks the club what the
+  booking costs and who has paid, and writes the answer on the game** — see
+  «The booking's money» below.
 - 04b · Нэгдэх ба төлбөр (`/join/[id]`): the step before joining a game
   with a tee time booked at the club — the game, what a seat costs as the
   club says it now, how it is paid, and «Нэгдэх».
@@ -453,17 +461,147 @@ Where it parts from the design (04b):
 
 What is not there yet:
 
-- **«Таны green fee» on the game's page after a join made in the app.** The
-  page shows what the game records of the booking's money (`bookingQuote`),
-  and it is V1's game page that asks the club and writes it there. So a
-  member who joined in the app sees their fee on the step, and on the page
-  only once somebody in the game has opened it in V1. The app asking the
-  club itself is the next step.
 - **What the organiser does to a roster** — inviting, adding, removing or
   moving a player — is still V1's page.
 - **A member who gets a seat because someone left** is told only that the
   other left («… тоглолтоос гарлаа»), as in V1. A notice of their own is a
   new kind of notice, which the server would have to know.
+
+## The booking's money (04)
+
+**It is real.** On a game with a tee time booked, the game's page asks the
+club's booking system what the booking costs and who has paid, and writes
+the answer on the game, in the database V1 uses: `bookingQuote`, and with
+it `bookingPaid`, `paidAt` and `paidAmount` when the club's «all paid»
+changes. Every player's page shows what is written there, V1's too. There
+is no test system on either side. It was tried with the data layer
+replaced, never against the club's system and never on a real game. Asking
+is a read at the club, but not an idle one: asked for a booking's payment
+status, the club looks at its own payments again.
+
+Why the page asks: what each player owes is the club's to say, and a game
+knows it only once somebody's page has asked. Until this step that was V1's
+page alone, so a member who joined in the app saw their fee on the step
+before joining and then not on the page.
+
+The rule is what V1's page does (`refreshBookingMoney` and the lines around
+it in `src/app.js`), written out in `packages/core/src/booking-money.js`,
+pure: the clock, the club's system and the database are passed in.
+`scripts/test-booking-money.mjs` keeps V1's own lines as they stood on
+2026-12-07 and checks the file against them: who asks, the half minute,
+what is written for every answer the club can give, the organiser's line.
+V1's page is not rewired to the file; a rule changed there is changed in
+the file too.
+
+**Who asks, and when** (`asksBookingMoney`, `bookingMoneyDue`). As in V1:
+the page of the organiser, of a player in the game — seated or waiting —
+and of an admin, on a game whose booking the club still holds, until the
+roster closes an hour after the tee time; a game that has closed is asked
+only while it has no price at all. The page asks when it is opened or come
+back to, when the game changes under it, and when the app is brought back
+to the front with the page open (`src/play/use-booking-money.ts`); a page
+covered by another screen does not ask. From one phone the club is asked
+about a game at most once in half a minute, whichever screen is looking
+(`src/data/money-asks.ts` keeps the questions apart from any screen, and
+has tests) — and at once, half minute or not, when the club has just been
+given the game's players: a `players_sync_ok` line on the game's booking
+log, which the app and V1 both write.
+
+**What is asked** (`loadBookingMoney` in `src/data/booking.ts`): the two
+reads V1's page makes, through the same function of V1's server — the
+booking's payment status, which lists each seat with its price and
+whether it is paid, and the booking's own record. Each is given half a
+minute to answer. The club knows a seat by its phone number, so
+the players' own records are read then and there (`loadBookingPeople`), as
+they are when the club is sent the list.
+
+**What is written** (`bookingMoneyUpdate`; `saveBookingMoney` in
+`src/data/games.ts`). When the answers are in, the game is read once more
+and the write is decided on that copy: the quote, when it says something
+the game does not hold already — the club's total, a seat's price and a
+club member's, the number of seats and how many are paid, and by member id
+what each player owes and who has paid; no phone number is kept — stamped
+with the time; and the paid flag, turned on when the club says every seat
+is paid and off again when it no longer does. It is one write of those
+four fields; nothing else on the game is touched. Nothing is written when
+the answer says nothing new; when the club's payment status went
+unanswered and the game has a price already (with none, the booking's
+record alone fills in the total); when a player's record cannot be read;
+for a game that is gone by then, or whose booking was cancelled or is
+another one; or when a newer question about the game has been put since.
+
+**On the page.**
+
+- **«Таны green fee»**, for a player with a seat: what the club says the
+  seat costs, and «Төлсөн» or «Төлөгдөөгүй · clubhouse дээр төлнө». Until
+  the club's seats have been read since the member got theirs, the tile
+  says what the question is doing: «Үнийг клубээс асууж байна…», or «Үнийг
+  клубээс уншиж чадсангүй. Clubhouse дээр лавлана уу.» when the club could
+  not say. Once they have been read, a seat the club names no price for —
+  one the club was never told of, say — says nothing: the tile about the
+  club's booking is what speaks then.
+- **Under the booking code**, for the organiser alone, V1's line: «Нийт
+  дүн» with the club's total, and in small what it is made of and how many
+  seats are paid — «2 × 180,000₮ · төлсөн 1/2»; «3 суудал · төлсөн 0/3»
+  when members and guests pay different prices; «Зочны үнэ · төлсөн 0/1»
+  while the booker is the only seat. Until the club has been read, the same
+  two lines as above stand in its place.
+- A price on the page stays where it is while the club is asked again, and
+  when it cannot be: only an answer changes it.
+
+How the page knows the club's seats have been read since the member got
+theirs (`gamePage` in `src/play/game-model.ts`). The seats were read when
+the quote on the game was taken, if the club's payment status had a part
+in it — one made from the booking's record alone holds no seats — or when
+this phone's own last answered question was put: an answer that says
+nothing new is not written, and leaves no other trace. A seat is the
+member's from when they took it, and new to the club from when the club
+was last given the game's players (`clubToldAt`, the booking log again):
+that is when a member who moved up from the waiting list got theirs. These
+times are taken on different phones' clocks, so a phone whose clock is
+wrong can show «асууж байна…» once too often, or not at all; the price
+itself does not depend on it.
+
+Where it parts from V1's page, on purpose:
+
+- **A change of players asks the club once it has them.** V1 asks again
+  two and a half seconds after the number of players changed, hoping its
+  list has reached the club by then. An answer about a list the club has
+  not been given names nobody's new seat, and can hand a newcomer the seat
+  of the player they replaced. The app asks when the line that says the
+  list arrived appears. (The question put every half minute can still fall
+  between a change and its list, in both apps; the next answer puts it
+  right.)
+- **The write is decided on the database's copy of the game** when the
+  club's answer is in, not on what the page saw when it asked; and nothing
+  is written for a game that is gone, or whose booking was cancelled or
+  replaced meanwhile.
+- **One write.** V1 makes two, the paid flag and the quote.
+- **The seats are told apart by the members' own records or not at all.**
+  V1 uses whatever names and numbers its page holds.
+- **A newer question takes over** from one still waiting, so an old answer
+  that arrives late is not written over a newer one.
+- **The page says when the price could not be read.** V1's line for the
+  organiser goes on saying «Үнэ шалгаж байна…», and a player is told
+  nothing until there is a price.
+- **«Нийт дүн»** is the label, under the code; V1 writes «MTBogd-ийн бодит
+  үнэ: …» in one line. What follows it is V1's line, a single seat not
+  written out as «1 × …».
+
+Where it parts from the design (04): the design draws «Таны green fee»
+with its amount. The two states before there is one, the booking code's
+tile and the total under it are not in it.
+
+What is not there yet:
+
+- **Paying a seat by QPay** — switched off in V1 too. «Төлөгдөөгүй ·
+  clubhouse дээр төлнө» is all an unpaid seat says.
+- **Whose seats are paid.** The organiser is told how many, as in V1. The
+  game holds who (`bookingQuote.paid`); whether the organiser should see it
+  beside each player is the owner's to decide.
+- **A write the database refuses** is not said: the club answered, and the
+  page goes on showing what the game holds. The database's rules refuse no
+  write to a game today.
 
 ## Making a game (05)
 
@@ -994,6 +1132,20 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   organiser; three presses at once. The club's booking system was not
   called. The phone's back gesture and back button on the step were not
   tried.
+- **The booking's money has been asked of no real club and written on no
+  real game.** The game's page was driven in a browser with the data layer
+  replaced — a stand-in club that holds each booking's players and their
+  payments — at 390 and 320 points wide, in both languages: a seat taken in
+  the app getting its price; the organiser's total; another member's seat,
+  before and after the club is given the list; the half minute; a seat
+  marked paid at the clubhouse, every seat paid, and one unpaid again; the
+  page under the score-entry screen, and come back to; a slow club; no
+  answer, half an answer, an answer with no seat prices and one with no
+  price at all; a write the database refuses; members' records, and a game,
+  that cannot be read; a list that never reached the club; a member moved
+  up from the waiting list; a game that has closed; an admin. The app
+  brought back to the front was tried only as a browser tab hidden and
+  shown again; on a phone that is told by other code.
 - **The bottom bar's rolling ball** (the design's notch under the chosen
   tab) is not built; the bar is plain navy.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,

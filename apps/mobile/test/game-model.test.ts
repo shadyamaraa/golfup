@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Game } from '../src/data/games.ts';
 import { t } from '../src/i18n/index.ts';
-import { LOCK_AFTER_MS, gamePage, joinStep, memberIdsOf, shareText } from '../src/play/game-model.ts';
+import { LOCK_AFTER_MS, gamePage, joinStep, memberIdsOf, moneyDetail, shareText } from '../src/play/game-model.ts';
 
 const at = (iso: string) => new Date(iso).getTime();
 const before = at('2026-05-15T08:00:00');   // the morning before the game
@@ -321,12 +321,135 @@ test('the member\'s own green fee on a booked tee time, as MTBogd last told it',
   assert.equal(page(game({ bookingId: 5512 })).mySeat, null);                          // MTBogd has not said yet
 });
 
+test('a seat the club has not been asked about since it was taken: its price is said to be on its way, or not to be had', () => {
+  const seated = (joinedAt?: number, over: Partial<Game> = {}) =>
+    game({ bookingId: 5512, groups: [[P('org', 'Ганзориг')], [{ id: 'me', name: 'Би', joinedAt }]], ...over });
+  // No quote on the game yet.
+  assert.equal(page(seated(100)).mySeat, null, 'nobody is asking: nothing to say');
+  assert.equal(page(seated(100), { money: null }).mySeat, null);
+  assert.equal(page(seated(100), { money: 'asking' }).mySeat, 'asking');
+  assert.equal(page(seated(100), { money: 'failed' }).mySeat, 'unknown');
+  // A quote taken before the member sat down says nothing of their seat.
+  const older = seated(100, { bookingQuote: { amount: 180000, paidSeats: 0, due: { org: 180000 }, at: 99 } });
+  assert.equal(page(older, { money: 'asking' }).mySeat, 'asking');
+  assert.equal(page(older, { money: 'failed' }).mySeat, 'unknown');
+  assert.equal(page(older).mySeat, null);
+  // The club's seats read since, and it named no price for this one: nothing is said, whether it is being asked again or not.
+  for (const at of [100, 101]) {
+    for (const paidSeats of [0, 1]) {
+      const since = seated(100, { bookingQuote: { amount: 500000, paidSeats, at } });
+      assert.equal(page(since, { money: 'asking' }).mySeat, null);
+      assert.equal(page(since, { money: 'failed' }).mySeat, null);
+    }
+  }
+  // A quote made from the booking's record alone — the club could not say who has paid — holds no list of seats:
+  // however new it is, the seat has not been asked about.
+  const recordOnly = seated(100, { bookingQuote: { amount: 480000, unit: 180000, memberUnit: 120000, seats: 3, at: 101 } });
+  assert.equal(page(recordOnly, { money: 'failed' }).mySeat, 'unknown');
+  assert.equal(page(recordOnly, { money: 'asking' }).mySeat, 'asking');
+  assert.equal(page(recordOnly).mySeat, null);
+  // A price already known stays where it is while the club is asked again, and when it cannot be.
+  const priced = seated(100, { bookingQuote: { amount: 360000, due: { me: 180000 }, at: 50 } });
+  assert.deepEqual(page(priced, { money: 'asking' }).mySeat, { amount: 180000, paid: false });
+  assert.deepEqual(page(priced, { money: 'failed' }).mySeat, { amount: 180000, paid: false });
+  // The phone's own question, answered: an answer that said nothing new is not written, and the quote on the game
+  // stays as old as it was. If that question was put since the seat was taken, the seats have been read — and the
+  // club names no price for this one.
+  for (const state of ['asking', 'failed'] as const) {
+    assert.equal(page(older, { money: state, moneyReadAt: 100 }).mySeat, null);
+    assert.equal(page(older, { money: state, moneyReadAt: 101 }).mySeat, null);
+    assert.equal(page(seated(100), { money: state, moneyReadAt: 100 }).mySeat, null, 'with no quote on the game at all');
+    assert.equal(page(recordOnly, { money: state, moneyReadAt: 102 }).mySeat, null);
+  }
+  // One put before the seat was taken told nothing of it.
+  assert.equal(page(older, { money: 'asking', moneyReadAt: 99 }).mySeat, 'asking');
+  assert.equal(page(older, { money: 'failed', moneyReadAt: 99 }).mySeat, 'unknown');
+  assert.equal(page(seated(100), { money: 'asking', moneyReadAt: 99 }).mySeat, 'asking');
+  // The club given the players again since its seats were last read — somebody left, and the first to wait got
+  // the seat, keeping the time they joined the list: the quote is from before that list.
+  const toldAt = (at: number, event = 'players_sync_ok') => ({ bookingLog: { '-L1': { at: 60, event: 'players_sync_ok' }, '-L2': { at, event } } });
+  const movedUp = seated(50, { bookingQuote: { amount: 360000, paidSeats: 0, due: { org: 180000 }, at: 100 }, ...toldAt(150) });
+  assert.equal(page(movedUp, { money: 'asking' }).mySeat, 'asking');
+  assert.equal(page(movedUp, { money: 'failed' }).mySeat, 'unknown');
+  assert.equal(page(movedUp, { money: 'asking', moneyReadAt: 149 }).mySeat, 'asking');
+  assert.equal(page(movedUp, { money: 'asking', moneyReadAt: 150 }).mySeat, null, 'read since');
+  assert.equal(page({ ...movedUp, bookingQuote: { ...movedUp.bookingQuote, at: 150 } }, { money: 'asking' }).mySeat, null, 'a quote since');
+  // A list that did not get there is not one the club has; one from before the quote changes nothing.
+  assert.equal(page({ ...movedUp, ...toldAt(150, 'players_sync_failed') }, { money: 'asking' }).mySeat, null);
+  assert.equal(page({ ...movedUp, ...toldAt(100) }, { money: 'asking' }).mySeat, null);
+  // A seat with no time of its own — an old game's — is owed a price only while the game has no quote at all.
+  assert.equal(page(seated(undefined), { money: 'asking' }).mySeat, 'asking');
+  assert.equal(page(seated(undefined, { bookingQuote: { amount: 500000, paidSeats: 0, at: 5 } }), { money: 'asking' }).mySeat, null);
+  assert.equal(page(seated(undefined), { money: 'asking', moneyReadAt: 5 }).mySeat, null, 'or once the phone has had an answer');
+  // A quote that does not say when it was taken counts for nothing.
+  assert.equal(page(seated(100, { bookingQuote: { amount: 500000, paidSeats: 0 } }), { money: 'asking' }).mySeat, 'asking');
+});
+
+test('no price is owed to one who only waits, to one who is not in the game, or where the club holds no booking', () => {
+  const waiting = game({ bookingId: 5512, groups: [[P('org')]], waitingList: [{ id: 'me', name: 'Би', joinedAt: 100 }] });
+  assert.equal(page(waiting, { money: 'asking' }).mySeat, null);
+  assert.equal(page(game({ bookingId: 5512 }), { viewer: { id: 'x' }, money: 'asking' }).mySeat, null);
+  assert.equal(page(game(), { money: 'asking' }).mySeat, null);
+  assert.equal(page(game({ bookingId: 5512, bookingCancelled: true }), { money: 'asking' }).mySeat, null);
+  assert.equal(page(game({ bookingId: 5512, bookingCancelled: true }), { money: 'failed' }).mySeat, null);
+});
+
 test('the booking code is the organiser\'s alone', () => {
   const booked = game({ bookingId: 5512, bookingCode: 'K7Q2M' });
   assert.equal(page(booked, { viewer: { id: 'org' } }).bookingCode, 'K7Q2M');
   assert.equal(page(booked).bookingCode, null);
   assert.equal(page(booked, { viewer: { id: 'adm', role: 'admin' } }).bookingCode, null);
   assert.equal(page(game(), { viewer: { id: 'org' } }).bookingCode, null);
+});
+
+test('the booking\'s total stands under its code, for the organiser alone: what it is made of and the seats paid', () => {
+  const quote = { amount: 760000, unit: 380000, memberUnit: 300000, seats: 2, customerType: 'guest', paidSeats: 1, balanceDue: 380000, due: { org: 380000, a: 380000 }, paid: { a: true }, at: 5 };
+  const booked = game({ bookingId: 5512, bookingCode: 'K7Q2M', bookingQuote: quote });
+  const org = { viewer: { id: 'org' } };
+  assert.deepEqual(page(booked, org).bookingMoney, { total: 760000, detail: '2 × 380,000₮ · төлсөн 1/2' });
+  // It stays as it is while the club is asked again, and when it cannot be.
+  assert.deepEqual(page(booked, { ...org, money: 'asking' }).bookingMoney, { total: 760000, detail: '2 × 380,000₮ · төлсөн 1/2' });
+  assert.deepEqual(page(booked, { ...org, money: 'failed' }).bookingMoney, { total: 760000, detail: '2 × 380,000₮ · төлсөн 1/2' });
+  // Nobody else is told: not a player, not an admin.
+  assert.equal(page(booked).bookingMoney, null);
+  assert.equal(page(booked, { viewer: { id: 'adm', role: 'admin' } }).bookingMoney, null);
+  // With no code there is no block for it to stand in.
+  assert.equal(page(game({ bookingId: 5512, bookingQuote: quote }), org).bookingMoney, null);
+  // A booking the club has cancelled keeps what was last known, as on V1's page.
+  assert.deepEqual(page({ ...booked, bookingCancelled: true }, org).bookingMoney, { total: 760000, detail: '2 × 380,000₮ · төлсөн 1/2' });
+  // Paid before the app kept a quote: what was paid is the total.
+  assert.deepEqual(page(game({ bookingId: 5512, bookingCode: 'K7Q2M', bookingPaid: true, paidAmount: 500000 }), org).bookingMoney, { total: 500000, detail: null });
+});
+
+test('until the club has been read, the organiser is told what the page\'s own question is doing', () => {
+  const booked = game({ bookingId: 5512, bookingCode: 'K7Q2M' });
+  const org = { viewer: { id: 'org' } };
+  assert.equal(page(booked, org).bookingMoney, null);
+  assert.equal(page(booked, { ...org, money: 'asking' }).bookingMoney, 'asking');
+  assert.equal(page(booked, { ...org, money: 'failed' }).bookingMoney, 'unknown');
+  // The club answered, and named no price for the booking: there is nothing to wait for, now or when it is asked again.
+  assert.equal(page(booked, { ...org, money: 'asking', moneyReadAt: 5 }).bookingMoney, null);
+  assert.equal(page(booked, { ...org, money: 'failed', moneyReadAt: 5 }).bookingMoney, null);
+  // A quote with no total is not one.
+  assert.equal(page({ ...booked, bookingQuote: { due: { a: 180000 }, at: 5 } }, { ...org, money: 'asking' }).bookingMoney, 'asking');
+  // Nothing is being asked about a booking the club has cancelled.
+  assert.equal(page({ ...booked, bookingCancelled: true }, { ...org, money: 'asking' }).bookingMoney, null);
+  assert.equal(page(booked, { money: 'asking' }).bookingMoney, null, 'a player is not told');
+  // With no code there is no block to say it in.
+  assert.equal(page(game({ bookingId: 5512 }), { ...org, money: 'asking' }).bookingMoney, null);
+});
+
+test('what a total is made of, in a line', () => {
+  const line = (over: object) => ({ total: 760000, split: null, rate: null, paid: null, ...over }) as Parameters<typeof moneyDetail>[0];
+  assert.equal(moneyDetail(line({}), t), null);
+  assert.equal(moneyDetail(line({ split: { seats: 2, each: 380000 } }), t), '2 × 380,000₮');
+  // Members and guests on one booking pay different seats: only how many there are.
+  assert.equal(moneyDetail(line({ split: { seats: 3, each: null }, paid: { seats: 1, of: 3 } }), t), '3 суудал · төлсөн 1/3');
+  // The booker alone: whose rate it is, and one seat is not written out as «1 × …».
+  assert.equal(moneyDetail(line({ split: { seats: 1, each: 300000 }, rate: 'member', paid: { seats: 0, of: 1 } }), t), 'Гишүүний үнэ · төлсөн 0/1');
+  assert.equal(moneyDetail(line({ split: { seats: 1, each: 380000 }, rate: 'guest' }), t), 'Зочны үнэ');
+  assert.equal(moneyDetail(line({ paid: { seats: 2, of: 2 } }), t), 'Төлсөн 2/2');
+  assert.equal(moneyDetail(line({ split: { seats: 1, each: null } }), t), null);
 });
 
 test('the names a page needs: players, the waiting, the organiser — and the invited, for the organiser', () => {

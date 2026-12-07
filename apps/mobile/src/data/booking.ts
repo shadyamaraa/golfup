@@ -102,3 +102,26 @@ export async function loadSeatPrice(bookingId: string | number): Promise<SeatPri
   return (bookingPrice(booking.status === 'fulfilled' ? booking.value : null)
     || bookingPrice(status.status === 'fulfilled' ? status.value : null)) as SeatPrice | null;
 }
+
+/** What the club answers about a booking's money: each half null when that question went unanswered. */
+export type BookingMoney = { status: object | null; booking: object | null };
+
+/**
+ * What the club says of a booking's money, asked now, the way V1's game page
+ * asks (refreshBookingMoney): its payment status — what each seat costs and
+ * which are paid — and its own record of the booking. Either half is null
+ * when that question got no answer in time, or an answer that is no record;
+ * this never rejects.
+ *
+ * Nothing in the app's database is changed by asking. At the club, being
+ * asked for the status makes it look at its own payments again.
+ */
+export async function loadBookingMoney(bookingId: string | number): Promise<BookingMoney> {
+  const [status, booking] = await Promise.allSettled([
+    within(SHEET_WAIT_MS, getQpayStatus(bookingId)),
+    within(SHEET_WAIT_MS, getBooking(bookingId)),
+  ]);
+  const said = (answer: PromiseSettledResult<unknown>) =>
+    (answer.status === 'fulfilled' && answer.value && typeof answer.value === 'object' ? answer.value : null);
+  return { status: said(status), booking: said(booking) };
+}

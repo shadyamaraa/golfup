@@ -179,12 +179,6 @@
         is switched on (the plan's question for 04b). Built: the seat
         first, paid at the clubhouse, as V1 does today; «QPay» is drawn
         as «Удахгүй».
-      - **«Таны green fee» on the game's page after a join made in the
-        app** appears only once somebody in the game has opened its page
-        in V1: it is V1's page that asks the club what the booking costs
-        and who has paid, and writes the answer on the game
-        (`bookingQuote`). The app asking the club itself is the next
-        step planned.
       - **The last player leaving a booked game** sends the club an
         empty list of players, in V1 and in V2; the booking itself
         stays. Should the booking be cancelled then, or the last player
@@ -217,6 +211,49 @@
       - On a real phone, still to try: all of it — no real game has been
         joined or left from the app, and the club's booking system has
         not been called.
+- [ ] V2, the booking's money on a game's page — for the owner to decide
+      (2026-12-07; see `apps/mobile/README.md`, «The booking's money»).
+      Built: on a booked tee time the page asks the club what the
+      booking costs and who has paid, and writes the answer on the game,
+      as V1's page does — so «Таны green fee» stands on the page after a
+      join made in the app.
+      - **Whose seats are paid.** The organiser is told how many
+        («төлсөн 1/3»), as in V1. The game holds who. Should the
+        organiser see «Төлсөн» beside each player (the plan's question
+        on 04)?
+      - **«Нийт дүн»** is the label over the booking's total, under the
+        booking code. V1 says «MTBogd-ийн бодит үнэ: …». Which one?
+      - **The function the club is read through** (`/api/mtbogd`,
+        `mtbogdProxy` in `functions/index.js`) passes on any GET or POST
+        to the club's booking system with the server's key, for anyone:
+        it does not ask who is calling. A booking's payment status, as
+        V1 reads it, lists each seat with a name and a phone number, and
+        a booking's id is a number. Asking for the caller's sign-in
+        there, and letting through only what the apps use, is a change
+        to `functions/` and a deploy — the owner's to ask for. (The same
+        holds for `/api/sync-players`, above.)
+      - On a real phone, still to try: all of it — the club has not been
+        asked from the app, and nothing has been written on a real game.
+- [ ] V1 booking money, found while V2's was built (2026-12-07; V1 left
+      as it is). Decide whether V1 follows V2:
+      - V1 asks the club again two and a half seconds after the number
+        of players changed, list delivered or not. If one player left
+        and another joined in that time, the club still holds the old
+        list with as many seats, and V1's pairing of what is left over
+        gives the newcomer the seat — the price, and «Төлсөн» — of the
+        one who left, until the next answer. V2 asks when the booking
+        log says the list arrived. (The pairing itself — a seat left
+        over given to the player left over, `seatsByPlayer` — is shared,
+        and a question on the half minute can still meet a club that is
+        behind, in both apps.)
+      - V1 decides what to write on the game as its page saw it when it
+        asked, and writes the paid flag and the quote in two writes. V2
+        reads the game again when the answer is in, writes once, and
+        writes nothing for a game deleted, or a booking cancelled,
+        meanwhile.
+      - When the club cannot be read, V1's line for the organiser goes
+        on saying «Үнэ шалгаж байна…». V2 says the price could not be
+        read.
 - [ ] V1 join and leave, found while V2's were built (2026-12-07). V1's
       page now seats and unseats by the shared rule
       (`packages/core/src/game-roster.js`), which also reads a roster

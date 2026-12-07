@@ -9,6 +9,7 @@
 // (game.hcp[playerId]): V2 works out no handicap of its own, and the order a
 // game's HCP is taken in — hand-entered, then the admin's, then none — gets
 // its second step with the admin's HCP field (docs/handicap-terms.md).
+import { bookingMoneyLine, clubToldAt } from '@ubgolf/core/booking-money';
 import { bookingSyncFailed, hasLiveBooking } from '@ubgolf/core/game-join';
 import { gameSeats } from '@ubgolf/core/game-list';
 import { ROSTER_LOCK_AFTER_MS, hasFreeSeat, rosterLocked } from '@ubgolf/core/game-roster';
@@ -17,7 +18,9 @@ import { FORMAT_LABEL_KEY, gameFormat, gameHasAnyScore } from '@ubgolf/core/game
 import { canScoreGamePlayer, fmtToPar, gameScoreLine, groupsOf, isCompMode } from '@ubgolf/core/game-card';
 import { gameHoleCount } from '@ubgolf/core/strokes';
 import type { Game, Player } from '../data/games.ts';
+import type { MoneyAsk } from '../data/money-asks.ts';
 import type { Key } from '../i18n/index.ts';
+import { money } from '../i18n/money.ts';
 import { scoreEntryIn } from '../score/score-model.ts';
 import { audienceLabel, type Circle, type T, type Viewer } from './list-model.ts';
 import { initials, shortName, type Named } from './names.ts';
@@ -80,10 +83,26 @@ export type GamePage = {
   scorecard: 'app' | 'web' | null;
   /** Where a flight's scores are entered: the app's own screen (stroke play), or still V1's page. */
   scoreIn: 'app' | 'web';
-  /** The member's own seat on a booked tee time, as MTBogd last told it. */
-  mySeat: { amount: number; paid: boolean } | null;
+  /**
+   * The member's own seat on a booked tee time, as the club last told it:
+   * what they owe and whether it is paid. A seat taken since the club's
+   * list of seats was last read has nothing to show yet, and then this says
+   * what the page's own question is doing: 'asking', or 'unknown' when the
+   * club could not say. null: no seat on a booking, or none the club names
+   * a price for.
+   */
+  mySeat: { amount: number; paid: boolean } | 'asking' | 'unknown' | null;
   /** The tee time's booking code, which the clubhouse asks for: the organiser's alone, as in V1. */
   bookingCode: string | null;
+  /**
+   * What the booking costs in all, said under its code to the organiser
+   * alone, as in V1: the club's total, and in a line what it is made of and
+   * how many seats are paid. Until the club has been read, what the page's
+   * own question is doing — 'asking', or 'unknown' when the club could not
+   * say. null: nothing to say — no code, or a booking the club names no
+   * price for.
+   */
+  bookingMoney: { total: number; detail: string | null } | 'asking' | 'unknown' | null;
 };
 
 type Ctx = {
@@ -93,8 +112,28 @@ type Ctx = {
   followers?: Record<string, boolean> | null;
   circles?: Circle[];
   now?: number;
+  /** How the page's own question to the club about the booking's money stands (play/use-booking-money.ts). */
+  money?: MoneyAsk | null;
+  /** When the last such question the club answered was put, by this phone's clock; null when none was. */
+  moneyReadAt?: number | null;
   t: T;
 };
+
+/**
+ * What a booking's total is made of, in a line: «2 × 380,000₮ · төлсөн 1/2»,
+ * «3 суудал · төлсөн 1/3», «Гишүүний үнэ · төлсөн 0/1». It is V1's line
+ * (bookingMoneyHTML) without its total, which stands above it; a single
+ * seat is not written out as «1 × …».
+ */
+export function moneyDetail(line: NonNullable<ReturnType<typeof bookingMoneyLine>>, t: T): string | null {
+  const split = line.split && line.split.seats > 1
+    ? (line.split.each ? `${line.split.seats} × ${money(line.split.each)}` : `${line.split.seats} ${t('bookSeats')}`)
+    : null;
+  const rate = line.rate ? t(line.rate === 'member' ? 'bookPriceMember' : 'bookPriceGuest') : null;
+  const paid = line.paid ? `${t('bookPaidSeats')} ${line.paid.seats}/${line.paid.of}` : null;
+  const text = [split, rate, paid].filter(Boolean).join(' · ');
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : null;
+}
 
 /** «18 нүх», «9 нүх · Эхний 9»: the round, as a game's header says it. */
 export function holesLabel(game: Game, t: T): string {
@@ -103,7 +142,7 @@ export function holesLabel(game: Game, t: T): string {
   return gameHoleCount(game) === 18 ? t('holes18') : t('holes9');
 }
 
-export function gamePage(game: Game, { viewer, members = {}, follows, followers, circles, now = Date.now(), t }: Ctx): GamePage {
+export function gamePage(game: Game, { viewer, members = {}, follows, followers, circles, now = Date.now(), money: asked = null, moneyReadAt = null, t }: Ctx): GamePage {
   const me = viewer?.id;
   const start = gameStartMs(game);
   const teedOff = !isNaN(start) && start < now;
@@ -161,11 +200,36 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
 
   const organiser = isCreator ? t('you') : shortName(members[String(game.createdBy || '')], String(game.creatorName || '—'));
   const seats = gameSeats(game);
-  const due = me ? Number(game.bookingQuote?.due?.[me]) : 0;
   const canJoin = !readOnly && !joined && !!me;
   const canLeave = !readOnly && joined;
   const booked = hasLiveBooking(game);
   const failed = readOnly ? null : bookingSyncFailed(game);
+
+  // The booking's money, as the club last told it (game.bookingQuote). What
+  // is not known yet is said only while it is owed: to the organiser until
+  // the club has been read, and to a player until its list of seats has
+  // been read since they got theirs — a seat the club then named no price
+  // for stays unsaid, and so does a booking it named none for.
+  //
+  // When the club's seats were last read is told by two things. The quote on
+  // the game, if the club's payment status had a part in it: `paidSeats`,
+  // the club's own count, is on every such quote, and on none made from the
+  // booking's record alone (the club could not say who has paid). And this
+  // phone's own last answered question — an answer that says nothing new is
+  // not written, and leaves no other trace.
+  //
+  // A seat is new to the club from when the member took it, and again from
+  // when the club was last given the game's players: that is when one who
+  // moved up from the waiting list — and keeps the time they joined it —
+  // got theirs.
+  const quote = game.bookingQuote;
+  const due = me ? Number(quote?.due?.[me]) : 0;
+  const mine = me ? (groupsOf(game) as Player[][]).flat().find(p => p.id === me) : undefined;
+  const seatsReadAt = Math.max(quote?.paidSeats != null ? Number(quote.at) || 0 : 0, Number(moneyReadAt) || 0);
+  const seatSince = Math.max(Number(mine?.joinedAt) || 0, clubToldAt(game));
+  const seatUnasked = !!mine && !(seatsReadAt > 0 && seatsReadAt >= seatSince);
+  const unsaid = booked && asked === 'asking' ? 'asking' : booked && asked === 'failed' ? 'unknown' : null;
+  const total = isCreator && game.bookingCode ? bookingMoneyLine(game) : null;
 
   return {
     date: game.date,
@@ -197,9 +261,12 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
     scorecard: gameHasAnyScore(game) || teedOff ? scorecardIn(game) : null,
     scoreIn: scoreEntryIn(game),
     mySeat: joined && game.bookingId && !game.bookingCancelled && due > 0
-      ? { amount: due, paid: !!game.bookingQuote?.paid?.[me!] }
-      : null,
+      ? { amount: due, paid: !!quote?.paid?.[me!] }
+      : seatUnasked ? unsaid : null,
     bookingCode: isCreator && game.bookingCode ? String(game.bookingCode) : null,
+    bookingMoney: total
+      ? { total: total.total, detail: moneyDetail(total, t) }
+      : isCreator && game.bookingCode && !moneyReadAt ? unsaid : null,
   };
 }
 

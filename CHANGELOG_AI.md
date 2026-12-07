@@ -1,5 +1,67 @@
 # CHANGELOG_AI.md
 
+## 2026-12-07 (V2: the booking's money on a game's page)
+
+On a game with a tee time booked, the V2 app's game page (04) now asks the
+club itself what the booking costs and who has paid, and keeps the answer
+on the game — what V1's page does. So «Таны green fee» stands on the page
+after a seat is taken in the app; until now it appeared only once somebody
+had opened the game in V1. **It is real**: the questions go to the club's
+booking system, and the answer is written on the game in the database V1
+uses (`bookingQuote`, and `bookingPaid` with `paidAt` and `paidAmount`
+when the club's «all paid» changes). Nothing here was tried against the
+club's system or a real game.
+
+- **`packages/core/src/booking-money.js`, new** — the rule of V1's page
+  (`src/app.js`: `refreshBookingMoney`, `bookingPriceDue`, the condition in
+  front of it, `bookingMoneyHTML`), apart from any screen: who asks (the
+  organiser, a player seated or waiting, an admin; until the roster
+  closes, and after that only while there is no price), when, what an
+  answer changes on the game, and the organiser's line.
+  `scripts/test-booking-money.mjs`, new, 28 tests, keeps V1's own lines as
+  they stood today and checks the file against them, over every answer the
+  club can give. **V1's page is not rewired** and behaves as before.
+- **Where the app parts from V1's page, on purpose.** A change of players
+  asks the club when the booking log says the list has arrived
+  (`players_sync_ok`), not two and a half seconds after the count changed.
+  What is written is decided on the database's copy of the game when the
+  answer is in, in one write, and not at all for a game that is gone or a
+  booking cancelled or replaced meanwhile. The seats are told apart by the
+  members' own records, read then, or nothing is written. A newer question
+  takes over from one still waiting.
+- **In the app** (`apps/mobile`): `src/data/booking.ts` `loadBookingMoney`
+  (the two reads V1 makes), `src/data/games.ts` `saveBookingMoney` (the
+  four fields, one write), `src/data/money-asks.ts` (this phone's
+  questions, kept apart from any screen: once in half a minute a game, and
+  at once when the club has just been given the players; with tests),
+  `src/data/booking-money.ts` (the rule bound to the club and the
+  database), `src/play/use-booking-money.ts` (the page asks while it is
+  looked at: opened, come back to, changed under it, the app brought back
+  to the front — not from under another screen).
+- **On the page**: «Таны green fee» says «Үнийг клубээс асууж байна…» until
+  the club's seats have been read since the member got theirs, and «Үнийг
+  клубээс уншиж чадсангүй. Clubhouse дээр лавлана уу.» when the club could
+  not say; then the amount with «Төлсөн» or «Төлөгдөөгүй · clubhouse дээр
+  төлнө». Under the booking code the organiser has V1's line: «Нийт дүн»,
+  the total, and in small «2 × 180,000₮ · төлсөн 1/2» (or «3 суудал ·
+  төлсөн 0/3», «Зочны үнэ · төлсөн 0/1»). Four words for it are new in
+  both languages (V1's keys and words).
+- **Not in this change**: paying a seat by QPay (off in V1 too); showing
+  the organiser whose seats are paid, which waits for the owner.
+- **For the owner** (`TASKS.md`, «V2, the booking's money on a game's
+  page» and «V1 booking money»): whether the organiser sees «Төлсөн»
+  beside each player; «Нийт дүн» or V1's «MTBogd-ийн бодит үнэ»; the
+  function the club is read through (`/api/mtbogd`) answers anyone, and a
+  booking's payment status lists names and phone numbers; whether V1
+  follows the app on when it asks and how it writes.
+- **Checked**: `tsc`, ESLint with Expo's config (from a scratch copy, as
+  before), the app's 298 tests (18 new), V1's 921 (28 new) and its build,
+  an Android bundle. The page was driven in a browser with the data layer
+  replaced — a stand-in club holding each booking's players and payments —
+  at 390 and 320 points wide, in both languages, through every case the
+  README lists. **Not tried on a phone; the club was not asked and no real
+  game was written to.**
+
 ## 2026-12-07 (V2: joining a game and leaving it)
 
 In the V2 app a member joins a game and leaves it on the game's own page

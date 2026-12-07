@@ -214,6 +214,18 @@ Everything is in `docs/course-map.md`.
   writes it too — until a list arrives. **These change real rosters, send
   real notifications and replace the list of players on the club's real
   booking**: never try them against a game someone is in.
+- What a tee-time booking costs and who has paid is the club's to say, and
+  a game holds the last answer (`bookingQuote`; `bookingPaid` follows the
+  club both ways). A game's page asks and writes it — V1's with its own
+  lines (`refreshBookingMoney`), V2's by `packages/core/src/booking-money.js`,
+  the same rule written out apart from any screen: change one, change the
+  other — `scripts/test-booking-money.mjs` holds V1's lines. V2 parts from
+  them on purpose (`apps/mobile/README.md`, «The booking's money»): it
+  asks when the club has been given the players (a `players_sync_ok` line
+  on the booking log) and not a moment after the count changed, decides
+  the write on the database's copy of the game, and makes one write.
+  **Asking is real — the club's system has no test side — and the answer
+  is written on a real game**: never try it against a game someone is in.
 - A member's notices go by one set of rules,
   `packages/core/src/notices.js`: a notice about a game is over when the
   game starts; several about one game are one row, led by the one that
@@ -268,10 +280,12 @@ Everything is in `docs/course-map.md`.
   `scripts/test-game-create.mjs` holds the records V1 saved.
 - **V2 has no test system behind it.** It writes to V1's database and books
   through V1's functions: a game made in the app is real, a tee time
-  picked in it is a booking at the club, and a join or a leave on a booked
-  tee time changes the players on that booking. Never try the booking
-  against the club's system; `apps/mobile/README.md` («Making a game»,
-  «Joining a game and leaving it») says how they were checked instead.
+  picked in it is a booking at the club, a join or a leave on a booked
+  tee time changes the players on that booking, and a booked game's page
+  asks the club about the booking's money. Never try the booking against
+  the club's system; `apps/mobile/README.md` («Making a game», «Joining a
+  game and leaving it», «The booking's money») says how they were checked
+  instead.
 - A game can be for its organiser's followers only: `audience: 'followers'`
   (the owner, 2026-11-29). Only V2 offers the choice; `canSeeGame` hides
   such a game from the others in both apps, and V1's edit page keeps it.
