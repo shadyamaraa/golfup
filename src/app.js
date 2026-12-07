@@ -4,6 +4,7 @@ import * as store from './store.js';
 import * as mtbogd from './booking.js';
 import { mnLocal, leftText, verifyErrorKey, passwordErrorKey } from './phone-auth.js';
 import { ghinVisibleTo, ghinDigits, ghinFor, ghinHiText, ghinStale, ghinHistoryDue, ghinErrorKey, ghinRoster, ghinLinkWhyKey } from './ghin.js';
+import { ARCHIVE_AFTER_MS, gameStartMs, isGameFinished, isGamePast, isGameLive, ensureArray, ensureGroups, countAllPlayers, isPlayerInGame, isMyGame as isMyGameOf } from '../packages/core/src/game-time.js';
 import { ghinScoresHTML, wireGhinScores, ghinHomeStripHTML, ghinHomeBoardHTML } from './ghin-scores.js';
 import { mountGhinHistory } from './ghin-history.js';
 import { courseHandicapsHTML } from './course-handicaps.js';
@@ -178,35 +179,6 @@ let pendingAuthRedirect = null;
 // store.settleSession). When it had to be ended, the sign-in page says why.
 let sessionSettled = false;
 let sessionEndedNotice = false;
-
-// Past games stay in History for this many days, then move to Archive.
-const ARCHIVE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
-// A round ends when someone presses 🏁 on the scorer, not when the clock says
-// so. Four hours after the tee time a slow group is often still on the back
-// nine, so the game stays in the active feed until it is actually finished.
-//
-// The clock is only a safety net: a game nobody ever finishes would otherwise
-// sit in the active feed for ever, so it drops out a day after its tee time.
-const ABANDON_AFTER_MS = 24 * 60 * 60 * 1000;
-function gameStartMs(g) {
-  return new Date(`${g.date}T${(g.time || '00:00').padStart(5, '0')}`).getTime();
-}
-// Finished = the scorer pressed 🏁 (store.saveGameFinished stamps finishedAt).
-function isGameFinished(g) { return !!g?.finishedAt; }
-// Where a game belongs: History/Archive, or still in the active feed. Finishing
-// moves it at once; otherwise only the abandon net does. A date that will not
-// parse counts as past, the way it always has.
-function isGamePast(g, now = Date.now()) {
-  if (isGameFinished(g)) return true;
-  const ms = gameStartMs(g);
-  if (isNaN(ms)) return true;
-  return now >= ms + ABANDON_AFTER_MS;
-}
-// Being played right now: teed off, not finished, not abandoned.
-function isGameLive(g, now = Date.now()) {
-  const ms = gameStartMs(g);
-  return !isNaN(ms) && now >= ms && !isGamePast(g, now);
-}
 
 const main = () => document.getElementById('main-content');
 
@@ -3535,11 +3507,7 @@ function renderNotifications(notifs) {
 }
 
 function isMyGame(g) {
-  if (!currentUser) return false;
-  if (g.createdBy === currentUser.id) return true;
-  const inGroups = ensureGroups(g.groups).flatMap(grp => ensureArray(grp)).some(p => p?.id === currentUser.id);
-  if (inGroups) return true;
-  return ensureArray(g.waitingList).some(p => p?.id === currentUser.id);
+  return !!currentUser && isMyGameOf(g, currentUser.id);
 }
 
 // ---- Weather (Open-Meteo, see src/weather.js) ----
@@ -8137,15 +8105,6 @@ async function syncBookingPlayers(game) {
   }
 }
 
-function ensureArray(val) {
-  if (!val) return [];
-  return Array.isArray(val) ? val : Object.values(val);
-}
-
-function ensureGroups(val) {
-  if (!val) return [[]];
-  return Array.isArray(val) ? val : Object.values(val);
-}
 
 function reflowGroupsBySize(game) {
   const groupSize = Number(game.groupSize) || APP_CONFIG.defaultGroupSize;
@@ -8158,16 +8117,6 @@ function reflowGroupsBySize(game) {
   game.waitingList = ensureArray(game.waitingList);
 }
 
-function isPlayerInGame(game, userId) {
-  if (!game || !userId) return false;
-  const groups = ensureGroups(game.groups);
-  for (const grp of groups) {
-    const players = Array.isArray(grp) ? grp : Object.values(grp || {});
-    if (players.some(p => p && p.id === userId)) return true;
-  }
-  const wl = ensureArray(game.waitingList);
-  return wl.some(p => p && p.id === userId);
-}
 
 function isPlayerInGroup(game, userId) {
   if (!game || !userId) return false;
@@ -8179,12 +8128,6 @@ function isPlayerInGroup(game, userId) {
   return false;
 }
 
-function countAllPlayers(game) {
-  let count = 0;
-  ensureGroups(game.groups).forEach(g => { if (Array.isArray(g)) count += g.length; });
-  count += ensureArray(game.waitingList).length;
-  return count;
-}
 
 function formatDate(dateStr) {
   if (!dateStr) return '';
