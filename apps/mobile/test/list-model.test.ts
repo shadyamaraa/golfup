@@ -63,6 +63,16 @@ test('who a circle game is shown to', () => {
   assert.equal(audienceLabel(game({ targetCommunities: ['new_one'] }), circles, t), 'new_one-ийн гишүүдэд');
 });
 
+test('a game for the organiser\'s followers says so', () => {
+  assert.equal(audienceLabel(game({ audience: 'followers' }), circles, t), 'Дагагчдад');
+  assert.equal(audienceLabel(game({ audience: 'followers', targetCommunities: ['eagle'] }), circles, t), 'Дагагчдад · Eagle-ийн гишүүдэд');
+  // Only that one word is an audience: anything else on the field is a game open to all.
+  assert.equal(audienceLabel(game({ audience: 'everyone' }), circles, t), null);
+  assert.equal(audienceLabel(game({ audience: null }), circles, t), null);
+  // It stands in the list row and on the game's page with the rest of the line.
+  assert.match(gameRow(game({ audience: 'followers', createdBy: 'a', creatorName: 'Bat' }), { viewer: { id: 'me' }, t }).sub, /Дагагчдад/);
+});
+
 test('the format is named unless it is plain stroke play', () => {
   assert.equal(formatLabel(game(), t), null);
   assert.equal(formatLabel(game({ format: 'stroke' }), t), null);

@@ -18,6 +18,7 @@ import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, openInvites, 
 import { getLang, t } from '../../i18n';
 import { MARK } from '../../i18n/marks';
 import { joinPath } from '../../play/game-model';
+import { storedName } from '../../play/names';
 import { color, font } from '../../theme/tokens';
 import { Button, T, Tile } from '../../ui/kit';
 import { CloseIcon, PeopleIcon } from '../../ui/icons';
@@ -100,7 +101,7 @@ export default function Home() {
           <View style={[s.row, { justifyContent: 'space-between' }]}>
             <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
               <T style={{ fontFamily: font.textBold, fontSize: 12 }}>{t('invite')}</T>
-              <T style={{ fontFamily: font.textSemi, fontSize: 14 }} numberOfLines={1}>{t('invitedYou', { name: String(notice.from || '') })}</T>
+              <T style={{ fontFamily: font.textSemi, fontSize: 14 }} numberOfLines={1}>{t('invitedYou', { name: storedName(notice.from) })}</T>
               <T kind="small" numberOfLines={1}>{[dayLabel(game.date!, new Date(now), words, lang), game.time, game.location].filter(Boolean).join(' · ')}</T>
             </View>
             <View style={[s.row, { gap: 6 }]}>

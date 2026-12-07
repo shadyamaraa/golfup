@@ -1,5 +1,7 @@
 // The root: fonts, the signed-in member, and the gate between the sign-in
-// screen and the tabs.
+// screen and the tabs. Making a game (05) is a screen of its own over the
+// tabs: it takes the whole phone, with no bottom bar, and comes up from the
+// «+» in the middle of it.
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -27,6 +29,7 @@ function Gate() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ground } }}>
         <Stack.Protected guard={state === 'signed-in'}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="new-game" options={{ animation: 'slide_from_bottom' }} />
         </Stack.Protected>
         <Stack.Protected guard={state !== 'signed-in'}>
           <Stack.Screen name="sign-in" />

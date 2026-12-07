@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { initials, shortName } from '../src/play/names.ts';
+import { initials, shortName, storedName } from '../src/play/names.ts';
+import { escapeHtml } from '@ubgolf/core/game-create';
 
 test('a member is named by the initial of the father\'s name and the given name', () => {
   assert.equal(shortName({ firstName: 'Тэмүүлэн', lastName: 'Бат' }), 'Б. Тэмүүлэн');
@@ -37,4 +38,28 @@ test('one letter when there is one word, a question mark when there is none', ()
   assert.equal(initials(null, 'temka'), 'T');
   assert.equal(initials(null), '?');
   assert.equal(initials({}, '  '), '?');
+});
+
+test('a name a game carries is plain text again: V1 saves it made safe for a web page', () => {
+  assert.equal(storedName('O&#39;Neil'), "O'Neil");
+  assert.equal(storedName('Bat &amp; Co'), 'Bat & Co');
+  assert.equal(storedName('&lt;b&gt;temka&lt;/b&gt; &quot;T&quot;'), '<b>temka</b> "T"');
+  // What was typed with an «&» in it comes back as typed, not read twice.
+  assert.equal(storedName('a &amp;lt; b'), 'a &lt; b');
+  assert.equal(storedName('  temka '), 'temka');
+  assert.equal(storedName(undefined), '');
+  assert.equal(storedName(42), '');
+});
+
+test('whatever is saved the way V1 saves it reads back as it was typed', () => {
+  for (const typed of ["O'Neil", 'Bat & Co', '<temka>', 'say "hi"', 'a &lt; b', '&amp;', 'Тэмүүлэн']) {
+    assert.equal(storedName(escapeHtml(typed)), typed);
+  }
+});
+
+test('the name a game carries for a player is read that way wherever it stands in for a member\'s record', () => {
+  assert.equal(shortName(null, 'O&#39;Neil'), "O'Neil");
+  assert.equal(initials(null, 'O&#39;Neil Sean'), 'OS');
+  // A member's own record is not saved that way: it is left as it is.
+  assert.equal(shortName({ username: 'R&amp;D' }), 'R&amp;D');
 });

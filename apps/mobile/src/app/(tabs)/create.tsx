@@ -1,6 +1,7 @@
-import { NotYet } from '../../ui/not-yet';
-import { t } from '../../i18n';
+// The «+» of the bottom bar opens the wizard over the tabs (see _layout);
+// this screen is only reached by the address /create, and sends on to it.
+import { Redirect } from 'expo-router';
 
 export default function Create() {
-  return <NotYet title={t('tabCreate')} v1Path="/create" />;
+  return <Redirect href="/new-game" />;
 }

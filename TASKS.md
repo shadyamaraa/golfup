@@ -38,6 +38,34 @@
       the waiting list in it («6 / 4»). V2 counts seats instead
       (`gameSeats` in `packages/core/src/game-list.js`). Decide whether V1
       follows (found 2026-12-07; V1 left as it is).
+- [ ] V2, making a game — for the owner to decide (2026-12-07; see
+      `apps/mobile/README.md`, «Making a game»):
+      - Paying a tee time by QPay: off in V1 (`TEE_QPAY_ENABLED`), drawn
+        as «Удахгүй» in V2. When it is switched on, V2 follows the design:
+        pay first, then the game is made.
+      - Finding a member to invite reads the whole public members list,
+        and the time check reads every game. An index on the members'
+        names and on a game's `date` would let the app ask for the few it
+        needs; both are changes to `database.rules.json`.
+      - A game does not record the hole it starts from, so the design's
+        «1-р нүхнээс эхэлнэ» is not shown: the booked tee time's tee
+        («T1», «T10») would have to be saved on the game.
+      - Whether a tee must be chosen when a game is made (now optional,
+        as in V1).
+      - What a Handicap Index® player's handicap in a game starts from
+        (proposed: the Course Handicap™ for the game's tee). Until then V2
+        shows only a handicap entered for that game.
+- [ ] V1 create page: when the club's booking system fails or does not
+      answer at the confirmation, V1 shows the error and lets the member
+      press again — which books the tee time twice if the first
+      confirmation did go through. V2 takes the tee time off the form and
+      says to ask the club first (`troubleOf` in
+      `apps/mobile/src/create/wizard-model.ts`). Decide whether V1 gets
+      the same (found 2026-12-07; V1 left as it is).
+- [ ] V1 prints the name a game carries escaped twice in places
+      (`esc(g.creatorName)`, and `creatorName` is saved already escaped):
+      a username with «'» or «&» in it reads «&#39;». V2 reads such a name
+      back as text (found 2026-12-07; V1 left as it is).
 - [ ] Course map, now open to every member who is scoring
       (`COURSE_MAP_STAGE = 'all'`, 2026-11-30) — still to do on the map's
       side: an imagery licence for the map's surroundings (Esri key), and

@@ -2,6 +2,11 @@
 // Тоглох, the «+» that starts a game, Клуб, Account. The rolling-ball notch
 // animation from the prototype comes with the next screens; this is the
 // plain navy bar it will sit on.
+//
+// The «+» is not a place to be in: it opens the wizard (app/new-game) over
+// the tabs, and the tab the member was on is still there when they come
+// back out of it.
+import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { View } from 'react-native';
 import { t } from '../../i18n';
@@ -9,6 +14,7 @@ import { color, font } from '../../theme/tokens';
 import { ClubIcon, FlagIcon, HomeIcon, PlusIcon, UserIcon } from '../../ui/icons';
 
 export default function TabsLayout() {
+  const router = useRouter();
   return (
     <Tabs
       screenOptions={{
@@ -24,6 +30,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="play" options={{ title: t('tabPlay'), tabBarIcon: ({ color: c }) => <FlagIcon color={c} /> }} />
       <Tabs.Screen
         name="create"
+        listeners={{ tabPress: (e) => { e.preventDefault(); router.push('/new-game'); } }}
         options={{
           title: t('tabCreate'),
           tabBarLabel: () => null,

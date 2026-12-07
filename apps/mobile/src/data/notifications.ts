@@ -1,5 +1,6 @@
 // A member's notifications (notifications/{memberId}), as V1 writes them.
-import { onValue, ref, remove } from 'firebase/database';
+import { onValue, ref, remove, set } from 'firebase/database';
+import { noticeRecord } from '@ubgolf/core/game-create';
 import { db } from './firebase';
 
 export type Notice = {
@@ -21,4 +22,15 @@ export function onNotices(memberId: string, cb: (items: Notice[]) => void) {
 
 export function dismissNotice(memberId: string, id: string) {
   return remove(ref(db, `notifications/${memberId}/${id}`));
+}
+
+/**
+ * Tell a member something: the record V1 writes under their notifications,
+ * from which the server sends the phone's notification. V1 first looks for
+ * the same notice about the same game; this is only used for a game made a
+ * moment ago, which has none, so nothing is read.
+ */
+export function sendNotice(memberId: string, notice: object) {
+  const record = noticeRecord(notice);
+  return set(ref(db, `notifications/${memberId}/${record.id}`), record);
 }

@@ -180,14 +180,29 @@ Everything is in `docs/course-map.md`.
   (`packages/core/src/handicap.js`), directly or through another shared
   module, or touch `users/{id}/hcpIndex`; a test there checks it. What a
   round is played off once a handicap is known is in `strokes.js`.
-- V2 screens so far: sign-in, Нүүр, Тоглох (games list, a game's page).
-  What changes a game still opens V1's page — the table is in
-  `apps/mobile/README.md`.
+- V2 screens so far: sign-in, Нүүр, Тоглох (games list, a game's page),
+  and making a game in three steps (`/new-game`). What changes a game that
+  exists still opens V1's page — the table is in `apps/mobile/README.md`.
+- Making a game is one set of rules, `packages/core/src/game-create.js`
+  (the checks, the tee-time hold and confirmation, the record, who is
+  told), which the V2 wizard runs. V1's create page (`renderCreateGame`)
+  still carries the same rules inline: change one, change the other —
+  `scripts/test-game-create.mjs` holds the records V1 saved.
+- **V2 has no test system behind it.** It writes to V1's database and books
+  through V1's function: a game made in the app is real, and a tee time
+  picked in it is a booking at the club. Never try the booking against the
+  club's system; `apps/mobile/README.md` («Making a game») says how the
+  wizard was checked instead.
+- A game can be for its organiser's followers only: `audience: 'followers'`
+  (the owner, 2026-11-29). Only V2 offers the choice; `canSeeGame` hides
+  such a game from the others in both apps, and V1's edit page keeps it.
 - Mongolian wording puts the number first, as it is said (the owner,
-  2026-12-07): «3-р флайт», «12-р нүх», «1-р өдөр», «1-р алхам» — not
-  «Флайт 3»; a date is «5-р сарын 19». A label with its value stays as it
-  is («HCP 14», «Салхи 4 м/с»). V2 names formats as the Rules of Golf do
-  (Stroke play, Four-Ball, Foursomes). V1's own words are unchanged.
+  2026-12-07): «3-р флайт», «12-р нүх», «1-р алхам» — not «Флайт 3». A
+  numbered day is «1 дэх өдөр», «2 дахь өдөр» (дэх after 1, 4, 9; the
+  owner's correction the same day), and a date is «5-р сарын 19». A label
+  with its value stays as it is («HCP 14», «Салхи 4 м/с»). V2 names formats
+  as the Rules of Golf do (Stroke play, Four-Ball, Foursomes). V1's own
+  words are unchanged.
 - While V2 is built, V1 gets bug fixes only.
 
 ## Known Cautions

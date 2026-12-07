@@ -61,3 +61,25 @@ export async function unfollow(memberId: string, otherId: string) {
     remove(ref(db, `followers/${otherId}/${memberId}`)),
   ]);
 }
+
+/** Who follows this member, read once (V1: store.getFollowerIds). */
+export async function loadFollowerIds(memberId: string): Promise<string[]> {
+  const snap = await get(ref(db, `followers/${memberId}`));
+  return snap.exists() ? Object.keys(snap.val() as object) : [];
+}
+
+// Finding a member by name, to invite them. The database has no index to
+// search names by, so the public list is read whole — but only when a name
+// is first searched, and then kept ten minutes (V1 reads it on every visit
+// to its create page). With an index — a change to the database rules —
+// this can ask for the matching few alone.
+let directory: { at: number; promise: Promise<PublicMember[]> } | null = null;
+
+export function loadDirectory(now = Date.now()): Promise<PublicMember[]> {
+  if (directory && now - directory.at < KEEP_MS) return directory.promise;
+  const promise = get(ref(db, 'users'))
+    .then(snap => Object.entries((snap.val() as Record<string, object>) || {}).map(([id, m]) => ({ ...m, id }) as PublicMember))
+    .catch((err) => { directory = null; throw err; });
+  directory = { at: now, promise };
+  return promise;
+}

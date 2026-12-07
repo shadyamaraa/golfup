@@ -19,10 +19,11 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, and the five tabs in `(tabs)/`. «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, and a game's page over it |
+| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and `new-game` — the wizard, over the tabs. «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, and a game's page over it |
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*` |
 | `src/home/` | The home screen's rules, as plain functions with tests |
 | `src/play/` | The games list's and the game page's rules: what a row and a page show, worked out from the data alone, with tests |
+| `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/sign-in/` | The sign-in's rules: when a code runs out, the SMS link |
 | `src/ui/` | Tiles, buttons, text, icons |
 | `src/theme/tokens.ts` | B · Tour colours, fonts, sizes. No raw colour in a screen |
@@ -30,8 +31,9 @@ No developer account is needed to run it in Expo Go or a simulator.
 | `test/` | `node --test` |
 
 Shared logic (formats, GHIN®, sign-in helpers, game times, the games
-list's rules, a game's card, how a forecast is read) comes from
-`packages/core` as `@ubgolf/core/<module>`; V1 uses the same files.
+list's rules, a game's card, how a forecast is read, what making a game
+means) comes from `packages/core` as `@ubgolf/core/<module>`; V1 uses the
+same files.
 
 ## What works
 
@@ -51,15 +53,21 @@ list's rules, a game's card, how a forecast is read) comes from
   flights with each player's card so far; the waiting list; the weather at
   tee time; notes; invitations. Following a player and the share sheet
   work here.
-- +, Клуб, Account, and the «Тэмцээн» half of Тоглох, open the V1 page for
+- 05 · Тоглолт үүсгэх (`/new-game`, the tab bar's «+»): a game is made in
+  three steps — where and when, the format and who plays, everything read
+  back. At the club's own course the tee time is picked off the club's
+  sheet and booked with the game; at another course, or with «Захиалгагүй
+  үүсгэх», the start is set on a clock. **What it makes is real** — see
+  «Making a game» below.
+- Клуб, Account, and the «Тэмцээн» half of Тоглох, open the V1 page for
   now.
 
 ## What a V2 screen still hands to V1
 
-The games list and a game's page are read in the app; what changes a game
-still opens V1's page in the in-app browser, because in V1 each of these
-writes the roster, the MTBogd tee-time booking and other members'
-notifications together:
+The games list and a game's page are read in the app, and a game is made
+in it. What changes a game that exists still opens V1's page in the in-app
+browser, because in V1 each of these writes the roster, the MTBogd tee-time
+booking and other members' notifications together:
 
 | On the screen | Opens in V1 |
 |---|---|
@@ -105,6 +113,92 @@ notifications together:
   too), and the design's «1-р нүхнээс эхэлнэ»: a game does not record the
   hole it starts from (the booked tee time's «T1» is not saved with it).
 
+## Making a game (05)
+
+**It is real.** There is no test system behind the app: it writes to the
+database V1 uses and books through the function V1 books through
+(`mtbogdProxy`). A game made here is a game every member sees; the invited
+and the organiser's followers are notified; and a tee time picked off the
+sheet is a booking at the club in the member's name, to be paid at the
+clubhouse. To try the wizard, make the game at the other course or with
+«Захиалгагүй үүсгэх», and delete it in V1 afterwards (`#/game/{id}`;
+deleting a booked game there asks the club to cancel its booking too).
+
+The rules are V1's, written out once in `packages/core/src/game-create.js`
+— pure: the clock, the reads, the booking calls and the writes are passed
+in — and checked against four records V1 saved
+(`scripts/test-game-create.mjs`). In V1's order: the time is not in the
+past and not within two hours of another game the member plays in; the tee
+time is held and confirmed for one seat, the organiser's own (whoever joins
+is added to the booking later and pays their own); the game is saved with
+the booking on it; each invited member gets an invitation and each follower
+«a new game». V1's own create page still carries these rules inline: a rule
+changed there is changed in that file too.
+
+`/new-game` stands over the tabs, with no bottom bar; `/create` (the «+»
+tab's own address) redirects to it. Once the game is made the wizard goes
+and the game's page opens in «Тоглох», the list under it.
+
+What the wizard does that V1's page does not:
+
+- **Visibility** has two choices (the owner, 2026-11-29): «Public», or
+  «Followers» — `audience: 'followers'` on the game, which is then shown
+  only to members who follow the organiser (and to the invited, the
+  players, admins and marshals). V1 hides such a game from everyone else
+  too (`canSeeGame`), and its edit page keeps the choice. The list's row
+  and the game's page say «Дагагчдад» on it. V1's circles and «invited
+  only» are not offered here.
+- **No tee time at the club's course** is asked about, not assumed: when
+  leaving step 1 or step 2 and at the last button — pick one, or
+  «Захиалгагүй үүсгэх». The game then records why it has no booking
+  (`booking: { status: 'none', reason }`), as V1's does.
+- **18 ↔ 9 with a tee time picked**: its price and seats are for the round
+  the sheet was read for, so the same tee time is read off the other
+  round's sheet. Not sold for that round, or that sheet unread, it comes
+  off the form and a notice says so.
+- **No answer from the club.** A booking request is waited on for 70
+  seconds at most (the tee sheet 30). With no answer — or a 5xx, which
+  says only that the club's system or the function failed — at the *hold*,
+  nothing is booked and the member can try again. At the *confirmation*
+  nobody knows whether the club booked it: the tee time comes off the
+  form, so a second press cannot book it twice, and the member is told to
+  ask the club first. A refusal the club gives a reason for (4xx) is shown
+  in the club's words.
+- **Booked but not saved**: the form locks, the booking code is shown, and
+  «Дахин хадгалах» saves the same game again with no second booking;
+  leaving asks first. This is logged under `bookingAttempts` for the admin,
+  as a refused booking is.
+- **A slow network** is said so after 8 seconds. While the club is being
+  asked the screen cannot be left; once only the save is waiting it can,
+  and the game appears when the save goes through.
+- **Inviting**: the members the organiser follows are listed at once.
+  Anyone else is found by typing two letters of a name, and only then is
+  the public members list read — whole, since the database has no index to
+  search names by; it is kept ten minutes. An index needs a change to
+  `database.rules.json`, which is the owner's to approve.
+- **Tees** are named by colour under «Course Rating™ / Slope Rating™ ·
+  эрэгтэй тоглогчид» and «… эмэгтэй тоглогчид», a Course Rating to one
+  decimal (`docs/handicap-terms.md`). The three numbers go on the game
+  only when all three are filled in and within V1's ranges.
+- **A name on a game** is saved the way V1 saves it, made safe for a web
+  page (`&amp;`, `&#39;`), so V1's pages can print it; the app reads such a
+  name back as text (`storedName` in `src/play/names.ts`).
+
+Where it parts from the design (05, 05b, 05c):
+
+- **Payment**: «Clubhouse-д төлөх» is the only choice. «QPay» is drawn but
+  cannot be chosen («Удахгүй»): paying a tee time by QPay is switched off
+  in V1 too (`TEE_QPAY_ENABLED`). The «Төлбөр» tile is there only with a
+  tee time picked.
+- **Under the course numbers** the hint says what is true — the numbers
+  are saved with the game — where the design promises a Course Handicap™:
+  the app works out none.
+- **Holes**: «18 нүх» and «9 нүх»; from 16:00, when V1 offers the back
+  nine too, «18 нүх», «Эхний 9» and «Сүүлийн 9» — three chips, which take
+  a row to themselves.
+- **«1-р нүхнээс эхэлнэ»** is not shown: a game does not record the hole it
+  starts from.
+
 ## Handicaps
 
 The app works out no handicap of its own (decided 2026-12-07,
@@ -118,9 +212,14 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
 ## Not yet, and where this differs from the plan
 
 - **Not tried on a real phone yet.** It type-checks, its tests pass, it
-  bundles for Android and the web, and the sign-in and home screens were
-  looked at in a browser. Signing in with a real number and reading real
-  data needs Expo Go on a phone.
+  bundles for Android and the web, and the screens were looked at in a
+  browser. Signing in with a real number and reading real data needs Expo
+  Go on a phone.
+- **Nobody has made a real game with it yet.** The wizard was driven in a
+  browser with the data layer replaced — the tee sheet, the booking, the
+  saves and the notifications answered by stand-ins — through twenty
+  cases, the failures among them. The club's booking system was not
+  called: it has no test side, and a call is a booking.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,
   for scoring with no signal. The JS SDK is what runs in Expo Go with no
   developer account; the switch belongs with the score-entry screens, and

@@ -1,5 +1,78 @@
 # CHANGELOG_AI.md
 
+## 2026-12-07 (V2: making a game — the three-step wizard)
+
+The V2 app's «+» now opens a wizard in place of V1's page, as the owner
+asked («creation pages are wizards», 2026-12-07): where and when, the
+format and who plays, everything read back. **What it makes is real.** The
+app has no test system behind it: a game made in it is saved for every
+member, the invited and the followers are notified, and a tee time picked
+in it is booked at the club in the member's name.
+
+- **`packages/core/src/game-create.js`, new** — what making a game means,
+  apart from any screen: the checks (not in the past; not within two hours
+  of another game the member plays in), the tee-time hold and confirmation
+  for one seat, the record that is saved, who is told, and what a failure
+  leaves behind (`createGame`). Written from V1's create page and checked
+  against four records V1 saved: `scripts/test-game-create.mjs`, 27 tests.
+  V1's page is not rewired to it — V1 is frozen for bug fixes — and still
+  carries the same rules inline.
+- **A game for the organiser's followers** — `audience: 'followers'` on a
+  game, the second of V2's two audiences (the owner, 2026-11-29).
+  `canSeeGame(game, viewer, follows)` in `packages/core/src/game-list.js`
+  hides it from a member who does not follow the organiser; a game without
+  the field is shown as it always was. V1's feed passes the member's
+  follows, and V1's edit page shows the choice on a game that has it and
+  keeps or clears it (it is offered on no other game). 2 new tests in
+  `scripts/test-game-list.mjs`.
+- **V1, otherwise unchanged for a member.** `memberName` moved to
+  `packages/core/src/member-record.js` (`src/store.js` exports it as
+  before). `packages/core/src/booking.js` takes the functions' addresses
+  from `setBookingApi` for an app not served from the site; V1 sets
+  nothing and calls what it called. Compared in a headless browser on this
+  branch and on `main`: V1's create page made the same booking calls and
+  saved the same record in four cases, and a feed of games made before
+  today is the same.
+- **`apps/mobile`, the wizard** — `src/app/new-game.tsx`, a screen over the
+  tabs that the tab bar's «+» opens; `src/create/` (the draft and
+  everything the steps show in `wizard-model.ts`, the three steps, six
+  pickers: the day, the club's tee sheet, a clock, the format, the
+  course's tees, the members to invite); `src/ui/sheet.tsx` (one panel or
+  question at a time over the screen); `src/data/` (`booking.ts`,
+  `create-game.ts`, `within.ts`, and what `games.ts`, `members.ts` and
+  `notifications.ts` needed to save a game and tell people). The words
+  are in both dictionaries.
+- **Where a booking can go wrong**, the wizard is stricter than V1's page:
+  a request is waited on for 70 seconds at most; with no answer or a 5xx
+  at the confirmation — when nobody knows whether the club booked — the
+  tee time comes off the form, so a second press cannot book it twice,
+  and the member is told to ask the club first; a tee time booked for a
+  game that could not be saved is saved again with no second booking. All
+  of it is in `apps/mobile/README.md` («Making a game»), with where the
+  screens part from the design (QPay drawn but off, as in V1; no Course
+  Handicap™ promised; no «1-р нүхнээс эхэлнэ»).
+- **The games list and a game's page** say «Дагагчдад» on a followers'
+  game, and read the name a game carries as text again (`storedName`): V1
+  saves a name made safe for a web page, so one with «'» or «&» in it read
+  «&#39;» in the app.
+- **For the owner** (`TASKS.md`): tee-time QPay; a database index for
+  finding members and games (a rules change); the starting hole; whether
+  a tee must be chosen; and two things found in V1 and left alone — its
+  create page can book twice after a failed confirmation, and it prints a
+  game's organiser escaped twice.
+- Checks: `npm run test:mp` 791 pass; `npm run build` passes. In
+  `apps/mobile`: `tsc --noEmit` clean; `npm test` 107 pass; ESLint with
+  `eslint-config-expo` clean (from a scratch copy, as before). The wizard
+  was driven in a headless browser with the data layer replaced by
+  stand-ins — the tee sheet, the booking, the saves, the notifications —
+  beside the three design screens, in English, and through twenty cases:
+  a booked game, another course, no booking, the club refusing the hold
+  and the confirmation, no answer at each, a save refused after booking
+  and saved again, 18 ↔ 9 with a tee time picked, a clash with another
+  game, a slow club and a slow save, an empty and an unread tee sheet, an
+  unread members list. The club's booking system was not called. Not
+  tried on a real phone.
+
 ## 2026-12-07 (V2: dates and format names as the designs now write them)
 
 The owner's wording pass («12-р НҮХ») went over every design; the V2 code

@@ -24,13 +24,12 @@ import { getForecast, type Forecast } from '../../../data/weather';
 import { V1_URL, openV1, openWeb } from '../../../data/web';
 import { getLang, t } from '../../../i18n';
 import { dayHeading, dayLine } from '../../../i18n/dates';
+import { money } from '../../../i18n/money';
 import { gamePage, memberIdsOf, shareText, type Flight, type PlayerRow } from '../../../play/game-model';
 import { wantsWeather, weatherBlock, type WeatherBlock } from '../../../play/weather-model';
 import { color, font, touch } from '../../../theme/tokens';
 import { BackIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, DropIcon, EditIcon, FoodIcon, LockIcon, PlusIcon, ShareIcon, SkyIcon, StarIcon, WindIcon } from '../../../ui/icons';
 import { Button, IconButton, Initials, T, Tag, Tile } from '../../../ui/kit';
-
-const money = (n: number) => `${Math.round(n).toLocaleString('en-US')}₮`;
 
 export default function GameScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

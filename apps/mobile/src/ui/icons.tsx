@@ -61,6 +61,16 @@ export const EditIcon = ({ size = 22, color }: P) => (
 export const StarIcon = ({ size = 20, color, filled = false }: P & { filled?: boolean }) => (
   <Svg {...base(size)} aria-hidden><Path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z" {...line(color, 1.75)} fill={filled ? color : 'none'} /></Svg>
 );
+// Making a game (05): the date field's calendar, a chosen row's tick, the search field's glass.
+export const CalendarIcon = ({ size = 18, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Rect x={4} y={5} width={16} height={15} rx={2} {...line(color, 1.75)} /><Path d="M4 10h16M8 3v4M16 3v4" {...line(color, 1.75)} /></Svg>
+);
+export const CheckIcon = ({ size = 18, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M5 12.5l4.5 4.5L19 7.5" {...line(color, 2.2)} /></Svg>
+);
+export const SearchIcon = ({ size = 18, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Circle cx={11} cy={11} r={6.5} {...line(color, 1.75)} /><Path d="M16 16l4 4" {...line(color, 1.75)} /></Svg>
+);
 export const FoodIcon = ({ size = 20, color }: P) => (
   <Svg {...base(size)} aria-hidden><Path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10" {...line(color, 1.75)} /><Path d="M17 3c-2 2-3 4-3 7h3v11" {...line(color, 1.75)} /></Svg>
 );

@@ -2,12 +2,13 @@
 // alone so it can be tested without a phone. Which games a member sees, the
 // six filters and the three shelves are V1's rules, shared through
 // @ubgolf/core/game-list; this file turns a game into the row the screen draws.
-import { GAME_FILTERS, communityName, followedInGame, gameBuckets, gameCommunityIds, gameSeats } from '@ubgolf/core/game-list';
+import { GAME_FILTERS, communityName, followedInGame, gameBuckets, gameCommunityIds, gameSeats, isFollowersOnly } from '@ubgolf/core/game-list';
 import { isGameLive, isPlayerInGame } from '@ubgolf/core/game-time';
 import { FORMAT_LABEL_KEY, gameFormat } from '@ubgolf/core/game-formats';
 import { fmtToPar, gameScoreLine, groupsOf } from '@ubgolf/core/game-card';
 import type { Game } from '../data/games.ts';
 import type { Key } from '../i18n/index.ts';
+import { storedName } from './names.ts';
 
 export type T = (key: Key, vars?: Record<string, string | number>) => string;
 export type Filter = 'all' | 'mine' | 'community' | 'recommended' | 'joined' | 'following';
@@ -38,11 +39,18 @@ export function formatLabel(game: Game, t: T): string | null {
   return f === 'stroke' ? null : t(FORMAT_LABEL_KEY[f] as Key);
 }
 
-/** «Eagle, Star-ийн гишүүдэд» — who a circle game is shown to; null for a game open to all. */
+/**
+ * Who a game is shown to, when that is not everyone: «Дагагчдад» for the
+ * organiser's followers (the audience the V2 wizard offers), «Eagle,
+ * Star-ийн гишүүдэд» for V1's circles. null for a game open to all.
+ */
 export function audienceLabel(game: Game, circles: Circle[] | undefined, t: T): string | null {
   const ids: string[] = gameCommunityIds(game);
-  if (!ids.length) return null;
-  return t('audienceOf', { names: ids.map(id => communityName(id, circles)).join(', ') });
+  const parts = [
+    isFollowersOnly(game) ? t('audienceFollowers') : null,
+    ids.length ? t('audienceOf', { names: ids.map(id => communityName(id, circles)).join(', ') }) : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(' · ') : null;
 }
 
 /** The member's flight in a game of several: 1, 2, 3 … — null in a one-flight game or when they are not in one. */
@@ -57,7 +65,7 @@ const isInvited = (game: Game, id: string | undefined) =>
   !!id && Array.isArray(game.invitedIds) && game.invitedIds.includes(id) && game.createdBy !== id && !isPlayerInGame(game, id);
 
 const organiserLine = (game: Game, viewer: Viewer, t: T) =>
-  (viewer && game.createdBy === viewer.id ? t('youOrganise') : String(game.creatorName || '—'));
+  (viewer && game.createdBy === viewer.id ? t('youOrganise') : storedName(game.creatorName) || '—');
 
 const countOf = (game: Game) => { const s = gameSeats(game); return `${s.taken}/${s.slots}`; };
 
@@ -69,7 +77,7 @@ export function gameRow(game: Game, { viewer, follows, circles, now = Date.now()
   // someone else's game, and nothing new to the one who organised it.
   const followed = game.createdBy === id ? 0 : followedInGame(game, id, follows);
   const parts: (string | null)[] = invited
-    ? [t('invitedYou', { name: String(game.creatorName || '—') }), formatLabel(game, t)]
+    ? [t('invitedYou', { name: storedName(game.creatorName) || '—' }), formatLabel(game, t)]
     : [
         organiserLine(game, viewer, t),
         flight ? t('flightN', { n: flight }) : null,

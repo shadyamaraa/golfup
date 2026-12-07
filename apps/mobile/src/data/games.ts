@@ -1,5 +1,6 @@
-// Games, read live from games/ the way V1's home does (store.onAllGamesChanged).
-import { onValue, ref } from 'firebase/database';
+// Games, read live from games/ the way V1's home does (store.onAllGamesChanged),
+// and a new game written the way V1's store writes one.
+import { get, onValue, push, ref, update } from 'firebase/database';
 import { db } from './firebase';
 
 export type Player = { id?: string; name?: string; joinedAt?: number };
@@ -46,4 +47,25 @@ export function onGame(id: string, cb: (game: Game | null) => void) {
     const g = snap.val() as Game | null;
     cb(g && g.status !== 'deleted' ? g : null);
   });
+}
+
+/** Every game, read once: what a new game's time is checked against (V1: store.loadAllGames). */
+export async function loadGamesOnce(): Promise<Game[]> {
+  const snap = await get(ref(db, 'games'));
+  return snap.exists() ? (Object.values(snap.val() as object) as Game[]).filter(g => g && g.status !== 'deleted') : [];
+}
+
+/** A new game's record, written as V1 writes one: an update at games/{id}. */
+export function saveNewGame(game: Game) {
+  return update(ref(db, `games/${game.id}`), game);
+}
+
+/** One line on a game's booking log. The log is only ever added to. */
+export async function appendBookingLog(gameId: string, entry: object) {
+  await push(ref(db, `games/${gameId}/bookingLog`), entry);
+}
+
+/** A booking that failed with no game to log it on, kept for the admin (bookingAttempts). */
+export async function logBookingAttempt(entry: object) {
+  await push(ref(db, 'bookingAttempts'), entry);
 }
