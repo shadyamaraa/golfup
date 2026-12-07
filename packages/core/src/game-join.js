@@ -56,8 +56,10 @@ export function rosterPlayer(member, now = Date.now(), paymentMethod = null) {
 }
 
 /**
- * What the others in a game are told when a member joins or leaves it.
- * @param {'player_joined' | 'player_left'} type
+ * What the others in a game are told when a member joins or leaves it — and,
+ * the record being the same but for its kind, what a member invited to it is
+ * told (game-manage.js).
+ * @param {'player_joined' | 'player_left' | 'invite'} type
  * @param {any} game
  * @param {string} from the member's stored username
  */
@@ -170,7 +172,7 @@ export function bookingSyncFailed(game) {
  */
 
 /** Started and left to finish by itself: a failure here undoes nothing, and nobody waits for it. */
-function quietly(work) {
+export function quietly(work) {
   try {
     Promise.resolve(work()).catch(() => {});
   } catch { /* the same */ }
@@ -185,12 +187,12 @@ const sameList = (a, b) => a.length === b.length && a.every((id, i) => id === b[
  * Give the club's booking the game's players, and write the outcome on the
  * game's booking log as V1 does (players_sync_ok with how many were sent,
  * players_sync_failed with the refusal).
- * @param {RosterIo} io
+ * @param {Pick<RosterIo, 'loadGame' | 'bookingPeople' | 'syncPlayers' | 'appendLog'>} io
  * @param {any} game the game as saved
  * @param {string | null} by whose change it is
  * @returns {Promise<BookingSync>}
  */
-async function syncBooking(io, game, by) {
+export async function syncBooking(io, game, by) {
   if (!hasLiveBooking(game)) return 'none';
   let current = game;
   let count = 0;
