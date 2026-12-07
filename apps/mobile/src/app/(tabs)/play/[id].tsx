@@ -211,7 +211,7 @@ export default function GameScreen() {
                 accessibilityRole="button" accessibilityState={{ expanded: false }} accessibilityLabel={t('flightN', { n: f.n })}
                 onPress={() => setOpened(o => ({ ...o, [f.n]: true }))} style={s.foldedMain}
               >
-                <View style={{ width: 72 }}>
+                <View style={{ width: 74 }}>
                   <Text style={[s.flightName, { fontSize: 15, lineHeight: 18 }]}>{t('flightN', { n: f.n })}</Text>
                   <Text style={s.small}>{f.count}</Text>
                 </View>

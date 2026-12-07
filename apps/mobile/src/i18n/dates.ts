@@ -7,6 +7,11 @@ const WEEKDAY: Record<Lang, string[]> = {
   mn: ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'],
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
 };
+/** The weekday in two letters, where a line has no room for the word: «Ня 5/16». */
+export const WEEKDAY_SHORT: Record<Lang, string[]> = {
+  mn: ['Ня', 'Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя'],
+  en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+};
 const MONTH_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function parse(date: string | undefined): Date | null {
@@ -23,11 +28,12 @@ export function daysAway(date: string | undefined, now: Date): number | null {
 }
 
 const weekday = (d: Date, lang: Lang) => WEEKDAY[lang][d.getDay()];
-const monthDay = (d: Date, lang: Lang) => (lang === 'en' ? `${MONTH_EN[d.getMonth()]} ${d.getDate()}` : `${d.getMonth() + 1}-р сар ${d.getDate()}`);
+// «5-р сарын 19»: the month takes its ending, as the date is said aloud.
+const monthDay = (d: Date, lang: Lang) => (lang === 'en' ? `${MONTH_EN[d.getMonth()]} ${d.getDate()}` : `${d.getMonth() + 1}-р сарын ${d.getDate()}`);
 
 /**
  * A day's heading in the games list, the way V1's feed writes it:
- * «Өнөөдөр · Бямба», «Маргааш · Ням», «5-р сар 19 · Лхагва».
+ * «Өнөөдөр · Бямба», «Маргааш · Ням», «5-р сарын 19 · Лхагва».
  */
 export function dayHeading(date: string | undefined, now: Date, words: DayWords, lang: Lang = 'mn'): string {
   const d = parse(date);
@@ -54,4 +60,11 @@ export function shortDay(date: string | undefined, lang: Lang = 'mn'): { day: st
   const d = parse(date);
   if (!d) return { day: date || '', weekday: '' };
   return { day: `${d.getMonth() + 1}/${d.getDate()}`, weekday: weekday(d, lang) };
+}
+
+/** A day in the fewest letters, for a line that says more after it: «Ня 5/16», «Sun 5/16». */
+export function briefDay(date: string | undefined, lang: Lang = 'mn'): string {
+  const d = parse(date);
+  if (!d) return date || '';
+  return `${WEEKDAY_SHORT[lang][d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
 }

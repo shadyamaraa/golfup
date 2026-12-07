@@ -6,13 +6,11 @@ import { myComingGames, isGameLive, isMyGame, gameStartMs, isGamePast } from '@u
 import { groupsOf } from '@ubgolf/core/game-card';
 import { gameSeats } from '@ubgolf/core/game-list';
 import { GHIN_STAGE, ghinDigits, ghinDiffText, ghinScoreRows, ghinVisibleTo } from '@ubgolf/core/ghin';
+import { WEEKDAY_SHORT } from '../i18n/dates.ts';
 import { formatHandicapIndex } from '../i18n/marks.ts';
 
 type AnyGame = { id: string; date?: string; time?: string; location?: string; groupSize?: number; [k: string]: any };
 type AnyNotice = { id: string; type?: string; from?: string; gameId?: string; gameDate?: string; gameTime?: string; gameLocation?: string };
-
-const DAYS_MN = ['Ня', 'Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя'];
-const DAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 /** The phone's own calendar day, 'YYYY-MM-DD' (not UTC's). */
 export function localDay(now: Date) {
@@ -33,7 +31,7 @@ export function dayLabel(date: string, now: Date, words: { today: string; tomorr
   if (isNaN(d.getTime())) return date;
   const today = new Date(now); today.setHours(0, 0, 0, 0);
   const days = Math.round((d.getTime() - today.getTime()) / 86400000);
-  const short = `${(lang === 'en' ? DAYS_EN : DAYS_MN)[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
+  const short = `${WEEKDAY_SHORT[lang][d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
   if (days === 0) return `${words.today} · ${short}`;
   if (days === 1) return `${words.tomorrow} · ${short}`;
   return short;

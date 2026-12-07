@@ -25,14 +25,14 @@ test('the header: when and where, holes and format, the organiser', () => {
   assert.equal(p.date, '2026-05-16');
   assert.equal(p.time, '09:20');
   assert.equal(p.location, 'Sky Resort Golf Club');
-  assert.equal(p.facts, '18 нүх · Strokeplay');
+  assert.equal(p.facts, '18 нүх · Stroke play');
   assert.equal(p.line2, 'Зохион байгуулагч: Ганзориг');
   assert.equal(p.locked, false);
 });
 
 test('nine holes say which nine', () => {
   assert.equal(page(game({ holes: 'front9', format: 'stableford' })).facts, '9 нүх · Эхний 9 · Stableford');
-  assert.equal(page(game({ holes: 'back9' })).facts, '9 нүх · Сүүлийн 9 · Strokeplay');
+  assert.equal(page(game({ holes: 'back9' })).facts, '9 нүх · Сүүлийн 9 · Stroke play');
   assert.equal(page(game({ holes: 'full18', format: 'match' })).facts, '18 нүх · Match play');
 });
 

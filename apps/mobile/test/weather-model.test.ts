@@ -40,7 +40,7 @@ test('a calm morning: one line folded, the hour in full and the hours of the rou
     temp: '12°',
     line: 'Салхи 4 м/с',
     alert: false,
-    title: 'Бямба 5/16 · 09:20 · Үүлэрхэг',
+    title: 'Бя 5/16 · 09:20 · Үүлэрхэг',
     sub: 'Мэдрэгдэх 10° · Өдөртөө ↑18° ↓6°',
     wind: 'Салхи 4 м/с',
     rain: 'Бороо 10%',
@@ -95,7 +95,7 @@ test('what the forecast does not say is left out, not made up', () => {
   // A tee time late on the forecast's last day: only the hours it has.
   const late = block(game({ date: '2026-05-17', time: '21:40' }), forecast());
   assert.deepEqual(late?.hours.map(h => h.time), ['21:00', '22:00', '23:00']);
-  assert.equal(late?.title, 'Ням 5/17 · 21:40 · Үүлэрхэг');
+  assert.equal(late?.title, 'Ня 5/17 · 21:40 · Үүлэрхэг');
   // An evening round runs past midnight.
   const evening = block(game({ time: '22:00' }), forecast());
   assert.deepEqual(evening?.hours.map(h => h.time), ['22:00', '23:00', '00:00', '01:00', '02:00', '03:00']);
@@ -124,7 +124,7 @@ test('in English', () => {
   setLang('en');
   try {
     const w = weatherBlock(game(), forecast({ '2026-05-16T09:00': { kmh: 32.4 } }), { now: before, t, lang: 'en' });
-    assert.equal(w?.title, 'Saturday 5/16 · 09:20 · Overcast');
+    assert.equal(w?.title, 'Sat 5/16 · 09:20 · Overcast');
     assert.equal(w?.sub, 'Feels like 10° · Day ↑18° ↓6°');
     assert.equal(w?.line, 'Strong wind 9 m/s');
     assert.equal(w?.rain, 'Rain 10%');

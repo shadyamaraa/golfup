@@ -184,8 +184,10 @@ Everything is in `docs/course-map.md`.
   What changes a game still opens V1's page — the table is in
   `apps/mobile/README.md`.
 - Mongolian wording puts the number first, as it is said (the owner,
-  2026-12-07): «3-р флайт», «12-р нүх», «1-р өдөр» — not «Флайт 3». A label
-  with its value stays as it is («HCP 14», «Салхи 4 м/с»).
+  2026-12-07): «3-р флайт», «12-р нүх», «1-р өдөр», «1-р алхам» — not
+  «Флайт 3»; a date is «5-р сарын 19». A label with its value stays as it
+  is («HCP 14», «Салхи 4 м/с»). V2 names formats as the Rules of Golf do
+  (Stroke play, Four-Ball, Foursomes). V1's own words are unchanged.
 - While V2 is built, V1 gets bug fixes only.
 
 ## Known Cautions

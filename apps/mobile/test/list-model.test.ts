@@ -67,7 +67,7 @@ test('the format is named unless it is plain stroke play', () => {
   assert.equal(formatLabel(game(), t), null);
   assert.equal(formatLabel(game({ format: 'stroke' }), t), null);
   assert.equal(formatLabel(game({ format: 'match' }), t), 'Match play');
-  assert.equal(formatLabel(game({ format: 'scramble' }), t), 'Скрэмбл');
+  assert.equal(formatLabel(game({ format: 'scramble' }), t), 'Scramble');
   assert.equal(formatLabel(game({ format: 'something-new' }), t), null);   // an unknown format reads as stroke play
 });
 

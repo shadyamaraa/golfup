@@ -95,10 +95,15 @@ notifications together:
   under the hours, which V1 does not do yet (see «Weather» below).
 - **«3-р флайт»**, the number first, as the owner asked for all such
   wording on 2026-12-07 («12-р нүх», not «Нүх 12»). English keeps
-  "Flight 3".
+  "Flight 3". A date takes the month's ending, «5-р сарын 19 · Лхагва»
+  (V1: «5-р сар 19»).
+- **Format names** are the Rules of Golf's, as the designs write them:
+  Stroke play, Four-Ball, Foursomes, Scramble (V1: Strokeplay, Fourball,
+  Foursome, «Скрэмбл»). The keys and the stored values are V1's.
 - **Not on the page yet**: the «⋯» menu on a player's row (V1's remove,
   move and HCP entry are on its own page), paying a seat by QPay (off in V1
-  too).
+  too), and the design's «1-р нүхнээс эхэлнэ»: a game does not record the
+  hole it starts from (the booked tee time's «T1» is not saved with it).
 
 ## Handicaps
 

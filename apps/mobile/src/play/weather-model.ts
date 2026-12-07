@@ -10,7 +10,7 @@
 import { inForecastRange, pickDay, pickHour, pickHours, weatherWarnings, wmoInfo } from '@ubgolf/core/weather';
 import type { Game } from '../data/games.ts';
 import type { Forecast } from '../data/weather.ts';
-import { shortDay, type Lang } from '../i18n/dates.ts';
+import { briefDay, type Lang } from '../i18n/dates.ts';
 import type { Key } from '../i18n/index.ts';
 import type { T } from './list-model.ts';
 
@@ -29,7 +29,7 @@ export type WeatherBlock = {
   line: string;
   /** The folded line is a warning. */
   alert: boolean;
-  /** «Ням 5/16 · 09:20 · Үүлэрхэг» */
+  /** «Ня 5/16 · 09:20 · Үүлэрхэг» */
   title: string;
   /** «Мэдрэгдэх 10° · Өдөртөө ↑18° ↓6°» */
   sub: string;
@@ -69,14 +69,13 @@ export function weatherBlock(
     : first === 'rain' ? `${t('wxWarnRain')} ${hour.rainPct}%`
     : first === 'cold' ? t('wxWarnCold')
     : wind;
-  const when = shortDay(game.date, lang);
   return {
     icon: info.icon,
     sky,
     temp: deg(hour.temp),
     line,
     alert: warned.length > 0,
-    title: [`${when.weekday} ${when.day}`.trim(), game.time, sky].filter(Boolean).join(' · '),
+    title: [briefDay(game.date, lang), game.time, sky].filter(Boolean).join(' · '),
     sub: [`${t('wxFeels')} ${deg(hour.feels)}`, day ? `${t('wxDayRange')} ↑${deg(day.max)} ↓${deg(day.min)}` : null].filter(Boolean).join(' · '),
     wind,
     rain: hour.rainPct != null ? `${t('wxRainChance')} ${hour.rainPct}%` : null,

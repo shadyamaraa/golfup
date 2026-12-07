@@ -1,5 +1,23 @@
 # CHANGELOG_AI.md
 
+## 2026-12-07 (V2: dates and format names as the designs now write them)
+
+The owner's wording pass («12-р НҮХ») went over every design; the V2 code
+says the same words. Nothing in V1 changes.
+
+- **Dates** — a day's heading in the games list is «5-р сарын 19 · Лхагва»
+  (was «5-р сар 19»); the opened weather block starts «Ня 5/16 · 09:20»
+  with the two-letter weekday the home screen already uses (`briefDay`,
+  one `WEEKDAY_SHORT` list in `src/i18n/dates.ts` for both).
+- **Format names** — Stroke play, Four-Ball, Foursomes, and «Scramble» in
+  Mongolian too (were Strokeplay, Fourball, Foursome, «Скрэмбл»). Only the
+  words: the keys and the stored `format` values are V1's.
+- A game's page: the folded flight's label column is 74 wide, as drawn.
+  The design's «1-р нүхнээс эхэлнэ» is not shown: a game does not record
+  its starting hole (noted in `apps/mobile/README.md`).
+- Checks, `apps/mobile`: `tsc --noEmit` clean; `npm test` 81 pass; ESLint
+  with `eslint-config-expo` clean (from a scratch copy, as before).
+
 ## 2026-12-07 (V2: the weather on a game's page; «3-р флайт»)
 
 A game's page in the V2 app now has the weather the design draws: one
