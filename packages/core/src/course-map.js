@@ -1,0 +1,47 @@
+// The course map, as far as it can be said without a screen: which courses
+// have one, who is shown its buttons, and the address one hole opens at.
+// The map is not part of either app: it is built from Mt. Bogd's drone survey
+// in its own repository and served from its own site (docs/course-map.md).
+// V1 opens it in a frame over its scorer (src/course-map.js), the V2 mobile
+// app in the phone's in-app browser; both ask this file where.
+
+import { resolveCourse, physicalHole } from './courses.js';
+
+// Who is shown the buttons: 'all' — every member who is scoring (since
+// 2026-11-30; it was the admins' trial before), 'admin' — admins only,
+// 'off' — no one. What is still open on the map's side is in
+// docs/course-map.md («Open to everyone — what is still open»).
+export const COURSE_MAP_STAGE = 'all';
+
+// Course key (courses.js) → the address of its map. A course without an
+// entry has no map, and its games show no buttons.
+const COURSE_MAPS = {
+  sky: 'https://course.ubgolf.club/',
+};
+
+/** Who sees the course map: 'off', 'admin' (the trial) or 'all'. */
+export function courseMapVisibleTo(stage, user) {
+  if (!user) return false;
+  if (stage === 'all') return true;
+  return stage === 'admin' && user.role === 'admin';
+}
+
+/** Where the map of a game's course is served, or null for a course that has none. */
+export function courseMapBase(game) {
+  return COURSE_MAPS[resolveCourse(game?.location)?.key] || null;
+}
+
+/**
+ * The map's address for one hole of a game, or null when the course has no
+ * map. `hole` is the scorer's hole (1..9 on a back nine); the map is asked
+ * for the hole on the ground. `view` is '2d' or '3d'.
+ */
+export function courseMapUrl(game, hole, view, base = courseMapBase(game)) {
+  const n = physicalHole(game, Number(hole));
+  if (!base || !Number.isInteger(n) || n < 1 || n > 18) return null;
+  let url;
+  try { url = new URL(base); } catch (_) { return null; }
+  url.searchParams.set('hole', n);
+  url.searchParams.set('view', view === '3d' ? '3d' : '2d');
+  return url.href;
+}

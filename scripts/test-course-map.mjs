@@ -100,6 +100,26 @@ test('a developer\'s own map is used on localhost only', () => {
   }
 });
 
+test('the shared half (packages/core): the same addresses, with no page around it', async () => {
+  // What the V2 app asks: which courses have a map, and where a hole opens.
+  const core = await import('../packages/core/src/course-map.js');
+  assert.equal(core.COURSE_MAP_STAGE, COURSE_MAP_STAGE);
+  assert.equal(core.courseMapVisibleTo, courseMapVisibleTo);
+  assert.equal(core.courseMapBase(SKY), MAP);
+  assert.equal(core.courseMapBase({ location: 'sky' }), MAP, 'the course by its key');
+  assert.equal(core.courseMapBase({ location: 'Somewhere Else GC' }), null);
+  assert.equal(core.courseMapBase(null), null);
+  for (const game of [SKY, { ...SKY, holes: 'back9' }, { location: 'sky' }, { location: 'Somewhere Else GC' }, null]) {
+    for (const hole of [0, 1, 7, 9, 10, 18, 19, '12', 2.5, null]) {
+      for (const view of ['2d', '3d', 'x', undefined]) {
+        assert.equal(core.courseMapUrl(game, hole, view), courseMapUrl(game, hole, view), `${game?.location} ${game?.holes} ${hole} ${view}`);
+      }
+    }
+  }
+  assert.equal(core.courseMapUrl(SKY, 7, '3d'), `${MAP}?hole=7&view=3d`);
+  assert.equal(core.courseMapUrl({ ...SKY, holes: 'back9' }, 1, '2d'), `${MAP}?hole=10&view=2d`);
+});
+
 // ---- The admin's switches (settings/courseMap) ----
 
 test('switches: the defaults are how the map behaved before there were any', () => {

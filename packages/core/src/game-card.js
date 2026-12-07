@@ -1,8 +1,11 @@
 // A casual game's card, read without a screen: who is in which group, who may
-// mark whom, and a player's line — gross, to par, net. Moved out of
-// src/game-score.js so the V2 mobile app reads a card the way V1 does. Which
-// handicap a player plays off is NOT here: V1 and V2 answer that differently
-// (docs/handicap-terms.md), and every function below simply takes the number.
+// mark whom and who may end the round, what a tap on the stepper makes of a
+// hole, and a player's line — gross, to par, net — with the figure shown
+// beside their name while the round is entered. Moved out of
+// src/game-score.js so the V2 mobile app reads and enters a card the way V1
+// does. Which handicap a player plays off is NOT here: V1 and V2 answer that
+// differently (docs/handicap-terms.md), and every function below simply
+// takes the number.
 
 import { gameHoleCount } from './strokes.js';
 import { holePar } from './courses.js';
@@ -32,6 +35,43 @@ export function canScoreGamePlayer(user, game, playerId) {
     return ids.includes(user.id) && ids.includes(playerId);
   });
 }
+
+// May this member finish the round, or open it again? The game's creator and
+// the officials: the same circle that may change its scoring mode.
+export function canFinishGame(user, game) {
+  return !!user && (game?.createdBy === user.id
+    || user.role === 'admin' || user.role === 'marshal');
+}
+
+// ---- Entering a hole ----
+
+// A hole's strokes are stepped, never typed. The first «+» on an empty hole
+// puts its par — most scores land around it, so that is the fewest taps; 4
+// where the app holds no card for the course. «−» at one stroke empties the
+// hole again, and nothing goes past MAX_STROKES.
+export const MAX_STROKES = 15;
+export const DEFAULT_STROKES = 4;
+
+// What one tap makes of a hole: `cur` is its strokes (null: not entered),
+// `dir` above zero is «+», anything else «−». null: the hole is emptied.
+export function stepStrokes(cur, par, dir) {
+  if (dir > 0) return cur === null ? (par ?? DEFAULT_STROKES) : Math.min(MAX_STROKES, cur + 1);
+  return cur === null ? null : (cur <= 1 ? null : cur - 1);
+}
+
+// The first hole that is not in yet, by whatever `complete(n)` counts as in —
+// where a group arriving on the next tee wants to be without tapping
+// anything. The last hole once every one is in.
+export function firstOpenHole(holeCount, complete) {
+  for (let n = 1; n <= holeCount; n++) {
+    if (!complete(n)) return n;
+  }
+  return holeCount;
+}
+
+// The handicap a player plays one game off, entered by hand: a whole number
+// from 0 to this.
+export const GAME_HCP_MAX = 54;
 
 // ---- Derived scoring ----
 
@@ -102,4 +142,19 @@ export function gameScoreLine(game, playerId, hcp) {
     netB: comp ? segNets[1] : null,
     netToPar: thru && parsKnown ? netToPar : null,
   };
+}
+
+// The score a player is «walking on», shown beside their name while a round
+// is entered: with a handicap the net reading — strokes minus the pars minus
+// the handicap, the figure the club reads a round by (in Competition 9/9 the
+// nines in play, each against its half of the handicap); without one, gross
+// to par; and the stroke total where the app holds no card for the course.
+// Takes a gameScoreLine (or a team ball's line) and whether a handicap
+// applies. null: no hole entered yet.
+export function runningFigure(line, hasHcp) {
+  if (!line?.thru) return null;
+  const net = !!hasHcp && line.netToPar !== null && line.netToPar !== undefined;
+  const v = net ? line.netToPar : line.toPar;
+  if (v !== null && v !== undefined) return { kind: net ? 'net' : 'gross', toPar: v };
+  return { kind: 'total', total: line.total };
 }
