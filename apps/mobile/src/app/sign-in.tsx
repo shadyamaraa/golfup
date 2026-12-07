@@ -1,17 +1,32 @@
 // Sign-in, as V1 does it (docs/phone-login.md): the member types their
 // number, the app shows a text and the short code 144773, the member sends
 // it from their own phone, and the app asks the server every 3 seconds until
-// it has arrived. The password is the fallback, one tap away.
-import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+// it has arrived — and at once when the member comes back from the SMS app.
+// Each SMS to the short code is charged to the member whether it matches or
+// not, so the send button goes the moment the server has the SMS, and a code
+// that has run out says not to send it. The password is the fallback, one tap away.
+import { useEffect, useState } from 'react';
+import { AppState, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { leftText, passwordErrorKey, verifyErrorKey } from '@ubgolf/core/phone-auth';
-import { checkPhoneVerify, passwordSignIn, startPhoneVerify, type VerifySession } from '../data/session';
+import { checkPhoneVerify, passwordSignIn, startPhoneVerify, takeIdentity } from '../data/session';
 import { t, type Key } from '../i18n';
+import { expiryMs, smsLink, type VerifySession } from '../sign-in/model';
 import { color, font, radius, touch } from '../theme/tokens';
 import { Button, T, Tile } from '../ui/kit';
 
 type Mode = 'sms-phone' | 'sms-wait' | 'password';
+// One opened verification. `expAt` is read from the server's date once, so
+// the clock and the checks agree on it.
+type Wait = { session: VerifySession; expAt: number };
+// 'sending' offers the SMS; 'arrived' — the server has it, nothing more to
+// send; 'expired' — the code is dead, a new one is one tap away.
+type Step = 'sending' | 'arrived' | 'expired';
+
+// A refusal that asking again will not change.
+const FINAL = ['BAD_TICKET', 'NOT_CONFIGURED', 'NO_TOKEN'];
+const signInErrorKey = (e: any, by: 'sms' | 'password') =>
+  e?.code === 'NO_TOKEN' ? 'svErrNoIdentity' : by === 'sms' ? verifyErrorKey(e) : passwordErrorKey(e);
 
 export default function SignIn() {
   const top = useSafeAreaInsets().top;
@@ -20,20 +35,21 @@ export default function SignIn() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [session, setSession] = useState<VerifySession | null>(null);
-  const [expired, setExpired] = useState(false);
-  const [left, setLeft] = useState('');
-  const checking = useRef(false);
+  const [wait, setWait] = useState<Wait | null>(null);
+  const [step, setStep] = useState<Step>('sending');
+  const [now, setNow] = useState(() => Date.now());
 
   const fail = (key: string, vars?: Record<string, string | number>) => setError(t(key as Key, vars));
 
   async function startSms() {
     setError(''); setBusy(true);
     try {
-      const s = await startPhoneVerify(phone.trim());
-      setSession(s); setExpired(false); setMode('sms-wait');
+      const session = await startPhoneVerify(phone.trim());
+      setStep('sending'); setNow(Date.now());
+      setWait({ session, expAt: expiryMs(session) });
+      setMode('sms-wait');
     } catch (e) {
-      fail(verifyErrorKey(e));
+      fail(signInErrorKey(e, 'sms'));
     } finally { setBusy(false); }
   }
 
@@ -43,35 +59,65 @@ export default function SignIn() {
       await passwordSignIn(phone.trim(), password);
       // The session listener takes the member in from here.
     } catch (e: any) {
-      const key = passwordErrorKey(e);
+      const key = signInErrorKey(e, 'password');
       fail(key, key === 'pwErrLocked' ? { m: Math.max(1, Math.ceil((e?.retryAfter || 60) / 60)) } : undefined);
     } finally { setBusy(false); }
   }
 
-  // While waiting: a check every 3 seconds and a clock every second.
+  // While waiting: a check every 3 seconds, a clock every second, and a check
+  // at once when the app comes back to the front.
   useEffect(() => {
-    if (mode !== 'sms-wait' || !session || expired) return;
-    const check = async () => {
-      if (checking.current) return;
-      if (Date.now() > session.expiresAt) { setExpired(true); return; }
-      checking.current = true;
+    if (mode !== 'sms-wait' || !wait) return;
+    const { session, expAt } = wait;
+    let over = false;      // this wait has ended: left, run out, or the member is through
+    let asking = false;
+    let arrived = false;   // the server has the SMS: the clock no longer matters
+    let giveUp: ReturnType<typeof setTimeout> | undefined;
+
+    const stop = () => { over = true; clearInterval(poll); clearInterval(clock); appState.remove(); };
+
+    // `last`: the code has run out on this phone's clock — an SMS sent in its
+    // last seconds is still collected, and anything else is «run out».
+    const check = async (last = false) => {
+      if (over || asking) return;
+      asking = true;
       try {
         const out = await checkPhoneVerify(session);
-        if (out === 'EXPIRED') setExpired(true);
+        if (over) return;
+        if (out.status === 'VERIFIED') {
+          // Through: nothing more to send, whatever becomes of the token.
+          arrived = true; setStep('arrived');
+          await takeIdentity(out.token);
+          if (over) return;
+          // This phone is the member now, and the session (use-session.tsx)
+          // takes them in. Should it not — the record gone or put on hold in
+          // these seconds — say so rather than wait for ever.
+          stop();
+          giveUp = setTimeout(() => { fail('svErrGeneric'); setWait(null); setMode('sms-phone'); }, 20_000);
+        } else if (out.status === 'EXPIRED' || (last && !arrived)) {
+          stop(); setStep('expired');
+        }
       } catch (e: any) {
-        // A dropped request is not an answer: keep waiting. A refusal that will not change ends it.
-        if (e?.code === 'BAD_TICKET' || e?.code === 'NOT_CONFIGURED') { fail(verifyErrorKey(e)); setMode('sms-phone'); }
-      } finally { checking.current = false; }
+        if (over) return;
+        if (FINAL.includes(e?.code)) {
+          stop(); fail(signInErrorKey(e, 'sms')); setWait(null); setMode('sms-phone');
+        } else if (last && !arrived) {
+          stop(); setStep('expired');
+        }
+        // Otherwise a dropped request is not an answer: the next check asks again.
+      } finally { asking = false; }
     };
-    const poll = setInterval(check, 3000);
-    const clock = setInterval(() => {
-      setLeft(leftText(session.expiresAt - Date.now()));
-      if (Date.now() > session.expiresAt) setExpired(true);
-    }, 1000);
-    return () => { clearInterval(poll); clearInterval(clock); };
-  }, [mode, session, expired]);
 
-  const smsUrl = session ? (session.smsUri || `sms:${session.shortcode || '144773'}${Platform.OS === 'ios' ? '&' : '?'}body=${encodeURIComponent(session.text || '')}`) : '';
+    const poll = setInterval(() => check(), 3000);
+    const clock = setInterval(() => {
+      setNow(Date.now());
+      if (!arrived && Date.now() > expAt) check(true);
+    }, 1000);
+    const appState = AppState.addEventListener('change', (state) => { if (state === 'active') check(); });
+    return () => { stop(); clearTimeout(giveUp); };
+  }, [mode, wait]);
+
+  const leave = (to: Mode) => { setError(''); setWait(null); setMode(to); };
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -125,30 +171,34 @@ export default function SignIn() {
           </Tile>
         )}
 
-        {mode === 'sms-wait' && session && (
+        {mode === 'sms-wait' && wait && (
           <Tile>
-            <T kind="muted">{session.displayInstruction || t('svInstruction')}</T>
-            <View style={s.codeBox}>
-              <Text style={s.codeLabel}>{t('svTo')}</Text>
-              <Text style={s.code} selectable>{session.shortcode || '144773'}</Text>
-              <Text style={s.codeLabel}>{t('svText')}</Text>
-              <Text style={s.code} selectable>{session.text}</Text>
-            </View>
-            {expired ? (
+            {step === 'sending' && (
               <>
-                <Text style={s.error}>{t('svExpired')}</Text>
-                <Button label={t('svNewCode')} disabled={busy} onPress={startSms} />
-              </>
-            ) : (
-              <>
-                <Button label={t('svSendSms')} onPress={() => Linking.openURL(smsUrl).catch(() => {})} />
-                <T kind="muted" accessibilityLiveRegion="polite">{`${t('svWaiting')} ${left}`}</T>
+                <T kind="muted">{wait.session.displayInstruction || t('svInstruction')}</T>
+                <View style={s.codeBox}>
+                  <Text style={s.codeLabel}>{t('svTo')}</Text>
+                  <Text style={s.code} selectable>{wait.session.shortcode || '144773'}</Text>
+                  <Text style={s.codeLabel}>{t('svText')}</Text>
+                  <Text style={s.code} selectable>{wait.session.text}</Text>
+                </View>
+                <Button label={t('svSendSms')} onPress={() => Linking.openURL(smsLink(wait.session)).catch(() => {})} />
+                <T kind="muted" accessibilityLiveRegion="polite">{`${t('svWaiting')} ${leftText(wait.expAt - now)}`}</T>
               </>
             )}
-            <Pressable accessibilityRole="button" onPress={() => { setSession(null); setMode('sms-phone'); }} style={s.linkRow}>
+            {/* Through, or run out: the text is no longer something to send, so it is no longer shown. */}
+            {step === 'arrived' && <T kind="strong" accessibilityLiveRegion="polite">{t('svArrived')}</T>}
+            {step === 'expired' && (
+              <>
+                <Text style={s.error} accessibilityLiveRegion="polite">{t('svExpired')}</Text>
+                {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
+                <Button label={t('svNewCode')} disabled={busy} onPress={startSms} />
+              </>
+            )}
+            <Pressable accessibilityRole="button" onPress={() => leave('sms-phone')} style={s.linkRow}>
               <Text style={s.link}>{t('svChangePhone')}</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => { setSession(null); setMode('password'); }} style={s.linkRow}>
+            <Pressable accessibilityRole="button" onPress={() => leave('password')} style={s.linkRow}>
               <Text style={s.link}>{t('svUsePassword')}</Text>
             </Pressable>
           </Tile>

@@ -73,7 +73,7 @@ twenty or so scores the index is worked out from, and the ones posted since
 as a chart, «Индексийн өөрчлөлт» (`src/ghin-history.js`). How a member was tied to their golfer (on the proof
 of the phone they sign in with) is under `ghinLink/{memberId}`, likewise. It is a trial
 on GHIN's staging environment: only admins see it (`GHIN_STAGE` in
-`src/app.js`), and it does not feed a playing handicap — games still use
+`packages/core/src/ghin.js`, one switch for V1 and the V2 app), and it does not feed a playing handicap — games still use
 the app's own `hcpIndex`. Never call GHIN from the browser or put its login
 in the app. See `docs/ghin.md`.
 
@@ -170,6 +170,10 @@ Everything is in `docs/course-map.md`.
 - `apps/mobile/` — the Expo app (SDK 58). Its own `package.json`; see
   `apps/mobile/README.md`. Same Firebase project and functions as V1.
 - Handicap wording follows the USGA marks guide: `docs/handicap-terms.md`.
+- V2 works out no handicap of its own (the owner, 2026-12-07): a Handicap
+  Index® is GHIN®'s, and a member with no GHIN® number gets an «HCP» an
+  admin enters. `apps/mobile` must not import V1's calculation
+  (`handicapIndex`, `scoreDifferential`) or touch `users/{id}/hcpIndex`.
 - While V2 is built, V1 gets bug fixes only.
 
 ## Known Cautions

@@ -28,6 +28,13 @@
 // (toGhinScorePayload, at the bottom). Posting is a later step, with its own
 // permission, and will also go through the server.
 
+// GHIN is on trial, read through the server from GHIN's staging environment
+// (docs/ghin.md): 'admin' shows it to admins only, until it has been tried
+// against real numbers; 'all' to every member; 'off' to no one. One switch
+// for the web app and the mobile app, so a member sees the same in both.
+// Staging holds a copy of the real data, not today's.
+export const GHIN_STAGE = 'admin';
+
 /** Who sees the GHIN parts of the app: 'off', 'admin' (the trial) or 'all'. */
 export function ghinVisibleTo(stage, user) {
   if (!user) return false;

@@ -25,6 +25,9 @@
       with no GHIN number (decided 2026-11-20; nothing changes before
       production). Then run `scripts/ghin-courses.mjs` again to confirm the
       course and tee-set ids. See `docs/ghin.md` («Not done yet»).
+      In V2 the app's own index is gone altogether (decided 2026-12-07): a
+      member with no GHIN number gets an «HCP» an admin enters — see
+      `docs/handicap-terms.md`.
 - [ ] Course map, now open to every member who is scoring
       (`COURSE_MAP_STAGE = 'all'`, 2026-11-30) — still to do on the map's
       side: an imagery licence for the map's surroundings (Esri key), and

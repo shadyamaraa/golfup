@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { greetingKey, dayLabel, mainCard, upcoming, openInvites, handicapBlock } from '../src/home/home-model.ts';
+import { GHIN_STAGE, ghinVisibleTo } from '@ubgolf/core/ghin';
+import { greetingKey, dayLabel, mainCard, upcoming, openInvites, handicapBlock, seesHandicapIndex } from '../src/home/home-model.ts';
 
 const words = { today: 'Өнөөдөр', tomorrow: 'Маргааш' };
 const now = new Date('2026-05-15T08:00:00');
@@ -53,6 +54,25 @@ test('handicap block: index text and up to 20 counted cells', () => {
   assert.equal(b.cells[0].score, '80');
   assert.equal(b.cells[0].used, true);
   assert.equal(handicapBlock(null, null).index, '—');
+});
+
+test('handicap block: data from GHIN\'s staging copy is marked as a trial', () => {
+  assert.equal(handicapBlock({ hi: '14.2', env: 'staging' }, null).trial, true);
+  assert.equal(handicapBlock({ hi: '14.2' }, { env: 'staging', revision: [] }).trial, true);
+  assert.equal(handicapBlock({ hi: '14.2', env: 'production' }, { env: 'production' }).trial, false);
+  assert.equal(handicapBlock(null, null).trial, false);
+});
+
+test('the Handicap Index block is shown to whoever V1 shows GHIN to, with a GHIN number', () => {
+  const admin = { role: 'admin', ghinNumber: '1234567' };
+  const member = { role: 'user', ghinNumber: '01234567' };
+  // One switch for V1 and V2: whatever it is set to, both follow it.
+  assert.equal(seesHandicapIndex(admin), ghinVisibleTo(GHIN_STAGE, admin));
+  assert.equal(seesHandicapIndex(member), ghinVisibleTo(GHIN_STAGE, member));
+  // No GHIN number, no block — the app has no index of its own to show instead.
+  assert.equal(seesHandicapIndex({ role: 'admin' }), false);
+  assert.equal(seesHandicapIndex({ role: 'admin', ghinNumber: '12' }), false);
+  assert.equal(seesHandicapIndex(null), false);
 });
 
 test('local day is the phone calendar day', async () => {

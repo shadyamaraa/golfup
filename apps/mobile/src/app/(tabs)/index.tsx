@@ -1,19 +1,19 @@
 // 01 · Нүүр — the member's home. Blocks, in order (screen decisions):
 // navy greeting; the main card (next game, or «Оноо руу» while it is being
 // played); invitations waiting for an answer; the next games; the
-// Handicap Index® with the scores it is worked out from.
+// Handicap Index® with the scores it is worked out from — GHIN®'s, for a
+// member who has a GHIN® number: the app works out no handicap of its own.
 // Moved off the home to other tabs: notifications (Account), eagles and
 // birdies and the ranking (Club), the last round (Play).
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ghinDigits } from '@ubgolf/core/ghin';
 import { onGames, type Game } from '../../data/games';
 import { loadGhinFor } from '../../data/ghin';
 import { dismissNotice, onNotices, type Notice } from '../../data/notifications';
 import { useSession } from '../../data/use-session';
 import { openV1 } from '../../data/web';
-import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, openInvites, upcoming } from '../../home/home-model';
+import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, openInvites, seesHandicapIndex, upcoming } from '../../home/home-model';
 import { getLang, t } from '../../i18n';
 import { MARK } from '../../i18n/marks';
 import { color, font } from '../../theme/tokens';
@@ -30,9 +30,12 @@ export default function Home() {
 
   useEffect(() => onGames(setGames), []);
   useEffect(() => (member ? onNotices(member.id, setNotices) : undefined), [member?.id]);
+  // GHIN® is read only for a member who is shown it (the trial switch, a GHIN® number).
+  const seesHi = seesHandicapIndex(member);
   useEffect(() => {
-    if (member && ghinDigits(member.ghinNumber)) loadGhinFor(member).then(setGhin).catch(() => setGhin(null));
-  }, [member?.id, member?.ghinNumber]);
+    if (member && seesHi) loadGhinFor(member).then(setGhin).catch(() => setGhin(null));
+    else setGhin(null);
+  }, [member?.id, member?.ghinNumber, seesHi]);
   // Live becomes past and tomorrow becomes today without a reload.
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(id); }, []);
 
@@ -105,11 +108,12 @@ export default function Home() {
         </Tile>
       )}
 
-      {member && ghinDigits(member.ghinNumber) && hcp && (
+      {seesHi && hcp && (
         <Tile>
           <View style={[s.row, { justifyContent: 'space-between' }]}>
             <View style={{ gap: 2, flex: 1 }}>
               <Text style={s.tileTitle} accessibilityRole="header">{MARK.handicapIndex}</Text>
+              {hcp.trial && <T kind="small" style={{ fontFamily: font.textBold }}>{t('ghinTrial')}</T>}
               <T kind="small">{t('hiCountedFrom', { n: hcp.cells.length })}</T>
             </View>
             <Text style={s.index}>{hcp.index}</Text>

@@ -3,7 +3,7 @@
 // screen decisions in the V2 plan: main card, invitations, upcoming games,
 // Handicap Index with the last 20 scores.
 import { myComingGames, isGameLive, isMyGame, gameStartMs, isGamePast, countAllPlayers, ensureGroups } from '@ubgolf/core/game-time';
-import { ghinScoreRows, ghinDiffText } from '@ubgolf/core/ghin';
+import { GHIN_STAGE, ghinDigits, ghinDiffText, ghinScoreRows, ghinVisibleTo } from '@ubgolf/core/ghin';
 import { formatHandicapIndex } from '../i18n/marks.ts';
 
 type AnyGame = { id: string; date?: string; time?: string; location?: string; groupSize?: number; [k: string]: any };
@@ -70,13 +70,28 @@ export function openInvites(notices: AnyNotice[], games: AnyGame[], memberId: st
 
 export type ScoreCell = { score: string; diff: string; used: boolean };
 
-/** The Handicap Index® (as the USGA guide writes it) and the scores it is worked out from, oldest last, at most 20. */
+/**
+ * Whether the home shows this member the Handicap Index® block: GHIN® is on
+ * trial behind one switch for V1 and V2 (GHIN_STAGE), and the member has a
+ * GHIN® number of their own. The app works out no handicap itself, so a
+ * member with no GHIN® number has no such block (docs/handicap-terms.md).
+ */
+export function seesHandicapIndex(member: { role?: string; ghinNumber?: unknown } | null | undefined): boolean {
+  return !!member && ghinVisibleTo(GHIN_STAGE, member) && !!ghinDigits(member.ghinNumber);
+}
+
+/**
+ * The Handicap Index® (as the USGA guide writes it) and the scores it is
+ * worked out from, oldest last, at most 20. `trial`: read from GHIN's staging
+ * copy, which is not today's data — shown marked, as V1 marks it.
+ */
 export function handicapBlock(hi: unknown, scores: unknown) {
   const cells: ScoreCell[] = ghinScoreRows(scores)
     .filter((s: any) => !s.pending)
     .slice(0, 20)
     .map((s: any) => ({ score: String(s.score ?? '—'), diff: ghinDiffText(s.diff) || '—', used: !!s.used }));
-  const rec = hi as { hi?: unknown; found?: boolean } | null;
+  const rec = hi as { hi?: unknown; found?: boolean; env?: string } | null;
   const index = !rec || rec.found === false ? '—' : formatHandicapIndex(rec.hi);
-  return { index, cells };
+  const trial = (rec?.env || (scores as { env?: string } | null)?.env) === 'staging';
+  return { index, cells, trial };
 }

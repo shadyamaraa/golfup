@@ -1,5 +1,52 @@
 # CHANGELOG_AI.md
 
+## 2026-12-07 (V2: no handicap of its own; the sign-in screen after review)
+
+The owner decided that V2 drops the app's own handicap number: a member
+with no GHIN® number gets an «HCP» that an admin enters. The review of the
+V2 pull request found the SMS countdown reading the server's date as a
+number.
+
+- **No calculation in V2** (`docs/handicap-terms.md`, «The app's own
+  handicap number»): `apps/mobile` imports none of V1's `handicapIndex`,
+  `scoreDifferential`, `roundFromGame`, `roundFromTournament` and never
+  touches `users/{id}/hcpIndex`; `apps/mobile/test/no-own-handicap.test.ts`
+  fails if it does. The admin's «HCP» field and its database rule come with
+  the admin console — nothing is stored yet. V1 still works out and shows
+  its «HCP индекс».
+- **Sign-in by SMS** (`apps/mobile/src/app/sign-in.tsx`,
+  `src/sign-in/model.ts`): `expiresAt` is the ISO date the server writes —
+  read with `Date.parse` for the countdown and for «run out», and sent back
+  untouched, because the ticket signs that text. The rest now follows V1's
+  `showSmsSend`: the server's own `smsUri`; a check at once when the app
+  comes back to the front; the SMS button and the text go the moment the
+  server has the SMS, and when the code runs out (one last check first, so
+  an SMS sent in its final seconds is still collected); a verified number
+  with no token ends the wait with its own message (`svErrNoIdentity`)
+  instead of asking until the code runs out.
+- **The session** (`src/data/use-session.tsx`): a member's record that
+  cannot be read just now is read again every 5 seconds with the identity
+  kept; an identity whose member is gone or on hold is signed out.
+- **GHIN®'s trial switch is one for both apps**: `GHIN_STAGE` moved from
+  `src/app.js` to `packages/core/src/ghin.js` (still `'admin'`; V1 imports
+  it). The V2 home shows the Handicap Index® block to whoever V1 shows GHIN®
+  to, and marks data from GHIN®'s staging copy «Туршилтын өгөгдөл» — before
+  this it showed the block to every member with a GHIN® number.
+- **Trademark notice** in the guide's words: «owned or licensed by the
+  USGA® and/or The R&A; all rights reserved», with Low Handicap Index™
+  among the marks named.
+- Design canvas and both prototypes: the create-game hint, the scorecard's
+  «counted for handicap» line, the members list and the settings hint were
+  brought in line with the decision (the table is in the doc).
+- Checks: `npm run test:mp` 744 pass; `npm run build` passes; V1 opened in
+  a headless browser in local mode on this branch and on `main` — ten
+  routes, the same text on each, no errors. In `apps/mobile`: `tsc
+  --noEmit` clean; `npm test` 18 pass, one of them against the real
+  `functions/phone-verify.js`; `expo export` for web and Android; the
+  sign-in screen driven in a headless browser with the two functions
+  answered locally (countdown, run out, new code, arrived, no token, bad
+  ticket, back to the app) — 23 checks pass. Still not tried on a phone.
+
 ## 2026-12-07 (V2 step 1: monorepo, shared core, the Expo app's first screens)
 
 The owner said to start V2 on Expo, and shared the USGA's terminology and

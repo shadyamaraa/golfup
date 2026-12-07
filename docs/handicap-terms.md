@@ -42,9 +42,12 @@ never types a mark by hand.
    or «GHIN индекс»: it is «Handicap Index® 14.2». GHIN® is named only as
    where a record comes from («GHIN® · 2027.05.10») and in «GHIN® дугаар».
 4. **No «USGA» in front of Handicap Index**.
-5. **Only a Handicap Index® is called an index.** A number the app works
-   out itself is never «индекс», «Handicap Index» or «Tournament Index». In
-   V2 it is «Клубын HCP» (see «Open» below).
+5. **Only a Handicap Index® is called an index, and the app works out
+   none.** A Handicap Index® is the number GHIN® gives: the app shows it and
+   never changes it. A member with no GHIN® number has an «HCP» that an
+   admin enters — the club's own number, never «индекс», «Handicap Index»
+   or «Tournament Index», and never shown with a WHS mark (see «The app's
+   own handicap number» below).
 6. **Numbers**: Handicap Index® to one decimal, «+» when better than
    scratch (`+1.2`); Course Handicap™ and Playing Handicap™ whole numbers,
    «+» when better than zero; Course Rating™ to one decimal; Slope Rating™
@@ -52,11 +55,15 @@ never types a mark by hand.
 7. **Tees are not named by gender.** A tee is named by its colour or name,
    and the Course Rating™ and Slope Rating™ shown with it are the ones for
    the player's gender. No «ladies tee» / «эмэгтэй tee».
-8. **Trademark notice** on the Account screen (and in the store listing):
-   «World Handicap System™, Handicap Index®, Score Differential™, Course
-   Handicap™, Playing Handicap™, Course Rating™, Slope Rating™ ба GHIN® нь
-   USGA® болон The R&A-ийн эзэмшлийн, эсвэл тэдний лицензтэй барааны
-   тэмдэг.»
+8. **Trademark notice** on the Account screen (and in the store listing),
+   naming every WHS mark the app uses, in the guide's own words («owned or
+   licensed by the USGA and/or The R&A; all rights reserved»): «World
+   Handicap System™, Handicap Index®, Low Handicap Index™, Score
+   Differential™, Course Handicap™, Playing Handicap™, Course Rating™, Slope
+   Rating™ болон GHIN® нь USGA® ба/эсвэл The R&A-ийн эзэмшлийн буюу
+   лицензтэй барааны болон үйлчилгээний тэмдэг. Бүх эрх хуулиар
+   хамгаалагдсан.» Where a superscript symbol cannot be set, the guide
+   allows (R) and (TM).
 9. **Never part of our own name or logo**: no app name, icon, feature name
    or domain built from a WHS mark, and no USGA, GHIN or WHS logo in the
    app unless the USGA gives written permission for that logo.
@@ -75,31 +82,70 @@ Applied to the design canvas and both prototypes:
 | 19 Профайл | GHIN H.I 14.2-ээр, tee бүрээс авах цохилт | Handicap Index 14.2 · tee бүрээс авах цохилт |
 | 19 Профайл | Course Handicap = H.I × Slope ÷ 113 + (Rating − Par) | Course Handicap = H.I.™ × Slope Rating™ ÷ 113 + (Course Rating™ − par) |
 | 19 Профайл | GHIN · 20 онооны шилдэг 8 нь индекст тооцогдсон. | Сүүлийн 20 онооны шилдэг 8 нь тооцогдсон. |
-| 19 Профайл | ДИФФ / Индекст тооцогдсон оноо / Индексийн өөрчлөлт | DIFF.™ / Handicap Index: тооцогдсон оноо / Handicap Index · өөрчлөлт |
+| 19 Профайл | ДИФФ / Индекст тооцогдсон оноо / Индексийн өөрчлөлт | Diff.™ / Handicap Index: тооцогдсон оноо / Handicap Index · өөрчлөлт |
 | 19 Профайл, 22 Account | Course Handicap | Course Handicap™ |
 | 17 Гишүүд | HI | H.I.™ |
 | 20 Тохиргоо | GHIN дугаар / GHIN шалгах / GHIN HI 14.2 | GHIN® дугаар / GHIN® дугаар шалгах / Handicap Index® 14.2 |
-| 20 Тохиргоо | Раундын түүх … handicap индекс бодогдоно. | Онооны бүртгэл GHIN дугаараар хөтлөгдөж, Handicap Index тооцогдоно. |
 | 12 Scorecard | Tees: White · Rating 69.4 · Slope 127 | White · Course Rating™ 69.4 · Slope Rating™ 127 |
-| 12 Scorecard | Handicap-д тооцогдсон · differential 13.9 | Handicap Index®: тооцогдсон · Score Differential™ 13.9 |
 | 05 Тоглолт үүсгэх | Rating / Slope | Course Rating™ / Slope Rating™ |
 | 22 Account | — | the trademark notice under the version |
+
+And with the decision below (the app works out no handicap):
+
+| Screen | Was | Now |
+|---|---|---|
+| 05 Тоглолт үүсгэх | Rating/Slope/Par бөглөвөл оноо орж дуусмагц handicap автоматаар бодогдоно. | Course Rating, Slope Rating, пар бөглөвөл тоглогчийн Course Handicap™ автоматаар гарна. |
+| 12 Scorecard | Handicap-д тооцогдсон · differential 13.9 | gone: the app works out no differential |
+| 17 Гишүүд | a number for every member under H.I.™ | a member with no GHIN® number shows the admin's number with «HCP» under it |
+| 20 Тохиргоо | Раундын түүх GHIN дугаараар хадгалагдаж, handicap индекс бодогдоно. | Handicap Index болон онооны бүртгэлийг энэ дугаараар уншина. |
 
 «HCP 14» beside a player in a game is left as it is: «HCP» is the ordinary
 word, and the number is the handicap that game is played off.
 
+## The app's own handicap number — decided 2026-12-07
+
+V1 works out a «HCP индекс» for a member from the rounds entered in the app
+(`packages/core/src/handicap.js`: the WHS method, with Course Rating™ and
+Slope Rating™). The guide says the Handicap Index® is issued only through
+the USGA and the associations and clubs it has authorized, that it must be
+the single number of its kind («no use of a Tournament Index, etc.»), and
+that no part of the WHS may be used without authorization. Asked how V2
+should name the app's own number, the owner decided to drop it:
+
+- **V2 works out no handicap.** No index and no Score Differential™ from
+  the rounds entered in the app. `apps/mobile` does not import
+  `handicapIndex`, `scoreDifferential`, `roundFromGame` or
+  `roundFromTournament`, and neither reads nor writes `users/{id}/hcpIndex`
+  (what V1 stores from them). `apps/mobile/test/no-own-handicap.test.ts`
+  fails if it ever does.
+- **A member with a GHIN® number** has the Handicap Index® GHIN® gives
+  (`ghin/{id}`), with the scores it is worked out from (`ghinScores/{id}`).
+  While GHIN® is on trial the app shows it to whoever V1 does (`GHIN_STAGE`,
+  one switch for both), marked as trial data.
+- **A member with no GHIN® number** has an «HCP» that an admin enters. It is
+  the club's number: not an index, no WHS mark beside it, and no line about
+  how it was worked out, because it is not worked out. It needs its own
+  field — not `hcpIndex`, which V1 goes on writing while V1 is in use — and
+  a database rule that lets only an admin write it. Both come with the
+  admin console; until then V2 shows such a member no handicap.
+- **In a game**, «HCP 14» beside a player stays what it is in V1: the
+  strokes that game is played off, which the organiser can change. Proposed
+  for the Play screens, not built yet: for a player with a Handicap Index®
+  it starts from their Course Handicap™ for the tee played; for a player
+  with an admin's HCP it starts from that number as entered — it is not put
+  through Course Rating™ and Slope Rating™, and is not called a Course
+  Handicap™.
+- **Gone from the design**: the scorecard's «counted for handicap ·
+  differential» line, and the create-game hint that said the app would work
+  a handicap out.
+- **V1 is unchanged.** It still works out and shows its «HCP индекс».
+  Changing V1 is a separate decision (TASKS.md).
+
 ## Open
 
-- **The app's own handicap number.** V1 works out a «HCP индекс» for a
-  member from their rounds (`packages/core/src/handicap.js`), with the WHS
-  method, Course Rating™ and Slope Rating™. The guide says only an
-  authorized association issues a Handicap Index®, that no other calculated
-  value may be called an Index, and that Course Rating™ and Slope Rating™
-  may not be used for another purpose without authorization. V2 therefore
-  calls it «Клубын HCP» and never «индекс» — and whether it may be worked
-  out this way at all is a question for the USGA contact (see TASKS.md: once
-  GHIN® is in production the number stays only for members with no GHIN®
-  number).
 - **V1's wording** («GHIN HI», «HCP индекс», «GHIN H.I {hi}-ээр», «GHIN
   Handicap Index» in `src/i18n.js`) has not been changed.
+- **Posting a score to GHIN®** from the app needs the USGA's approval first
+  (`docs/ghin.md`); until then a round played in the app reaches a member's
+  Handicap Index® only when it is posted through GHIN® itself.
 - **Logos**: none are used. Ask the USGA before any is.

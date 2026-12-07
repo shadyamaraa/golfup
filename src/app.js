@@ -3,7 +3,7 @@ import { APP_CONFIG, VAPID_KEY, MTBOGD_CONFIG } from './config.js';
 import * as store from './store.js';
 import * as mtbogd from './booking.js';
 import { mnLocal, leftText, verifyErrorKey, passwordErrorKey } from './phone-auth.js';
-import { ghinVisibleTo, ghinDigits, ghinFor, ghinHiText, ghinStale, ghinHistoryDue, ghinErrorKey, ghinRoster, ghinLinkWhyKey } from './ghin.js';
+import { GHIN_STAGE, ghinVisibleTo, ghinDigits, ghinFor, ghinHiText, ghinStale, ghinHistoryDue, ghinErrorKey, ghinRoster, ghinLinkWhyKey } from './ghin.js';
 import { ARCHIVE_AFTER_MS, gameStartMs, isGameFinished, isGamePast, isGameLive, ensureArray, ensureGroups, countAllPlayers, isPlayerInGame, isMyGame as isMyGameOf } from '../packages/core/src/game-time.js';
 import { ghinScoresHTML, wireGhinScores, ghinHomeStripHTML, ghinHomeBoardHTML } from './ghin-scores.js';
 import { mountGhinHistory } from './ghin-history.js';
@@ -79,12 +79,10 @@ const TEE_QPAY_ENABLED = false;
 // not work for (a foreign number, no SMS to spend). `false` puts the
 // password back as the default and leaves the SMS flow at #/login-sms only.
 const PHONE_LOGIN_DEFAULT = true;
-// GHIN — the official Handicap Index, read through the server from GHIN's
-// staging environment (docs/ghin.md). A trial: 'admin' shows it to admins
-// only, until it has been tried against real numbers; 'all' to every member;
-// 'off' to no one. It is shown beside the app's own index and does not feed
-// a playing handicap yet — staging holds a copy of the real data, not today's.
-const GHIN_STAGE = 'admin';
+// GHIN — the official Handicap Index, on trial: who sees it is GHIN_STAGE,
+// one switch for this app and the mobile app (packages/core/src/ghin.js).
+// It is shown beside the app's own index and does not feed a playing
+// handicap yet — staging holds a copy of the real data, not today's.
 // The two addresses of the sign-in page.
 const isLoginHash = (h) => h === '#/login' || h === '#/login-sms';
 

@@ -8,6 +8,9 @@ import { get, ref } from 'firebase/database';
 import { mergeMember } from '@ubgolf/core/member-record';
 import { auth, db } from './firebase';
 import { callFunction } from './functions';
+import type { VerifySession } from '../sign-in/model';
+
+export type { VerifySession };
 
 export type Member = {
   id: string;
@@ -22,18 +25,6 @@ export type Member = {
   ghinNumber?: string;
   avatar?: string;
   [k: string]: unknown;
-};
-
-export type VerifySession = {
-  sessionId: string;
-  memberId: string;
-  phone: string;
-  expiresAt: number;
-  ticket: string;
-  shortcode?: string;
-  text?: string;
-  smsUri?: string;
-  displayInstruction?: string;
 };
 
 /** The member a Firebase identity speaks for, or null (signed out). */
@@ -57,7 +48,12 @@ export function onIdentityChanged(cb: (user: User | null) => void) {
   return onAuthStateChanged(auth, cb);
 }
 
-async function takeToken(token?: string) {
+/**
+ * Make this phone the member the server's token names. No token — the server
+ * could not mint one — is a refusal that will not change by asking again:
+ * every part of the app reads the database as that identity.
+ */
+export async function takeIdentity(token?: string | null) {
   if (!token) throw Object.assign(new Error('no token'), { code: 'NO_TOKEN' });
   await signInWithCustomToken(auth, token);
 }
@@ -66,17 +62,24 @@ export function startPhoneVerify(phone: string) {
   return callFunction<VerifySession>('phoneVerifyStart', { phone });
 }
 
-/** PENDING, EXPIRED, or VERIFIED, in which case this phone is now that member. */
-export async function checkPhoneVerify(s: VerifySession): Promise<'PENDING' | 'EXPIRED' | 'VERIFIED'> {
+export type VerifyAnswer = { status: 'PENDING' | 'EXPIRED' } | { status: 'VERIFIED'; token: string | null };
+
+/**
+ * Ask whether the SMS has arrived. VERIFIED comes with the token to take up
+ * (takeIdentity); the two are apart so the screen can stop offering the SMS
+ * the moment the server says it has arrived, whatever happens next.
+ */
+export async function checkPhoneVerify(s: VerifySession): Promise<VerifyAnswer> {
+  // expiresAt goes back as the server wrote it: the ticket signs that text.
   const { sessionId, memberId, phone, expiresAt, ticket } = s;
-  const out = await callFunction<{ status: string; token?: string }>('phoneVerifyCheck', { sessionId, memberId, phone, expiresAt, ticket });
-  if (out.status === 'VERIFIED') { await takeToken(out.token); return 'VERIFIED'; }
-  return out.status === 'EXPIRED' ? 'EXPIRED' : 'PENDING';
+  const out = await callFunction<{ status: string; token?: string | null }>('phoneVerifyCheck', { sessionId, memberId, phone, expiresAt, ticket });
+  if (out.status === 'VERIFIED') return { status: 'VERIFIED', token: out.token || null };
+  return { status: out.status === 'EXPIRED' ? 'EXPIRED' : 'PENDING' };
 }
 
 export async function passwordSignIn(phone: string, password: string) {
-  const out = await callFunction<{ memberId: string; token?: string }>('passwordLogin', { phone, password });
-  await takeToken(out.token);
+  const out = await callFunction<{ memberId: string; token?: string | null }>('passwordLogin', { phone, password });
+  await takeIdentity(out.token);
   return out.memberId;
 }
 
