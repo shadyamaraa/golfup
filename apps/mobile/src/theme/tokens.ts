@@ -7,6 +7,7 @@ export const color = {
   ink: '#0B1F33',       // body text
   muted: '#51606F',     // secondary text (passes 4.5:1 on white and on ground)
   onNavyMuted: '#C9D6E3',
+  onNavyLine: '#5F7C9B', // an outlined button on navy: the hole arrows, the map's 2D and 3D
   ground: '#EDF0F4',    // screen background; tiles sit on it 8 px apart
   tile: '#FFFFFF',
   line: '#DCE2EA',

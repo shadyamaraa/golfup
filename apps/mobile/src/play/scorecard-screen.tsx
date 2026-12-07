@@ -10,25 +10,30 @@
 // any other format's card, and the printable page, are still V1's
 // (#/scorecard/{id}), which the link and the QR code also lead to: that page
 // opens for anyone, with no app and no sign-in.
+//
+// The screen has two addresses: in the «Тоглох» tab's stack, over the game's
+// page or the list with the bottom bar under it (app/(tabs)/play/scorecard),
+// and over the whole phone, where score entry (09) opens it, so that «back»
+// leads to the hole being entered (app/scorecard).
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { qrCode, qrPath } from '@ubgolf/core/qr';
-import { onGame, type Game } from '../../../../data/games';
-import { loadMembers, type PublicMember } from '../../../../data/members';
-import { useSession } from '../../../../data/use-session';
-import { V1_URL, openV1 } from '../../../../data/web';
-import { getLang, t } from '../../../../i18n';
+import { onGame, type Game } from '../data/games';
+import { loadMembers, type PublicMember } from '../data/members';
+import { useSession } from '../data/use-session';
+import { V1_URL, openV1 } from '../data/web';
+import { getLang, t } from '../i18n';
+import { color, font, touch } from '../theme/tokens';
+import { BackIcon } from '../ui/icons';
+import { Button, Chip, IconButton, T, Tag, Tile } from '../ui/kit';
+import { Overlay, Sheet } from '../ui/sheet';
 import {
   cardMemberIds, scorecard, scorecardPath, scorecardShare,
   type CardRow, type CardTable, type Cell, type Report, type ReportKey, type ReportRow,
-} from '../../../../play/scorecard-model';
-import { color, font, touch } from '../../../../theme/tokens';
-import { BackIcon } from '../../../../ui/icons';
-import { Button, Chip, IconButton, T, Tag, Tile } from '../../../../ui/kit';
-import { Overlay, Sheet } from '../../../../ui/sheet';
+} from './scorecard-model';
 
 // The card's columns: the player's name, nine holes sharing what is left, the nine's total.
 const NAME_W = 68;
@@ -45,12 +50,13 @@ const LEGEND: { mark: NonNullable<Cell['mark']>; word: string }[] = [
   { mark: 'bogey', word: 'Bogey' }, { mark: 'other', word: 'Double+' },
 ];
 
-export default function ScorecardScreen() {
+/** `toEdge`: nothing is under the screen — no bottom bar — so the card ends clear of the phone's own bottom edge. */
+export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }) {
   const params = useLocalSearchParams<{ id: string; flight?: string }>();
   const gameId = String(params.id || '');
   const { member } = useSession();
   const router = useRouter();
-  const top = useSafeAreaInsets().top;
+  const { top, bottom } = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   // undefined: still being read; null: no such game.
   const [game, setGame] = useState<Game | null | undefined>(undefined);
@@ -82,7 +88,7 @@ export default function ScorecardScreen() {
   const link = `${V1_URL}/#${scorecardPath(gameId)}`;
   const code = useMemo(() => (qrOpen ? qrCode(link) : null), [qrOpen, link]);
 
-  // Opened from the game's page or from the list, that is underneath; opened by its address alone, the list is.
+  // Opened from the game's page, the list or score entry, that is underneath; opened by its address alone, the list is.
   const back = () => (router.canGoBack() ? router.back() : router.replace('/play'));
   const header = (
     <View style={[s.header, { paddingTop: top }]}>
@@ -122,7 +128,7 @@ export default function ScorecardScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
       {header}
-      <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 }}>
+      <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + (toEdge ? bottom : 0) }}>
         <View style={[s.section, s.game]}>
           <View style={{ gap: 2 }}>
             <View style={s.gameHead}>

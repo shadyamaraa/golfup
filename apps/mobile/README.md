@@ -19,10 +19,11 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and `new-game` — the wizard, over the tabs. «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, and a game's scorecard (`scorecard/[id]`) |
+| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `score/[id]` (score entry) and `scorecard/[id]` (the card, when score entry opens it). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, and a game's scorecard (`scorecard/[id]`) |
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*` |
 | `src/home/` | The home screen's rules, as plain functions with tests |
-| `src/play/` | The games list's, the game page's and the scorecard's rules: what a row, a page and a card show, worked out from the data alone, with tests |
+| `src/play/` | The games list's, the game page's and the scorecard's rules: what a row, a page and a card show, worked out from the data alone, with tests; and the scorecard's screen, which two routes show |
+| `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/sign-in/` | The sign-in's rules: when a code runs out, the SMS link |
 | `src/ui/` | Tiles, buttons, text, icons |
@@ -31,9 +32,10 @@ No developer account is needed to run it in Expo Go or a simulator.
 | `test/` | `node --test` |
 
 Shared logic (formats, GHIN®, sign-in helpers, game times, the games
-list's rules, a game's card, how a forecast is read, what making a game
-means, how a score card's contests are ranked, a QR code) comes from
-`packages/core` as `@ubgolf/core/<module>`; V1 uses the same files.
+list's rules, a game's card and how a hole is entered on it, how a forecast
+is read, what making a game means, how a score card's contests are ranked, a
+QR code, where a hole's map opens) comes from `packages/core` as
+`@ubgolf/core/<module>`; V1 uses the same files.
 
 ## What works
 
@@ -59,6 +61,11 @@ means, how a score card's contests are ranked, a QR code) comes from
   sheet and booked with the game; at another course, or with «Захиалгагүй
   үүсгэх», the start is set on a clock. **What it makes is real** — see
   «Making a game» below.
+- 09 · Оноо оруулах (`/score/[id]`): a flight's strokes in a stroke-play
+  game, a hole at a time — «−», the strokes, «+» for each player, the
+  handicap each plays the game off, the strip of holes, the hole's map, the
+  game's standing, and ending the round. **What it writes is real** — see
+  «Score entry» below.
 - 12 · Scorecard (`/play/scorecard/[id]`), read live and never written: a
   stroke-play game's card as two tables a phone is wide enough for (holes
   1–9 and 10–18), one flight at a time, each hole marked against its par;
@@ -72,18 +79,20 @@ means, how a score card's contests are ranked, a QR code) comes from
 ## What a V2 screen still hands to V1
 
 The games list, a game's page and a stroke-play game's scorecard are read
-in the app, and a game is made in it. What changes a game that exists still
-opens V1's page in the in-app browser, because in V1 each of these writes
-the roster, the MTBogd tee-time booking and other members' notifications
-together. The cards of the other formats and the printable card open
-there too:
+in the app, a game is made in it, and a stroke-play game's scores are
+entered in it. What changes who is in a game that exists still opens V1's
+page in the in-app browser, because in V1 each of these writes the roster,
+the MTBogd tee-time booking and other members' notifications together. The
+other formats' score entry and cards, and the printable card, open there
+too:
 
 | On the screen | Opens in V1 |
 |---|---|
 | «Нэгдэх» | `#/join-pay/{id}` for a booked tee time, else `#/game/{id}` |
 | «Тоглолтоос гарах», «Урих», «Нэмэх» | `#/game/{id}` |
 | The pencil in the header | `#/edit/{id}` |
-| «Оноо оруулах», and the home card's «Оноо руу» | `#/gscore/{id}/{flight}` |
+| «Оноо оруулах» and the home card's «Оноо руу», when the game is not stroke play | `#/gscore/{id}/{flight}` |
+| «2D» and «3D» on score entry | the hole on the course's map (`course.ubgolf.club`) |
 | «Scorecard» and a played game's row with a score, when the game is not stroke play; «Хэвлэх / PDF» on any card | `#/scorecard/{id}` |
 | «Хоол захиалах» | `#/order/{id}` |
 | «Тэмцээн» | `#/tournaments` |
@@ -117,10 +126,11 @@ there too:
 - **Format names** are the Rules of Golf's, as the designs write them:
   Stroke play, Four-Ball, Foursomes, Scramble (V1: Strokeplay, Fourball,
   Foursome, «Скрэмбл»). The keys and the stored values are V1's.
-- **Not on the page yet**: the «⋯» menu on a player's row (V1's remove,
-  move and HCP entry are on its own page), paying a seat by QPay (off in V1
-  too), and the design's «1-р нүхнээс эхэлнэ»: a game does not record the
-  hole it starts from (the booked tee time's «T1» is not saved with it).
+- **Not on the page yet**: the «⋯» menu on a player's row (V1's remove and
+  move are on its own page; a player's HCP for the game is entered on score
+  entry), paying a seat by QPay (off in V1 too), and the design's «1-р
+  нүхнээс эхэлнэ»: a game does not record the hole it starts from (the
+  booked tee time's «T1» is not saved with it).
 
 ## Making a game (05)
 
@@ -208,11 +218,155 @@ Where it parts from the design (05, 05b, 05c):
 - **«1-р нүхнээс эхэлнэ»** is not shown: a game does not record the hole it
   starts from.
 
+## Score entry (09)
+
+**It is real.** There is no test system behind the app. A tap writes the
+stroke to the database V1 uses, and it is on V1's scorer, on its boards and
+on the game's card at once, for everyone. To try the screen, make a game of
+your own for it (at the other course, or with «Захиалгагүй үүсгэх») and
+delete the game in V1 afterwards.
+
+`/score/[id]?flight=n` stands over the tabs with no bottom bar, as the
+wizard does. It opens from «Оноо оруулах» on a flight of a game's page and
+from the home card's «Оноо руу» while the member's game is being played.
+Its «Scorecard» button and the standing along the bottom edge open the
+game's card over it.
+
+The rules are V1's scorer's, written out once in
+`packages/core/src/game-card.js` and held to what V1's page did by
+`scripts/test-game-entry.mjs`:
+
+- **Who marks whom**: a flight marks its own cards, as on paper; the
+  organiser, admins and marshals mark anyone's.
+- **The stepper**: the first «+» on an empty hole puts the hole's par (4 on
+  a course the app holds no card for), each tap after that is one stroke,
+  «−» at one stroke empties the hole, and nothing goes past 15.
+- **The hole the screen opens on**: the first one somebody in the flight
+  has not entered.
+- **Who ends the round**, or opens it again: the organiser, admins and
+  marshals.
+- **The figure beside a name**: net with a handicap — the strokes against
+  par with the whole handicap taken off up front, as the club reads a
+  round — gross against par without one, and the strokes alone on a course
+  with no card. In Competition 9/9 each nine is netted against its half of
+  the handicap.
+
+What the screen shows and what a tap writes is worked out in
+`src/score/score-model.ts`, with tests. **Stroke play is entered here.**
+Any other format's page is still V1's: the buttons open it there, and the
+screen itself, reached by its address, says so and offers «Вебээр нээх».
+
+What is written, each where V1 writes it (`src/data/scores.ts`):
+
+| What | Where |
+|---|---|
+| A hole's strokes | `games/{id}/scores/{playerId}/holes/{n}` — `n` as the game numbers it, 1 to 9 on a back nine |
+| A line for every change (who, when, from what to what), once the stroke is in | `games/{id}/scoreAudit` |
+| The handicap a player plays this game off | `games/{id}/hcp/{playerId}` |
+| The round's end | `games/{id}/finishedAt` |
+
+And nothing else. V1's scorer also turns a full card of a member with a
+GHIN® number into a record under `rounds/`, and works its own index out
+again from those. This app works out no handicap (`docs/handicap-terms.md`)
+and writes none of that, so **a round entered here does not move V1's
+index**. Whether the server should do that for such a round is asked of the
+owner; `test/no-own-handicap.test.ts` fails if a source here names those
+records.
+
+From the top:
+
+- **The head**: the course and, in a game of several flights, the flight;
+  which hole of the round's it is («7 / 18»); the hole between the arrows
+  to the holes either side, with its par and stroke index; and «2D» and
+  «3D», which open the hole on the course's map in the in-app browser, for
+  a course that has a map.
+- **A row a player**: the name, the handicap for this game and the strokes
+  so far («32 (+3)») — one button, which opens the handicap — then «−», the
+  hole's strokes with the card's mark around them, «+», and the figure,
+  labelled «НЕТ», «GROSS» or «НИЙТ».
+- **The handicap sheet**: a whole number from 0 to 54, typed; «HCP арилгах»
+  takes it away. Whoever may mark a player may set it. It is the game's
+  alone — this is the «HCP» the scorecard's net reports are worked out
+  from.
+- **«Нүхнүүд»**: a square a hole, the finished ones filled, the one on the
+  screen outlined. Pressing it opens the holes larger, to step to any.
+- **«✓ Хадгалагдсан»**, or that the strokes are on their way; and «Тоглолт
+  дуусгах» for whoever may end the round.
+- **The bottom bar**: «Scorecard» and «Дараагийн нүх»; on the last hole,
+  «Scorecard» alone.
+- **The standing**, one line: the three leaders, with the member's own
+  place in the third's stead when it is further down. Net when everyone
+  with a hole in has a handicap, gross otherwise.
+
+**With no connection** the strokes can still be entered. The phone shows
+them at once and sends them when the connection is back — **for as long as
+the app stays open**. The app uses the Firebase JS SDK, which keeps what is
+unsent in memory, not on the phone's storage: an app closed or put away by
+the phone before the connection returns loses those strokes. The screen
+says so in a band over the bottom bar («Сүлжээгүй байна. Оруулсан оноо
+сүлжээ ормогц илгээгдэнэ. Тэр хүртэл аппаа бүү хаагаарай.»), counts what is
+unsent across the app — so it still says it when the screen is left and
+opened again — and does not let the round be ended or opened again until
+the connection is back. A stroke the database refuses is put back as it
+was, and the band says to enter it again. Keeping unsent strokes through a
+closed app needs the native Firebase SDK (see «Not yet»).
+
+Where it parts from V1's scorer:
+
+- **The screen never steps on by itself.** It opens on the first hole the
+  flight has not finished and then stays where the member is. V1's follows
+  the round until its first tap, and until then a stroke entered on another
+  phone can move the hole under a finger about to tap.
+- **A hole is called by its number on the course**: a back nine's first
+  hole is «10-р нүх», as on its card and its map. V1's scorer counts 1 to 9
+  there. What is written is the same.
+- **The handicap is only the one entered for the game.** With none entered
+  V1 falls back to the member's index; here the player has no net and the
+  figure is gross.
+- **Ending the round is asked about first**, and then the card opens in the
+  screen's place. V1 ends it at one tap and opens the game's board.
+- **A tap is written at once.** V1 reads the hole from the database before
+  each write, to learn what it held for the audit line; here that comes
+  from the game the screen already shows.
+- **The standing's gross order** is by how each card stands to par, so
+  cards at different holes can be compared; V1's board orders gross by the
+  strokes entered. The net order is V1's.
+- **A handicap is typed strictly**: digits and nothing else. V1's prompt
+  takes «12abc» as 12.
+- **The flight's whole card is not under the stepper**, as it is in V1: it
+  is one press away («Scorecard»).
+- **The hole's map opens in the in-app browser**, not in a frame over the
+  scorer: the app has no web-view module. With `npx expo install
+  react-native-webview` run on your own machine it can become a page of the
+  app.
+
+Where it parts from the design (09):
+
+- **The course is named in full** («Sky Resort Golf Club»), as the game
+  records it; a long name is cut short and the flight is always whole.
+- **The figure has a label in every case** («GROSS», «НИЙТ»), since not
+  every player has a handicap; the design's players all do.
+- **Not in the design**: the handicap sheet, the hole picker, the question
+  before the round is ended, the band about the connection, «Үргэлжлүүлэх»
+  on a finished round, and one «Scorecard» button on the last hole.
+- **On a phone narrower than the design** (under 390 points) the row's gaps
+  close up, and under 360 the stepper's buttons go from 48 to 44 points, so
+  a name keeps its room. The standing takes a second line rather than cut
+  a place off.
+- **The larger buttons** proposed on the canvas (row 92, buttons 58) wait
+  for the owner; the sizes are constants at the top of
+  `src/score/parts.tsx`.
+
 ## The scorecard (12)
 
 Nothing on this screen writes. It reads the game live, so a card being
-played fills in as its scorer enters the holes — on V1's page, until score
-entry (09) is built here.
+played fills in as its scorer enters the holes, on score entry here or on
+V1's page.
+
+The screen has two addresses. `/play/scorecard/[id]` is in the «Тоглох»
+tab's stack, over the game's page or the list, with the bottom bar under
+it. `/scorecard/[id]` stands over the whole phone: score entry opens that
+one, so «back» leads to the hole being entered.
 
 The rules are V1's, written out once in `packages/core/src/scorecard.js`:
 how a stretch of holes is summed, what a hole's strokes are called against
@@ -336,10 +490,19 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   for the same link — but no camera has scanned it, the phone's own share
   sheet has not been opened, and printing from the in-app browser (V1's
   page calls the browser's print) has not been tried on iOS or Android.
+- **Score entry was not tried on a phone, and has written no real stroke.**
+  The screen was driven in a browser with the data layer replaced, at 430,
+  390, 375, 360 and 320 points wide, in both languages: taps and what they
+  write, a second phone entering at the same time, a refused write, no
+  connection and its return, the handicap sheet, ending and opening a
+  round, and the ways in and out. The number pad over the handicap sheet,
+  the phone's back gesture and the in-app browser on the map were not.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,
   for scoring with no signal. The JS SDK is what runs in Expo Go with no
-  developer account; the switch belongs with the score-entry screens, and
-  only `src/data/` knows which SDK it is.
+  developer account, and it holds unsent strokes only while the app is open
+  (see «Score entry»). The native SDK keeps them on the phone; it needs a
+  development build, so it comes with the developer accounts. Only
+  `src/data/` knows which SDK it is.
 - **`data`, `ui` and `i18n` are folders of this app**, not packages yet.
   The plan's `packages/data`, `packages/ui` and `packages/i18n` come when
   the admin console needs them.

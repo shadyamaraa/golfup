@@ -14,7 +14,7 @@ import { loadGhinFor } from '../../data/ghin';
 import { dismissNotice, onNotices, type Notice } from '../../data/notifications';
 import { useSession } from '../../data/use-session';
 import { openV1 } from '../../data/web';
-import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, openInvites, scorePath, seesHandicapIndex, upcoming } from '../../home/home-model';
+import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, openInvites, scoreTarget, seesHandicapIndex, upcoming } from '../../home/home-model';
 import { getLang, t } from '../../i18n';
 import { MARK } from '../../i18n/marks';
 import { joinPath } from '../../play/game-model';
@@ -60,12 +60,15 @@ export default function Home() {
   const firstName = member?.firstName || member?.username || member?.name || '';
   // A game's page lives in the «Тоглох» tab: it opens there, over the list, so «back» leads to the list.
   const openGame = (gameId: string) => router.push({ pathname: '/play/[id]', params: { id: gameId } }, { withAnchor: true });
-  // While it is being played the card leads to the scores: the member's own
-  // flight's card, still V1's page. Any other time, to the game's page.
+  // While it is being played the card leads to the scores of the member's
+  // own flight: score entry (09) for stroke play, V1's page for any other
+  // format. Any other time, to the game's page.
   const openCard = () => {
     if (!card) return;
-    const path = card.live ? scorePath(card.game, id) : null;
-    if (path) openV1(path); else openGame(card.game.id);
+    const to = card.live ? scoreTarget(card.game, id) : null;
+    if (!to) openGame(card.game.id);
+    else if (to.in === 'app') router.push({ pathname: '/score/[id]', params: { id: card.game.id, flight: String(to.flight) } });
+    else openV1(to.path);
   };
 
   return (

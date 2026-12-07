@@ -94,3 +94,18 @@ test('the app does not use the number V1 stores from its own calculation', () =>
     assert.equal(/\bhcpIndex\b/.test(readFileSync(file, 'utf8')), false, `${file} uses V1's own index (hcpIndex)`);
   }
 });
+
+test('the app does not feed V1\'s calculation: a card finished here makes no round record', () => {
+  // V1's scorer turns a finished card of a member with a GHIN® number into
+  // rounds/{ghinNumber}/{gameId}, which its index is worked out from. Score
+  // entry here writes the strokes and nothing of that (decision card,
+  // 2026-12-07: unanswered then, built on this side of it).
+  const files = sources(SRC);
+  for (const file of files) {
+    assert.equal(/(['"`])rounds\//.test(readFileSync(file, 'utf8')), false, `${file} names the rounds/ records`);
+  }
+  // The check sees a database path however it is quoted.
+  for (const code of ["ref(db, 'rounds/' + ghin)", 'ref(db, `rounds/${ghin}/${id}`)', 'ref(db, "rounds/x")']) {
+    assert.equal(/(['"`])rounds\//.test(code), true, code);
+  }
+});

@@ -158,8 +158,8 @@ repository**: it has its own repository and is served from its own Hosting
 site in the same Firebase project, `https://course.ubgolf.club/`, published
 by hand from the PC that holds the survey data. The app only opens
 `?hole=<1..18>&view=<2d|3d>` in a frame. Shown to every member who is
-scoring (`COURSE_MAP_STAGE = 'all'` in `src/course-map.js`; `'admin'` /
-`'off'` take it back).
+scoring (`COURSE_MAP_STAGE = 'all'` in `packages/core/src/course-map.js`,
+which V1 and the V2 app both ask; `'admin'` / `'off'` take it back).
 Everything is in `docs/course-map.md`.
 
 ## V2 (mobile app) — started 2026-12-07
@@ -181,10 +181,21 @@ Everything is in `docs/course-map.md`.
   module, or touch `users/{id}/hcpIndex`; a test there checks it. What a
   round is played off once a handicap is known is in `strokes.js`.
 - V2 screens so far: sign-in, Нүүр, Тоглох (games list, a game's page),
-  making a game in three steps (`/new-game`), and a stroke-play game's
-  scorecard (`/play/scorecard/[id]`, read only). What changes a game that
-  exists still opens V1's page, as do the other formats' cards and the
-  printable card — the table is in `apps/mobile/README.md`.
+  making a game in three steps (`/new-game`), a stroke-play game's score
+  entry (`/score/[id]`) and its scorecard (`/play/scorecard/[id]`, read
+  only). What changes who is in a game that exists still opens V1's page,
+  as do the other formats' score entry and cards and the printable card —
+  the table is in `apps/mobile/README.md`.
+- Entering a casual game's card is one set of rules,
+  `packages/core/src/game-card.js`: who marks whom, what «+» and «−» make
+  of a hole, the hole a group opens on, who ends the round, the figure
+  beside a name. V1's scorer (`src/game-score.js`) and V2's score entry
+  both follow them; `scripts/test-game-entry.mjs` holds them to what V1's
+  page did. V2 writes a stroke where V1's store does
+  (`apps/mobile/src/data/scores.ts`) — **real strokes, on real games** —
+  and writes no `rounds/` record: a round entered in V2 does not move V1's
+  own index (asked of the owner, 2026-12-07). V2 holds unsent strokes only
+  while the app is open (Firebase JS SDK); its README says so.
 - A score card's rules are shared: `packages/core/src/scorecard.js` (a
   stretch summed, a hole called against par, how the front nine, back nine
   and 18 net are ranked). V1's printed card (`src/scorecard.js`) and V2's

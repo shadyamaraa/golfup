@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GHIN_STAGE, ghinVisibleTo } from '@ubgolf/core/ghin';
-import { greetingKey, dayLabel, mainCard, upcoming, openInvites, handicapBlock, seesHandicapIndex } from '../src/home/home-model.ts';
+import { greetingKey, dayLabel, mainCard, upcoming, openInvites, handicapBlock, scoreTarget, seesHandicapIndex } from '../src/home/home-model.ts';
 
 const words = { today: 'Өнөөдөр', tomorrow: 'Маргааш' };
 const now = new Date('2026-05-15T08:00:00');
@@ -33,6 +33,20 @@ test('main card is the soonest of my games, with players and places', () => {
   assert.equal(c.slots, 4);
   assert.deepEqual(upcoming(games, 'me', ms).map(g => g.id), ['b']);
   assert.equal(mainCard(games, 'nobody', ms), null);
+});
+
+test('«Оноо руу» leads to the member\'s own flight: in the app for stroke play, on the web for any other format', () => {
+  const g = { id: 'g1', groups: [[{ id: 'x' }], [{ id: 'y' }, { id: 'me' }]] };
+  assert.deepEqual(scoreTarget(g, 'me'), { in: 'app', flight: 2 });
+  assert.deepEqual(scoreTarget(g, 'x'), { in: 'app', flight: 1 });
+  assert.deepEqual(scoreTarget({ ...g, format: 'stroke' }, 'me'), { in: 'app', flight: 2 });
+  // V1 counts flights from 0.
+  assert.deepEqual(scoreTarget({ ...g, format: 'match' }, 'me'), { in: 'web', path: '/gscore/g1/1' });
+  assert.deepEqual(scoreTarget({ ...g, format: 'scramble' }, 'x'), { in: 'web', path: '/gscore/g1/0' });
+  // The organiser who does not play, someone on the waiting list: no flight of their own.
+  assert.equal(scoreTarget({ ...g, createdBy: 'org', waitingList: [{ id: 'w' }] }, 'org'), null);
+  assert.equal(scoreTarget({ ...g, waitingList: [{ id: 'w' }] }, 'w'), null);
+  assert.equal(scoreTarget({ id: 'g2' }, 'me'), null);
 });
 
 test('open invites: a coming game I am not in, once per game', () => {

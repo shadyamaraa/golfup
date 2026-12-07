@@ -68,6 +68,46 @@
         page from the in-app browser, and a camera reading the QR code.
       - The cards of the other formats (match play, Skins, Stableford,
         the team formats) still open V1's page.
+- [ ] V2, score entry — for the owner to decide (2026-12-07; see
+      `apps/mobile/README.md`, «Score entry»):
+      - **A round entered in V2 does not move V1's own index.** V1's
+        scorer turns a full card of a member with a GHIN® number into a
+        record under `rounds/` and works the index out again; V2 works out
+        no handicap and writes none of that. If V1's index should follow
+        such rounds, the server has to do it (a Cloud Function on the
+        game's scores): a change to `functions/` and a deploy, which is
+        the owner's to ask for. Asked on a decision card; built: no.
+      - With no connection, strokes entered in V2 are held only while the
+        app stays open (Firebase JS SDK). Holding them through a closed
+        app needs the native SDK, so a development build and the
+        developer accounts.
+      - The hole's map opens in the in-app browser. As a page of the app
+        it needs a web-view module: `npx expo install
+        react-native-webview` on the owner's machine.
+      - The larger stepper proposed on the design canvas (row 92, buttons
+        58) is not built; the sizes are constants in
+        `apps/mobile/src/score/parts.tsx`.
+      - Whether the figure beside a name stays V1's running net, or
+        becomes gross against par as the design's notes once had it.
+        Built: V1's.
+      - The other formats' score entry (match play, Skins, Stableford,
+        the team formats) still opens V1's page.
+      - On a real phone, still to try: the whole screen — it has written
+        no real stroke yet.
+- [ ] V1 scorer and board, found while V2's score entry was built
+      (2026-12-07; V1 left as it is). Decide whether V1 follows V2:
+      - Until its first tap the scorer follows the round, so a stroke
+        entered on another phone can move the hole just as a finger comes
+        down, and the tap lands on the next hole. V2 opens on the first
+        open hole and then never moves by itself.
+      - The game's board orders gross scores by the strokes entered, so a
+        card nine holes in stands above every card eighteen in
+        (`strokeBoardRows`). V2's one-line standing orders gross by how
+        each card stands to par.
+      - «Тоглолт дуусгах» ends the round at one tap, with no question; V2
+        asks first.
+      - The HCP prompt reads «12abc» as 12 (`parseInt`); V2 takes digits
+        only.
 - [ ] V1 printed score card: a card that is still being played gets a
       place number after the finished ones, by the strokes entered so far
       (`reportTableHTML` in `src/scorecard.js`). V2 lists such a card in

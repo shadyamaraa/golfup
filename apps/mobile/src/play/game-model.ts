@@ -14,6 +14,7 @@ import { canScoreGamePlayer, fmtToPar, gameScoreLine, groupsOf, isCompMode } fro
 import { gameHoleCount } from '@ubgolf/core/strokes';
 import type { Game, Player } from '../data/games.ts';
 import type { Key } from '../i18n/index.ts';
+import { scoreEntryIn } from '../score/score-model.ts';
 import { audienceLabel, type Circle, type T, type Viewer } from './list-model.ts';
 import { initials, shortName, type Named } from './names.ts';
 import { scorecardIn } from './scorecard-model.ts';
@@ -55,6 +56,8 @@ export type GamePage = {
   joinPath: string;
   /** The game's card, once it has teed off or has a score: on the app's own screen, or still V1's page. */
   scorecard: 'app' | 'web' | null;
+  /** Where a flight's scores are entered: the app's own screen (stroke play), or still V1's page. */
+  scoreIn: 'app' | 'web';
   /** The member's own seat on a booked tee time, as MTBogd last told it. */
   mySeat: { amount: number; paid: boolean } | null;
   /** The tee time's booking code, which the clubhouse asks for: the organiser's alone, as in V1. */
@@ -162,6 +165,7 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
     },
     joinPath: joinPath(game),
     scorecard: gameHasAnyScore(game) || teedOff ? scorecardIn(game) : null,
+    scoreIn: scoreEntryIn(game),
     mySeat: joined && game.bookingId && !game.bookingCancelled && due > 0
       ? { amount: due, paid: !!game.bookingQuote?.paid?.[me!] }
       : null,

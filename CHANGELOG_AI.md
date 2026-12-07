@@ -1,5 +1,84 @@
 # CHANGELOG_AI.md
 
+## 2026-12-07 (V2: score entry)
+
+The V2 app enters a stroke-play game's scores itself (screen 09): a flight
+a hole at a time, with «−» and «+» for each player, the handicap each plays
+the game off, the strip of holes, the hole's map, the game's standing, and
+ending the round. **What it writes is real**: a tap puts the stroke where
+V1's scorer puts it, on a real game. Any other format's score entry is
+still V1's page.
+
+- **`packages/core/src/game-card.js`** gains the rules of entering a card:
+  `stepStrokes` (what «+» and «−» make of a hole), `firstOpenHole` (the
+  hole a group opens on), `canFinishGame`, `runningFigure` (the figure
+  beside a name), `MAX_STROKES`, `DEFAULT_STROKES`, `GAME_HCP_MAX`.
+- **V1's scorer is rewired to them and does what it did**
+  (`src/game-score.js`): the two steppers, the hole it follows, who may
+  end the round, the running figure, the HCP range.
+  `scripts/test-game-entry.mjs`, new, 13 tests, in `npm run test:mp`: the
+  stepper held to V1's old lines for every stroke count and par.
+- **`packages/core/src/course-map.js`, new** — which courses have a map,
+  who is shown its buttons and the address a hole opens at, moved out of
+  `src/course-map.js`, which keeps its exports and its localhost override.
+  `scripts/test-course-map.mjs` gains a test that the two give the same
+  addresses. `docs/course-map.md` says where each part is now.
+- **`apps/mobile`, the screen** — `src/app/score/[id].tsx` (`/score/[id]`,
+  an optional `flight`), over the tabs with no bottom bar. What it shows
+  and what a tap writes is worked out in `src/score/score-model.ts` (28
+  tests); its parts and sheets are in `src/score/`. «Оноо оруулах» on a
+  game's page and the home card's «Оноо руу» open it for a stroke-play
+  game, and V1's page for any other format (`scoreEntryIn`).
+- **`apps/mobile/src/data/scores.ts`, new** — a hole, a player's handicap
+  for the game and the round's end, each written where V1's store writes
+  it, with V1's audit line for every changed hole. `src/data/open-writes.ts`
+  (3 tests) counts the writes the database has not answered, so the screen
+  can say «on their way» and «not sent yet», and still says it when it is
+  opened again.
+- **The scorecard's screen has a second address**, `/scorecard/[id]`, over
+  the whole phone: score entry opens that one, so «back» leads to the hole
+  being entered. The screen moved to `src/play/scorecard-screen.tsx`; both
+  routes show it.
+- **It writes no `rounds/` record.** V1's scorer turns a full card of a
+  member with a GHIN® number into one and works its own index out again;
+  V2 works out no handicap, so a round entered in V2 does not move V1's
+  index. Asked of the owner on a decision card, and in `TASKS.md`;
+  `apps/mobile/test/no-own-handicap.test.ts` now fails if a source there
+  names those records.
+- **With no connection** strokes can be entered and are sent when it
+  returns, for as long as the app stays open: the Firebase JS SDK holds
+  them in memory only. The screen says so and does not let the round be
+  ended meanwhile; holding them through a closed app needs the native SDK.
+- **Where the screen parts from V1's scorer**, all in
+  `apps/mobile/README.md` («Score entry»): it never changes the hole by
+  itself; a back nine's holes are called 10 to 18; the handicap is only
+  the one entered for the game; ending the round is asked about first; a
+  handicap is typed as digits only; the standing orders gross scores by
+  how they stand to par.
+- **Where it parts from the design**: the course's full name; a label on
+  the figure in every case; a handicap sheet, a hole picker and a question
+  before the round is ended, none of which the design draws; tighter rows
+  on a phone narrower than the design. The larger buttons proposed on the
+  canvas are not built.
+- **For the owner** (`TASKS.md`): V1's index and rounds entered in V2; the
+  native SDK for unsent strokes; `npx expo install react-native-webview`
+  for the map as a page of the app; the larger buttons; and four things
+  found in V1's scorer and board and left alone.
+- Checks: `npm run test:mp` 824 pass; `npm run build` passes. In
+  `apps/mobile`: `tsc --noEmit` clean; `npm test` 174 pass; ESLint with
+  `eslint-config-expo` clean (from a scratch copy, as before). The screen
+  was driven in a headless browser with the data layer replaced by
+  stand-ins — no real stroke was written: beside the design; taps and
+  what each writes; a second phone entering the same hole; a slow write, a
+  refused one, no connection and its return, also after leaving the screen
+  and opening it again; the handicap sheet with a number out of range;
+  the hole picker; ending a round and opening one again; the card and
+  back; a back nine; a course with no card; Competition 9/9 on the last
+  hole; a match-play game; a game the member may not mark; a game that is
+  not there; an admin who is not playing; the links from a game's page and
+  from the home card; 430, 390, 375, 360 and 320 points wide; in English.
+  Not tried on a phone.
+
 ## 2026-12-07 (V2: the scorecard)
 
 The V2 app draws a stroke-play game's score card itself (screen 12): the

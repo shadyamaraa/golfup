@@ -7,10 +7,12 @@
 // list); the scorecard and the food order; leaving.
 //
 // The page is read live and follows V1's rules for what a member may do
-// (src/play/game-model.ts). Following a player is done here. Joining,
-// leaving, inviting, adding a player, editing and score entry still happen
-// on V1's page, which these buttons open: each of them writes the roster,
-// the tee-time booking and other members' notifications together.
+// (src/play/game-model.ts). Following a player is done here, and a
+// stroke-play flight's scores are entered on the app's own screen (09).
+// Joining, leaving, inviting, adding a player and editing still happen on
+// V1's page, which these buttons open: each of them writes the roster, the
+// tee-time booking and other members' notifications together. So does score
+// entry of the other formats.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -28,6 +30,7 @@ import { money } from '../../../i18n/money';
 import { gamePage, memberIdsOf, shareText, type Flight, type PlayerRow } from '../../../play/game-model';
 import { scorecardPath } from '../../../play/scorecard-model';
 import { wantsWeather, weatherBlock, type WeatherBlock } from '../../../play/weather-model';
+import { scoreEntryPath } from '../../../score/score-model';
 import { color, font, touch } from '../../../theme/tokens';
 import { BackIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, DropIcon, EditIcon, FoodIcon, LockIcon, PlusIcon, ShareIcon, SkyIcon, StarIcon, WindIcon } from '../../../ui/icons';
 import { Button, IconButton, Initials, T, Tag, Tile } from '../../../ui/kit';
@@ -194,7 +197,13 @@ export default function GameScreen() {
                   <Text style={s.small}>{f.count}</Text>
                   {page.flights.length > 1 && <ChevronUpIcon color={color.muted} />}
                 </Pressable>
-                {f.canScore && <ScoreButton onPress={() => openV1(`/gscore/${game.id}/${f.n - 1}`)} />}
+                {f.canScore && (
+                  <ScoreButton
+                    onPress={() => (page.scoreIn === 'app'
+                      ? router.push({ pathname: '/score/[id]', params: { id: game.id, flight: String(f.n) } })
+                      : openV1(scoreEntryPath(game.id, f.n)))}
+                  />
+                )}
               </View>
               {f.players.map(p => <PlayerLine key={p.id} p={p} onFollow={() => toggleFollow(p)} />)}
               {Array.from({ length: f.free }, (_, i) => (
@@ -290,7 +299,7 @@ export default function GameScreen() {
           <Tile><Button kind="danger" label={t('leaveGame')} onPress={() => openV1(`/game/${game.id}`)} /></Tile>
         )}
 
-        <Text style={s.foot}>{t('actionsOnWeb')}</Text>
+        <Text style={s.foot}>{t(page.scoreIn === 'app' ? 'rosterOnWeb' : 'actionsOnWeb')}</Text>
       </ScrollView>
     </View>
   );

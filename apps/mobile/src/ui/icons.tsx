@@ -74,6 +74,22 @@ export const SearchIcon = ({ size = 18, color }: P) => (
 export const FoodIcon = ({ size = 20, color }: P) => (
   <Svg {...base(size)} aria-hidden><Path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10" {...line(color, 1.75)} /><Path d="M17 3c-2 2-3 4-3 7h3v11" {...line(color, 1.75)} /></Svg>
 );
+// Score entry (09): the stepper's two signs, the hole map, ending the round, on to the next hole.
+export const MinusIcon = ({ size = 22, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M6 12h12" {...line(color, 2.25)} /></Svg>
+);
+export const AddIcon = ({ size = 22, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M12 6v12M6 12h12" {...line(color, 2.25)} /></Svg>
+);
+export const MapIcon = ({ size = 16, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4z" {...line(color, 1.75)} /><Path d="M9 4v13.5M15 6.5V20" {...line(color, 1.75)} /></Svg>
+);
+export const PennantIcon = ({ size = 16, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M5 21V4" {...line(color)} /><Path d="M5 4h12l-2.5 4L17 12H5" {...line(color)} /></Svg>
+);
+export const ArrowRightIcon = ({ size = 20, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M5 12h14M13 6l6 6-6 6" {...line(color)} /></Svg>
+);
 
 // The sky over a game (04): the seven drawings V1 has for it (src/icons.js,
 // wx-*), so a forecast looks the same in both apps. The names are the ones
