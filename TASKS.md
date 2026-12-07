@@ -13,7 +13,9 @@
 - [ ] Send marshal notifications for new games.
 - [ ] Consider mapping `manage.ubgolf.club` to a manage route or separate manage app.
 - [ ] Improve admin panel layout for desktop operations.
-- [ ] Add clearer notification cleanup/status handling.
+- [ ] Add clearer notification cleanup/status handling. (V2's notices
+      screen has a read state and its own clearing rules since 2026-12-07 —
+      `apps/mobile/README.md`, «The notices»; V1's list is as it was.)
 - [ ] M Cup: decide on Firebase Auth so scorer access can be enforced by
       database rules, not only in the UI. See `docs/mcup-match-play.md`.
 - [ ] M Cup phase 2 (spec §27): push notifications, player and pair
@@ -70,13 +72,12 @@
         the team formats) still open V1's page.
 - [ ] V2, score entry — for the owner to decide (2026-12-07; see
       `apps/mobile/README.md`, «Score entry»):
-      - **A round entered in V2 does not move V1's own index.** V1's
+      - **Decided by the owner (2026-12-07, on a decision card): a round
+        entered in V2 does not move V1's own index, and that stays.** V1's
         scorer turns a full card of a member with a GHIN® number into a
         record under `rounds/` and works the index out again; V2 works out
-        no handicap and writes none of that. If V1's index should follow
-        such rounds, the server has to do it (a Cloud Function on the
-        game's scores): a change to `functions/` and a deploy, which is
-        the owner's to ask for. Asked on a decision card; built: no.
+        no handicap and writes none of that, and no Cloud Function is to
+        do it for such rounds.
       - With no connection, strokes entered in V2 are held only while the
         app stays open (Firebase JS SDK). Holding them through a closed
         app needs the native SDK, so a development build and the
@@ -100,9 +101,8 @@
       - **The rows open V1's pages for now**: the menu, an order,
         coaching, the members, the statistics, the profile and its form.
         Each becomes a screen of the app when it is rebuilt.
-      - «Мэдэгдэл» opens V1's home, where the list is under the bell: V1
-        has no page for the notices. The app's own (02) is the next
-        screen to build.
+      - «Мэдэгдэл» opens the app's own notices (02) since 2026-12-07:
+        see the entry below.
       - The member's order is read by key, from twelve hours back: no
         index is needed, but everyone's orders of those hours come down
         and the app keeps the member's own. One member's orders alone
@@ -126,6 +126,50 @@
         language (every screen is drawn again, and where the member is
         should stay), the in-app browser, and the phone's own browser for
         the admin console.
+- [ ] V2, the notices — for the owner to decide (2026-12-07; see
+      `apps/mobile/README.md`, «The notices»):
+      - **How long a notice is kept.** V1 removes a notice the moment it
+        is opened; the plan's question for this screen is whether V2
+        keeps a history, and for how long. Built: a notice about a game
+        stays until the game starts (V1's rule, the design's own line)
+        and is removed from the database a day later; any other (a
+        match's result, a lesson) is removed seven days after it was
+        read, and stays while unread. The two numbers are
+        `CLEAR_AFTER_START_MS` and `KEEP_READ_MS` in
+        `apps/mobile/src/notices/notices-model.ts`.
+      - **«Нэгдэх» opens V1's page**, it does not join at one press: the
+        plan's other question. Joining writes the roster, the club's
+        tee-time booking and other members' notices together, and is
+        still V1's everywhere in the app.
+      - **«Татгалзах» tells nobody**, as in V1, and does not ask first.
+        Should the organiser be told?
+      - **V1's bell counts what was read in the app**, until V1 removes
+        it: V1 does not know `readAt`. Should V1's bell and list follow
+        (a V1 change)?
+      - **A tournament's notices are worded by the server**, in Mongolian
+        only, and not as the design words them; they also say «Флайт 3»
+        where the app's rule is «3-р флайт». Changing that is a change to
+        `functions/` and a deploy, which is the owner's to ask for. The
+        list of what an organiser changed («Цаг: 14:00 → 15:00») is
+        written by V1's edit page, in Mongolian only too.
+      - **A game moved to a later day**: an invitation still goes at the
+        old start, in V1 and in V2, because V1 tells only the players of
+        a change and the invitation keeps the date it was sent with.
+      - **An invitation kept after it was read** makes V1's duplicate
+        check (`saveNotification`: same game, kind and sender) pass over
+        a second invitation from the same person to the same game. The
+        first still stands on the yellow block, so nothing is lost; no
+        second phone notification is sent.
+      - **Anyone can write, change or delete a notice**:
+        `database.rules.json` leaves `notifications/` open to all
+        (`games/` too). The app trusts nothing in a record; closing it is
+        a change to the rules, which waits for the owner's yes.
+      - The home screen's invitations follow the notices now: one stays
+        until its game starts (before: until a day after), and turning
+        it down removes every invitation to that game.
+      - On a real phone, still to try: the whole screen — it has marked
+        or removed no real notice yet — the in-app browser behind
+        «Нэгдэх» and a tournament's row, and the back gesture.
 - [ ] V1 bell: a notice whose game's date or time cannot be read is listed
       under the bell but not counted on it (`activeNoticeCount` against
       `noticeExpired`, `packages/core/src/notices.js`, which keeps both as

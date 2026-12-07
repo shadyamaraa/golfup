@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GHIN_STAGE, ghinVisibleTo } from '@ubgolf/core/ghin';
-import { ACCOUNT_PAGES, accountCard, accountHandicap, badgeText, memberSinceYear, noticeCount, seesAdmin } from '../src/account/account-model.ts';
+import { ACCOUNT_PAGES, accountCard, accountHandicap, badgeText, memberSinceYear, seesAdmin } from '../src/account/account-model.ts';
 
 const now = new Date(2026, 4, 15, 13, 30).getTime();
 const on = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12).getTime();
@@ -87,20 +87,7 @@ test('the way to the admin console is an admin\'s alone', () => {
   assert.equal(seesAdmin(null), false);
 });
 
-// ---- Notices ----
-
-test('the notices are counted as V1\'s bell counts them', () => {
-  const g = { gameId: 'g1', gameDate: '2026-05-16', gameTime: '09:20' };
-  const notices = [
-    { id: 'n1', type: 'invite', ...g },
-    { id: 'n2', type: 'player_joined', ...g },                                             // the same game: once
-    { id: 'n3', type: 'new_game', gameId: 'g2', gameDate: '2026-05-15', gameTime: '09:00' }, // started this morning
-    { id: 'n4', type: 'tn_sched', title: 'R2' },                                             // names no game
-  ];
-  assert.equal(noticeCount(notices, now), 2);
-  assert.equal(noticeCount([], now), 0);
-  assert.equal(noticeCount(null, now), 0);
-});
+// ---- The count of unread notices (worked out in src/notices) ----
 
 test('the badge: nothing for none, the number, «99+» past ninety-nine', () => {
   assert.equal(badgeText(0), '');
@@ -114,5 +101,6 @@ test('the badge: nothing for none, the number, «99+» past ninety-nine', () => 
 // ---- Where the rows lead, for now ----
 
 test('the rows lead to V1\'s pages until the app has its own', () => {
-  assert.deepEqual(ACCOUNT_PAGES, { notices: '/', profile: '/profile', settings: '/profile/edit', admin: '/admin' });
+  // The notices are not among them: they are a screen of the app (02).
+  assert.deepEqual(ACCOUNT_PAGES, { profile: '/profile', settings: '/profile/edit', admin: '/admin' });
 });

@@ -1,18 +1,16 @@
 // What the Account screen (22) shows, worked out from the data alone so it
-// can be tested without a phone: who the member is, since when, their
-// Handicap Index® when GHIN® gives one, and how many notices stand.
+// can be tested without a phone: who the member is, since when, and their
+// Handicap Index® when GHIN® gives one.
 //
-// The parts the screen leads to — the notices, the profile, the settings —
+// The notices behind the screen's first row are the app's own (02,
+// src/notices). The other parts it leads to — the profile, the settings —
 // are still V1's pages (ACCOUNT_PAGES); each becomes a screen of the app
 // when it is rebuilt.
-import { activeNoticeCount } from '@ubgolf/core/notices';
 import { handicapBlock, seesHandicapIndex } from '../home/home-model.ts';
 import { initials, shortName } from '../play/names.ts';
 
 /** V1's page for each part of the screen, until the app has its own. */
 export const ACCOUNT_PAGES = {
-  // V1 has no page for the notices: they are a list on its home, under the bell.
-  notices: '/',
   profile: '/profile',
   settings: '/profile/edit',
   admin: '/admin',
@@ -70,15 +68,7 @@ export function accountHandicap(member: AnyMember, record: unknown): { index: st
 /** Whether the member is shown the way to the admin console. */
 export const seesAdmin = (member: AnyMember): boolean => !!member && member.role === 'admin';
 
-/**
- * How many notices stand, by V1's own count (its header bell): one a game,
- * none for a game that has started.
- */
-export function noticeCount(notices: object[] | null | undefined, now = Date.now()): number {
-  return activeNoticeCount(notices, now);
-}
-
-/** The count as a badge writes it: nothing for none, «99+» past ninety-nine (V1's bell). */
+/** A count as a badge writes it: nothing for none, «99+» past ninety-nine (V1's bell). */
 export function badgeText(count: number): string {
   if (!Number.isFinite(count) || count <= 0) return '';
   return count > 99 ? '99+' : String(Math.floor(count));

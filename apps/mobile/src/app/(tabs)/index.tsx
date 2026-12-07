@@ -11,14 +11,12 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { onGames, type Game } from '../../data/games';
 import { loadGhinFor } from '../../data/ghin';
-import { dismissNotice, onNotices, type Notice } from '../../data/notifications';
 import { useSession } from '../../data/use-session';
 import { openV1 } from '../../data/web';
-import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, openInvites, scoreTarget, seesHandicapIndex, upcoming } from '../../home/home-model';
+import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, scoreTarget, seesHandicapIndex, upcoming } from '../../home/home-model';
 import { getLang, t } from '../../i18n';
 import { MARK } from '../../i18n/marks';
-import { joinPath } from '../../play/game-model';
-import { storedName } from '../../play/names';
+import { useNotices } from '../../notices/use-notices';
 import { color, font } from '../../theme/tokens';
 import { Button, T, Tile } from '../../ui/kit';
 import { CloseIcon, PeopleIcon } from '../../ui/icons';
@@ -28,13 +26,13 @@ export default function Home() {
   const router = useRouter();
   const top = useSafeAreaInsets().top;
   const [games, setGames] = useState<Game[]>([]);
-  const [notices, setNotices] = useState<Notice[]>([]);
+  // The invitations still waiting for an answer: the same ones the notices screen leads with.
+  const { list: { invites }, readFold, decline } = useNotices();
   const [ghin, setGhin] = useState<{ of: string; hi: unknown; scores: unknown } | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const id = member?.id || '';
 
   useEffect(() => onGames(setGames), []);
-  useEffect(() => (id ? onNotices(id, setNotices) : undefined), [id]);
   // GHIN® is read only for a member who is shown it (the trial switch, a
   // GHIN® number). What was read is kept with whose it is — the member and
   // the number they have now — so it is never shown for anyone else.
@@ -53,7 +51,6 @@ export default function Home() {
 
   const card = useMemo(() => mainCard(games, id, now), [games, id, now]);
   const next = useMemo(() => upcoming(games, id, now).slice(0, 2), [games, id, now]);
-  const invites = useMemo(() => openInvites(notices, games, id, now), [notices, games, id, now]);
   const hcp = ghin && ghin.of === ghinOf ? handicapBlock(ghin.hi, ghin.scores) : null;
   const words = { today: t('today'), tomorrow: t('tomorrow') };
   const lang = getLang();
@@ -99,17 +96,18 @@ export default function Home() {
         <Tile title={t('nextGame')}><T kind="muted">{t('noGames')}</T></Tile>
       )}
 
-      {invites.map(({ notice, game }) => (
-        <Tile key={notice.id} tone="ask">
+      {invites.map(card => (
+        <Tile key={card.gameId} tone="ask">
           <View style={[s.row, { justifyContent: 'space-between' }]}>
             <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
               <T style={{ fontFamily: font.textBold, fontSize: 12 }}>{t('invite')}</T>
-              <T style={{ fontFamily: font.textSemi, fontSize: 14 }} numberOfLines={1}>{t('invitedYou', { name: storedName(notice.from) })}</T>
-              <T kind="small" numberOfLines={1}>{[dayLabel(game.date!, new Date(now), words, lang), game.time, game.location].filter(Boolean).join(' · ')}</T>
+              <T style={{ fontFamily: font.textSemi, fontSize: 14 }} numberOfLines={1}>{card.name ? t('invitedYou', { name: card.name }) : t('inviteNotif')}</T>
+              <T kind="small" numberOfLines={1}>{[dayLabel(card.date, new Date(now), words, lang), card.time, card.place].filter(Boolean).join(' · ')}</T>
             </View>
             <View style={[s.row, { gap: 6 }]}>
-              <Button label={t('join')} onPress={() => openV1(joinPath(game))} />
-              <Pressable accessibilityRole="button" accessibilityLabel={t('decline')} onPress={() => dismissNotice(id, notice.id)} style={s.iconBtn}>
+              {/* Joining is still V1's: its page opens over the app. The invitation has been seen by then. */}
+              <Button label={t('join')} onPress={() => { readFold(card.fold); openV1(card.joinPath).catch(() => {}); }} />
+              <Pressable accessibilityRole="button" accessibilityLabel={t('decline')} onPress={() => decline(card.ids)} style={s.iconBtn}>
                 <CloseIcon color={color.muted} />
               </Pressable>
             </View>

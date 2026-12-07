@@ -1,38 +1,40 @@
 // 22 · Account — who is signed in, and what is theirs to set. Blocks, in
 // order (screen decisions): the member's card, with their Handicap Index®
-// when GHIN® gives one; the rows — the notices with their count, the
-// profile, the settings, the language; for an admin, the way to the web
+// when GHIN® gives one; the rows — the notices with how many are unread,
+// the profile, the settings, the language; for an admin, the way to the web
 // console; and the way out, the app's version and the trademark notice the
 // USGA guide asks for wherever its marks are used.
 //
-// The screen itself is the app's own. The notices, the profile and the
-// settings are still V1's pages, opened over the app, until each is rebuilt
-// (src/account/account-model.ts, ACCOUNT_PAGES).
+// The screen and the notices behind its first row (02, ./notices) are the
+// app's own. The profile and the settings are still V1's pages, opened over
+// the app, until each is rebuilt (src/account/account-model.ts, ACCOUNT_PAGES).
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Constants from 'expo-constants';
-import { ACCOUNT_PAGES, accountCard, accountHandicap, badgeText, seesAdmin } from '../../account/account-model';
-import { useNoticeCount } from '../../account/use-notice-count';
-import { Choice, Choices, MainButton, SideButton } from '../../create/parts';
-import { loadGhinIndexFor } from '../../data/ghin';
-import { saveLang } from '../../data/lang';
-import { useSession } from '../../data/use-session';
-import { openV1, openV1Outside } from '../../data/web';
-import { seesHandicapIndex } from '../../home/home-model';
-import { LANGS, getLang, setLang, t, type Lang } from '../../i18n';
-import { MARK } from '../../i18n/marks';
-import { color, font, radius, touch } from '../../theme/tokens';
-import { SignOutIcon } from '../../ui/icons';
-import { TabHeader, Tile } from '../../ui/kit';
-import { CountBadge, NavRow, RowValue } from '../../ui/rows';
-import { Dialog, Overlay, Sheet } from '../../ui/sheet';
+import { useRouter } from 'expo-router';
+import { ACCOUNT_PAGES, accountCard, accountHandicap, badgeText, seesAdmin } from '../../../account/account-model';
+import { Choice, Choices, MainButton, SideButton } from '../../../create/parts';
+import { loadGhinIndexFor } from '../../../data/ghin';
+import { saveLang } from '../../../data/lang';
+import { useSession } from '../../../data/use-session';
+import { openV1, openV1Outside } from '../../../data/web';
+import { seesHandicapIndex } from '../../../home/home-model';
+import { LANGS, getLang, setLang, t, type Lang } from '../../../i18n';
+import { MARK } from '../../../i18n/marks';
+import { useNotices } from '../../../notices/use-notices';
+import { color, font, radius, touch } from '../../../theme/tokens';
+import { SignOutIcon } from '../../../ui/icons';
+import { TabHeader, Tile } from '../../../ui/kit';
+import { CountBadge, NavRow, RowValue } from '../../../ui/rows';
+import { Dialog, Overlay, Sheet } from '../../../ui/sheet';
 
 // How long the language sheet takes to go (its fade), with room to spare.
 const SHEET_GONE_MS = 350;
 
 export default function Account() {
   const { member, signOut } = useSession();
-  const count = useNoticeCount();
+  const router = useRouter();
+  const count = useNotices().list.unread;
   const [over, setOver] = useState<'language' | 'leave' | null>(null);
   const [ghin, setGhin] = useState<{ of: string; record: unknown } | null>(null);
   // The language picked in the sheet, until the app speaks it.
@@ -106,8 +108,8 @@ export default function Account() {
         <Tile style={s.rows}>
           <NavRow
             first title={t('notices')} sub={t('noticesDesc')} aside={<CountBadge text={badge} />}
-            label={count > 0 ? `${t('notices')}, ${t('noticesCount', { n: count })}` : undefined}
-            onPress={() => openV1(ACCOUNT_PAGES.notices)}
+            label={count > 0 ? `${t('notices')}, ${t('noticesUnread', { n: count })}` : undefined}
+            onPress={() => router.push('/account/notices')}
           />
           <NavRow
             title={t('profileHandicap')}

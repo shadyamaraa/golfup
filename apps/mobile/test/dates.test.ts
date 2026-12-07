@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { briefDay, daysAway, dayHeading, dayLine, shortDay } from '../src/i18n/dates.ts';
+import { briefDay, daysAway, dayHeading, dayLine, pastDayLine, shortDay } from '../src/i18n/dates.ts';
 
 const words = { today: 'Өнөөдөр', tomorrow: 'Маргааш' };
 const now = new Date('2026-05-15T08:00:00');   // a Friday
@@ -39,6 +39,20 @@ test('the line over a game page\'s tee time', () => {
   assert.equal(dayLine('2026-05-15', now, words), 'Өнөөдөр · Баасан 5/15');
   assert.equal(dayLine('2026-05-16', now, words), 'Маргааш · Бямба 5/16');
   assert.equal(dayLine('2026-05-19', now, words), 'Мягмар 5/19');
+});
+
+test('a day\'s heading in a list that runs back in time: today, yesterday, then weekday and date', () => {
+  const past = { today: 'Өнөөдөр', yesterday: 'Өчигдөр' };
+  assert.equal(pastDayLine('2026-05-15', now, past), 'Өнөөдөр · Баасан 5/15');
+  assert.equal(pastDayLine('2026-05-14', now, past), 'Өчигдөр · Пүрэв 5/14');
+  assert.equal(pastDayLine('2026-05-13', now, past), 'Лхагва 5/13');
+  // Tomorrow has no word here: nothing in such a list is still to come.
+  assert.equal(pastDayLine('2026-05-16', now, past), 'Бямба 5/16');
+  // Yesterday across a month's end, and a minute after midnight.
+  assert.equal(pastDayLine('2026-04-30', new Date('2026-05-01T00:01:00'), past), 'Өчигдөр · Пүрэв 4/30');
+  assert.equal(pastDayLine('2026-05-14', now, { today: 'Today', yesterday: 'Yesterday' }, 'en'), 'Yesterday · Thursday 5/14');
+  assert.equal(pastDayLine('soon', now, past), 'soon');
+  assert.equal(pastDayLine(undefined, now, past), '');
 });
 
 test('a played game\'s date in the history shelf', () => {

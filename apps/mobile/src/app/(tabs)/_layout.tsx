@@ -7,20 +7,30 @@
 // the tabs, and the tab the member was on is still there when they come
 // back out of it.
 //
-// Account carries the count of the member's notices: V1's header bell,
-// which the app has moved to that tab (its «Мэдэгдэл» row).
+// Account carries the count of the member's unread notices: V1's header
+// bell, which the app has moved to that tab (its «Мэдэгдэл» row, and the
+// notices screen behind it). The notices are read here once, for every tab
+// that shows them (src/notices/use-notices.tsx).
 import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { View } from 'react-native';
 import { badgeText } from '../../account/account-model';
-import { useNoticeCount } from '../../account/use-notice-count';
 import { t } from '../../i18n';
+import { NoticesProvider, useNotices } from '../../notices/use-notices';
 import { color, font } from '../../theme/tokens';
 import { ClubIcon, FlagIcon, HomeIcon, PlusIcon, UserIcon } from '../../ui/icons';
 
 export default function TabsLayout() {
+  return (
+    <NoticesProvider>
+      <Bar />
+    </NoticesProvider>
+  );
+}
+
+function Bar() {
   const router = useRouter();
-  const notices = useNoticeCount();
+  const notices = useNotices().list.unread;
   return (
     <Tabs
       screenOptions={{
@@ -57,7 +67,7 @@ export default function TabsLayout() {
           // No badge at all for none: the bar draws one for anything but undefined.
           tabBarBadge: badgeText(notices) || undefined,
           tabBarBadgeStyle: { backgroundColor: color.red, fontFamily: font.textBold, fontSize: 11 },
-          tabBarAccessibilityLabel: notices > 0 ? `${t('tabAccount')}, ${t('noticesCount', { n: notices })}` : undefined,
+          tabBarAccessibilityLabel: notices > 0 ? `${t('tabAccount')}, ${t('noticesUnread', { n: notices })}` : undefined,
         }}
       />
     </Tabs>

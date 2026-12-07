@@ -19,14 +19,15 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `score/[id]` (score entry) and `scorecard/[id]` (the card, when score entry opens it). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, and a game's scorecard (`scorecard/[id]`) |
+| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `score/[id]` (score entry) and `scorecard/[id]` (the card, when score entry opens it). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, and a game's scorecard (`scorecard/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it |
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*` |
 | `src/home/` | The home screen's rules, as plain functions with tests |
 | `src/play/` | The games list's, the game page's and the scorecard's rules: what a row, a page and a card show, worked out from the data alone, with tests; and the scorecard's screen, which two routes show |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/club/` | The club hub's rules (`club-model.ts`, with tests): the member's food order that is on its way, the news, and V1's page for each part not rebuilt yet |
-| `src/account/` | The Account screen's rules (`account-model.ts`, with tests): the member's card, their Handicap Index®, who sees the admin row, the count of notices; and the hook that keeps that count current |
+| `src/account/` | The Account screen's rules (`account-model.ts`, with tests): the member's card, their Handicap Index®, who sees the admin row, how a count is written on a badge |
+| `src/notices/` | The notices: what the screen shows and what has had its time (`notices-model.ts`), what a row says (`notice-words.ts`), the games behind the invitations (`game-watch.ts`) — all with tests — and `use-notices.tsx`, which reads the member's notices once for every tab that shows them |
 | `src/sign-in/` | The sign-in's rules: when a code runs out, the SMS link |
 | `src/ui/` | Tiles, buttons, text, icons, a tab's header, the rows of a list that leads somewhere (`rows.tsx`), sheets and questions (`sheet.tsx`) |
 | `src/theme/tokens.ts` | B · Tour colours, fonts, sizes. No raw colour in a screen |
@@ -36,8 +37,8 @@ No developer account is needed to run it in Expo Go or a simulator.
 Shared logic (formats, GHIN®, sign-in helpers, game times, the games
 list's rules, a game's card and how a hole is entered on it, how a forecast
 is read, what making a game means, how a score card's contests are ranked, a
-QR code, where a hole's map opens, how a member's notices are counted) comes
-from `packages/core` as
+QR code, where a hole's map opens, how a member's notices are counted and
+folded into rows) comes from `packages/core` as
 `@ubgolf/core/<module>`; V1 uses the same files.
 
 ## What works
@@ -48,6 +49,11 @@ from `packages/core` as
   send it — every SMS to the short code is charged to the member.
 - 01 · Нүүр: greeting, next game (or «Оноо руу» while it is played),
   invitations, upcoming games, Handicap Index® with the last 20 scores.
+- 02 · Мэдэгдэл (`/account/notices`, the first row of Account): the
+  invitations still waiting for an answer, then everything the member was
+  told, a day at a time, one row a game; what is unread, «Бүгдийг уншсан»,
+  and the way from a row to its game or its tournament. **What it writes
+  is real** — see «The notices» below.
 - 03 · Тоглох, the games list: the six filters, the games to come by day,
   the last 7 days (a played game shows the member's own score), the
   archive. Which games a member sees, the filters and the order are V1's
@@ -82,28 +88,29 @@ from `packages/core` as
   The hub is the app's own; what its rows lead to is still V1's page — see
   «The club hub» below.
 - 22 · Account: the member's card (with their Handicap Index® when GHIN®
-  gives one), the notices with their count — which the tab itself carries
-  in the bottom bar — the profile, the settings, the language, the admin
-  console for an admin, and the way out, which asks first. See «Account»
-  below.
+  gives one), the way to the notices with how many are unread — which the
+  tab itself carries in the bottom bar — the profile, the settings, the
+  language, the admin console for an admin, and the way out, which asks
+  first. See «Account» below.
 - Монгол and English, switched on the Account screen and kept on the phone
   — see «The language» below.
 - The «Тэмцээн» half of Тоглох opens the V1 page for now.
 
 ## What a V2 screen still hands to V1
 
-The games list, a game's page and a stroke-play game's scorecard are read
-in the app, a game is made in it, and a stroke-play game's scores are
-entered in it. What changes who is in a game that exists still opens V1's
-page in the in-app browser, because in V1 each of these writes the roster,
-the MTBogd tee-time booking and other members' notifications together. The
-other formats' score entry and cards, and the printable card, open there
-too. So does everything the club hub and the Account screen lead to, until
-each part is rebuilt:
+The games list, a game's page, a stroke-play game's scorecard and the
+member's notices are read in the app, a game is made in it, and a
+stroke-play game's scores are entered in it. What changes who is in a game
+that exists still opens V1's page in the in-app browser, because in V1 each
+of these writes the roster, the MTBogd tee-time booking and other members'
+notifications together. The other formats' score entry and cards, and the
+printable card, open there too. So does a tournament, and everything the
+club hub and the Account screen lead to but the notices, until each part is
+rebuilt:
 
 | On the screen | Opens in V1 |
 |---|---|
-| «Нэгдэх» | `#/join-pay/{id}` for a booked tee time, else `#/game/{id}` |
+| «Нэгдэх» (a game's page, an invitation on the home screen and among the notices) | `#/join-pay/{id}` for a booked tee time, else `#/game/{id}` |
 | «Тоглолтоос гарах», «Урих», «Нэмэх» | `#/game/{id}` |
 | The pencil in the header | `#/edit/{id}` |
 | «Оноо оруулах» and the home card's «Оноо руу», when the game is not stroke play | `#/gscore/{id}/{flight}` |
@@ -115,7 +122,8 @@ each part is rebuilt:
 | Клуб: «Миний захиалга» | `#/orders/{id}` when one order is on its way, else `#/orders` |
 | Клуб: «Дасгалжуулагч», «Гишүүд», «Чансаа ба статистик» | `#/coaching`, `#/users`, `#/stats` |
 | Клуб: a piece of news with a link | the link itself |
-| Account: «Мэдэгдэл» | `#/` (V1 has no page for the notices: they are under the bell on its home) |
+| Мэдэгдэл: a tournament's notice (a tee time, a published draw, a match's result) | `#/tournament/{id}` |
+| Мэдэгдэл: a lesson's notice | `#/coaching` (the page the notice names) |
 | Account: «Профайл ба гандикап», «Тохиргоо» | `#/profile`, `#/profile/edit` |
 | Account: «Удирдлага» (admins) | `#/admin`, in the phone's own browser |
 
@@ -153,6 +161,114 @@ each part is rebuilt:
   entry), paying a seat by QPay (off in V1 too), and the design's «1-р
   нүхнээс эхэлнэ»: a game does not record the hole it starts from (the
   booked tee time's «T1» is not saved with it).
+
+## The notices (02)
+
+`/account/notices`, opened by the first row of the Account screen; the
+bottom bar stays, as the design draws it. These are V1's notifications
+(`notifications/{memberId}`), written by V1's pages and by the server as
+before. The app sends none from this screen.
+
+**It is real.** There is no test system behind the app. Reading a notice
+writes on the member's own record in the database V1 uses, and a notice
+that has had its time is removed from it. The screen was tried with the
+data layer replaced, never against a member's real notices.
+
+From the top:
+
+- **«Хариу хүлээж буй»**, on yellow: the invitations still to be answered —
+  one a game however many times the member was asked, the soonest game
+  first. An invitation waits while its game is still to start and the
+  member is not in it, playing or on the waiting list. The card names who
+  asked (the latest to ask) and shows the game *as it stands now*: it is
+  read live, so a game that was moved, or has filled, says so. Pressing the
+  card's words opens the game's page. **«Нэгдэх»** opens V1's page for
+  joining, as everywhere in the app (the table above); once the member is
+  in the game the card goes by itself. **«Татгалзах»** removes the
+  invitation at one press — nobody is told, as in V1. The home screen's
+  invitations are these same cards.
+- **A day at a time**, the newest first: «Өнөөдөр · Баасан 5/15», «Өчигдөр ·
+  Пүрэв 5/14», then the weekday and the date. Within a day, one row a
+  game: the notices about one game fold into one row, led by V1's own order
+  (an invitation, a new game, a cancelled one, a changed one, who joined,
+  who left — `packages/core/src/notices.js`, which V1's list now uses too),
+  with «+2» for those under it. A game the member was told of on two days
+  has a row on each. A tournament's notices fold by tournament and round.
+- **A row** has a red dot and heavier words while any notice in it is
+  unread. Pressing it marks it read — every notice about that game, on
+  whatever day it came — and opens what it is about: the game's page in the
+  app; for a tournament's notice or a lesson's, V1's page. A cancelled
+  game's row leads nowhere. Read, a row stays where it is and says what it
+  said.
+- **«Бүгдийг уншсан»** marks everything on the screen read.
+- **The line at the foot** says when a notice goes by itself.
+
+**What a row says.** A game's notice is worded by the app, in the app's
+language, from what the record carries: V1's own headings («Таныг тоглолтод
+урьсан байна», «Шинэ тоглолт үүслээ», «Тоглолт засагдлаа», «Тоглолт
+цуцлагдлаа»; who joined or left is named in the heading), then the game's
+day, hour and course (`src/notices/notice-words.ts`). A tournament's notice
+and a lesson's come worded by whoever sent them (`title`, `body`) and are
+shown as sent — in Mongolian, whatever the app speaks. So is the list of
+what an organiser changed («Цаг: 14:00 → 15:00»), which V1's edit page
+writes.
+
+**Read** is `readAt` on the notice's record: the moment, by the database's
+clock. V1 does not know the field and is not troubled by it. It is written
+by a transaction that only writes onto a notice that is still there
+(`markNoticesRead` in `src/data/notifications.ts`): a plain write to a
+notice V1 has just removed would make a new record holding `readAt` alone,
+and the server sends the phone a notification for every record made.
+
+**When a notice goes.**
+
+- *From the list*, when its game starts: V1's rule, by the phone's clock.
+- *From the database* (`noticesToClear` in `src/notices/notices-model.ts`),
+  by the database's clock, and only once the app has heard from it: a
+  notice whose game started more than a day ago; a read notice that names
+  no start — a match's result, a lesson — seven days after it was read; and
+  an invitation with nothing left to answer, because the member is in the
+  game or the game is gone. Nothing unread is removed before its game has
+  started.
+
+V1 goes on as before: it removes a notice the moment it is opened or
+dismissed there, and those whose game has started whenever its home page is
+drawn. So a notice read in the app may be gone the next time V1 is opened,
+and V1's bell counts a notice read in the app until then.
+
+**Nothing in a record is taken on trust.** The database rules let anyone
+write under `notifications/`. So a notice is known by the key it is kept
+under, whatever it says of itself; a name, a heading and a line are plain
+text, and a long one is cut after a few lines; the id of a game or a
+tournament is used only when it can be one; a link only when it is a page
+of the app («#/coaching»); a kind the app does not know is shown as
+«Мэдэгдэл» about its game, never guessed at; and a record that is not a
+record is read past.
+
+Where it parts from the design (02), and from V1:
+
+- **A tournament's rows** read as the server words them («Хаврын цом 2027 —
+  Tee time өөрчлөгдлөө», then «R2 · 09:10 → 09:20 · 1-р нүх · Флайт 3»),
+  not as the design does («Tee time өөрчлөгдлөө: 09:10 → 09:20», then
+  «Хаврын цом 2027 · R2 · 1-р нүх · 3-р флайт»): the record does not carry
+  those parts one by one. The wording is the server's (`functions/`), and
+  it is Mongolian only.
+- **A long heading runs on** to a second and a third line, and a list of
+  changes to four, where the design's one line would cut them: in a
+  Mongolian sentence what happened comes last («… тоглолтоос гарлаа»).
+- **History is kept** — V1 has none: there a notice is gone once opened.
+  How long it should be kept is asked in the plan (Screen decisions, 02).
+- **«Нэгдэх» does not join in the app** yet; it opens V1's page.
+- **An invitation is timed by the game's date as it was sent.** If the
+  organiser moves the game to a later day, the invitation leaves the list
+  at the old start, as in V1 — V1 tells only the players of a change. The
+  game is still under «Уригдсан» in the games list.
+- **The home screen's invitations** changed with this screen: one stays
+  until its game starts (before: until a day after), and turning it down
+  removes every invitation to that game (before: the one notice).
+- **Back from a game opened from a notice** leads to the games list, as it
+  does from the home screen: a game's page lives in «Тоглох». The notices
+  are still open under the Account tab.
 
 ## Making a game (05)
 
@@ -291,9 +407,9 @@ And nothing else. V1's scorer also turns a full card of a member with a
 GHIN® number into a record under `rounds/`, and works its own index out
 again from those. This app works out no handicap (`docs/handicap-terms.md`)
 and writes none of that, so **a round entered here does not move V1's
-index**. Whether the server should do that for such a round is asked of the
-owner; `test/no-own-handicap.test.ts` fails if a source here names those
-records.
+index**. The owner decided that it stays so (2026-12-07): the server does
+nothing for such a round either. `test/no-own-handicap.test.ts` fails if a
+source here names those records.
 
 From the top:
 
@@ -542,9 +658,9 @@ Where it parts from the design (13):
 
 ## Account (22)
 
-The «Account» tab. Like the hub, the screen is the app's own and its rows
-lead to V1's pages for now (`ACCOUNT_PAGES` in
-`src/account/account-model.ts`).
+The «Account» tab. Like the hub, the screen is the app's own. Its first row
+leads to the app's notices; the others lead to V1's pages for now
+(`ACCOUNT_PAGES` in `src/account/account-model.ts`).
 
 - **The member's card**: initials, the name as the app writes it
   («Б. Тэмүүлэн»), and «2026 оноос гишүүн» — the year the member's record
@@ -554,14 +670,11 @@ lead to V1's pages for now (`ACCOUNT_PAGES` in
   gives it, for a member who is shown GHIN® (see «Handicaps»); trial data
   is marked as such. Everyone else has no number there: the app works out
   no handicap.
-- **«Мэдэгдэл»**, with the count of notices that stand. The same count is
-  the red badge on the Account tab of the bottom bar. It is V1's bell,
-  counted by V1's rule, now shared (`packages/core/src/notices.js`): one
-  for a game however many notices are about it, none for a game that has
-  started — so it drops by itself when a game begins. Past 99 it reads
-  «99+». The row opens V1's home, where the list is under the bell: V1 has
-  no page for the notices, and the app's own (02) is the next screen to
-  build.
+- **«Мэдэгдэл»**, with how many are unread, opens the notices (02) over
+  this screen — see «The notices». The same number is the red badge on the
+  Account tab of the bottom bar: the invitations and rows not read yet, none
+  for a game that has started, so it drops by itself when a game begins.
+  Past 99 it reads «99+».
 - **«Профайл ба гандикап»** opens V1's profile. Its second line says what
   the member will find there: «Course Handicap™ · сүүлийн 20 оноо ·
   статистик» for a member who is shown GHIN®, «Статистик · миний
@@ -660,6 +773,17 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   where they were. On a phone the screens are drawn by other code: how the
   change of language looks there, the in-app browser and the phone's own
   browser have not been tried.
+- **The notices were not tried on a phone, and have marked or removed no
+  real notice.** The screen was driven in a browser with the data layer
+  replaced, at 430, 390, 360 and 320 points wide, in both languages: the
+  design's own list; invitations in every state (open, asked twice, joined
+  meanwhile, the game deleted, full, finished, started, to nothing that can
+  be opened, declined and asked again); a notice arriving and one going
+  while the screen is open; a write that is refused; a database clock that
+  is never heard from, and one three days behind the phone's; records that
+  are not notices; long names and a long list of changes; more than 99
+  unread. The in-app browser behind «Нэгдэх» and a tournament's row, and
+  the phone's back gesture, were not.
 - **The bottom bar's rolling ball** (the design's notch under the chosen
   tab) is not built; the bar is plain navy.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,

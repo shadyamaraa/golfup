@@ -55,6 +55,20 @@ export function dayLine(date: string | undefined, now: Date, words: DayWords, la
   return tail;
 }
 
+/**
+ * A day's heading in a list that runs back in time (the notices):
+ * «Өнөөдөр · Бямба 5/15», «Өчигдөр · Баасан 5/14», «Пүрэв 5/13».
+ */
+export function pastDayLine(date: string | undefined, now: Date, words: { today: string; yesterday: string }, lang: Lang = 'mn'): string {
+  const d = parse(date);
+  if (!d) return date || '';
+  const tail = `${weekday(d, lang)} ${d.getMonth() + 1}/${d.getDate()}`;
+  const away = daysAway(date, now);
+  if (away === 0) return `${words.today} · ${tail}`;
+  if (away === -1) return `${words.yesterday} · ${tail}`;
+  return tail;
+}
+
 /** A played game's date in the history shelf: «5/13» over «Пүрэв». */
 export function shortDay(date: string | undefined, lang: Lang = 'mn'): { day: string; weekday: string } {
   const d = parse(date);

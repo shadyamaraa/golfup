@@ -1,5 +1,69 @@
 # CHANGELOG_AI.md
 
+## 2026-12-07 (V2: the notices)
+
+The V2 app shows a member's notices itself (screen 02): the invitations
+still waiting for an answer, then everything they were told, a day at a
+time. Account's «Мэдэгдэл» row opens it; before, the row opened V1's home.
+**What it writes is real**: reading a notice writes `readAt` on the
+member's own record in the database V1 uses, and a notice that has had its
+time is removed from it.
+
+- **`packages/core/src/notices.js`** gains the rest of V1's list:
+  `noticeGroups` and `leadOrder` (one row a game, led by the notice that
+  matters most), `noticeStartMs`, `noticeHasOwnWords`, `noticePage`.
+  **V1's list is rewired to them and shows what it showed**
+  (`src/app.js`, `renderNotifications`): the grouping, the kinds that carry
+  their own words, the link a notice may open. One difference, for a notice
+  nobody writes: a kind named like a word every object answers to
+  («constructor») now ranks last, where the old table read it as a
+  function. `scripts/test-notices.mjs` goes from 8 tests to 16 and holds
+  the grouping and the link to V1's old lines.
+- **02 · Мэдэгдэл** (`apps/mobile/src/app/(tabs)/account/notices.tsx`):
+  «Хариу хүлээж буй» on yellow, with the game as it stands now, «Нэгдэх»
+  and «Татгалзах»; then the days, the newest first, one row a game with
+  «+2» for what is folded under it; a red dot on what is unread;
+  «Бүгдийг уншсан»; the line that says when a notice goes. A row opens its
+  game in the app, or — a tournament's notice, a lesson's — V1's page.
+  Its rules are in `src/notices/` (`notices-model.ts`, `notice-words.ts`,
+  `game-watch.ts`; 45 tests).
+- **A notice that was read stays**, which V1 has none of: `readAt`, the
+  moment by the database's clock. It is written by a transaction that only
+  writes onto a notice that is still there (`src/data/notifications.ts`),
+  so that marking one V1 has just removed never makes a new record — the
+  server sends a phone notification for every record made.
+- **What has had its time is removed from the database** by the app, by
+  the database's clock (`src/data/clock.ts`) and only once it has been
+  heard from: a notice whose game started more than a day ago, a read
+  notice with no start after seven days, an invitation with nothing left to
+  answer. Nothing unread is removed before its game has started. V1's own
+  removing is unchanged.
+- **The number on the Account tab is the unread now** (before: V1's count
+  of all that stand). The notices are read once for every tab
+  (`src/notices/use-notices.tsx`); `src/account/use-notice-count.ts` is
+  gone, and Account is a stack of its own (`(tabs)/account/`).
+- **The home screen's invitations are the notices' cards**: one stays
+  until its game starts (before: until a day after), and turning it down
+  removes every invitation to that game (before: the one notice).
+- **Nothing in a record is taken on trust**: anyone can write under
+  `notifications/`. A notice is known by its key; names, headings and lines
+  are plain text; an id or a link is used only when it can be one; a kind
+  the app does not know is not guessed at. `t()` now puts a name in as it
+  is, whatever signs it holds («$&»).
+- **«Нэгдэх» still opens V1's page**, as everywhere in the app; a
+  tournament's notices read as the server words them, in Mongolian. Both,
+  and how long a notice is kept, are for the owner (`TASKS.md`, «V2, the
+  notices»).
+- **Decided by the owner today, recorded here**: a round entered in V2
+  does not move V1's own index, and that stays (`TASKS.md`,
+  `PROJECT_NOTES.md`, `apps/mobile/README.md`). No code changed for it.
+- **Checked**: `tsc`, ESLint with Expo's config (from a scratch copy, as
+  before), the app's 256 tests, V1's 840 and its build, an Android bundle.
+  The screen was driven in a browser with the data layer replaced, at 430,
+  390, 360 and 320 points wide, in both languages. **Not tried on a phone,
+  and no real notice was marked or removed**: the README lists what that
+  leaves open.
+
 ## 2026-12-07 (V2: the club hub and Account)
 
 The V2 app's «Клуб» and «Account» tabs are its own screens now (13 and 22)

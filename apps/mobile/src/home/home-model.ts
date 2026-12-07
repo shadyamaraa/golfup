@@ -1,8 +1,9 @@
 // What the home screen (01 · Нүүр) shows, worked out from the data alone so
 // it can be tested without a phone. The blocks and their order follow the
 // screen decisions in the V2 plan: main card, invitations, upcoming games,
-// Handicap Index with the last 20 scores.
-import { myComingGames, isGameLive, isMyGame, gameStartMs, isGamePast } from '@ubgolf/core/game-time';
+// Handicap Index with the last 20 scores. The invitations are the notices
+// screen's own (src/notices/notices-model.ts): one rule for both places.
+import { myComingGames, isGameLive } from '@ubgolf/core/game-time';
 import { groupsOf } from '@ubgolf/core/game-card';
 import { gameSeats } from '@ubgolf/core/game-list';
 import { GHIN_STAGE, ghinDigits, ghinDiffText, ghinScoreRows, ghinVisibleTo } from '@ubgolf/core/ghin';
@@ -11,7 +12,6 @@ import { formatHandicapIndex } from '../i18n/marks.ts';
 import { scoreEntryIn, scoreEntryPath } from '../score/score-model.ts';
 
 type AnyGame = { id: string; date?: string; time?: string; location?: string; groupSize?: number; [k: string]: any };
-type AnyNotice = { id: string; type?: string; from?: string; gameId?: string; gameDate?: string; gameTime?: string; gameLocation?: string };
 
 /** The phone's own calendar day, 'YYYY-MM-DD' (not UTC's). */
 export function localDay(now: Date) {
@@ -64,22 +64,6 @@ export function scoreTarget(game: AnyGame, memberId: string): { in: 'app'; fligh
 /** Coming games after the main card's, soonest first (the home shows two). */
 export function upcoming(games: AnyGame[], memberId: string, now = Date.now()): AnyGame[] {
   return myComingGames(games, memberId, now).slice(1).map((x: { g: AnyGame }) => x.g);
-}
-
-/**
- * Invitations still to answer: an `invite` notice for a game that is still
- * to be played and that the member is not already in. Newest first, one per game.
- */
-export function openInvites(notices: AnyNotice[], games: AnyGame[], memberId: string, now = Date.now()) {
-  const byId = new Map(games.map(g => [g.id, g]));
-  const seen = new Set<string>();
-  return notices.filter((n) => {
-    if (n.type !== 'invite' || !n.gameId || seen.has(n.gameId)) return false;
-    const g = byId.get(n.gameId);
-    if (!g || isGamePast(g, now) || isNaN(gameStartMs(g)) || isMyGame(g, memberId)) return false;
-    seen.add(n.gameId);
-    return true;
-  }).map(n => ({ notice: n, game: byId.get(n.gameId!)! }));
 }
 
 export type ScoreCell = { score: string; diff: string; used: boolean };

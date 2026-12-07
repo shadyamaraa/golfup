@@ -358,7 +358,23 @@ const mn = {
   memberSince: '{year} оноос гишүүн',
   notices: 'Мэдэгдэл',
   noticesDesc: 'Урилга, tee time, тэмцээний дүн, хичээл',
-  noticesCount: '{n} мэдэгдэл',
+  noticesUnread: '{n} уншаагүй мэдэгдэл',
+  // Notices (02). The six about a game are V1's own words (its notifications list).
+  markAllRead: 'Бүгдийг уншсан',
+  noticesAwaiting: 'Хариу хүлээж буй',
+  inviteNotif: 'Таныг тоглолтод урьсан байна',
+  newGameNotif: 'Шинэ тоглолт үүслээ',
+  gameUpdatedNotif: 'Тоглолт засагдлаа',
+  gameDeletedNotif: 'Тоглолт цуцлагдлаа',
+  noticeJoined: '{name} тоглолтод нэгдлээ',
+  noticeLeft: '{name} тоглолтоос гарлаа',
+  aPlayer: 'Тоглогч',
+  yesterday: 'Өчигдөр',
+  noticesUndated: 'Өмнө нь',
+  noticesFoot: 'Тоглолтын мэдэгдэл тоглолт эхэлмэгц жагсаалтаас автоматаар арилна. Бусад мэдэгдэл уншсанаас хойш {n} хоногийн дараа арилна.',
+  noNotices: 'Одоогоор мэдэгдэл алга.',
+  unread: 'Уншаагүй',
+  andMore: 'өөр {n} мэдэгдэлтэй',
   profileHandicap: 'Профайл ба гандикап',
   profileHandicapDesc: '{courseHandicap} · сүүлийн 20 оноо · статистик',
   profilePlainDesc: 'Статистик · миний тоглолтууд',
@@ -722,7 +738,22 @@ const en: Dict = {
   memberSince: 'Member since {year}',
   notices: 'Notifications',
   noticesDesc: 'Invitations, tee times, tournament results, lessons',
-  noticesCount: '{n} notifications',
+  noticesUnread: '{n} unread',
+  markAllRead: 'Mark all read',
+  noticesAwaiting: 'Waiting for your answer',
+  inviteNotif: 'You\'ve been invited to a game',
+  newGameNotif: 'New game created',
+  gameUpdatedNotif: 'Game updated',
+  gameDeletedNotif: 'Game cancelled',
+  noticeJoined: '{name} joined the game',
+  noticeLeft: '{name} left the game',
+  aPlayer: 'A player',
+  yesterday: 'Yesterday',
+  noticesUndated: 'Earlier',
+  noticesFoot: 'A notice about a game leaves the list by itself when the game starts. Any other leaves it {n} days after you read it.',
+  noNotices: 'No notifications right now.',
+  unread: 'Unread',
+  andMore: 'and {n} more',
   profileHandicap: 'Profile and handicap',
   profileHandicapDesc: '{courseHandicap} · last 20 scores · statistics',
   profilePlainDesc: 'Statistics · my games',
@@ -767,6 +798,7 @@ export function onLangChanged(cb: () => void) {
 }
 export function t(key: Key, vars?: Record<string, string | number>): string {
   let s = (lang === 'en' ? en : mn)[key] ?? mn[key] ?? key;
-  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v));
+  // Put in as it is: a name is not a pattern, whatever signs it holds («$&»).
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, () => String(v));
   return s;
 }

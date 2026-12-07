@@ -183,18 +183,29 @@ Everything is in `docs/course-map.md`.
 - V2 screens so far: sign-in, Нүүр, Тоглох (games list, a game's page),
   making a game in three steps (`/new-game`), a stroke-play game's score
   entry (`/score/[id]`) and its scorecard (`/play/scorecard/[id]`, read
-  only), the club hub (the «Клуб» tab) and Account. What changes who is in
-  a game that exists still opens V1's page, as do the other formats' score
-  entry and cards, the printable card, and everything the hub and Account
-  lead to (the menu, an order, coaching, the members, the statistics, the
-  profile and its form, the admin console) — the table is in
-  `apps/mobile/README.md`.
-- A member's notices are counted by one rule,
-  `packages/core/src/notices.js`: one for a game however many notices are
-  about it, none for a game that has started. V1's header bell uses it
-  (`activeNotifCount`, and `renderNotifications` for what has passed); in
-  V2 it is the count on the Account tab. `scripts/test-notices.mjs` holds
-  it to what V1 counted.
+  only), the club hub (the «Клуб» tab), Account and the member's notices
+  (`/account/notices`). What changes who is in a game that exists still
+  opens V1's page, as do the other formats' score entry and cards, the
+  printable card, a tournament, and everything the hub and Account lead to
+  but the notices (the menu, an order, coaching, the members, the
+  statistics, the profile and its form, the admin console) — the table is
+  in `apps/mobile/README.md`.
+- A member's notices go by one set of rules,
+  `packages/core/src/notices.js`: a notice about a game is over when the
+  game starts; several about one game are one row, led by the one that
+  matters most (`noticeGroups`, `leadOrder`); a tournament's and a lesson's
+  carry their own words; a link is taken only when it is a page of the app.
+  V1's header bell and home list use them (`activeNotifCount`,
+  `renderNotifications`), and V2's notices screen is built on the same
+  ones. `scripts/test-notices.mjs` holds them to what V1 did.
+- V2 keeps a notice after it is read, which V1 does not: it writes
+  `readAt` (the database's clock) on the member's own record under
+  `notifications/`, by a transaction that never makes a record — the
+  server sends a phone notification for every record made there. V1 does
+  not read the field; its bell still counts such a notice until V1 removes
+  it. V2 removes what has had its time itself (a game started more than a
+  day ago, a read notice with no start after seven days, an answered
+  invitation): `apps/mobile/README.md`, «The notices».
 - V2 speaks Mongolian and English (V1 also Korean). The choice is made on
   its Account screen and kept on the phone; V1's choice in the browser is a
   separate one. A V2 screen reads its words when it is drawn, so the root
@@ -213,7 +224,8 @@ Everything is in `docs/course-map.md`.
   page did. V2 writes a stroke where V1's store does
   (`apps/mobile/src/data/scores.ts`) — **real strokes, on real games** —
   and writes no `rounds/` record: a round entered in V2 does not move V1's
-  own index (asked of the owner, 2026-12-07). V2 holds unsent strokes only
+  own index (the owner's decision, 2026-12-07: it stays so, and the server
+  does nothing for such a round either). V2 holds unsent strokes only
   while the app is open (Firebase JS SDK); its README says so.
 - A score card's rules are shared: `packages/core/src/scorecard.js` (a
   stretch summed, a hole called against par, how the front nine, back nine

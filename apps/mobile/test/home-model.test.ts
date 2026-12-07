@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GHIN_STAGE, ghinVisibleTo } from '@ubgolf/core/ghin';
-import { greetingKey, dayLabel, mainCard, upcoming, openInvites, handicapBlock, scoreTarget, seesHandicapIndex } from '../src/home/home-model.ts';
+import { greetingKey, dayLabel, mainCard, upcoming, handicapBlock, scoreTarget, seesHandicapIndex } from '../src/home/home-model.ts';
 
 const words = { today: 'Өнөөдөр', tomorrow: 'Маргааш' };
 const now = new Date('2026-05-15T08:00:00');
@@ -47,17 +47,6 @@ test('«Оноо руу» leads to the member\'s own flight: in the app for stro
   assert.equal(scoreTarget({ ...g, createdBy: 'org', waitingList: [{ id: 'w' }] }, 'org'), null);
   assert.equal(scoreTarget({ ...g, waitingList: [{ id: 'w' }] }, 'w'), null);
   assert.equal(scoreTarget({ id: 'g2' }, 'me'), null);
-});
-
-test('open invites: a coming game I am not in, once per game', () => {
-  const notices = [
-    { id: 'n1', type: 'invite', gameId: 'c', from: 'Ганзориг' },
-    { id: 'n2', type: 'invite', gameId: 'c', from: 'Ганзориг' },
-    { id: 'n3', type: 'invite', gameId: 'a' },          // already in it
-    { id: 'n4', type: 'new_game', gameId: 'c' },
-    { id: 'n5', type: 'invite', gameId: 'gone' },
-  ];
-  assert.deepEqual(openInvites(notices, games, 'me', ms).map(x => x.notice.id), ['n1']);
 });
 
 test('handicap block: index text and up to 20 counted cells', () => {
