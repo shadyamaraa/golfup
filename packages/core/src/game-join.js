@@ -58,8 +58,9 @@ export function rosterPlayer(member, now = Date.now(), paymentMethod = null) {
 /**
  * What the others in a game are told when a member joins or leaves it — and,
  * the record being the same but for its kind, what a member invited to it is
- * told (game-manage.js).
- * @param {'player_joined' | 'player_left' | 'invite'} type
+ * told (game-manage.js), and what those in a game are told when it is edited
+ * or deleted (game-edit.js; an edit adds what changed).
+ * @param {'player_joined' | 'player_left' | 'invite' | 'game_updated' | 'game_deleted'} type
  * @param {any} game
  * @param {string} from the member's stored username
  */
