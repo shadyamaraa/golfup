@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { briefDay, daysAway, dayHeading, dayLine, pastDayLine, shortDay } from '../src/i18n/dates.ts';
+import { briefDay, dayRange, daysAway, dayHeading, dayLine, nthDay, pastDayLine, shortDay } from '../src/i18n/dates.ts';
 
 const words = { today: 'Өнөөдөр', tomorrow: 'Маргааш' };
 const now = new Date('2026-05-15T08:00:00');   // a Friday
@@ -73,4 +73,41 @@ test('a date that cannot be read is shown as it is, never as «Invalid Date»', 
   assert.deepEqual(shortDay(undefined), { day: '', weekday: '' });
   assert.equal(briefDay('soon'), 'soon');
   assert.equal(briefDay(undefined), '');
+});
+
+test('a tournament\'s days: the month said once when both fall in it', () => {
+  assert.equal(dayRange('2026-05-08', '2026-05-09'), '5-р сарын 8–9');
+  assert.equal(dayRange('2026-05-30', '2026-06-01'), '5-р сарын 30 – 6-р сарын 1');
+  assert.equal(dayRange('2026-12-31', '2027-01-01'), '12-р сарын 31 – 1-р сарын 1');
+  // The same month a year on is not «the same month».
+  assert.equal(dayRange('2026-05-08', '2027-05-09'), '5-р сарын 8 – 5-р сарын 9');
+  // One day: no last day named, the first day again, or a last day that is no day.
+  assert.equal(dayRange('2026-07-03', undefined), '7-р сарын 3');
+  assert.equal(dayRange('2026-07-03', ''), '7-р сарын 3');
+  assert.equal(dayRange('2026-07-03', '2026-07-03'), '7-р сарын 3');
+  assert.equal(dayRange('2026-07-03', 'later'), '7-р сарын 3');
+  // A last day before the first is somebody's slip, not a range.
+  assert.equal(dayRange('2026-07-03', '2026-07-01'), '7-р сарын 3');
+  // No first day, no days.
+  assert.equal(dayRange('', '2026-07-03'), '');
+  assert.equal(dayRange(undefined, undefined), '');
+  assert.equal(dayRange('soon', '2026-07-03'), '');
+});
+
+test('a tournament\'s days in English', () => {
+  assert.equal(dayRange('2026-05-08', '2026-05-09', 'en'), 'May 8–9');
+  assert.equal(dayRange('2026-05-30', '2026-06-01', 'en'), 'May 30 – Jun 1');
+  assert.equal(dayRange('2026-07-03', undefined, 'en'), 'Jul 3');
+});
+
+test('a day counted from the first: «дэх» after нэг, дөрөв and ес, «дахь» after the rest', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => nthDay(n)), [
+    '1 дэх өдөр', '2 дахь өдөр', '3 дахь өдөр', '4 дэх өдөр', '5 дахь өдөр',
+    '6 дахь өдөр', '7 дахь өдөр', '8 дахь өдөр', '9 дэх өдөр', '10 дахь өдөр',
+  ]);
+  // The last word said decides: арван нэг, арван дөрөв, хорь, гучин ес, дөч, ер, зуу, зуун дөч.
+  assert.deepEqual([11, 14, 20, 39, 40, 90, 100, 140].map(n => nthDay(n)), [
+    '11 дэх өдөр', '14 дэх өдөр', '20 дахь өдөр', '39 дэх өдөр', '40 дэх өдөр', '90 дэх өдөр', '100 дахь өдөр', '140 дэх өдөр',
+  ]);
+  assert.equal(nthDay(2, 'en'), 'Day 2');
 });

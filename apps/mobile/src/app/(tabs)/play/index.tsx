@@ -1,12 +1,13 @@
-// 03 · Тоглох — the games list. Blocks, in order (screen decisions): the two
-// sections (Тоглолт here, Тэмцээн still on the web); the six filters in one
+// 03 · Тоглох — the games list, and the tab's two halves: Тоглолт, drawn
+// here, and Тэмцээн (03b), which is src/play/tournament-list.tsx. Blocks of
+// the games half, in order (screen decisions): the six filters in one
 // scrolling row; the games still to play, a tile per day; the last 7 days,
 // where a played game shows the member's own score; the archive, folded.
 // Which games a member sees, the filters and the order are V1's own rules,
 // shared through @ubgolf/core/game-list — see src/play/list-model.ts.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { BUILTIN_CIRCLES, loadCircles, type Circle } from '../../../data/circles';
 import { onGames, type Game } from '../../../data/games';
 import { onFollows } from '../../../data/members';
@@ -16,6 +17,7 @@ import { getLang, t } from '../../../i18n';
 import { dayHeading, shortDay } from '../../../i18n/dates';
 import { FILTERS, feed, type Filter, type GameRow, type PastRow, type Tag as RowTag } from '../../../play/list-model';
 import { scorecardPath } from '../../../play/scorecard-model';
+import { TournamentList } from '../../../play/tournament-list';
 import { color, font } from '../../../theme/tokens';
 import { ArchiveIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, LockIcon } from '../../../ui/icons';
 import { Button, Chip, T, TabHeader, Tag, Tile } from '../../../ui/kit';
@@ -30,9 +32,22 @@ const TAG: Record<RowTag, { key: 'tagLive' | 'invite' | 'full' | 'open'; tone: '
   open: { key: 'open', tone: 'outline' },
 };
 
+const HALVES = [{ id: 'games', label: 'playGames' }, { id: 'tournaments', label: 'playTournaments' }] as const;
+type Half = (typeof HALVES)[number]['id'];
+
 export default function Play() {
   const { member } = useSession();
   const router = useRouter();
+  const focused = useIsFocused();
+  const [half, setHalf] = useState<Half>('games');
+  // The tournaments are asked for when their half is first opened, and not before: a
+  // member who came for a game is not made to wait for them. Once opened the half
+  // stays where it was left, as the games do, when the other one is looked at.
+  const [tournamentsOpened, setTournamentsOpened] = useState(false);
+  const choose = (next: Half) => {
+    setHalf(next);
+    if (next === 'tournaments') setTournamentsOpened(true);
+  };
   const [games, setGames] = useState<Game[] | null>(null);
   const [follows, setFollows] = useState<Record<string, boolean>>({});
   const [circles, setCircles] = useState<Circle[]>(BUILTIN_CIRCLES);
@@ -70,67 +85,74 @@ export default function Play() {
       <TabHeader title={t('tabPlay')} />
 
       <View style={s.sections} accessibilityRole="tablist">
-        <View style={s.section} accessibilityRole="tab" accessibilityState={{ selected: true }}>
-          <Text style={[s.sectionText, { color: color.ink }]}>{t('playGames').toUpperCase()}</Text>
-          <View style={s.sectionLine} />
-        </View>
-        <Pressable style={s.section} accessibilityRole="tab" accessibilityState={{ selected: false }} onPress={() => openV1('/tournaments')}>
-          <Text style={s.sectionText}>{t('playTournaments').toUpperCase()}</Text>
-        </Pressable>
+        {HALVES.map(h => (
+          <Pressable key={h.id} style={s.section} accessibilityRole="tab" accessibilityState={{ selected: half === h.id }} onPress={() => choose(h.id)}>
+            <Text style={[s.sectionText, half === h.id && { color: color.ink }]}>{t(h.label).toUpperCase()}</Text>
+            {half === h.id && <View style={s.sectionLine} />}
+          </Pressable>
+        ))}
       </View>
 
-      <View style={s.filters}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filterRow}>
-          {FILTERS.map(f => (
-            <Chip key={f.id} label={t(f.label)} on={filter === f.id} onPress={() => setFilter(f.id)} />
+      {tournamentsOpened && (
+        <View style={half === 'tournaments' ? s.half : s.aside}>
+          <TournamentList viewer={member} now={now} shown={focused && half === 'tournaments'} />
+        </View>
+      )}
+
+      <View style={half === 'games' ? s.half : s.aside}>
+        <View style={s.filters}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filterRow}>
+            {FILTERS.map(f => (
+              <Chip key={f.id} label={t(f.label)} on={filter === f.id} onPress={() => setFilter(f.id)} />
+            ))}
+          </ScrollView>
+        </View>
+
+        <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 }}>
+          {games === null ? (
+            <Tile><T kind="muted">{t('loading')}</T></Tile>
+          ) : list.days.length === 0 ? (
+            <Tile><T kind="muted">{t(filter === 'all' ? 'noGames' : 'noGamesInFilter')}</T></Tile>
+          ) : list.days.map(day => (
+            <View key={day.date} style={s.shelf}>
+              <View style={s.dayHead}>
+                <Text style={s.dayTitle} accessibilityRole="header">{dayHeading(day.date, new Date(now), words, lang)}</Text>
+                {day.rows.length > 1 && <Text style={s.dayCount}>{t('gamesCount', { n: day.rows.length })}</Text>}
+              </View>
+              {day.rows.map(row => <ActiveRow key={row.id} row={row} onPress={() => openGame(row.id)} />)}
+            </View>
           ))}
+
+          {games !== null && (
+            <View style={[s.shelf, { paddingTop: 0 }]}>
+              <ShelfHead
+                icon={<ClockIcon color={color.muted} />} title={t('gameHistory')} count={list.past.length}
+                open={historyOpen} onPress={() => setHistoryOpen(o => !o)}
+              />
+              {historyOpen && (list.past.length === 0
+                ? <Text style={s.none}>{t('noHistory')}</Text>
+                : list.past.map(row => <HistoryRow key={row.id} row={row} lang={lang} onPress={() => openPast(row)} />))}
+            </View>
+          )}
+
+          {games !== null && (
+            <View style={[s.shelf, { paddingTop: 0 }]}>
+              <ShelfHead
+                icon={<ArchiveIcon color={color.muted} />} title={t('gameArchive')} count={list.archive.length}
+                open={archiveOpen} onPress={() => setArchiveOpen(o => !o)}
+              />
+              {archiveOpen && (list.archive.length === 0
+                ? <Text style={s.none}>{t('noArchive')}</Text>
+                : list.archive.slice(0, archiveShown).map(row => <HistoryRow key={row.id} row={row} lang={lang} onPress={() => openPast(row)} />))}
+              {archiveOpen && list.archive.length > archiveShown && (
+                <View style={s.more}>
+                  <Button kind="link" label={t('showMore')} onPress={() => setArchiveShown(n => n + ARCHIVE_PAGE)} />
+                </View>
+              )}
+            </View>
+          )}
         </ScrollView>
       </View>
-
-      <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 }}>
-        {games === null ? (
-          <Tile><T kind="muted">{t('loading')}</T></Tile>
-        ) : list.days.length === 0 ? (
-          <Tile><T kind="muted">{t(filter === 'all' ? 'noGames' : 'noGamesInFilter')}</T></Tile>
-        ) : list.days.map(day => (
-          <View key={day.date} style={s.shelf}>
-            <View style={s.dayHead}>
-              <Text style={s.dayTitle} accessibilityRole="header">{dayHeading(day.date, new Date(now), words, lang)}</Text>
-              {day.rows.length > 1 && <Text style={s.dayCount}>{t('gamesCount', { n: day.rows.length })}</Text>}
-            </View>
-            {day.rows.map(row => <ActiveRow key={row.id} row={row} onPress={() => openGame(row.id)} />)}
-          </View>
-        ))}
-
-        {games !== null && (
-          <View style={[s.shelf, { paddingTop: 0 }]}>
-            <ShelfHead
-              icon={<ClockIcon color={color.muted} />} title={t('gameHistory')} count={list.past.length}
-              open={historyOpen} onPress={() => setHistoryOpen(o => !o)}
-            />
-            {historyOpen && (list.past.length === 0
-              ? <Text style={s.none}>{t('noHistory')}</Text>
-              : list.past.map(row => <HistoryRow key={row.id} row={row} lang={lang} onPress={() => openPast(row)} />))}
-          </View>
-        )}
-
-        {games !== null && (
-          <View style={[s.shelf, { paddingTop: 0 }]}>
-            <ShelfHead
-              icon={<ArchiveIcon color={color.muted} />} title={t('gameArchive')} count={list.archive.length}
-              open={archiveOpen} onPress={() => setArchiveOpen(o => !o)}
-            />
-            {archiveOpen && (list.archive.length === 0
-              ? <Text style={s.none}>{t('noArchive')}</Text>
-              : list.archive.slice(0, archiveShown).map(row => <HistoryRow key={row.id} row={row} lang={lang} onPress={() => openPast(row)} />))}
-            {archiveOpen && list.archive.length > archiveShown && (
-              <View style={s.more}>
-                <Button kind="link" label={t('showMore')} onPress={() => setArchiveShown(n => n + ARCHIVE_PAGE)} />
-              </View>
-            )}
-          </View>
-        )}
-      </ScrollView>
     </View>
   );
 }
@@ -198,6 +220,8 @@ function ShelfHead({ icon, title, count, open, onPress }: { icon: ReactNode; tit
 
 const s = StyleSheet.create({
   sections: { height: 44, flexDirection: 'row', backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
+  half: { flex: 1 },
+  aside: { display: 'none' },   // the half that is not looked at: kept as it was left, and not drawn
   section: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   sectionText: { fontFamily: font.textBold, fontSize: 12, letterSpacing: 0.72, color: color.muted },
   sectionLine: { position: 'absolute', left: 16, right: 16, bottom: 0, height: 3, backgroundColor: color.accent },

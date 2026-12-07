@@ -180,19 +180,19 @@ Everything is in `docs/course-map.md`.
   (`packages/core/src/handicap.js`), directly or through another shared
   module, or touch `users/{id}/hcpIndex`; a test there checks it. What a
   round is played off once a handicap is known is in `strokes.js`.
-- V2 screens so far: sign-in, Нүүр, Тоглох (games list, a game's page —
-  where a member joins the game and leaves it, and its organiser adds,
-  removes and invites players — and the step before joining a booked tee
-  time, `/join/[id]`), making a game in three steps (`/new-game`) and
-  editing or deleting one in the same three (`/edit-game/[id]`), a
-  stroke-play game's score entry (`/score/[id]`) and its scorecard
-  (`/play/scorecard/[id]`, read only), the club hub (the «Клуб» tab),
-  Account and the member's notices (`/account/notices`). The other
-  formats' score entry and cards, the printable card, a tournament, and
-  everything the hub and Account lead to but the notices (the menu, an
-  order, coaching, the members, the statistics, the profile and its form,
-  the admin console) still open V1's page — the table is in
-  `apps/mobile/README.md`.
+- V2 screens so far: sign-in, Нүүр, Тоглох (games list, the tournaments
+  list in the tab's other half, a game's page — where a member joins the
+  game and leaves it, and its organiser adds, removes and invites players
+  — and the step before joining a booked tee time, `/join/[id]`), making a
+  game in three steps (`/new-game`) and editing or deleting one in the
+  same three (`/edit-game/[id]`), a stroke-play game's score entry
+  (`/score/[id]`) and its scorecard (`/play/scorecard/[id]`, read only),
+  the club hub (the «Клуб» tab), Account and the member's notices
+  (`/account/notices`). The other formats' score entry and cards, the
+  printable card, a tournament's own page, and everything the hub and
+  Account lead to but the notices (the menu, an order, coaching, the
+  members, the statistics, the profile and its form, the admin console)
+  still open V1's page — the table is in `apps/mobile/README.md`.
 - Who is in a game is one set of rules, `packages/core/src/game-roster.js`:
   a joiner takes the first flight with room, else the end of the waiting
   list; when a player leaves, a free seat goes to whoever has waited
@@ -264,6 +264,22 @@ Everything is in `docs/course-map.md`.
   the write on the database's copy of the game, and makes one write.
   **Asking is real — the club's system has no test side — and the answer
   is written on a real game**: never try it against a game someone is in.
+- V2's tournaments list goes by `packages/core/src/tournament-list.js`:
+  which tournaments are being played, still to come and over, who leads
+  one and who won it, a cup's score, and which line on a board is the
+  member's own — V1's steps (`src/app.js`: `tnStatus`, `tnBrowseBuckets`,
+  `tnBrowseBoards`, `tnBrowseResultHTML`, `tnIsMe`;
+  `src/matchplay-view.js`: `stripSummary`, `currentSession`) written out
+  apart from any screen. V1's home strip and its list still carry their
+  own lines: change one, change the other —
+  `scripts/test-tournament-list.mjs` holds V1's lines. V2 parts from them
+  on purpose in three places (`apps/mobile/README.md`, «The tournaments
+  list»): a member's line is told by their id, and by their name only on
+  an entry with no id; a cup settled by a playoff names the playoff's
+  winner; a team event's field is counted in people. The list only reads.
+  It reads `tournaments/` whole, as V1's home does — a tournament's
+  pictures are kept in its record — once, the first time the list is
+  opened, and stays listening while the app runs.
 - A member's notices go by one set of rules,
   `packages/core/src/notices.js`: a notice about a game is over when the
   game starts; several about one game are one row, led by the one that

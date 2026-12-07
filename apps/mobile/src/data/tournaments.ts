@@ -1,0 +1,81 @@
+// Tournaments, read live from tournaments/ the way V1's home and V1's own
+// list read them (store.onTournamentsChanged). Nothing here writes.
+//
+// The database hands the place over whole: every tournament there has ever
+// been, each with its cards, its draw and its pictures (a logo, a cover, the
+// sponsors' marks are kept in the record itself). There is no lighter place
+// to ask — a list of names and dates kept beside it would be the server's to
+// keep. So the app asks once, the first time a screen wants the list, and
+// then goes on being told of changes for as long as it runs: letting go and
+// asking again would bring the pictures down each time. And what it is told
+// is turned into a list only while a screen is watching, so a stroke entered
+// in a tournament costs a phone nothing while nobody looks at the list.
+import { onValue, ref, type DataSnapshot } from 'firebase/database';
+import { db } from './firebase';
+
+/** A tournament as the database holds it. What the list reads is named; the rest is there all the same. */
+export type Tournament = {
+  id: string;
+  name?: string;
+  format?: string;                 // stroke, scramble, fourball, foursome, match, ryder
+  status?: string;                 // 'live', 'final' or 'upcoming' when an admin pinned it
+  startDate?: string;              // 'YYYY-MM-DD'
+  endDate?: string;
+  venue?: string;
+  course?: string;                 // 'sky', 'chinggis', or '' for a course with no card
+  rounds?: number | string;
+  currentRound?: number | string;
+  registerOpen?: boolean;
+  spScoring?: string;              // 'stableford' ranks points
+  spDivisions?: string;            // 'gender' ranks men and women apart
+  entries?: unknown[];             // a record from before scores were kept in the app: its saved lines
+  sp?: { players?: Record<string, unknown>; scores?: Record<string, unknown> };
+  mp?: {
+    teams?: Record<string, unknown>; roster?: Record<string, unknown>;
+    sessions?: Record<string, unknown>; matches?: Record<string, unknown>;
+  };
+  [k: string]: unknown;
+};
+
+let told: DataSnapshot | null = null;      // the place as the database last told it
+let listed: DataSnapshot | null = null;    // the telling `list` was made from
+let list: Tournament[] = [];
+let listening = false;
+const watchers = new Set<() => void>();
+
+function listen() {
+  if (listening) return;
+  listening = true;
+  onValue(
+    ref(db, 'tournaments'),
+    (snap) => { told = snap; for (const tell of [...watchers]) tell(); },
+    // The database let go (it does not for a place anyone may read): the next watcher asks again.
+    () => { listening = false; },
+  );
+}
+
+// The list of what was last told, made once for each telling. A record with
+// no id cannot be opened, and a deleted one is not shown (V1: the same two).
+function current(): Tournament[] | null {
+  if (!told) return null;
+  if (listed !== told) {
+    const data = (told.val() as Record<string, Tournament | null> | null) || {};
+    list = Object.values(data).filter((tn): tn is Tournament => !!tn && !!tn.id && tn.status !== 'deleted');
+    listed = told;
+  }
+  return list;
+}
+
+/**
+ * The tournaments, for as long as a screen watches: `cb` is handed the list
+ * at once when the app already has it, and again each time the database
+ * tells of a change. Returns the way to stop watching — which stops the
+ * list being made, not the app being told.
+ */
+export function watchTournaments(cb: (tournaments: Tournament[]) => void): () => void {
+  const tell = () => { const now = current(); if (now) cb(now); };
+  watchers.add(tell);
+  listen();
+  tell();
+  return () => { watchers.delete(tell); };
+}

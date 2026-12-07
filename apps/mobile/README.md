@@ -22,7 +22,7 @@ No developer account is needed to run it in Expo Go or a simulator.
 | `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry) and `scorecard/[id]` (the card, when score entry opens it). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, and a game's scorecard (`scorecard/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it |
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*` |
 | `src/home/` | The home screen's rules, as plain functions with tests |
-| `src/play/` | The games list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the scorecard's screen, which two routes show; and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
+| `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; the scorecard's screen, which two routes show; and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/edit/` | Editing a game and deleting it: the draft the three steps edit, which of its fields the organiser changed, what the save will change and what a delete takes with it (`edit-model.ts`, with tests), and the steps, drawn with the wizard's parts |
@@ -43,12 +43,13 @@ and whom they may invite, what editing a game changes and what deleting it
 takes with it, when a game's page asks the club about its booking's money
 and what the answer changes on the game, how a score card's contests are
 ranked, a QR code, where a hole's map opens, how a member's notices are
-counted and folded into rows) comes from `packages/core` as
-`@ubgolf/core/<module>`. V1 runs on the same files, but for six the app
+counted and folded into rows, which tournaments are being played, still to
+come and over, and who leads one or won it) comes from `packages/core` as
+`@ubgolf/core/<module>`. V1 runs on the same files, but for seven the app
 alone uses so far: `qr.js`, and `game-create.js`, `game-join.js`,
-`game-manage.js`, `game-edit.js` and `booking-money.js`, which hold what
-V1's own pages still do in their own lines — each with a test that checks
-it against those lines.
+`game-manage.js`, `game-edit.js`, `booking-money.js` and
+`tournament-list.js`, which hold what V1's own pages still do in their own
+lines — each with a test that checks it against those lines.
 
 ## What works
 
@@ -67,6 +68,11 @@ it against those lines.
   the last 7 days (a played game shows the member's own score), the
   archive. Which games a member sees, the filters and the order are V1's
   own rules, shared in `packages/core/src/game-list.js`.
+- 03b · Тэмцээн, the other half of the «Тоглох» tab, read live and never
+  written: the tournaments being played — who leads, a cup's score, the
+  member's own place — the ones to come, and the ones that are over with
+  who won, folded by year. A row opens the tournament's page, which is
+  still V1's — see «The tournaments list» below.
 - 04 · Тоглолтын хуудас, a game's page (`/play/[id]`), read live: tee time,
   course, format, organiser; the member's place on the waiting list; their
   green fee on a booked tee time, and for the organiser the booking code
@@ -119,18 +125,17 @@ it against those lines.
   first. See «Account» below.
 - Монгол and English, switched on the Account screen and kept on the phone
   — see «The language» below.
-- The «Тэмцээн» half of Тоглох opens the V1 page for now.
 
 ## What a V2 screen still hands to V1
 
-The games list, a game's page, a stroke-play game's scorecard and the
-member's notices are read in the app, a game is made in it, edited in it
-and deleted in it, a member joins one and leaves it in it, its organiser
-adds, removes and invites players in it, and a stroke-play game's scores
-are entered in it. The other formats' score entry and cards, and the
-printable card, still open V1's page in the in-app browser. So does a
-tournament, and everything the club hub and the Account screen lead to but
-the notices, until each part is rebuilt:
+The games list, the tournaments list, a game's page, a stroke-play game's
+scorecard and the member's notices are read in the app, a game is made in
+it, edited in it and deleted in it, a member joins one and leaves it in it,
+its organiser adds, removes and invites players in it, and a stroke-play
+game's scores are entered in it. The other formats' score entry and cards,
+and the printable card, still open V1's page in the in-app browser. So does
+a tournament's own page, and everything the club hub and the Account screen
+lead to but the notices, until each part is rebuilt:
 
 | On the screen | Opens in V1 |
 |---|---|
@@ -138,7 +143,7 @@ the notices, until each part is rebuilt:
 | «2D» and «3D» on score entry | the hole on the course's map (`course.ubgolf.club`) |
 | «Scorecard» and a played game's row with a score, when the game is not stroke play; «Хэвлэх / PDF» on any card | `#/scorecard/{id}` |
 | «Хоол захиалах» | `#/order/{id}` |
-| «Тэмцээн» | `#/tournaments` |
+| Тэмцээн: a tournament's row | `#/tournament/{id}` |
 | Клуб: «Хоолны цэс» | `#/menu` |
 | Клуб: «Миний захиалга» | `#/orders/{id}` when one order is on its way, else `#/orders` |
 | Клуб: «Дасгалжуулагч», «Гишүүд», «Чансаа ба статистик» | `#/coaching`, `#/users`, `#/stats` |
@@ -187,6 +192,127 @@ the notices, until each part is rebuilt:
   paying a seat by QPay (off in V1 too), and the design's «1-р нүхнээс
   эхэлнэ»: a game does not record the hole it starts from (the booked tee
   time's «T1» is not saved with it).
+
+## The tournaments list (03b)
+
+The «Тэмцээн» half of the «Тоглох» tab: `src/play/tournament-list.tsx`
+draws it, `src/play/tournaments-model.ts` works out its rows (with tests),
+`src/data/tournaments.ts` reads it. Nothing on it writes. A row opens the
+tournament's own page, which is still V1's (`#/tournament/{id}`, in the
+in-app browser), until screen 06 is built.
+
+From the top:
+
+- **«Явагдаж байна»**: the tournaments on the course, the one that began
+  first on top. Under a name stands the round, where the tournament has
+  more than one («2-р тойрог»), the course and the field («42 тоглогч»);
+  for match play the day («1 дэх өдөр», or «Playoff»), how many matches
+  are out («5 матч явагдаж байна», or the course when none is) and the
+  field. Then who leads: «Тэргүүлж байна Б. Ганзориг −6», a score under
+  par in red; for a cup its two teams and their points, the side behind in
+  grey («ALTAI 3.5 – 2.5 WELLCOM»). And on a board the member's own place,
+  on a yellow line: «ТА T5 Б. Тэмүүлэн −1 THRU 12» («F» once their round
+  is in).
+- **«Удахгүй болох»**: what is still to come, the soonest first — its
+  days, its course, its field — marked «УДАХГҮЙ», or «БҮРТГЭЛ НЭЭЛТТЭЙ» on
+  a record that carries V1's `registerOpen`.
+- **«Өнгөрсөн тэмцээн»**: what is over, the latest first, under the year
+  of its last day. The latest year stands open and the others are folded;
+  a record with no day at all comes last, under «Огноогүй». Each row has
+  its days, course and field, and who won: «Ялагч Д. Энхбат −5».
+
+A tournament is being played, still to come or over by what an admin
+pinned on it, else by its days — the last one counting whole — and a
+tournament scored in the app is over the moment its last card is in. The
+list ranks gross strokes, or Stableford points where the tournament is
+played for them, and never by a reader's own gross or net switch. Those,
+who leads, whose line is whose and how a cup's points are read are V1's
+rules: `packages/core/src/tournament-list.js`, which
+`scripts/test-tournament-list.mjs` checks against V1's own lines (kept in
+the test as they stood on 2026-12-07) over 37 kinds of record. V1's pages
+still run on their own lines.
+
+What a row says beyond the plain case:
+
+- **A tournament run in divisions** has a line for each, tagged «ЭР» and
+  «ЭМ».
+- **Two level in front** are both named; **more than two** are counted:
+  «3 тоглогч тэнцсэн», and teams as «3 баг тэнцсэн».
+- **Stableford** totals carry their word, «39 оноо»: a bare «39» beside a
+  name reads as strokes.
+- **A cup with nobody ahead** says «Тэнцүү» where the caption would be. One
+  that ended level and was settled by a playoff names its winner and adds
+  «WELLCOM playoff-оор ялав»; the points stay level, for a playoff pays
+  none.
+- **A draw of singles** has no result line: nobody leads a draw.
+- **The member's own name** in front, or among the winners, has «ТА» before
+  it, and then there is no line of their own under it: nobody is shown
+  twice. The line of their own is only on a board that is being played,
+  once they have a place or a status («WD») against their name.
+- **The round** is told only where there is more than one, and the field
+  is left out when the record holds nobody.
+- **What a record does not say is left out.** A record with no name is
+  «—». A row opens V1's page only when the record's id can be one (letters,
+  digits, «_» and «-»); any other is shown and opens nothing.
+
+How it is read. The database keeps a tournament whole in one place — its
+cards, its draw and its pictures — and has no lighter list beside it, so
+the list is read as V1's home screen reads it: the whole of
+`tournaments/`. The app asks for it the first time the «Тэмцээн» half is
+opened, and not before; from then on it goes on being told of changes for
+as long as it runs, because letting go and asking again would bring the
+pictures down again. What it is told is made into a list only while the
+list is looked at — its half chosen, the tab in front. Put aside, the list
+stays as it stood and catches up when it is looked at again; its clock
+moves only then too. And a year that is folded away is counted and not
+worked out, so what the list costs to make stays with what is on the
+screen. A lighter place to read from would be the server's to keep, and is
+asked in `TASKS.md`.
+
+Both halves of the tab stay as they were left when the other is looked at:
+the filter and the place in the games, the open years and the place in the
+tournaments.
+
+Where it parts from V1's list, on purpose:
+
+- **Whose line is the member's** is told by their id, and by their name
+  only on an entry that carries no id (a name typed in by hand, a record
+  from before scores were kept in the app). V1 goes on to the name whenever
+  the ids did not match, so two members whose names are made of the same
+  words are each shown the other's line as their own.
+- **A cup settled by a playoff** reads as level in V1's row, which compares
+  the points alone.
+- **The field is counted in people.** V1 counts a team event's teams with
+  their members: ten teams of four read as fifty players there.
+- **«Тэнцүү»**, **«оноо»** and **«3 баг тэнцсэн»** are the app's: V1 keeps
+  «Тэргүүлж байна» or «Ялагч» over two level scores, prints the bare
+  number, and calls teams players.
+- **The member's place** on the row is the design's. V1's list marks the
+  member's name where it stands in front, and has no line for them.
+- **The mark of a tournament being played** is «ШУУД», as on the rest of
+  the app; V1's list says «Явагдаж байна».
+
+Where it parts from the design (03b):
+
+- **No «+ Тэмцээн»** in the header. Making a tournament is an admin's
+  wizard, which is not built.
+- **A name may take two lines**, and so may the line under it; the design
+  cuts each at one.
+- **A result that does not fit beside its caption goes under it**, whole —
+  on a narrow phone, with two long names level, with a cup's score in two
+  figures — and only there is a name cut. The design draws one line.
+- **Lines the design does not draw**: the divisions, the level ones
+  counted, «Тэнцүү», the playoff's line, «Огноогүй», and the two empty
+  lists («Тэмцээн байхгүй байна»; with only past ones, «Одоогоор явагдаж
+  байгаа болон удахгүй болох тэмцээн алга.»).
+- **No year beside a day** («5-р сарын 8–9»), as in V1: what is over
+  stands under its year.
+
+Not in it: registering for a tournament (the design's 06c to 06g — V1 has
+no such thing, and nothing in V1 sets `registerOpen`, so the mark shows
+only on a record somebody set it on by hand); a tournament's own page, its
+board and its matches (06, V1's page for now); and the home screen's block
+for a tournament being played.
 
 ## The notices (02)
 
@@ -1600,6 +1726,20 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   it. The club's booking system was not called, and no notice was sent to
   anyone. The keyboard over the notes and the numbers, and the phone's back
   gesture and back button, were not tried.
+- **The tournaments list has read no real tournament, and was not tried on
+  a phone.** It was driven in a browser with the data layer replaced, at
+  390 and 320 points wide, in both languages: the design's own list; a
+  board led by the member, by two level, by three; the member withdrawn,
+  not out yet, and in a team; Stableford and divisions; a draw of singles;
+  a cup level, in its playoff and settled by one; long names of
+  tournaments, courses, players and teams; records with no name, no day,
+  nobody in them, and an id that is not one; no tournament at all, only
+  past ones, and a database that does not answer; a year folded and
+  opened; a row pressed; the other half and another tab looked at while
+  the list changed; and midnight passing with the list open. The club's
+  real tournaments were not read from here. How long the first read takes
+  on a phone's connection — every tournament comes with its pictures — is
+  not known yet.
 - **The bottom bar's rolling ball** (the design's notch under the chosen
   tab) is not built; the bar is plain navy.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,

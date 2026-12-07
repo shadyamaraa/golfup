@@ -1,5 +1,61 @@
 # CHANGELOG_AI.md
 
+## 2026-12-07 (V2: the tournaments list is the app's own)
+
+The «Тэмцээн» half of the V2 app's «Тоглох» tab (03b) is now a list the
+app draws itself — until now it opened V1's page. It shows the
+tournaments being played (who leads, a cup's score, the member's own
+place), the ones to come, and the ones that are over with who won, folded
+by year. It only reads: nothing here writes anywhere, and a row opens the
+tournament's page, which is still V1's. The club's real tournaments were
+not read while it was built.
+
+- **`packages/core/src/tournament-list.js`, new** — what V1's list and
+  home strip work out (`src/app.js`: `tnStatus`, `tnBrowseBuckets`,
+  `tnBrowseEntries`, `tnBrowseBoards`, `tnBrowseResultHTML`, `tnIsMe`,
+  `tnScoreText`, `tnScoreClass`; `src/matchplay-view.js`: `stripSummary`,
+  `currentSession`), apart from any screen: which tournaments are being
+  played, still to come and over, the boards a list ranks, who leads and
+  who won, a cup's points and the session being played, the member's own
+  line, how a total is written. `scripts/test-tournament-list.mjs`, new,
+  28 tests, keeps V1's own lines as they stood today and checks the file
+  against them over 37 kinds of record. **V1's pages are not rewired** and
+  behave as before.
+- **Where the shared rule parts from V1's lines, on purpose** (three
+  places): a member's line is told by their id, and by their name only on
+  an entry that carries no id — V1 goes on to the name whenever the ids
+  did not match, so two members with names made of the same words see
+  each other's line as their own; a cup settled by a playoff names the
+  playoff's winner — V1's row reads it as level; a team event's field is
+  counted in people — V1 counts the teams with their members.
+- **In the app** (`apps/mobile`): `src/data/tournaments.ts`, new — reads
+  `tournaments/` whole, as V1's home does, the first time the list is
+  opened; goes on listening while the app runs; makes a list of what it
+  is told only while a screen is watching. `src/play/tournaments-model.ts`,
+  new (a tournament turned into the row the screen draws, the three
+  shelves, the past folded by year, a folded year counted and not worked
+  out; with tests). `src/play/tournament-list.tsx`, new — the screen.
+  `src/app/(tabs)/play/index.tsx`: «Тоглолт» and «Тэмцээн» are two real
+  halves now; each stays as it was left while the other is looked at.
+  `src/i18n/dates.ts`: `dayRange` («5-р сарын 8–9», «5-р сарын 30 – 6-р
+  сарын 1») and `nthDay` («1 дэх өдөр», «2 дахь өдөр»). New words in both
+  languages; those V1 has too keep V1's key and text.
+- **The app's own choices on the row**: Stableford totals carry «оноо»;
+  more than two level are counted, teams as teams; a cup with nobody
+  ahead says «Тэнцүү», and one a playoff settled says who took it; the
+  member's own name in front has «ТА» before it, and their own line stands
+  only on a board being played; a name and the line under it may take two
+  lines; a result that does not fit beside its caption goes under it.
+- **Not in it**: the admin's «+ Тэмцээн», registering for a tournament,
+  a tournament's own page. The questions for the owner are in `TASKS.md`
+  («V2, the tournaments list», «V1 tournaments, found while V2's list was
+  built»).
+- **Checked**: V1's suite (1035 tests) and build; the app's tests (358),
+  type check, lint from a scratch copy, the Android bundle; and the screen
+  driven in a browser with the data layer replaced, at 390 and 320 points
+  wide, in both languages (`apps/mobile/README.md`, «Not yet»). Not tried
+  on a phone.
+
 ## 2026-12-07 (V2: a game is edited and deleted in the app)
 
 The pencil on the V2 app's game page (04) now opens the game in the

@@ -82,3 +82,32 @@ export function briefDay(date: string | undefined, lang: Lang = 'mn'): string {
   if (!d) return date || '';
   return `${WEEKDAY_SHORT[lang][d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
 }
+
+/**
+ * A tournament's days, the month said once when both fall in it:
+ * «5-р сарын 8», «5-р сарын 8–9», «5-р сарын 30 – 6-р сарын 1»; "May 8–9".
+ * A last day that is no day, the first day again or a day before it is left
+ * out. '' when the first day is no day (V1: tnDatesText, with the month
+ * written this app's way).
+ */
+export function dayRange(start: string | undefined, end: string | undefined, lang: Lang = 'mn'): string {
+  const first = parse(start);
+  if (!first) return '';
+  const last = parse(end);
+  if (!last || last.getTime() <= first.getTime()) return monthDay(first, lang);
+  const sameMonth = last.getMonth() === first.getMonth() && last.getFullYear() === first.getFullYear();
+  return sameMonth ? `${monthDay(first, lang)}–${last.getDate()}` : `${monthDay(first, lang)} – ${monthDay(last, lang)}`;
+}
+
+// «дэх» after a number said with front vowels — нэг, дөрөв, ес, and the tens
+// дөч, ер — and «дахь» after every other: хоёр, гурав, тав, арав, хорь …
+const takesDeh = (n: number) => {
+  const ones = n % 10;
+  const tens = Math.floor(n / 10) % 10;
+  return ones ? ones === 1 || ones === 4 || ones === 9 : tens === 4 || tens === 9;
+};
+
+/** A day counted from the first one: «1 дэх өдөр», «2 дахь өдөр»; "Day 2". */
+export function nthDay(n: number, lang: Lang = 'mn'): string {
+  return lang === 'en' ? `Day ${n}` : `${n} ${takesDeh(n) ? 'дэх' : 'дахь'} өдөр`;
+}

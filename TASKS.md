@@ -313,6 +313,43 @@
       - On a real phone, still to try: all of it — no real game has been
         edited or deleted from the app, and the club has not been asked to
         cancel anything.
+- [ ] V2, the tournaments list — for the owner to decide (2026-12-07; see
+      `apps/mobile/README.md`, «The tournaments list»). Built: the
+      «Тэмцээн» half of «Тоглох» is the app's own list, read live — the
+      tournaments being played, the ones to come, and the ones that are
+      over by year. Nothing on it writes; a row opens the tournament's
+      page in V1.
+      - **A lighter place to read the list from.** The database keeps a
+        tournament whole in one place, its cards and its pictures with
+        it, so the first time the list is opened the phone is sent every
+        tournament there has been (as V1's home screen is). A short list
+        kept beside it — a name, the days, the course, the state, who
+        leads — or the pictures kept outside the record would make that
+        first read small. Either is a change on the server or in how a
+        tournament is saved: for the owner to ask for.
+      - **Registering.** «БҮРТГЭЛ НЭЭЛТТЭЙ» is only a mark, on a record
+        that carries `registerOpen`. The design's registration screens
+        (06c to 06g) need a way for a member to enter a tournament, which
+        V1 does not have: new work on the server and in the database
+        rules. When is it wanted?
+      - **«+ Тэмцээн»**, the design's button for an admin in the header,
+        is not built: a tournament is made in V1's admin pages. In the
+        app, or in the admin console when that is built?
+      - **A tournament that is over** shows who won, as drawn. Should its
+        row also say where the member finished, as the row of one being
+        played does («ТА T5 …»)?
+      - **Two lines** for a tournament's name and for the line under it,
+        where the design cuts each at one; and a result that does not fit
+        beside «Тэргүүлж байна» goes under it. Right, or cut as drawn?
+      - **No year beside a day** («5-р сарын 8–9»), as in V1, so a
+        tournament to come next year reads like one this year. Add the
+        year when it is not this one?
+      - **«ШУУД»** marks a tournament being played; V1's list says
+        «Явагдаж байна» there (the plan's question about the word
+        stands).
+      - On a real phone, still to try: all of it — the club's real
+        tournaments have not been read from the app, and how long the
+        first read takes on a phone's connection is not known.
 - [ ] V1 add, remove and invite, found while V2's were built (2026-12-07;
       V1 left as it is). Decide whether V1 follows V2:
       - «+ Нэмэх» seats a member who plays another game within two
@@ -366,6 +403,26 @@
         only the club's phone. V2 offers «Дахин оролдох».
       - The game's page goes on showing the code of a booking cancelled at
         the club as though it stood. V2 says it is cancelled.
+- [ ] V1 tournaments, found while V2's list was built (2026-12-07; V1
+      left as it is). Decide whether V1 follows V2:
+      - A member is shown another member's line as their own when the two
+        names are made of the same words: `tnIsMe`, which the list, the
+        home strip and the boards mark a member's line by, goes on to the
+        name whenever the ids did not match. V2 goes by the id, and by the
+        name only on an entry that carries none.
+      - A cup that ended level and was settled by a playoff reads as level
+        on the list's row, with «Ялагч» over two equal scores. V2 names
+        the playoff's winner.
+      - A cup with nobody ahead still says «Тэргүүлж байна» or «Ялагч».
+        V2 says «Тэнцүү».
+      - A team event's field counts the teams with their members
+        (`tnRosterCount`): ten teams of four read as fifty players. V2
+        counts people.
+      - A Stableford total is a bare number beside a name, and more than
+        two teams level read «3 тоглогч тэнцсэн». V2 writes «39 оноо» and
+        «3 баг тэнцсэн».
+      - `registerOpen` is read (`tnStateLabel`) and set by no page, so
+        «Бүртгэл нээлттэй» can only come from a record edited by hand.
 - [ ] V1 booking money, found while V2's was built (2026-12-07; V1 left
       as it is). Decide whether V1 follows V2:
       - V1 asks the club again two and a half seconds after the number
