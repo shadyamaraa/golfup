@@ -5,6 +5,7 @@ import * as mtbogd from './booking.js';
 import { mnLocal, leftText, verifyErrorKey, passwordErrorKey } from './phone-auth.js';
 import { GHIN_STAGE, ghinVisibleTo, ghinDigits, ghinFor, ghinHiText, ghinStale, ghinHistoryDue, ghinErrorKey, ghinRoster, ghinLinkWhyKey } from './ghin.js';
 import { ARCHIVE_AFTER_MS, gameStartMs, isGameFinished, isGamePast, isGameLive, ensureArray, ensureGroups, countAllPlayers, isPlayerInGame, isMyGame as isMyGameOf } from '../packages/core/src/game-time.js';
+import { seatPlayer, unseatPlayer } from '../packages/core/src/game-roster.js';
 import { BUILTIN_COMMUNITIES, communityOptions, userCommunityIds, gameCommunityIds, canSeeGame, gameBuckets, isFollowersOnly, AUDIENCE_FOLLOWERS } from '../packages/core/src/game-list.js';
 import { activeNoticeCount, noticeExpired, noticeGroups, noticeHasOwnWords, noticePage } from '../packages/core/src/notices.js';
 import { ghinScoresHTML, wireGhinScores, ghinHomeStripHTML, ghinHomeBoardHTML } from './ghin-scores.js';
@@ -5576,24 +5577,11 @@ async function handleJoin(game, paymentMethod = null) {
   }
 
   const player = { id: currentUser.id, name: displayFullName(currentUser), joinedAt: Date.now(), ...(paymentMethod && { paymentMethod }) };
-  const groups = game.groups || [[]];
-  const waitingList = game.waitingList || [];
-
-  // Try to add to the last group that has space
-  let added = false;
-  for (let i = 0; i < groups.length; i++) {
-    if (groups[i].length < game.groupSize) {
-      groups[i].push(player);
-      added = true;
-      break;
-    }
-  }
-  if (!added) {
-    waitingList.push(player);
-  }
-
-  game.groups = groups;
-  game.waitingList = waitingList;
+  // The first flight with room, else the end of the waiting list — the rule
+  // the mobile app seats by too (packages/core/src/game-roster.js).
+  const seat = seatPlayer(game, player);
+  game.groups = seat.groups;
+  game.waitingList = seat.waitingList;
 
   await store.saveGame(game);
 
@@ -5624,31 +5612,12 @@ async function handleJoin(game, paymentMethod = null) {
 async function handleLeave(game) {
   if (!currentUser) return;
 
-  const groups = game.groups || [];
-  const waitingList = game.waitingList || [];
-
-  // Remove from groups
-  let removed = false;
-  for (let i = 0; i < groups.length; i++) {
-    const idx = groups[i].findIndex(p => p.id === currentUser.id);
-    if (idx !== -1) {
-      groups[i].splice(idx, 1);
-      removed = true;
-      break;
-    }
-  }
-  // Remove from waiting list
-  if (!removed) {
-    const wIdx = waitingList.findIndex(p => p.id === currentUser.id);
-    if (wIdx !== -1) waitingList.splice(wIdx, 1);
-  }
-
-  game.groups = groups;
-  game.waitingList = waitingList;
-
-  // Reorganize: fill empty spots from waiting list, collapse empty groups
-  fillFromWaitingList(game);
-  cleanEmptyGroups(game);
+  // Out of their flight, or off the waiting list; a free seat then goes to
+  // whoever has waited longest and an empty flight is dropped — the rule the
+  // mobile app leaves by too (packages/core/src/game-roster.js).
+  const left = unseatPlayer(game, currentUser.id);
+  game.groups = left.groups;
+  game.waitingList = left.waitingList;
 
   await store.saveGame(game);
 
@@ -5742,22 +5711,6 @@ function fillFromWaitingList(game) {
     }
   }
   game.waitingList = waitingList;
-}
-
-function cleanEmptyGroups(game) {
-  // Keep at least one group; remove empty trailing groups
-  // If a non-first group becomes too small, merge its players back
-  if (game.groups.length <= 1) return;
-
-  for (let i = game.groups.length - 1; i >= 1; i--) {
-    if (game.groups[i].length === 0) {
-      game.groups.splice(i, 1);
-    } else if (game.groups[i].length < APP_CONFIG.waitingListThreshold && game.groups[i].length > 0) {
-      // Move remaining players from this group to waiting list of previous group
-      // Actually, let's keep small groups but give option to merge
-      // For now, keep groups as-is unless completely empty
-    }
-  }
 }
 
 // ---- Sharing ----
@@ -7464,15 +7417,10 @@ async function handleAddPlayer(game, onSaved = null) {
       return;
     }
     const player = { id: selectedUser.id, name: displayFullName(selectedUser), joinedAt: Date.now() };
-    const groups = game.groups || [[]];
-    const waitingList = game.waitingList || [];
-    let added = false;
-    for (let i = 0; i < groups.length; i++) {
-      if (groups[i].length < game.groupSize) { groups[i].push(player); added = true; break; }
-    }
-    if (!added) waitingList.push(player);
-    game.groups = groups;
-    game.waitingList = waitingList;
+    const seat = seatPlayer(game, player);
+    const added = seat.seated;
+    game.groups = seat.groups;
+    game.waitingList = seat.waitingList;
     await store.saveGame(game);
     if (added) removeFromConflictingWaitlists(selectedUser.id, game);
     if (added) {
@@ -7863,27 +7811,9 @@ async function handleAddToGroup(game, groupIndex, onSaved = null) {
 async function handleRemovePlayer(game, playerId, onSaved = null) {
   if (!confirm("Remove this player?")) return;
 
-  const groups = game.groups || [];
-  const waitingList = game.waitingList || [];
-  let removed = false;
-
-  for (let i = 0; i < groups.length; i++) {
-    const idx = groups[i].findIndex(p => p.id === playerId);
-    if (idx !== -1) {
-      groups[i].splice(idx, 1);
-      removed = true;
-      break;
-    }
-  }
-  if (!removed) {
-    const wIdx = waitingList.findIndex(p => p.id === playerId);
-    if (wIdx !== -1) waitingList.splice(wIdx, 1);
-  }
-
-  game.groups = groups;
-  game.waitingList = waitingList;
-  fillFromWaitingList(game);
-  cleanEmptyGroups(game);
+  const left = unseatPlayer(game, playerId);
+  game.groups = left.groups;
+  game.waitingList = left.waitingList;
 
   await store.saveGame(game);
 
