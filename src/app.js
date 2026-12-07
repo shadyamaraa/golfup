@@ -6,7 +6,7 @@ import { mnLocal, leftText, verifyErrorKey, passwordErrorKey } from './phone-aut
 import { GHIN_STAGE, ghinVisibleTo, ghinDigits, ghinFor, ghinHiText, ghinStale, ghinHistoryDue, ghinErrorKey, ghinRoster, ghinLinkWhyKey } from './ghin.js';
 import { ARCHIVE_AFTER_MS, gameStartMs, isGameFinished, isGamePast, isGameLive, ensureArray, ensureGroups, countAllPlayers, isPlayerInGame, isMyGame as isMyGameOf } from '../packages/core/src/game-time.js';
 import { BUILTIN_COMMUNITIES, communityOptions, userCommunityIds, gameCommunityIds, canSeeGame, gameBuckets, isFollowersOnly, AUDIENCE_FOLLOWERS } from '../packages/core/src/game-list.js';
-import { activeNoticeCount, noticeExpired } from '../packages/core/src/notices.js';
+import { activeNoticeCount, noticeExpired, noticeGroups, noticeHasOwnWords, noticePage } from '../packages/core/src/notices.js';
 import { ghinScoresHTML, wireGhinScores, ghinHomeStripHTML, ghinHomeBoardHTML } from './ghin-scores.js';
 import { mountGhinHistory } from './ghin-history.js';
 import { courseHandicapsHTML } from './course-handicaps.js';
@@ -3273,13 +3273,6 @@ async function renderServices() {
   });
 }
 
-// The page of this app a notification opens, when it names one. The
-// notifications node is written by browsers, so only a plain route is taken.
-function notifPage(n) {
-  const link = String(n?.link || '');
-  return /^#\/[a-z][\w/-]*$/i.test(link) ? link : '';
-}
-
 // A coaching notice — a lesson booked, a lesson cancelled. It rides the
 // tournament notices' type because the push function sends those with their
 // own text (functions/index.js sendPushOnNotification).
@@ -3322,18 +3315,9 @@ function renderNotifications(notifs) {
   // Group per game: one row per gameId (invite wins over new_game, otherwise the
   // newest event). Extra events on the same game collapse into a "+N" chip, and
   // Dismiss clears the whole group — kills follower+circle duplicates and the
-  // joined/left/updated flood.
-  const byGame = new Map();
-  for (const n of active) {
-    const key = n.gameId || n.id;
-    if (!byGame.has(key)) byGame.set(key, []);
-    byGame.get(key).push(n);
-  }
-  const typeRank = { invite: 0, new_game: 1, game_deleted: 2, game_updated: 3, player_joined: 4, player_left: 5 };
-  active = [...byGame.values()].map(group => {
-    group.sort((a, b) => ((typeRank[a.type] ?? 9) - (typeRank[b.type] ?? 9)) || ((b.createdAt || 0) - (a.createdAt || 0)));
-    return { ...group[0], groupIds: group.map(n => n.id), extraCount: group.length - 1 };
-  }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  // joined/left/updated flood. The mobile app's notices screen folds its rows by
+  // the same order, so the rule lives in packages/core (notices.js).
+  active = noticeGroups(active);
 
   // Collapsed by default — the bell badge shows the count; tap to expand.
   const isOpen = container.dataset.open === 'true';
@@ -3350,13 +3334,13 @@ function renderNotifications(notifs) {
             // time, a published draw — carry their own text and point at a
             // tournament, not a game; everything below this branch is
             // game-shaped.
-            if (['mcup', 'tn_tee', 'tn_sched'].includes(n.type)) {
+            if (noticeHasOwnWords(n)) {
               // A result is read, not accepted or declined: one action —
               // opening the tournament — and that is what clears the row
               // (the whole group, so a "+2" goes with it).
               // A coaching notice is the same shape with a page of the
               // app's own to open instead of a tournament.
-              const page = notifPage(n);
+              const page = noticePage(n);
               const open = !!n.tnId || !!page;
               return `
               <div class="notif-item glass-card${open ? ' notif-open' : ''}"${open
