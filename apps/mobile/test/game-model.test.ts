@@ -96,7 +96,7 @@ test('a game whose date cannot be read never locks and is never live', () => {
   assert.equal(p.readOnly, false);
   assert.equal(p.live, false);
   assert.equal(p.can.join, true);
-  assert.equal(p.scorecard, false);
+  assert.equal(p.scorecard, null);
 });
 
 test('the flights: the member\'s own first; seats, who may mark its card', () => {
@@ -219,9 +219,22 @@ test('joining opens the web: the payment page for a booked tee time, else the ga
 });
 
 test('the scorecard is offered once the game has teed off or has a score', () => {
-  assert.equal(page(game()).scorecard, false);
-  assert.equal(page(game({ scores: { a: { holes: { 1: 5 } } } })).scorecard, true);
-  assert.equal(page(game(), { now: tee + 60_000 }).scorecard, true);
+  assert.equal(page(game()).scorecard, null);
+  assert.equal(page(game({ scores: { a: { holes: { 1: 5 } } } })).scorecard, 'app');
+  assert.equal(page(game(), { now: tee + 60_000 }).scorecard, 'app');
+});
+
+test('a stroke-play card opens in the app; any other format\'s card is still V1\'s page', () => {
+  const teedOff = { now: tee + 60_000 };
+  assert.equal(page(game({ format: 'stroke' }), teedOff).scorecard, 'app');
+  // A game saved before formats existed is stroke play.
+  assert.equal(page(game({ format: undefined }), teedOff).scorecard, 'app');
+  for (const format of ['match', 'skins', 'stableford', 'scramble', 'fourball', 'foursome']) {
+    assert.equal(page(game({ format }), teedOff).scorecard, 'web', format);
+    assert.equal(page(game({ format })).scorecard, null, format);
+  }
+  // A team ball is a score too.
+  assert.equal(page(game({ format: 'scramble', teamScores: { 'a+org': { holes: { 1: 4 } } } })).scorecard, 'web');
 });
 
 test('the member\'s own green fee on a booked tee time, as MTBogd last told it', () => {

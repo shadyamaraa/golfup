@@ -55,6 +55,24 @@
       - What a Handicap Index® player's handicap in a game starts from
         (proposed: the Course Handicap™ for the game's tee). Until then V2
         shows only a handicap entered for that game.
+- [ ] V2, the scorecard — for the owner to decide (2026-12-07; see
+      `apps/mobile/README.md`, «The scorecard»):
+      - Whether the net reports follow the flight chosen, as the design
+        draws them (four players, place «3 / 4»), or cover the whole
+        game, as V1's printed reports do. Built: the whole game.
+      - «Линк хуулах»: the design's button needs a clipboard module, to
+        be added on the owner's machine with `npx expo install
+        expo-clipboard`. Until then the button is «Хуваалцах», the
+        phone's share sheet.
+      - On a real phone, still to try: the share sheet, printing V1's
+        page from the in-app browser, and a camera reading the QR code.
+      - The cards of the other formats (match play, Skins, Stableford,
+        the team formats) still open V1's page.
+- [ ] V1 printed score card: a card that is still being played gets a
+      place number after the finished ones, by the strokes entered so far
+      (`reportTableHTML` in `src/scorecard.js`). V2 lists such a card in
+      the same order with no number. Decide whether V1 follows (found
+      2026-12-07; V1 left as it is).
 - [ ] V1 create page: when the club's booking system fails or does not
       answer at the confirmation, V1 shows the error and lets the member
       press again — which books the tee time twice if the first

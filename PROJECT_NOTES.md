@@ -181,8 +181,20 @@ Everything is in `docs/course-map.md`.
   module, or touch `users/{id}/hcpIndex`; a test there checks it. What a
   round is played off once a handicap is known is in `strokes.js`.
 - V2 screens so far: sign-in, Нүүр, Тоглох (games list, a game's page),
-  and making a game in three steps (`/new-game`). What changes a game that
-  exists still opens V1's page — the table is in `apps/mobile/README.md`.
+  making a game in three steps (`/new-game`), and a stroke-play game's
+  scorecard (`/play/scorecard/[id]`, read only). What changes a game that
+  exists still opens V1's page, as do the other formats' cards and the
+  printable card — the table is in `apps/mobile/README.md`.
+- A score card's rules are shared: `packages/core/src/scorecard.js` (a
+  stretch summed, a hole called against par, how the front nine, back nine
+  and 18 net are ranked). V1's printed card (`src/scorecard.js`) and V2's
+  screen both use it; each passes the handicap a player plays off — V1's
+  `gamePlayingHcp`, V2 only the one entered by hand for the game — so for
+  a player with no hand-entered HCP the two cards can differ.
+  `scripts/test-scorecard.mjs` holds V1's printed reports.
+- `packages/core/src/qr.js` draws a QR code with no package (V2's
+  scorecard); V1 still uses the `qrcode` package, which
+  `scripts/test-qr.mjs` holds the shared one to.
 - Making a game is one set of rules, `packages/core/src/game-create.js`
   (the checks, the tee-time hold and confirmation, the record, who is
   told), which the V2 wizard runs. V1's create page (`renderCreateGame`)

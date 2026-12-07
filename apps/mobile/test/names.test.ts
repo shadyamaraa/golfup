@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { initials, shortName, storedName } from '../src/play/names.ts';
+import { columnNames, givenName, initials, shortName, storedName } from '../src/play/names.ts';
 import { escapeHtml } from '@ubgolf/core/game-create';
 
 test('a member is named by the initial of the father\'s name and the given name', () => {
@@ -62,4 +62,34 @@ test('the name a game carries for a player is read that way wherever it stands i
   assert.equal(initials(null, 'O&#39;Neil Sean'), 'OS');
   // A member's own record is not saved that way: it is left as it is.
   assert.equal(shortName({ username: 'R&amp;D' }), 'R&amp;D');
+});
+
+test('a narrow column takes the given name alone', () => {
+  assert.equal(givenName({ firstName: 'Тэмүүлэн', lastName: 'Бат' }), 'Тэмүүлэн');
+  assert.equal(givenName({ firstName: ' Тэмүүлэн ' }), 'Тэмүүлэн');
+  // With no given name: the nickname, the old single name, then the name the game carries.
+  assert.equal(givenName({ username: 'temka', name: 'Old Name' }, 'Тэмка'), 'temka');
+  assert.equal(givenName({ name: 'Old Name' }, 'Тэмка'), 'Old Name');
+  assert.equal(givenName(null, 'O&#39;Neil'), "O'Neil");
+  assert.equal(givenName(undefined), '—');
+});
+
+test('in one list two players of the same given name take the initial of the father\'s name', () => {
+  const names = columnNames([
+    { id: 'a', member: { firstName: 'Болд', lastName: 'Бат' } },
+    { id: 'b', member: { firstName: 'Ганзориг', lastName: 'Дорж' } },
+    { id: 'c', member: { firstName: 'Болд', lastName: 'Дорж' } },
+    { id: 'd', member: null, fallback: 'Зочин' },
+  ]);
+  assert.deepEqual([...names], [['a', 'Б. Болд'], ['b', 'Ганзориг'], ['c', 'Д. Болд'], ['d', 'Зочин']]);
+});
+
+test('a name the game carries can be the same as a member\'s given name: both lines are still named', () => {
+  const names = columnNames([
+    { id: 'a', member: { firstName: 'Болд', lastName: 'Бат' } },
+    { id: 'g', member: undefined, fallback: 'Болд' },
+  ]);
+  // The guest has no father's name to go by, so only the member's line changes.
+  assert.deepEqual([...names], [['a', 'Б. Болд'], ['g', 'Болд']]);
+  assert.deepEqual([...columnNames([])], []);
 });

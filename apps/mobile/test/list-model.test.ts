@@ -137,7 +137,7 @@ const played = (over: Partial<Game> = {}) => game({
 test('a played game shows the member\'s own score: gross and to par', () => {
   assert.deepEqual(pastRow(played({ scores: { me: { holes: holes(1) } } }), ctx), {
     id: 'p1', date: '2026-05-13', time: '10:00', location: 'Sky Resort Golf Club', who: 'Ганзориг', count: '2/4',
-    score: { total: 45, toPar: '+9' },
+    score: { total: 45, toPar: '+9' }, card: 'app',
   });
   assert.deepEqual(pastRow(played({ scores: { me: { holes: holes(0) } } }), ctx).score, { total: 36, toPar: 'E' });
   assert.deepEqual(pastRow(played({ scores: { me: { holes: { 1: 4, 2: 3 } } } }), ctx).score, { total: 7, toPar: '−2' });
@@ -153,6 +153,16 @@ test('no score of the member\'s own, no score on the row', () => {
 test('a course with no card gives the gross alone', () => {
   const row = pastRow(played({ location: 'Хүй долоон худаг', scores: { me: { holes: holes(1) } } }), ctx);
   assert.deepEqual(row.score, { total: 45, toPar: null });
+});
+
+test('a played row leads to the member\'s card: stroke play in the app, another format on V1\'s page, none without a hole', () => {
+  const mine = { scores: { me: { holes: holes(1) } } };
+  assert.equal(pastRow(played(mine), ctx).card, 'app');
+  assert.equal(pastRow(played({ ...mine, format: 'stableford' }), ctx).card, 'web');
+  assert.equal(pastRow(played({ ...mine, format: 'match' }), ctx).card, 'web');
+  assert.equal(pastRow(played(), ctx).card, null);
+  assert.equal(pastRow(played({ scores: { org: { holes: holes(1) } } }), ctx).card, null);
+  assert.equal(pastRow(played(mine), { ...ctx, viewer: null }).card, null);
 });
 
 test('the member\'s own past game says so', () => {
@@ -175,7 +185,7 @@ test('the list as the screen draws it: days soonest first, the last 7 days, the 
   assert.deepEqual(all.archive.map(r => r.id), ['old']);
   // Rows are the screen's rows, not games.
   assert.deepEqual(Object.keys(all.days[0].rows[0]).sort(), ['count', 'id', 'location', 'locked', 'sub', 'tag', 'time']);
-  assert.deepEqual(Object.keys(all.past[0]).sort(), ['count', 'date', 'id', 'location', 'score', 'time', 'who']);
+  assert.deepEqual(Object.keys(all.past[0]).sort(), ['card', 'count', 'date', 'id', 'location', 'score', 'time', 'who']);
 });
 
 test('a filter that matches nothing leaves three empty shelves', () => {

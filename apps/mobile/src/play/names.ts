@@ -24,6 +24,27 @@ export function shortName(member: Named, fallback?: string): string {
   return clean(member?.username) || clean(member?.name) || storedName(fallback) || '—';
 }
 
+/**
+ * A name for a narrow column — a score card's row, a report's line: the given
+ * name alone («Тэмүүлэн»), else the nickname, else the name the game carries.
+ */
+export function givenName(member: Named, fallback?: string): string {
+  return clean(member?.firstName) || clean(member?.username) || clean(member?.name) || storedName(fallback) || '—';
+}
+
+/**
+ * The names of the players in one list, each short enough for a narrow
+ * column and still told apart: two «Болд» in one game each take the initial
+ * of their father's name («Б. Болд», «Д. Болд»), since marking the other
+ * one's line by mistake is what a score card has to prevent.
+ */
+export function columnNames(players: { id: string; member: Named; fallback?: string }[]): Map<string, string> {
+  const given = players.map(p => givenName(p.member, p.fallback));
+  const times = new Map<string, number>();
+  for (const name of given) times.set(name, (times.get(name) || 0) + 1);
+  return new Map(players.map((p, i) => [p.id, (times.get(given[i]) || 0) > 1 ? shortName(p.member, p.fallback) : given[i]]));
+}
+
 /** Two letters for the square beside a name: «БТ»; one when there is one word to go by. */
 export function initials(member: Named, fallback?: string): string {
   const given = clean(member?.firstName);

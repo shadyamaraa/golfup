@@ -16,6 +16,7 @@ import type { Game, Player } from '../data/games.ts';
 import type { Key } from '../i18n/index.ts';
 import { audienceLabel, type Circle, type T, type Viewer } from './list-model.ts';
 import { initials, shortName, type Named } from './names.ts';
+import { scorecardIn } from './scorecard-model.ts';
 
 export const LOCK_AFTER_MS = 60 * 60 * 1000;   // a game locks an hour after its tee time, as in V1
 
@@ -52,7 +53,8 @@ export type GamePage = {
   can: { join: boolean; leave: boolean; invite: boolean; edit: boolean };
   /** Where joining happens on the web: a booked tee time asks for the seat's payment first. */
   joinPath: string;
-  scorecard: boolean;
+  /** The game's card, once it has teed off or has a score: on the app's own screen, or still V1's page. */
+  scorecard: 'app' | 'web' | null;
   /** The member's own seat on a booked tee time, as MTBogd last told it. */
   mySeat: { amount: number; paid: boolean } | null;
   /** The tee time's booking code, which the clubhouse asks for: the organiser's alone, as in V1. */
@@ -159,7 +161,7 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
       edit: !readOnly && (isCreator || isAdmin),
     },
     joinPath: joinPath(game),
-    scorecard: gameHasAnyScore(game) || teedOff,
+    scorecard: gameHasAnyScore(game) || teedOff ? scorecardIn(game) : null,
     mySeat: joined && game.bookingId && !game.bookingCancelled && due > 0
       ? { amount: due, paid: !!game.bookingQuote?.paid?.[me!] }
       : null,

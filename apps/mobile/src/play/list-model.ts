@@ -9,6 +9,7 @@ import { fmtToPar, gameScoreLine, groupsOf } from '@ubgolf/core/game-card';
 import type { Game } from '../data/games.ts';
 import type { Key } from '../i18n/index.ts';
 import { storedName } from './names.ts';
+import { scorecardIn } from './scorecard-model.ts';
 
 export type T = (key: Key, vars?: Record<string, string | number>) => string;
 export type Filter = 'all' | 'mine' | 'community' | 'recommended' | 'joined' | 'following';
@@ -28,6 +29,8 @@ export type PastRow = {
   id: string; date?: string; time: string; location: string; who: string; count: string;
   /** The member's own card, once they have a hole on it: gross and to par. */
   score: { total: number; toPar: string | null } | null;
+  /** Where that card opens: the app's own screen, or still V1's page; null with no hole of the member's on it. */
+  card: 'app' | 'web' | null;
 };
 export type Feed = { days: { date: string; rows: GameRow[] }[]; past: PastRow[]; archive: PastRow[] };
 
@@ -99,6 +102,7 @@ export function gameRow(game: Game, { viewer, follows, circles, now = Date.now()
 
 export function pastRow(game: Game, { viewer, t }: Ctx): PastRow {
   const line = viewer ? gameScoreLine(game, viewer.id, null) : null;
+  const played = !!line && line.thru > 0;
   return {
     id: game.id,
     date: game.date,
@@ -106,7 +110,8 @@ export function pastRow(game: Game, { viewer, t }: Ctx): PastRow {
     location: String(game.location || '—'),
     who: organiserLine(game, viewer, t),
     count: countOf(game),
-    score: line && line.thru > 0 ? { total: line.total, toPar: line.toPar === null ? null : fmtToPar(line.toPar) } : null,
+    score: line && played ? { total: line.total, toPar: line.toPar === null ? null : fmtToPar(line.toPar) } : null,
+    card: played ? scorecardIn(game) : null,
   };
 }
 

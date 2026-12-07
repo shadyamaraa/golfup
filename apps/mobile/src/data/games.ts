@@ -26,6 +26,8 @@ export type Game = {
   targetCommunity?: string;
   invitedIds?: string[];
   hcp?: Record<string, number>;                          // hand-entered, for this game only
+  // The tee the game is played from, saved whole or not at all (the wizard's third step).
+  course?: { name?: string; tee?: string | null; rating?: number; slope?: number; par?: number };
   scores?: Record<string, { holes?: Record<string, number> }>;
   bookingId?: string | number;
   bookingCode?: string | number;                          // what the clubhouse asks the organiser for

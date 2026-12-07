@@ -16,6 +16,7 @@ import { openV1 } from '../../../data/web';
 import { getLang, t } from '../../../i18n';
 import { dayHeading, shortDay } from '../../../i18n/dates';
 import { FILTERS, feed, type Filter, type GameRow, type PastRow, type Tag as RowTag } from '../../../play/list-model';
+import { scorecardPath } from '../../../play/scorecard-model';
 import { color, font } from '../../../theme/tokens';
 import { ArchiveIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, LockIcon } from '../../../ui/icons';
 import { Button, Chip, T, Tag, Tile } from '../../../ui/kit';
@@ -57,9 +58,14 @@ export default function Play() {
   );
   const words = { today: t('today'), tomorrow: t('tomorrow') };
   const openGame = (id: string) => router.push({ pathname: '/play/[id]', params: { id } });
-  // A played game with the member's score on it opens the scorecard: the
-  // round's history. The scorecard itself (12) is still V1's page.
-  const openPast = (row: PastRow) => (row.score ? openV1(`/scorecard/${row.id}`) : openGame(row.id));
+  // A played game with the member's score on it opens the scorecard (12), the
+  // round's history: stroke play on the app's own screen, any other format
+  // still on V1's page.
+  const openPast = (row: PastRow) => {
+    if (row.card === 'app') router.push({ pathname: '/play/scorecard/[id]', params: { id: row.id } });
+    else if (row.card === 'web') openV1(scorecardPath(row.id));
+    else openGame(row.id);
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>

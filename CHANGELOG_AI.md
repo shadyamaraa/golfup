@@ -1,5 +1,67 @@
 # CHANGELOG_AI.md
 
+## 2026-12-07 (V2: the scorecard)
+
+The V2 app draws a stroke-play game's score card itself (screen 12): the
+card as two tables a phone is wide enough for, the game's three net
+reports in one table, the member's own round at a glance, and sharing, a
+QR code and V1's printable page. It reads and never writes. Any other
+format's card is still V1's page.
+
+- **`packages/core/src/scorecard.js`, new** — how a stretch of holes is
+  summed, what a hole's strokes are called against par, and how a contest
+  is ranked (`segSum`, `holeResult`, `reportEntry`, `rankReport`,
+  `strokeReports`). Moved out of V1's printed card, so the two cards read a
+  round alike; which handicap a player plays off is not in it — each app
+  passes its own.
+- **V1's printed card is rewired to it and prints what it printed**
+  (`src/scorecard.js`, `src/scorecard-grid.js`). `scripts/test-scorecard.mjs`,
+  new, 10 tests: the printed reports of an 18-hole game, a nine-hole game
+  and a game with no card held to what the page printed before the move,
+  and the shared ranking held to V1's old code over 400 games made at
+  random.
+- **`packages/core/src/qr.js`, new** — a QR code with no package: byte
+  mode, error-correction level M, versions 1 to 10 (213 bytes at most),
+  the mask chosen by the standard's rules; `qrCode(text)` gives the modules
+  and `qrPath(code)` one SVG path. `scripts/test-qr.mjs`, new, 9 tests:
+  the same modules as the `qrcode` package V1 prints with, for every
+  length from 1 to 213 bytes, each of the eight masks at every version,
+  and UTF-8 texts. V1 does not use it.
+- **`apps/mobile`, the screen** — `src/app/(tabs)/play/scorecard/[id].tsx`
+  (`/play/scorecard/[id]`, an optional `flight`), and everything it shows
+  worked out in `src/play/scorecard-model.ts` (28 tests). «Scorecard» on a
+  game's page and a played game's row open it for a stroke-play game, and
+  V1's page for any other format (`scorecardIn`). `src/play/names.ts`
+  gains the name for a narrow column: the given name, with the father's
+  initial where two players share it. The words are in both dictionaries.
+- **A handicap is only the one entered by hand for that game.** V1's card
+  works one out from the member's index where none is entered; V2 works
+  out none (the owner, 2026-12-07), so such a player has no net here and
+  stands after the nets, by gross — the two cards can order such a game
+  differently, and a line under V2's report says when it applies.
+- **Where the screen parts from the design**, all in
+  `apps/mobile/README.md` («The scorecard»): «Хуваалцах» where the design
+  has «Линк хуулах» (no clipboard module, and none could be installed
+  here); a row of flight chips; the reports cover the whole game, as V1's
+  do, where the design lists one flight; a card still being played has no
+  place number.
+- **For the owner** (`TASKS.md`): whether the reports follow the flight
+  chosen; `npx expo install expo-clipboard` for «Линк хуулах»; and one
+  thing found in V1 and left alone — it numbers a card that is still being
+  played.
+- Checks: `npm run test:mp` 810 pass; `npm run build` passes. In
+  `apps/mobile`: `tsc --noEmit` clean; `npm test` 140 pass; ESLint with
+  `eslint-config-expo` clean (from a scratch copy, as before). The screen
+  was driven in a headless browser with the data layer replaced by
+  stand-ins: beside the design at twice its size; a round with an eagle,
+  birdies and a card still being played; three flights; a back nine being
+  played; a course with no card; a match-play game; a game with no score;
+  a game that is not there; the links from a game's page and from the
+  played rows; 390, 360 and 320 points wide; in English. The QR code on
+  the screen was read back from its pixels and is the code the `qrcode`
+  package makes for the same link. Not tried on a real phone: the share
+  sheet, printing from the in-app browser, and a camera reading the code.
+
 ## 2026-12-07 (V2: making a game — the three-step wizard)
 
 The V2 app's «+» now opens a wizard in place of V1's page, as the owner

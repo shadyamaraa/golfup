@@ -26,6 +26,7 @@ import { getLang, t } from '../../../i18n';
 import { dayHeading, dayLine } from '../../../i18n/dates';
 import { money } from '../../../i18n/money';
 import { gamePage, memberIdsOf, shareText, type Flight, type PlayerRow } from '../../../play/game-model';
+import { scorecardPath } from '../../../play/scorecard-model';
 import { wantsWeather, weatherBlock, type WeatherBlock } from '../../../play/weather-model';
 import { color, font, touch } from '../../../theme/tokens';
 import { BackIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, DropIcon, EditIcon, FoodIcon, LockIcon, PlusIcon, ShareIcon, SkyIcon, StarIcon, WindIcon } from '../../../ui/icons';
@@ -271,7 +272,14 @@ export default function GameScreen() {
         )}
 
         <View style={[s.shelf, { paddingTop: 0 }]}>
-          {page.scorecard && <LinkRow label={t('gsTitle')} first onPress={() => openV1(`/scorecard/${game.id}`)} />}
+          {page.scorecard && (
+            <LinkRow
+              label={t('scorecard')} first
+              onPress={() => (page.scorecard === 'app'
+                ? router.push({ pathname: '/play/scorecard/[id]', params: { id: game.id } })
+                : openV1(scorecardPath(game.id)))}
+            />
+          )}
           <LinkRow
             label={t('orderFood')} first={!page.scorecard} icon={<FoodIcon color={color.muted} />}
             onPress={() => openV1(`/order/${game.id}`)}
