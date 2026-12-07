@@ -39,10 +39,13 @@ export function Button({ label, kind = 'primary', ...rest }: PressableProps & { 
   );
 }
 
-/** The small upper-case label on a row: «ШУУД», «НЭЭЛТТЭЙ», «УРИЛГА», «ТАНЫХ». */
-export function Tag({ label, tone = 'plain' }: { label: string; tone?: 'live' | 'navy' | 'plain' | 'outline' }) {
-  const box = tone === 'live' ? s.tagLive : tone === 'navy' ? s.tagNavy : tone === 'outline' ? s.tagOutline : s.tagPlain;
-  const ink = tone === 'live' || tone === 'navy' ? color.white : tone === 'outline' ? color.muted : color.ink;
+/**
+ * The small upper-case label on a row: «ШУУД», «НЭЭЛТТЭЙ», «УРИЛГА», «ТАНЫХ».
+ * `warn` is a caution that is nobody's to act on (the weather): red, outlined.
+ */
+export function Tag({ label, tone = 'plain' }: { label: string; tone?: 'live' | 'navy' | 'plain' | 'outline' | 'warn' }) {
+  const box = tone === 'live' ? s.tagLive : tone === 'navy' ? s.tagNavy : tone === 'outline' ? s.tagOutline : tone === 'warn' ? s.tagWarn : s.tagPlain;
+  const ink = tone === 'live' || tone === 'navy' ? color.white : tone === 'outline' ? color.muted : tone === 'warn' ? color.red : color.ink;
   return <View style={[s.tag, box]}><Text style={[s.tagText, { color: ink }]}>{label.toUpperCase()}</Text></View>;
 }
 
@@ -79,6 +82,7 @@ const s = StyleSheet.create({
   tagNavy: { backgroundColor: color.navy },
   tagPlain: { backgroundColor: color.cell },
   tagOutline: { borderWidth: 1, borderColor: color.field, paddingHorizontal: 5, paddingVertical: 1 },
+  tagWarn: { borderWidth: 1, borderColor: color.red, paddingHorizontal: 5, paddingVertical: 1 },
   tagText: { fontFamily: font.textBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66 },
   chip: { height: touch, paddingHorizontal: 12, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
   chipOn: { backgroundColor: color.navy, borderColor: color.navy },

@@ -30,8 +30,8 @@ No developer account is needed to run it in Expo Go or a simulator.
 | `test/` | `node --test` |
 
 Shared logic (formats, GHIN®, sign-in helpers, game times, the games
-list's rules, a game's card) comes from `packages/core` as
-`@ubgolf/core/<module>`; V1 uses the same files.
+list's rules, a game's card, how a forecast is read) comes from
+`packages/core` as `@ubgolf/core/<module>`; V1 uses the same files.
 
 ## What works
 
@@ -48,8 +48,9 @@ list's rules, a game's card) comes from `packages/core` as
 - 04 · Тоглолтын хуудас, a game's page (`/play/[id]`), read live: tee time,
   course, format, organiser; the member's place on the waiting list; their
   green fee on a booked tee time and the organiser's booking code; the
-  flights with each player's card so far; the waiting list; notes;
-  invitations. Following a player and the share sheet work here.
+  flights with each player's card so far; the waiting list; the weather at
+  tee time; notes; invitations. Following a player and the share sheet
+  work here.
 - +, Клуб, Account, and the «Тэмцээн» half of Тоглох, open the V1 page for
   now.
 
@@ -85,9 +86,19 @@ notifications together:
 - **A handicap beside a player** is only the one entered by hand for that
   game. V1 falls back to its own index; V2 has none
   (`docs/handicap-terms.md`).
-- **Not on the page yet**: the weather line, the «⋯» menu on a player's row
-  (V1's remove, move and HCP entry are on its own page), paying a seat by
-  QPay (off in V1 too).
+- **The weather** is one folded line (the sky, the temperature at tee time,
+  the wind) that opens into that hour in full and six hours of the round,
+  the tee-time hour first; V1 shows one open block and no hours. A warning (wind from 8 m/s,
+  rain from 60 %, 0° or colder) takes the wind's place on the folded line.
+  Which games get a forecast, which hour is read and what earns a warning
+  are V1's rules (`packages/core/src/weather.js`). The source is named
+  under the hours, which V1 does not do yet (see «Weather» below).
+- **«3-р флайт»**, the number first, as the owner asked for all such
+  wording on 2026-12-07 («12-р нүх», not «Нүх 12»). English keeps
+  "Flight 3".
+- **Not on the page yet**: the «⋯» menu on a player's row (V1's remove,
+  move and HCP entry are on its own page), paying a seat by QPay (off in V1
+  too).
 
 ## Handicaps
 
@@ -122,6 +133,23 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
 - **A server that cannot mint the sign-in token** lets a member into V1 with
   the public half of their record; this app needs the identity for every
   read, so it says so instead (`svErrNoIdentity`).
+
+## Weather
+
+The forecast comes from Open-Meteo (`src/data/weather.ts`), as V1's does:
+one request per course per hour, the answer kept on the phone, an answer up
+to six hours old used when the network fails, and no weather shown rather
+than an error. Two things about the source, read on its site on 2026-12-07:
+
+- **The free service is for non-commercial use** (no subscriptions, no
+  advertising; under 10,000 calls a day). An app a company publishes in the
+  stores, with sponsors and payments, is probably not that, so a paid plan
+  is a decision for the owner before the store release. With one, only the
+  address and the key change: `forecastUrl` in
+  `packages/core/src/weather.js`.
+- **The data is CC BY 4.0** and asks for a link beside it wherever it is
+  shown. V2 has it under the hours («Цаг агаарын мэдээ: Open-Meteo.com»).
+  V1's home strip and game page have none; `TASKS.md` has a line for it.
 
 ## Lint
 

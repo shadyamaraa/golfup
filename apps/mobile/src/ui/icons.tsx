@@ -64,3 +64,35 @@ export const StarIcon = ({ size = 20, color, filled = false }: P & { filled?: bo
 export const FoodIcon = ({ size = 20, color }: P) => (
   <Svg {...base(size)} aria-hidden><Path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10" {...line(color, 1.75)} /><Path d="M17 3c-2 2-3 4-3 7h3v11" {...line(color, 1.75)} /></Svg>
 );
+
+// The sky over a game (04): the seven drawings V1 has for it (src/icons.js,
+// wx-*), so a forecast looks the same in both apps. The names are the ones
+// @ubgolf/core/weather gives a weather code.
+export type SkyName = 'wx-sun' | 'wx-cloud-sun' | 'wx-cloud' | 'wx-fog' | 'wx-rain' | 'wx-snow' | 'wx-thunder';
+const CLOUD = 'M6.3 10.9a4.8 4.8 0 0 1 9.4-1.4 3.7 3.7 0 0 1-.7 7.3H8.4a3.5 3.5 0 0 1-2.1-5.9z';
+const SKY: Record<SkyName, { paths: string[]; sun?: [number, number, number]; flakes?: [number, number][] }> = {
+  'wx-sun': { sun: [12, 12, 4.2], paths: ['M12 3.2v2M12 18.8v2M4.6 12h-2M21.4 12h-2M6.5 6.5 5 5M19 19l-1.5-1.5M17.5 6.5 19 5M5 19l1.5-1.5'] },
+  'wx-cloud-sun': { sun: [8.2, 8.2, 3], paths: ['M8.2 3.5V2.3M3.5 8.2H2.3M4.9 4.9l-.9-.9M12.3 4.5l.9-.9', 'M8 15.4a4.4 4.4 0 0 1 8.6-1.3 3.4 3.4 0 0 1-.6 6.8H10A3.2 3.2 0 0 1 8 15.4z'] },
+  'wx-cloud': { paths: ['M6.3 12.4a4.8 4.8 0 0 1 9.4-1.4 3.7 3.7 0 0 1-.7 7.3H8.4a3.5 3.5 0 0 1-2.1-5.9z'] },
+  'wx-rain': { paths: [CLOUD, 'm8.7 20.7.8-1.9M12.3 20.7l.8-1.9M15.9 20.7l.8-1.9'] },
+  'wx-snow': { paths: [CLOUD], flakes: [[9.2, 19.7], [12.7, 20.6], [16.2, 19.7]] },
+  'wx-fog': { paths: ['M6.8 8.6a4.4 4.4 0 0 1 8.6-1.2 3.4 3.4 0 0 1 2.3 4.4', 'M4.5 14.5h15M6.5 17.8h11'] },
+  'wx-thunder': { paths: ['M6.3 10.4a4.8 4.8 0 0 1 9.4-1.4 3.7 3.7 0 0 1-.7 7.3h-1.4', 'm12.6 12.3-2.3 4h2.5l-1.5 4'] },
+};
+export const SkyIcon = ({ name, size = 20, color }: P & { name: SkyName }) => {
+  const sky = SKY[name] ?? SKY['wx-cloud'];
+  return (
+    <Svg {...base(size)} aria-hidden>
+      {sky.sun && <Circle cx={sky.sun[0]} cy={sky.sun[1]} r={sky.sun[2]} {...line(color, 1.75)} />}
+      {sky.paths.map(d => <Path key={d} d={d} {...line(color, 1.75)} />)}
+      {sky.flakes?.map(([cx, cy]) => <Circle key={cx} cx={cx} cy={cy} r={0.65} fill={color} />)}
+    </Svg>
+  );
+};
+// The wind and the chance of rain beside a forecast, as on the design canvas.
+export const WindIcon = ({ size = 14, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M3 9h11a3 3 0 1 0-3-3" {...line(color)} /><Path d="M3 14h15a3 3 0 1 1-3 3" {...line(color)} /></Svg>
+);
+export const DropIcon = ({ size = 14, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" {...line(color)} /></Svg>
+);

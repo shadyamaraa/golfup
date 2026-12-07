@@ -33,11 +33,11 @@ test('the line under the course: organiser, the member\'s flight, who they follo
   });
   const follows = { a: true, c: true, elsewhere: true };
   const row = gameRow(joined, { ...ctx, follows });
-  assert.equal(row.sub, 'Ганзориг · Флайт 2 · 2 дагадаг · Eagle, Star-ийн гишүүдэд · Stableford');
+  assert.equal(row.sub, 'Ганзориг · 2-р флайт · 2 дагадаг · Eagle, Star-ийн гишүүдэд · Stableford');
   assert.equal(row.count, '5/8');
   // The organiser knows who is in their own game: no count of the followed there.
   const own = gameRow({ ...joined, createdBy: 'me', creatorName: 'Би' }, { ...ctx, follows });
-  assert.equal(own.sub, 'Та зохион байгуулсан · Флайт 2 · Eagle, Star-ийн гишүүдэд · Stableford');
+  assert.equal(own.sub, 'Та зохион байгуулсан · 2-р флайт · Eagle, Star-ийн гишүүдэд · Stableford');
 });
 
 test('the member is not counted among the players they follow', () => {
@@ -114,7 +114,7 @@ test('flights the database handed back as objects are read the same', () => {
   const sparse = game({ groups: { 0: { 0: P('a') }, 2: [P('me')] } });
   const row = gameRow(sparse, ctx);
   assert.equal(row.count, '2/8');
-  assert.equal(row.sub, 'Ганзориг · Флайт 2');
+  assert.equal(row.sub, 'Ганзориг · 2-р флайт');
 });
 
 // Sky Resort's front nine: par 5-4-4-3-5-4-4-3-4 = 36.

@@ -167,8 +167,10 @@ Everything is in `docs/course-map.md`.
 - `packages/core/` — logic shared by V1 and V2 (no DOM, no Firebase). V1
   imports it through one-line files in `src/`; do not put a view or a store
   call there. The games feed's rules are there too (`game-list.js`: who
-  sees a game, the filters, the shelves) and a game's card
-  (`game-card.js`): change them in one place and both apps follow.
+  sees a game, the filters, the shelves), a game's card (`game-card.js`)
+  and how a forecast is read (`weather.js`: which games get one, which
+  hour, what earns a warning, the request itself): change them in one
+  place and both apps follow. Each app keeps its own fetch and cache.
 - `apps/mobile/` — the Expo app (SDK 58). Its own `package.json`; see
   `apps/mobile/README.md`. Same Firebase project and functions as V1.
 - Handicap wording follows the USGA marks guide: `docs/handicap-terms.md`.
@@ -181,6 +183,9 @@ Everything is in `docs/course-map.md`.
 - V2 screens so far: sign-in, Нүүр, Тоглох (games list, a game's page).
   What changes a game still opens V1's page — the table is in
   `apps/mobile/README.md`.
+- Mongolian wording puts the number first, as it is said (the owner,
+  2026-12-07): «3-р флайт», «12-р нүх», «1-р өдөр» — not «Флайт 3». A label
+  with its value stays as it is («HCP 14», «Салхи 4 м/с»).
 - While V2 is built, V1 gets bug fixes only.
 
 ## Known Cautions

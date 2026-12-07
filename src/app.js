@@ -3503,13 +3503,7 @@ async function renderGameWeather(game) {
   const host = document.getElementById('game-weather');
   if (!host) return;
   try {
-    if (!game?.date || !game?.time) { host.innerHTML = ''; return; }
-    const ms = gameStartMs(game);
-    const now = Date.now();
-    if (isNaN(ms) || ms < now || ms - now > weather.FORECAST_DAYS * 24 * 60 * 60 * 1000) {
-      host.innerHTML = '';
-      return;
-    }
+    if (!weather.inForecastRange(game, Date.now())) { host.innerHTML = ''; return; }
     const data = await weather.getForecast(game.location);
     const live = document.getElementById('game-weather');
     if (!live) return;
@@ -3517,10 +3511,13 @@ async function renderGameWeather(game) {
     if (!hr) { live.innerHTML = ''; return; }
     const day = weather.pickDay(data, game.date);
     const info = weather.wmoInfo(hr.code);
-    const warns = [];
-    if (hr.windMs >= 8) warns.push(`<span class="wx-warn">${icon('wx-wind', { size: 11, stroke: 2.2 })} ${t('wxWarnWind')}</span>`);
-    if ((hr.rainPct ?? 0) >= 60) warns.push(`<span class="wx-warn rain">${icon('wx-drop', { size: 11, stroke: 2.2 })} ${t('wxWarnRain')}</span>`);
-    if (hr.temp <= 0) warns.push(`<span class="wx-warn rain">${icon('wx-snow', { size: 11, stroke: 2.2 })} ${t('wxWarnCold')}</span>`);
+    // Which warnings an hour earns is the shared rule (packages/core weather.js).
+    const warnChip = {
+      wind: `<span class="wx-warn">${icon('wx-wind', { size: 11, stroke: 2.2 })} ${t('wxWarnWind')}</span>`,
+      rain: `<span class="wx-warn rain">${icon('wx-drop', { size: 11, stroke: 2.2 })} ${t('wxWarnRain')}</span>`,
+      cold: `<span class="wx-warn rain">${icon('wx-snow', { size: 11, stroke: 2.2 })} ${t('wxWarnCold')}</span>`,
+    };
+    const warns = weather.weatherWarnings(hr).map(k => warnChip[k]);
     live.innerHTML = `
       <div class="wx-game">
         <span class="wg-label">${icon('wx-cloud', { size: 12, stroke: 2 })} ${t('weatherLabel')} · ${game.time}</span>

@@ -28,6 +28,11 @@
       In V2 the app's own index is gone altogether (decided 2026-12-07): a
       member with no GHIN number gets an «HCP» an admin enters — see
       `docs/handicap-terms.md`.
+- [ ] Weather source (Open-Meteo), for the owner to decide before V2 is in
+      the stores: its free service is for non-commercial use, and its data
+      (CC BY 4.0) asks for a link beside it. V2 shows the link; V1's home
+      strip and game page show none. A paid plan changes only `forecastUrl`
+      in `packages/core/src/weather.js` (read on open-meteo.com 2026-12-07).
 - [ ] V1 games feed: a card says «Дүүрсэн» when the game's *first* group is
       full, even with free seats in the others, and writes the count with
       the waiting list in it («6 / 4»). V2 counts seats instead

@@ -1,5 +1,49 @@
 # CHANGELOG_AI.md
 
+## 2026-12-07 (V2: the weather on a game's page; «3-р флайт»)
+
+A game's page in the V2 app now has the weather the design draws: one
+folded line under the flights that opens into the hours of the round. The
+owner also asked for Mongolian wording with the number first.
+
+- **`packages/core/src/weather.js`, new** — how a forecast is read, moved
+  out of `src/weather.js` and `src/app.js` so both apps share it: where a
+  course is (`geoForLocation`), the request (`forecastUrl`), which games
+  get a forecast (`inForecastRange`: not once the tee time has passed, not
+  beyond 16 days), the tee-time hour and the day (`pickHour`, `pickDay`),
+  what earns a warning (`weatherWarnings`: wind from 8 m/s, rain from 60 %,
+  0° or colder) and the sky's icon and name (`wmoInfo`). New beside them:
+  `pickHours` (the hours of a round) and `WEATHER_SOURCE` (the credit).
+  `scripts/test-weather.mjs`, 9 tests.
+- **V1 is unchanged for a member.** `src/weather.js` keeps its fetch and
+  its cache and imports the rest back; `renderGameWeather` asks the shared
+  rules which games and which warnings. Compared in a headless browser on
+  this branch and on `main`, same games, same clock, same forecast: ten
+  game pages (calm, each warning exactly on its line and just under it, a
+  night tee time, the forecast's last day and past it, teeing off now,
+  started, yesterday) and the home strip gave the same HTML, byte for byte.
+- **`apps/mobile`** — `src/data/weather.ts` (the forecast, kept the way V1
+  keeps it: an hour fresh, six hours when the network fails, `null` rather
+  than an error), `src/play/weather-model.ts` (the block's words, 6 tests)
+  and the block itself on `(tabs)/play/[id].tsx`. Folded: the sky, the
+  temperature at tee time and the wind, or the first warning in the wind's
+  place, in red. Opened: the hour in full, the warnings, six hours from
+  the tee-time hour, and the source's name as a link.
+- **The source, for the owner** (`apps/mobile/README.md`, «Weather»;
+  `TASKS.md`): Open-Meteo's free service is for non-commercial use, and its
+  data is CC BY 4.0 and asks for a link beside it. V2 shows the link; V1
+  shows none yet. Nothing was changed in V1 for this.
+- **Wording**: «{n}-р флайт» where the app said «Флайт {n}» (a game's page
+  and the list's rows), after the owner's «12-р НҮХ» on 2026-12-07. English
+  keeps "Flight 3".
+- Checks: `npm run test:mp` 762 pass; `npm run build` passes. In
+  `apps/mobile`: `tsc --noEmit` clean; `npm test` 80 pass; ESLint with
+  `eslint-config-expo` clean (from a scratch copy, as before); the page
+  driven in a headless browser with the forecast request answered by the
+  test — a calm morning against the design, a storm with all three
+  warnings, a failed request (no block, no error), a live and a played
+  game (no request at all), the second course, the credit link.
+
 ## 2026-12-07 (V2: the games list and a game's page)
 
 The «Тоглох» tab of the V2 app is no longer a link to V1: the games list

@@ -2,7 +2,8 @@
 // navy header (day, tee time, course, format, organiser; share and edit);
 // what waits on the member (a place on the waiting list, their green fee);
 // the organiser's booking code; the flights, the member's own opened; the
-// waiting list; the organiser's notes; the invitations (the organiser's own
+// waiting list; the weather at tee time, one line that opens into the hours
+// of the round; the organiser's notes; the invitations (the organiser's own
 // list); the scorecard and the food order; leaving.
 //
 // The page is read live and follows V1's rules for what a member may do
@@ -14,16 +15,19 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { WEATHER_SOURCE } from '@ubgolf/core/weather';
 import { BUILTIN_CIRCLES, loadCircles, type Circle } from '../../../data/circles';
 import { onGame, type Game } from '../../../data/games';
 import { follow, loadMembers, onFollowers, onFollows, unfollow, type PublicMember } from '../../../data/members';
 import { useSession } from '../../../data/use-session';
-import { V1_URL, openV1 } from '../../../data/web';
+import { getForecast, type Forecast } from '../../../data/weather';
+import { V1_URL, openV1, openWeb } from '../../../data/web';
 import { getLang, t } from '../../../i18n';
 import { dayHeading, dayLine } from '../../../i18n/dates';
 import { gamePage, memberIdsOf, shareText, type Flight, type PlayerRow } from '../../../play/game-model';
+import { wantsWeather, weatherBlock, type WeatherBlock } from '../../../play/weather-model';
 import { color, font, touch } from '../../../theme/tokens';
-import { BackIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, EditIcon, FoodIcon, LockIcon, PlusIcon, ShareIcon, StarIcon } from '../../../ui/icons';
+import { BackIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, DropIcon, EditIcon, FoodIcon, LockIcon, PlusIcon, ShareIcon, SkyIcon, StarIcon, WindIcon } from '../../../ui/icons';
 import { Button, IconButton, Initials, T, Tag, Tile } from '../../../ui/kit';
 
 const money = (n: number) => `${Math.round(n).toLocaleString('en-US')}₮`;
@@ -41,6 +45,7 @@ export default function GameScreen() {
   const [followers, setFollowers] = useState<Record<string, boolean>>({});
   const [circles, setCircles] = useState<Circle[]>(BUILTIN_CIRCLES);
   const [opened, setOpened] = useState<Record<number, boolean>>({});
+  const [forecast, setForecast] = useState<{ of: string; data: Forecast | null } | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const memberId = member?.id;
 
@@ -60,7 +65,22 @@ export default function GameScreen() {
     return () => { alive = false; };
   }, [idsKey]);
 
+  // The forecast: asked for once per course and tee time, and only for a game
+  // that can have one (not yet teed off, within the forecast's reach).
+  const place = game?.location;
+  const wxKey = game && wantsWeather(game, now) ? `${place || ''}|${game.date}|${game.time}` : null;
+  useEffect(() => {
+    if (!wxKey) return;
+    let alive = true;
+    getForecast(place).then((data) => { if (alive) setForecast({ of: wxKey, data }); });
+    return () => { alive = false; };
+  }, [wxKey, place]);
+
   const lang = getLang();
+  const weather = useMemo(
+    () => (game && forecast && forecast.of === wxKey ? weatherBlock(game, forecast.data, { now, t, lang }) : null),
+    [game, forecast, wxKey, now, lang],
+  );
   const page = useMemo(
     () => (game && member ? gamePage(game, { viewer: member, members, follows, followers, circles, now, t }) : null),
     [game, member, members, follows, followers, circles, now],
@@ -191,7 +211,7 @@ export default function GameScreen() {
                 accessibilityRole="button" accessibilityState={{ expanded: false }} accessibilityLabel={t('flightN', { n: f.n })}
                 onPress={() => setOpened(o => ({ ...o, [f.n]: true }))} style={s.foldedMain}
               >
-                <View style={{ width: 60 }}>
+                <View style={{ width: 72 }}>
                   <Text style={[s.flightName, { fontSize: 15, lineHeight: 18 }]}>{t('flightN', { n: f.n })}</Text>
                   <Text style={s.small}>{f.count}</Text>
                 </View>
@@ -226,6 +246,8 @@ export default function GameScreen() {
             <View style={{ height: 6 }} />
           </View>
         )}
+
+        {weather && <WeatherShelf w={weather} />}
 
         {page.description && (
           <Tile title={t('description')}><T>{page.description}</T></Tile>
@@ -300,6 +322,59 @@ function PlayerLine({ p, onFollow }: { p: PlayerRow; onFollow: () => void }) {
   );
 }
 
+/**
+ * The weather at tee time. Folded: the sky, the temperature and the wind, or
+ * a warning in the wind's place. Opened: the hour in full, then the hours of
+ * the round, and where the forecast comes from.
+ */
+function WeatherShelf({ w }: { w: WeatherBlock }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={[s.shelf, { paddingTop: 0 }]}>
+      <Pressable
+        accessibilityRole="button" accessibilityState={{ expanded: open }}
+        accessibilityLabel={`${t('weatherLabel')}: ${w.temp}, ${w.sky}, ${w.line}`}
+        onPress={() => setOpen(o => !o)} style={s.wxRow}
+      >
+        <Text style={[s.tileTitle, { flex: 1 }]} numberOfLines={1}>{t('weatherLabel')}</Text>
+        <SkyIcon name={w.icon} size={26} color={color.muted} />
+        <Text style={s.wxTemp}>{w.temp}</Text>
+        <Text style={[s.wxLine, w.alert && s.wxAlert]} numberOfLines={1}>{w.line}</Text>
+        {open ? <ChevronUpIcon color={color.muted} /> : <ChevronDownIcon color={color.muted} />}
+      </Pressable>
+      {open && (
+        <View style={s.wxFold}>
+          <View style={{ gap: 2 }}>
+            <Text style={s.wxTitle} numberOfLines={1}>{w.title}</Text>
+            <Text style={s.sub} numberOfLines={1}>{w.sub}</Text>
+          </View>
+          <View style={s.wxFacts}>
+            <View style={s.wxFact}><WindIcon color={color.muted} /><Text style={s.wxFactText}>{w.wind}</Text></View>
+            {w.rain && <View style={s.wxFact}><DropIcon color={color.muted} /><Text style={s.wxFactText}>{w.rain}</Text></View>}
+          </View>
+          {w.warnings.length > 0 && (
+            <View style={s.wxWarnings}>
+              {w.warnings.map(warning => <Tag key={warning} label={warning} tone="warn" />)}
+            </View>
+          )}
+          <View style={s.wxHours}>
+            {w.hours.map(h => (
+              <View key={h.time} accessible accessibilityLabel={`${h.time}: ${h.temp}, ${h.wind}`} style={[s.wxHour, h.tee && { backgroundColor: color.navy }]}>
+                <Text style={[s.wxHourSmall, h.tee && { color: color.onNavyMuted }]}>{h.time}</Text>
+                <Text style={[s.wxHourTemp, h.tee && { color: color.white }]}>{h.temp}</Text>
+                <Text style={[s.wxHourSmall, h.tee && { color: color.onNavyMuted }]}>{h.wind}</Text>
+              </View>
+            ))}
+          </View>
+          <Pressable accessibilityRole="link" hitSlop={6} onPress={() => { openWeb(WEATHER_SOURCE.url).catch(() => {}); }} style={s.wxSource}>
+            <Text style={s.wxSourceText}>{t('wxSource', { name: WEATHER_SOURCE.name })}</Text>
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
+}
+
 function ScoreButton({ onPress }: { onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.scoreBtn, pressed && { opacity: 0.7 }]}>
@@ -362,5 +437,21 @@ const s = StyleSheet.create({
   addBtn: { height: 44, borderRadius: 6, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 4 },
   addBtnText: { fontFamily: font.textSemi, fontSize: 13, color: color.ink },
   link: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  wxRow: { height: 52, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  wxTemp: { fontFamily: font.display, fontSize: 20, lineHeight: 24, color: color.ink, fontVariant: ['tabular-nums'] },
+  wxLine: { flexShrink: 1, fontFamily: font.textMedium, fontSize: 12, lineHeight: 16, color: color.muted },
+  wxAlert: { fontFamily: font.textSemi, color: color.red },
+  wxFold: { gap: 10, paddingTop: 2, paddingBottom: 6 },
+  wxTitle: { fontFamily: font.textSemi, fontSize: 14, lineHeight: 20, color: color.ink },
+  wxFacts: { minHeight: 18, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  wxWarnings: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  wxFact: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  wxFactText: { fontFamily: font.textMedium, fontSize: 12, lineHeight: 16, color: color.ink },
+  wxHours: { flexDirection: 'row', gap: 2 },
+  wxHour: { flex: 1, height: 60, backgroundColor: color.cell, alignItems: 'center', justifyContent: 'center', gap: 1 },
+  wxHourSmall: { fontFamily: font.text, fontSize: 11, lineHeight: 13, color: color.muted, fontVariant: ['tabular-nums'] },
+  wxHourTemp: { fontFamily: font.display, fontSize: 16, lineHeight: 18, color: color.ink, fontVariant: ['tabular-nums'] },
+  wxSource: { alignSelf: 'flex-start', paddingVertical: 8 },
+  wxSourceText: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, textDecorationLine: 'underline' },
   foot: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, paddingHorizontal: 16, paddingTop: 4 },
 });
