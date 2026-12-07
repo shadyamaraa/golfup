@@ -124,6 +124,26 @@ export async function changeRoster(gameId: string, change: (game: Game) => Roste
 }
 
 /**
+ * Change the list of the members a game has invited (`invitedIds`), on the
+ * database's own copy of the game: `changeRoster` for that list, and all
+ * that is said of it there holds here. `change` answers with the whole new
+ * list, or null to leave the game alone; nothing but the list is written.
+ * V1 writes back the whole game as its page last saw it (store.saveGame).
+ *
+ * This changes a real game: the app has no test database.
+ */
+export async function changeInvited(gameId: string, change: (game: Game) => string[] | null): Promise<Game | null> {
+  const result = await runTransaction(ref(db, `games/${gameId}`), (cur: Game | null) => {
+    if (cur === null || cur === undefined) return cur;       // not read yet, or no such game: the database says which
+    const next = change(cur);
+    if (!next) return undefined;                             // refused, or nobody new: nothing is written
+    return { ...cur, invitedIds: next };
+  }, { applyLocally: false });
+  const saved = result.snapshot.val() as Game | null;
+  return result.committed && saved ? saved : null;
+}
+
+/**
  * Take a member off one game's waiting list, if they are on it (V1:
  * removeFromConflictingWaitlists, which writes the whole game back). Only
  * the waiting list is written, on the database's own copy of it.

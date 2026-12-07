@@ -1,7 +1,9 @@
 // The pickers of making a game (05): the day, the club's tee sheet, a clock
 // for a course that keeps no sheet in the app, the format, the course's tees,
 // and the members to invite. Each is a panel over the wizard (ui/sheet); what
-// each one lists is worked out in create/wizard-model.
+// each one lists is worked out in create/wizard-model. The last of them, the
+// members, is also how a game's organiser chooses who to add to a flight and
+// who else to invite, on the game's own page (04).
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CREATE_HOURS, CREATE_MINUTES, invitableMembers, noSlotsWhy, teeSheet } from '@ubgolf/core/game-create';
@@ -237,10 +239,25 @@ const OTHERS_SHOWN = 50;
  * Who to invite. The members the organiser follows are listed at once (a
  * few records, read by id). Anyone else is found by name: the public list is
  * read then, once, and not before. Nothing is changed until «Болсон».
+ *
+ * That is the wizard's use, and what the panel is with nothing more said.
+ * On a game's page it also chooses a member for a flight and members to
+ * invite to a game that is already made:
+ *   `title`, `hint`  the panel's name, and a line under it
+ *   `among`          who can be chosen, of the members read (the wizard's
+ *                    rule when not given: everyone but the organiser, a
+ *                    member on hold and the system's own record)
+ *   `one`            one member is chosen, not several: choosing another
+ *                    lets go of the first
+ *   `must`           the button waits for a choice (the wizard's «Болсон»
+ *                    with nobody chosen invites nobody, which is an answer)
+ *   `doneLabel`      the button's words, given the names of the chosen
  */
-export function PlayersSheet({ memberId, invitedIds, known, onDone, onClose }: {
+export function PlayersSheet({ memberId, invitedIds, known, onDone, onClose, title, hint, among, one = false, must = false, doneLabel }: {
   memberId: string; invitedIds: string[]; known: Record<string, PublicMember>;
   onDone: (ids: string[], people: Record<string, PublicMember>) => void; onClose: () => void;
+  title?: string; hint?: string; among?: (members: PublicMember[]) => PublicMember[];
+  one?: boolean; must?: boolean; doneLabel?: (names: string[]) => string;
 }) {
   const [chosen, setChosen] = useState<string[]>(invitedIds);
   const [text, setText] = useState('');
@@ -269,13 +286,17 @@ export function PlayersSheet({ memberId, invitedIds, known, onDone, onClose }: {
     return () => { alive = false; };
   }, [searching, attempt]);
 
+  const allowed = useMemo(
+    () => among || ((list: PublicMember[]) => invitableMembers(list, memberId) as PublicMember[]),
+    [among, memberId],
+  );
   const mine = useMemo(
-    () => (followed && followed.of === followKey ? (invitableMembers(followed.list, memberId) as PublicMember[]) : null),
-    [followed, followKey, memberId],
+    () => (followed && followed.of === followKey ? allowed(followed.list) : null),
+    [followed, followKey, allowed],
   );
   const everyone = useMemo(
-    () => (directory && directory.of === attempt && directory.list ? (invitableMembers(directory.list, memberId) as PublicMember[]) : null),
-    [directory, attempt, memberId],
+    () => (directory && directory.of === attempt && directory.list ? allowed(directory.list) : null),
+    [directory, attempt, allowed],
   );
   const directoryFailed = !!directory && directory.of === attempt && directory.list === null;
   const lists = useMemo(() => inviteLists({ followed: mine || [], found: everyone || [], text }), [mine, everyone, text]);
@@ -287,13 +308,17 @@ export function PlayersSheet({ memberId, invitedIds, known, onDone, onClose }: {
     return all;
   }, [known, mine, everyone]);
 
-  const toggle = (id: string) => setChosen(ids => (ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]));
+  const toggle = (id: string) => setChosen(ids => (ids.includes(id) ? ids.filter(x => x !== id) : one ? [id] : [...ids, id]));
   const done = () => onDone(chosen, Object.fromEntries(chosen.filter(id => people[id]).map(id => [id, people[id]])));
   const nobody = !lists.followed.length && !lists.others.length;
+  const nameOf = (id: string) => (people[id] ? person(people[id]).name : '?');
+  const doneWords = doneLabel
+    ? doneLabel(chosen.map(nameOf))
+    : chosen.length ? `${t('done')} · ${t('peopleN', { n: chosen.length })}` : t('done');
 
   return (
     <Sheet
-      tall title={t('inviteSelectBtn')} onClose={onClose}
+      tall title={title || t('inviteSelectBtn')} hint={hint} onClose={onClose}
       top={(
         <View style={s.searchWrap}>
           <View style={s.search}>
@@ -306,13 +331,14 @@ export function PlayersSheet({ memberId, invitedIds, known, onDone, onClose }: {
           </View>
         </View>
       )}
-      footer={<MainButton label={chosen.length ? `${t('done')} · ${t('peopleN', { n: chosen.length })}` : t('done')} onPress={done} />}
+      footer={<MainButton label={doneWords} disabled={must && chosen.length === 0} onPress={done} />}
     >
-      {chosen.length > 0 && (
+      {/* One member chosen is named on the button; several are listed here, each with a way out. */}
+      {!one && chosen.length > 0 && (
         <Named label={`${t('selectedGroup')} · ${chosen.length}`}>
           <View style={s.picked}>
             {chosen.map((id) => {
-              const name = people[id] ? person(people[id]).name : '?';
+              const name = nameOf(id);
               return (
                 <Pressable
                   key={id} accessibilityRole="button" accessibilityLabel={`${t('remove')}: ${name}`} hitSlop={4} onPress={() => toggle(id)}
@@ -331,7 +357,9 @@ export function PlayersSheet({ memberId, invitedIds, known, onDone, onClose }: {
         <View style={s.waiting}><ActivityIndicator color={color.navy} /><Text style={s.muted}>{t('loading')}</Text></View>
       ) : lists.followed.length > 0 ? (
         <Named label={t('followedGroup')}>
-          <View>{lists.followed.map((p, i) => <PersonRow key={p.id} p={p} on={chosen.includes(p.id)} first={i === 0} onPress={() => toggle(p.id)} />)}</View>
+          <View accessibilityRole={one ? 'radiogroup' : undefined}>
+            {lists.followed.map((p, i) => <PersonRow key={p.id} p={p} on={chosen.includes(p.id)} one={one} first={i === 0} onPress={() => toggle(p.id)} />)}
+          </View>
         </Named>
       ) : null}
 
@@ -346,8 +374,8 @@ export function PlayersSheet({ memberId, invitedIds, known, onDone, onClose }: {
         <View style={s.waiting}><ActivityIndicator color={color.navy} /><Text style={s.muted}>{t('loading')}</Text></View>
       ) : lists.others.length > 0 ? (
         <Named label={t('othersGroup')}>
-          <View>
-            {lists.others.slice(0, OTHERS_SHOWN).map((p, i) => <PersonRow key={p.id} p={p} on={chosen.includes(p.id)} first={i === 0} onPress={() => toggle(p.id)} />)}
+          <View accessibilityRole={one ? 'radiogroup' : undefined}>
+            {lists.others.slice(0, OTHERS_SHOWN).map((p, i) => <PersonRow key={p.id} p={p} on={chosen.includes(p.id)} one={one} first={i === 0} onPress={() => toggle(p.id)} />)}
           </View>
           {lists.others.length > OTHERS_SHOWN ? <Text style={[s.muted, { paddingTop: 8 }]}>{t('searchRefine')}</Text> : null}
         </Named>
@@ -358,10 +386,11 @@ export function PlayersSheet({ memberId, invitedIds, known, onDone, onClose }: {
   );
 }
 
-function PersonRow({ p, on, first, onPress }: { p: Person; on: boolean; first: boolean; onPress: () => void }) {
+/** A member to choose: a box to tick among several, a round one where only one is chosen. */
+function PersonRow({ p, on, one = false, first, onPress }: { p: Person; on: boolean; one?: boolean; first: boolean; onPress: () => void }) {
   return (
     <Pressable
-      accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={p.sub ? `${p.name}, ${p.sub}` : p.name} onPress={onPress}
+      accessibilityRole={one ? 'radio' : 'checkbox'} accessibilityState={{ checked: on }} accessibilityLabel={p.sub ? `${p.name}, ${p.sub}` : p.name} onPress={onPress}
       style={({ pressed }) => [s.row, { minHeight: 52 }, !first && s.rowLine, pressed && { opacity: 0.7 }]}
     >
       <Initials text={p.initials} tone={on ? 'navy' : 'plain'} />
@@ -369,7 +398,7 @@ function PersonRow({ p, on, first, onPress }: { p: Person; on: boolean; first: b
         <Text style={s.rowTitle} numberOfLines={1}>{p.name}</Text>
         {p.sub ? <Text style={s.muted} numberOfLines={1}>{p.sub}</Text> : null}
       </View>
-      <View style={[s.box, on && s.boxOn]}>{on ? <CheckIcon size={16} color={color.white} /> : null}</View>
+      <View style={[s.box, one && s.boxRound, on && s.boxOn]}>{on ? <CheckIcon size={16} color={color.white} /> : null}</View>
     </Pressable>
   );
 }
@@ -403,5 +432,6 @@ const s = StyleSheet.create({
   pickedChip: { minHeight: 36, maxWidth: '100%', borderRadius: radius.button, backgroundColor: color.cell, paddingLeft: 10, paddingRight: 8, flexDirection: 'row', alignItems: 'center', gap: 6 },
   pickedName: { flexShrink: 1, fontFamily: font.textSemi, fontSize: 13, color: color.ink },
   box: { width: 22, height: 22, borderRadius: 4, borderWidth: 1.5, borderColor: color.field, alignItems: 'center', justifyContent: 'center' },
+  boxRound: { borderRadius: 11 },
   boxOn: { backgroundColor: color.navy, borderColor: color.navy },
 });

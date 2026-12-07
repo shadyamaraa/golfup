@@ -43,17 +43,19 @@ export function T({ style, kind = 'body', ...rest }: TextProps & { kind?: 'body'
 /**
  * `busy`: what the button asked for is on its way. It turns, says so in its
  * label (the caller gives it the words) and cannot be pressed again.
+ * `off`: something else on the screen is on its way, and until it is done
+ * this button is not to be pressed — and looks it.
  */
-export function Button({ label, kind = 'primary', busy = false, ...rest }: PressableProps & {
-  label: string; kind?: 'primary' | 'outline' | 'link' | 'danger'; busy?: boolean;
+export function Button({ label, kind = 'primary', busy = false, off = false, ...rest }: PressableProps & {
+  label: string; kind?: 'primary' | 'outline' | 'link' | 'danger'; busy?: boolean; off?: boolean;
 }) {
   const ink = kind === 'primary' ? color.white : kind === 'link' ? color.navy : kind === 'danger' ? color.red : color.ink;
   return (
     <Pressable
       accessibilityRole="button"
       {...rest}
-      {...(busy ? { disabled: true, accessibilityState: { disabled: true, busy: true } } : null)}
-      style={({ pressed }) => [s.btn, (kind === 'outline' || kind === 'danger') && s.btnOutline, kind === 'danger' && { borderColor: color.red }, kind === 'link' && s.btnLink, busy && s.btnBusy, pressed && { opacity: 0.8 }]}
+      {...(busy ? { disabled: true, accessibilityState: { disabled: true, busy: true } } : off ? { disabled: true, accessibilityState: { disabled: true } } : null)}
+      style={({ pressed }) => [s.btn, (kind === 'outline' || kind === 'danger') && s.btnOutline, kind === 'danger' && { borderColor: color.red }, kind === 'link' && s.btnLink, busy && s.btnBusy, off && !busy && s.btnOff, pressed && { opacity: 0.8 }]}
     >
       {busy ? <ActivityIndicator color={ink} /> : null}
       <Text style={[s.btnText, { color: ink }, busy && { flexShrink: 1 }]} numberOfLines={busy ? 1 : undefined}>{label}</Text>
@@ -129,5 +131,6 @@ const s = StyleSheet.create({
   btnOutline: { backgroundColor: color.white, borderWidth: 1, borderColor: color.field },
   btnLink: { backgroundColor: 'transparent', paddingHorizontal: 0 },
   btnBusy: { flexDirection: 'row', gap: 8 },
+  btnOff: { opacity: 0.5 },
   btnText: { fontFamily: font.textBold, fontSize: 14, color: color.white },
 });

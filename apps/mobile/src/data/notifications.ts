@@ -69,10 +69,13 @@ export function removeNotices(memberId: string, ids: string[]) {
 
 /**
  * Tell a member something: the record V1 writes under their notifications,
- * from which the server sends the phone's notification. V1 first looks for
- * the same notice about the same game — but not for a join or a leave, which
- * it writes every time — and this is only used for those and for a game made
- * a moment ago, which has none. So nothing is read.
+ * from which the server sends the phone's notification. V1 first looks
+ * through the member's notices for the same one about the same game — but
+ * not for a join or a leave, which it writes every time. Nothing is read
+ * here: this is used for those, for a game made a moment ago, which has
+ * none, and for an invitation to a member the game's own list of the invited
+ * did not have until this moment (@ubgolf/core/game-manage) — which is what
+ * keeps a member from being invited twice.
  */
 export function sendNotice(memberId: string, notice: object) {
   const record = noticeRecord(notice);

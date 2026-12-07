@@ -4,6 +4,9 @@
 // card itself is read through @ubgolf/core/game-card. Where a joiner would
 // sit and when the roster locks are the shared rules joining itself goes by
 // (@ubgolf/core/game-roster), so the page never offers what the join refuses.
+// What the organiser may do to the players — add one to a flight, remove one,
+// invite members — and until when is asked of the rules those changes
+// themselves go by (@ubgolf/core/game-manage).
 //
 // The handicap beside a player is ONLY the one hand-entered for this game
 // (game.hcp[playerId]): V2 works out no handicap of its own, and the order a
@@ -12,6 +15,7 @@
 import { bookingMoneyLine, clubToldAt } from '@ubgolf/core/booking-money';
 import { bookingSyncFailed, hasLiveBooking } from '@ubgolf/core/game-join';
 import { gameSeats } from '@ubgolf/core/game-list';
+import { canInvite, canManageRoster, invitedIdsOf } from '@ubgolf/core/game-manage';
 import { ROSTER_LOCK_AFTER_MS, hasFreeSeat, rosterLocked } from '@ubgolf/core/game-roster';
 import { ensureArray, gameStartMs, isGameLive, isPlayerInGame } from '@ubgolf/core/game-time';
 import { FORMAT_LABEL_KEY, gameFormat, gameHasAnyScore } from '@ubgolf/core/game-formats';
@@ -41,8 +45,18 @@ export type PlayerRow = {
   following: boolean; followsYou: boolean;
   /** The player's own card once it has a hole: gross, to par, holes played. */
   score: { total: number; toPar: string | null; thru: number; done: boolean } | null;
+  /**
+   * The member looking may take this player out of the game: its organiser
+   * or an admin, until it is over. Never their own row — a member leaves by
+   * the button of their own, which tells the others.
+   */
+  canRemove: boolean;
 };
-/** One flight. `n` is its number in the game (1, 2, 3 …), whatever place it takes on the page. */
+/**
+ * One flight. `n` is its number in the game (1, 2, 3 …), whatever place it
+ * takes on the page. `canAdd`: the member looking may put a member into it —
+ * it has a free seat, and they may change the game's players (`manages`).
+ */
 export type Flight = { n: number; mine: boolean; count: string; free: number; canScore: boolean; canAdd: boolean; players: PlayerRow[] };
 export type InviteRow = { id: string; name: string; status: 'joined' | 'waiting' | 'invited' };
 export type GamePage = {
@@ -59,6 +73,12 @@ export type GamePage = {
   invites: InviteRow[] | null;
   description: string | null;
   joined: boolean;
+  /**
+   * The member looking may change who plays: the game's organiser or an
+   * admin, until it tees off and for as long as it is being played after
+   * that (V1: renderGroupCard). The rows then keep a place for «⋯».
+   */
+  manages: boolean;
   can: { join: boolean; leave: boolean; invite: boolean; edit: boolean };
   /**
    * Joining, for a member who may: where they would end up now — a seat, or
@@ -152,6 +172,7 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
   const isAdmin = viewer?.role === 'admin';
   const joined = isPlayerInGame(game, me);
   const holeCount = gameHoleCount(game);
+  const manages = canManageRoster(game, viewer, now);
 
   const row = (p: Player): PlayerRow => {
     const id = String(p.id || '');
@@ -168,18 +189,18 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
       score: line.thru > 0
         ? { total: line.total, toPar: line.toPar === null ? null : fmtToPar(line.toPar), thru: line.thru, done: line.thru >= holeCount }
         : null,
+      canRemove: manages && !!id && id !== me,
     };
   };
 
   const size = Number(game.groupSize) || 4;
-  const canManage = isCreator || isAdmin;
   const inOrder: Flight[] = (groupsOf(game) as Player[][]).map((players, i) => ({
     n: i + 1,
     mine: !!me && players.some(p => p.id === me),
     count: `${players.length}/${size}`,
     free: Math.max(0, size - players.length),
     canScore: players.length > 0 && players.some(p => canScoreGamePlayer(viewer, game, p.id)),
-    canAdd: players.length < size && canManage && (!teedOff || live),
+    canAdd: players.length < size && manages,
     players: players.map(row),
   }));
   // The member's own flight leads; the others follow in their own order.
@@ -193,7 +214,7 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
   // An invited member is named from their record; one whose record was not
   // read, by the name the game carries for them once they are in it.
   const carried = new Map([...(groupsOf(game) as Player[][]).flat(), ...waitingList].map(p => [String(p.id || ''), p.name]));
-  const invited = Array.isArray(game.invitedIds) ? game.invitedIds.filter(Boolean) : [];
+  const invited = invitedIdsOf(game);
   const invites: InviteRow[] | null = isCreator && invited.length
     ? invited.map(id => ({ id, name: shortName(members[id], carried.get(id)), status: inGroup.has(id) ? 'joined' : onWait.has(id) ? 'waiting' : 'invited' }))
     : null;
@@ -248,10 +269,11 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
     invites,
     description: typeof game.description === 'string' && game.description.trim() ? game.description.trim() : null,
     joined,
+    manages,
     can: {
       join: canJoin,
       leave: canLeave,
-      invite: !readOnly && isCreator,
+      invite: canInvite(game, viewer, now),
       edit: !readOnly && (isCreator || isAdmin),
     },
     join: canJoin ? { to: hasFreeSeat(game) ? 'seat' : 'waiting', step: joinStep(game) } : null,
@@ -270,13 +292,26 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
   };
 }
 
+/**
+ * What taking a player out of the game would do, for the question asked
+ * before it: who they are, whether they give up a seat or a place on the
+ * waiting list, and whether somebody is waiting to take the seat. null: the
+ * member looking may not remove them, or they are not in the game any more.
+ */
+export function removal(page: GamePage, playerId: string): { name: string; from: 'seat' | 'waiting'; next: boolean } | null {
+  const seated = page.flights.flatMap(f => f.players).find(p => p.id === playerId);
+  const them = seated || page.waiting.find(p => p.id === playerId);
+  if (!them || !them.canRemove) return null;
+  return { name: them.name, from: seated ? 'seat' : 'waiting', next: !!seated && page.waiting.length > 0 };
+}
+
 /** Everyone whose name the page writes: the players, the waiting, the organiser — and, for the organiser, the invited. */
 export function memberIdsOf(game: Game, viewerId: string | undefined): string[] {
   const ids = [
     ...(groupsOf(game) as Player[][]).flat().map(p => p.id),
     ...(ensureArray(game.waitingList) as Player[]).map(p => p?.id),
     game.createdBy,
-    ...(viewerId && game.createdBy === viewerId && Array.isArray(game.invitedIds) ? game.invitedIds : []),
+    ...(viewerId && game.createdBy === viewerId ? invitedIdsOf(game) : []),
   ];
   return [...new Set(ids.filter((id): id is string => typeof id === 'string' && !!id))];
 }

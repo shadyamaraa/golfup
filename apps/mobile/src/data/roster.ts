@@ -1,17 +1,20 @@
-// Joining a game and leaving it for real: the shared rules
-// (@ubgolf/core/game-join, which hold V1's order — the member's other games
+// Who is in a game, changed for real: a member joining it and leaving it
+// (@ubgolf/core/game-join, which holds V1's order — the member's other games
 // are checked, the roster is changed, the others are told, the club's
-// booking is given the players) with this app's database and the club's
-// booking system behind them.
+// booking is given the players), and its organiser adding a member to a
+// flight, removing a player and inviting members (@ubgolf/core/game-manage),
+// with this app's database and the club's booking system behind them.
 //
-// These change real games and real tee-time bookings. The app has no test
-// database, and the list of players sent after a change replaces the one the
-// club holds: none of this is to be tried against a game someone is in.
+// These change real games and real tee-time bookings, and an invitation is a
+// notice on a member's own phone. The app has no test database, and the list
+// of players sent after a change replaces the one the club holds: none of
+// this is to be tried against a game someone is in.
 import { joinGame, leaveGame, resyncBooking } from '@ubgolf/core/game-join';
+import { addPlayer, inviteMembers, removePlayer } from '@ubgolf/core/game-manage';
 import { sendBookingPlayers } from './booking';
 import { connectedWithin } from './connection';
-import { appendBookingLog, changeRoster, leaveWaitingList, loadGame, loadGamesOnce, type Game } from './games';
-import { loadBookingPeople } from './members';
+import { appendBookingLog, changeInvited, changeRoster, leaveWaitingList, loadGame, loadGamesOnce, type Game } from './games';
+import { loadBookingPeople, type PublicMember } from './members';
 import { sendNotice } from './notifications';
 import type { Member } from './session';
 import { within } from './within';
@@ -35,6 +38,9 @@ const io = {
 type NotNow = { ok: false; why: 'offline' | 'busy' };
 export type Joined = Awaited<ReturnType<typeof joinGame>> | NotNow;
 export type Left = Awaited<ReturnType<typeof leaveGame>> | NotNow;
+export type Added = Awaited<ReturnType<typeof addPlayer>> | NotNow;
+export type Removed = Awaited<ReturnType<typeof removePlayer>> | NotNow;
+export type Invited = Awaited<ReturnType<typeof inviteMembers>> | NotNow;
 /** What the club's booking was told: nothing to tell, told, or not told. */
 export type BookingSync = 'none' | 'ok' | 'failed';
 
@@ -43,15 +49,26 @@ export type BookingSync = 'none' | 'ok' | 'failed';
 // change; the first will be made, however long the connection takes.
 const changing = new Set<string>();
 
-async function oneAtATime<T>(gameId: string, work: () => Promise<T>): Promise<T | NotNow> {
+/**
+ * `work` is handed `written`: called, it lets the next change to the game
+ * begin though this one is not answered yet — for a change whose last step
+ * is telling the club, which takes as long as the club takes and which a
+ * second change on its heels does not spoil (the list of players is sent
+ * again when the roster has moved under it: @ubgolf/core/game-join,
+ * syncBooking).
+ */
+async function oneAtATime<T>(gameId: string, work: (written: () => void) => Promise<T>): Promise<T | NotNow> {
   if (changing.has(gameId)) return { ok: false, why: 'busy' };
   changing.add(gameId);
+  let held = true;
+  // Let go once, and only of what this change holds: by the time it is answered another may be on its way.
+  const letGo = () => { if (held) { held = false; changing.delete(gameId); } };
   try {
     // A change made with no connection would wait and be made later, unseen.
     if (!(await connectedWithin())) return { ok: false, why: 'offline' };
-    return await work();
+    return await work(letGo);
   } finally {
-    changing.delete(gameId);
+    letGo();
   }
 }
 
@@ -67,6 +84,42 @@ export function join(input: { me: Member; game: Game; paymentMethod?: 'clubhouse
 /** Leave a game: the seat goes to whoever has waited longest, and comes off the tee-time booking. */
 export function leave(input: { me: Member; game: Game }): Promise<Left> {
   return oneAtATime(input.game.id, () => leaveGame({ io, ...input }));
+}
+
+// ---- The organiser's hand on the players ----
+
+/**
+ * Put a member into a flight of a game: `flight` is its number on the
+ * organiser's page and `beside` the players it showed there, by which the
+ * flight is found again on the database's copy. The member comes off the
+ * waiting list of any other game at that time, and a booked tee time is
+ * given the game's players. Nobody is sent a notice (as on V1's page).
+ *
+ * `onSaved` is called once the seat is written. The club is told after
+ * that, and the next change to the game need not wait for its answer.
+ */
+export function addToFlight({ onSaved, ...input }: {
+  me: Member; game: Game; member: PublicMember; flight: number; beside: string[]; onSaved?: () => void;
+}): Promise<Added> {
+  return oneAtATime(input.game.id, written => addPlayer({ io, ...input, onSaved: () => { written(); onSaved?.(); } }));
+}
+
+/**
+ * Take a player out of a game: their seat goes to whoever has waited
+ * longest, and a seat that changed hands is changed on the tee-time booking.
+ * Nobody is sent a notice (as on V1's page). `onSaved` as in addToFlight.
+ */
+export function removeFromGame({ onSaved, ...input }: { me: Member; game: Game; playerId: string; onSaved?: () => void }): Promise<Removed> {
+  return oneAtATime(input.game.id, written => removePlayer({ io, ...input, onSaved: () => { written(); onSaved?.(); } }));
+}
+
+/**
+ * Invite members to a game: they go on its list of the invited, and each one
+ * this call put there is sent the invitation — a notice the server passes on
+ * to their phone.
+ */
+export function invite(input: { me: Member; game: Game; ids: string[] }): Promise<Invited> {
+  return oneAtATime(input.game.id, () => inviteMembers({ io: { changeInvited, sendNotice }, ...input }));
 }
 
 /** Send the club the game's players once more, after a sending that failed. */

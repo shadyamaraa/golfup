@@ -25,35 +25,62 @@
 // is written on the game for every player's page (src/play/
 // use-booking-money.ts): that is how a seat taken in the app gets its price.
 //
-// Inviting, adding a player and editing still happen on V1's page, which
-// those buttons open. So does score entry of the other formats.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+// The organiser's hand on the players is here as well, and as real: a
+// member put into a flight («Нэмэх»), a player taken out (the row's «⋯»),
+// members invited («Урих»). The rules are @ubgolf/core/game-manage, bound to
+// the database in src/data/roster.ts; each is chosen or asked in a panel
+// first. Once the game is written the organiser goes on to the next player:
+// the club is told behind that, and the page says so while it is.
+//
+// Editing a game still happens on V1's page, which the pencil opens. So does
+// score entry of the other formats.
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { addableMembers, invitableToGame } from '@ubgolf/core/game-manage';
 import { WEATHER_SOURCE } from '@ubgolf/core/weather';
 import { MainButton, SideButton, Trouble } from '../../../create/parts';
+import { PlayersSheet } from '../../../create/sheets';
 import { BUILTIN_CIRCLES, loadCircles, type Circle } from '../../../data/circles';
 import { onGame, type Game } from '../../../data/games';
 import { follow, loadMembers, onFollowers, onFollows, unfollow, type PublicMember } from '../../../data/members';
-import { join, leave, resendPlayers } from '../../../data/roster';
+import { addToFlight, invite, join, leave, removeFromGame, resendPlayers } from '../../../data/roster';
 import { useSession } from '../../../data/use-session';
 import { getForecast, type Forecast } from '../../../data/weather';
 import { V1_URL, openV1, openWeb } from '../../../data/web';
 import { getLang, t } from '../../../i18n';
 import { dayHeading, dayLine } from '../../../i18n/dates';
 import { money } from '../../../i18n/money';
-import { gamePage, memberIdsOf, shareText, type Flight, type PlayerRow } from '../../../play/game-model';
+import { gamePage, memberIdsOf, removal, shareText, type Flight, type PlayerRow } from '../../../play/game-model';
 import { refusalText } from '../../../play/join-model';
+import { manageRefusalText, removeAskText, type ManageRefusal } from '../../../play/manage-model';
+import { shortName } from '../../../play/names';
 import { scorecardPath } from '../../../play/scorecard-model';
 import { useBookingMoney } from '../../../play/use-booking-money';
 import { wantsWeather, weatherBlock, type WeatherBlock } from '../../../play/weather-model';
 import { scoreEntryPath } from '../../../score/score-model';
 import { color, font, touch } from '../../../theme/tokens';
-import { BackIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, DropIcon, EditIcon, FoodIcon, LockIcon, PlusIcon, ShareIcon, SkyIcon, StarIcon, WindIcon } from '../../../ui/icons';
+import { BackIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, DropIcon, EditIcon, FoodIcon, LockIcon, MoreIcon, PlusIcon, ShareIcon, SkyIcon, StarIcon, WindIcon } from '../../../ui/icons';
 import { Button, IconButton, Initials, T, Tag, Tile } from '../../../ui/kit';
-import { Dialog, Overlay } from '../../../ui/sheet';
+import { Dialog, Overlay, Sheet } from '../../../ui/sheet';
 import { useSlow } from '../../../ui/use-slow';
+
+/** A change to who is in the game, made from this page: the member's own, or the organiser's. */
+type Change = 'join' | 'leave' | 'add' | 'remove' | 'invite';
+/** Where on the page a change was asked for, and so where it is said why it did not happen. */
+type Place = 'join' | 'leave' | 'flights' | 'waiting' | 'invite';
+/** What is open over the page: a question, a picker, a player's menu. One at a time. */
+type Panel =
+  | { kind: 'leave'; from: 'seat' | 'waiting' }
+  // The flight as the organiser saw it when they pressed: its number, and who sat in it.
+  | { kind: 'add'; flight: number; beside: string[] }
+  | { kind: 'invite' }
+  | { kind: 'player'; id: string }
+  | { kind: 'remove'; id: string };
+
+// The pickers start with nobody chosen.
+const NOBODY: string[] = [];
 
 export default function GameScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -70,15 +97,19 @@ export default function GameScreen() {
   const [opened, setOpened] = useState<Record<number, boolean>>({});
   const [forecast, setForecast] = useState<{ of: string; data: Forecast | null } | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  // The member's own change to the roster that is on its way, if one is.
-  const [busy, setBusy] = useState<'join' | 'leave' | null>(null);
+  // The change to who is in the game that is on its way from this page, if one is.
+  const [busy, setBusy] = useState<Change | null>(null);
+  // What an organiser's change on its way is about: where it was asked for, the flight it adds to, the player it removes.
+  const [busyOn, setBusyOn] = useState<{ at: Place; flight?: number; id?: string } | null>(null);
   // Each such change is a run: a wait of its own, slow or not.
   const [run, setRun] = useState(0);
   const slow = useSlow(busy !== null, run);
+  // The organiser's changes that are written, and whose list of players is still on its way to the club.
+  const [telling, setTelling] = useState(0);
   // Why the last one did not happen, said where it was asked for.
-  const [trouble, setTrouble] = useState<{ at: 'join' | 'leave'; text: string } | null>(null);
-  // The question before leaving, and what the member stood to give up when it was asked.
-  const [asking, setAsking] = useState<'seat' | 'waiting' | null>(null);
+  const [trouble, setTrouble] = useState<{ at: Place; text: string } | null>(null);
+  // What is open over the page. A question remembers what stood to be given up when it was asked.
+  const [panel, setPanel] = useState<Panel | null>(null);
   // The club being sent the game's players once more.
   const [resending, setResending] = useState(false);
   const [resendTrouble, setResendTrouble] = useState<string | null>(null);
@@ -130,8 +161,11 @@ export default function GameScreen() {
   const words = { today: t('today'), tomorrow: t('tomorrow') };
   // Opened from the list or from the home screen, the list is underneath; opened by its address alone, it is put there.
   const back = () => (router.canGoBack() ? router.back() : router.replace('/play'));
+  // Who the organiser's pickers offer, of the members they read: the game as it stands decides, so a member who joins meanwhile drops out of the list.
+  const addable = useCallback((list: PublicMember[]) => addableMembers(list, game, memberId || '') as PublicMember[], [game, memberId]);
+  const invitable = useCallback((list: PublicMember[]) => invitableToGame(list, game, memberId || '') as PublicMember[], [game, memberId]);
 
-  if (!game || !page) {
+  if (!game || !page || !member) {
     return (
       <View style={{ flex: 1, backgroundColor: color.ground }}>
         <View style={[s.header, { paddingTop: top }]}>
@@ -187,6 +221,63 @@ export default function GameScreen() {
     if (page.join.step === 'pay') router.push({ pathname: '/join/[id]', params: { id: game.id, from: 'game' } });
     else change('join');
   };
+  // The organiser's own changes: a member added to a flight, a player
+  // removed, members invited. One at a time, as joining is — but only until
+  // the game is written (`saved`). The club is told after that, in its own
+  // time, and the organiser goes on to the next player meanwhile; `telling`
+  // counts the lists still on their way.
+  const manage = async (
+    what: 'add' | 'remove' | 'invite', at: Place, on: { flight?: number; id?: string } | null, name: string,
+    work: (saved: () => void) => Promise<{ ok: true } | ({ ok: false } & ManageRefusal)>,
+  ) => {
+    if (changing.current || !member) return;
+    changing.current = true;
+    setTrouble(null);
+    setRun(r => r + 1);
+    setBusy(what);
+    setBusyOn({ at, ...on });
+    // Whether this change has let the page go — by then the next one may be on its way, and is not this one's to end.
+    let written = false;
+    const letGo = () => {
+      changing.current = false;
+      if (alive.current) { setBusy(null); setBusyOn(null); }
+    };
+    const saved = () => {
+      if (written) return;
+      written = true;
+      letGo();
+      if (alive.current) setTelling(n => n + 1);
+    };
+    try {
+      const out = await work(saved);
+      if (!alive.current || out.ok) return;
+      const text = manageRefusalText(what, out, t, name);
+      if (text) setTrouble({ at, text });
+      if (out.why === 'locked' || out.why === 'closed') setNow(Date.now());
+    } catch {
+      // The database could not be reached, or the member's other games could not be read: nothing was written.
+      if (alive.current && !written) setTrouble({ at, text: t('svErrNetwork') });
+    } finally {
+      if (!written) letGo();
+      else if (alive.current) setTelling(n => n - 1);
+    }
+  };
+  const closePanel = () => setPanel(null);
+  const addChosen = (to: { flight: number; beside: string[] }, them: PublicMember | undefined) => {
+    closePanel();
+    if (!them || !member) return;
+    manage('add', 'flights', { flight: to.flight }, shortName(them), saved => addToFlight({ me: member, game, member: them, flight: to.flight, beside: to.beside, onSaved: saved }));
+  };
+  const removeAsked = (id: string, ask: { name: string; from: 'seat' | 'waiting' }) => {
+    closePanel();
+    if (!member) return;
+    manage('remove', ask.from === 'seat' ? 'flights' : 'waiting', { id }, ask.name, saved => removeFromGame({ me: member, game, playerId: id, onSaved: saved }));
+  };
+  const inviteChosen = (ids: string[]) => {
+    closePanel();
+    if (!ids.length || !member) return;
+    manage('invite', 'invite', null, '', () => invite({ me: member, game, ids }));
+  };
   // The club is sent the players again. Whether it has them now is read from the game's booking log, as the tile is.
   const resend = async () => {
     if (sending.current || !member) return;
@@ -203,22 +294,39 @@ export default function GameScreen() {
       if (alive.current) setResending(false);
     }
   };
-  // A change on its way keeps its button until it is answered, wherever the
-  // roster has the member by then: the club is still being told.
-  const joinTile = busy === 'join' || (busy === null && !!page.join);
-  const leaveTile = busy === 'leave' || (busy === null && !!page.leave);
+  // The member's own change keeps its button until it is answered, wherever
+  // the roster has them by then: the club is still being told. While an
+  // organiser's change is on its way the buttons stay where they are, and
+  // wait for it.
+  const joinTile = busy === 'join' || (busy !== 'leave' && !!page.join);
+  const leaveTile = busy === 'leave' || (busy !== 'join' && !!page.leave);
   // Once the roster has the change, what is still waited for is the club's answer about the tee time.
-  const busyLabel = busy === null ? ''
+  const busyLabel = busy !== 'join' && busy !== 'leave' ? ''
     : page.booked && page.joined === (busy === 'join') ? t('tellingClub')
     : t(busy === 'join' ? 'joining' : 'leavingGame');
   // The question is asked of the place the member had when they pressed; if that has changed, it is asked again.
-  const leaveAsked = asking !== null && page.leave?.from === asking ? page.leave : null;
+  const leaveAsked = panel?.kind === 'leave' && page.leave?.from === panel.from ? page.leave : null;
   const leaveText = leaveAsked
     ? [
       t(leaveAsked.from === 'waiting' ? 'leaveAskWaiting' : page.booked ? 'leaveAskBooked' : 'leaveAskSeat'),
       leaveAsked.next ? t('leaveAskNext') : null,
     ].filter(Boolean).join(' ')
     : '';
+  // The organiser's panels, each for as long as the game still lets it be done.
+  const adding = panel?.kind === 'add' && page.manages ? panel : null;
+  const inviting = panel?.kind === 'invite' && page.can.invite;
+  const menuOf = panel?.kind === 'player' ? removal(page, panel.id) : null;
+  const removeOf = panel?.kind === 'remove' ? removal(page, panel.id) : null;
+  // A panel whose subject is gone — the player left, the game closed, the member's place changed — is closed
+  // for good: it does not come back up by itself when they return.
+  if (panel && !(leaveAsked || adding || inviting || menuOf || removeOf)) setPanel(null);
+  // What the organiser's change on its way is doing, said in the shelf it was asked in: the flights, or the waiting list.
+  const removingWaiter = busy === 'remove' && busyOn?.at === 'waiting';
+  const flightsWait = busy === 'add' ? t('adding')
+    : busy === 'remove' && !removingWaiter ? t('removing')
+    : telling > 0 && page.booked ? t('tellingClub')
+    : null;
+  const openAdd = (f: Flight) => setPanel({ kind: 'add', flight: f.n, beside: f.players.map(p => p.id) });
 
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
@@ -319,7 +427,7 @@ export default function GameScreen() {
             {trouble?.at === 'join' ? <Trouble text={trouble.text} /> : null}
             <Button
               label={busy === 'join' ? busyLabel : t(page.join?.to === 'waiting' ? 'joinWaitlist' : 'join')}
-              busy={busy === 'join'} onPress={pressJoin}
+              busy={busy === 'join'} off={busy !== null} onPress={pressJoin}
             />
             {slow && busy === 'join' ? <Text style={s.slow} accessibilityLiveRegion="polite">{t('slowNetwork')}</Text> : null}
           </Tile>
@@ -330,6 +438,8 @@ export default function GameScreen() {
             <Text style={s.tileTitle} accessibilityRole="header">{t('flights')}</Text>
             <Text style={s.count}>{`${page.seats} ${t('players')}`}</Text>
           </View>
+          {trouble?.at === 'flights' ? <View style={s.shelfNote}><Trouble text={trouble.text} /></View> : null}
+          {flightsWait ? <Waiting text={flightsWait} slow={slow && busy !== null} /> : null}
           {page.flights.map(f => (isOpen(f) ? (
             <View key={f.n} style={s.card}>
               <View style={s.cardHead}>
@@ -350,12 +460,20 @@ export default function GameScreen() {
                   />
                 )}
               </View>
-              {f.players.map(p => <PlayerLine key={p.id} p={p} onFollow={() => toggleFollow(p)} />)}
+              {f.players.map(p => (
+                <PlayerLine
+                  key={p.id} p={p} onFollow={() => toggleFollow(p)}
+                  more={page.manages} moreOff={busy !== null} removing={busy === 'remove' && busyOn?.id === p.id}
+                  onMore={() => setPanel({ kind: 'player', id: p.id })}
+                />
+              ))}
               {Array.from({ length: f.free }, (_, i) => (
                 <View key={`free-${i}`} style={s.player}>
                   <View style={s.emptySeat} />
                   <Text style={[s.sub, { flex: 1 }]}>{t('emptySlot')}</Text>
-                  {i === 0 && f.canAdd && <AddButton onPress={() => openV1(`/game/${game.id}`)} />}
+                  {i === 0 && f.canAdd && (
+                    <AddButton n={f.n} busy={busy === 'add' && busyOn?.flight === f.n} off={busy !== null} onPress={() => openAdd(f)} />
+                  )}
                 </View>
               ))}
             </View>
@@ -374,7 +492,7 @@ export default function GameScreen() {
                   {Array.from({ length: f.free }, (_, i) => <View key={`free-${i}`} style={[s.emptySeat, { width: 24, height: 24 }]} />)}
                 </View>
               </Pressable>
-              {f.canAdd && <AddButton onPress={() => openV1(`/game/${game.id}`)} />}
+              {f.canAdd && <AddButton n={f.n} busy={busy === 'add' && busyOn?.flight === f.n} off={busy !== null} onPress={() => openAdd(f)} />}
               <IconButton label={t('flightN', { n: f.n })} onPress={() => setOpened(o => ({ ...o, [f.n]: true }))}>
                 <ChevronDownIcon color={color.muted} />
               </IconButton>
@@ -389,12 +507,19 @@ export default function GameScreen() {
               <Text style={s.tileTitle} accessibilityRole="header">{t('waitingList')}</Text>
               <Text style={s.count}>{page.waiting.length}</Text>
             </View>
+            {trouble?.at === 'waiting' ? <View style={s.shelfNote}><Trouble text={trouble.text} /></View> : null}
+            {removingWaiter ? <Waiting text={t('removing')} slow={slow} /> : null}
             {page.waiting.map((p, i) => (
               <View key={p.id} style={s.player}>
                 <Text style={[s.count, { width: 16 }]}>{i + 1}</Text>
                 <Initials text={p.initials} tone={p.you ? 'navy' : 'plain'} />
                 <Text style={[s.name, { flex: 1 }]} numberOfLines={1}>{p.name}</Text>
                 {p.you && <Tag label={t('you')} tone="navy" />}
+                {p.canRemove && (
+                  <View style={s.rowEnd}>
+                    <MoreButton name={p.name} off={busy !== null} turning={busy === 'remove' && busyOn?.id === p.id} onPress={() => setPanel({ kind: 'player', id: p.id })} />
+                  </View>
+                )}
               </View>
             ))}
             <View style={{ height: 6 }} />
@@ -411,8 +536,15 @@ export default function GameScreen() {
           <View style={s.shelf}>
             <View style={[s.shelfHead, { marginBottom: page.invites ? 10 : 14 }]}>
               <Text style={s.tileTitle} accessibilityRole="header">{page.invites ? `${t('invite')} · ${page.invites.length}` : t('invite')}</Text>
-              {page.can.invite && <Button kind="outline" label={t('inviteBtn')} onPress={() => openV1(`/game/${game.id}`)} />}
+              {page.can.invite && (
+                <Button
+                  kind="outline" label={t(busy === 'invite' ? 'inviting' : 'inviteBtn')}
+                  busy={busy === 'invite'} off={busy !== null} onPress={() => setPanel({ kind: 'invite' })}
+                />
+              )}
             </View>
+            {trouble?.at === 'invite' ? <View style={s.shelfNote}><Trouble text={trouble.text} /></View> : null}
+            {slow && busy === 'invite' ? <Text style={[s.slow, s.shelfNote]} accessibilityLiveRegion="polite">{t('slowNetwork')}</Text> : null}
             {page.invites?.map(inv => (
               <View key={inv.id} style={[s.player, { minHeight: 44 }]}>
                 <Text style={[s.name, { flex: 1, fontFamily: font.textSemi }]} numberOfLines={1}>{inv.name}</Text>
@@ -446,20 +578,53 @@ export default function GameScreen() {
             <Button
               kind="danger"
               label={busy === 'leave' ? busyLabel : t('leaveGame')}
-              busy={busy === 'leave'} onPress={() => setAsking(page.leave?.from ?? null)}
+              busy={busy === 'leave'} off={busy !== null}
+              onPress={() => { if (page.leave) setPanel({ kind: 'leave', from: page.leave.from }); }}
             />
             {slow && busy === 'leave' ? <Text style={s.slow} accessibilityLiveRegion="polite">{t('slowNetwork')}</Text> : null}
           </Tile>
         )}
 
-        <Text style={s.foot}>{t(page.scoreIn === 'app' ? 'rosterOnWeb' : 'actionsOnWeb')}</Text>
+        {(page.can.edit || page.scoreIn !== 'app') && (
+          <Text style={s.foot}>{t(!page.can.edit ? 'webScore' : page.scoreIn === 'app' ? 'webEdit' : 'webEditScore')}</Text>
+        )}
       </ScrollView>
 
-      <Overlay onClose={() => setAsking(null)}>
+      <Overlay onClose={closePanel}>
         {leaveAsked ? (
-          <Dialog title={t('leaveAsk')} text={leaveText} onClose={() => setAsking(null)}>
-            <MainButton label={t('leaveYes')} onPress={() => { setAsking(null); change('leave'); }} />
-            <SideButton wide label={t('notNow')} onPress={() => setAsking(null)} />
+          <Dialog title={t('leaveAsk')} text={leaveText} onClose={closePanel}>
+            <MainButton label={t('leaveYes')} onPress={() => { closePanel(); change('leave'); }} />
+            <SideButton wide label={t('notNow')} onPress={closePanel} />
+          </Dialog>
+        ) : adding ? (
+          // One member for the flight that was pressed. Nothing is written until the button under the list is.
+          <PlayersSheet
+            key="add" one must title={t('addToFlight', { n: adding.flight })} hint={t('addHint')} among={addable}
+            doneLabel={names => (names.length ? `${t('addPlayer')} · ${names[0]}` : t('addPlayer'))}
+            memberId={member.id} invitedIds={NOBODY} known={members}
+            onDone={(ids, people) => addChosen(adding, people[ids[0]])} onClose={closePanel}
+          />
+        ) : inviting ? (
+          <PlayersSheet
+            key="invite" must title={t('inviteMembers')} hint={t('inviteHint')} among={invitable}
+            doneLabel={names => (names.length ? t('inviteN', { n: names.length }) : t('inviteBtn'))}
+            memberId={member.id} invitedIds={NOBODY} known={members}
+            onDone={ids => inviteChosen(ids)} onClose={closePanel}
+          />
+        ) : menuOf && panel?.kind === 'player' ? (
+          // What can be done with a player's row. One thing, for now.
+          <Sheet title={menuOf.name} onClose={closePanel}>
+            <Pressable
+              accessibilityRole="button" onPress={() => setPanel({ kind: 'remove', id: panel.id })}
+              style={({ pressed }) => [s.menuRow, pressed && { opacity: 0.7 }]}
+            >
+              <Text style={s.menuDanger}>{t('removeFromGame')}</Text>
+            </Pressable>
+          </Sheet>
+        ) : removeOf && panel?.kind === 'remove' ? (
+          <Dialog title={t('removeAsk')} text={removeAskText(removeOf, page.booked, t)} onClose={closePanel}>
+            <MainButton label={t('remove')} onPress={() => removeAsked(panel.id, removeOf)} />
+            <SideButton wide label={t('notNow')} onPress={closePanel} />
           </Dialog>
         ) : null}
       </Overlay>
@@ -467,7 +632,14 @@ export default function GameScreen() {
   );
 }
 
-function PlayerLine({ p, onFollow }: { p: PlayerRow; onFollow: () => void }) {
+/**
+ * A player in a flight. `more`: the member looking manages the game's
+ * players, so each row keeps a place for «⋯» after the star — the scores
+ * stand in one column — and has it where the player can be taken out.
+ */
+function PlayerLine({ p, onFollow, more, moreOff, removing, onMore }: {
+  p: PlayerRow; onFollow: () => void; more: boolean; moreOff: boolean; removing: boolean; onMore: () => void;
+}) {
   const sub = [p.hcp !== null ? t('hcpN', { n: p.hcp }) : null, p.followsYou ? t('followsYou') : null].filter(Boolean).join(' · ');
   return (
     <View style={s.player}>
@@ -488,14 +660,37 @@ function PlayerLine({ p, onFollow }: { p: PlayerRow; onFollow: () => void }) {
           {!p.score.done && <Text style={s.small}>{t('thruN', { n: p.score.thru })}</Text>}
         </View>
       )}
-      {p.you ? (
-        // The member's own row keeps the star's place, so the scores stand in one column.
-        <View style={s.starSlot} />
-      ) : (
-        <IconButton label={`${p.name}: ${t(p.following ? 'stopFollowing' : 'follow')}`} accessibilityState={{ selected: p.following }} onPress={onFollow}>
-          <StarIcon color={p.following ? color.navy : color.muted} filled={p.following} />
-        </IconButton>
-      )}
+      <View style={more ? s.rowEnd : undefined}>
+        {p.you ? (
+          // The member's own row keeps the star's place, so the scores stand in one column.
+          <View style={s.starSlot} />
+        ) : (
+          <IconButton label={`${p.name}: ${t(p.following ? 'stopFollowing' : 'follow')}`} accessibilityState={{ selected: p.following }} onPress={onFollow}>
+            <StarIcon color={p.following ? color.navy : color.muted} filled={p.following} />
+          </IconButton>
+        )}
+        {more ? (p.canRemove ? <MoreButton name={p.name} off={moreOff} turning={removing} onPress={onMore} /> : <View style={s.starSlot} />) : null}
+      </View>
+    </View>
+  );
+}
+
+/** «⋯» on a player's row: what else the organiser can do with it. It turns while that player is being taken out. */
+function MoreButton({ name, off, turning, onPress }: { name: string; off: boolean; turning: boolean; onPress: () => void }) {
+  if (turning) return <View style={[s.starSlot, s.centred]}><ActivityIndicator color={color.muted} /></View>;
+  return (
+    <IconButton label={t('playerMore', { name })} disabled={off} accessibilityState={{ disabled: off }} onPress={onPress}>
+      <MoreIcon color={off ? color.field : color.muted} />
+    </IconButton>
+  );
+}
+
+/** What is on its way, said in the shelf it was asked in; a screen reader says it as it appears. */
+function Waiting({ text, slow }: { text: string; slow: boolean }) {
+  return (
+    <View style={[s.waitingNote, s.shelfNote]} accessibilityLiveRegion="polite">
+      <ActivityIndicator color={color.muted} />
+      <Text style={[s.slow, { flex: 1 }]}>{slow ? `${text} ${t('slowNetwork')}` : text}</Text>
     </View>
   );
 }
@@ -561,10 +756,17 @@ function ScoreButton({ onPress }: { onPress: () => void }) {
   );
 }
 
-function AddButton({ onPress }: { onPress: () => void }) {
+/**
+ * «Нэмэх» on a flight with a free seat. `busy`: a member is being added to
+ * this flight; `off`: some other change is on its way, and this waits for it.
+ */
+function AddButton({ n, busy, off, onPress }: { n: number; busy: boolean; off: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.addBtn, pressed && { opacity: 0.7 }]}>
-      <PlusIcon size={16} color={color.ink} />
+    <Pressable
+      accessibilityRole="button" accessibilityLabel={t('addToFlight', { n })} accessibilityState={{ disabled: off, busy }} disabled={off} onPress={onPress}
+      style={({ pressed }) => [s.addBtn, off && !busy && { opacity: 0.5 }, pressed && { opacity: 0.7 }]}
+    >
+      {busy ? <ActivityIndicator size="small" color={color.ink} /> : <PlusIcon size={16} color={color.ink} />}
       <Text style={s.addBtnText}>{t('addPlayer')}</Text>
     </Pressable>
   );
@@ -610,6 +812,13 @@ const s = StyleSheet.create({
   sub: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },
   score: { fontFamily: font.display, fontSize: 18, lineHeight: 20, color: color.ink, fontVariant: ['tabular-nums'] },
   starSlot: { width: touch, height: touch },
+  // The star and «⋯» side by side at a row's end, drawn out to the shelf's own edge so the name keeps its room.
+  rowEnd: { flexDirection: 'row', alignItems: 'center', marginRight: -8 },
+  centred: { alignItems: 'center', justifyContent: 'center' },
+  shelfNote: { marginBottom: 10 },
+  waitingNote: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  menuRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center' },
+  menuDanger: { fontFamily: font.textSemi, fontSize: 15, lineHeight: 20, color: color.red },
   emptySeat: { width: 28, height: 28, borderRadius: 4, borderWidth: 1, borderStyle: 'dashed', borderColor: color.dash },
   folded: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 4, borderTopWidth: 1, borderTopColor: color.line },
   foldedMain: { flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10 },

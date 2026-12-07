@@ -214,6 +214,20 @@ Everything is in `docs/course-map.md`.
   writes it too — until a list arrives. **These change real rosters, send
   real notifications and replace the list of players on the club's real
   booking**: never try them against a game someone is in.
+- What a game's organiser does to its players in V2 — a member put into a
+  flight, a player taken out, members invited — goes by
+  `packages/core/src/game-manage.js`, V1's steps (`handleAddToGroup`,
+  `handleRemovePlayer`, `handleInvite`) written out apart from any screen.
+  V1's page still carries its own lines: change one, change the other —
+  `scripts/test-game-manage.mjs` holds V1's lines. V2 is stricter on
+  purpose (`apps/mobile/README.md`, «The organiser's hand on the
+  players»): the roster and the list of the invited are changed on the
+  database's own copy, a member who plays another game within two hours is
+  not added, the flight is found again by who sits in it, and an
+  invitation goes only to a member the write newly put on the list. As in
+  V1, nobody is told of an add or a removal. **These change real rosters,
+  put real notices on members' phones and replace the list of players on
+  the club's real booking**: never try them against a game someone is in.
 - What a tee-time booking costs and who has paid is the club's to say, and
   a game holds the last answer (`bookingQuote`; `bookingPaid` follows the
   club both ways). A game's page asks and writes it — V1's with its own
@@ -281,10 +295,12 @@ Everything is in `docs/course-map.md`.
 - **V2 has no test system behind it.** It writes to V1's database and books
   through V1's functions: a game made in the app is real, a tee time
   picked in it is a booking at the club, a join or a leave on a booked
-  tee time changes the players on that booking, and a booked game's page
-  asks the club about the booking's money. Never try the booking against
-  the club's system; `apps/mobile/README.md` («Making a game», «Joining a
-  game and leaving it», «The booking's money») says how they were checked
+  tee time — and a player the organiser adds or removes — changes the
+  players on that booking, an invitation is a notice on a member's phone,
+  and a booked game's page asks the club about the booking's money. Never
+  try the booking against the club's system; `apps/mobile/README.md`
+  («Making a game», «Joining a game and leaving it», «The organiser's hand
+  on the players», «The booking's money») says how they were checked
   instead.
 - A game can be for its organiser's followers only: `audience: 'followers'`
   (the owner, 2026-11-29). Only V2 offers the choice; `canSeeGame` hides

@@ -1,5 +1,78 @@
 # CHANGELOG_AI.md
 
+## 2026-12-07 (V2: the organiser adds, removes and invites on a game's page)
+
+On the V2 app's game page (04) the game's organiser now puts a member into
+a flight («Нэмэх»), takes a player out (the row's «⋯», «Тоглолтоос хасах»)
+and invites members («Урих») — until now each of these opened V1's page.
+**It is real**: the roster is changed in the database V1 uses, a booked tee
+time's players are sent to the club's booking system, and an invitation is
+a notice on a member's phone. Nothing here was tried against a real game
+or the club's system.
+
+- **`packages/core/src/game-manage.js`, new** — what V1's page does between
+  the button and the database (`src/app.js`: `handleAddToGroup`,
+  `handleRemovePlayer`, `handleInvite`, and who `renderGroupCard` and
+  `renderGameView` show the buttons to), apart from any screen: who may
+  and until when (the organiser or an admin, until the tee time and while
+  the game is played; inviting, the organiser alone, until an hour after
+  it), the members to choose from, the three changes.
+  `scripts/test-game-manage.mjs`, new, 37 tests, keeps V1's own lines as
+  they stood today and checks the file against them. **V1's page is not
+  rewired** and behaves as before. `game-join.js` lends it `syncBooking`
+  and `quietly`, unchanged.
+- **Where the app parts from V1's page, on purpose.** The roster and the
+  list of the invited are changed on the database's own copy of the game,
+  at the moment of writing; V1 writes back the whole game as its page last
+  saw it. A member who plays another game within two hours is not added
+  (V1's «+ Нэмэх» does not ask). The flight is the one that was pressed,
+  found again by who sits in it. The organiser is not on the list to add,
+  and a member's own row has no «⋯»: they join and leave as members do,
+  which tells the others. The club is sent the players as after a join —
+  from the members' own records, and not at all when no seat changed
+  hands. An invitation goes only to a member the write newly put on the
+  list.
+- **Left as V1 has it**: nobody is told when the organiser adds or removes
+  a player, and an invitation cannot be taken back. The app says the first
+  before either is done.
+- **In the app** (`apps/mobile`): `src/data/roster.ts` `addToFlight`,
+  `removeFromGame`, `invite` (one change to a game at a time from a phone,
+  let go once the game is written: the club is told after that);
+  `src/data/games.ts` `changeInvited` (a transaction; only the list is
+  written); `src/play/game-model.ts` (which rows and flights carry the
+  buttons, `removal`); `src/play/manage-model.ts`, new (why a change did
+  not happen, and the question before a removal, in words; with tests);
+  `src/create/sheets.tsx` (the wizard's member picker takes a title, a
+  hint, its own list, one choice or several — the wizard's use is as it
+  was); `src/ui/kit.tsx` (a button can be `off` while something else is on
+  its way); the page, `src/app/(tabs)/play/[id].tsx`.
+- **On the page**: «Нэмэх» on each flight with a free seat opens the
+  picker for one member, and nothing is written until «Нэмэх · О. Анар»
+  under it is pressed. «⋯» opens the player's menu, and «Тоглолтоос хасах»
+  asks first, saying what is given up and who moves up. «Урих» opens the
+  picker for several («Урих · 2 хүн»). While a change is written its
+  button turns and the others wait; then the organiser goes on, and «Клубт
+  мэдэгдэж байна…» stays over the flights until the club has answered.
+  Twenty-two words are new in both languages. The page's foot line now
+  names only what still opens on the web — editing a game, the other
+  formats' score entry — and the picker's hint under the followed members
+  reads «…хайж олно», not «…хайж урина», now that it also adds.
+- **Not in this change**: editing a game and deleting it (the pencil still
+  opens V1); a notice to an added or removed player.
+- **For the owner** (`TASKS.md`, «V2, the organiser's adding, removing and
+  inviting» and «V1 add, remove and invite»): whether an added or removed
+  player is sent a notice; several members at one press; taking an
+  invitation back; what an admin may do, and whether an admin is invited
+  as a member is; whether V1 follows the app on the two-hour rule, the
+  write and its own-row «✕».
+- **Checked**: `tsc`, ESLint with Expo's config (from a scratch copy, as
+  before), the app's 306 tests (8 new), V1's 958 (37 new) and its build,
+  an Android bundle. The page was driven in a browser with the data layer
+  replaced — a stand-in database, club and notices — at 390 and 320 points
+  wide, in both languages, through every case the README lists. **Not
+  tried on a phone; no real game was changed, the club was not called and
+  nobody was sent a notice.**
+
 ## 2026-12-07 (V2: the booking's money on a game's page)
 
 On a game with a tee time booked, the V2 app's game page (04) now asks the

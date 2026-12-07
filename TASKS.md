@@ -234,6 +234,51 @@
         holds for `/api/sync-players`, above.)
       - On a real phone, still to try: all of it — the club has not been
         asked from the app, and nothing has been written on a real game.
+- [ ] V2, the organiser's adding, removing and inviting on a game's page
+      — for the owner to decide (2026-12-07; see `apps/mobile/README.md`,
+      «The organiser's hand on the players»). Built: «Нэмэх» on a flight
+      with a free seat, «⋯» on a player's row with «Тоглолтоос хасах»,
+      and «Урих», for the same members and until the same time as on
+      V1's page. Editing a game and deleting it still open V1.
+      - **Nobody is told** when the organiser adds or removes a player —
+        not the player, not the others, not the member who moves up —
+        in V1 and in V2. The app says so before either is done. Should
+        the player get a notice? It can be the one V1 sends when a game
+        is edited («Тоглолт засагдлаа»), with words of its own, which
+        needs no change on the server; or a new kind of notice, whose
+        push wording the server (`functions/`) would have to know.
+      - **Several members added at one press** (one write, one list to
+        the club), or one at a time as now?
+      - **An invitation cannot be taken back**, and a member who said no
+        cannot be invited again: the game's list only grows, in V1 and
+        in V2. Wanted?
+      - **An admin who is not the organiser** can add and remove players
+        but not invite, as in V1. And an admin can take the organiser
+        out of their own game. Wanted so?
+      - **Is an admin invited as a member is?** V1's game page leaves
+        every admin out of the list to invite; V1's create page — and so
+        the app's wizard — offers them. The app follows each page as it
+        is. Which one is meant?
+      - **The «⋯» menu** holds one line. What else belongs there?
+      - On a real phone, still to try: all of it — no real game's players
+        have been changed from the app, and nobody has been invited.
+- [ ] V1 add, remove and invite, found while V2's were built (2026-12-07;
+      V1 left as it is). Decide whether V1 follows V2:
+      - «+ Нэмэх» seats a member who plays another game within two
+        hours; joining refuses that in both apps. V2's add refuses it
+        too.
+      - The whole game is written back as the page last saw it
+        (`store.saveGame`) after an add, a removal and an invitation, so
+        a member who joined a moment before can be lost. V2 changes the
+        database's own copy.
+      - «+ Нэмэх» adds to whatever flight stands at that number when the
+        list is answered; a flight emptied meanwhile moves the numbers.
+        V2 finds the flight again by who sits in it.
+      - The «✕» on a member's own row takes them out without the others
+        being told; «Гарах» tells them. V2 has no «⋯» on a member's own
+        row.
+      - The club is sent the players after a member is taken off the
+        waiting list, where no seat changed. V2 sends nothing then.
 - [ ] V1 booking money, found while V2's was built (2026-12-07; V1 left
       as it is). Decide whether V1 follows V2:
       - V1 asks the club again two and a half seconds after the number

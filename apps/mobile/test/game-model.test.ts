@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Game } from '../src/data/games.ts';
 import { t } from '../src/i18n/index.ts';
-import { LOCK_AFTER_MS, gamePage, joinStep, memberIdsOf, moneyDetail, shareText } from '../src/play/game-model.ts';
+import { LOCK_AFTER_MS, gamePage, joinStep, memberIdsOf, moneyDetail, removal, shareText } from '../src/play/game-model.ts';
 
 const at = (iso: string) => new Date(iso).getTime();
 const before = at('2026-05-15T08:00:00');   // the morning before the game
@@ -144,13 +144,59 @@ test('a player\'s row: the member\'s own name, and only the HCP entered by hand 
   const p = page(game({ hcp: { a: 14 } }), { members, follows: { a: true }, followers: { org: true } });
   const flight = (n: number) => p.flights.find(f => f.n === n)!;
   assert.deepEqual(flight(1).players, [
-    { id: 'org', name: 'Д. Ганзориг', initials: 'ДГ', you: false, hcp: null, following: false, followsYou: true, score: null },
-    { id: 'a', name: 'Б. Анар', initials: 'БА', you: false, hcp: 14, following: true, followsYou: false, score: null },
+    { id: 'org', name: 'Д. Ганзориг', initials: 'ДГ', you: false, hcp: null, following: false, followsYou: true, score: null, canRemove: false },
+    { id: 'a', name: 'Б. Анар', initials: 'БА', you: false, hcp: 14, following: true, followsYou: false, score: null, canRemove: false },
   ]);
   // A player whose record was not read keeps the name the game carries.
   assert.deepEqual(flight(2).players, [
-    { id: 'me', name: 'Би', initials: 'Б', you: true, hcp: null, following: false, followsYou: false, score: null },
+    { id: 'me', name: 'Би', initials: 'Б', you: true, hcp: null, following: false, followsYou: false, score: null, canRemove: false },
   ]);
+});
+
+test('the organiser may take any player out but themselves; so may an admin; nobody else may', () => {
+  const g = game({ waitingList: [P('w', 'Вандан')] });
+  const flags = (p: ReturnType<typeof page>) => [...p.flights.flatMap(f => f.players), ...p.waiting].map(x => [x.id, x.canRemove]).sort();
+  const org = page(g, { viewer: { id: 'org' } });
+  assert.equal(org.manages, true);
+  assert.deepEqual(flags(org), [['a', true], ['me', true], ['org', false], ['w', true]]);
+  // An admin who plays in the game: everyone but themselves, the organiser too.
+  const adm = page(g, { viewer: { id: 'a', role: 'admin' } });
+  assert.equal(adm.manages, true);
+  assert.deepEqual(flags(adm), [['a', false], ['me', true], ['org', true], ['w', true]]);
+  for (const viewer of [me, { id: 'x' }, { id: 'm', role: 'marshal' }, { id: 'w' }]) {
+    const p = page(g, { viewer });
+    assert.equal(p.manages, false);
+    assert.ok(flags(p).every(([, can]) => can === false));
+  }
+  // A guest typed in by hand has no id to remove by.
+  const guest = page(game({ groups: [[P('org'), { name: 'Зочин' }]] }), { viewer: { id: 'org' } });
+  assert.deepEqual(guest.flights[0].players.map(x => x.canRemove), [false, false]);
+});
+
+test('the organiser changes the players until the game is over — longer than a member may join or leave', () => {
+  const org = { id: 'org' };
+  const playing = page(game(), { viewer: org, now: tee + 3 * HOUR });
+  assert.equal(playing.readOnly, true, 'a member could not leave any more');
+  assert.equal(playing.manages, true);
+  assert.equal(playing.flights.find(f => f.n === 2)!.players[0].canRemove, true);
+  assert.equal(playing.can.invite, false, 'nobody can be invited to a game nobody can join');
+  const finished = page(game({ finishedAt: tee + 4 * HOUR }), { viewer: org, now: tee + 5 * HOUR });
+  assert.equal(finished.manages, false);
+  assert.ok(finished.flights.flatMap(f => f.players).every(x => !x.canRemove));
+  assert.equal(page(game(), { viewer: org, now: tee + 25 * HOUR }).manages, false);
+});
+
+test('what removing a player would do: a seat given up or a place in the queue, and whether somebody waits for the seat', () => {
+  const g = game({ groups: [[P('org', 'Ганзориг'), P('a', 'Анар')]], waitingList: [P('w', 'Вандан')] });
+  const org = page(g, { viewer: { id: 'org' } });
+  assert.deepEqual(removal(org, 'a'), { name: 'Анар', from: 'seat', next: true });
+  assert.deepEqual(removal(org, 'w'), { name: 'Вандан', from: 'waiting', next: false });
+  assert.deepEqual(removal(page(game(), { viewer: { id: 'org' } }), 'a'), { name: 'Анар', from: 'seat', next: false });
+  // Not their own row, not somebody who has left meanwhile, and not for a member who does not manage the game.
+  assert.equal(removal(org, 'org'), null);
+  assert.equal(removal(org, 'gone'), null);
+  assert.equal(removal(org, ''), null);
+  assert.equal(removal(page(g), 'a'), null);
 });
 
 test('a hand-entered HCP of 0 is an HCP; anything that is not a number is none', () => {
@@ -204,6 +250,10 @@ test('the invitations are the organiser\'s own list: who joined, who waits, who 
   assert.equal(page(g, { viewer: { id: 'a' } }).invites, null);
   assert.equal(page(g, { viewer: { id: 'adm', role: 'admin' } }).invites, null);
   assert.equal(page(game({ createdBy: 'me' })).invites, null);   // nobody was invited
+  // A list the database handed back with a gap in it, a member named twice: read as the changes to it read it.
+  const gapped = game({ createdBy: 'me', invitedIds: { 0: 'a', 2: 'n', 3: 'a' } as unknown as string[], groups: [[P('me', 'Би'), P('a', 'Анар')]] });
+  assert.deepEqual(page(gapped, { members }).invites!.map(i => [i.id, i.status]), [['a', 'joined'], ['n', 'invited']]);
+  assert.equal(page(game({ createdBy: 'me', invitedIds: 'a' as unknown as string[] })).invites, null);
 });
 
 test('the organiser\'s notes, trimmed; none when there are none', () => {
@@ -457,6 +507,7 @@ test('the names a page needs: players, the waiting, the organiser — and the in
   assert.deepEqual(memberIdsOf(g, 'me'), ['org', 'a', 'me', 'w']);
   assert.deepEqual(memberIdsOf(g, 'org'), ['org', 'a', 'me', 'w', 'n']);
   assert.deepEqual(memberIdsOf(g, undefined), ['org', 'a', 'me', 'w']);
+  assert.deepEqual(memberIdsOf(game({ invitedIds: { 1: 'n', 4: 'k' } as unknown as string[] }), 'org'), ['org', 'a', 'me', 'n', 'k']);
   // A guest typed in by hand has no id: nothing to read.
   assert.deepEqual(memberIdsOf(game({ groups: [[{ name: 'Зочин' }, P('a')]], createdBy: undefined }), 'me'), ['a']);
 });
