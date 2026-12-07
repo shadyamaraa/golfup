@@ -1,13 +1,17 @@
 // What a game's page (04) shows, worked out from the data alone so it can be
 // tested without a phone. When a game locks, who may join, leave, invite,
 // edit or mark a card are V1's rules (src/app.js renderGameView), and the
-// card itself is read through @ubgolf/core/game-card.
+// card itself is read through @ubgolf/core/game-card. Where a joiner would
+// sit and when the roster locks are the shared rules joining itself goes by
+// (@ubgolf/core/game-roster), so the page never offers what the join refuses.
 //
 // The handicap beside a player is ONLY the one hand-entered for this game
 // (game.hcp[playerId]): V2 works out no handicap of its own, and the order a
 // game's HCP is taken in — hand-entered, then the admin's, then none — gets
 // its second step with the admin's HCP field (docs/handicap-terms.md).
+import { bookingSyncFailed, hasLiveBooking } from '@ubgolf/core/game-join';
 import { gameSeats } from '@ubgolf/core/game-list';
+import { ROSTER_LOCK_AFTER_MS, hasFreeSeat, rosterLocked } from '@ubgolf/core/game-roster';
 import { ensureArray, gameStartMs, isGameLive, isPlayerInGame } from '@ubgolf/core/game-time';
 import { FORMAT_LABEL_KEY, gameFormat, gameHasAnyScore } from '@ubgolf/core/game-formats';
 import { canScoreGamePlayer, fmtToPar, gameScoreLine, groupsOf, isCompMode } from '@ubgolf/core/game-card';
@@ -19,13 +23,14 @@ import { audienceLabel, type Circle, type T, type Viewer } from './list-model.ts
 import { initials, shortName, type Named } from './names.ts';
 import { scorecardIn } from './scorecard-model.ts';
 
-export const LOCK_AFTER_MS = 60 * 60 * 1000;   // a game locks an hour after its tee time, as in V1
+export const LOCK_AFTER_MS = ROSTER_LOCK_AFTER_MS;   // a game locks an hour after its tee time, as in V1
 
 /**
- * Where joining happens on the web, while joining is still V1's: a booked tee
- * time asks for the seat's payment first, any other game is joined on its page.
+ * How a game is joined: at one press on its page, or — when it has a tee time
+ * booked that the club still holds — through the step that shows what the
+ * seat costs first (04b, as V1's page does).
  */
-export const joinPath = (game: Game) => (game.bookingId ? `/join-pay/${game.id}` : `/game/${game.id}`);
+export const joinStep = (game: Game): 'pay' | 'press' => (hasLiveBooking(game) ? 'pay' : 'press');
 
 export type PlayerRow = {
   id: string; name: string; initials: string; you: boolean;
@@ -52,8 +57,25 @@ export type GamePage = {
   description: string | null;
   joined: boolean;
   can: { join: boolean; leave: boolean; invite: boolean; edit: boolean };
-  /** Where joining happens on the web: a booked tee time asks for the seat's payment first. */
-  joinPath: string;
+  /**
+   * Joining, for a member who may: where they would end up now — a seat, or
+   * the waiting list — and how it goes (joinStep). null: they may not join.
+   */
+  join: { to: 'seat' | 'waiting'; step: 'pay' | 'press' } | null;
+  /**
+   * Leaving, for a member who may: what they give up — a seat, or a place on
+   * the waiting list — and whether somebody is waiting to take the seat.
+   */
+  leave: { from: 'seat' | 'waiting'; next: boolean } | null;
+  /** A tee time is booked for the game that the club still holds: a seat taken or given up is a seat on that booking. */
+  booked: boolean;
+  /**
+   * The last list of players sent to the club for the tee time did not get
+   * there. Said to those who can do something about it or are owed the
+   * truth of it: the organiser, an admin, and each member whose change has
+   * not reached the club — still in the game or not.
+   */
+  syncFailed: boolean;
   /** The game's card, once it has teed off or has a score: on the app's own screen, or still V1's page. */
   scorecard: 'app' | 'web' | null;
   /** Where a flight's scores are entered: the app's own screen (stroke play), or still V1's page. */
@@ -74,7 +96,8 @@ type Ctx = {
   t: T;
 };
 
-function holesLabel(game: Game, t: T): string {
+/** «18 нүх», «9 нүх · Эхний 9»: the round, as a game's header says it. */
+export function holesLabel(game: Game, t: T): string {
   if (game.holes === 'front9') return `${t('holes9')} · ${t('holesFront9')}`;
   if (game.holes === 'back9') return `${t('holes9')} · ${t('holesBack9')}`;
   return gameHoleCount(game) === 18 ? t('holes18') : t('holes9');
@@ -84,7 +107,7 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
   const me = viewer?.id;
   const start = gameStartMs(game);
   const teedOff = !isNaN(start) && start < now;
-  const readOnly = !isNaN(start) && start + LOCK_AFTER_MS < now;
+  const readOnly = rosterLocked(game, now);
   const live = isGameLive(game, now);
   const isCreator = !!me && game.createdBy === me;
   const isAdmin = viewer?.role === 'admin';
@@ -139,6 +162,10 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
   const organiser = isCreator ? t('you') : shortName(members[String(game.createdBy || '')], String(game.creatorName || '—'));
   const seats = gameSeats(game);
   const due = me ? Number(game.bookingQuote?.due?.[me]) : 0;
+  const canJoin = !readOnly && !joined && !!me;
+  const canLeave = !readOnly && joined;
+  const booked = hasLiveBooking(game);
+  const failed = readOnly ? null : bookingSyncFailed(game);
 
   return {
     date: game.date,
@@ -158,12 +185,15 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
     description: typeof game.description === 'string' && game.description.trim() ? game.description.trim() : null,
     joined,
     can: {
-      join: !readOnly && !joined && !!me,
-      leave: !readOnly && joined,
+      join: canJoin,
+      leave: canLeave,
       invite: !readOnly && isCreator,
       edit: !readOnly && (isCreator || isAdmin),
     },
-    joinPath: joinPath(game),
+    join: canJoin ? { to: hasFreeSeat(game) ? 'seat' : 'waiting', step: joinStep(game) } : null,
+    leave: canLeave ? (inGroup.has(me!) ? { from: 'seat', next: waitingList.length > 0 } : { from: 'waiting', next: false }) : null,
+    booked,
+    syncFailed: !!failed && !!me && (isCreator || isAdmin || failed.by.includes(me)),
     scorecard: gameHasAnyScore(game) || teedOff ? scorecardIn(game) : null,
     scoreIn: scoreEntryIn(game),
     mySeat: joined && game.bookingId && !game.bookingCancelled && due > 0

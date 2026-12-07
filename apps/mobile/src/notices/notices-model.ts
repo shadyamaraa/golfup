@@ -16,7 +16,7 @@
 import { gameSeats } from '@ubgolf/core/game-list';
 import { gameStartMs, isGameFinished, isPlayerInGame } from '@ubgolf/core/game-time';
 import { leadOrder, noticeExpired, noticeHasOwnWords, noticePage, noticeStartMs } from '@ubgolf/core/notices';
-import { joinPath } from '../play/game-model.ts';
+import { joinStep } from '../play/game-model.ts';
 import { storedName } from '../play/names.ts';
 
 /** A notice as it is kept: only what the screen reads is named, and none of it is taken on trust. */
@@ -218,8 +218,12 @@ export type InviteCard = {
   place: string;
   taken: number;
   slots: number;
-  /** Where joining happens on the web, while joining is still V1's. */
-  joinPath: string;
+  /**
+   * Where «Нэгдэх» leads: the step that shows what a seat on the booked tee
+   * time costs (04b), or the game's own page, where it is joined at a press.
+   * The card itself writes nothing.
+   */
+  joinStep: 'pay' | 'press';
 };
 
 function cardOf(gameId: string, game: AnyGame, group: AnyNotice[]): InviteCard & { start: number } {
@@ -240,7 +244,7 @@ function cardOf(gameId: string, game: AnyGame, group: AnyNotice[]): InviteCard &
     place: text(game.location),
     taken: seats.taken,
     slots: seats.slots,
-    joinPath: joinPath({ ...game, id: gameId }),
+    joinStep: joinStep({ ...game, id: gameId }),
     start: gameStartMs(game),
   };
 }

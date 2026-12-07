@@ -1,9 +1,13 @@
 // Games, read live from games/ the way V1's home does (store.onAllGamesChanged),
-// and a new game written the way V1's store writes one.
-import { get, onValue, push, ref, update } from 'firebase/database';
+// a new game written the way V1's store writes one, and a game's roster
+// changed on the database's own copy of it.
+import { get, onValue, push, ref, runTransaction, update } from 'firebase/database';
+import { ensureArray } from '@ubgolf/core/game-time';
 import { db } from './firebase';
 
-export type Player = { id?: string; name?: string; joinedAt?: number };
+export type Player = { id?: string; name?: string; joinedAt?: number; paymentMethod?: string };
+/** Who is in a game: its flights, and those waiting for a seat. */
+export type Roster = { groups: Player[][]; waitingList: Player[] };
 export type Game = {
   id: string;
   date?: string;
@@ -55,6 +59,59 @@ export function onGame(id: string, cb: (game: Game | null) => void) {
 export async function loadGamesOnce(): Promise<Game[]> {
   const snap = await get(ref(db, 'games'));
   return snap.exists() ? (Object.values(snap.val() as object) as Game[]).filter(g => g && g.status !== 'deleted') : [];
+}
+
+/** One game as the database has it now. `null`: there is no such game, or it was deleted. */
+export async function loadGame(id: string): Promise<Game | null> {
+  const g = (await get(ref(db, `games/${id}`))).val() as Game | null;
+  return g && g.status !== 'deleted' ? g : null;
+}
+
+/**
+ * Change who is in a game — on the database's own copy of it, all or nothing.
+ *
+ * `change` is handed the game as the database holds it and answers with the
+ * new flights and waiting list, or null to leave the game alone. The
+ * database may ask it more than once: if anything in the game changes while
+ * the answer is on its way — another member joining, a stroke entered — the
+ * change is worked out again on the new game, so nobody's place and nobody's
+ * score is written over. V1 writes back the roster its page last saw
+ * (store.saveGame), which is how two members joining at once can lose one.
+ *
+ * Resolves with the game as saved, or null when nothing was written: there
+ * is no such game, or `change` left it alone. It rejects when the database
+ * refuses. With no connection it does neither: the change waits, and is made
+ * when the connection is back — so the one asking checks for a connection
+ * first (data/connection.ts), and nothing here gives up after a time.
+ *
+ * Until the database has taken the change no screen is shown it: a seat in
+ * a game is not drawn before it is one.
+ *
+ * This changes a real game: the app has no test database.
+ */
+export async function changeRoster(gameId: string, change: (game: Game) => Roster | null): Promise<Game | null> {
+  const result = await runTransaction(ref(db, `games/${gameId}`), (cur: Game | null) => {
+    if (cur === null || cur === undefined) return cur;       // not read yet, or no such game: the database says which
+    const next = change(cur);
+    if (!next) return undefined;                             // refused: nothing is written
+    return { ...cur, groups: next.groups, waitingList: next.waitingList };
+  }, { applyLocally: false });
+  const saved = result.snapshot.val() as Game | null;
+  return result.committed && saved ? saved : null;
+}
+
+/**
+ * Take a member off one game's waiting list, if they are on it (V1:
+ * removeFromConflictingWaitlists, which writes the whole game back). Only
+ * the waiting list is written, on the database's own copy of it.
+ */
+export async function leaveWaitingList(gameId: string, memberId: string): Promise<void> {
+  await runTransaction(ref(db, `games/${gameId}/waitingList`), (cur: unknown) => {
+    if (cur === null || cur === undefined) return cur;       // nobody waits: nothing to do
+    const list = (ensureArray(cur) as (Player | null)[]).filter(Boolean) as Player[];
+    const rest = list.filter(p => p.id !== memberId);
+    return rest.length === list.length ? undefined : rest;   // not on it: nothing is written
+  }, { applyLocally: false });
 }
 
 /** A new game's record, written as V1 writes one: an update at games/{id}. */

@@ -3,6 +3,7 @@
 // tabs: it takes the whole phone, with no bottom bar, and comes up from the
 // «+» in the middle of it. So is score entry (09), and the game's card when
 // score entry opens it: «back» from the card leads to the hole being entered.
+// So is the step before joining a game that has a tee time booked (04b).
 //
 // The language is the root's too: the one chosen on this phone is read
 // before anything is drawn, and when the member changes it (Account → «Хэл»)
@@ -58,6 +59,7 @@ function Gate() {
           <Stack.Screen name="new-game" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="score/[id]" />
           <Stack.Screen name="scorecard/[id]" />
+          <Stack.Screen name="join/[id]" />
         </Stack.Protected>
         <Stack.Protected guard={state !== 'signed-in'}>
           <Stack.Screen name="sign-in" />

@@ -70,8 +70,9 @@ export function removeNotices(memberId: string, ids: string[]) {
 /**
  * Tell a member something: the record V1 writes under their notifications,
  * from which the server sends the phone's notification. V1 first looks for
- * the same notice about the same game; this is only used for a game made a
- * moment ago, which has none, so nothing is read.
+ * the same notice about the same game — but not for a join or a leave, which
+ * it writes every time — and this is only used for those and for a game made
+ * a moment ago, which has none. So nothing is read.
  */
 export function sendNotice(memberId: string, notice: object) {
   const record = noticeRecord(notice);

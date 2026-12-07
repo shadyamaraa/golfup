@@ -19,25 +19,26 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `score/[id]` (score entry) and `scorecard/[id]` (the card, when score entry opens it). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, and a game's scorecard (`scorecard/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it |
+| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry) and `scorecard/[id]` (the card, when score entry opens it). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, and a game's scorecard (`scorecard/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it |
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*` |
 | `src/home/` | The home screen's rules, as plain functions with tests |
-| `src/play/` | The games list's, the game page's and the scorecard's rules: what a row, a page and a card show, worked out from the data alone, with tests; and the scorecard's screen, which two routes show |
+| `src/play/` | The games list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; and the scorecard's screen, which two routes show |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/club/` | The club hub's rules (`club-model.ts`, with tests): the member's food order that is on its way, the news, and V1's page for each part not rebuilt yet |
 | `src/account/` | The Account screen's rules (`account-model.ts`, with tests): the member's card, their Handicap Index®, who sees the admin row, how a count is written on a badge |
 | `src/notices/` | The notices: what the screen shows and what has had its time (`notices-model.ts`), what a row says (`notice-words.ts`), the games behind the invitations (`game-watch.ts`) — all with tests — and `use-notices.tsx`, which reads the member's notices once for every tab that shows them |
 | `src/sign-in/` | The sign-in's rules: when a code runs out, the SMS link |
-| `src/ui/` | Tiles, buttons, text, icons, a tab's header, the rows of a list that leads somewhere (`rows.tsx`), sheets and questions (`sheet.tsx`) |
+| `src/ui/` | Tiles, buttons, text, icons, a tab's header, the rows of a list that leads somewhere (`rows.tsx`), sheets and questions (`sheet.tsx`), when a wait is called slow (`use-slow.ts`) |
 | `src/theme/tokens.ts` | B · Tour colours, fonts, sizes. No raw colour in a screen |
 | `src/i18n/` | Words (mn, en) and the language the app speaks now, how a day is written (`dates.ts`) and the handicap marks (`marks.ts`, see `docs/handicap-terms.md`) |
 | `test/` | `node --test` |
 
 Shared logic (formats, GHIN®, sign-in helpers, game times, the games
 list's rules, a game's card and how a hole is entered on it, how a forecast
-is read, what making a game means, how a score card's contests are ranked, a
-QR code, where a hole's map opens, how a member's notices are counted and
+is read, what making a game means, who sits where in a game and what
+joining or leaving one means, how a score card's contests are ranked, a QR
+code, where a hole's map opens, how a member's notices are counted and
 folded into rows) comes from `packages/core` as
 `@ubgolf/core/<module>`; V1 uses the same files.
 
@@ -63,7 +64,11 @@ folded into rows) comes from `packages/core` as
   green fee on a booked tee time and the organiser's booking code; the
   flights with each player's card so far; the waiting list; the weather at
   tee time; notes; invitations. Following a player and the share sheet
-  work here.
+  work here, and so do **joining the game and leaving it**. **What they
+  change is real** — see «Joining a game and leaving it» below.
+- 04b · Нэгдэх ба төлбөр (`/join/[id]`): the step before joining a game
+  with a tee time booked at the club — the game, what a seat costs as the
+  club says it now, how it is paid, and «Нэгдэх».
 - 05 · Тоглолт үүсгэх (`/new-game`, the tab bar's «+»): a game is made in
   three steps — where and when, the format and who plays, everything read
   back. At the club's own course the tee time is picked off the club's
@@ -99,19 +104,17 @@ folded into rows) comes from `packages/core` as
 ## What a V2 screen still hands to V1
 
 The games list, a game's page, a stroke-play game's scorecard and the
-member's notices are read in the app, a game is made in it, and a
-stroke-play game's scores are entered in it. What changes who is in a game
-that exists still opens V1's page in the in-app browser, because in V1 each
-of these writes the roster, the MTBogd tee-time booking and other members'
-notifications together. The other formats' score entry and cards, and the
-printable card, open there too. So does a tournament, and everything the
-club hub and the Account screen lead to but the notices, until each part is
-rebuilt:
+member's notices are read in the app, a game is made in it, a member joins
+one and leaves it in it, and a stroke-play game's scores are entered in it.
+What an organiser does to a game that exists — inviting, adding or removing
+a player, editing, deleting — still opens V1's page in the in-app browser.
+The other formats' score entry and cards, and the printable card, open
+there too. So does a tournament, and everything the club hub and the
+Account screen lead to but the notices, until each part is rebuilt:
 
 | On the screen | Opens in V1 |
 |---|---|
-| «Нэгдэх» (a game's page, an invitation on the home screen and among the notices) | `#/join-pay/{id}` for a booked tee time, else `#/game/{id}` |
-| «Тоглолтоос гарах», «Урих», «Нэмэх» | `#/game/{id}` |
+| «Урих», «Нэмэх» | `#/game/{id}` |
 | The pencil in the header | `#/edit/{id}` |
 | «Оноо оруулах» and the home card's «Оноо руу», when the game is not stroke play | `#/gscore/{id}/{flight}` |
 | «2D» and «3D» on score entry | the hole on the course's map (`course.ubgolf.club`) |
@@ -182,9 +185,12 @@ From the top:
   member is not in it, playing or on the waiting list. The card names who
   asked (the latest to ask) and shows the game *as it stands now*: it is
   read live, so a game that was moved, or has filled, says so. Pressing the
-  card's words opens the game's page. **«Нэгдэх»** opens V1's page for
-  joining, as everywhere in the app (the table above); once the member is
-  in the game the card goes by itself. **«Татгалзах»** removes the
+  card's words opens the game's page. **«Нэгдэх»** writes nothing by
+  itself, as V1's does not: for a game with a tee time booked it opens the
+  step before joining (04b), for any other the game's page, where the
+  member joins at one press — see «Joining a game and leaving it». Either
+  way the invitation is marked read. Once the member is in the game the
+  card goes by itself. **«Татгалзах»** removes the
   invitation at one press — nobody is told, as in V1. The home screen's
   invitations are these same cards.
 - **A day at a time**, the newest first: «Өнөөдөр · Баасан 5/15», «Өчигдөр ·
@@ -258,7 +264,10 @@ Where it parts from the design (02), and from V1:
   Mongolian sentence what happened comes last («… тоглолтоос гарлаа»).
 - **History is kept** — V1 has none: there a notice is gone once opened.
   How long it should be kept is asked in the plan (Screen decisions, 02).
-- **«Нэгдэх» does not join in the app** yet; it opens V1's page.
+- **«Нэгдэх» on an invitation is not the join itself.** It leads to the
+  game's page, or to the step before a booked tee time, and the join is
+  made there — V1's leads to its game page the same way. Whether one press
+  on the card should join is asked in the plan (Screen decisions, 04b).
 - **An invitation is timed by the game's date as it was sent.** If the
   organiser moves the game to a later day, the invitation leaves the list
   at the old start, as in V1 — V1 tells only the players of a change. The
@@ -269,6 +278,192 @@ Where it parts from the design (02), and from V1:
 - **Back from a game opened from a notice** leads to the games list, as it
   does from the home screen: a game's page lives in «Тоглох». The notices
   are still open under the Account tab.
+
+## Joining a game and leaving it (04, 04b)
+
+**It is real.** There is no test system behind the app. Joining and leaving
+change the roster of a game every member sees, in the database V1 uses; the
+others in the game are sent a notification each time; and on a game with a
+tee time booked, the club's booking system is sent the game's players — a
+list that replaces the one the club holds for that booking. All of it was
+tried with the data layer replaced, never against a real game and never
+against the club's system, which has no test side. To try it on a phone,
+make a game of your own with «Захиалгагүй үүсгэх» or at the other course,
+join and leave it from a second member's account, and delete the game in V1
+afterwards.
+
+The rules are V1's, in two files of `packages/core`:
+
+- `game-roster.js` — who sits where. A joiner takes a seat in the first
+  flight with room and, with none, the end of the waiting list. When a
+  player leaves, each free seat goes to whoever has waited longest, and a
+  flight left with nobody is dropped (the first always stays). The roster
+  closes an hour after the tee time. V1's own page now makes these two
+  moves with this file (`handleJoin`, `handleLeave`, `handleAddPlayer`,
+  `handleRemovePlayer`), so the two cannot seat a player differently.
+- `game-join.js` — the order of things, pure: the clock, the reads, the
+  writes and the club's system are passed in. `scripts/test-game-join.mjs`
+  keeps V1's own lines as they stood on 2026-12-07 — the roster entry, the
+  notice, who is told, the list the club is sent, the log line — and checks
+  the file against them. V1's page still carries its own lines for the
+  order: a rule changed there is changed in that file too.
+
+**Joining**, in order (`joinGame`; `src/data/roster.ts` puts the database
+and the club's system behind it):
+
+1. The phone must reach the database — now, or within three seconds. With
+   no connection nothing is sent and the member is told so. The database's
+   client would otherwise hold the join and make it whenever the connection
+   came back, with nobody looking.
+2. The member's other games are read. One within two hours of this one
+   refuses the join — even a place on the waiting list — and says when it
+   is («Та 09:20-д өөр тоглолттой тул 2 цагийн дотор өөр тоглолтод нэгдэх
+   боломжгүй.»).
+3. The member is put into the game on the database's own copy of it, all or
+   nothing (a transaction: `changeRoster` in `src/data/games.ts`). Where
+   they sit is decided on the game as it is at that moment, not as the
+   phone last saw it: if someone took the last seat a moment before, the
+   member lands on the waiting list; if the game was deleted or its roster
+   closed meanwhile, nothing is written and the screen says which. Nothing
+   is drawn before the database has taken it.
+4. Everyone else in the game, seated or waiting, is told («Б. Тэмүүлэн
+   тоглолтод нэгдлээ»): the record V1 writes under their notifications,
+   from which the server sends the phone's notification.
+5. With a seat, the member comes off the waiting list of any other game
+   within two hours of this one — they could not play both.
+6. With a seat on a booked tee time, the club's booking is sent the game's
+   players, and the outcome is written on the game's booking log
+   (`players_sync_ok`, `players_sync_failed`), as V1 writes it. This is the
+   one answer the screen waits for, 70 seconds at most.
+
+**Leaving** asks first — «Тоглолтоос гарах уу?», with what is given up: the
+seat, the name on the tee-time booking when there is one, the place on the
+waiting list; and, when somebody waits, that the first of them takes the
+seat. Then (`leaveGame`) the same connection check and the same kind of
+write; those still in the game are told («… тоглолтоос гарлаа»); and a seat
+given up on a booked tee time sends the club the players again, the one who
+moved up among them. Leaving a waiting list changes no seat, so the club is
+sent nothing.
+
+**The list the club is sent** (`bookingPlayersFor`): the players in the
+game's flights, one seat each, named and phoned from their own records,
+which are read then and there (`loadBookingPeople` in
+`src/data/members.ts` — the one place the app reads another member's
+private half, as V1's page does, and nothing read there is shown or kept).
+The club knows a seat by its phone number; a member's price and a payment
+already made hang on it. So if one of those records cannot be read, nothing
+is sent at all. Once the list is sent the game is read again, and if
+someone else joined or left in the meantime it is sent again, three times
+at most: two lists sent at nearly the same moment can reach the club in
+either order. A booking the club has cancelled is sent nothing.
+
+**On a game's page.** «Нэгдэх» stands above the flights for a member who
+is not in the game, until an hour after the tee time; on a game with no
+free seat it says «Хүлээлгийн жагсаалтад орох». A game with no tee time
+booked — or one whose booking the club cancelled — is joined at that one
+press. A game with a booking the club still holds opens the step below
+first. «Тоглолтоос гарах» is at the foot of the page. While a change is on
+its way its button turns and says «Нэгдэж байна…» or «Гарч байна…», then
+«Клубт мэдэгдэж байна…» once the member's place is changed and only the
+club is waited for; after 8 seconds a line adds that the network is slow.
+One change to a game is made at a time from a phone: a second press while
+one is on its way is not a second change, and from another screen it is
+answered «Өмнөх өөрчлөлт дуусаагүй байна. Түр хүлээгээд дахин оролдоно
+уу.». Why a change did not happen is said beside the button that asked for
+it. What became of the roster is never taken from the answer: the page
+reads the game live and shows it as the database has it.
+
+**04b · Нэгдэх ба төлбөр** (`/join/[id]`, over the tabs with no bottom
+bar). It is V1's payment step. From the top: the game in three lines — the
+day and the tee time, the course, the round, the format and the organiser —
+with the first four seated players' initials and the seats («3/4»; «Дүүрсэн»
+over them when none is free). On yellow, what one seat costs, asked of the
+club when the step opens and only read (`loadSeatPrice` in
+`src/data/booking.ts`, the two reads V1's step makes): «Таны green fee» and
+the price; under it «Клубын гишүүн бол» and a club member's price when the
+club names another; «Нийт дүн» alone for a booking from the days of one
+flat price; «Үнийг клубээс асууж байна…» until the club answers; and, when
+it does not or names no price, «Үнийг клубээс уншиж чадсангүй. Clubhouse
+дээр лавлана уу.» — the member can still join. Then what joining does to
+the booking, and (but for a flat price) that every player pays their own
+green fee. Then how the seat is paid: «Clubhouse-д төлөх» is the only
+choice, and «QPay» is drawn but cannot be chosen («Удахгүй»), as in the
+wizard — paying a tee time by QPay is switched off in V1 too. At the bottom
+edge, «Болих» and «Нэгдэх»; for a game with no free seat the yellow tile
+says the member will wait and is added to the booking when a seat comes
+free, and the buttons are «Хүлээлгийн жагсаалтад орох» with «Болих» under
+it.
+
+Nothing is written before «Нэгдэх» is pressed. How the seat is to be paid
+is kept with the member's place in the game (`paymentMethod: 'clubhouse'`),
+as V1 keeps it. Once the join is made the step goes and the game's page is
+there, in «Тоглох» with the list under it. While the join is on its way the
+step stays as it stood when the button was pressed and cannot be left. The
+way out reads «Хаах» then, not «Болих», and can be pressed after 8 seconds,
+when a line says «Хаасан ч нэгдэх хүсэлт цуцлагдахгүй.»: a join that was
+sent is made. A step opened for a game the member is already in gives way
+to the game's page; one opened after the roster closed says so and offers
+«Хаах».
+
+**When the club was not told.** The game is changed and the booking is not:
+the member has a seat the club does not know of, or has left one the club
+still holds for them. Nothing undoes the join or the leave. The failure is
+on the game's booking log, where V1 writes it too, and the page reads it
+from there (`bookingSyncFailed`), so it is said on any phone and survives
+the app being closed: a yellow tile, «Клубын захиалга шинэчлэгдээгүй», with
+«Дахин илгээх», which makes the list anew from the game as it is now and
+sends it. It is shown to the organiser, to an admin, and to each member
+whose own change has not reached the club — still in the game or not —
+until a list arrives, sent from the app or from V1.
+
+Where it parts from V1's page, on purpose:
+
+- **Two members joining at once.** V1 writes back the roster its page last
+  saw, so one of the two can be lost. The app changes the database's own
+  copy, and neither is.
+- **Leaving is asked about first.** V1 leaves at one press.
+- **«Хүлээлгийн жагсаалтад орох»** on a game with no free seat. V1's button
+  says «Нэгдэх» whatever happens next.
+- **The club is sent real names and numbers or nothing** (above). V1 sends
+  whatever names the page happens to hold; a player sent without a number
+  is a guest to the club, at a guest's price.
+- **Nothing is sent** for a booking the club cancelled, or after leaving a
+  waiting list. V1 sends the list in both cases.
+- **A failed sending is said on the page** until it is put right. V1 says
+  it once, in a toast, to whoever made the change.
+- **The roster is read whatever shape the database hands it back in.** A
+  flight emptied while a later one has players comes back with a gap, and
+  V1's lines then put a joiner on the waiting list of a game with free
+  seats, or stopped with an error. Both apps seat and unseat through
+  `rosterOf` now.
+
+Where it parts from the design (04b):
+
+- **No QPay block** — the bank buttons and the QR code — until paying a
+  seat by QPay is switched on.
+- **The price is the club's answer**, so the tile has states the design
+  does not draw: being asked, not known, a club member's price, a flat
+  total.
+- **Not in the design**: the waiting-list form of the step, the question
+  before leaving, the tile about the club's booking, and the lines about a
+  slow network.
+- **On a phone narrower than the design** (under 350 points) the words of
+  «Хүлээлгийн жагсаалтад орох» are set a size smaller, and the summary's
+  last line takes a second line rather than cut the organiser's name.
+
+What is not there yet:
+
+- **«Таны green fee» on the game's page after a join made in the app.** The
+  page shows what the game records of the booking's money (`bookingQuote`),
+  and it is V1's game page that asks the club and writes it there. So a
+  member who joined in the app sees their fee on the step, and on the page
+  only once somebody in the game has opened it in V1. The app asking the
+  club itself is the next step.
+- **What the organiser does to a roster** — inviting, adding, removing or
+  moving a player — is still V1's page.
+- **A member who gets a seat because someone left** is told only that the
+  other left («… тоглолтоос гарлаа»), as in V1. A notice of their own is a
+  new kind of notice, which the server would have to know.
 
 ## Making a game (05)
 
@@ -782,8 +977,23 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   while the screen is open; a write that is refused; a database clock that
   is never heard from, and one three days behind the phone's; records that
   are not notices; long names and a long list of changes; more than 99
-  unread. The in-app browser behind «Нэгдэх» and a tournament's row, and
-  the phone's back gesture, were not.
+  unread. The in-app browser behind a tournament's row, and the phone's
+  back gesture, were not.
+- **Joining and leaving were not tried on a phone, and have changed no
+  real game.** The game's page, the step before a booked tee time and the
+  invitations were driven in a browser with the data layer replaced, at
+  390 and 360 points wide (the step and a full game's page at 320 too), in
+  both languages: a join at one press and one through the step; every
+  price the club can answer with, and no answer; a full game and its
+  waiting list; another game within two hours; no connection; a slow
+  database and a slow club; a write the database refuses; a game deleted,
+  and a roster that closes, between opening and pressing; the last seat
+  taken a moment before; the club refusing the list, and sending it again;
+  members' records that cannot be read; leaving a seat with somebody
+  waiting, leaving a waiting list, leaving as the last player and as the
+  organiser; three presses at once. The club's booking system was not
+  called. The phone's back gesture and back button on the step were not
+  tried.
 - **The bottom bar's rolling ball** (the design's notch under the chosen
   tab) is not built; the bar is plain navy.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,

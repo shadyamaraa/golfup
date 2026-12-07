@@ -16,6 +16,7 @@ import { openV1 } from '../../data/web';
 import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, scoreTarget, seesHandicapIndex, upcoming } from '../../home/home-model';
 import { getLang, t } from '../../i18n';
 import { MARK } from '../../i18n/marks';
+import type { InviteCard } from '../../notices/notices-model';
 import { useNotices } from '../../notices/use-notices';
 import { color, font } from '../../theme/tokens';
 import { Button, T, Tile } from '../../ui/kit';
@@ -57,6 +58,15 @@ export default function Home() {
   const firstName = member?.firstName || member?.username || member?.name || '';
   // A game's page lives in the «Тоглох» tab: it opens there, over the list, so «back» leads to the list.
   const openGame = (gameId: string) => router.push({ pathname: '/play/[id]', params: { id: gameId } }, { withAnchor: true });
+  // «Нэгдэх» on an invitation joins nothing by itself, as in V1: it leads to
+  // where the game is joined — its page, or for a game with a tee time booked
+  // the step that shows what the seat costs (04b). The invitation has been
+  // seen by then.
+  const joinFrom = (invite: InviteCard) => {
+    readFold(invite.fold);
+    if (invite.joinStep === 'pay') router.push({ pathname: '/join/[id]', params: { id: invite.gameId } });
+    else openGame(invite.gameId);
+  };
   // While it is being played the card leads to the scores of the member's
   // own flight: score entry (09) for stroke play, V1's page for any other
   // format. Any other time, to the game's page.
@@ -105,8 +115,7 @@ export default function Home() {
               <T kind="small" numberOfLines={1}>{[dayLabel(card.date, new Date(now), words, lang), card.time, card.place].filter(Boolean).join(' · ')}</T>
             </View>
             <View style={[s.row, { gap: 6 }]}>
-              {/* Joining is still V1's: its page opens over the app. The invitation has been seen by then. */}
-              <Button label={t('join')} onPress={() => { readFold(card.fold); openV1(card.joinPath).catch(() => {}); }} />
+              <Button label={t('join')} onPress={() => joinFrom(card)} />
               <Pressable accessibilityRole="button" accessibilityLabel={t('decline')} onPress={() => decline(card.ids)} style={s.iconBtn}>
                 <CloseIcon color={color.muted} />
               </Pressable>

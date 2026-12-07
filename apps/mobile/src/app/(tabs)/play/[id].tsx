@@ -1,26 +1,36 @@
 // 04 · Тоглолтын хуудас — one game. Blocks, in order (screen decisions): the
 // navy header (day, tee time, course, format, organiser; share and edit);
-// what waits on the member (a place on the waiting list, their green fee);
-// the organiser's booking code; the flights, the member's own opened; the
-// waiting list; the weather at tee time, one line that opens into the hours
-// of the round; the organiser's notes; the invitations (the organiser's own
-// list); the scorecard and the food order; leaving.
+// what waits on the member (a place on the waiting list, their green fee, a
+// tee-time booking the club has not been told a change of); the organiser's
+// booking code; joining; the flights, the member's own opened; the waiting
+// list; the weather at tee time, one line that opens into the hours of the
+// round; the organiser's notes; the invitations (the organiser's own list);
+// the scorecard and the food order; leaving.
 //
 // The page is read live and follows V1's rules for what a member may do
 // (src/play/game-model.ts). Following a player is done here, and a
 // stroke-play flight's scores are entered on the app's own screen (09).
-// Joining, leaving, inviting, adding a player and editing still happen on
-// V1's page, which these buttons open: each of them writes the roster, the
-// tee-time booking and other members' notifications together. So does score
-// entry of the other formats.
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+//
+// Joining and leaving are done here too, and they are real: the roster is
+// changed, the others in the game are told, and a tee-time booking is given
+// the game's players (src/data/roster.ts). A game with no tee time booked is
+// joined at one press, as on V1's page; one with a booking goes through the
+// step that shows what the seat costs (04b, /join/[id]). Leaving asks first.
+// What the page shows afterwards is the game itself, read live — nothing is
+// drawn ahead of the database.
+//
+// Inviting, adding a player and editing still happen on V1's page, which
+// those buttons open. So does score entry of the other formats.
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WEATHER_SOURCE } from '@ubgolf/core/weather';
+import { MainButton, SideButton, Trouble } from '../../../create/parts';
 import { BUILTIN_CIRCLES, loadCircles, type Circle } from '../../../data/circles';
 import { onGame, type Game } from '../../../data/games';
 import { follow, loadMembers, onFollowers, onFollows, unfollow, type PublicMember } from '../../../data/members';
+import { join, leave, resendPlayers } from '../../../data/roster';
 import { useSession } from '../../../data/use-session';
 import { getForecast, type Forecast } from '../../../data/weather';
 import { V1_URL, openV1, openWeb } from '../../../data/web';
@@ -28,12 +38,15 @@ import { getLang, t } from '../../../i18n';
 import { dayHeading, dayLine } from '../../../i18n/dates';
 import { money } from '../../../i18n/money';
 import { gamePage, memberIdsOf, shareText, type Flight, type PlayerRow } from '../../../play/game-model';
+import { refusalText } from '../../../play/join-model';
 import { scorecardPath } from '../../../play/scorecard-model';
 import { wantsWeather, weatherBlock, type WeatherBlock } from '../../../play/weather-model';
 import { scoreEntryPath } from '../../../score/score-model';
 import { color, font, touch } from '../../../theme/tokens';
 import { BackIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, DropIcon, EditIcon, FoodIcon, LockIcon, PlusIcon, ShareIcon, SkyIcon, StarIcon, WindIcon } from '../../../ui/icons';
 import { Button, IconButton, Initials, T, Tag, Tile } from '../../../ui/kit';
+import { Dialog, Overlay } from '../../../ui/sheet';
+import { useSlow } from '../../../ui/use-slow';
 
 export default function GameScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -50,8 +63,24 @@ export default function GameScreen() {
   const [opened, setOpened] = useState<Record<number, boolean>>({});
   const [forecast, setForecast] = useState<{ of: string; data: Forecast | null } | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  // The member's own change to the roster that is on its way, if one is.
+  const [busy, setBusy] = useState<'join' | 'leave' | null>(null);
+  // Each such change is a run: a wait of its own, slow or not.
+  const [run, setRun] = useState(0);
+  const slow = useSlow(busy !== null, run);
+  // Why the last one did not happen, said where it was asked for.
+  const [trouble, setTrouble] = useState<{ at: 'join' | 'leave'; text: string } | null>(null);
+  // The question before leaving, and what the member stood to give up when it was asked.
+  const [asking, setAsking] = useState<'seat' | 'waiting' | null>(null);
+  // The club being sent the game's players once more.
+  const [resending, setResending] = useState(false);
+  const [resendTrouble, setResendTrouble] = useState<string | null>(null);
+  const changing = useRef(false);
+  const sending = useRef(false);
+  const alive = useRef(true);
   const memberId = member?.id;
 
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => onGame(gameId, setGame), [gameId]);
   useEffect(() => (memberId ? onFollows(memberId, setFollows) : undefined), [memberId]);
   useEffect(() => (memberId ? onFollowers(memberId, setFollowers) : undefined), [memberId]);
@@ -118,6 +147,69 @@ export default function GameScreen() {
   // A flight is open when the member opened it; left alone, their own flight is, and a game's only flight.
   const isOpen = (f: Flight) => opened[f.n] ?? (f.mine || page.flights.length === 1);
 
+  // Joining and leaving, for real. One at a time; the button that asked says
+  // so until the answer comes — the club's too, when a tee time is booked.
+  // What became of the roster is not taken from the answer: the page reads
+  // the game live, and shows it as the database has it.
+  const change = async (what: 'join' | 'leave') => {
+    if (changing.current || !member) return;
+    changing.current = true;
+    setTrouble(null);
+    setRun(r => r + 1);
+    setBusy(what);
+    try {
+      const out = what === 'join' ? await join({ me: member, game }) : await leave({ me: member, game });
+      if (!alive.current || out.ok) return;
+      const text = refusalText(out, t);
+      if (text) setTrouble({ at: what, text });
+      // The page looks at the clock once a minute; a refusal on the clock is shown now.
+      if (out.why === 'locked') setNow(Date.now());
+    } catch {
+      // The database could not be reached, or the member's other games could not be read: nothing was written.
+      if (alive.current) setTrouble({ at: what, text: t('svErrNetwork') });
+    } finally {
+      changing.current = false;
+      if (alive.current) setBusy(null);
+    }
+  };
+  const pressJoin = () => {
+    if (!page.join) return;
+    if (page.join.step === 'pay') router.push({ pathname: '/join/[id]', params: { id: game.id, from: 'game' } });
+    else change('join');
+  };
+  // The club is sent the players again. Whether it has them now is read from the game's booking log, as the tile is.
+  const resend = async () => {
+    if (sending.current || !member) return;
+    sending.current = true;
+    setResendTrouble(null);
+    setResending(true);
+    try {
+      const sent = await resendPlayers({ me: member, game });
+      if (alive.current && (sent === 'failed' || sent === 'offline')) setResendTrouble(t(sent === 'offline' ? 'offlineError' : 'syncResendFailed'));
+    } catch {
+      if (alive.current) setResendTrouble(t('syncResendFailed'));
+    } finally {
+      sending.current = false;
+      if (alive.current) setResending(false);
+    }
+  };
+  // A change on its way keeps its button until it is answered, wherever the
+  // roster has the member by then: the club is still being told.
+  const joinTile = busy === 'join' || (busy === null && !!page.join);
+  const leaveTile = busy === 'leave' || (busy === null && !!page.leave);
+  // Once the roster has the change, what is still waited for is the club's answer about the tee time.
+  const busyLabel = busy === null ? ''
+    : page.booked && page.joined === (busy === 'join') ? t('tellingClub')
+    : t(busy === 'join' ? 'joining' : 'leavingGame');
+  // The question is asked of the place the member had when they pressed; if that has changed, it is asked again.
+  const leaveAsked = asking !== null && page.leave?.from === asking ? page.leave : null;
+  const leaveText = leaveAsked
+    ? [
+      t(leaveAsked.from === 'waiting' ? 'leaveAskWaiting' : page.booked ? 'leaveAskBooked' : 'leaveAskSeat'),
+      leaveAsked.next ? t('leaveAskNext') : null,
+    ].filter(Boolean).join(' ')
+    : '';
+
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
       <View style={[s.header, { paddingTop: top }]}>
@@ -165,6 +257,17 @@ export default function GameScreen() {
           </Tile>
         )}
 
+        {page.syncFailed && (
+          <Tile tone="ask">
+            <View style={{ gap: 2 }}>
+              <Text style={s.tileTitle} accessibilityRole="header">{t('syncFailedTitle')}</Text>
+              <T kind="small" style={{ color: color.ink }}>{t('syncFailedText')}</T>
+            </View>
+            {resendTrouble ? <Trouble text={resendTrouble} /> : null}
+            <Button kind="outline" label={t(resending ? 'syncResending' : 'syncResend')} busy={resending} onPress={resend} />
+          </Tile>
+        )}
+
         {page.bookingCode && (
           <Tile>
             <View style={s.codeRow}>
@@ -176,8 +279,15 @@ export default function GameScreen() {
 
         {page.notice && <Tile><T kind="muted">{t(page.notice)}</T></Tile>}
 
-        {page.can.join && (
-          <Tile><Button label={t('join')} onPress={() => openV1(page.joinPath)} /></Tile>
+        {joinTile && (
+          <Tile>
+            {trouble?.at === 'join' ? <Trouble text={trouble.text} /> : null}
+            <Button
+              label={busy === 'join' ? busyLabel : t(page.join?.to === 'waiting' ? 'joinWaitlist' : 'join')}
+              busy={busy === 'join'} onPress={pressJoin}
+            />
+            {slow && busy === 'join' ? <Text style={s.slow} accessibilityLiveRegion="polite">{t('slowNetwork')}</Text> : null}
+          </Tile>
         )}
 
         <View style={s.shelf}>
@@ -295,12 +405,29 @@ export default function GameScreen() {
           />
         </View>
 
-        {page.can.leave && (
-          <Tile><Button kind="danger" label={t('leaveGame')} onPress={() => openV1(`/game/${game.id}`)} /></Tile>
+        {leaveTile && (
+          <Tile>
+            {trouble?.at === 'leave' ? <Trouble text={trouble.text} /> : null}
+            <Button
+              kind="danger"
+              label={busy === 'leave' ? busyLabel : t('leaveGame')}
+              busy={busy === 'leave'} onPress={() => setAsking(page.leave?.from ?? null)}
+            />
+            {slow && busy === 'leave' ? <Text style={s.slow} accessibilityLiveRegion="polite">{t('slowNetwork')}</Text> : null}
+          </Tile>
         )}
 
         <Text style={s.foot}>{t(page.scoreIn === 'app' ? 'rosterOnWeb' : 'actionsOnWeb')}</Text>
       </ScrollView>
+
+      <Overlay onClose={() => setAsking(null)}>
+        {leaveAsked ? (
+          <Dialog title={t('leaveAsk')} text={leaveText} onClose={() => setAsking(null)}>
+            <MainButton label={t('leaveYes')} onPress={() => { setAsking(null); change('leave'); }} />
+            <SideButton wide label={t('notNow')} onPress={() => setAsking(null)} />
+          </Dialog>
+        ) : null}
+      </Overlay>
     </View>
   );
 }
@@ -469,5 +596,6 @@ const s = StyleSheet.create({
   wxHourTemp: { fontFamily: font.display, fontSize: 16, lineHeight: 18, color: color.ink, fontVariant: ['tabular-nums'] },
   wxSource: { alignSelf: 'flex-start', paddingVertical: 8 },
   wxSourceText: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, textDecorationLine: 'underline' },
+  slow: { fontFamily: font.textMedium, fontSize: 12, lineHeight: 16, color: color.muted },
   foot: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, paddingHorizontal: 16, paddingTop: 4 },
 });

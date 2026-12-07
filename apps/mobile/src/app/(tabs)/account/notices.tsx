@@ -9,9 +9,10 @@
 // opens what it is about: a game's page in the app, or a page that is still
 // V1's (a tournament, coaching).
 //
-// «Нэгдэх» opens V1's page for joining, as everywhere in the app: joining
-// writes the roster, the tee-time booking and other members' notices
-// together. «Татгалзах» removes the invitation; nobody is told, as in V1.
+// «Нэгдэх» on an invitation joins nothing by itself, as in V1: it leads to
+// where the game is joined — its page, or for a game with a tee time booked
+// the step that shows what the seat costs (04b). «Татгалзах» removes the
+// invitation; nobody is told, as in V1.
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -47,6 +48,12 @@ export default function NoticesScreen() {
     else openV1(target.path).catch(() => {});
   };
   const press = (row: NoticeRow) => { readFold(row.fold); open(row.target); };
+  // The invitation has been seen by the time its game is being joined.
+  const join = (card: InviteCard) => {
+    readFold(card.fold);
+    if (card.joinStep === 'pay') router.push({ pathname: '/join/[id]', params: { id: card.gameId } });
+    else open({ to: 'game', id: card.gameId });
+  };
   const empty = loaded && list.invites.length === 0 && list.days.length === 0;
 
   return (
@@ -75,7 +82,7 @@ export default function NoticesScreen() {
               <Invite
                 key={card.gameId} card={card} lang={lang} today={today}
                 onOpen={() => { readFold(card.fold); open({ to: 'game', id: card.gameId }); }}
-                onJoin={() => { readFold(card.fold); openV1(card.joinPath).catch(() => {}); }}
+                onJoin={() => join(card)}
                 onDecline={() => decline(card.ids)}
               />
             ))}

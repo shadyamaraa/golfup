@@ -2,7 +2,7 @@
 // «Блокуудын ялгарал»): grey ground, white tiles edge to edge with a title,
 // a yellow tile only for what waits on the member, navy only for live play.
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type PressableProps, type TextProps, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableProps, type TextProps, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, font, radius, space, touch } from '../theme/tokens';
 
@@ -40,15 +40,23 @@ export function T({ style, kind = 'body', ...rest }: TextProps & { kind?: 'body'
   return <Text {...rest} style={[s[kind], style]} />;
 }
 
-export function Button({ label, kind = 'primary', ...rest }: PressableProps & { label: string; kind?: 'primary' | 'outline' | 'link' | 'danger' }) {
+/**
+ * `busy`: what the button asked for is on its way. It turns, says so in its
+ * label (the caller gives it the words) and cannot be pressed again.
+ */
+export function Button({ label, kind = 'primary', busy = false, ...rest }: PressableProps & {
+  label: string; kind?: 'primary' | 'outline' | 'link' | 'danger'; busy?: boolean;
+}) {
   const ink = kind === 'primary' ? color.white : kind === 'link' ? color.navy : kind === 'danger' ? color.red : color.ink;
   return (
     <Pressable
       accessibilityRole="button"
       {...rest}
-      style={({ pressed }) => [s.btn, (kind === 'outline' || kind === 'danger') && s.btnOutline, kind === 'danger' && { borderColor: color.red }, kind === 'link' && s.btnLink, pressed && { opacity: 0.8 }]}
+      {...(busy ? { disabled: true, accessibilityState: { disabled: true, busy: true } } : null)}
+      style={({ pressed }) => [s.btn, (kind === 'outline' || kind === 'danger') && s.btnOutline, kind === 'danger' && { borderColor: color.red }, kind === 'link' && s.btnLink, busy && s.btnBusy, pressed && { opacity: 0.8 }]}
     >
-      <Text style={[s.btnText, { color: ink }]}>{label}</Text>
+      {busy ? <ActivityIndicator color={ink} /> : null}
+      <Text style={[s.btnText, { color: ink }, busy && { flexShrink: 1 }]} numberOfLines={busy ? 1 : undefined}>{label}</Text>
     </Pressable>
   );
 }
@@ -120,5 +128,6 @@ const s = StyleSheet.create({
   btn: { minHeight: touch, borderRadius: radius.button, backgroundColor: color.navy, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
   btnOutline: { backgroundColor: color.white, borderWidth: 1, borderColor: color.field },
   btnLink: { backgroundColor: 'transparent', paddingHorizontal: 0 },
+  btnBusy: { flexDirection: 'row', gap: 8 },
   btnText: { fontFamily: font.textBold, fontSize: 14, color: color.white },
 });

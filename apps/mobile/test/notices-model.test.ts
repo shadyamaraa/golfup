@@ -63,7 +63,7 @@ test('the invitation: who asked and when, and the game as it stands now', () => 
     gameId: 'g_inv', fold: 'g:g_inv', ids: ['i1'], name: 'Ганзориг',
     at: at('2026-05-15T10:05:00'), day: '2026-05-15', clock: '10:05', unread: true,
     date: '2026-05-16', time: '10:40', place: 'Chinggis Khaan Golf Course',
-    taken: 3, slots: 4, joinPath: '/game/g_inv',
+    taken: 3, slots: 4, joinStep: 'press',
   });
 });
 
@@ -312,8 +312,11 @@ test('the card shows the game as it stands: moved, fuller, a booked tee time', (
   const [card] = list([invite('i', 'g_1')], { g_1: g }).invites;
   assert.deepEqual([card.date, card.time, card.place], ['2026-05-18', '07:10', 'Mt Bogd Golf Club']);
   assert.deepEqual([card.taken, card.slots], [5, 8]);
-  // A booked tee time asks for the seat's payment first.
-  assert.equal(card.joinPath, '/join-pay/g_1');
+  // A booked tee time shows what the seat costs first.
+  assert.equal(card.joinStep, 'pay');
+  // One the club has cancelled has no seat to pay for: the game is joined on its page.
+  const [gone] = list([invite('i', 'g_1')], { g_1: { ...g, bookingCancelled: true } }).invites;
+  assert.equal(gone.joinStep, 'press');
 });
 
 test('several invitations: the soonest game first', () => {

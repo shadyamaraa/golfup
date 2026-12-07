@@ -137,10 +137,12 @@
         read, and stays while unread. The two numbers are
         `CLEAR_AFTER_START_MS` and `KEEP_READ_MS` in
         `apps/mobile/src/notices/notices-model.ts`.
-      - **«Нэгдэх» opens V1's page**, it does not join at one press: the
-        plan's other question. Joining writes the roster, the club's
-        tee-time booking and other members' notices together, and is
-        still V1's everywhere in the app.
+      - **«Нэгдэх» on an invitation does not join at one press**: the
+        plan's other question. Since 2026-12-07 joining is the app's own
+        (the entry below), and the card's button leads to where the join
+        is made — the game's page, or the step before a booked tee time —
+        as V1's leads to its game page. Should one press on the card
+        join a game that has no tee time booked?
       - **«Татгалзах» tells nobody**, as in V1, and does not ask first.
         Should the organiser be told?
       - **V1's bell counts what was read in the app**, until V1 removes
@@ -168,8 +170,72 @@
         until its game starts (before: until a day after), and turning
         it down removes every invitation to that game.
       - On a real phone, still to try: the whole screen — it has marked
-        or removed no real notice yet — the in-app browser behind
-        «Нэгдэх» and a tournament's row, and the back gesture.
+        or removed no real notice yet — the in-app browser behind a
+        tournament's row, and the back gesture.
+- [ ] V2, joining a game and leaving it — for the owner to decide
+      (2026-12-07; see `apps/mobile/README.md`, «Joining a game and
+      leaving it»):
+      - **Pay first, or the seat first**, once paying a tee time by QPay
+        is switched on (the plan's question for 04b). Built: the seat
+        first, paid at the clubhouse, as V1 does today; «QPay» is drawn
+        as «Удахгүй».
+      - **«Таны green fee» on the game's page after a join made in the
+        app** appears only once somebody in the game has opened its page
+        in V1: it is V1's page that asks the club what the booking costs
+        and who has paid, and writes the answer on the game
+        (`bookingQuote`). The app asking the club itself is the next
+        step planned.
+      - **The last player leaving a booked game** sends the club an
+        empty list of players, in V1 and in V2; the booking itself
+        stays. Should the booking be cancelled then, or the last player
+        be told to delete the game instead?
+      - **The organiser leaving their own booked game**: the booking
+        stays in their name at the club, in V1 and in V2, though they no
+        longer play. Wanted so?
+      - **A member who gets a seat because someone left** is told only
+        «… тоглолтоос гарлаа», and is added to the club's booking with
+        no word of what the seat costs. A notice of their own («Та
+        суудалтай боллоо») is a new kind of notice: the server's push
+        wording (`functions/`) would have to know it, which is a change
+        and a deploy for the owner to ask for.
+      - **The function that sends the club the players** (`/api/sync-players`,
+        `syncBookingPlayers` in `functions/index.js`) passes on whatever
+        list it is handed, from anyone: it does not ask who is calling
+        and does not look at the game's roster. Two phones sending at
+        nearly the same moment can leave the club with the older list;
+        the app sends again when it sees the roster moved under it
+        (three times at most). Making the list on the server from the
+        game itself would close both: a change to `functions/` and a
+        deploy, the owner's to ask for.
+      - **V1's agreement dialog** («Та нөхцөлийг зөвшөөрч байна уу?»,
+        with the game's description; `showJoinConfirmModal` in
+        `src/app.js`) is not called from anywhere in V1, so the app has
+        none either. Wanted before joining?
+      - **Asking before leaving** and **«Хүлээлгийн жагсаалтад орох»** on
+        a full game are the app's own (V1 leaves at one press and its
+        button always says «Нэгдэх»). Should V1 follow?
+      - On a real phone, still to try: all of it — no real game has been
+        joined or left from the app, and the club's booking system has
+        not been called.
+- [ ] V1 join and leave, found while V2's were built (2026-12-07). V1's
+      page now seats and unseats by the shared rule
+      (`packages/core/src/game-roster.js`), which also reads a roster
+      the database hands back with a gap in it; the rest is left as it
+      was. Decide whether V1 follows V2:
+      - V1 saves the whole roster as its page last saw it
+        (`store.saveGame`), so of two members who join at nearly the same
+        moment one can be lost. V2 changes the database's own copy in a
+        transaction.
+      - V1 sends the club the names its page happens to hold; a player
+        whose record it has not read goes without a phone number, which
+        the club reads as a guest at the guest's price. V2 reads the
+        records first and sends nothing if one cannot be read.
+      - V1 sends the players for a booking the club has cancelled, and
+        again after a member leaves a waiting list, where no seat
+        changed. V2 sends neither.
+      - A sending that failed is said once, in a toast, to whoever made
+        the change. V2 keeps it on the game's page for the organiser, an
+        admin and that member until a list arrives.
 - [ ] V1 bell: a notice whose game's date or time cannot be read is listed
       under the bell but not counted on it (`activeNoticeCount` against
       `noticeExpired`, `packages/core/src/notices.js`, which keeps both as

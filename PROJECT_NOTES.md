@@ -180,16 +180,40 @@ Everything is in `docs/course-map.md`.
   (`packages/core/src/handicap.js`), directly or through another shared
   module, or touch `users/{id}/hcpIndex`; a test there checks it. What a
   round is played off once a handicap is known is in `strokes.js`.
-- V2 screens so far: sign-in, Нүүр, Тоглох (games list, a game's page),
-  making a game in three steps (`/new-game`), a stroke-play game's score
-  entry (`/score/[id]`) and its scorecard (`/play/scorecard/[id]`, read
-  only), the club hub (the «Клуб» tab), Account and the member's notices
-  (`/account/notices`). What changes who is in a game that exists still
-  opens V1's page, as do the other formats' score entry and cards, the
-  printable card, a tournament, and everything the hub and Account lead to
-  but the notices (the menu, an order, coaching, the members, the
-  statistics, the profile and its form, the admin console) — the table is
-  in `apps/mobile/README.md`.
+- V2 screens so far: sign-in, Нүүр, Тоглох (games list, a game's page —
+  where a member joins the game and leaves it — and the step before joining
+  a booked tee time, `/join/[id]`), making a game in three steps
+  (`/new-game`), a stroke-play game's score entry (`/score/[id]`) and its
+  scorecard (`/play/scorecard/[id]`, read only), the club hub (the «Клуб»
+  tab), Account and the member's notices (`/account/notices`). What an
+  organiser does to a game that exists (inviting, adding or removing a
+  player, editing, deleting) still opens V1's page, as do the other
+  formats' score entry and cards, the printable card, a tournament, and
+  everything the hub and Account lead to but the notices (the menu, an
+  order, coaching, the members, the statistics, the profile and its form,
+  the admin console) — the table is in `apps/mobile/README.md`.
+- Who is in a game is one set of rules, `packages/core/src/game-roster.js`:
+  a joiner takes the first flight with room, else the end of the waiting
+  list; when a player leaves, a free seat goes to whoever has waited
+  longest and an empty flight is dropped; the roster closes an hour after
+  the tee time. V1's page makes those two moves with it (`handleJoin`,
+  `handleLeave`, `handleAddPlayer`, `handleRemovePlayer`), and it reads a
+  roster whatever shape the database hands it back in (`rosterOf`).
+  `scripts/test-game-roster.mjs` holds it to what V1's lines did.
+- Joining a game and leaving it in V2 go by
+  `packages/core/src/game-join.js`, V1's steps written out apart from any
+  screen: the member's other games are checked, the roster is changed, the
+  others in the game are told, and a seat taken or given up on a booked tee
+  time sends the club the game's players. V1's page still carries its own
+  lines for that order: change one, change the other —
+  `scripts/test-game-join.mjs` holds V1's lines. V2 is stricter on purpose
+  (`apps/mobile/README.md`, «Joining a game and leaving it»): the roster is
+  changed in a transaction, the club is sent names and numbers read from
+  the members' own records or nothing at all, and a sending that failed
+  stays on the game's page — read from `games/{id}/bookingLog`, where V1
+  writes it too — until a list arrives. **These change real rosters, send
+  real notifications and replace the list of players on the club's real
+  booking**: never try them against a game someone is in.
 - A member's notices go by one set of rules,
   `packages/core/src/notices.js`: a notice about a game is over when the
   game starts; several about one game are one row, led by the one that
@@ -243,10 +267,11 @@ Everything is in `docs/course-map.md`.
   still carries the same rules inline: change one, change the other —
   `scripts/test-game-create.mjs` holds the records V1 saved.
 - **V2 has no test system behind it.** It writes to V1's database and books
-  through V1's function: a game made in the app is real, and a tee time
-  picked in it is a booking at the club. Never try the booking against the
-  club's system; `apps/mobile/README.md` («Making a game») says how the
-  wizard was checked instead.
+  through V1's functions: a game made in the app is real, a tee time
+  picked in it is a booking at the club, and a join or a leave on a booked
+  tee time changes the players on that booking. Never try the booking
+  against the club's system; `apps/mobile/README.md` («Making a game»,
+  «Joining a game and leaving it») says how they were checked instead.
 - A game can be for its organiser's followers only: `audience: 'followers'`
   (the owner, 2026-11-29). Only V2 offers the choice; `canSeeGame` hides
   such a game from the others in both apps, and V1's edit page keeps it.

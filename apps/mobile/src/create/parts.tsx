@@ -131,27 +131,39 @@ export function Trouble({ text, children }: { text: string; children?: ReactNode
   );
 }
 
-/** The main button of a bar or a panel: 50 px, navy, its words in capitals, as wide as it is given. Waiting, it says what on. */
-export function MainButton({ label, onPress, disabled = false, busy = false }: { label: string; onPress: () => void; disabled?: boolean; busy?: boolean }) {
+/**
+ * The main button of a bar or a panel: 50 px, navy, its words in capitals, as
+ * wide as it is given. Waiting, it says what on. `tight` sets long words a
+ * size smaller and closer, for a phone too narrow for them as they are.
+ */
+export function MainButton({ label, onPress, disabled = false, busy = false, tight = false }: {
+  label: string; onPress: () => void; disabled?: boolean; busy?: boolean; tight?: boolean;
+}) {
   return (
     <Pressable
       accessibilityRole="button" accessibilityState={{ disabled: disabled || busy, busy }} disabled={disabled || busy} onPress={onPress}
       style={({ pressed }) => [s.main, disabled && !busy && { opacity: 0.5 }, pressed && { opacity: 0.85 }]}
     >
       {busy ? <ActivityIndicator color={color.white} /> : null}
-      <Text style={[s.mainText, busy && { textTransform: 'none', letterSpacing: 0 }]} numberOfLines={1}>{label}</Text>
+      <Text style={[s.mainText, tight && s.mainTight, busy && { textTransform: 'none', letterSpacing: 0 }]} numberOfLines={1}>{label}</Text>
     </Pressable>
   );
 }
 
-/** «Буцах», beside it: 112 px. `wide` is the second answer of a question, as wide as the first. */
-export function SideButton({ label, onPress, disabled = false, wide = false }: { label: string; onPress: () => void; disabled?: boolean; wide?: boolean }) {
+/**
+ * «Буцах», beside it: 112 px. `wide` is the second answer of a question, as
+ * wide as the first. `quiet` is the way out of a step that asks one thing
+ * («Болих» beside «Нэгдэх», as 04b draws it): a thin grey outline, dark words.
+ */
+export function SideButton({ label, onPress, disabled = false, wide = false, quiet = false }: {
+  label: string; onPress: () => void; disabled?: boolean; wide?: boolean; quiet?: boolean;
+}) {
   return (
     <Pressable
       accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-      style={({ pressed }) => [s.side, wide ? s.sideWide : s.sideBeside, disabled && s.disabled, pressed && s.pressed]}
+      style={({ pressed }) => [s.side, quiet && s.sideQuiet, wide ? s.sideWide : s.sideBeside, disabled && s.disabled, pressed && s.pressed]}
     >
-      <Text style={s.sideText} numberOfLines={1}>{label}</Text>
+      <Text style={[s.sideText, quiet && s.sideQuietText]} numberOfLines={1}>{label}</Text>
     </Pressable>
   );
 }
@@ -181,8 +193,11 @@ const s = StyleSheet.create({
   trouble: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.red },
   main: { alignSelf: 'stretch', height: 50, borderRadius: radius.button, backgroundColor: color.navy, paddingHorizontal: 12, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   mainText: { flexShrink: 1, fontFamily: font.textBold, fontSize: 14, letterSpacing: 0.56, color: color.white, textTransform: 'uppercase' },
+  mainTight: { fontSize: 13, letterSpacing: 0 },
   sideBeside: { width: 112 },
   sideWide: { alignSelf: 'stretch' },
   side: { height: 50, borderRadius: radius.button, borderWidth: 1.5, borderColor: color.navy, backgroundColor: color.white, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
   sideText: { fontFamily: font.textBold, fontSize: 14, color: color.navy },
+  sideQuiet: { borderWidth: 1, borderColor: color.field },
+  sideQuietText: { fontFamily: font.textSemi, color: color.ink },
 });

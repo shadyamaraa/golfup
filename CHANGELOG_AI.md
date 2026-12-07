@@ -1,5 +1,90 @@
 # CHANGELOG_AI.md
 
+## 2026-12-07 (V2: joining a game and leaving it)
+
+In the V2 app a member joins a game and leaves it on the game's own page
+(04), and a game with a tee time booked at the club is joined through the
+step that shows what the seat costs first (04b · Нэгдэх ба төлбөр). Until
+now both opened V1's pages. **What they change is real**: the roster of a
+game every member sees, a notification to each of the others in it, and —
+on a booked tee time — the list of players the club holds for the booking,
+which the list sent replaces. Nothing here was tried against a real game or
+the club's system.
+
+- **`packages/core/src/game-roster.js`, new** — who sits where: a joiner
+  takes the first flight with room, else the end of the waiting list; when
+  a player leaves, each free seat goes to whoever has waited longest and a
+  flight left empty is dropped; the roster closes an hour after the tee
+  time. **V1's page is rewired to the two moves** (`src/app.js`:
+  `handleJoin`, `handleLeave`, `handleAddPlayer`, `handleRemovePlayer`;
+  `cleanEmptyGroups` is gone) **and seats as it seated**, with three
+  differences, each for a roster V1 rarely meets: a roster the database
+  hands back with a gap in it (a flight emptied while a later one has
+  players) is read whole, where the old lines put a joiner on the waiting
+  list of a game with free seats or stopped with an error; a game that
+  names no flight size counts four, where the old lines found it full; and
+  a member a roster names twice leaves it altogether, not one place of the
+  two. `scripts/test-game-roster.mjs`, new, 23 tests, runs V1's old lines
+  beside the new ones over every roster V1 can make.
+- **`packages/core/src/game-join.js`, new** — joining and leaving as V1
+  does them, apart from any screen: the member's other games are checked
+  (one within two hours refuses), the roster is changed, the others are
+  told (`player_joined`, `player_left`), a member who gets a seat comes off
+  other games' waiting lists at that time, and a seat taken or given up on
+  a booked tee time sends the club the game's players, with the outcome on
+  the game's booking log. `scripts/test-game-join.mjs`, new, 30 tests,
+  keeps V1's own lines and checks the file against them. V1's page keeps
+  its own lines for this order and is not rewired to it.
+- **Stricter than V1's page, on purpose.** The roster is changed on the
+  database's own copy, in a transaction (`changeRoster` in
+  `apps/mobile/src/data/games.ts`): two members joining at once are both
+  seated. The club is sent names and phone numbers read from the members'
+  own records at that moment, or nothing at all if one cannot be read. The
+  list is sent again when the roster moved while it was on its way. Nothing
+  is sent for a booking the club cancelled, or after leaving a waiting
+  list. Nothing is written with no connection: the app checks first and
+  says so (`src/data/connection.ts`).
+- **On a game's page**: «Нэгдэх» — «Хүлээлгийн жагсаалтад орох» when no seat
+  is free — and «Тоглолтоос гарах», which asks first and says what is given
+  up. While a change is on its way the button says so, and says «Клубт
+  мэдэгдэж байна…» while only the club is waited for.
+- **04b · Нэгдэх ба төлбөр** (`apps/mobile/src/app/join/[id].tsx`, rules in
+  `src/play/join-model.ts`): the game in three lines with who is in it; on
+  yellow, what a seat costs as the club says it now — and a club member's
+  price, a flat total, «being asked» or «not known»; how it is paid
+  («Clubhouse-д төлөх»; «QPay» drawn as «Удахгүй», as in V1); «Болих» and
+  «Нэгдэх». An invitation's «Нэгдэх», on the home screen and among the
+  notices, opens this step for a booked tee time and the game's page for
+  any other.
+- **When the club could not be told**, the join or the leave stands and
+  the game's page says so on yellow, with «Дахин илгээх», to the organiser,
+  an admin and the member whose change it was — read from the game's
+  booking log, where V1 writes the same lines, until a list arrives.
+- **Small things with it**: a button can show that it is waiting
+  (`Button`, `busy`); when a wait is called slow is one hook
+  (`src/ui/use-slow.ts`); whether the phone reaches the database is asked
+  in one place (`src/data/connection.ts`, with `connected-soon.ts` tested
+  apart).
+- **Not in this change**: «Таны green fee» on the game's page still comes
+  from what V1's page asked the club, so after a join made in the app it
+  shows once somebody has opened the game in V1 — the app asking the club
+  itself is next. Inviting, adding, removing and moving a player, editing
+  and deleting a game are still V1's pages.
+- **For the owner** (`TASKS.md`, «V2, joining a game and leaving it» and
+  «V1 join and leave»): pay first or the seat first once QPay is on; what
+  becomes of a booking when its last player or its organiser leaves; a
+  notice of their own for a member who moves up from the waiting list; the
+  function that sends the club its players passes on any list from anyone;
+  V1's unused agreement dialog; whether V1 follows the app on the points
+  above.
+- **Checked**: `tsc`, ESLint with Expo's config (from a scratch copy, as
+  before), the app's 280 tests (24 new), V1's 893 (53 new) and its build,
+  an Android bundle. The page, the step and the invitations were driven in
+  a browser with the data layer replaced, at 390, 360 and 320 points wide,
+  in both languages, through every refusal and failure the code names.
+  **Not tried on a phone; no real game was joined or left, and the club's
+  booking system was not called**: the README lists what that leaves open.
+
 ## 2026-12-07 (V2: the notices)
 
 The V2 app shows a member's notices itself (screen 02): the invitations

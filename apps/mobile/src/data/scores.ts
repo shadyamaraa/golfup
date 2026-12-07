@@ -8,7 +8,7 @@
 // open — the phone shows the new value at once and sends it when the
 // connection is back, for as long as the app stays open. The Firebase JS SDK
 // keeps what is unsent in memory only; closing the app loses it.
-import { onValue, push, ref, remove, set, update } from 'firebase/database';
+import { push, ref, remove, set, update } from 'firebase/database';
 import { db } from './firebase';
 import { openWrites } from './open-writes';
 
@@ -60,6 +60,4 @@ export function saveGameFinished(gameId: string, finished: boolean): Promise<voi
 }
 
 /** Whether the phone reaches the database just now: told at once, and again whenever it changes. */
-export function onConnected(cb: (connected: boolean) => void) {
-  return onValue(ref(db, '.info/connected'), snap => cb(snap.val() === true));
-}
+export { onConnected } from './connection';

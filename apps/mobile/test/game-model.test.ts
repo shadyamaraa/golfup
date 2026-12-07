@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Game } from '../src/data/games.ts';
 import { t } from '../src/i18n/index.ts';
-import { LOCK_AFTER_MS, gamePage, joinPath, memberIdsOf, shareText } from '../src/play/game-model.ts';
+import { LOCK_AFTER_MS, gamePage, joinStep, memberIdsOf, shareText } from '../src/play/game-model.ts';
 
 const at = (iso: string) => new Date(iso).getTime();
 const before = at('2026-05-15T08:00:00');   // the morning before the game
@@ -212,10 +212,74 @@ test('the organiser\'s notes, trimmed; none when there are none', () => {
   assert.equal(page(game()).description, null);
 });
 
-test('joining opens the web: the payment page for a booked tee time, else the game\'s page', () => {
-  assert.equal(joinPath(game()), '/game/g1');
-  assert.equal(joinPath(game({ bookingId: 5512 })), '/join-pay/g1');
-  assert.equal(page(game({ bookingId: 5512 }), { viewer: { id: 'x' } }).joinPath, '/join-pay/g1');
+test('how a game is joined: at a press, or past the seat\'s price when a tee time is booked that the club still holds', () => {
+  assert.equal(joinStep(game()), 'press');
+  assert.equal(joinStep(game({ bookingId: 5512 })), 'pay');
+  // A booking the club cancelled has no seat to pay for.
+  assert.equal(joinStep(game({ bookingId: 5512, bookingCancelled: true })), 'press');
+});
+
+test('joining: a seat while a flight has room, else the waiting list', () => {
+  const x = { viewer: { id: 'x' } };
+  assert.deepEqual(page(game(), x).join, { to: 'seat', step: 'press' });
+  assert.deepEqual(page(game({ bookingId: 5512 }), x).join, { to: 'seat', step: 'pay' });
+  const full = game({ groupSize: 2, groups: [[P('org'), P('a')], [P('me'), P('b')]] });
+  assert.deepEqual(page(full, x).join, { to: 'waiting', step: 'press' });
+  assert.deepEqual(page({ ...full, bookingId: 5512 }, x).join, { to: 'waiting', step: 'pay' });
+  // A flight the organiser filled past its size does not hide the room in another: the join itself seats there.
+  const over = game({ groupSize: 2, groups: [[P('org'), P('a'), P('c')], [P('b')]] });
+  assert.deepEqual(page(over, x).join, { to: 'seat', step: 'press' });
+  // A game with no flight yet has a first one to sit in.
+  assert.deepEqual(page(game({ groups: undefined }), x).join, { to: 'seat', step: 'press' });
+});
+
+test('nothing to join for a member who is in the game, nor once it has locked', () => {
+  assert.equal(page(game()).join, null);
+  assert.equal(page(game({ groups: [[P('org')]], waitingList: [P('me')] })).join, null);
+  assert.equal(page(game(), { viewer: { id: 'x' }, now: tee + LOCK_AFTER_MS + 1 }).join, null);
+  // Up to the hour after the tee time it is still offered, as the join still takes it.
+  assert.deepEqual(page(game(), { viewer: { id: 'x' }, now: tee + LOCK_AFTER_MS }).join, { to: 'seat', step: 'press' });
+});
+
+test('leaving: what the member gives up — a seat, or a place on the waiting list — and whether somebody waits for the seat', () => {
+  assert.deepEqual(page(game()).leave, { from: 'seat', next: false });
+  assert.deepEqual(page(game({ waitingList: [P('w')] })).leave, { from: 'seat', next: true });
+  // A waiting list the database handed back as an object, with a hole in it.
+  assert.deepEqual(page(game({ waitingList: { 1: P('w') } as Game['waitingList'] })).leave, { from: 'seat', next: true });
+  // Leaving the waiting list frees no seat for anyone.
+  assert.deepEqual(page(game({ groups: [[P('org'), P('a')]], waitingList: [P('me'), P('w')] })).leave, { from: 'waiting', next: false });
+  assert.equal(page(game(), { viewer: { id: 'x' } }).leave, null);
+  assert.equal(page(game(), { now: tee + LOCK_AFTER_MS + 1 }).leave, null);
+});
+
+test('a tee time booked that the club still holds: the seat taken or given up is a seat on it', () => {
+  assert.equal(page(game()).booked, false);
+  assert.equal(page(game({ bookingId: 5512 })).booked, true);
+  assert.equal(page(game({ bookingId: 5512, bookingCancelled: true })).booked, false);
+});
+
+test('a booking the club was not told a change of: said to the organiser, an admin and whoever\'s change it was', () => {
+  const log = { '-N1': { at: 1, event: 'players_sync_ok', by: 'a' }, '-N2': { at: 2, event: 'players_sync_failed', by: 'x' } };
+  const g = game({ bookingId: 5512, bookingLog: log });
+  // The member whose leaving did not reach the club is out of the game by now, and is still told.
+  assert.equal(page(g, { viewer: { id: 'x' } }).syncFailed, true);
+  assert.equal(page(g, { viewer: { id: 'org' } }).syncFailed, true);
+  assert.equal(page(g, { viewer: { id: 'adm', role: 'admin' } }).syncFailed, true);
+  // Another player can do nothing about it.
+  assert.equal(page(g).syncFailed, false);
+  // The organiser tried again and that failed too: the member is still told.
+  const again = game({ bookingId: 5512, bookingLog: { ...log, '-N3': { at: 3, event: 'players_sync_failed', by: 'org' } } });
+  assert.equal(page(again, { viewer: { id: 'x' } }).syncFailed, true);
+});
+
+test('nothing is said of the booking once the club has the players, has cancelled it, or the game has locked', () => {
+  const failed = { '-N1': { at: 1, event: 'players_sync_failed', by: 'me' } };
+  assert.equal(page(game({ bookingId: 5512, bookingLog: failed })).syncFailed, true);
+  assert.equal(page(game({ bookingId: 5512, bookingLog: { ...failed, '-N2': { at: 2, event: 'players_sync_ok', by: 'org' } } })).syncFailed, false);
+  assert.equal(page(game({ bookingId: 5512, bookingCancelled: true, bookingLog: failed })).syncFailed, false);
+  assert.equal(page(game({ bookingLog: failed })).syncFailed, false);
+  assert.equal(page(game({ bookingId: 5512 })).syncFailed, false);
+  assert.equal(page(game({ bookingId: 5512, bookingLog: failed }), { now: tee + LOCK_AFTER_MS + 1 }).syncFailed, false);
 });
 
 test('the scorecard is offered once the game has teed off or has a score', () => {

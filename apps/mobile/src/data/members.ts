@@ -2,8 +2,12 @@
 // records by id (never the whole list — the plan's «өгөгдөл унших арга»),
 // and who follows whom, kept the way V1 keeps it:
 //   follows/{me}/{them}: true   and   followers/{them}/{me}: true
+// One thing here reads the private half too, and only for the club's
+// booking: loadBookingPeople.
 import { get, onValue, ref, remove, set } from 'firebase/database';
+import { mergeMember } from '@ubgolf/core/member-record';
 import { db } from './firebase';
+import { within } from './within';
 
 export type PublicMember = {
   id: string;
@@ -36,6 +40,27 @@ export async function loadMembers(ids: string[], now = Date.now()): Promise<Reco
   const out: Record<string, PublicMember> = {};
   for (const id of want) { const m = cache.get(id)?.member; if (m) out[id] = m; }
   return out;
+}
+
+// How long the records for a booking are waited for before the sending is given up.
+const BOOKING_PEOPLE_WAIT_MS = 30 * 1000;
+
+/**
+ * Both halves of these members' records, read now, for one purpose: the list
+ * of players a tee-time booking is sent (data/roster.ts). The club knows a
+ * seat by its phone number — the member's price and a payment already made
+ * hang on it — so this is the one place the app reads another member's
+ * private half, as V1's game page does, and nothing read here is shown or
+ * kept. Unlike loadMembers, a record that cannot be read is an error: a list
+ * sent with a number missing would be worse than no list. A member whose
+ * record is gone is simply absent.
+ */
+export function loadBookingPeople(ids: string[]): Promise<Record<string, PublicMember & { phone?: string }>> {
+  const want = [...new Set(ids.filter(Boolean))];
+  return within(BOOKING_PEOPLE_WAIT_MS, Promise.all(want.map(async (id) => {
+    const [pub, priv] = await Promise.all([get(ref(db, `users/${id}`)), get(ref(db, `userPrivate/${id}`))]);
+    return pub.exists() ? { ...(mergeMember(pub.val(), priv.exists() ? priv.val() : null) as object), id } as PublicMember : null;
+  }))).then(read => Object.fromEntries(read.filter((m): m is PublicMember => !!m).map(m => [m.id, m])));
 }
 
 /** Who this member follows, live: { theirId: true }. */
