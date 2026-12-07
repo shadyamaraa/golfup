@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BUILTIN_COMMUNITIES, communityOptions, communityName, userCommunityIds, gameCommunityIds,
-  canSeeGame, recommendationScore, GAME_FILTERS, matchesGameFilter, gameBuckets, gameSeats, followedInGame
+  canSeeGame, isFollowersOnly, AUDIENCE_FOLLOWERS, recommendationScore, GAME_FILTERS, matchesGameFilter, gameBuckets, gameSeats, followedInGame
 } from '../packages/core/src/game-list.js';
 
 const at = (date, time) => new Date(`${date}T${time}`).getTime();
@@ -51,6 +51,45 @@ test('who sees a game', () => {
   assert.equal(canSeeGame(star, { id: 'm', role: 'marshal' }), true);
   assert.equal(canSeeGame(open, null), false);
   assert.equal(canSeeGame(null, me), false);
+});
+
+test("a game for the organiser's followers only", () => {
+  const forFollowers = game('f', '2026-05-17', '09:00', { audience: AUDIENCE_FOLLOWERS });
+  assert.equal(AUDIENCE_FOLLOWERS, 'followers');
+  assert.equal(isFollowersOnly(forFollowers), true);
+  assert.equal(isFollowersOnly(game('p', '2026-05-17', '09:00')), false);
+  assert.equal(isFollowersOnly(game('p', '2026-05-17', '09:00', { audience: 'public' })), false);
+  // Seen by a member who follows the organiser; hidden from one who does not,
+  // and from a caller that does not say who the member follows.
+  assert.equal(canSeeGame(forFollowers, me, { org: true }), true);
+  assert.equal(canSeeGame(forFollowers, me, { someoneElse: true }), false);
+  assert.equal(canSeeGame(forFollowers, me, {}), false);
+  assert.equal(canSeeGame(forFollowers, me), false);
+  // Their own, played, waited for or invited to: seen without following.
+  assert.equal(canSeeGame({ ...forFollowers, createdBy: 'me' }, me, {}), true);
+  assert.equal(canSeeGame({ ...forFollowers, groups: [[{ id: 'org' }, { id: 'me' }]] }, me, {}), true);
+  assert.equal(canSeeGame({ ...forFollowers, waitingList: [{ id: 'me' }] }, me, {}), true);
+  assert.equal(canSeeGame({ ...forFollowers, invitedIds: ['me'] }, me, {}), true);
+  assert.equal(canSeeGame(forFollowers, { id: 'a', role: 'admin' }), true);
+  assert.equal(canSeeGame(forFollowers, { id: 'm', role: 'marshal' }, {}), true);
+  // It narrows, never widens: a lock or a circle on the same game still holds.
+  assert.equal(canSeeGame({ ...forFollowers, isPrivate: true }, me, { org: true }), false);
+  assert.equal(canSeeGame({ ...forFollowers, targetCommunities: ['star'] }, me, { org: true }), false);
+  assert.equal(canSeeGame({ ...forFollowers, targetCommunities: ['eagle'] }, me, { org: true }), true);
+  // A game without the field is shown as before, whoever is followed.
+  assert.equal(canSeeGame(game('p', '2026-05-17', '09:00'), me), true);
+  assert.equal(canSeeGame(game('p', '2026-05-17', '09:00', { audience: 'public' }), me, {}), true);
+});
+
+test("the feed leaves out a followers' game for a member who does not follow", () => {
+  const forFollowers = game('f', '2026-05-17', '09:00', { audience: AUDIENCE_FOLLOWERS });
+  const plain = game('plain', '2026-05-17', '10:00');
+  const days = (follows) => gameBuckets([forFollowers, plain], { viewer: me, follows, now: NOW }).days.flatMap(([, list]) => ids(list));
+  assert.deepEqual(days({ org: true }), ['f', 'plain']);
+  assert.deepEqual(days({}), ['plain']);
+  assert.deepEqual(days(undefined), ['plain']);
+  assert.equal(matchesGameFilter(forFollowers, 'following', me, { org: true }), true);
+  assert.equal(matchesGameFilter(forFollowers, 'all', me, {}), false);
 });
 
 test('recommendation score adds its four reasons', () => {

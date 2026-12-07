@@ -19,6 +19,18 @@
 
 import { withoutPassword } from './phone-auth.js';
 
+/**
+ * The one way a member is named on screen and to the club's booking system:
+ * first name first. Stored fullName strings predate that order (they were
+ * saved as "Овог Нэр"), so whenever the split fields exist they win, and
+ * fullName is only the legacy fallback.
+ */
+export function memberName(u) {
+  if (!u) return '';
+  return [u.firstName, u.lastName].filter(Boolean).join(' ')
+    || u.fullName || u.name || u.username || u.id || '';
+}
+
 /** The fields that are the member's own business and other members'. */
 export const PRIVATE_FIELDS = ['phone', 'bankName', 'bankAccount', 'bankIban', 'mtbogdCode'];
 

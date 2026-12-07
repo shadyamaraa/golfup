@@ -1,7 +1,18 @@
 // All calls go through our Firebase Function proxy (/api/mtbogd/*).
 // The MTBogd external API key lives server-side in Functions config.
 
-const BASE = '/api/mtbogd';
+// Where the calls go. The site (V1) is served from the host whose rewrites
+// send these paths to the functions, so it sets nothing. An app that is not
+// served from there — the V2 mobile app — names the functions' own addresses
+// once, at start-up.
+const at = { proxy: '/api/mtbogd', syncPlayers: '/api/sync-players', cancel: '/api/cancel-booking' };
+
+/** @param {{ proxy?: string, syncPlayers?: string, cancel?: string }} addresses */
+export function setBookingApi(addresses) {
+  for (const key of /** @type {const} */ (['proxy', 'syncPlayers', 'cancel'])) {
+    if (typeof addresses?.[key] === 'string' && addresses[key]) at[key] = addresses[key].replace(/\/+$/, '');
+  }
+}
 
 async function checkOk(r) {
   if (r.ok) return r.json();
@@ -28,11 +39,11 @@ export async function getPublicSettings() {
 }
 
 export async function getTeeTimes(date, players, holes) {
-  return checkOk(await fetch(`${BASE}/tee-times?date=${date}&players=${players}&holes=${holes}`));
+  return checkOk(await fetch(`${at.proxy}/tee-times?date=${date}&players=${players}&holes=${holes}`));
 }
 
 export async function createHold(slotId, players, holes, cartCount = 0) {
-  return checkOk(await fetch(`${BASE}/booking-holds`, {
+  return checkOk(await fetch(`${at.proxy}/booking-holds`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ slotId, players, holes, cartCount }),
@@ -40,7 +51,7 @@ export async function createHold(slotId, players, holes, cartCount = 0) {
 }
 
 export async function confirmBooking(holdId, customer, players, notes = '') {
-  return checkOk(await fetch(`${BASE}/bookings`, {
+  return checkOk(await fetch(`${at.proxy}/bookings`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ holdId, customer, players, notes }),
@@ -54,7 +65,7 @@ export async function confirmBooking(holdId, customer, players, notes = '') {
 // unpaid on the booking. 404 PLAYER_NOT_FOUND: sync the players first;
 // 409 SEAT_ALREADY_PAID: that seat is paid.
 export async function createQpayInvoice(bookingId, seat = null) {
-  return checkOk(await fetch(`${BASE}/bookings/${bookingId}/qpay-invoice`, {
+  return checkOk(await fetch(`${at.proxy}/bookings/${bookingId}/qpay-invoice`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(seat && typeof seat === 'object' ? seat : {}),
@@ -63,13 +74,13 @@ export async function createQpayInvoice(bookingId, seat = null) {
 
 // Payment status polling fallback (webhook is the primary signal).
 export async function getQpayStatus(bookingId) {
-  return checkOk(await fetch(`${BASE}/bookings/${bookingId}/qpay-status`));
+  return checkOk(await fetch(`${at.proxy}/bookings/${bookingId}/qpay-status`));
 }
 
 // MTBogd's own record of a booking, by bookingId or by the member-facing
 // bookingCode (the response says which matched). 404 → error with status 404.
 export async function getBooking(idOrCode) {
-  const data = await checkOk(await fetch(`${BASE}/bookings/${encodeURIComponent(String(idOrCode).trim())}`));
+  const data = await checkOk(await fetch(`${at.proxy}/bookings/${encodeURIComponent(String(idOrCode).trim())}`));
   // MTBogd wraps the record ({ booking, matchedBy }); tolerate a flat one too.
   return data && data.booking && typeof data.booking === 'object'
     ? { ...data.booking, matchedBy: data.matchedBy ?? null }
@@ -78,7 +89,7 @@ export async function getBooking(idOrCode) {
 
 // gameId (Firebase) is sent; server looks up bookingId from RTDB.
 export async function updateBookingPlayers(gameId, players) {
-  return checkOk(await fetch('/api/sync-players', {
+  return checkOk(await fetch(at.syncPlayers, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ gameId, players }),
@@ -86,7 +97,7 @@ export async function updateBookingPlayers(gameId, players) {
 }
 
 export async function cancelBooking(gameId) {
-  return checkOk(await fetch('/api/cancel-booking', {
+  return checkOk(await fetch(at.cancel, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ gameId }),

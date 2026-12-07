@@ -5,7 +5,7 @@ import * as mtbogd from './booking.js';
 import { mnLocal, leftText, verifyErrorKey, passwordErrorKey } from './phone-auth.js';
 import { GHIN_STAGE, ghinVisibleTo, ghinDigits, ghinFor, ghinHiText, ghinStale, ghinHistoryDue, ghinErrorKey, ghinRoster, ghinLinkWhyKey } from './ghin.js';
 import { ARCHIVE_AFTER_MS, gameStartMs, isGameFinished, isGamePast, isGameLive, ensureArray, ensureGroups, countAllPlayers, isPlayerInGame, isMyGame as isMyGameOf } from '../packages/core/src/game-time.js';
-import { BUILTIN_COMMUNITIES, communityOptions, userCommunityIds, gameCommunityIds, canSeeGame, gameBuckets } from '../packages/core/src/game-list.js';
+import { BUILTIN_COMMUNITIES, communityOptions, userCommunityIds, gameCommunityIds, canSeeGame, gameBuckets, isFollowersOnly, AUDIENCE_FOLLOWERS } from '../packages/core/src/game-list.js';
 import { ghinScoresHTML, wireGhinScores, ghinHomeStripHTML, ghinHomeBoardHTML } from './ghin-scores.js';
 import { mountGhinHistory } from './ghin-history.js';
 import { courseHandicapsHTML } from './course-handicaps.js';
@@ -364,7 +364,7 @@ function selectedCommunities(name) {
 }
 
 function canSeeGameByCommunity(game) {
-  return canSeeGame(game, currentUser);
+  return canSeeGame(game, currentUser, currentUserFollows);
 }
 
 // The gender control, in the shape bankSelectHTML gives every other pick list:
@@ -7151,9 +7151,14 @@ async function renderEditGame(gameId) {
   const waitingList = ensureArray(game.waitingList);
   const myCommunities = userCommunityIds(currentUser);
   const savedTargetCommunities = Array.isArray(game.targetCommunities) ? game.targetCommunities : [];
+  // A game made in the V2 app for its organiser's followers only: the form
+  // says so and keeps it so. This page does not offer that choice for any
+  // other game — it only stays truthful about one that already has it.
+  const followersOnly = isFollowersOnly(game);
   const currentVisibility = game.isPrivate ? 'private'
     : savedTargetCommunities.length > 0 && savedTargetCommunities.length === myCommunities.length && savedTargetCommunities.every(id => myCommunities.includes(id)) ? 'my-circles'
     : savedTargetCommunities.length > 0 ? 'selected-circles'
+    : followersOnly ? 'followers'
     : 'public';
 
   main().innerHTML = `
@@ -7247,6 +7252,9 @@ async function renderEditGame(gameId) {
               <label style="display:flex; align-items:center; gap:6px; cursor:pointer; background:var(--bg-card-hover); padding:10px 16px; border-radius:8px; flex:1; min-width:120px; border:2px solid transparent;" id="edit-vis-private-label">
                 <input type="radio" name="edit-visibility" value="private" ${currentVisibility === 'private' ? 'checked' : ''} style="width:16px; height:16px;"> 🔒 ${t('gamePrivate')}
               </label>
+              ${followersOnly ? `<label style="display:flex; align-items:center; gap:6px; cursor:pointer; background:var(--bg-card-hover); padding:10px 16px; border-radius:8px; flex:1; min-width:120px; border:2px solid transparent;" id="edit-vis-followers-label">
+                <input type="radio" name="edit-visibility" value="followers" ${currentVisibility === 'followers' ? 'checked' : ''} style="width:16px; height:16px;"> ★ ${t('gameFollowers')}
+              </label>` : ''}
             </div>
           </div>
           <div class="input-group" id="edit-communities-wrap" style="display:${currentVisibility === 'selected-circles' ? 'block' : 'none'};">
@@ -7323,7 +7331,7 @@ async function renderEditGame(gameId) {
   });
 
   // Highlight selected visibility and toggle circles panel
-  const editVisLabels = { public: 'edit-vis-public-label', 'my-circles': 'edit-vis-my-circles-label', 'selected-circles': 'edit-vis-selected-circles-label', private: 'edit-vis-private-label' };
+  const editVisLabels = { public: 'edit-vis-public-label', 'my-circles': 'edit-vis-my-circles-label', 'selected-circles': 'edit-vis-selected-circles-label', private: 'edit-vis-private-label', followers: 'edit-vis-followers-label' };
   function updateEditVisHighlight() {
     const v = document.querySelector('input[name="edit-visibility"]:checked')?.value || 'public';
     Object.entries(editVisLabels).forEach(([val, id]) => {
@@ -7355,6 +7363,7 @@ async function renderEditGame(gameId) {
     const oldGroupSize = game.groupSize;
     const oldDescription = game.description;
     const oldIsPrivate = game.isPrivate;
+    const oldAudience = game.audience || null;
 
     const editVisibility = document.querySelector('input[name="edit-visibility"]:checked')?.value || 'public';
     const editIsPrivate = editVisibility === 'private';
@@ -7373,6 +7382,9 @@ async function renderEditGame(gameId) {
     game.groupSize = groupSize;
     game.isPrivate = editIsPrivate;
     game.targetCommunities = editTargetCommunities;
+    // Only a followers' game is touched, and only when the organiser moves it
+    // to another choice. null, not delete: RTDB clears a key only on null.
+    if (followersOnly) game.audience = editVisibility === 'followers' ? AUDIENCE_FOLLOWERS : null;
     reflowGroupsBySize(game);
     fillFromWaitingList(game);
     game.description = document.getElementById('edit-desc').value.trim();
@@ -7399,7 +7411,7 @@ async function renderEditGame(gameId) {
     if (oldLocation !== game.location) changes.push(`Байршил: ${oldLocation} → ${game.location}`);
     if (oldGroupSize !== game.groupSize) changes.push(`Тоглогч: ${oldGroupSize} → ${game.groupSize}`);
     if (oldDescription !== game.description) changes.push('Тайлбар өөрчлөгдлөө');
-    if (oldIsPrivate !== game.isPrivate) changes.push(`Харагдах хүрээ өөрчлөгдлөө`);
+    if (oldIsPrivate !== game.isPrivate || oldAudience !== (game.audience || null)) changes.push(`Харагдах хүрээ өөрчлөгдлөө`);
 
     const bookingAffected = game.bookingCode && (oldDate !== game.date || oldTime !== game.time || oldLocation !== game.location);
     if (bookingAffected && !confirm(t('editBookingWarning'))) return;

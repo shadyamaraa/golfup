@@ -56,15 +56,26 @@ export function gameCommunityIds(game) {
 
 // ---- Who sees a game ----
 
+// A game made in the V2 app is shown to every member («Public») or only to
+// the members who follow its organiser («Followers», the owner's decision of
+// 2026-11-29). The second is this field on the game; a game without it is
+// shown as it always was.
+export const AUDIENCE_FOLLOWERS = 'followers';
+export const isFollowersOnly = (game) => game?.audience === AUDIENCE_FOLLOWERS;
+
 // Admin and marshal see every game. A member sees their own (made, playing or
 // waiting), the ones they are invited to, and — unless the game is for the
 // invited only — every game with no circle on it or with a circle they are in.
-export function canSeeGame(game, viewer) {
+// A game for the organiser's followers is shown to those who follow them:
+// `follows` is the viewer's follows/{id} record ({ id: true }); without it
+// such a game stays hidden, never the other way round.
+export function canSeeGame(game, viewer, follows) {
   if (!game || !viewer) return false;
   if (viewer.role === 'admin' || viewer.role === 'marshal') return true;
   if (game.createdBy === viewer.id || isPlayerInGame(game, viewer.id)) return true;
   if (Array.isArray(game.invitedIds) && game.invitedIds.includes(viewer.id)) return true;
   if (game.isPrivate) return false;
+  if (isFollowersOnly(game) && !follows?.[game.createdBy]) return false;
   const gameCommunities = gameCommunityIds(game);
   if (gameCommunities.length === 0) return true;
   const userCommunities = userCommunityIds(viewer);
@@ -92,7 +103,7 @@ export function recommendationScore(game, viewer, follows) {
 export const GAME_FILTERS = ['all', 'mine', 'community', 'recommended', 'joined', 'following'];
 
 export function matchesGameFilter(game, filter, viewer, follows) {
-  if (!canSeeGame(game, viewer)) return false;
+  if (!canSeeGame(game, viewer, follows)) return false;
   if (filter === 'mine') return game.createdBy === viewer?.id || isPlayerInGame(game, viewer?.id);
   if (filter === 'community') return gameCommunityIds(game).some(id => userCommunityIds(viewer).includes(id));
   if (filter === 'recommended') return recommendationScore(game, viewer, follows) > 0;
