@@ -6,6 +6,7 @@ import { mnLocal, leftText, verifyErrorKey, passwordErrorKey } from './phone-aut
 import { GHIN_STAGE, ghinVisibleTo, ghinDigits, ghinFor, ghinHiText, ghinStale, ghinHistoryDue, ghinErrorKey, ghinRoster, ghinLinkWhyKey } from './ghin.js';
 import { ARCHIVE_AFTER_MS, gameStartMs, isGameFinished, isGamePast, isGameLive, ensureArray, ensureGroups, countAllPlayers, isPlayerInGame, isMyGame as isMyGameOf } from '../packages/core/src/game-time.js';
 import { BUILTIN_COMMUNITIES, communityOptions, userCommunityIds, gameCommunityIds, canSeeGame, gameBuckets, isFollowersOnly, AUDIENCE_FOLLOWERS } from '../packages/core/src/game-list.js';
+import { activeNoticeCount, noticeExpired } from '../packages/core/src/notices.js';
 import { ghinScoresHTML, wireGhinScores, ghinHomeStripHTML, ghinHomeBoardHTML } from './ghin-scores.js';
 import { mountGhinHistory } from './ghin-history.js';
 import { courseHandicapsHTML } from './course-handicaps.js';
@@ -3289,15 +3290,10 @@ function coachNotify(memberId, title, body, link = '#/coaching') {
 }
 
 // Count notifications that haven't expired (game start passed), grouped per
-// game so the bell badge matches the grouped list.
+// game so the bell badge matches the grouped list. The count is the mobile
+// app's too (its Account tab), so the rule lives in packages/core (notices.js).
 function activeNotifCount(notifs) {
-  if (!notifs) return 0;
-  const now = Date.now();
-  const fresh = notifs.filter(n => {
-    if (!n.gameDate || !n.gameTime) return true;
-    return new Date(`${n.gameDate}T${n.gameTime.padStart(5, '0')}`).getTime() >= now;
-  });
-  return new Set(fresh.map(n => n.gameId || n.id)).size;
+  return activeNoticeCount(notifs);
 }
 
 // Unread badge on the header bell (shown on every page).
@@ -3318,10 +3314,7 @@ function renderNotifications(notifs) {
 
   // Auto-remove expired notifications (game date+time has passed)
   const now = Date.now();
-  const expired = notifs.filter(n => {
-    if (!n.gameDate || !n.gameTime) return false;
-    return new Date(`${n.gameDate}T${n.gameTime.padStart(5, '0')}`).getTime() < now;
-  });
+  const expired = notifs.filter(n => noticeExpired(n, now));
   expired.forEach(n => store.deleteNotification(currentUser.id, n.id));
   let active = notifs.filter(n => !expired.includes(n));
   if (active.length === 0) { container.innerHTML = ''; return; }
