@@ -1,0 +1,114 @@
+// What the «Тоглох» tab's games list (03) shows, worked out from the data
+// alone so it can be tested without a phone. Which games a member sees, the
+// six filters and the three shelves are V1's rules, shared through
+// @ubgolf/core/game-list; this file turns a game into the row the screen draws.
+import { GAME_FILTERS, communityName, followedInGame, gameBuckets, gameCommunityIds, gameSeats } from '@ubgolf/core/game-list';
+import { isGameLive, isPlayerInGame } from '@ubgolf/core/game-time';
+import { FORMAT_LABEL_KEY, gameFormat } from '@ubgolf/core/game-formats';
+import { fmtToPar, gameScoreLine, groupsOf } from '@ubgolf/core/game-card';
+import type { Game } from '../data/games.ts';
+import type { Key } from '../i18n/index.ts';
+
+export type T = (key: Key, vars?: Record<string, string | number>) => string;
+export type Filter = 'all' | 'mine' | 'community' | 'recommended' | 'joined' | 'following';
+export type Viewer = { id: string; role?: string; communities?: unknown } | null | undefined;
+export type Circle = { id: string; label: string };
+
+const FILTER_LABEL: Record<Filter, Key> = {
+  all: 'tabAll', mine: 'tabMine', community: 'tabCommunity',
+  recommended: 'tabRecommended', joined: 'tabJoined', following: 'tabFollowing',
+};
+/** The six filters in the order the screen offers them (V1's order). */
+export const FILTERS: { id: Filter; label: Key }[] = (GAME_FILTERS as Filter[]).map(id => ({ id, label: FILTER_LABEL[id] }));
+
+export type Tag = 'live' | 'invite' | 'full' | 'open';
+export type GameRow = { id: string; time: string; location: string; sub: string; locked: boolean; tag: Tag; count: string };
+export type PastRow = {
+  id: string; date?: string; time: string; location: string; who: string; count: string;
+  /** The member's own card, once they have a hole on it: gross and to par. */
+  score: { total: number; toPar: string | null } | null;
+};
+export type Feed = { days: { date: string; rows: GameRow[] }[]; past: PastRow[]; archive: PastRow[] };
+
+type Ctx = { filter?: Filter; viewer: Viewer; follows?: Record<string, boolean> | null; circles?: Circle[]; now?: number; t: T };
+
+/** The format's name, for a game that is not plain stroke play. */
+export function formatLabel(game: Game, t: T): string | null {
+  const f = gameFormat(game) as keyof typeof FORMAT_LABEL_KEY;
+  return f === 'stroke' ? null : t(FORMAT_LABEL_KEY[f] as Key);
+}
+
+/** «Eagle, Star-ийн гишүүдэд» — who a circle game is shown to; null for a game open to all. */
+export function audienceLabel(game: Game, circles: Circle[] | undefined, t: T): string | null {
+  const ids: string[] = gameCommunityIds(game);
+  if (!ids.length) return null;
+  return t('audienceOf', { names: ids.map(id => communityName(id, circles)).join(', ') });
+}
+
+/** The member's flight in a game of several: 1, 2, 3 … — null in a one-flight game or when they are not in one. */
+export function flightOf(game: Game, memberId: string | undefined): number | null {
+  const groups: { id?: string }[][] = groupsOf(game);
+  if (!memberId || groups.length < 2) return null;
+  const i = groups.findIndex(g => g.some(p => p.id === memberId));
+  return i < 0 ? null : i + 1;
+}
+
+const isInvited = (game: Game, id: string | undefined) =>
+  !!id && Array.isArray(game.invitedIds) && game.invitedIds.includes(id) && game.createdBy !== id && !isPlayerInGame(game, id);
+
+const organiserLine = (game: Game, viewer: Viewer, t: T) =>
+  (viewer && game.createdBy === viewer.id ? t('youOrganise') : String(game.creatorName || '—'));
+
+const countOf = (game: Game) => { const s = gameSeats(game); return `${s.taken}/${s.slots}`; };
+
+export function gameRow(game: Game, { viewer, follows, circles, now = Date.now(), t }: Ctx): GameRow {
+  const id = viewer?.id;
+  const invited = isInvited(game, id);
+  const flight = flightOf(game, id);
+  // How many players the member follows are in it: a reason to look at
+  // someone else's game, and nothing new to the one who organised it.
+  const followed = game.createdBy === id ? 0 : followedInGame(game, id, follows);
+  const parts: (string | null)[] = invited
+    ? [t('invitedYou', { name: String(game.creatorName || '—') }), formatLabel(game, t)]
+    : [
+        organiserLine(game, viewer, t),
+        flight ? t('flightN', { n: flight }) : null,
+        followed > 0 ? t('followingHere', { n: followed }) : null,
+        audienceLabel(game, circles, t),
+        formatLabel(game, t),
+      ];
+  const tag: Tag = isGameLive(game, now) ? 'live' : invited ? 'invite' : gameSeats(game).free === 0 ? 'full' : 'open';
+  return {
+    id: game.id,
+    time: String(game.time || ''),
+    location: String(game.location || '—'),
+    sub: parts.filter(Boolean).join(' · '),
+    locked: !!game.isPrivate,
+    tag,
+    count: countOf(game),
+  };
+}
+
+export function pastRow(game: Game, { viewer, t }: Ctx): PastRow {
+  const line = viewer ? gameScoreLine(game, viewer.id, null) : null;
+  return {
+    id: game.id,
+    date: game.date,
+    time: String(game.time || ''),
+    location: String(game.location || '—'),
+    who: organiserLine(game, viewer, t),
+    count: countOf(game),
+    score: line && line.thru > 0 ? { total: line.total, toPar: line.toPar === null ? null : fmtToPar(line.toPar) } : null,
+  };
+}
+
+/** The list as the screen draws it: day groups, the last 7 days, the archive. */
+export function feed(games: Game[], ctx: Ctx): Feed {
+  const { days, past, archive } = gameBuckets(games, { filter: ctx.filter || 'all', viewer: ctx.viewer, follows: ctx.follows, now: ctx.now ?? Date.now() }) as
+    { days: [string, Game[]][]; past: Game[]; archive: Game[] };
+  return {
+    days: days.map(([date, list]) => ({ date, rows: list.map(g => gameRow(g, ctx)) })),
+    past: past.map(g => pastRow(g, ctx)),
+    archive: archive.map(g => pastRow(g, ctx)),
+  };
+}

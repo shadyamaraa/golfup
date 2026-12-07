@@ -1,0 +1,263 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import type { Game } from '../src/data/games.ts';
+import { t } from '../src/i18n/index.ts';
+import { LOCK_AFTER_MS, gamePage, joinPath, memberIdsOf, shareText } from '../src/play/game-model.ts';
+
+const at = (iso: string) => new Date(iso).getTime();
+const before = at('2026-05-15T08:00:00');   // the morning before the game
+const tee = at('2026-05-16T09:20:00');
+const HOUR = 60 * 60 * 1000;
+
+const P = (id: string, name = id) => ({ id, name });
+const me = { id: 'me', role: 'member' };
+const game = (over: Partial<Game> = {}): Game => ({
+  id: 'g1', date: '2026-05-16', time: '09:20', location: 'Sky Resort Golf Club',
+  createdBy: 'org', creatorName: 'Ганзориг', groupSize: 4,
+  groups: [[P('org', 'Ганзориг'), P('a', 'Анар')], [P('me', 'Би')]],
+  ...over,
+});
+type Ctx = Parameters<typeof gamePage>[1];
+const page = (g: Game, over: Partial<Ctx> = {}) => gamePage(g, { viewer: me, now: before, t, ...over });
+
+test('the header: when and where, holes and format, the organiser', () => {
+  const p = page(game());
+  assert.equal(p.date, '2026-05-16');
+  assert.equal(p.time, '09:20');
+  assert.equal(p.location, 'Sky Resort Golf Club');
+  assert.equal(p.facts, '18 нүх · Strokeplay');
+  assert.equal(p.line2, 'Зохион байгуулагч: Ганзориг');
+  assert.equal(p.locked, false);
+});
+
+test('nine holes say which nine', () => {
+  assert.equal(page(game({ holes: 'front9', format: 'stableford' })).facts, '9 нүх · Эхний 9 · Stableford');
+  assert.equal(page(game({ holes: 'back9' })).facts, '9 нүх · Сүүлийн 9 · Strokeplay');
+  assert.equal(page(game({ holes: 'full18', format: 'match' })).facts, '18 нүх · Match play');
+});
+
+test('the organiser is named from their member record, and is «you» to themselves', () => {
+  const members = { org: { firstName: 'Ганзориг', lastName: 'Дорж' } };
+  assert.equal(page(game(), { members }).line2, 'Зохион байгуулагч: Д. Ганзориг');
+  assert.equal(page(game({ createdBy: 'me' })).line2, 'Зохион байгуулагч: Та');
+  assert.equal(page(game({ creatorName: undefined })).line2, 'Зохион байгуулагч: —');
+});
+
+test('the club\'s 9/9 scoring, the circles and the lock are on the second line', () => {
+  const p = page(game({ scoreMode: 'comp', targetCommunities: ['eagle'], isPrivate: true }));
+  assert.equal(p.line2, 'Онооны горим 9/9 · Зохион байгуулагч: Ганзориг · Eagle-ийн гишүүдэд');
+  assert.equal(p.locked, true);
+  // 9/9 means something only on 18 holes of stroke play.
+  assert.equal(page(game({ scoreMode: 'comp', holes: 'front9' })).line2, 'Зохион байгуулагч: Ганзориг');
+  assert.equal(page(game({ scoreMode: 'comp', format: 'match' })).line2, 'Зохион байгуулагч: Ганзориг');
+});
+
+test('before the tee time: a member who is not in may join, one who is may leave', () => {
+  const out = page(game(), { viewer: { id: 'x' } });
+  assert.deepEqual(out.can, { join: true, leave: false, invite: false, edit: false });
+  assert.equal(out.joined, false);
+  const inIt = page(game());
+  assert.deepEqual(inIt.can, { join: false, leave: true, invite: false, edit: false });
+  assert.equal(inIt.joined, true);
+  assert.equal(inIt.notice, null);
+  assert.equal(inIt.live, false);
+});
+
+test('the organiser invites and edits; an admin edits', () => {
+  assert.deepEqual(page(game(), { viewer: { id: 'org' } }).can, { join: false, leave: true, invite: true, edit: true });
+  assert.deepEqual(page(game(), { viewer: { id: 'adm', role: 'admin' } }).can, { join: true, leave: false, invite: false, edit: true });
+  // An organiser who does not play in their own game may still join it.
+  assert.deepEqual(page(game({ createdBy: 'me', groups: [[P('a')]] })).can, { join: true, leave: false, invite: true, edit: true });
+});
+
+test('a game locks an hour after its tee time, as in V1', () => {
+  // Inside the hour a late player still joins on the first tee.
+  const late = page(game(), { viewer: { id: 'x' }, now: tee + LOCK_AFTER_MS - 1000 });
+  assert.equal(late.live, true);
+  assert.equal(late.readOnly, false);
+  assert.equal(late.notice, null);
+  assert.equal(late.can.join, true);
+
+  const locked = page(game(), { viewer: { id: 'org' }, now: tee + LOCK_AFTER_MS + 1000 });
+  assert.equal(locked.readOnly, true);
+  assert.deepEqual(locked.can, { join: false, leave: false, invite: false, edit: false });
+  assert.equal(locked.notice, 'liveGameNotice');
+  assert.equal(t(locked.notice!), 'Тоглолт явагдаж байна (Засах боломжгүй)');
+
+  const done = page(game({ finishedAt: tee + 4 * HOUR }), { now: tee + 5 * HOUR });
+  assert.equal(done.live, false);
+  assert.equal(done.notice, 'pastGameNotice');
+  // Nobody pressed «finish»: a day later it is past all the same.
+  assert.equal(page(game(), { now: tee + 25 * HOUR }).notice, 'pastGameNotice');
+});
+
+test('a game whose date cannot be read never locks and is never live', () => {
+  const p = page(game({ date: 'soon' }), { viewer: { id: 'x' } });
+  assert.equal(p.readOnly, false);
+  assert.equal(p.live, false);
+  assert.equal(p.can.join, true);
+  assert.equal(p.scorecard, false);
+});
+
+test('the flights: the member\'s own first; seats, who may mark its card', () => {
+  const p = page(game());
+  assert.deepEqual(p.flights.map(f => [f.n, f.mine, f.count, f.free, f.canScore, f.canAdd]), [
+    [2, true, '1/4', 3, true, false],
+    [1, false, '2/4', 2, false, false],
+  ]);
+  assert.equal(p.seats, '3/8');
+  // For someone who is in no flight, the game's own order.
+  assert.deepEqual(page(game({ groups: [[P('a')], [P('b')], [P('c')]] }), { viewer: { id: 'x' } }).flights.map(f => f.n), [1, 2, 3]);
+  assert.deepEqual(page(game({ groups: [[P('a')], [P('b')], [P('me')]] })).flights.map(f => f.n), [3, 1, 2]);
+  // The organiser marks every flight and adds players; so does an admin. A marshal marks, and adds nobody.
+  assert.deepEqual(page(game(), { viewer: { id: 'org' } }).flights.map(f => [f.canScore, f.canAdd]), [[true, true], [true, true]]);
+  assert.deepEqual(page(game(), { viewer: { id: 'adm', role: 'admin' } }).flights.map(f => [f.canScore, f.canAdd]), [[true, true], [true, true]]);
+  assert.deepEqual(page(game(), { viewer: { id: 'm', role: 'marshal' } }).flights.map(f => [f.canScore, f.canAdd]), [[true, false], [true, false]]);
+  // Someone who is not in the game marks nobody.
+  assert.deepEqual(page(game(), { viewer: { id: 'x' } }).flights.map(f => [f.mine, f.canScore, f.canAdd]), [[false, false, false], [false, false, false]]);
+});
+
+test('a full flight takes nobody; an empty one has no card to mark; a finished game takes nobody', () => {
+  const full = game({ groups: [[P('a'), P('b'), P('c'), P('d')], []] });
+  const org = { id: 'org' };
+  assert.deepEqual(page(full, { viewer: org }).flights.map(f => [f.count, f.free, f.canAdd, f.canScore]), [
+    ['4/4', 0, false, true],
+    ['0/4', 4, true, false],
+  ]);
+  // While it is being played a late arrival can still be added…
+  assert.equal(page(full, { viewer: org, now: tee + 2 * HOUR }).flights[1].canAdd, true);
+  // …but not once it is finished.
+  assert.equal(page({ ...full, finishedAt: tee + 4 * HOUR }, { viewer: org, now: tee + 5 * HOUR }).flights[1].canAdd, false);
+});
+
+test('a flight of three: the game\'s own size', () => {
+  const p = page(game({ groupSize: 3, groups: [[P('a'), P('b'), P('me')]] }));
+  assert.deepEqual(p.flights.map(f => [f.count, f.free]), [['3/3', 0]]);
+  assert.equal(p.seats, '3/3');
+});
+
+test('a player\'s row: the member\'s own name, and only the HCP entered by hand for this game', () => {
+  const members = {
+    org: { firstName: 'Ганзориг', lastName: 'Дорж', hcpIndex: 9.8 },   // V1's own index: V2 never shows it
+    a: { firstName: 'Анар', lastName: 'Бат' },
+  };
+  const p = page(game({ hcp: { a: 14 } }), { members, follows: { a: true }, followers: { org: true } });
+  const flight = (n: number) => p.flights.find(f => f.n === n)!;
+  assert.deepEqual(flight(1).players, [
+    { id: 'org', name: 'Д. Ганзориг', initials: 'ДГ', you: false, hcp: null, following: false, followsYou: true, score: null },
+    { id: 'a', name: 'Б. Анар', initials: 'БА', you: false, hcp: 14, following: true, followsYou: false, score: null },
+  ]);
+  // A player whose record was not read keeps the name the game carries.
+  assert.deepEqual(flight(2).players, [
+    { id: 'me', name: 'Би', initials: 'Б', you: true, hcp: null, following: false, followsYou: false, score: null },
+  ]);
+});
+
+test('a hand-entered HCP of 0 is an HCP; anything that is not a number is none', () => {
+  const p = page(game({ hcp: { org: 0, a: '14' as unknown as number } }));
+  assert.deepEqual(p.flights.find(f => f.n === 1)!.players.map(x => x.hcp), [0, null]);
+});
+
+test('a player\'s card on the page: gross, to par, holes played', () => {
+  // Sky Resort opens 5-4-4: 6, 4, 5 is two over after three.
+  const a = (g: Game) => page(g).flights.find(f => f.n === 1)!.players[1].score;
+  assert.deepEqual(a(game({ scores: { a: { holes: { 1: 6, 2: 4, 3: 5 } } } })), { total: 15, toPar: '+2', thru: 3, done: false });
+  const fours = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [String(i + 1), 4]));
+  assert.deepEqual(a(game({ scores: { a: { holes: fours(18) } } })), { total: 72, toPar: 'E', thru: 18, done: true });
+  // A nine-hole game is done at nine.
+  assert.deepEqual(a(game({ holes: 'back9', scores: { a: { holes: fours(9) } } })), { total: 36, toPar: 'E', thru: 9, done: true });
+  // A course with no card: the gross alone.
+  assert.deepEqual(a(game({ location: 'Хүй долоон худаг', scores: { a: { holes: { 1: 5 } } } })), { total: 5, toPar: null, thru: 1, done: false });
+  assert.equal(a(game()), null);
+});
+
+test('the waiting list, and the member\'s own place on it', () => {
+  const g = game({ groups: [[P('a'), P('b'), P('c'), P('d')]], waitingList: [P('w1', 'Эхний'), P('me', 'Би')] });
+  const p = page(g);
+  assert.deepEqual(p.waiting.map(w => [w.id, w.name, w.you]), [['w1', 'Эхний', false], ['me', 'Би', true]]);
+  assert.equal(p.waitingPos, 2);
+  // Waiting is being in the game: the member may leave it, and is not offered «join» again.
+  assert.equal(p.joined, true);
+  assert.deepEqual(p.can, { join: false, leave: true, invite: false, edit: false });
+  assert.equal(p.seats, '4/4');
+  assert.equal(p.flights[0].mine, false);
+  assert.equal(page(g, { viewer: { id: 'x' } }).waitingPos, null);
+  assert.equal(page(game()).waitingPos, null);
+  assert.deepEqual(page(game()).waiting, []);
+});
+
+test('a waiting list the database handed back as an object', () => {
+  const p = page(game({ waitingList: { 1: P('w1'), 3: P('me') } }));
+  assert.deepEqual(p.waiting.map(w => w.id), ['w1', 'me']);
+  assert.equal(p.waitingPos, 2);
+});
+
+test('the invitations are the organiser\'s own list: who joined, who waits, who has not answered', () => {
+  const g = game({ createdBy: 'me', invitedIds: ['a', 'w', 'n', 'gone'], groups: [[P('me', 'Би'), P('a', 'Анар')]], waitingList: [P('w', 'Вандан')] });
+  const members = { n: { firstName: 'Номин', lastName: 'Эрдэнэ' } };
+  assert.deepEqual(page(g, { members }).invites, [
+    { id: 'a', name: 'Анар', status: 'joined' },         // not read: the name the game carries
+    { id: 'w', name: 'Вандан', status: 'waiting' },
+    { id: 'n', name: 'Э. Номин', status: 'invited' },
+    { id: 'gone', name: '—', status: 'invited' },        // never a bare database id
+  ]);
+  assert.equal(page(g, { viewer: { id: 'a' } }).invites, null);
+  assert.equal(page(g, { viewer: { id: 'adm', role: 'admin' } }).invites, null);
+  assert.equal(page(game({ createdBy: 'me' })).invites, null);   // nobody was invited
+});
+
+test('the organiser\'s notes, trimmed; none when there are none', () => {
+  assert.equal(page(game({ description: '  Shotgun 09:20. Карт авна.  ' })).description, 'Shotgun 09:20. Карт авна.');
+  assert.equal(page(game({ description: '   ' })).description, null);
+  assert.equal(page(game()).description, null);
+});
+
+test('joining opens the web: the payment page for a booked tee time, else the game\'s page', () => {
+  assert.equal(joinPath(game()), '/game/g1');
+  assert.equal(joinPath(game({ bookingId: 5512 })), '/join-pay/g1');
+  assert.equal(page(game({ bookingId: 5512 }), { viewer: { id: 'x' } }).joinPath, '/join-pay/g1');
+});
+
+test('the scorecard is offered once the game has teed off or has a score', () => {
+  assert.equal(page(game()).scorecard, false);
+  assert.equal(page(game({ scores: { a: { holes: { 1: 5 } } } })).scorecard, true);
+  assert.equal(page(game(), { now: tee + 60_000 }).scorecard, true);
+});
+
+test('the member\'s own green fee on a booked tee time, as MTBogd last told it', () => {
+  const booked = game({ bookingId: 5512, bookingQuote: { due: { me: 180000, a: 180000 }, paid: { a: true } } });
+  assert.deepEqual(page(booked).mySeat, { amount: 180000, paid: false });
+  assert.deepEqual(page(booked, { viewer: { id: 'a' } }).mySeat, { amount: 180000, paid: true });
+  assert.equal(page(booked, { viewer: { id: 'x' } }).mySeat, null);                    // not in the game
+  assert.equal(page({ ...booked, bookingCancelled: true }).mySeat, null);
+  assert.equal(page(game({ bookingQuote: { due: { me: 180000 } } })).mySeat, null);    // no booking
+  assert.equal(page(game({ bookingId: 5512 })).mySeat, null);                          // MTBogd has not said yet
+});
+
+test('the booking code is the organiser\'s alone', () => {
+  const booked = game({ bookingId: 5512, bookingCode: 'K7Q2M' });
+  assert.equal(page(booked, { viewer: { id: 'org' } }).bookingCode, 'K7Q2M');
+  assert.equal(page(booked).bookingCode, null);
+  assert.equal(page(booked, { viewer: { id: 'adm', role: 'admin' } }).bookingCode, null);
+  assert.equal(page(game(), { viewer: { id: 'org' } }).bookingCode, null);
+});
+
+test('the names a page needs: players, the waiting, the organiser — and the invited, for the organiser', () => {
+  const g = game({ invitedIds: ['n', 'a'], waitingList: [P('w')] });
+  assert.deepEqual(memberIdsOf(g, 'me'), ['org', 'a', 'me', 'w']);
+  assert.deepEqual(memberIdsOf(g, 'org'), ['org', 'a', 'me', 'w', 'n']);
+  assert.deepEqual(memberIdsOf(g, undefined), ['org', 'a', 'me', 'w']);
+  // A guest typed in by hand has no id: nothing to read.
+  assert.deepEqual(memberIdsOf(game({ groups: [[{ name: 'Зочин' }, P('a')]], createdBy: undefined }), 'me'), ['a']);
+});
+
+test('sharing a game: what, where, when, and V1\'s own invitation link', () => {
+  assert.equal(
+    shareText(game(), 'Маргааш · Бямба', 'https://ubgolf.club', t),
+    'Гольф тоглолт\nSky Resort Golf Club\nМаргааш · Бямба 09:20\nhttps://ubgolf.club/#/join/g1',
+  );
+  assert.equal(
+    shareText(game({ location: '', time: undefined }), '', 'https://ubgolf.club', t),
+    'Гольф тоглолт\nhttps://ubgolf.club/#/join/g1',
+  );
+});

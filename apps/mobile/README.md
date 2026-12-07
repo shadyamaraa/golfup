@@ -10,6 +10,7 @@ npm install
 npx expo start        # then scan the QR with Expo Go, or press i / a / w
 npm run typecheck
 npm test
+npx expo lint         # the first run sets ESLint up (see «Lint» below)
 ```
 
 No developer account is needed to run it in Expo Go or a simulator.
@@ -18,17 +19,19 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, and the five tabs in `(tabs)/` |
+| `src/app/` | Routes only (Expo Router): `sign-in`, and the five tabs in `(tabs)/`. «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, and a game's page over it |
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*` |
 | `src/home/` | The home screen's rules, as plain functions with tests |
+| `src/play/` | The games list's and the game page's rules: what a row and a page show, worked out from the data alone, with tests |
 | `src/sign-in/` | The sign-in's rules: when a code runs out, the SMS link |
 | `src/ui/` | Tiles, buttons, text, icons |
 | `src/theme/tokens.ts` | B · Tour colours, fonts, sizes. No raw colour in a screen |
-| `src/i18n/` | Words (mn, en) and the handicap marks (`marks.ts`, see `docs/handicap-terms.md`) |
+| `src/i18n/` | Words (mn, en), how a day is written (`dates.ts`) and the handicap marks (`marks.ts`, see `docs/handicap-terms.md`) |
 | `test/` | `node --test` |
 
-Shared logic (handicap, formats, GHIN®, sign-in helpers, game times) comes
-from `packages/core` as `@ubgolf/core/<module>`; V1 uses the same files.
+Shared logic (formats, GHIN®, sign-in helpers, game times, the games
+list's rules, a game's card) comes from `packages/core` as
+`@ubgolf/core/<module>`; V1 uses the same files.
 
 ## What works
 
@@ -38,7 +41,53 @@ from `packages/core` as `@ubgolf/core/<module>`; V1 uses the same files.
   send it — every SMS to the short code is charged to the member.
 - 01 · Нүүр: greeting, next game (or «Оноо руу» while it is played),
   invitations, upcoming games, Handicap Index® with the last 20 scores.
-- Тоглох, +, Клуб, Account open the V1 page for now.
+- 03 · Тоглох, the games list: the six filters, the games to come by day,
+  the last 7 days (a played game shows the member's own score), the
+  archive. Which games a member sees, the filters and the order are V1's
+  own rules, shared in `packages/core/src/game-list.js`.
+- 04 · Тоглолтын хуудас, a game's page (`/play/[id]`), read live: tee time,
+  course, format, organiser; the member's place on the waiting list; their
+  green fee on a booked tee time and the organiser's booking code; the
+  flights with each player's card so far; the waiting list; notes;
+  invitations. Following a player and the share sheet work here.
+- +, Клуб, Account, and the «Тэмцээн» half of Тоглох, open the V1 page for
+  now.
+
+## What a V2 screen still hands to V1
+
+The games list and a game's page are read in the app; what changes a game
+still opens V1's page in the in-app browser, because in V1 each of these
+writes the roster, the MTBogd tee-time booking and other members'
+notifications together:
+
+| On the screen | Opens in V1 |
+|---|---|
+| «Нэгдэх» | `#/join-pay/{id}` for a booked tee time, else `#/game/{id}` |
+| «Тоглолтоос гарах», «Урих», «Нэмэх» | `#/game/{id}` |
+| The pencil in the header | `#/edit/{id}` |
+| «Оноо оруулах», and the home card's «Оноо руу» | `#/gscore/{id}/{flight}` |
+| «Онооны хуудас», and a played game's row with a score | `#/scorecard/{id}` |
+| «Хоол захиалах» | `#/order/{id}` |
+| «Тэмцээн» | `#/tournaments` |
+
+## Where the list and the page part from V1, on purpose
+
+- **«Дүүрсэн».** V1 calls a game full when its *first* flight is full, and
+  writes the count with the waiting list in it («6 / 4»). V2 counts seats:
+  taken in the flights of all there are («4/4»), full when none is left
+  (`gameSeats`). V1's own cards are unchanged.
+- **A played game** shows «Дууссан» or the member's score, where V1's card
+  still says «Нээлттэй».
+- **The member's own flight comes first** on a game's page, opened; the
+  others follow folded.
+- **«n дагадаг»** (players in the game the member follows) is not shown on
+  a game the member organises.
+- **A handicap beside a player** is only the one entered by hand for that
+  game. V1 falls back to its own index; V2 has none
+  (`docs/handicap-terms.md`).
+- **Not on the page yet**: the weather line, the «⋯» menu on a player's row
+  (V1's remove, move and HCP entry are on its own page), paying a seat by
+  QPay (off in V1 too).
 
 ## Handicaps
 
@@ -65,8 +114,20 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   the admin console needs them.
 - **No network, no data.** The member's record is read again every few
   seconds until it can be, but nothing is kept on the phone yet.
-- **The other four tabs open V1** in the phone's in-app browser, which
-  keeps its own sign-in: the member signs in there once more.
+- **What opens V1** does so in the phone's in-app browser, which keeps its
+  own sign-in: the member signs in there once more.
+- **A game's page shows any game by its address**, as V1's does: a game for
+  the invited or for a circle is left out of the *list*, not locked. The
+  database rules are what would lock it, and they do not yet.
 - **A server that cannot mint the sign-in token** lets a member into V1 with
   the public half of their record; this app needs the identity for every
   read, so it says so instead (`svErrNoIdentity`).
+
+## Lint
+
+`npx expo lint` installs ESLint and `eslint-config-expo` on its first run
+and writes `eslint.config.js`. That first run has not been made in this
+repository: the place the app was built in could not reach Expo's servers
+for it. The code was linted with `eslint-config-expo` 58 from a scratch
+copy instead and is clean (no errors, no warnings); run `npx expo lint`
+once on your own machine and commit what it adds.

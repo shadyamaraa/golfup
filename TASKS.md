@@ -28,6 +28,11 @@
       In V2 the app's own index is gone altogether (decided 2026-12-07): a
       member with no GHIN number gets an «HCP» an admin enters — see
       `docs/handicap-terms.md`.
+- [ ] V1 games feed: a card says «Дүүрсэн» when the game's *first* group is
+      full, even with free seats in the others, and writes the count with
+      the waiting list in it («6 / 4»). V2 counts seats instead
+      (`gameSeats` in `packages/core/src/game-list.js`). Decide whether V1
+      follows (found 2026-12-07; V1 left as it is).
 - [ ] Course map, now open to every member who is scoring
       (`COURSE_MAP_STAGE = 'all'`, 2026-11-30) — still to do on the map's
       side: an imagery licence for the map's surroundings (Esri key), and

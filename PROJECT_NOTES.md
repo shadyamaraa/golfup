@@ -166,14 +166,21 @@ Everything is in `docs/course-map.md`.
 
 - `packages/core/` — logic shared by V1 and V2 (no DOM, no Firebase). V1
   imports it through one-line files in `src/`; do not put a view or a store
-  call there.
+  call there. The games feed's rules are there too (`game-list.js`: who
+  sees a game, the filters, the shelves) and a game's card
+  (`game-card.js`): change them in one place and both apps follow.
 - `apps/mobile/` — the Expo app (SDK 58). Its own `package.json`; see
   `apps/mobile/README.md`. Same Firebase project and functions as V1.
 - Handicap wording follows the USGA marks guide: `docs/handicap-terms.md`.
 - V2 works out no handicap of its own (the owner, 2026-12-07): a Handicap
   Index® is GHIN®'s, and a member with no GHIN® number gets an «HCP» an
-  admin enters. `apps/mobile` must not import V1's calculation
-  (`handicapIndex`, `scoreDifferential`) or touch `users/{id}/hcpIndex`.
+  admin enters. `apps/mobile` must not load V1's calculation
+  (`packages/core/src/handicap.js`), directly or through another shared
+  module, or touch `users/{id}/hcpIndex`; a test there checks it. What a
+  round is played off once a handicap is known is in `strokes.js`.
+- V2 screens so far: sign-in, Нүүр, Тоглох (games list, a game's page).
+  What changes a game still opens V1's page — the table is in
+  `apps/mobile/README.md`.
 - While V2 is built, V1 gets bug fixes only.
 
 ## Known Cautions

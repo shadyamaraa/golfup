@@ -26,19 +26,66 @@ export function T({ style, kind = 'body', ...rest }: TextProps & { kind?: 'body'
   return <Text {...rest} style={[s[kind], style]} />;
 }
 
-export function Button({ label, kind = 'primary', ...rest }: PressableProps & { label: string; kind?: 'primary' | 'outline' | 'link' }) {
+export function Button({ label, kind = 'primary', ...rest }: PressableProps & { label: string; kind?: 'primary' | 'outline' | 'link' | 'danger' }) {
+  const ink = kind === 'primary' ? color.white : kind === 'link' ? color.navy : kind === 'danger' ? color.red : color.ink;
   return (
     <Pressable
       accessibilityRole="button"
       {...rest}
-      style={({ pressed }) => [s.btn, kind === 'outline' && s.btnOutline, kind === 'link' && s.btnLink, pressed && { opacity: 0.8 }]}
+      style={({ pressed }) => [s.btn, (kind === 'outline' || kind === 'danger') && s.btnOutline, kind === 'danger' && { borderColor: color.red }, kind === 'link' && s.btnLink, pressed && { opacity: 0.8 }]}
     >
-      <Text style={[s.btnText, kind !== 'primary' && { color: kind === 'link' ? color.navy : color.ink }]}>{label}</Text>
+      <Text style={[s.btnText, { color: ink }]}>{label}</Text>
     </Pressable>
   );
 }
 
+/** The small upper-case label on a row: «ШУУД», «НЭЭЛТТЭЙ», «УРИЛГА», «ТАНЫХ». */
+export function Tag({ label, tone = 'plain' }: { label: string; tone?: 'live' | 'navy' | 'plain' | 'outline' }) {
+  const box = tone === 'live' ? s.tagLive : tone === 'navy' ? s.tagNavy : tone === 'outline' ? s.tagOutline : s.tagPlain;
+  const ink = tone === 'live' || tone === 'navy' ? color.white : tone === 'outline' ? color.muted : color.ink;
+  return <View style={[s.tag, box]}><Text style={[s.tagText, { color: ink }]}>{label.toUpperCase()}</Text></View>;
+}
+
+/** A filter chip: one of a row, the chosen one filled. */
+export function Chip({ label, on, ...rest }: PressableProps & { label: string; on: boolean }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} {...rest} style={[s.chip, on && s.chipOn]}>
+      <Text style={[s.chipText, on && { color: color.white }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** A 44 px touch target around an icon; the label is what a screen reader says. */
+export function IconButton({ label, children, ...rest }: PressableProps & { label: string; children: ReactNode }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={2} {...rest} style={({ pressed }) => [s.iconBtn, pressed && { opacity: 0.6 }]}>
+      {children}
+    </Pressable>
+  );
+}
+
+/** A player's initials in a square; navy for the member themselves. */
+export function Initials({ text, size = 28, tone = 'plain' }: { text: string; size?: number; tone?: 'plain' | 'navy' }) {
+  return (
+    <View style={[s.initials, { width: size, height: size }, tone === 'navy' && { backgroundColor: color.navy }]}>
+      <Text style={[s.initialsText, tone === 'navy' && { color: color.white }]}>{text}</Text>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  tag: { borderRadius: radius.tag, paddingHorizontal: 6, paddingVertical: 2 },
+  tagLive: { backgroundColor: color.red },
+  tagNavy: { backgroundColor: color.navy },
+  tagPlain: { backgroundColor: color.cell },
+  tagOutline: { borderWidth: 1, borderColor: color.field, paddingHorizontal: 5, paddingVertical: 1 },
+  tagText: { fontFamily: font.textBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66 },
+  chip: { height: touch, paddingHorizontal: 12, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
+  chipOn: { backgroundColor: color.navy, borderColor: color.navy },
+  chipText: { fontFamily: font.textBold, fontSize: 13, color: color.ink },
+  iconBtn: { width: touch, height: touch, alignItems: 'center', justifyContent: 'center' },
+  initials: { borderRadius: 4, backgroundColor: color.cell, alignItems: 'center', justifyContent: 'center' },
+  initialsText: { fontFamily: font.textBold, fontSize: 11, color: color.ink },
   tile: { paddingHorizontal: space.padX, paddingVertical: space.padY, gap: 12, borderTopWidth: 1, borderBottomWidth: 1 },
   plain: { backgroundColor: color.tile, borderColor: color.line },
   ask: { backgroundColor: color.ask, borderColor: color.askLine },

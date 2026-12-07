@@ -50,7 +50,7 @@
 // the same match engine, so dormie, close-outs and conceded holes come free.
 
 import { settleMatch, statusText, HALVED } from './matchplay.js';
-import { strokesReceived, gameHoleCount } from './handicap.js';
+import { strokesReceived, gameHoleCount } from './strokes.js';
 import { holePar, holeSI } from './courses.js';
 import { holePoints, strokesOverHoles } from './stableford.js';
 import { holeDiffClass, spSegment } from './strokeplay.js';

@@ -15,6 +15,8 @@ export const color = {
   red: '#C2253A',       // «ШУУД» tag, errors
   ask: '#FFF4E0',       // yellow tile: only what waits on the member
   askLine: '#EBD9B4',
+  accent: '#DD8910',    // the line under the chosen section (Тоглолт / Тэмцээн)
+  dash: '#8A99AB',      // an empty seat's dashed outline
   white: '#FFFFFF',
 } as const;
 

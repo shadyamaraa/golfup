@@ -2,7 +2,9 @@
 // it can be tested without a phone. The blocks and their order follow the
 // screen decisions in the V2 plan: main card, invitations, upcoming games,
 // Handicap Index with the last 20 scores.
-import { myComingGames, isGameLive, isMyGame, gameStartMs, isGamePast, countAllPlayers, ensureGroups } from '@ubgolf/core/game-time';
+import { myComingGames, isGameLive, isMyGame, gameStartMs, isGamePast } from '@ubgolf/core/game-time';
+import { groupsOf } from '@ubgolf/core/game-card';
+import { gameSeats } from '@ubgolf/core/game-list';
 import { GHIN_STAGE, ghinDigits, ghinDiffText, ghinScoreRows, ghinVisibleTo } from '@ubgolf/core/ghin';
 import { formatHandicapIndex } from '../i18n/marks.ts';
 
@@ -43,8 +45,19 @@ export function mainCard(games: AnyGame[], memberId: string, now = Date.now()): 
   const first = myComingGames(games, memberId, now)[0];
   if (!first) return null;
   const g = first.g;
-  const groups = ensureGroups(g.groups);
-  return { game: g, live: isGameLive(g, now), players: countAllPlayers(g), slots: (Number(g.groupSize) || 4) * groups.length };
+  // Seats as the games list counts them: taken in the flights, of all there are.
+  const seats = gameSeats(g);
+  return { game: g, live: isGameLive(g, now), players: seats.taken, slots: seats.slots };
+}
+
+/**
+ * Where «Оноо руу» goes while score entry (09) is still V1's page: the card
+ * of the member's own flight. null for a member who is in no flight (the
+ * organiser of a game they do not play in, someone on the waiting list).
+ */
+export function scorePath(game: AnyGame, memberId: string): string | null {
+  const i = (groupsOf(game) as { id?: string }[][]).findIndex(players => players.some(p => p.id === memberId));
+  return i < 0 ? null : `/gscore/${game.id}/${i}`;
 }
 
 /** Coming games after the main card's, soonest first (the home shows two). */

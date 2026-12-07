@@ -25,7 +25,7 @@
 // their own hole map, pars and stroke indexes, which is what lets one engine
 // serve two very different data shapes.
 
-import { strokesReceived } from './handicap.js';
+import { strokesReceived } from './strokes.js';
 
 // What par is worth. Every stroke better or worse is one point.
 export const PAR_POINTS = 2;

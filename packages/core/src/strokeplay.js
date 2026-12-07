@@ -29,7 +29,7 @@
 
 import { courseList, resolveCourse, coursePars, courseSIs } from './courses.js';
 import { holePoints, roundPoints } from './stableford.js';
-import { strokesReceived } from './handicap.js';
+import { strokesReceived } from './strokes.js';
 import { settleMatch, statusText, HALVED, sessionDate, addMinutesHHMM } from './matchplay.js';
 import { GENDERS, isGender } from './gender.js';
 import { cutSet, rankByDivision, noStanding } from './tournament-sheet.js';

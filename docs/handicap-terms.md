@@ -113,11 +113,16 @@ that no part of the WHS may be used without authorization. Asked how V2
 should name the app's own number, the owner decided to drop it:
 
 - **V2 works out no handicap.** No index and no Score Differential™ from
-  the rounds entered in the app. `apps/mobile` does not import
-  `handicapIndex`, `scoreDifferential`, `roundFromGame` or
-  `roundFromTournament`, and neither reads nor writes `users/{id}/hcpIndex`
-  (what V1 stores from them). `apps/mobile/test/no-own-handicap.test.ts`
-  fails if it ever does.
+  the rounds entered in the app. Nothing `apps/mobile` loads reaches V1's
+  calculation (`packages/core/src/handicap.js`: `handicapIndex`,
+  `scoreDifferential`, `roundFromGame`, `roundFromTournament`) — not
+  directly and not through another shared module — and it neither reads
+  nor writes `users/{id}/hcpIndex` (what V1 stores from them).
+  `apps/mobile/test/no-own-handicap.test.ts` follows the imports and fails
+  if it ever does. What a round is played off once a handicap is known
+  (`courseHandicap`, `strokesReceived`) lives apart, in
+  `packages/core/src/strokes.js`, so the format modules the app needs do
+  not bring the calculation along.
 - **A member with a GHIN® number** has the Handicap Index® GHIN® gives
   (`ghin/{id}`), with the scores it is worked out from (`ghinScores/{id}`).
   While GHIN® is on trial the app shows it to whoever V1 does (`GHIN_STAGE`,
@@ -126,15 +131,23 @@ should name the app's own number, the owner decided to drop it:
   the club's number: not an index, no WHS mark beside it, and no line about
   how it was worked out, because it is not worked out. It needs its own
   field — not `hcpIndex`, which V1 goes on writing while V1 is in use — and
-  a database rule that lets only an admin write it. Both come with the
-  admin console; until then V2 shows such a member no handicap.
+  a database rule that lets only an admin write it. Neither exists yet: the
+  field is planned with the score-entry screens rather than the admin
+  console (proposed 2026-12-07), and the rule change waits for the owner's
+  go-ahead. Until then V2 shows such a member no handicap of their own.
 - **In a game**, «HCP 14» beside a player stays what it is in V1: the
-  strokes that game is played off, which the organiser can change. Proposed
-  for the Play screens, not built yet: for a player with a Handicap Index®
-  it starts from their Course Handicap™ for the tee played; for a player
-  with an admin's HCP it starts from that number as entered — it is not put
-  through Course Rating™ and Slope Rating™, and is not called a Course
-  Handicap™.
+  strokes that game is played off. For a player with no GHIN® number the
+  order was agreed with the owner on 2026-12-07:
+  1. the number entered by hand for that game (0–54, `game.hcp[playerId]`);
+  2. else the admin's HCP, as entered — not put through Course Rating™ and
+     Slope Rating™, and not called a Course Handicap™;
+  3. else none: the game is counted on the gross score alone, with no net.
+
+  Built so far (the game page, 04): the first step — the hand-entered
+  number is shown as «HCP 14», and a player without one shows no handicap.
+  The second step comes with the admin's field. Still only a proposal: a
+  player with a Handicap Index® starts from their Course Handicap™ for the
+  tee played.
 - **Gone from the design**: the scorecard's «counted for handicap ·
   differential» line, and the create-game hint that said the app would work
   a handicap out.

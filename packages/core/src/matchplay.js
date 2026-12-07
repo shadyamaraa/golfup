@@ -32,7 +32,7 @@
 // spec suggested null-for-halved, but RTDB deletes null values, so halved
 // needs a real sentinel to be storable at all.
 
-import { strokesReceived } from './handicap.js';
+import { strokesReceived } from './strokes.js';
 
 export const TEAM_KEYS = ['a', 'b'];
 export const HALVED = 'h';

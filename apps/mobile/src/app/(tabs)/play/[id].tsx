@@ -1,0 +1,366 @@
+// 04 · Тоглолтын хуудас — one game. Blocks, in order (screen decisions): the
+// navy header (day, tee time, course, format, organiser; share and edit);
+// what waits on the member (a place on the waiting list, their green fee);
+// the organiser's booking code; the flights, the member's own opened; the
+// waiting list; the organiser's notes; the invitations (the organiser's own
+// list); the scorecard and the food order; leaving.
+//
+// The page is read live and follows V1's rules for what a member may do
+// (src/play/game-model.ts). Following a player is done here. Joining,
+// leaving, inviting, adding a player, editing and score entry still happen
+// on V1's page, which these buttons open: each of them writes the roster,
+// the tee-time booking and other members' notifications together.
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BUILTIN_CIRCLES, loadCircles, type Circle } from '../../../data/circles';
+import { onGame, type Game } from '../../../data/games';
+import { follow, loadMembers, onFollowers, onFollows, unfollow, type PublicMember } from '../../../data/members';
+import { useSession } from '../../../data/use-session';
+import { V1_URL, openV1 } from '../../../data/web';
+import { getLang, t } from '../../../i18n';
+import { dayHeading, dayLine } from '../../../i18n/dates';
+import { gamePage, memberIdsOf, shareText, type Flight, type PlayerRow } from '../../../play/game-model';
+import { color, font, touch } from '../../../theme/tokens';
+import { BackIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, EditIcon, FoodIcon, LockIcon, PlusIcon, ShareIcon, StarIcon } from '../../../ui/icons';
+import { Button, IconButton, Initials, T, Tag, Tile } from '../../../ui/kit';
+
+const money = (n: number) => `${Math.round(n).toLocaleString('en-US')}₮`;
+
+export default function GameScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const gameId = String(id || '');
+  const { member } = useSession();
+  const router = useRouter();
+  const top = useSafeAreaInsets().top;
+  // undefined: still being read; null: no such game.
+  const [game, setGame] = useState<Game | null | undefined>(undefined);
+  const [members, setMembers] = useState<Record<string, PublicMember>>({});
+  const [follows, setFollows] = useState<Record<string, boolean>>({});
+  const [followers, setFollowers] = useState<Record<string, boolean>>({});
+  const [circles, setCircles] = useState<Circle[]>(BUILTIN_CIRCLES);
+  const [opened, setOpened] = useState<Record<number, boolean>>({});
+  const [now, setNow] = useState(() => Date.now());
+  const memberId = member?.id;
+
+  useEffect(() => onGame(gameId, setGame), [gameId]);
+  useEffect(() => (memberId ? onFollows(memberId, setFollows) : undefined), [memberId]);
+  useEffect(() => (memberId ? onFollowers(memberId, setFollowers) : undefined), [memberId]);
+  useEffect(() => { loadCircles().then(setCircles); }, []);
+  useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(timer); }, []);
+
+  // The names on the page: only the members this game mentions are read, and
+  // read again when who they are changes — not on every score entered.
+  const idsKey = useMemo(() => (game ? memberIdsOf(game, memberId).join(',') : ''), [game, memberId]);
+  useEffect(() => {
+    if (!idsKey) return;
+    let alive = true;
+    loadMembers(idsKey.split(',')).then((m) => { if (alive) setMembers(m); });
+    return () => { alive = false; };
+  }, [idsKey]);
+
+  const lang = getLang();
+  const page = useMemo(
+    () => (game && member ? gamePage(game, { viewer: member, members, follows, followers, circles, now, t }) : null),
+    [game, member, members, follows, followers, circles, now],
+  );
+  const words = { today: t('today'), tomorrow: t('tomorrow') };
+  // Opened from the list or from the home screen, the list is underneath; opened by its address alone, it is put there.
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/play'));
+
+  if (!game || !page) {
+    return (
+      <View style={{ flex: 1, backgroundColor: color.ground }}>
+        <View style={[s.header, { paddingTop: top }]}>
+          <View style={s.bar}>
+            <IconButton label={t('back')} onPress={back}><BackIcon color={color.white} /></IconButton>
+          </View>
+        </View>
+        <View style={{ paddingTop: 8 }}>
+          <Tile>
+            <T kind="muted">{game === undefined ? t('loading') : t('gameNotFound')}</T>
+            {game === null && <Button kind="outline" label={t('toGamesList')} onPress={back} />}
+          </Tile>
+        </View>
+      </View>
+    );
+  }
+
+  const share = () => Share.share({ message: shareText(game, dayHeading(game.date, new Date(now), words, lang), V1_URL, t) }).catch(() => {});
+  const toggleFollow = (p: PlayerRow) => {
+    if (!member) return;
+    (p.following ? unfollow(member.id, p.id) : follow(member.id, p.id)).catch(() => {});
+  };
+  // A flight is open when the member opened it; left alone, their own flight is, and a game's only flight.
+  const isOpen = (f: Flight) => opened[f.n] ?? (f.mine || page.flights.length === 1);
+
+  return (
+    <View style={{ flex: 1, backgroundColor: color.ground }}>
+      <View style={[s.header, { paddingTop: top }]}>
+        <View style={s.bar}>
+          <IconButton label={t('back')} onPress={back}><BackIcon color={color.white} /></IconButton>
+          <Text style={s.day} numberOfLines={1}>{dayLine(page.date, new Date(now), words, lang).toUpperCase()}</Text>
+          <IconButton label={t('share')} onPress={share}><ShareIcon color={color.white} /></IconButton>
+          {page.can.edit && (
+            <IconButton label={t('edit')} onPress={() => openV1(`/edit/${game.id}`)}><EditIcon color={color.white} /></IconButton>
+          )}
+        </View>
+        <View style={s.headBody}>
+          <View style={s.headRow}>
+            <Text style={s.time}>{page.time}</Text>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+              <Text style={s.place} numberOfLines={2} accessibilityRole="header">{page.location}</Text>
+              <Text style={s.headLine} numberOfLines={1}>{page.facts}</Text>
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            {page.locked && <View accessibilityLabel={t('gamePrivate')}><LockIcon color={color.onNavyMuted} /></View>}
+            <Text style={[s.headLine, { flexShrink: 1 }]} numberOfLines={1}>{page.line2}</Text>
+          </View>
+        </View>
+      </View>
+
+      <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 }}>
+        {page.waitingPos !== null && (
+          <Tile tone="ask">
+            <T style={s.askText}>
+              {[t('waitlistPos', { pos: page.waitingPos }), page.waitingPos > 1 ? t('waitlistAhead', { n: page.waitingPos - 1 }) : null].filter(Boolean).join(' — ')}
+            </T>
+          </Tile>
+        )}
+
+        {page.mySeat && (
+          <Tile tone={page.mySeat.paid ? 'plain' : 'ask'}>
+            <View style={{ gap: 2 }}>
+              <Text style={s.tileTitle} accessibilityRole="header">{t('yourGreenFee')}</Text>
+              <Text style={s.fee}>{money(page.mySeat.amount)}</Text>
+              {page.mySeat.paid
+                ? <T kind="small" style={{ fontFamily: font.textSemi }}>{t('bookSeatPaid')}</T>
+                : <T kind="small" style={{ fontFamily: font.textSemi, color: color.red }}>{`${t('bookSeatUnpaid')} · ${t('bookPayAtClubhouse')}`}</T>}
+            </View>
+          </Tile>
+        )}
+
+        {page.bookingCode && (
+          <Tile>
+            <View style={s.codeRow}>
+              <Text style={s.tileTitle} accessibilityRole="header">{t('bookCode')}</Text>
+              <Text style={s.code} selectable>{page.bookingCode}</Text>
+            </View>
+          </Tile>
+        )}
+
+        {page.notice && <Tile><T kind="muted">{t(page.notice)}</T></Tile>}
+
+        {page.can.join && (
+          <Tile><Button label={t('join')} onPress={() => openV1(page.joinPath)} /></Tile>
+        )}
+
+        <View style={s.shelf}>
+          <View style={s.shelfHead}>
+            <Text style={s.tileTitle} accessibilityRole="header">{t('flights')}</Text>
+            <Text style={s.count}>{`${page.seats} ${t('players')}`}</Text>
+          </View>
+          {page.flights.map(f => (isOpen(f) ? (
+            <View key={f.n} style={s.card}>
+              <View style={s.cardHead}>
+                <Pressable
+                  accessibilityRole="button" accessibilityState={{ expanded: true }} accessibilityLabel={t('flightN', { n: f.n })}
+                  onPress={() => setOpened(o => ({ ...o, [f.n]: false }))} style={s.cardTitle}
+                >
+                  <Text style={s.flightName}>{t('flightN', { n: f.n })}</Text>
+                  {f.mine && <Tag label={t('yours')} tone="navy" />}
+                  <Text style={s.small}>{f.count}</Text>
+                  {page.flights.length > 1 && <ChevronUpIcon color={color.muted} />}
+                </Pressable>
+                {f.canScore && <ScoreButton onPress={() => openV1(`/gscore/${game.id}/${f.n - 1}`)} />}
+              </View>
+              {f.players.map(p => <PlayerLine key={p.id} p={p} onFollow={() => toggleFollow(p)} />)}
+              {Array.from({ length: f.free }, (_, i) => (
+                <View key={`free-${i}`} style={s.player}>
+                  <View style={s.emptySeat} />
+                  <Text style={[s.sub, { flex: 1 }]}>{t('emptySlot')}</Text>
+                  {i === 0 && f.canAdd && <AddButton onPress={() => openV1(`/game/${game.id}`)} />}
+                </View>
+              ))}
+            </View>
+          ) : (
+            <View key={f.n} style={s.folded}>
+              <Pressable
+                accessibilityRole="button" accessibilityState={{ expanded: false }} accessibilityLabel={t('flightN', { n: f.n })}
+                onPress={() => setOpened(o => ({ ...o, [f.n]: true }))} style={s.foldedMain}
+              >
+                <View style={{ width: 60 }}>
+                  <Text style={[s.flightName, { fontSize: 15, lineHeight: 18 }]}>{t('flightN', { n: f.n })}</Text>
+                  <Text style={s.small}>{f.count}</Text>
+                </View>
+                <View style={{ flex: 1, flexDirection: 'row', gap: 3 }}>
+                  {f.players.map(p => <Initials key={p.id} text={p.initials} size={24} tone={p.you ? 'navy' : 'plain'} />)}
+                  {Array.from({ length: f.free }, (_, i) => <View key={`free-${i}`} style={[s.emptySeat, { width: 24, height: 24 }]} />)}
+                </View>
+              </Pressable>
+              {f.canAdd && <AddButton onPress={() => openV1(`/game/${game.id}`)} />}
+              <IconButton label={t('flightN', { n: f.n })} onPress={() => setOpened(o => ({ ...o, [f.n]: true }))}>
+                <ChevronDownIcon color={color.muted} />
+              </IconButton>
+            </View>
+          )))}
+          <View style={{ height: 14 }} />
+        </View>
+
+        {page.waiting.length > 0 && (
+          <View style={s.shelf}>
+            <View style={s.shelfHead}>
+              <Text style={s.tileTitle} accessibilityRole="header">{t('waitingList')}</Text>
+              <Text style={s.count}>{page.waiting.length}</Text>
+            </View>
+            {page.waiting.map((p, i) => (
+              <View key={p.id} style={s.player}>
+                <Text style={[s.count, { width: 16 }]}>{i + 1}</Text>
+                <Initials text={p.initials} tone={p.you ? 'navy' : 'plain'} />
+                <Text style={[s.name, { flex: 1 }]} numberOfLines={1}>{p.name}</Text>
+                {p.you && <Tag label={t('you')} tone="navy" />}
+              </View>
+            ))}
+            <View style={{ height: 6 }} />
+          </View>
+        )}
+
+        {page.description && (
+          <Tile title={t('description')}><T>{page.description}</T></Tile>
+        )}
+
+        {(page.invites || page.can.invite) && (
+          <View style={s.shelf}>
+            <View style={[s.shelfHead, { marginBottom: page.invites ? 10 : 14 }]}>
+              <Text style={s.tileTitle} accessibilityRole="header">{page.invites ? `${t('invite')} · ${page.invites.length}` : t('invite')}</Text>
+              {page.can.invite && <Button kind="outline" label={t('inviteBtn')} onPress={() => openV1(`/game/${game.id}`)} />}
+            </View>
+            {page.invites?.map(inv => (
+              <View key={inv.id} style={[s.player, { minHeight: 44 }]}>
+                <Text style={[s.name, { flex: 1, fontFamily: font.textSemi }]} numberOfLines={1}>{inv.name}</Text>
+                <Tag
+                  label={t(inv.status === 'joined' ? 'statusJoined' : inv.status === 'waiting' ? 'statusWaiting' : 'statusInvited')}
+                  tone={inv.status === 'joined' ? 'navy' : inv.status === 'waiting' ? 'plain' : 'outline'}
+                />
+              </View>
+            ))}
+          </View>
+        )}
+
+        <View style={[s.shelf, { paddingTop: 0 }]}>
+          {page.scorecard && <LinkRow label={t('gsTitle')} first onPress={() => openV1(`/scorecard/${game.id}`)} />}
+          <LinkRow
+            label={t('orderFood')} first={!page.scorecard} icon={<FoodIcon color={color.muted} />}
+            onPress={() => openV1(`/order/${game.id}`)}
+          />
+        </View>
+
+        {page.can.leave && (
+          <Tile><Button kind="danger" label={t('leaveGame')} onPress={() => openV1(`/game/${game.id}`)} /></Tile>
+        )}
+
+        <Text style={s.foot}>{t('actionsOnWeb')}</Text>
+      </ScrollView>
+    </View>
+  );
+}
+
+function PlayerLine({ p, onFollow }: { p: PlayerRow; onFollow: () => void }) {
+  const sub = [p.hcp !== null ? t('hcpN', { n: p.hcp }) : null, p.followsYou ? t('followsYou') : null].filter(Boolean).join(' · ');
+  return (
+    <View style={s.player}>
+      <Initials text={p.initials} tone={p.you ? 'navy' : 'plain'} />
+      <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Text style={[s.name, { flexShrink: 1 }, !p.you && { fontFamily: font.textSemi }]} numberOfLines={1}>{p.name}</Text>
+          {p.you && <Tag label={t('you')} tone="navy" />}
+        </View>
+        {sub ? <Text style={s.sub} numberOfLines={1}>{sub}</Text> : null}
+      </View>
+      {p.score && (
+        <View style={{ alignItems: 'flex-end' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+            <Text style={s.score}>{p.score.total}</Text>
+            {p.score.toPar !== null && <Text style={s.count}>{p.score.toPar}</Text>}
+          </View>
+          {!p.score.done && <Text style={s.small}>{t('thruN', { n: p.score.thru })}</Text>}
+        </View>
+      )}
+      {p.you ? (
+        // The member's own row keeps the star's place, so the scores stand in one column.
+        <View style={s.starSlot} />
+      ) : (
+        <IconButton label={`${p.name}: ${t(p.following ? 'stopFollowing' : 'follow')}`} accessibilityState={{ selected: p.following }} onPress={onFollow}>
+          <StarIcon color={p.following ? color.navy : color.muted} filled={p.following} />
+        </IconButton>
+      )}
+    </View>
+  );
+}
+
+function ScoreButton({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.scoreBtn, pressed && { opacity: 0.7 }]}>
+      <Text style={s.scoreBtnText}>{t('mpEnterScore')}</Text>
+    </Pressable>
+  );
+}
+
+function AddButton({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.addBtn, pressed && { opacity: 0.7 }]}>
+      <PlusIcon size={16} color={color.ink} />
+      <Text style={s.addBtnText}>{t('addPlayer')}</Text>
+    </Pressable>
+  );
+}
+
+function LinkRow({ label, icon, first, onPress }: { label: string; icon?: ReactNode; first?: boolean; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="link" onPress={onPress} style={({ pressed }) => [s.link, !first && { borderTopWidth: 1, borderTopColor: color.line }, pressed && { opacity: 0.7 }]}>
+      {icon}
+      <Text style={[s.name, { flex: 1, fontFamily: font.textSemi }]} numberOfLines={1}>{label}</Text>
+      <ChevronRightIcon color={color.muted} />
+    </Pressable>
+  );
+}
+
+const s = StyleSheet.create({
+  header: { backgroundColor: color.navy, paddingHorizontal: 4, paddingBottom: 14 },
+  bar: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 2 },
+  day: { flex: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 12, letterSpacing: 0.72, color: color.onNavyMuted },
+  headBody: { paddingHorizontal: 12, gap: 8 },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  time: { fontFamily: font.display, fontSize: 44, lineHeight: 46, color: color.white, fontVariant: ['tabular-nums'] },
+  place: { fontFamily: font.display, fontSize: 20, lineHeight: 24, color: color.white, textTransform: 'uppercase', letterSpacing: 0.4 },
+  headLine: { fontFamily: font.textMedium, fontSize: 12, lineHeight: 16, color: color.onNavyMuted },
+  askText: { fontFamily: font.textSemi, fontSize: 14, lineHeight: 20, color: color.ink },
+  tileTitle: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
+  fee: { fontFamily: font.display, fontSize: 24, lineHeight: 28, color: color.ink, fontVariant: ['tabular-nums'] },
+  codeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  code: { fontFamily: font.display, fontSize: 20, lineHeight: 24, letterSpacing: 2, color: color.ink },
+  shelf: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingTop: 14 },
+  shelfHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 },
+  count: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 22, color: color.muted, fontVariant: ['tabular-nums'] },
+  card: { borderWidth: 1, borderColor: color.line, borderRadius: 8, paddingHorizontal: 12, marginBottom: 8 },
+  cardHead: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  cardTitle: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  flightName: { fontFamily: font.display, fontSize: 16, lineHeight: 20, color: color.ink, letterSpacing: 0.32 },
+  small: { fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.muted, fontVariant: ['tabular-nums'] },
+  player: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: 1, borderTopColor: color.line },
+  name: { fontFamily: font.textBold, fontSize: 14, lineHeight: 20, color: color.ink },
+  sub: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },
+  score: { fontFamily: font.display, fontSize: 18, lineHeight: 20, color: color.ink, fontVariant: ['tabular-nums'] },
+  starSlot: { width: touch, height: touch },
+  emptySeat: { width: 28, height: 28, borderRadius: 4, borderWidth: 1, borderStyle: 'dashed', borderColor: color.dash },
+  folded: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 4, borderTopWidth: 1, borderTopColor: color.line },
+  foldedMain: { flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  scoreBtn: { height: 44, borderRadius: 6, borderWidth: 1, borderColor: color.navy, backgroundColor: color.white, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
+  scoreBtnText: { fontFamily: font.textBold, fontSize: 13, color: color.navy },
+  addBtn: { height: 44, borderRadius: 6, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  addBtnText: { fontFamily: font.textSemi, fontSize: 13, color: color.ink },
+  link: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  foot: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, paddingHorizontal: 16, paddingTop: 4 },
+});

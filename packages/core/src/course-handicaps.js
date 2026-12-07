@@ -12,7 +12,7 @@
 // not know which. No network, no Firebase; the last function builds HTML.
 
 import { COURSE_DATA, courseTees } from './courses.js';
-import { courseHandicap } from './handicap.js';
+import { courseHandicap } from './strokes.js';
 import { teeWanted } from './ghin-course.js';
 
 const GENDER = { male: 'M', female: 'F' };

@@ -5,6 +5,7 @@ import * as mtbogd from './booking.js';
 import { mnLocal, leftText, verifyErrorKey, passwordErrorKey } from './phone-auth.js';
 import { GHIN_STAGE, ghinVisibleTo, ghinDigits, ghinFor, ghinHiText, ghinStale, ghinHistoryDue, ghinErrorKey, ghinRoster, ghinLinkWhyKey } from './ghin.js';
 import { ARCHIVE_AFTER_MS, gameStartMs, isGameFinished, isGamePast, isGameLive, ensureArray, ensureGroups, countAllPlayers, isPlayerInGame, isMyGame as isMyGameOf } from '../packages/core/src/game-time.js';
+import { BUILTIN_COMMUNITIES, communityOptions, userCommunityIds, gameCommunityIds, canSeeGame, gameBuckets } from '../packages/core/src/game-list.js';
 import { ghinScoresHTML, wireGhinScores, ghinHomeStripHTML, ghinHomeBoardHTML } from './ghin-scores.js';
 import { mountGhinHistory } from './ghin-history.js';
 import { courseHandicapsHTML } from './course-handicaps.js';
@@ -286,47 +287,22 @@ function bankLabel(mnName) {
   return lang === 'en' ? b.en : lang === 'kr' ? b.kr : b.mn;
 }
 
-const BUILTIN_COMMUNITIES = [
-  { id: 'club', label: 'Club', type: 'club' },
-  { id: 'eagle', label: 'Eagle', type: 'club' },
-  { id: 'jci', label: 'JCI', type: 'club' },
-  { id: 'khan_bogd', label: 'Khan Bogd', type: 'club' },
-  { id: 'soyombo', label: 'Soyombo', type: 'club' },
-  { id: 'star', label: 'Star', type: 'club' },
-  { id: 'vista', label: 'Vista', type: 'club' },
-  { id: 'zaan_terelj', label: 'Zaan Terelj', type: 'club' },
-  { id: 'samraajid', label: 'Самраажид', type: 'circle' },
-  { id: 'bulaa', label: 'Булаа', type: 'interest' },
-  { id: 'petit_bulaa', label: 'Petit Bulaa', type: 'interest' },
-  { id: 'senior', label: 'Сениор', type: 'interest' },
-  { id: 'women', label: 'Эмэгтэйчүүд', type: 'interest' }
-];
+// The circles, who sees a game and the feed's filters are shared with the V2
+// mobile app: packages/core/src/game-list.js. What is left here is the part
+// that knows who is signed in.
 // Built-in circles + admin-added ones from RTDB. Rebuilt by refreshCommunities().
 let COMMUNITY_OPTIONS = [...BUILTIN_COMMUNITIES];
 const BUILTIN_COMMUNITY_IDS = new Set(BUILTIN_COMMUNITIES.map(c => c.id));
 
 async function refreshCommunities() {
   try {
-    const custom = await store.loadCircles();
-    const seen = new Set(BUILTIN_COMMUNITY_IDS);
-    const extra = custom.filter(c => c && c.id && c.label && !seen.has(c.id));
-    COMMUNITY_OPTIONS = [...BUILTIN_COMMUNITIES, ...extra];
+    COMMUNITY_OPTIONS = communityOptions(await store.loadCircles());
   } catch (_) { /* keep built-ins on failure */ }
-}
-
-function userCommunityIds(user) {
-  return Array.isArray(user?.communities) ? user.communities : [];
 }
 
 function communityLabel(id) {
   if (!id || id === 'all') return t('communityAll');
   return COMMUNITY_OPTIONS.find(c => c.id === id)?.label || id;
-}
-
-function gameCommunityIds(game) {
-  if (Array.isArray(game?.targetCommunities)) return game.targetCommunities.filter(id => id && id !== 'all');
-  if (game?.targetCommunity && game.targetCommunity !== 'all') return [game.targetCommunity];
-  return [];
 }
 
 function communityLabels(ids) {
@@ -388,36 +364,7 @@ function selectedCommunities(name) {
 }
 
 function canSeeGameByCommunity(game) {
-  if (!game || !currentUser) return false;
-  if (currentUser.role === 'admin' || currentUser.role === 'marshal') return true;
-  if (game.createdBy === currentUser.id || isPlayerInGame(game, currentUser.id)) return true;
-  if (Array.isArray(game.invitedIds) && game.invitedIds.includes(currentUser.id)) return true;
-  if (game.isPrivate) return false;
-  const gameCommunities = gameCommunityIds(game);
-  if (gameCommunities.length === 0) return true;
-  const userCommunities = userCommunityIds(currentUser);
-  return gameCommunities.some(id => userCommunities.includes(id));
-}
-
-function recommendationScore(game) {
-  if (!game || !currentUser) return 0;
-  let score = 0;
-  const userCommunities = userCommunityIds(currentUser);
-  if (gameCommunityIds(game).some(id => userCommunities.includes(id))) score += 40;
-  if (currentUserFollows[game.createdBy]) score += 25;
-  if (game.createdBy === currentUser.id || isPlayerInGame(game, currentUser.id)) score += 15;
-  if (game.location && userCommunities.some(id => game.location.toLowerCase().includes(id.toLowerCase()))) score += 10;
-  return score;
-}
-
-function matchesHomeFilter(game) {
-  if (!canSeeGameByCommunity(game)) return false;
-  if (homeFilter === 'mine') return game.createdBy === currentUser?.id || isPlayerInGame(game, currentUser?.id);
-  if (homeFilter === 'community') return gameCommunityIds(game).some(id => userCommunityIds(currentUser).includes(id));
-  if (homeFilter === 'recommended') return recommendationScore(game) > 0;
-  if (homeFilter === 'joined') return game.createdBy !== currentUser?.id && isPlayerInGame(game, currentUser?.id);
-  if (homeFilter === 'following') return !!currentUserFollows[game.createdBy];
-  return true;
+  return canSeeGame(game, currentUser);
 }
 
 // The gender control, in the shape bankSelectHTML gives every other pick list:
@@ -3855,54 +3802,15 @@ function renderGamesHome(games) {
   if (games) homeGamesCache = games;
   const allGames = homeGamesCache;
 
-  const now = new Date().getTime();
-  const activeGames = [];
-  const pastGames = [];
-  const archivedGames = [];
-
-  allGames.forEach(g => {
-    if (!matchesHomeFilter(g)) return;
-    const gDate = gameStartMs(g);
-    // Future games, and started games nobody has finished yet, stay active.
-    if (!isGamePast(g, now)) activeGames.push(g);
-    else if (now - gDate <= ARCHIVE_AFTER_MS) pastGames.push(g);
-    else archivedGames.push(g);
+  // The three shelves — still to play by day, the last 7 days, the archive —
+  // and their order come from the rules V2 shares (game-list.js, gameBuckets).
+  const { days, past: pastGames, archive: archivedGames } = gameBuckets(allGames, {
+    filter: homeFilter, viewer: currentUser, follows: currentUserFollows, now: new Date().getTime()
   });
 
   const emptyMsg = homeFilter === 'all' ? t('noGames') : t('noGamesInFilter');
 
-  // Sort active games by date+time ascending (nearest first)
-  activeGames.sort((a, b) => {
-    if (homeFilter === 'recommended') {
-      const scoreDiff = recommendationScore(b) - recommendationScore(a);
-      if (scoreDiff !== 0) return scoreDiff;
-    }
-    const aMs = new Date(`${a.date}T${a.time.padStart(5, '0')}`).getTime();
-    const bMs = new Date(`${b.date}T${b.time.padStart(5, '0')}`).getTime();
-    return aMs - bMs;
-  });
-  const sortNewestFirst = (a, b) => {
-    if (homeFilter === 'recommended') {
-      const scoreDiff = recommendationScore(b) - recommendationScore(a);
-      if (scoreDiff !== 0) return scoreDiff;
-    }
-    const aMs = new Date(`${a.date}T${a.time.padStart(5, '0')}`).getTime();
-    const bMs = new Date(`${b.date}T${b.time.padStart(5, '0')}`).getTime();
-    return bMs - aMs;
-  };
-  pastGames.sort(sortNewestFirst);
-  archivedGames.sort(sortNewestFirst);
-
-  if (activeGames.length > 0) {
-    // Group by date
-    const grouped = {};
-    activeGames.forEach(g => {
-      if (!grouped[g.date]) grouped[g.date] = [];
-      grouped[g.date].push(g);
-    });
-    const days = Object.entries(grouped).sort(([a], [b]) => a.localeCompare(b));
-    days.forEach(([, dayGames]) => dayGames.sort((a, b) => a.time.localeCompare(b.time)));
-
+  if (days.length > 0) {
     activeContainer.innerHTML = days.map(([date, dayGames]) => `
       <div class="day-group">
         <div class="day-group-header">${formatDate(date)} ${dayGames.length > 1 ? `<span style="font-weight:400;font-size:0.8rem;color:var(--text-secondary);">(${dayGames.length})</span>` : ''}</div>

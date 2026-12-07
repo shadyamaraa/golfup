@@ -11,6 +11,7 @@
 // stroke index and is deferred until games carry them.
 
 import { holePar, coursePars, resolveCourse } from './courses.js';
+import { gameHoleCount } from './strokes.js';
 
 export const MAX_HCP_INDEX = 54.0;
 
@@ -46,23 +47,10 @@ export function handicapIndex(differentials) {
   return Math.min(MAX_HCP_INDEX, Math.round(avg * 10) / 10);
 }
 
-export function courseHandicap(index, slope, rating, par) {
-  if (index == null || !slope || !rating || !par) return null;
-  return Math.round(index * (slope / 113) + (rating - par));
-}
-
-// Handicap strokes a player receives on one hole, allocated by stroke index:
-// everyone gets floor(hcp/18) on every hole, and the remainder lands on the
-// holes with the lowest (hardest) SI first.
-export function strokesReceived(hcp, si) {
-  if (!hcp || hcp < 0 || !si) return 0;
-  return Math.floor(hcp / 18) + (si <= hcp % 18 ? 1 : 0);
-}
-
-// game.holes is 'full18' | 'back9' (older games may miss it → 18).
-export function gameHoleCount(game) {
-  return !game?.holes || game.holes === 'full18' ? 18 : 9;
-}
+// The strokes a round is played off, and where they fall, are not part of the
+// calculation: they live in strokes.js and are re-exported so V1's imports
+// from here read as before.
+export { courseHandicap, strokesReceived, gameHoleCount } from './strokes.js';
 
 // game + entered scores → a rounds/{ghin}/{gameId} record shaped like a GHIN
 // score posting (see src/ghin.js). Returns null until the player has entered

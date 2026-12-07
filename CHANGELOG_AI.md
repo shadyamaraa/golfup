@@ -1,5 +1,72 @@
 # CHANGELOG_AI.md
 
+## 2026-12-07 (V2: the games list and a game's page)
+
+The «Тоглох» tab of the V2 app is no longer a link to V1: the games list
+(03) and a game's page (04) are built from the agreed design. The owner
+also decided that creation pages are step-by-step wizards in V2; the game
+wizard (05) is next, the tournament wizard is drawn in its own thread.
+
+- **`packages/core`, three new modules** — V1 imports them, so its feed and
+  cards run the same code as before:
+  - `game-list.js`: the feed's rules, moved out of `src/app.js` — circles,
+    who sees a game (`canSeeGame`), the six filters, the three shelves
+    (`gameBuckets`: by day, the last 7 days, the archive), the suggestion
+    score. New beside them: `gameSeats` (seats taken of all there are) and
+    `followedInGame`. `scripts/test-game-list.mjs`, 9 tests.
+  - `game-card.js`: a game's card read without a screen, moved out of
+    `src/game-score.js` — `groupsOf`, `canScoreGamePlayer`, `gameScoreLine`,
+    `fmtToPar`, `isCompMode`, `splitHcp`. Which handicap a player plays off
+    stays out of it (`gamePlayingHcp` is V1's).
+  - `strokes.js`: `courseHandicap`, `strokesReceived`, `gameHoleCount`,
+    split from `handicap.js`, so the format modules no longer import the
+    file that works a handicap out. `handicap.js` re-exports them.
+- **V1 is unchanged for a member.** `src/app.js` calls the shared rules
+  (`renderGamesHome` → `gameBuckets`); the feed was compared in a headless
+  browser on this branch and on `main`, same data, same clock: six
+  filters, three shelves, the home page and three game pages gave the same
+  text, byte for byte.
+- **`apps/mobile`, the screens** (`src/app/(tabs)/play/`): «Тоглох» is a
+  stack inside the tab, so a game's page keeps the bottom bar; the list is
+  its anchor, so a game opened from the home screen goes back to the list.
+  - 03: two sections (Тэмцээн still opens V1), six filter chips, a tile
+    per day, the history shelf with the member's own score on a played
+    game, the archive folded and drawn 30 rows at a time.
+  - 04: header with share and edit; the member's place on the waiting
+    list; their green fee and, for the organiser, the booking code; the
+    flights — the member's own first and opened — with each player's
+    hand-entered HCP, card so far and a follow star; waiting list; notes;
+    the organiser's invitations; links to the scorecard and the food order.
+  - What changes a game (join, leave, invite, add a player, edit, score
+    entry) opens V1's page: in V1 each writes the roster, the tee-time
+    booking and notifications together. Following a player is written by
+    the app (`follows/`, `followers/`, as V1 does).
+  - The home screen's game links open the V2 page; «Оноо руу» goes straight
+    to the member's own flight's card; the seat count on the main card is
+    the list's (`gameSeats`).
+- **Where V2 parts from V1 on purpose** (`apps/mobile/README.md`): a game
+  is «Дүүрсэн» when no seat is left in any flight (V1: when the first
+  flight is full, and it counts the waiting list into «6 / 4»); a played
+  game says «Дууссан» or shows the score (V1: «Нээлттэй»).
+- **Handicaps** (`docs/handicap-terms.md`): the order a game's HCP is taken
+  in for a player with no GHIN® number, as agreed with the owner — entered
+  by hand for the game, else the admin's HCP, else gross only. The page
+  shows the first; the admin's field is not built (it needs a database
+  rule, which waits for the owner's go-ahead). The guard test now follows
+  imports: nothing the app loads reaches `handicap.js`, through any shared
+  module.
+- Nothing in `functions/`, `database.rules.json`, `firebase.json` or the
+  workflows changed. No new dependency.
+- Checks: `npm run test:mp` 753 pass; `npm run build` passes; no undefined
+  name in `src/` or `packages/core/src/` (ESLint `no-undef` on a copy). In
+  `apps/mobile`: `tsc --noEmit` clean; `npm test` 74 pass; ESLint with
+  `eslint-config-expo` clean, run from a scratch copy because `npx expo
+  lint` could not reach Expo's servers to set itself up here; `expo export`
+  for web and Android; both screens driven in a headless browser on sample
+  data — the list with its filters and archive, eight states of a game's
+  page, follow and unfollow, the flights opening and folding, the way in
+  from the home screen and back. Still not tried on a phone.
+
 ## 2026-12-07 (V2: no handicap of its own; the sign-in screen after review)
 
 The owner decided that V2 drops the app's own handicap number: a member

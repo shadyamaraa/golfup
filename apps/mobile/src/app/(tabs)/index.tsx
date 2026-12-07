@@ -7,46 +7,65 @@
 // birdies and the ranking (Club), the last round (Play).
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { onGames, type Game } from '../../data/games';
 import { loadGhinFor } from '../../data/ghin';
 import { dismissNotice, onNotices, type Notice } from '../../data/notifications';
 import { useSession } from '../../data/use-session';
 import { openV1 } from '../../data/web';
-import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, openInvites, seesHandicapIndex, upcoming } from '../../home/home-model';
+import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, openInvites, scorePath, seesHandicapIndex, upcoming } from '../../home/home-model';
 import { getLang, t } from '../../i18n';
 import { MARK } from '../../i18n/marks';
+import { joinPath } from '../../play/game-model';
 import { color, font } from '../../theme/tokens';
 import { Button, T, Tile } from '../../ui/kit';
 import { CloseIcon, PeopleIcon } from '../../ui/icons';
 
 export default function Home() {
   const { member } = useSession();
+  const router = useRouter();
   const top = useSafeAreaInsets().top;
   const [games, setGames] = useState<Game[]>([]);
   const [notices, setNotices] = useState<Notice[]>([]);
-  const [ghin, setGhin] = useState<{ hi: unknown; scores: unknown } | null>(null);
+  const [ghin, setGhin] = useState<{ of: string; hi: unknown; scores: unknown } | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const id = member?.id || '';
 
   useEffect(() => onGames(setGames), []);
-  useEffect(() => (member ? onNotices(member.id, setNotices) : undefined), [member?.id]);
-  // GHIN® is read only for a member who is shown it (the trial switch, a GHIN® number).
+  useEffect(() => (id ? onNotices(id, setNotices) : undefined), [id]);
+  // GHIN® is read only for a member who is shown it (the trial switch, a
+  // GHIN® number). What was read is kept with whose it is — the member and
+  // the number they have now — so it is never shown for anyone else.
   const seesHi = seesHandicapIndex(member);
+  const ghinOf = member && seesHi ? `${member.id}:${String(member.ghinNumber ?? '')}` : null;
   useEffect(() => {
-    if (member && seesHi) loadGhinFor(member).then(setGhin).catch(() => setGhin(null));
-    else setGhin(null);
-  }, [member?.id, member?.ghinNumber, seesHi]);
+    if (!member || !ghinOf) return;
+    let alive = true;
+    loadGhinFor(member)
+      .then((g) => { if (alive) setGhin({ of: ghinOf, ...g }); })
+      .catch(() => { if (alive) setGhin(null); });
+    return () => { alive = false; };
+  }, [member, ghinOf]);
   // Live becomes past and tomorrow becomes today without a reload.
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(id); }, []);
 
-  const id = member?.id || '';
   const card = useMemo(() => mainCard(games, id, now), [games, id, now]);
   const next = useMemo(() => upcoming(games, id, now).slice(0, 2), [games, id, now]);
   const invites = useMemo(() => openInvites(notices, games, id, now), [notices, games, id, now]);
-  const hcp = ghin ? handicapBlock(ghin.hi, ghin.scores) : null;
+  const hcp = ghin && ghin.of === ghinOf ? handicapBlock(ghin.hi, ghin.scores) : null;
   const words = { today: t('today'), tomorrow: t('tomorrow') };
   const lang = getLang();
   const firstName = member?.firstName || member?.username || member?.name || '';
+  // A game's page lives in the «Тоглох» tab: it opens there, over the list, so «back» leads to the list.
+  const openGame = (gameId: string) => router.push({ pathname: '/play/[id]', params: { id: gameId } }, { withAnchor: true });
+  // While it is being played the card leads to the scores: the member's own
+  // flight's card, still V1's page. Any other time, to the game's page.
+  const openCard = () => {
+    if (!card) return;
+    const path = card.live ? scorePath(card.game, id) : null;
+    if (path) openV1(path); else openGame(card.game.id);
+  };
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: color.ground }} contentContainerStyle={{ gap: 8, paddingBottom: 24 }}>
@@ -69,7 +88,7 @@ export default function Home() {
               <PeopleIcon color={color.muted} />
               <T kind="muted">{`${card.players}/${card.slots} ${t('players')}`}</T>
             </View>
-            <Button label={card.live ? t('toScore') : t('toGame')} onPress={() => openV1(`/game/${card.game.id}`)} />
+            <Button label={card.live ? t('toScore') : t('toGame')} onPress={openCard} />
           </View>
         </Tile>
       ) : (
@@ -85,7 +104,7 @@ export default function Home() {
               <T kind="small" numberOfLines={1}>{[dayLabel(game.date!, new Date(now), words, lang), game.time, game.location].filter(Boolean).join(' · ')}</T>
             </View>
             <View style={[s.row, { gap: 6 }]}>
-              <Button label={t('join')} onPress={() => openV1(`/game/${game.id}`)} />
+              <Button label={t('join')} onPress={() => openV1(joinPath(game))} />
               <Pressable accessibilityRole="button" accessibilityLabel={t('decline')} onPress={() => dismissNotice(id, notice.id)} style={s.iconBtn}>
                 <CloseIcon color={color.muted} />
               </Pressable>
@@ -95,9 +114,9 @@ export default function Home() {
       ))}
 
       {next.length > 0 && (
-        <Tile title={t('upcoming')} aside={<Button kind="link" label={t('viewAllShort')} onPress={() => openV1('/games')} />}>
+        <Tile title={t('upcoming')} aside={<Button kind="link" label={t('viewAllShort')} onPress={() => router.navigate('/play')} />}>
           {next.map(g => (
-            <Pressable key={g.id} accessibilityRole="link" onPress={() => openV1(`/game/${g.id}`)} style={[s.row, s.listRow]}>
+            <Pressable key={g.id} accessibilityRole="link" onPress={() => openGame(g.id)} style={[s.row, s.listRow]}>
               <Text style={s.rowTime}>{g.time}</Text>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <T style={{ fontFamily: font.textSemi, fontSize: 14 }} numberOfLines={1}>{g.location || '—'}</T>
