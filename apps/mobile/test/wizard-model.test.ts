@@ -265,6 +265,10 @@ test('a tee fills the three numbers; a number typed by hand is no longer that te
   assert.equal(teeLabel(d, t), 'White · 69.4 / 127');
   assert.equal(teeLabel(pickTee(draft(), 'whiteLadies'), t), 'White · 75.8 / 138');
   assert.equal(teeLabel(draft(), t), 'Tee сонгоогүй');
+  // The line gives the numbers the draft holds: a game opened to be edited may keep others than the card now has for its tee.
+  assert.equal(teeLabel({ ...d, rating: '70.2', slope: '131' }, t), 'White · 70.2 / 131');
+  assert.equal(teeLabel({ ...d, location: CK }, t), 'White · 69.4 / 127');
+  assert.equal(teeLabel({ ...d, location: 'Somewhere else' }, t), 'Tee сонгоогүй');
   // A Course Rating is written to one decimal place, whole or not; the game still saves the number.
   const gold = pickTee(draft(), 'gold');
   assert.deepEqual([gold.rating, gold.slope, teeLabel(gold, t)], ['67.0', '121', 'Gold · 67.0 / 121']);

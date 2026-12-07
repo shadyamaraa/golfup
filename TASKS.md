@@ -239,7 +239,7 @@
       «The organiser's hand on the players»). Built: «Нэмэх» on a flight
       with a free seat, «⋯» on a player's row with «Тоглолтоос хасах»,
       and «Урих», for the same members and until the same time as on
-      V1's page. Editing a game and deleting it still open V1.
+      V1's page.
       - **Nobody is told** when the organiser adds or removes a player —
         not the player, not the others, not the member who moves up —
         in V1 and in V2. The app says so before either is done. Should
@@ -262,6 +262,57 @@
       - **The «⋯» menu** holds one line. What else belongs there?
       - On a real phone, still to try: all of it — no real game's players
         have been changed from the app, and nobody has been invited.
+- [ ] V2, editing a game and deleting it — for the owner to decide
+      (2026-12-07; see `apps/mobile/README.md`, «Editing a game and
+      deleting it»). Built: the pencil on a game's page opens the game in
+      the wizard's three steps, for its organiser and for an admin, and
+      «Тоглолтыг устгах» is at the foot of the first; who may and until
+      when are V1's rules. A delete cancels the tee time booked at the
+      club.
+      - **The round** (18 holes or nine, and which nine) cannot be changed
+        once a game is made, as in V1. Should the organiser be able to?
+      - **A flight of more than four.** V1's edit form goes to eight; the
+        app offers one to four, and more only on a game that already has
+        it. Which is meant? And a booked game's flight size is not held
+        against the seats its tee time has at the club, in V1 or in V2.
+      - **No notice for a new format, scoring or tee**, in V1 and in V2:
+        the players are told of a new day, time, course, flight size,
+        notes and audience only. The app says so before the save. Should
+        they be told of these too?
+      - **Nobody's other games are looked at when a game is moved**, in V1
+        and in V2, so a player can be left in two games within two hours.
+        Refuse the move, or tell the organiser who is affected?
+      - **In the hour after the tee time** a change is saved only when the
+        game is moved to a time still to come with it (V1's rule: a game
+        is not saved with its tee time gone). Should the notes, the format
+        or the tee of a game being played be editable as they are?
+      - **An old game nobody scored** is an admin's to remove. In the app
+        that is possible only while the wizard opens, the hour after the
+        tee time; after that it is V1's page. Wanted in the app, or in the
+        admin console when that is built?
+      - **The booking code** is shown in the wizard to the organiser
+        alone, as on the game's page. Should an admin who edits or deletes
+        somebody's game see it? They are the one told to call the club
+        when a cancel fails.
+      - **The players are not told when the club cancels a game's
+        booking.** The app now says it to the organiser, under the booking
+        code. Should everyone in the game get a notice? That is the
+        server's to send (`functions/`): a change and a deploy for the
+        owner to ask for.
+      - **A booking the game has the code of and not the number** cannot
+        be cancelled by the app (the cancel goes by the number); the app
+        says so before the delete and tells the organiser to call the
+        club. Are there such games, and should the server find the booking
+        by its code?
+      - **An organiser who does not play in their own game** is not told
+        when an admin edits or deletes it, in V1 or in V2: the notice goes
+        to those in the game. Should the organiser always get it?
+      - **The question before a delete** has a navy «Устгах» as its main
+        button, like the app's other questions; the button that opens it
+        is the red one. Should the confirming button be red too?
+      - On a real phone, still to try: all of it — no real game has been
+        edited or deleted from the app, and the club has not been asked to
+        cancel anything.
 - [ ] V1 add, remove and invite, found while V2's were built (2026-12-07;
       V1 left as it is). Decide whether V1 follows V2:
       - «+ Нэмэх» seats a member who plays another game within two
@@ -279,6 +330,42 @@
         row.
       - The club is sent the players after a member is taken off the
         waiting list, where no seat changed. V2 sends nothing then.
+- [ ] V1 edit and delete, found while V2's were built (2026-12-07; V1 left
+      as it is). Decide whether V1 follows V2:
+      - The whole game is written back as the edit page read it
+        (`store.saveGame`), so a member who joined while the form was open
+        is written out of the game again. V2 writes only what the
+        organiser changed, on the database's own copy.
+      - The flights are dealt again on every save (`reflowGroupsBySize`),
+        which closes every gap the organiser left between them. V2 deals
+        them again only when the flight size changes.
+      - When a save seats a waiting member on a booked tee time, the club
+        is not sent the players. V2 sends them.
+      - The players are told of changes that were not made: a game that
+        never had notes, a stored flight size or an `isPrivate` key has
+        «changed» them on every save. V2 compares with what the game
+        means, not with what the record happens to hold.
+      - A game moved to another course keeps the tee and the rating the
+        form still shows. V2 drops them unless new ones are chosen.
+      - A game that carries the older single circle (`targetCommunity`) is
+        shown as public by the form, and keeps its circle when saved so.
+        V2 shows the circle, and clears it when another audience is
+        chosen.
+      - The edit page, opened by its address, lets an admin edit a game of
+        any age; the Edit link itself goes an hour after the tee time. V2
+        closes the edit to an admin then as well.
+      - The question about the club's booking is asked for a booking the
+        club has already cancelled. V2 asks only while the club holds it.
+      - Deleting asks the club to cancel a booking that is cancelled
+        already (`if (game.bookingId)`), and writes the deleted mark
+        whatever the record is by then. V2 reads the game again first.
+      - For a game that has the booking's code and not its number, the
+        question says the booking will be cancelled, and nothing is
+        cancelled. V2 says the app cannot cancel it.
+      - A cancel that failed is said once, in a toast; after that there is
+        only the club's phone. V2 offers «Дахин оролдох».
+      - The game's page goes on showing the code of a booking cancelled at
+        the club as though it stood. V2 says it is cancelled.
 - [ ] V1 booking money, found while V2's was built (2026-12-07; V1 left
       as it is). Decide whether V1 follows V2:
       - V1 asks the club again two and a half seconds after the number

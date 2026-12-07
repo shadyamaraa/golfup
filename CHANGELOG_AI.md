@@ -1,5 +1,90 @@
 # CHANGELOG_AI.md
 
+## 2026-12-07 (V2: a game is edited and deleted in the app)
+
+The pencil on the V2 app's game page (04) now opens the game in the
+wizard's three steps (`/edit-game/[id]`), where its organiser or an admin
+changes it and deletes it — until now the pencil opened V1's page. **It is
+real**: a save changes the game in the database V1 uses and puts a notice
+on the phones of those in it; a delete asks the club to cancel the game's
+tee-time booking, which cannot be taken back, marks the game deleted and
+tells everyone in it. Nothing here was tried against a real game or the
+club's system.
+
+- **`packages/core/src/game-edit.js`, new** — what V1's edit page and game
+  page do between the button and the database (`src/app.js`:
+  `renderEditGame`'s submit, `reflowGroupsBySize`, `fillFromWaitingList`,
+  `handleDelete`, and who `renderGameView` shows the two buttons to),
+  apart from any screen: who may edit and delete and until when, what a
+  change writes, the lines the players are sent, the flights dealt again,
+  the cancel and what is written down of it. `scripts/test-game-edit.mjs`,
+  new, 49 tests, keeps V1's own lines as they stood today and checks the
+  file against them. **V1's pages are not rewired** and behave as before.
+- **Where the app parts from V1's pages, on purpose.** Only what the
+  organiser changed is written, on the database's own copy of the game,
+  and what changed is worked out against that copy; V1 writes back the
+  whole game as its page read it, and tells the players of «changes» to
+  fields an old record never held. The flights are dealt again only when
+  the flight size changes. When an edit seats a waiting member on a booked
+  tee time, the club is sent the game's players. A game moved to another
+  course does not keep the first one's tee. Who sees the game is set to
+  one of two things — everyone, or the organiser's followers — and setting
+  it clears V1's circles and «invited only»; left alone, they stay. An
+  hour after the tee time the game is closed to an admin as well. A delete
+  reads the game again first, asks the club to cancel only a booking it
+  still holds, and marks only a game that is there; a cancel the club did
+  not make can be asked again, and a delete that could not be written is
+  tried again without a second cancel.
+- **Left as V1 has it**: an edit never books a tee time, moves one or
+  cancels one — the organiser of a booked game is asked whether they know
+  that, before its day, time or course changes; a game is not saved with
+  its tee time gone; the round is not changed; the players are told of a
+  new day, time, course, flight size, notes and audience, and of nothing
+  else; a booking the club would not cancel does not keep the game, which
+  is deleted and put on the admin's list; a deleted game's record stays.
+- **In the app** (`apps/mobile`): `src/data/edit-game.ts`, new (`saveEdit`,
+  `removeGame`, `cancelAgain`: one change to a game at a time from a
+  phone, and nothing with no connection); `src/data/games.ts` `changeGame`
+  and `markDeleted` (transactions), `markBookingCancelled`,
+  `saveBookingState`; `src/data/booking.ts` `cancelTeeTime` (waited on for
+  70 seconds at most); `src/edit/edit-model.ts`, new (the draft, which of
+  its fields the organiser changed, the live game brought under an open
+  draft, and in words what the save will change and what a delete takes
+  with it; with tests); `src/edit/steps.tsx`, new; the screen,
+  `src/app/edit-game/[id].tsx`, new. The steps are drawn with the create
+  wizard's parts (`create/steps.tsx` now gives out `ReviewGroups` and
+  `MoreSettings`; in `create/sheets.tsx` the clock can take a game's own
+  minute and the format picker a hint of the caller's), and the create
+  wizard looks and behaves as it did.
+- **On the game's page**: the pencil is shown by the rule an edit itself
+  goes by; the foot line no longer names editing; and a booking cancelled
+  at the club is said to be, under its code, to the organiser — V1's page
+  shows the code as though it stood. Fifty-three words are new in both
+  languages, and the two that sent an organiser to the web to edit are
+  gone.
+- **Not in this change**: changing the round; a flight of more than four
+  on a game that does not have one; a check of the players' other games
+  when a game is moved; a notice of a new format, scoring or tee.
+- **For the owner** (`TASKS.md`, «V2, editing a game and deleting it» and
+  «V1 edit and delete»): whether the round can be changed; flights of more
+  than four; a notice for a new format, scoring or tee; the players' other
+  games when a game is moved; what may be edited in the hour after the tee
+  time; where an admin removes an old game nobody scored; whether an admin
+  sees the booking code; whether the players are told when the club
+  cancels a booking; a booking known by its code alone; an organiser who
+  does not play in their own game; the colour of the confirming button;
+  and twelve places where V1 could follow the app.
+- **Checked**: `tsc`, ESLint with Expo's config (from a scratch copy, as
+  before), the app's 328 tests (22 new), V1's 1007 (49 new) and its build,
+  an Android bundle. The shared rule and the wizard's model were also
+  broken on purpose, one small fault at a time (341 of them), to see that
+  a test notices: all but one were caught, and that one no record the apps
+  write can tell apart. The wizard was driven in a browser with the data
+  layer replaced — a stand-in database, club and notices — at 390 and 320
+  points wide, in both languages, through every case the README lists.
+  **Not tried on a phone; no real game was edited or deleted, the club was
+  not called and nobody was sent a notice.**
+
 ## 2026-12-07 (V2: the organiser adds, removes and invites on a game's page)
 
 On the V2 app's game page (04) the game's organiser now puts a member into

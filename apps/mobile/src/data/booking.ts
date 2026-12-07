@@ -4,10 +4,10 @@
 // the site whose rewrites V1 relies on.
 //
 // A booking is real. A hold and a confirmation made here are a tee time at
-// the club in the member's name, and a list of players sent here replaces
-// the one the club holds for a booking: there is no test system behind this
-// address.
-import { confirmBooking, createHold, getBooking, getQpayStatus, getTeeTimes, setBookingApi, updateBookingPlayers } from '@ubgolf/core/booking';
+// the club in the member's name, a list of players sent here replaces the
+// one the club holds for a booking, and a cancel asked here gives the tee
+// time up for good: there is no test system behind this address.
+import { cancelBooking, confirmBooking, createHold, getBooking, getQpayStatus, getTeeTimes, setBookingApi, updateBookingPlayers } from '@ubgolf/core/booking';
 import { bookingPrice } from '@ubgolf/core/booking-sync';
 import { FUNCTIONS_URL } from './firebase';
 import { within } from './within';
@@ -82,6 +82,17 @@ export const confirmTeeTime = (holdId: string | number, customer: object, player
  */
 export const sendBookingPlayers = (gameId: string, players: { name: string; phone?: string }[]): Promise<unknown> =>
   within(BOOKING_WAIT_MS, updateBookingPlayers(gameId, players));
+
+/**
+ * Ask the club to cancel the tee time booked for a game (V1: cancelBooking,
+ * when a game is deleted). The function behind it finds the booking from the
+ * game, so only a game that has one can be asked about. A cancel cannot be
+ * taken back: the tee time goes to whoever books it next. It rejects when
+ * the club refuses; with no answer in time it is not known whether the club
+ * cancelled, and the refusal carries no status.
+ */
+export const cancelTeeTime = (gameId: string): Promise<unknown> =>
+  within(BOOKING_WAIT_MS, cancelBooking(gameId));
 
 /** What a booking costs, as the club says it: one seat, a club member's seat, the seats, the whole. */
 export type SeatPrice = { unit: number | null; memberUnit: number | null; seats: number | null; total: number | null };

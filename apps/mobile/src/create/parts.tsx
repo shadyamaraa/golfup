@@ -60,15 +60,19 @@ export function Choice({ label, note, on, big = false, disabled = false, onPress
   );
 }
 
-/** A choice that says something about itself: a course and how its time is set, who may see the game. */
-export function OptionRow({ title, sub, on, onPress }: { title: string; sub: string; on: boolean; onPress: () => void }) {
+/**
+ * A choice that says something about itself: a course and how its time is
+ * set, who may see the game. With nothing to say (`sub` left out) it is the
+ * name alone, one line high.
+ */
+export function OptionRow({ title, sub, on, onPress }: { title: string; sub?: string; on: boolean; onPress: () => void }) {
   return (
     <Pressable
-      accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${title}, ${sub}`} onPress={onPress}
-      style={({ pressed }) => [s.option, on && s.on, pressed && s.pressed]}
+      accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={sub ? `${title}, ${sub}` : title} onPress={onPress}
+      style={({ pressed }) => [s.option, !sub && { height: touch }, on && s.on, pressed && s.pressed]}
     >
       <Text style={[s.optionTitle, on && { color: color.white }]} numberOfLines={1}>{title}</Text>
-      <Text style={[s.optionSub, on && { color: color.white }]} numberOfLines={1}>{sub}</Text>
+      {sub ? <Text style={[s.optionSub, on && { color: color.white }]} numberOfLines={1}>{sub}</Text> : null}
     </Pressable>
   );
 }

@@ -1,7 +1,8 @@
 // What a game's page (04) shows, worked out from the data alone so it can be
-// tested without a phone. When a game locks, who may join, leave, invite,
-// edit or mark a card are V1's rules (src/app.js renderGameView), and the
-// card itself is read through @ubgolf/core/game-card. Where a joiner would
+// tested without a phone. When a game locks, who may join, leave, invite or
+// mark a card are V1's rules (src/app.js renderGameView), and the card
+// itself is read through @ubgolf/core/game-card. Who may edit the game is
+// asked of the rule an edit itself goes by (@ubgolf/core/game-edit). Where a joiner would
 // sit and when the roster locks are the shared rules joining itself goes by
 // (@ubgolf/core/game-roster), so the page never offers what the join refuses.
 // What the organiser may do to the players — add one to a flight, remove one,
@@ -13,6 +14,7 @@
 // game's HCP is taken in — hand-entered, then the admin's, then none — gets
 // its second step with the admin's HCP field (docs/handicap-terms.md).
 import { bookingMoneyLine, clubToldAt } from '@ubgolf/core/booking-money';
+import { canEditGame } from '@ubgolf/core/game-edit';
 import { bookingSyncFailed, hasLiveBooking } from '@ubgolf/core/game-join';
 import { gameSeats } from '@ubgolf/core/game-list';
 import { canInvite, canManageRoster, invitedIdsOf } from '@ubgolf/core/game-manage';
@@ -114,6 +116,12 @@ export type GamePage = {
   mySeat: { amount: number; paid: boolean } | 'asking' | 'unknown' | null;
   /** The tee time's booking code, which the clubhouse asks for: the organiser's alone, as in V1. */
   bookingCode: string | null;
+  /**
+   * The booking under that code has been cancelled at the club: by the club
+   * itself, or by a deletion of the game that got no further than that. Said
+   * under the code, which V1's page goes on showing as though it stood.
+   */
+  bookingCancelled: boolean;
   /**
    * What the booking costs in all, said under its code to the organiser
    * alone, as in V1: the club's total, and in a line what it is made of and
@@ -274,7 +282,7 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
       join: canJoin,
       leave: canLeave,
       invite: canInvite(game, viewer, now),
-      edit: !readOnly && (isCreator || isAdmin),
+      edit: canEditGame(game, viewer, now),
     },
     join: canJoin ? { to: hasFreeSeat(game) ? 'seat' : 'waiting', step: joinStep(game) } : null,
     leave: canLeave ? (inGroup.has(me!) ? { from: 'seat', next: waitingList.length > 0 } : { from: 'waiting', next: false }) : null,
@@ -286,6 +294,7 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
       ? { amount: due, paid: !!quote?.paid?.[me!] }
       : seatUnasked ? unsaid : null,
     bookingCode: isCreator && game.bookingCode ? String(game.bookingCode) : null,
+    bookingCancelled: isCreator && !!game.bookingCode && game.bookingCancelled === true,
     bookingMoney: total
       ? { total: total.total, detail: moneyDetail(total, t) }
       : isCreator && game.bookingCode && !moneyReadAt ? unsaid : null,

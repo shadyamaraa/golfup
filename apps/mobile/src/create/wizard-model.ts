@@ -111,6 +111,16 @@ export function pickTime(d: Draft, time: string): Draft {
   return { ...d, time, holes: holesAt(d.holes, time) as Holes };
 }
 
+/**
+ * What the clock offers: its own list, and with it a game's own hour or
+ * minute when that is two digits the list does not have, in its place.
+ * @param most the largest the part can be: 23 for an hour, 59 for a minute
+ */
+export function clockChoices(list: string[], own: string | undefined, most: number): string[] {
+  if (own === undefined || list.includes(own) || !/^\d{2}$/.test(own) || Number(own) > most) return list;
+  return [...list, own].sort();
+}
+
 /** How the «Цаг» field reads: «10:10 · T1», the clock's time, or «Цаг сонгох». */
 export function timeLabel(d: Draft, t: T): string {
   if (d.slot) return `${d.slot.time} · ${slotTeeLabel(d.slot)}`;
@@ -239,13 +249,18 @@ export function pickSize(d: Draft, n: number): Draft {
   return sizesOffered(d).includes(n) ? { ...d, groupSize: n } : d;
 }
 
+// The format, the scoring and the tee are chosen the same way when a game is
+// edited (edit/edit-model): these take any draft that holds those fields.
+export type FormatFields = { format: string; strokeMode: 'comp' | 'normal' };
+export type CourseFields = { location: string; tee: string | null; rating: string; slope: string; par: string };
+
 export const FORMAT_CHOICES: string[] = FORMATS;
 export const formatName = (format: string, t: T) => t((FORMAT_LABEL_KEY as Record<string, Key>)[format] || 'fmtStroke');
-export const pickFormat = (d: Draft, format: string): Draft => (FORMAT_CHOICES.includes(format) ? { ...d, format } : d);
+export const pickFormat = <D extends FormatFields>(d: D, format: string): D => (FORMAT_CHOICES.includes(format) ? { ...d, format } : d);
 /** 9/9 is stroke play's: the row is there for stroke play alone. */
-export const hasScoreMode = (d: Draft) => d.format === 'stroke';
-export const scoreMode = (d: Draft) => scoreModeFor(d.format, d.strokeMode);
-export const pickStrokeMode = (d: Draft, mode: 'comp' | 'normal'): Draft => ({ ...d, strokeMode: mode });
+export const hasScoreMode = (d: Pick<FormatFields, 'format'>) => d.format === 'stroke';
+export const scoreMode = (d: FormatFields): 'comp' | 'normal' => scoreModeFor(d.format, d.strokeMode);
+export const pickStrokeMode = <D extends FormatFields>(d: D, mode: 'comp' | 'normal'): D => ({ ...d, strokeMode: mode });
 export const scoreModeName = (mode: string, t: T) => (mode === 'comp' ? t('gsModeNine') : t('gsModeNormal'));
 
 export const pickAudience = (d: Draft, audience: Audience): Draft => ({ ...d, audience });
@@ -320,7 +335,7 @@ export function teeChoices(location: string): { men: TeeChoice[]; women: TeeChoi
 }
 
 /** A tee off the card fills the three numbers a rating needs. */
-export function pickTee(d: Draft, key: string): Draft {
+export function pickTee<D extends CourseFields>(d: D, key: string): D {
   const tee = (courseTees(d.location) as { key: string; rating: number; slope: number }[]).find(x => x.key === key);
   if (!tee) return d;
   const par = coursePar(d.location);
@@ -328,16 +343,23 @@ export function pickTee(d: Draft, key: string): Draft {
 }
 
 /** No tee after all: the numbers it brought go with it. */
-export const clearTee = (d: Draft): Draft => ({ ...d, tee: null, rating: '', slope: '', par: '' });
+export const clearTee = <D extends CourseFields>(d: D): D => ({ ...d, tee: null, rating: '', slope: '', par: '' });
 
-/** «White · 69.4 / 127», or that no tee is chosen. */
-export function teeLabel(d: Draft, t: T): string {
+/**
+ * «White · 69.4 / 127», or that no tee is chosen. The numbers are the
+ * draft's own, which a tee off the card fills in as the card has them. A
+ * game opened to be edited may name a tee with other numbers — made before
+ * the card was rated again, or moved to another course on V1's form, which
+ * keeps the tee — and its handicaps are worked out from what it holds.
+ */
+export function teeLabel(d: Pick<CourseFields, 'location' | 'tee' | 'rating' | 'slope'>, t: T): string {
   const { men, women } = teeChoices(d.location);
-  return [...men, ...women].find(x => x.key === d.tee)?.label || t('teeNone');
+  const tee = [...men, ...women].find(x => x.key === d.tee);
+  return tee ? `${tee.name} · ${d.rating} / ${d.slope}` : t('teeNone');
 }
 
 /** A number typed by hand is no longer the card's tee. A comma is a decimal point on some keyboards. */
-export function typeCourse(d: Draft, field: 'rating' | 'slope' | 'par', text: string): Draft {
+export function typeCourse<D extends CourseFields>(d: D, field: 'rating' | 'slope' | 'par', text: string): D {
   const clean = field === 'rating' ? text.replace(',', '.').replace(/[^0-9.]/g, '') : text.replace(/[^0-9]/g, '');
   return { ...d, [field]: clean, tee: null };
 }
@@ -347,7 +369,7 @@ const RANGE = { rating: [50, 90], slope: [55, 155], par: [27, 80] } as const;
  * The rating goes on a game whole or not at all: all three numbers, each one
  * a rating can be (V1's form holds them to the same ranges).
  */
-export function courseProblem(d: Draft): 'partial' | 'range' | null {
+export function courseProblem(d: Pick<CourseFields, 'rating' | 'slope' | 'par'>): 'partial' | 'range' | null {
   const typed = (['rating', 'slope', 'par'] as const).map(f => [f, d[f].trim()] as const);
   const filled = typed.filter(([, v]) => v !== '');
   if (!filled.length) return null;

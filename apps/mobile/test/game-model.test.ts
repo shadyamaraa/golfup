@@ -452,6 +452,20 @@ test('the booking code is the organiser\'s alone', () => {
   assert.equal(page(game(), { viewer: { id: 'org' } }).bookingCode, null);
 });
 
+test('a booking cancelled at the club is said to be, under the code it still has', () => {
+  const booked = game({ bookingId: 5512, bookingCode: 'K7Q2M' });
+  const org = { viewer: { id: 'org' } };
+  assert.equal(page(booked, org).bookingCancelled, false);
+  assert.equal(page({ ...booked, bookingCancelled: true }, org).bookingCancelled, true);
+  assert.equal(page({ ...booked, bookingCancelled: true }, org).bookingCode, 'K7Q2M');
+  // Only what the record says outright: any other value is not a cancellation.
+  assert.equal(page({ ...booked, bookingCancelled: 'true' as unknown as boolean }, org).bookingCancelled, false);
+  // With no code shown there is nothing to say it under: not to a player, not to an admin, not of a game never booked.
+  assert.equal(page({ ...booked, bookingCancelled: true }).bookingCancelled, false);
+  assert.equal(page({ ...booked, bookingCancelled: true }, { viewer: { id: 'adm', role: 'admin' } }).bookingCancelled, false);
+  assert.equal(page(game({ bookingCancelled: true }), org).bookingCancelled, false);
+});
+
 test('the booking\'s total stands under its code, for the organiser alone: what it is made of and the seats paid', () => {
   const quote = { amount: 760000, unit: 380000, memberUnit: 300000, seats: 2, customerType: 'guest', paidSeats: 1, balanceDue: 380000, due: { org: 380000, a: 380000 }, paid: { a: true }, at: 5 };
   const booked = game({ bookingId: 5512, bookingCode: 'K7Q2M', bookingQuote: quote });

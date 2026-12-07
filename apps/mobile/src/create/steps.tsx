@@ -2,7 +2,9 @@
 // 1 · where and when, 2 · the format and who plays, 3 · everything read back,
 // how the green fee is paid, and the tee and notes few games need. A step
 // only draws the draft and says what the member did; the wizard screen
-// (app/new-game) keeps the draft and opens the pickers.
+// (app/new-game) keeps the draft and opens the pickers. The last step's two
+// blocks — what was chosen, read back, and the tee and notes — are drawn the
+// same when a game is edited (edit/steps).
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { isBookableCourse } from '@ubgolf/core/game-create';
 import type { PublicMember } from '../data/members';
@@ -14,7 +16,8 @@ import { Initials, Tile } from '../ui/kit';
 import { Choice, Choices, LinkWord, Named, NoteBox, OptionRow, PickField, Trouble } from './parts';
 import {
   COURSES, FORMAT_CHOICES, bookable, courseWords, feeLine, formatName, hasScoreMode, holesChip, holesOffered, invitedInitials,
-  review, scoreMode, sizesOffered, teeChoices, teeLabel, timeLabel, type Audience, type Draft, type Holes,
+  review, scoreMode, sizesOffered, teeChoices, teeLabel, timeLabel, type Audience, type CourseFields, type Draft, type Holes,
+  type ReviewRow,
 } from './wizard-model';
 
 export type Picker = 'date' | 'teeTime' | 'clock' | 'format' | 'tee' | 'players';
@@ -161,27 +164,9 @@ export function StepReview({ draft, people, lang, locked, onEdit, onOpen, onCour
     { title: t('whoPlays'), step: 2 as const, rows: read.who },
   ];
   const fee = feeLine(draft, t);
-  const tees = teeChoices(draft.location).count;
-  // The marks carry their symbol where the screen first names them: over the fields.
-  const marked = courseWords(true);
-  const bare = courseWords(false);
   return (
     <>
-      <View style={s.review}>
-        {groups.map((g, i) => (
-          <View key={g.title} style={[s.group, i > 0 && s.groupLine]}>
-            <Text style={s.groupTitle} accessibilityRole="header">{g.title}</Text>
-            {g.rows.map(row => (
-              <View key={row.label} style={s.row} accessible accessibilityLabel={`${row.label}: ${row.value}`}>
-                <Text style={s.rowLabel}>{row.label}</Text>
-                <Text style={s.rowValue}>{row.value}</Text>
-              </View>
-            ))}
-            {/* 44 px to press, all of it inside the group: over the title's line and the space around it. */}
-            {locked ? null : <View style={s.editAt}><LinkWord label={t('edit')} size={13} hint={g.title} onPress={() => onEdit(g.step)} /></View>}
-          </View>
-        ))}
-      </View>
+      <ReviewGroups groups={groups} locked={locked} onEdit={onEdit} />
 
       {draft.slot ? (
         // A tee time is booked with the game; the organiser's green fee is paid at the clubhouse until QPay is switched on.
@@ -194,41 +179,79 @@ export function StepReview({ draft, people, lang, locked, onEdit, onOpen, onCour
         </Tile>
       ) : null}
 
-      <Tile title={t('moreSettings')} aside={<Text style={s.aside}>{t('moreSettingsSub')}</Text>} style={s.more}>
-        {tees > 0 ? (
-          <Named label={t('courseInfoTee')}>
-            <PickField label={t('tee')} value={teeLabel(draft, t)} note={t('teesOf', { n: tees })} icon={chevron} onPress={() => onOpen('tee')} />
-          </Named>
-        ) : null}
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Named label={marked.cr} style={s.half}>
-            <TextInput
-              style={s.input} value={draft.rating} onChangeText={v => onCourseNumber('rating', v)} keyboardType="decimal-pad" maxLength={5}
-              accessibilityLabel={marked.cr} selectTextOnFocus
-            />
-          </Named>
-          <Named label={marked.sr} style={s.half}>
-            <TextInput
-              style={s.input} value={draft.slope} onChangeText={v => onCourseNumber('slope', v)} keyboardType="number-pad" maxLength={3}
-              accessibilityLabel={marked.sr} selectTextOnFocus
-            />
-          </Named>
-          <Named label={t('par')} style={s.half}>
-            <TextInput
-              style={s.input} value={draft.par} onChangeText={v => onCourseNumber('par', v)} keyboardType="number-pad" maxLength={2}
-              accessibilityLabel={t('par')} selectTextOnFocus
-            />
-          </Named>
+      <MoreSettings draft={draft} onOpenTee={() => onOpen('tee')} onCourseNumber={onCourseNumber} onDescription={onDescription} />
+    </>
+  );
+}
+
+/** What was chosen, read back in groups. «Засах» beside a group goes to the step that sets it; `locked`, nothing can be changed. */
+export function ReviewGroups({ groups, locked, onEdit }: {
+  groups: { title: string; step: 1 | 2; rows: ReviewRow[] }[]; locked: boolean; onEdit: (step: 1 | 2) => void;
+}) {
+  return (
+    <View style={s.review}>
+      {groups.map((g, i) => (
+        <View key={g.title} style={[s.group, i > 0 && s.groupLine]}>
+          <Text style={s.groupTitle} accessibilityRole="header">{g.title}</Text>
+          {g.rows.map(row => (
+            <View key={row.label} style={s.row} accessible accessibilityLabel={`${row.label}: ${row.value}`}>
+              <Text style={s.rowLabel}>{row.label}</Text>
+              <Text style={s.rowValue}>{row.value}</Text>
+            </View>
+          ))}
+          {/* 44 px to press, all of it inside the group: over the title's line and the space around it. */}
+          {locked ? null : <View style={s.editAt}><LinkWord label={t('edit')} size={13} hint={g.title} onPress={() => onEdit(g.step)} /></View>}
         </View>
-        <Text style={s.small}>{t('courseHint', bare)}</Text>
-        <Named label={t('description')}>
+      ))}
+    </View>
+  );
+}
+
+/** What few games need: the tee off the course's card, the three numbers a rating is made of, and the notes. */
+export function MoreSettings({ draft, onOpenTee, onCourseNumber, onDescription }: {
+  draft: CourseFields & { description: string }; onOpenTee: () => void;
+  onCourseNumber: (field: 'rating' | 'slope' | 'par', text: string) => void; onDescription: (text: string) => void;
+}) {
+  const tees = teeChoices(draft.location).count;
+  // The marks carry their symbol where the screen first names them: over the fields.
+  const marked = courseWords(true);
+  const bare = courseWords(false);
+  return (
+    <Tile title={t('moreSettings')} aside={<Text style={s.aside}>{t('moreSettingsSub')}</Text>} style={s.more}>
+      {tees > 0 ? (
+        <Named label={t('courseInfoTee')}>
+          <PickField label={t('tee')} value={teeLabel(draft, t)} note={t('teesOf', { n: tees })} icon={chevron} onPress={onOpenTee} />
+        </Named>
+      ) : null}
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Named label={marked.cr} style={s.half}>
           <TextInput
-            style={[s.input, s.notes]} value={draft.description} onChangeText={onDescription} multiline textAlignVertical="top"
-            placeholder={t('descriptionPlaceholder')} placeholderTextColor={color.muted} accessibilityLabel={t('description')} maxLength={NOTES_MAX}
+            style={s.input} value={draft.rating} onChangeText={v => onCourseNumber('rating', v)} keyboardType="decimal-pad" maxLength={5}
+            accessibilityLabel={marked.cr} selectTextOnFocus
           />
         </Named>
-      </Tile>
-    </>
+        <Named label={marked.sr} style={s.half}>
+          <TextInput
+            style={s.input} value={draft.slope} onChangeText={v => onCourseNumber('slope', v)} keyboardType="number-pad" maxLength={3}
+            accessibilityLabel={marked.sr} selectTextOnFocus
+          />
+        </Named>
+        <Named label={t('par')} style={s.half}>
+          <TextInput
+            style={s.input} value={draft.par} onChangeText={v => onCourseNumber('par', v)} keyboardType="number-pad" maxLength={2}
+            accessibilityLabel={t('par')} selectTextOnFocus
+          />
+        </Named>
+      </View>
+      {/* A course off the app's list (a game V1 made, opened to be edited) has no card to choose a tee from. */}
+      <Text style={s.small}>{t(tees > 0 ? 'courseHint' : 'courseHintNoTees', bare)}</Text>
+      <Named label={t('description')}>
+        <TextInput
+          style={[s.input, s.notes]} value={draft.description} onChangeText={onDescription} multiline textAlignVertical="top"
+          placeholder={t('descriptionPlaceholder')} placeholderTextColor={color.muted} accessibilityLabel={t('description')} maxLength={NOTES_MAX}
+        />
+      </Named>
+    </Tile>
   );
 }
 // The notes are a line or two about the day; V1 sets no limit, a phone keyboard needs one.

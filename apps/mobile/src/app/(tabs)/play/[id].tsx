@@ -32,8 +32,9 @@
 // first. Once the game is written the organiser goes on to the next player:
 // the club is told behind that, and the page says so while it is.
 //
-// Editing a game still happens on V1's page, which the pencil opens. So does
-// score entry of the other formats.
+// The pencil opens the game in the wizard's three steps, to be edited or
+// deleted (/edit-game/[id]). Score entry of the formats other than stroke
+// play still happens on V1's page.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -336,7 +337,9 @@ export default function GameScreen() {
           <Text style={s.day} numberOfLines={1}>{dayLine(page.date, new Date(now), words, lang).toUpperCase()}</Text>
           <IconButton label={t('share')} onPress={share}><ShareIcon color={color.white} /></IconButton>
           {page.can.edit && (
-            <IconButton label={t('edit')} onPress={() => openV1(`/edit/${game.id}`)}><EditIcon color={color.white} /></IconButton>
+            <IconButton label={t('edit')} onPress={() => router.push({ pathname: '/edit-game/[id]', params: { id: game.id } })}>
+              <EditIcon color={color.white} />
+            </IconButton>
           )}
         </View>
         <View style={s.headBody}>
@@ -403,6 +406,7 @@ export default function GameScreen() {
               <Text style={s.tileTitle} accessibilityRole="header">{t('bookCode')}</Text>
               <Text style={s.code} selectable>{page.bookingCode}</Text>
             </View>
+            {page.bookingCancelled && <Text style={s.feeState}>{t('bookCancelledAtClub')}</Text>}
             {page.bookingMoney && (typeof page.bookingMoney === 'object' ? (
               <View style={{ gap: 2 }}>
                 <View style={s.codeRow}>
@@ -585,9 +589,7 @@ export default function GameScreen() {
           </Tile>
         )}
 
-        {(page.can.edit || page.scoreIn !== 'app') && (
-          <Text style={s.foot}>{t(!page.can.edit ? 'webScore' : page.scoreIn === 'app' ? 'webEdit' : 'webEditScore')}</Text>
-        )}
+        {page.scoreIn !== 'app' && <Text style={s.foot}>{t('webScore')}</Text>}
       </ScrollView>
 
       <Overlay onClose={closePanel}>

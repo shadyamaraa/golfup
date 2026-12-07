@@ -1,6 +1,6 @@
 // Games, read live from games/ the way V1's home does (store.onAllGamesChanged),
-// a new game written the way V1's store writes one, and a game's roster
-// changed on the database's own copy of it.
+// a new game written the way V1's store writes one, and a game's roster, its
+// own fields and its deletion written on the database's own copy of it.
 import { get, onValue, push, ref, runTransaction, update } from 'firebase/database';
 import { ensureArray } from '@ubgolf/core/game-time';
 import { db } from './firebase';
@@ -144,6 +144,52 @@ export async function changeInvited(gameId: string, change: (game: Game) => stri
 }
 
 /**
+ * Change a game's own fields — its day, time and course, the size of its
+ * flights and the flights dealt again, its format, its notes, who may see
+ * it — on the database's own copy of the game: `changeRoster` for those
+ * fields, and all that is said of it there holds here. `change` answers with
+ * the fields to write over the game, or null to leave it alone; a field
+ * answered as null, or as an empty list, comes off the record (the database
+ * keeps neither). Nothing else of the game is touched: V1 writes back the
+ * whole game as its edit page last saw it (store.saveGame).
+ *
+ * This changes a real game: the app has no test database.
+ */
+export async function changeGame(gameId: string, change: (game: Game) => Record<string, unknown> | null): Promise<Game | null> {
+  const result = await runTransaction(ref(db, `games/${gameId}`), (cur: Game | null) => {
+    if (cur === null || cur === undefined) return cur;       // not read yet, or no such game: the database says which
+    const fields = change(cur);
+    if (!fields) return undefined;                           // refused, or nothing to change: nothing is written
+    return { ...cur, ...fields };
+  }, { applyLocally: false });
+  const saved = result.snapshot.val() as Game | null;
+  return result.committed && saved ? saved : null;
+}
+
+/**
+ * Mark a game deleted, the way V1's store does (deleteGame: `status` and
+ * `deletedAt`; the record stays, and an admin can bring it back on V1's
+ * admin page) — but on the database's own copy, and only a game that is
+ * there and not deleted already. V1 writes the mark whatever is there.
+ * The time is when the mark is written, as in V1's store, and not when the
+ * delete was asked: the club may have been waited for in between.
+ * Resolves with the record as saved, or null when there was nothing to mark.
+ * It rejects when the database refuses; with no connection it waits, as
+ * `changeRoster` does.
+ *
+ * This deletes a real game for everyone in it: the app has no test database.
+ */
+export async function markDeleted(gameId: string): Promise<Game | null> {
+  const result = await runTransaction(ref(db, `games/${gameId}`), (cur: Game | null) => {
+    if (cur === null || cur === undefined) return cur;       // not read yet, or no such game: the database says which
+    if (cur.status === 'deleted') return undefined;          // deleted already: nothing is written
+    return { ...cur, status: 'deleted', deletedAt: Date.now() };
+  }, { applyLocally: false });
+  const saved = result.snapshot.val() as Game | null;
+  return result.committed && saved ? saved : null;
+}
+
+/**
  * Take a member off one game's waiting list, if they are on it (V1:
  * removeFromConflictingWaitlists, which writes the whole game back). Only
  * the waiting list is written, on the database's own copy of it.
@@ -172,6 +218,25 @@ const MONEY_FIELDS = ['bookingQuote', 'bookingPaid', 'paidAt', 'paidAmount'] as 
 export function saveBookingMoney(gameId: string, fields: BookingMoneyFields): Promise<void> {
   const kept = Object.fromEntries(MONEY_FIELDS.filter(key => fields[key] !== undefined).map(key => [key, fields[key]]));
   return Object.keys(kept).length ? update(ref(db, `games/${gameId}`), kept) : Promise.resolve();
+}
+
+/**
+ * The club has cancelled a game's tee time: said on the game, where V1 says
+ * it (store.markBookingCancelled). The booking's id and code stay, so the
+ * page can still show which booking it was.
+ */
+export function markBookingCancelled(gameId: string): Promise<void> {
+  return update(ref(db, `games/${gameId}`), { bookingCancelled: true });
+}
+
+/**
+ * How a game's booking stands with the club, as V1 keeps it for its admin's
+ * list of bookings (store.saveBookingState: games/{id}/booking, with the
+ * time of writing): 'cancel_failed' after a cancel the club did not make,
+ * 'cancelled' once it has.
+ */
+export function saveBookingState(gameId: string, partial: Record<string, unknown>, now = Date.now()): Promise<void> {
+  return update(ref(db, `games/${gameId}/booking`), { ...partial, updatedAt: now });
 }
 
 /** A new game's record, written as V1 writes one: an update at games/{id}. */

@@ -17,8 +17,8 @@ import { IconButton, Initials } from '../ui/kit';
 import { Sheet } from '../ui/sheet';
 import { Choice, Choices, Grid, LinkWord, MainButton, Named, SideButton } from './parts';
 import {
-  FORMAT_CHOICES, canTurn, courseWords, formatName, inviteLists, isSearch, monthGrid, monthShift, monthTitle, person, slotLine,
-  slotParts, teeChoices, weekHeads, type Person, type TeeChoice,
+  FORMAT_CHOICES, canTurn, clockChoices, courseWords, formatName, inviteLists, isSearch, monthGrid, monthShift, monthTitle, person,
+  slotLine, slotParts, teeChoices, weekHeads, type Person, type TeeChoice,
 } from './wizard-model';
 
 // ---- The day ----
@@ -149,11 +149,21 @@ function SlotChip({ slot, on, onPress }: { slot: TeeSlot; on: boolean; onPress: 
 
 // ---- A start time off the clock ----
 
-/** For a game no tee time is booked for: the hour, and the minute in tens. */
-export function ClockSheet({ time, hint, onPick, onClose }: { time: string; hint?: string; onPick: (time: string) => void; onClose: () => void }) {
+/**
+ * For a game no tee time is booked for: the hour, and the minute in tens.
+ * `own` is for a game that has a time already (the edit mode): an hour or a
+ * minute of its that the lists do not have — «10:08» off the club's sheet —
+ * is offered too, so opening the clock and closing it changes nothing (V1's
+ * edit form does the same).
+ */
+export function ClockSheet({ time, hint, own = false, onPick, onClose }: {
+  time: string; hint?: string; own?: boolean; onPick: (time: string) => void; onClose: () => void;
+}) {
   const [h0, m0] = time.split(':');
-  const [hour, setHour] = useState(CREATE_HOURS.includes(h0) ? h0 : CREATE_HOURS[2]);
-  const [minute, setMinute] = useState(CREATE_MINUTES.includes(m0) ? m0 : CREATE_MINUTES[0]);
+  const hours = clockChoices(CREATE_HOURS, own ? h0 : undefined, 23);
+  const minutes = clockChoices(CREATE_MINUTES, own ? m0 : undefined, 59);
+  const [hour, setHour] = useState(hours.includes(h0) ? h0 : CREATE_HOURS[2]);
+  const [minute, setMinute] = useState(minutes.includes(m0) ? m0 : CREATE_MINUTES[0]);
   return (
     <Sheet
       title={t('time')} hint={hint} onClose={onClose}
@@ -161,12 +171,12 @@ export function ClockSheet({ time, hint, onPick, onClose }: { time: string; hint
     >
       <Named label={t('hour')}>
         <Grid label={t('hour')} per={5}>
-          {CREATE_HOURS.map(h => <Choice key={h} label={h} big on={h === hour} onPress={() => setHour(h)} />)}
+          {hours.map(h => <Choice key={h} label={h} big on={h === hour} onPress={() => setHour(h)} />)}
         </Grid>
       </Named>
       <Named label={t('minute')}>
         <Choices label={t('minute')}>
-          {CREATE_MINUTES.map(m => <Choice key={m} label={m} big on={m === minute} onPress={() => setMinute(m)} />)}
+          {minutes.map(m => <Choice key={m} label={m} big on={m === minute} onPress={() => setMinute(m)} />)}
         </Choices>
       </Named>
     </Sheet>
@@ -175,13 +185,14 @@ export function ClockSheet({ time, hint, onPick, onClose }: { time: string; hint
 
 // ---- The format ----
 
-export function FormatSheet({ format, onPick, onClose }: { format: string; onPick: (format: string) => void; onClose: () => void }) {
+/** `hint` is the line under the list: how each format is scored, unless the caller has something else to say. */
+export function FormatSheet({ format, hint, onPick, onClose }: { format: string; hint?: string; onPick: (format: string) => void; onClose: () => void }) {
   return (
     <Sheet title={t('gameFormat')} onClose={onClose}>
       <View accessibilityRole="radiogroup" accessibilityLabel={t('gameFormat')}>
         {FORMAT_CHOICES.map((f, i) => <PickRow key={f} title={formatName(f, t)} on={f === format} first={i === 0} onPress={() => onPick(f)} />)}
       </View>
-      <Text style={s.muted}>{t('gsFormatHint')}</Text>
+      <Text style={s.muted}>{hint || t('gsFormatHint')}</Text>
     </Sheet>
   );
 }

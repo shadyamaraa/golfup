@@ -35,7 +35,7 @@ const io = {
 };
 
 /** Refusals of this phone's own: no connection, or a change to that game still on its way. */
-type NotNow = { ok: false; why: 'offline' | 'busy' };
+export type NotNow = { ok: false; why: 'offline' | 'busy' };
 export type Joined = Awaited<ReturnType<typeof joinGame>> | NotNow;
 export type Left = Awaited<ReturnType<typeof leaveGame>> | NotNow;
 export type Added = Awaited<ReturnType<typeof addPlayer>> | NotNow;
@@ -44,9 +44,10 @@ export type Invited = Awaited<ReturnType<typeof inviteMembers>> | NotNow;
 /** What the club's booking was told: nothing to tell, told, or not told. */
 export type BookingSync = 'none' | 'ok' | 'failed';
 
-// One change to a game's roster at a time from this phone. A second press —
-// from another screen, even — while the first is on its way is not a second
-// change; the first will be made, however long the connection takes.
+// One change to a game at a time from this phone — to who is in it, and to
+// the game itself (data/edit-game.ts). A second press — from another screen,
+// even — while the first is on its way is not a second change; the first
+// will be made, however long the connection takes.
 const changing = new Set<string>();
 
 /**
@@ -57,7 +58,7 @@ const changing = new Set<string>();
  * again when the roster has moved under it: @ubgolf/core/game-join,
  * syncBooking).
  */
-async function oneAtATime<T>(gameId: string, work: (written: () => void) => Promise<T>): Promise<T | NotNow> {
+export async function oneAtATime<T>(gameId: string, work: (written: () => void) => Promise<T>): Promise<T | NotNow> {
   if (changing.has(gameId)) return { ok: false, why: 'busy' };
   changing.add(gameId);
   let held = true;

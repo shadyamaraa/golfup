@@ -19,12 +19,13 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry) and `scorecard/[id]` (the card, when score entry opens it). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, and a game's scorecard (`scorecard/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it |
+| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry) and `scorecard/[id]` (the card, when score entry opens it). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, and a game's scorecard (`scorecard/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it |
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*` |
 | `src/home/` | The home screen's rules, as plain functions with tests |
 | `src/play/` | The games list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the scorecard's screen, which two routes show; and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
+| `src/edit/` | Editing a game and deleting it: the draft the three steps edit, which of its fields the organiser changed, what the save will change and what a delete takes with it (`edit-model.ts`, with tests), and the steps, drawn with the wizard's parts |
 | `src/club/` | The club hub's rules (`club-model.ts`, with tests): the member's food order that is on its way, the news, and V1's page for each part not rebuilt yet |
 | `src/account/` | The Account screen's rules (`account-model.ts`, with tests): the member's card, their Handicap Index®, who sees the admin row, how a count is written on a badge |
 | `src/notices/` | The notices: what the screen shows and what has had its time (`notices-model.ts`), what a row says (`notice-words.ts`), the games behind the invitations (`game-watch.ts`) — all with tests — and `use-notices.tsx`, which reads the member's notices once for every tab that shows them |
@@ -38,13 +39,14 @@ Shared logic (formats, GHIN®, sign-in helpers, game times, the games
 list's rules, a game's card and how a hole is entered on it, how a forecast
 is read, what making a game means, who sits where in a game and what
 joining or leaving one means, what an organiser may do to a game's players
-and whom they may invite, when a game's page asks the club about its
-booking's money and what the answer changes on the game, how a score
-card's contests are ranked, a QR code, where a hole's map opens, how a
-member's notices are counted and folded into rows) comes from
-`packages/core` as `@ubgolf/core/<module>`. V1 runs on the same files, but
-for five the app alone uses so far: `qr.js`, and `game-create.js`,
-`game-join.js`, `game-manage.js` and `booking-money.js`, which hold what
+and whom they may invite, what editing a game changes and what deleting it
+takes with it, when a game's page asks the club about its booking's money
+and what the answer changes on the game, how a score card's contests are
+ranked, a QR code, where a hole's map opens, how a member's notices are
+counted and folded into rows) comes from `packages/core` as
+`@ubgolf/core/<module>`. V1 runs on the same files, but for six the app
+alone uses so far: `qr.js`, and `game-create.js`, `game-join.js`,
+`game-manage.js`, `game-edit.js` and `booking-money.js`, which hold what
 V1's own pages still do in their own lines — each with a test that checks
 it against those lines.
 
@@ -76,7 +78,8 @@ it against those lines.
   booking costs and who has paid, and writes the answer on the game** — see
   «The booking's money» below. The game's organiser **puts a member into a
   flight, takes a player out and invites members** here too — see «The
-  organiser's hand on the players» below.
+  organiser's hand on the players» below. The pencil in the header opens
+  the game to be edited or deleted.
 - 04b · Нэгдэх ба төлбөр (`/join/[id]`): the step before joining a game
   with a tee time booked at the club — the game, what a seat costs as the
   club says it now, how it is paid, and «Нэгдэх».
@@ -86,6 +89,12 @@ it against those lines.
   sheet and booked with the game; at another course, or with «Захиалгагүй
   үүсгэх», the start is set on a clock. **What it makes is real** — see
   «Making a game» below.
+- 04, 05 · Тоглолт засах (`/edit-game/[id]`, the pencil on a game's page):
+  the wizard's three steps opened on a game that is made. Its organiser,
+  or an admin, changes the day, the time, the course, the flight size, the
+  format, who sees the game, the tee and the notes there — and **deletes
+  the game**. **What it changes is real, and a delete cancels the tee time
+  booked at the club** — see «Editing a game and deleting it» below.
 - 09 · Оноо оруулах (`/score/[id]`): a flight's strokes in a stroke-play
   game, a hole at a time — «−», the strokes, «+» for each player, the
   handicap each plays the game off, the strip of holes, the hole's map, the
@@ -115,17 +124,16 @@ it against those lines.
 ## What a V2 screen still hands to V1
 
 The games list, a game's page, a stroke-play game's scorecard and the
-member's notices are read in the app, a game is made in it, a member joins
-one and leaves it in it, its organiser adds, removes and invites players in
-it, and a stroke-play game's scores are entered in it. Editing a game that
-exists, and deleting it, still open V1's page in the in-app browser. The
-other formats' score entry and cards, and the printable card, open there
-too. So does a tournament, and everything the club hub and the
-Account screen lead to but the notices, until each part is rebuilt:
+member's notices are read in the app, a game is made in it, edited in it
+and deleted in it, a member joins one and leaves it in it, its organiser
+adds, removes and invites players in it, and a stroke-play game's scores
+are entered in it. The other formats' score entry and cards, and the
+printable card, still open V1's page in the in-app browser. So does a
+tournament, and everything the club hub and the Account screen lead to but
+the notices, until each part is rebuilt:
 
 | On the screen | Opens in V1 |
 |---|---|
-| The pencil in the header | `#/edit/{id}` |
 | «Оноо оруулах» and the home card's «Оноо руу», when the game is not stroke play | `#/gscore/{id}/{flight}` |
 | «2D» and «3D» on score entry | the hole on the course's map (`course.ubgolf.club`) |
 | «Scorecard» and a played game's row with a score, when the game is not stroke play; «Хэвлэх / PDF» on any card | `#/scorecard/{id}` |
@@ -169,6 +177,11 @@ Account screen lead to but the notices, until each part is rebuilt:
 - **Format names** are the Rules of Golf's, as the designs write them:
   Stroke play, Four-Ball, Foursomes, Scramble (V1: Strokeplay, Fourball,
   Foursome, «Скрэмбл»). The keys and the stored values are V1's.
+- **A booking cancelled at the club** is said to be, to the organiser,
+  under its code («Энэ захиалга клуб дээр цуцлагдсан.»). The club's own
+  cancel is marked on the game by the server, and a deletion can get no
+  further than the cancel (see «Editing a game and deleting it»). V1's
+  page goes on showing the code as though the booking stood.
 - **Not on the page yet**: anything in a player's «⋯» menu but taking them
   out of the game (a player's HCP for the game is entered on score entry),
   paying a seat by QPay (off in V1 too), and the design's «1-р нүхнээс
@@ -227,7 +240,7 @@ day, hour and course (`src/notices/notice-words.ts`). A tournament's notice
 and a lesson's come worded by whoever sent them (`title`, `body`) and are
 shown as sent — in Mongolian, whatever the app speaks. So is the list of
 what an organiser changed («Цаг: 14:00 → 15:00»), which V1's edit page
-writes.
+writes, and the app's own edit in the same lines.
 
 **Read** is `readAt` on the notice's record: the moment, by the database's
 clock. V1 does not know the field and is not troubled by it. It is written
@@ -299,8 +312,8 @@ list that replaces the one the club holds for that booking. All of it was
 tried with the data layer replaced, never against a real game and never
 against the club's system, which has no test side. To try it on a phone,
 make a game of your own with «Захиалгагүй үүсгэх» or at the other course,
-join and leave it from a second member's account, and delete the game in V1
-afterwards.
+join and leave it from a second member's account, and delete the game
+afterwards (the pencil on its page, then «Тоглолтыг устгах»).
 
 The rules are V1's, in two files of `packages/core`:
 
@@ -463,9 +476,6 @@ Where it parts from the design (04b):
 
 What is not there yet:
 
-- **A game's organiser** adds, removes and invites players on the same
-  page — see «The organiser's hand on the players» below. Editing a game
-  and deleting it are still V1's page.
 - **A member who gets a seat because someone left** is told only that the
   other left («… тоглолтоос гарлаа»), as in V1. A notice of their own is a
   new kind of notice, which the server would have to know.
@@ -618,7 +628,8 @@ member they invite gets a notice on their own phone. All of it was tried
 with the data layer replaced, never against a real game and never against
 the club's system. To try it on a phone, make a game of your own with
 «Захиалгагүй үүсгэх» or at the other course, use a second account of your
-own as the member, and delete the game in V1 afterwards.
+own as the member, and delete the game afterwards (the pencil on its page,
+then «Тоглолтыг устгах»).
 
 The rules are in `packages/core/src/game-manage.js`, pure: the clock, the
 reads, the writes and the club's system are passed in.
@@ -747,7 +758,6 @@ Where it parts from the design (04):
 
 What is not there yet:
 
-- **Editing a game and deleting it.** The pencil still opens V1's page.
 - **A notice to the player** who was added or removed, or who moved up.
   V1 sends none. Whether they should get one is the owner's to decide: it
   can be the notice V1 sends when a game is edited, with its own words, or
@@ -769,8 +779,9 @@ database V1 uses and books through the function V1 books through
 and the organiser's followers are notified; and a tee time picked off the
 sheet is a booking at the club in the member's name, to be paid at the
 clubhouse. To try the wizard, make the game at the other course or with
-«Захиалгагүй үүсгэх», and delete it in V1 afterwards (`#/game/{id}`;
-deleting a booked game there asks the club to cancel its booking too).
+«Захиалгагүй үүсгэх», and delete it afterwards: the pencil on its page,
+then «Тоглолтыг устгах» (deleting a booked game asks the club to cancel its
+booking — see «Editing a game and deleting it» below).
 
 The rules are V1's, written out once in `packages/core/src/game-create.js`
 — pure: the clock, the reads, the booking calls and the writes are passed
@@ -847,13 +858,259 @@ Where it parts from the design (05, 05b, 05c):
 - **«1-р нүхнээс эхэлнэ»** is not shown: a game does not record the hole it
   starts from.
 
+## Editing a game and deleting it (04, 05)
+
+**It is real.** There is no test system behind the app. A saved edit
+changes the game every member sees, in the database V1 uses, and those in
+the game are sent a notice of it. A new flight size deals the players into
+flights again and can seat members who waited; on a game with a tee time
+booked the club's booking system is then sent the game's players — a list
+that replaces the one the club holds. Deleting a game asks the club to
+cancel its tee-time booking, **which cannot be taken back** — the tee time
+goes to whoever books it next — takes the game from every member's list
+and tells everyone in it. All of it was tried with the data layer replaced,
+never against a real game and never against the club's system, which has no
+test side. To try it on a phone, make a game of your own with «Захиалгагүй
+үүсгэх» or at the other course, with nobody else in it, edit it, and delete
+it from the same wizard.
+
+`/edit-game/[id]` stands over the tabs with no bottom bar, as `/new-game`
+does. The pencil in the header of a game's page opens it, for the game's
+organiser and for an admin. It is the wizard a game is made in, opened on a
+game that is made: the same three steps, with what an edit does not do
+taken out and said instead.
+
+The rules are in `packages/core/src/game-edit.js`, pure: the clock, the
+reads, the writes and the club's system are passed in.
+`scripts/test-game-edit.mjs` keeps V1's own lines as they stood on
+2026-12-07 (the edit form's submit, `reflowGroupsBySize`,
+`fillFromWaitingList`, `handleDelete`, and who its page shows the two
+buttons to) and checks the file against them. V1's pages still carry those
+lines: a rule changed there is changed in that file too.
+`src/data/edit-game.ts` puts the database and the club's system behind the
+rules; the draft the steps edit, what the save will change and what the
+member is told are in `src/edit/edit-model.ts`; the steps themselves are in
+`src/edit/steps.tsx`.
+
+**Who, and until when** — V1's rules:
+
+- **Editing**: the game's organiser, or an admin, until an hour after the
+  tee time. A game is not saved with its tee time gone by: in that last
+  hour a change is saved only when the game is moved to a time still to
+  come with it.
+- **Deleting**: the organiser or an admin, until the game tees off. After
+  that it is somebody's round and stays — but for a game nobody ever
+  scored, which an admin may still remove. The button is in the wizard, so
+  the app offers that for as long as the wizard opens: the hour after the
+  tee time.
+
+**What the three steps hold:**
+
+1. **Where and when** — the course (the app's list, and the game's own
+   course when it is not on it), the day and the time. The time is set on
+   a clock at every course: an edit books no tee time, moves none and
+   cancels none, and the step says so. Under a booked game's day and time
+   it says «Клубын tee time-ын захиалга хэвээр үлдэнэ…», with the booking
+   code for the organiser. «Тоглолтыг устгах» is at the foot of this step,
+   for whoever may delete the game, with a line on what goes with it.
+2. **The format and who sees the game** — the round (18 holes or nine) is
+   shown and not changed; the flight size, one to four as for a new game,
+   and up to the game's own when V1 made it larger; the format, with what
+   stroke play is scored as; and who sees the game, «Public» or
+   «Followers». A game V1 made for its circles or for the invited only
+   shows that audience as a third row, which stays chosen until the
+   organiser chooses one of the two; choosing one clears the circles and
+   «invited only». Nobody is invited here: that is done on the game's
+   page.
+3. **Check and save** — first what the save will change, a row for each
+   thing («09:00 → 10:30» beside «Цаг»), read off the rule's own verdict on
+   the game as it stands, with what a new flight size does and how many
+   others are sent a notice; then the game read back as it will be; then
+   the tee with its Course Rating™, Slope Rating™ and par, and the notes.
+   With nothing changed «Хадгалах» cannot be pressed.
+
+**The game is read live while the wizard is open.** A field the organiser
+has not touched follows the game — a member joins, an admin moves it — and
+one they have changed keeps what they set; the third step says what the
+save would change in the game as it is at that moment. A game deleted
+meanwhile, or closed by the clock, is said to be.
+
+**Saving** — «Хадгалах» on the third step. In order (`editGame`):
+
+1. The change is checked on the game as the screen has it: the member may
+   edit it, the values are ones a game can hold, the tee's three numbers
+   are all filled in or all left empty, each within V1's range, and the
+   tee time the game would have has not gone by.
+2. On a game whose tee time the club still holds, a change of day, time or
+   course is asked about first («Клубын захиалга өөрчлөгдөхгүй»): the
+   booking stays where it was, and nothing is saved until the organiser
+   says they know («Ойлголоо, хадгалах»).
+3. The phone must reach the database, now or within three seconds, and no
+   other change to this game may be on its way from this phone.
+4. The game is changed on the database's own copy, all or nothing (a
+   transaction). Only the fields the organiser changed are written, and
+   what changed is worked out again on that copy — so a member who joined
+   a moment before stays in the game, and a change somebody else has
+   already made is not made twice. The flights are dealt again only when
+   the flight size changed: everyone seated is dealt out from the first
+   flight on, in the order they sit, and each seat still free goes to
+   whoever has waited longest.
+5. The wizard goes, and the game's page under it shows the game as saved.
+6. Everyone else in the game — seated or waiting — is sent `game_updated`
+   with what changed: a new day, time, course, flight size, notes or
+   audience, in V1's own lines, which are Mongolian whatever the app
+   speaks. A change of format, scoring or tee alone sends no notice, as in
+   V1, and the third step says so before the save.
+7. When the new flight size gave a waiting member a seat on a booked tee
+   time, the club is sent the game's players, as after a join, and the
+   outcome goes on the game's booking log. If the club could not be told,
+   the game's page shows the yellow tile with «Дахин илгээх».
+
+A game moved to another course does not take the first one's tee with it:
+the course's numbers go unless new ones are chosen with the move. Changing
+the format keeps every stroke entered, and the picker says so.
+
+**Deleting** — «Тоглолтыг устгах», then a question that says what goes
+with the game: the club's tee-time booking (with its code, for the
+organiser), how many others are told, and that a cancelled booking does not
+come back. Then, in order (`deleteGame`):
+
+1. The same connection check. Then the game is read again — 30 seconds at
+   most — and judged as the database has it. With no answer the club is
+   asked nothing and nothing is written.
+2. A tee time the club still holds is cancelled: the club is asked through
+   the function V1 uses, and waited on for 70 seconds at most. Cancelled,
+   the game is marked `bookingCancelled` and its booking log gets
+   `cancel_ok`.
+3. The game is marked deleted on the database's own copy — `status:
+   'deleted'` and `deletedAt`, the time of the mark — and only a game that
+   is there and not deleted already. The record stays, as in V1: an admin
+   can bring the game back on V1's admin page.
+4. Everyone else in the game is sent `game_deleted`.
+5. The wizard goes, to the list of games: at once when there was no booking
+   to cancel, and after «Тоглолт устгагдлаа» with «Клубын tee time-ын
+   захиалга цуцлагдлаа.» when there was.
+
+While it is on its way the dialog says which of the two is being waited
+for — «Клубын захиалгыг цуцалж байна…», «Тоглолтыг устгаж байна…» — and
+cannot be closed: neither is stopped halfway.
+
+**What can go wrong with a delete:**
+
+- **The club refuses, or does not answer.** The game is deleted all the
+  same, as in V1: a booking the club will not cancel does not keep a game
+  its organiser has called off. It is marked for the admin
+  (`booking.status: 'cancel_failed'`, and `cancel_failed` on the log, which
+  V1's admin page lists), and the organiser is told «Клубын захиалга
+  цуцлагдсангүй», with the booking code to give the club on the phone, and
+  «Дахин оролдох», which asks the club once more (`retryCancel`).
+  Cancelled then, the state becomes `cancelled`. With no answer in 70
+  seconds nobody knows whether the club cancelled; it is taken as not
+  cancelled.
+- **The club cancelled, and the game could not be marked.** The game
+  stays, and its booking is gone. «Дахин оролдох» marks the game without
+  asking the club a second time. The cancel is put on the game in a write
+  of its own: when that went through and the organiser leaves it there,
+  the game's page says «Энэ захиалга клуб дээр цуцлагдсан.» under the
+  booking code.
+- **A booking the app cannot cancel.** The cancel goes by the booking's
+  number. A game that carries the code and not the number has nothing
+  cancelled: the question says so before the delete, and tells the
+  organiser to call the club. V1's question says such a booking is
+  cancelled, and cancels nothing.
+- **No connection, another change still on its way, a game that cannot be
+  read**: the club is asked nothing and nothing is written. The dialog says
+  which, with «Дахин оролдох».
+- **Deleted from another phone in that moment**: the game is not marked
+  twice and nobody is told twice. The screen says the game is not found.
+
+Where it parts from V1's pages, on purpose:
+
+- **Only what the organiser changed is written**, on the database's own
+  copy. V1 writes back the whole game as its page read it, so a member who
+  joined in the meantime is written out of the game again.
+- **What changed is worked out against that copy**: nothing changed,
+  nothing written, nobody told. V1 compares with what the record happened
+  to hold, so a game that never had notes has always «changed» them, and so
+  has one that never stored a flight size or who may see it.
+- **The flights are dealt again only when the flight size changes.** V1
+  deals them again on every save, which closes every gap an organiser left
+  between them.
+- **The club is given the players** when an edit seats a waiting member on
+  a booked tee time. V1 tells the club nothing after an edit.
+- **Another course, another tee.** V1 keeps whatever rating its form still
+  shows, so a game moved to another course can keep the first one's tee and
+  numbers. The app shows such a record with the numbers it holds.
+- **Who sees the game** is set to one of two things, and setting it clears
+  whatever said otherwise before; that it changed is said to the players
+  whenever it did. V1 does not count a change of circles as a change.
+- **An hour after the tee time the game is closed to an admin as well**, as
+  V1's own Edit link is. V1's page, opened by its address, lets an admin
+  move a game of any age to a time still to come.
+- **The question about the club's booking** is asked only while the club
+  still holds it. V1 asks whenever the game carries a booking code.
+- **A delete reads the game again first**, asks the club to cancel only a
+  booking it still holds, and marks only a game that is there and not
+  deleted already. V1 goes by what its page last read, asks whenever the
+  game has a booking number — cancelled before or not — and writes the mark
+  whatever is there.
+- **A cancel that failed can be tried again**, and a delete that could not
+  be written is tried again without a second cancel. V1 says it once, in a
+  toast.
+- **A booking cancelled at the club is said to be**, under its code on the
+  game's page. V1's page goes on showing the code as though it stood.
+
+Where it parts from the design:
+
+- **The design draws no edit mode.** The plan has it as the wizard opened
+  on the game, with the delete in it, so the steps look as the wizard's do.
+- **Not in the design**: the tile of what the save will change, the
+  question about the club's booking, the delete's question and what became
+  of it, and the lines about a slow network.
+
+What is not there yet:
+
+- **The round** — 18 holes or nine, and which nine — is not changed once a
+  game is made, as in V1.
+- **A flight of more than four.** V1's form goes to eight. The app offers
+  more than four only on a game that already has it, so a game brought
+  down from six to four in the app is not widened again there. Nor is a
+  booked game's flight size held against the seats its tee time has at the
+  club: what the club makes of a list with a player too many is the club's
+  to answer, and a refusal is said on the game's page («Клубын захиалга
+  шинэчлэгдээгүй»).
+- **Nobody's other games are looked at** when a game is moved: a player can
+  be left in two games within two hours, as in V1.
+- **A notice of a new format, scoring or tee**: V1 sends none, and neither
+  does the app.
+- **An old game nobody scored** is an admin's to remove in the app only
+  while the wizard opens — the hour after its tee time. After that it is
+  V1's page; bringing a deleted game back is V1's admin page too.
+- **V1's circles and «invited only»** are kept or replaced, never set, in
+  the app.
+- **The players are not told when the club cancels a booking.** Only the
+  organiser sees the line under the code.
+- **An organiser who does not play in their own game** is not told when an
+  admin edits or deletes it: the notice goes to those in the game, as in
+  V1.
+- **A delete on its way when the app is closed.** Deleting needs the app
+  open. Closed while the club is being asked, the game is not deleted, and
+  its tee time may be cancelled at the club all the same; the page says so
+  under the code if the club's own word of it reaches the server.
+- **Two phones deleting the same game in the same moment** both ask the
+  club. What the club answers the second is not known from here: if it
+  refuses, the deleted game is on the admin's list as a booking left
+  behind, though it was cancelled. V1 has the same.
+
 ## Score entry (09)
 
 **It is real.** There is no test system behind the app. A tap writes the
 stroke to the database V1 uses, and it is on V1's scorer, on its boards and
 on the game's card at once, for everyone. To try the screen, make a game of
-your own for it (at the other course, or with «Захиалгагүй үүсгэх») and
-delete the game in V1 afterwards.
+your own for it (at the other course, or with «Захиалгагүй үүсгэх») with
+its tee time still to come, and delete the game before that time (the
+pencil on its page, then «Тоглолтыг устгах»): once it has teed off, a game
+with a stroke in it stays, in the app and in V1.
 
 `/score/[id]?flight=n` stands over the tabs with no bottom bar, as the
 wizard does. It opens from «Оноо оруулах» on a flight of a game's page and
@@ -1322,6 +1579,27 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   and a half into it and after it. The club's booking system was not
   called, and no notice was sent to anyone. The keyboard over the picker
   and the phone's back gesture were not tried.
+- **Editing and deleting were not tried on a phone, and have changed no
+  real game and cancelled no real booking.** The wizard was driven in a
+  browser with the data layer replaced, at 390 and 320 points wide, in both
+  languages: a plain game and a booked one edited, with the question about
+  the club's booking; nothing changed; the tee's numbers half filled, out
+  of range and chosen from the sheet; a game V1 made — six to a flight,
+  for a circle, on the back nine, its tee time off the ten, a booking with
+  the code alone — and one at a course off the app's list, for the invited
+  only; the game changed, deleted and closed from outside while the wizard
+  stood open, and changed a moment before the write; a slow database, one
+  that refuses, no connection, another change still on its way; a tee time
+  that goes by while the wizard is open; a game that has teed off, for its
+  organiser and for an admin, and one closed to both; an admin and a
+  member on somebody else's game; a waiting member seated by a new flight
+  size, the club taking the list and refusing it; a delete with the club
+  cancelling, refusing, refusing and then cancelling, silent for 70
+  seconds, and slow; the mark refused once, and always; a game that cannot
+  be read before a delete; and the way in from the list and back out to
+  it. The club's booking system was not called, and no notice was sent to
+  anyone. The keyboard over the notes and the numbers, and the phone's back
+  gesture and back button, were not tried.
 - **The bottom bar's rolling ball** (the design's notch under the chosen
   tab) is not built; the bar is plain navy.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,

@@ -181,17 +181,18 @@ Everything is in `docs/course-map.md`.
   module, or touch `users/{id}/hcpIndex`; a test there checks it. What a
   round is played off once a handicap is known is in `strokes.js`.
 - V2 screens so far: sign-in, Нүүр, Тоглох (games list, a game's page —
-  where a member joins the game and leaves it — and the step before joining
-  a booked tee time, `/join/[id]`), making a game in three steps
-  (`/new-game`), a stroke-play game's score entry (`/score/[id]`) and its
-  scorecard (`/play/scorecard/[id]`, read only), the club hub (the «Клуб»
-  tab), Account and the member's notices (`/account/notices`). What an
-  organiser does to a game that exists (inviting, adding or removing a
-  player, editing, deleting) still opens V1's page, as do the other
+  where a member joins the game and leaves it, and its organiser adds,
+  removes and invites players — and the step before joining a booked tee
+  time, `/join/[id]`), making a game in three steps (`/new-game`) and
+  editing or deleting one in the same three (`/edit-game/[id]`), a
+  stroke-play game's score entry (`/score/[id]`) and its scorecard
+  (`/play/scorecard/[id]`, read only), the club hub (the «Клуб» tab),
+  Account and the member's notices (`/account/notices`). The other
   formats' score entry and cards, the printable card, a tournament, and
   everything the hub and Account lead to but the notices (the menu, an
   order, coaching, the members, the statistics, the profile and its form,
-  the admin console) — the table is in `apps/mobile/README.md`.
+  the admin console) still open V1's page — the table is in
+  `apps/mobile/README.md`.
 - Who is in a game is one set of rules, `packages/core/src/game-roster.js`:
   a joiner takes the first flight with room, else the end of the waiting
   list; when a player leaves, a free seat goes to whoever has waited
@@ -228,6 +229,29 @@ Everything is in `docs/course-map.md`.
   V1, nobody is told of an add or a removal. **These change real rosters,
   put real notices on members' phones and replace the list of players on
   the club's real booking**: never try them against a game someone is in.
+- Editing a game and deleting it in V2 go by
+  `packages/core/src/game-edit.js`, V1's steps (the edit form's submit,
+  `reflowGroupsBySize`, `fillFromWaitingList`, `handleDelete`) written out
+  apart from any screen. V1's pages still carry their own lines: change
+  one, change the other — `scripts/test-game-edit.mjs` holds V1's lines.
+  V2 is stricter on purpose (`apps/mobile/README.md`, «Editing a game and
+  deleting it»): only what the organiser changed is written, on the
+  database's own copy; the flights are dealt again only when the flight
+  size changes; when that seats a waiting member on a booked tee time the
+  club is sent the game's players; a delete reads the game again first,
+  asks the club to cancel only a booking it still holds, and can be tried
+  again from where it stopped. As in V1, an edit never books, moves
+  or cancels a tee time, and a delete goes through even when the club
+  would not cancel — the game is then on the admin's list of bookings left
+  behind. **An edit changes a real game and puts real notices on members'
+  phones; a delete cancels the club's real tee-time booking, which cannot
+  be taken back**: never try them against a game someone is in.
+- `bookingCancelled` on a game is written in three places: by V1 and by
+  V2 after a cancel of their own went through, and by the server when the
+  club says it has cancelled the booking (the webhook's `cancelled`
+  event). So a game that still stands can carry a cancelled booking. V2's
+  game page says so under the booking code, to the organiser; V1's page
+  does not.
 - What a tee-time booking costs and who has paid is the club's to say, and
   a game holds the last answer (`bookingQuote`; `bookingPaid` follows the
   club both ways). A game's page asks and writes it — V1's with its own
@@ -297,14 +321,18 @@ Everything is in `docs/course-map.md`.
   picked in it is a booking at the club, a join or a leave on a booked
   tee time — and a player the organiser adds or removes — changes the
   players on that booking, an invitation is a notice on a member's phone,
-  and a booked game's page asks the club about the booking's money. Never
-  try the booking against the club's system; `apps/mobile/README.md`
-  («Making a game», «Joining a game and leaving it», «The organiser's hand
-  on the players», «The booking's money») says how they were checked
-  instead.
+  a booked game's page asks the club about the booking's money, an edit
+  changes the game for everyone in it, and deleting a booked game cancels
+  its tee time at the club. Never try the booking against the club's
+  system; `apps/mobile/README.md` («Making a game», «Editing a game and
+  deleting it», «Joining a game and leaving it», «The organiser's hand on
+  the players», «The booking's money») says how they were checked instead.
 - A game can be for its organiser's followers only: `audience: 'followers'`
   (the owner, 2026-11-29). Only V2 offers the choice; `canSeeGame` hides
   such a game from the others in both apps, and V1's edit page keeps it.
+  V2's edit sets a game to one of the two — everyone, or the followers —
+  and clears V1's circles and «invited only» when it does; left alone,
+  they stay as they are.
 - Mongolian wording puts the number first, as it is said (the owner,
   2026-12-07): «3-р флайт», «12-р нүх», «1-р алхам» — not «Флайт 3». A
   numbered day is «1 дэх өдөр», «2 дахь өдөр» (дэх after 1, 4, 9; the
