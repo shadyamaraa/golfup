@@ -122,9 +122,13 @@ const ON_GHIN = {
 
 test('the app\'s courses agree with GHIN: every tee\'s rating and slope, and the ids a posted score names', () => {
   for (const [name, app] of Object.entries(COURSE_DATA)) {
-    // A course whose ratings are not known yet offers no tee and names no
-    // GHIN course; the day it carries either, what GHIN had is held here.
-    if (!app.ghinCourseId && !Object.keys(app.tees).length) continue;
+    // A course that names no GHIN course has not been read from GHIN yet:
+    // its ratings are not held against GHIN's, and none of its tees may
+    // name a GHIN tee set. The day it carries the id, what GHIN had is held here.
+    if (!app.ghinCourseId) {
+      for (const [key, tee] of Object.entries(app.tees)) assert.equal(tee.ghinTeeSetId, undefined, `${name} ${key}`);
+      continue;
+    }
     const ghin = ON_GHIN[app.key];
     assert.ok(ghin, `${name}: what GHIN has is not held here — read it with scripts/ghin-courses.mjs`);
     assert.equal(app.ghinCourseId, ghin.id, name);

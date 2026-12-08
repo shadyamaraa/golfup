@@ -18,6 +18,7 @@ test('courseHandicaps: the index on every tee rated for a man', () => {
   assert.deepEqual(flat(list), [
     ['sky', ['Black 14', 'Blue 12', 'White 10', 'Gold 7', 'Red 3']],
     ['chinggis', ['White 9', 'Red 4']],
+    ['horizon', ['Gold 15', 'Blue 13', 'White 9']],
   ]);
   // Each is the formula, from that tee's own rating and slope.
   const blue = list[0].tees.find(t => t.key === 'blue');
@@ -31,6 +32,7 @@ test('courseHandicaps: a woman is shown the tees rated for women — the same co
   assert.deepEqual(flat(list), [
     ['sky', ['Blue (L) 37', 'White (L) 33', 'Gold (L) 30', 'Red (L) 23']],
     ['chinggis', ['White (L) 32', 'Red (L) 27']],
+    ['horizon', ['White (L) 33', 'Red (L) 28']],
   ]);
   const men = courseHandicaps(24.3, 'male')[0].tees.find(t => t.key === 'white').strokes;
   const women = list[0].tees.find(t => t.key === 'whiteLadies').strokes;
@@ -41,7 +43,7 @@ test('courseHandicaps: a woman is shown the tees rated for women — the same co
 test('courseHandicaps: with no gender known, every tee', () => {
   for (const g of ['', undefined, null, 'other']) {
     const list = courseHandicaps(10.8, g);
-    assert.deepEqual(list.map(c => c.tees.length), Object.values(COURSE_DATA).map(c => Object.keys(c.tees).length).filter(Boolean), String(g));   // a course with no rated tee is left out
+    assert.deepEqual(list.map(c => c.tees.length), Object.values(COURSE_DATA).map(c => Object.keys(c.tees).length), String(g));
   }
 });
 
@@ -71,10 +73,11 @@ test('courseHandicapsHTML: each course, a cell for each tee — its name, the st
   assert.deepEqual(cellsOf(html), [
     'Black 14 73.8/132', 'Blue 12 71.4/131', 'White 10 69.4/127', 'Gold 7 67/121', 'Red 3 64.3/111',
     'White 9 69.2/119', 'Red 4 66.1/108',
+    'Gold 15 73.6/136', 'Blue 13 71.9/134', 'White 9 69.2/128',
   ]);
   assert.match(html, /<div class="gs-sub">off GHIN H\.I 10\.8 · trial<\/div>/);
-  assert.deepEqual([...html.matchAll(/hole-course-name">(.*?)</g)].map(m => m[1]), ['Sky Resort Golf Club', 'Chinggis Khaan Golf Course']);
-  assert.equal(html.split('PAR 72').length - 1, 2);
+  assert.deepEqual([...html.matchAll(/hole-course-name">(.*?)</g)].map(m => m[1]), ['Sky Resort Golf Club', 'Chinggis Khaan Golf Course', 'Horizon Hills Golf &amp; Country Club']);   // the name is written escaped
+  assert.equal(html.split('PAR 72').length - 1, 3);
   assert.match(html, /hole-legend">the formula</);
   // Production is not marked a trial; a plus handicap reads with its plus, as GHIN writes the index.
   const plus = courseHandicapsHTML({ ...HI, hi: '+1.5', hiValue: -1.5, env: 'production' }, 'male', H);
