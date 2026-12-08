@@ -45,7 +45,7 @@ import { courseTees, coursePar, courseList } from './courses.js';
 import { courseMapSwitchRecord, courseMapAdminHTML } from './course-map.js';
 import { renderSpFlights } from './strokeplay-flights.js';
 import { renderMatchCenter, stripSummary, historyHTML } from './matchplay-view.js';
-import { tnKind, matchState, mpSchedule, mpNextMatch, sessionDate, rosterPid, matchLocked, teamColorOf, tnRosterCount } from './matchplay.js';
+import { tnKind, matchState, mpSchedule, mpNextMatch, sessionDate, rosterPid, matchLocked, teamColorOf, tnRosterCount, matchSide } from './matchplay.js';
 import { mergeRankingUpload, rankingMovement } from './ranking.js';
 import { ryderRulesHTML, matchRulesHTML, casualTeamRulesHTML, scrambleRulesHTML, fourballRulesHTML, foursomesRulesHTML } from './mcup-rules.js';
 import { MP_DEMO, MP_DEMO_ID } from './matchplay-demo.js';
@@ -2408,7 +2408,7 @@ function mpScheduleTabHTML(tn) {
   const myPid = rosterPid(roster, currentUser?.id);
   const short = (k) => mp.teams?.[k]?.short || mp.teams?.[k]?.name || k.toUpperCase();
   const color = (k) => teamColorOf(mp, k);
-  const names = (m, k) => (m.players?.[k] || []).map(pid => roster[pid]?.name || pid).filter(Boolean).join(' / ') || '—';
+  const names = (m, k) => matchSide(m, k).map(pid => roster[pid]?.name || pid).filter(Boolean).join(' / ') || '—';
   const stateLabel = (st) => st === 'LIVE' ? t('mpLive') : st === 'SUSPENDED' ? t('mpSuspended') : st === 'COMPLETED' ? t('mpFinal') : '';
   const grid = 'display:grid;grid-template-columns:26px 54px 1fr;gap:8px;align-items:center;';
   const side = (m, k) => `
@@ -2446,7 +2446,7 @@ function mpScheduleTabHTML(tn) {
         </div>
         ${matches.map(m => {
           const st = matchState(m);
-          const mine = !!myPid && ['a', 'b'].some(k => (m.players?.[k] || []).includes(myPid));
+          const mine = !!myPid && ['a', 'b'].some(k => matchSide(m, k).includes(myPid));
           const score = st !== 'COMPLETED' && canScore(currentUser, m, roster);
           const lock = score ? matchLocked(tn, m, currentUser) : null;
           const label = stateLabel(st);
@@ -3599,7 +3599,7 @@ async function renderNextTeeFeature() {
 // time, match number, format and day as chips, the two lineups underneath.
 function mpNextCardHTML(tn, next) {
   const roster = tn.mp?.roster || {};
-  const names = (k) => (next.match.players?.[k] || []).map(pid => roster[pid]?.name || pid).filter(Boolean).join(' / ');
+  const names = (k) => matchSide(next.match, k).map(pid => roster[pid]?.name || pid).filter(Boolean).join(' / ');
   const other = next.side === 'a' ? 'b' : 'a';
   const when = [next.date ? formatDate(next.date) : '', next.time].filter(Boolean).join(' · ');
   return `

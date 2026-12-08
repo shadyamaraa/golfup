@@ -1182,8 +1182,8 @@ test('a match is read over thirty-six holes at most — a playoff’s sudden dea
   const tn = CUP_PLAYING_OFF();
   tn.mp.matches.m4.holes = Object.fromEntries(Array.from({ length: 5000 }, (_, i) => [i + 1, HALVED]));
   const playoff = mc.mcMatch(tn, 'm4', null, now);
-  assert.deepEqual([playoff.state, playoff.finished, playoff.thru, playoff.extraHoles, playoff.timeline.length], ['LIVE', false, 36, 33, 37],
-    'three holes of its own and thirty-three more, with the next one waiting');
+  assert.deepEqual([playoff.state, playoff.finished, playoff.thru, playoff.extraHoles, playoff.timeline.length], ['LIVE', false, 36, 33, 36],
+    'three holes of its own and thirty-three more, and no thirty-seventh to wait for');
   const cupLive = CUP_LIVE();
   cupLive.mp.matches.m1.totalHoles = 1e9;
   const first = mc.mcMatch(cupLive, 'm1', null, now);

@@ -57,12 +57,47 @@ export const PLAYOFF_HOLES = [1, 8, 9];
 
 export const isPlayoff = (match) => !!match?.playoff;
 
+// ---- Reading a record ----
+// A record is read as far as it holds what it should; a place that holds
+// anything else is read as though it were empty, so one wrong place never
+// stops a page. A record that holds what it should reads exactly as before.
+
+// The most holes a match is read over, a playoff's extra ones with them: two rounds.
+export const MOST_HOLES = 36;
+// The most players read on one side of a match. No format has more than two.
+export const MOST_A_SIDE = 4;
+// The longest a key is: a player's, a session's.
+export const MOST_LETTERS = 64;
+
+// Whether a word can be the key something is kept under. An empty one
+// cannot, nor one longer than any key is, nor a name every object answers
+// to whatever was put in it.
+export const isKey = (v) => typeof v === 'string' && v !== ''
+  && v.length <= MOST_LETTERS && !(v in Object.prototype);
+
+/** The players fielded on one side of a match: always a list of keys. */
+export function matchSide(match, k) {
+  const list = match?.players?.[k];
+  return Array.isArray(list) ? list.filter(isKey).slice(0, MOST_A_SIDE) : [];
+}
+
+// What is kept under a key, and only what was put there.
+const kept = (map, key) =>
+  (map && typeof map === 'object' && isKey(key) && Object.hasOwn(map, key) && map[key]) || null;
+
+/** The holes a match is played over: a whole number up to MOST_HOLES, else eighteen. */
+export function matchTotalHoles(total) {
+  const n = typeof total === 'number' || typeof total === 'string' ? Number(total) : NaN;
+  return Number.isInteger(n) && n >= 1 && n <= MOST_HOLES ? n : DEFAULT_HOLES;
+}
+
 // The course holes a match is played on, when they are not simply 1..n.
 // Stored on the match as holeList; RTDB can hand it back as an array or as
 // an object keyed by index, so both are normalized here.
 function holeListOf(match) {
   const raw = match?.holeList;
   const list = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.values(raw) : []);
+  if (list.length > MOST_HOLES) return [];
   return list.map(n => Number(n)).filter(n => Number.isFinite(n) && n > 0);
 }
 
@@ -112,7 +147,8 @@ const other = (k) => (k === 'a' ? 'b' : 'a');
 export function settleMatch(holes, total = DEFAULT_HOLES, { suddenDeath = false } = {}) {
   // Coerced because it can arrive from storage: a "18" would compare unequal
   // to thru forever and the match would never finish.
-  const totalHoles = Number(total) || DEFAULT_HOLES;
+  const totalHoles = matchTotalHoles(total);
+  if (!holes || typeof holes !== 'object') holes = null;
   const wins = { a: 0, b: 0 };
   let halved = 0;
   let thru = 0;
@@ -135,7 +171,7 @@ export function settleMatch(holes, total = DEFAULT_HOLES, { suddenDeath = false 
   let extraHoles = 0;
   let sdWinner = null;
   if (suddenDeath && thru === totalHoles && wins.a === wins.b) {
-    for (let hole = totalHoles + 1; ; hole++) {
+    for (let hole = totalHoles + 1; hole <= MOST_HOLES; hole++) {
       const v = holes?.[hole];
       if (v !== 'a' && v !== 'b' && v !== HALVED) break;
       extraHoles++;
@@ -182,7 +218,7 @@ export function settleMatch(holes, total = DEFAULT_HOLES, { suddenDeath = false 
 export function matchAllowance(mp, match) {
   const none = { net: false, a: 0, b: 0 };
   const one = (k) => {
-    const list = (match?.players?.[k] || []).filter(Boolean);
+    const list = matchSide(match, k);
     if (list.length !== 1) return null;
     const h = Number(mp?.roster?.[list[0]]?.hcp);
     return Number.isFinite(h) ? h : null;
@@ -204,7 +240,7 @@ export function matchHoleStrokes(mp, match, hole, sis) {
 }
 
 export function settleMatchOf(match) {
-  return settleMatch(match?.holes, match?.totalHoles || DEFAULT_HOLES,
+  return settleMatch(match?.holes, match?.totalHoles,
     { suddenDeath: isPlayoff(match) });
 }
 
@@ -215,10 +251,10 @@ export function settleMatchOf(match) {
  * the extra holes have run.
  */
 export function matchHoleCount(match, settled) {
-  const totalHoles = Number(match?.totalHoles) || DEFAULT_HOLES;
+  const totalHoles = matchTotalHoles(match?.totalHoles);
   if (!isPlayoff(match)) return totalHoles;
   const s = settled || settleMatchOf(match);
-  return Math.max(totalHoles, s.thru + (s.finished ? 0 : 1));
+  return Math.min(MOST_HOLES, Math.max(totalHoles, s.thru + (s.finished ? 0 : 1)));
 }
 
 // The status line a live card shows: 'AS', '2 UP', and once finished the
@@ -284,7 +320,7 @@ export const UNGROUPED = '__ungrouped';
 export function sessionTotals(matches) {
   const out = {};
   matchList(matches).forEach(m => {
-    const sid = m.sessionId || UNGROUPED;
+    const sid = isKey(m.sessionId) ? m.sessionId : UNGROUPED;
     if (!out[sid]) out[sid] = { a: 0, b: 0 };
     const p = matchPoints(m);
     out[sid].a += p.a;
@@ -299,7 +335,7 @@ export function sessionTotals(matches) {
 // the status line as it stood after that hole. Holes past a close-out or a
 // gap carry result null, exactly as the settled match ignores them.
 export function holeTimeline(match) {
-  const totalHoles = Number(match?.totalHoles) || DEFAULT_HOLES;
+  const totalHoles = matchTotalHoles(match?.totalHoles);
   const playoff = isPlayoff(match);
   const opts = { suddenDeath: playoff };
   const settled = settleMatch(match?.holes, totalHoles, opts);
@@ -339,7 +375,7 @@ const byClock = (a, b) => {
 const STATE_ORDER = { LIVE: 0, SUSPENDED: 1, UPCOMING: 2, COMPLETED: 3 };
 
 export function sortMatchesForDisplay(matches, sessions = {}) {
-  const sess = (m) => (m.sessionId && sessions?.[m.sessionId]) || null;
+  const sess = (m) => kept(sessions, m.sessionId);
   return matchList(matches)
     .map(m => ({ match: m, state: matchState(m) }))
     .sort((x, y) => (STATE_ORDER[x.state] - STATE_ORDER[y.state])
@@ -441,9 +477,9 @@ export function mpNextMatch(mp, userId, { startDate } = {}) {
   const sessions = mp?.sessions || {};
   const out = [];
   for (const m of matchList(mp?.matches)) {
-    const side = ['a', 'b'].find(k => (m.players?.[k] || []).includes(pid));
+    const side = ['a', 'b'].find(k => matchSide(m, k).includes(pid));
     if (!side || matchState(m) === 'COMPLETED') continue;
-    const session = (m.sessionId && sessions[m.sessionId]) || null;
+    const session = kept(sessions, m.sessionId);
     const date = sessionDate(startDate, session?.day || 1);
     const time = m.teeTime || session?.startTime || '';
     const ms = date && time ? new Date(`${date}T${time}`).getTime() : NaN;
@@ -462,7 +498,7 @@ export function mpNextMatch(mp, userId, { startDate } = {}) {
 // for — no start date, no time — so an undated draw is never held.
 export function matchOpensAt(tn, match) {
   const mp = tn?.mp || {};
-  const session = (match?.sessionId && mp.sessions?.[match.sessionId]) || null;
+  const session = kept(mp.sessions, match?.sessionId);
   const date = sessionDate(tn?.startDate, session?.day || 1);
   const raw = String(match?.teeTime || session?.startTime || '');
   if (!date || !/^\d{1,2}:\d{2}$/.test(raw)) return null;
@@ -522,12 +558,9 @@ export function lineupIssues(sessionMatches, roster, { required = SESSION_PLAYER
     // through — skipping the rule returned a false all-clear on an obvious
     // one-against-two.
     const known = FORMAT_TEAM_SIZE[m.format];
-    const size = known || Math.max(
-      (m.players?.a || []).filter(Boolean).length,
-      (m.players?.b || []).filter(Boolean).length
-    );
+    const size = known || Math.max(matchSide(m, 'a').length, matchSide(m, 'b').length);
     TEAM_KEYS.forEach(teamId => {
-      const ids = (m.players?.[teamId] || []).filter(Boolean);
+      const ids = matchSide(m, teamId);
       if (size && ids.length !== size) {
         issues.push({ kind: 'match-size', matchId: m.id, teamId, count: ids.length, required: size });
       }
@@ -573,7 +606,7 @@ export function lineupIssues(sessionMatches, roster, { required = SESSION_PLAYER
 export function participation(roster, matches) {
   const played = new Set();
   matchList(matches).forEach(m =>
-    TEAM_KEYS.forEach(k => (m.players?.[k] || []).forEach(pid => pid && played.add(pid))));
+    TEAM_KEYS.forEach(k => matchSide(m, k).forEach(pid => played.add(pid))));
   const out = { a: { used: 0, total: 0, unused: [] }, b: { used: 0, total: 0, unused: [] } };
   Object.entries(roster || {}).forEach(([pid, p]) => {
     const side = out[p?.teamId];
@@ -599,7 +632,7 @@ export function playerStats(mp) {
     const settled = settleMatchOf(m);
     const points = matchPoints(m);
     TEAM_KEYS.forEach(teamId => {
-      (m.players?.[teamId] || []).filter(Boolean).forEach(pid => {
+      matchSide(m, teamId).forEach(pid => {
         const r = row(pid);
         r.played++;
         r.points += points[teamId];
@@ -621,7 +654,7 @@ export function pairStats(mp) {
     if (matchState(m) !== 'COMPLETED') return;
     const settled = settleMatchOf(m);
     TEAM_KEYS.forEach(teamId => {
-      const ids = (m.players?.[teamId] || []).filter(Boolean);
+      const ids = matchSide(m, teamId);
       if (ids.length !== 2) return;
       const key = [...ids].sort().join('+');
       const r = (out[key] = out[key] || { teamId, players: [...ids].sort(), played: 0, w: 0, l: 0, h: 0 });
@@ -793,14 +826,14 @@ export function canResolveHoleChange(user, match, hole) {
 export function mpScoredRemovals(mp, ids) {
   const matches = mp?.matches || {};
   const roster = mp?.roster || {};
-  const names = (pids) => (pids || []).map(pid => roster[pid]?.name || pid).join(' / ');
+  const names = (pids) => pids.map(pid => roster[pid]?.name || pid).join(' / ');
   return [...(ids || [])].map(id => {
     const m = matches[id];
     const holes = Object.values(m?.holes || {}).filter(v => v !== null && v !== undefined && v !== '').length;
     return {
       id,
       number: m?.number ?? null,
-      label: `${m?.number != null ? `#${m.number} ` : ''}${names(m?.players?.a)} – ${names(m?.players?.b)}`.trim(),
+      label: `${m?.number != null ? `#${m.number} ` : ''}${names(matchSide(m, 'a'))} – ${names(matchSide(m, 'b'))}`.trim(),
       holes
     };
   }).filter(x => x.holes > 0);

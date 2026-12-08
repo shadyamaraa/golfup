@@ -17,7 +17,7 @@ import { t } from './i18n.js';
 import { teamColorOf, matchLocked,
   settleMatchOf, statusText, matchState, holeTimeline, HALVED,
   holeChangeAction, canResolveHoleChange, isPlayoff, matchHoleNo, matchHoleCount,
-  matchAllowance, matchHoleStrokes
+  matchAllowance, matchHoleStrokes, matchSide
 } from './matchplay.js';
 import { tnSIs } from './strokeplay.js';
 
@@ -41,7 +41,7 @@ export function resetScorerView() {
 // by the member's userId, older ones carry it in the record.
 export function isFielded(userId, match, roster) {
   if (!userId || !match) return false;
-  return ['a', 'b'].some(k => (match.players?.[k] || [])
+  return ['a', 'b'].some(k => matchSide(match, k)
     .some(pid => pid === userId || roster?.[pid]?.userId === userId));
 }
 
@@ -70,7 +70,7 @@ const teamMark = (mp, k) => {
 };
 
 function playerNames(mp, match, k) {
-  return (match?.players?.[k] || [])
+  return matchSide(match, k)
     .map(pid => mp?.roster?.[pid]?.name || '')
     .filter(Boolean)
     .join(' / ') || '—';

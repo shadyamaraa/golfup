@@ -13,7 +13,8 @@ import {
   matchOpensAt, matchLocked, teamColorOf, TEAM_COLORS,
   PLAYOFF_HOLES, isPlayoff, matchHoleNo, matchHoleCount, settleMatchOf,
   mpOutcome, newPlayoffSession, mpTemplate, tnRoster, tnRosterCount,
-  matchAllowance, matchHoleStrokes
+  matchAllowance, matchHoleStrokes,
+  matchSide, matchTotalHoles, mpScoredRemovals, MOST_HOLES, MOST_A_SIDE, MOST_LETTERS
 } from '../src/matchplay.js';
 
 // Shorthand: holes('a', 'h', 'b') → {1:'a', 2:'h', 3:'b'}
@@ -918,4 +919,127 @@ test('matchHoleStrokes: by stroke index, a playoff hole read through its real nu
   const po = { playoff: true, holeList: [1, 8, 9], totalHoles: 3, players: { a: ['p1'], b: ['p2'] } };
   assert.deepEqual(matchHoleStrokes(mp, po, 4, { 1: 2, 8: 9, 9: 18 }), { a: 0, b: 1 });
   assert.deepEqual(matchHoleStrokes(mp, po, 2, { 1: 2, 8: 9, 9: 18 }), { a: 0, b: 0 });
+});
+
+// ---- A record that holds what it should not ----
+// The engine reads past it: no throw, no long wait, nothing written where
+// it does not belong — and a record that is as it should be reads as before.
+
+const oddMatch = (over = {}) => ({
+  id: 'm1', sessionId: 's1', number: 1,
+  players: { a: ['p1'], b: ['p2'] },
+  holes: holes(...Array(10).fill('a')),
+  ...over
+});
+const oddMp = (match) => ({
+  roster: { p1: { teamId: 'a', name: 'A', hcp: 5 }, p2: { teamId: 'b', name: 'B', hcp: 9 } },
+  sessions: { s1: { id: 's1', day: 1, number: 1, format: 'SINGLES' } },
+  matches: { m1: match }
+});
+const readAll = (match) => {
+  const mp = oddMp(match);
+  return {
+    allowance: matchAllowance(mp, match),
+    stats: playerStats(mp),
+    pairs: pairStats(mp),
+    next: mpNextMatch(mp, 'p1'),
+    lineup: lineupIssues([match], mp.roster),
+    used: participation(mp.roster, [match]),
+    removals: mpScoredRemovals(mp, ['m1']),
+    totals: sessionTotals([match]),
+    order: sortMatchesForDisplay([match], mp.sessions),
+    schedule: mpSchedule(mp),
+    opens: matchOpensAt({ startDate: '2026-06-01', mp }, match),
+    outcome: mpOutcome(mp),
+    timeline: holeTimeline(match)
+  };
+};
+
+test('matchSide: a side is always a list of keys', () => {
+  assert.deepEqual(matchSide({ players: { a: ['p1', 'p2'] } }, 'a'), ['p1', 'p2']);
+  assert.deepEqual(matchSide({ players: { a: ['p1', '', null, 'p2'] } }, 'a'), ['p1', 'p2']);
+  for (const side of ['p1', 7, true, { 0: 'p1' }, { length: 2 }, null]) {
+    assert.deepEqual(matchSide({ players: { a: side } }, 'a'), []);
+  }
+  assert.deepEqual(matchSide({ players: 'p1' }, 'a'), []);
+  assert.deepEqual(matchSide(null, 'a'), []);
+  assert.deepEqual(matchSide({ players: { a: [3, {}, ['x'], 'p1'] } }, 'a'), ['p1']);
+  assert.deepEqual(matchSide({ players: { a: ['__proto__', 'constructor', 'toString', 'p1'] } }, 'a'), ['p1']);
+  assert.deepEqual(matchSide({ players: { a: ['x'.repeat(MOST_LETTERS + 1), 'p1'] } }, 'a'), ['p1']);
+  assert.equal(matchSide({ players: { a: Array(50).fill('p1') } }, 'a').length, MOST_A_SIDE);
+});
+
+test('a side that is no list stops nothing', () => {
+  for (const side of ['p1', 7, true, { x: 'p1' }]) {
+    for (const players of [{ a: side, b: ['p2'] }, { a: ['p1'], b: side }, side]) {
+      const out = readAll(oddMatch({ players }));
+      assert.equal(out.allowance.net, false);
+    }
+  }
+});
+
+test('a match is read over 36 holes at most', () => {
+  assert.equal(matchTotalHoles(9), 9);
+  assert.equal(matchTotalHoles('18'), 18);
+  assert.equal(matchTotalHoles(MOST_HOLES), MOST_HOLES);
+  for (const v of [0, -3, 2.5, 37, 1e9, Infinity, 'many', {}, [], null, undefined, true]) {
+    assert.equal(matchTotalHoles(v), 18, String(v));
+  }
+  const m = oddMatch({ totalHoles: 1e9 });
+  assert.equal(holeTimeline(m).length, 18);
+  assert.equal(matchHoleCount(m), 18);
+  assert.equal(settleMatchOf(m).result, '10 & 8');
+});
+
+test('a playoff\'s sudden death ends at hole 36', () => {
+  const long = {};
+  for (let h = 1; h <= 5000; h++) long[h] = HALVED;
+  const m = oddMatch({ playoff: true, totalHoles: 3, holeList: [1, 8, 9], holes: long });
+  const s = settleMatchOf(m);
+  assert.equal(s.thru, MOST_HOLES);
+  assert.equal(s.finished, false);
+  assert.equal(matchHoleCount(m), MOST_HOLES);
+  assert.equal(holeTimeline(m).length, MOST_HOLES);
+  // A hole list longer than that is read as none.
+  assert.equal(matchHoleNo({ holeList: Array(100).fill(4) }, 2), 2);
+  assert.equal(matchHoleNo({ holeList: [1, 8, 9] }, 5), 8);
+});
+
+test('holes that are no record read as none played', () => {
+  for (const v of ['ab', 5, true]) {
+    assert.equal(settleMatch(v).thru, 0);
+    assert.equal(matchState(oddMatch({ holes: v })), 'UPCOMING');
+    readAll(oddMatch({ holes: v }));
+  }
+});
+
+test('a key every object answers to is no key', () => {
+  const names = ['__proto__', 'constructor', 'toString', 'hasOwnProperty', 'valueOf'];
+  for (const name of names) {
+    const m = oddMatch({ sessionId: name, players: { a: [name], b: ['p2'] } });
+    const out = readAll(m);
+    assert.deepEqual(Object.keys(out.totals), [UNGROUPED]);
+    assert.deepEqual(Object.keys(out.stats), ['p2']);
+    assert.equal(out.order[0].match, m);
+    assert.equal(out.opens, null);
+    assert.equal(mpNextMatch(oddMp(oddMatch({ sessionId: name, holes: {} })), 'p1').session, null);
+  }
+  // Nothing was left on what every object shares.
+  assert.deepEqual(Object.keys(Object.prototype), []);
+  assert.equal(typeof ({}).constructor, 'function');
+  assert.equal(({}).played, undefined);
+  assert.equal(({}).a, undefined);
+});
+
+test('a record that is as it should be reads as before', () => {
+  const out = readAll(oddMatch());
+  assert.deepEqual(out.allowance, { net: true, a: 0, b: 4, hcp: { a: 5, b: 9 } });
+  assert.deepEqual(out.stats, {
+    p1: { played: 1, w: 1, l: 0, h: 0, points: 1 },
+    p2: { played: 1, w: 0, l: 1, h: 0, points: 0 }
+  });
+  assert.deepEqual(out.totals, { s1: { a: 1, b: 0 } });
+  assert.equal(out.schedule[0].session.id, 's1');
+  assert.equal(out.removals[0].label, '#1 A – B');
+  assert.equal(out.timeline.length, 18);
 });
