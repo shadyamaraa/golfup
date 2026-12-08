@@ -635,6 +635,36 @@ test('parting from V1: a cup settled by its playoff names the playoff’s winner
   assert.equal(list.tnResult(CUP_PLAYING_OFF(), 'live').ahead, null);
 });
 
+test('parting from V1: what a cup’s record holds that it should not is read past, as though it were not there', () => {
+  // One wrong place at a time: putting it in, and the same place taken out by hand (packages/core/src/match-record.js).
+  const wrong = [
+    ['a side that is a word', (mp) => { mp.matches.m3.players.a = 'u_gan'; }, (mp) => { delete mp.matches.m3.players.a; }],
+    ['holes that are a word', (mp) => { mp.matches.m3.holes = 'ahh'; }, (mp) => { delete mp.matches.m3.holes; }],
+    ['a number of holes that is none', (mp) => { mp.matches.m1.totalHoles = 1e9; }, (mp) => { delete mp.matches.m1.totalHoles; }],
+    ['a match that is a word', (mp) => { mp.matches.m3 = 'm3'; }, (mp) => { delete mp.matches.m3; }],
+    ['a match that names what is no session’s key', (mp) => { mp.matches.m3.sessionId = { id: 's2' }; }, (mp) => { delete mp.matches.m3.sessionId; }],
+    ['a session that is a word', (mp) => { mp.sessions.s2 = 'FOURBALL'; }, (mp) => { delete mp.sessions.s2; }],
+    ['a team that is a word', (mp) => { mp.teams.b = 'WELLCOM'; }, (mp) => { delete mp.teams.b; }],
+    ['a team’s names that are no words', (mp) => { mp.teams.a.name = { mn: 'Алтай' }; mp.teams.a.short = 7; }, (mp) => { delete mp.teams.a.name; delete mp.teams.a.short; }],
+    ['the matches as a word', (mp) => { mp.matches = 'none'; }, (mp) => { delete mp.matches; }],
+  ];
+  for (const [what, putIn, takeOut] of wrong) {
+    for (const make of [CUP_LIVE, CUP_OVER]) {
+      const bad = make();
+      const mended = make();
+      putIn(bad.mp);
+      takeOut(mended.mp);
+      assert.deepEqual(list.cupSummary(bad), list.cupSummary(mended), what);
+      assert.deepEqual(list.currentSession(bad.mp), list.currentSession(mended.mp), what);
+      for (const state of ['live', 'final']) assert.deepEqual(list.tnResult(bad, state), list.tnResult(mended, state), what);
+    }
+  }
+  // A name that is no word is no name: the team goes by what one nobody named goes by.
+  const teams = { a: { name: 7 }, b: { name: ['Wellcom'], short: { en: 'W' } } };
+  assert.deepEqual([list.teamName({ teams }, 'a'), list.teamName({ teams }, 'b'), list.teamShort({ teams }, 'b')], ['Team A', 'Team B', 'Team B']);
+  assert.equal(list.teamShort({ teams: { a: { name: 'Altai Holding', short: { en: 'ALTAI' } } } }, 'a'), 'Altai Holding', 'a short name that is no word: the name');
+});
+
 // ---- The member's own line ----
 
 test('whose line it is: V1’s answer wherever an id or a bare name decides it', () => {

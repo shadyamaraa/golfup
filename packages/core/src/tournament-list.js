@@ -20,6 +20,7 @@
 import { spActive, spEntries, spMetricFor, spFieldComplete, tnScoring, tnHigherWins, isTeamEntry } from './strokeplay.js';
 import { rankByDivision, winners, activeRound, userNameKeys, nameKey, nameMatches } from './tournament-sheet.js';
 import { tnKind, matchState, teamTotals, teamColorOf, mpOutcome, tnRoster } from './matchplay.js';
+import { soundMp } from './match-record.js';
 
 const DAY_MS = 86400000;
 
@@ -120,11 +121,17 @@ export function tnPlayerCount(tn) {
 
 // ---- A cup (match play in two teams) ----
 
-const matchesOf = (mp) => Object.values(mp?.matches || {}).filter(Boolean);
+// The matches of a record that has been read through match-record.js (soundMp).
+const matchesOf = (mp) => Object.values(mp?.matches || {});
+const word = (v) => (typeof v === 'string' ? v : '');
 
-/** A team's name, and the short one a scoreboard has room for (V1: matchplay-view.js). */
-export const teamName = (mp, k) => mp?.teams?.[k]?.name || (k === 'a' ? 'Team A' : 'Team B');
-export const teamShort = (mp, k) => mp?.teams?.[k]?.short || teamName(mp, k);
+/**
+ * A team's name, and the short one a scoreboard has room for (V1:
+ * matchplay-view.js). A name that is no word is no name: the team goes by
+ * «Team A» or «Team B», as one that was never named does.
+ */
+export const teamName = (mp, k) => word(mp?.teams?.[k]?.name) || (k === 'a' ? 'Team A' : 'Team B');
+export const teamShort = (mp, k) => word(mp?.teams?.[k]?.short) || teamName(mp, k);
 
 /** Points as a scoreboard prints them: 8.5 and 8, never 8.50. */
 export const formatPoints = (n) => (Number(n) % 1 ? Number(n).toFixed(1) : String(Number(n)));
@@ -135,8 +142,9 @@ export const formatPoints = (n) => (Number(n) % 1 ? Number(n).toFixed(1) : Strin
  * else the earliest with a match still to finish, else the last. null for a
  * cup with no sessions.
  */
-export function currentSession(mp) {
-  const sessions = Object.values(mp?.sessions || {}).filter(Boolean)
+export function currentSession(record) {
+  const mp = soundMp(record);
+  const sessions = Object.values(mp?.sessions || {})
     .sort((a, b) => (Number(a.day) || 0) - (Number(b.day) || 0)
       || (Number(a.number) || 0) - (Number(b.number) || 0));
   if (!sessions.length) return null;
@@ -161,7 +169,8 @@ export function currentSession(mp) {
  * the session itself, for the screen to word.
  */
 export function cupSummary(tn) {
-  const mp = tn?.mp;
+  // The record as far as it can be read: a place in it that is not what it should be is read past (match-record.js).
+  const mp = soundMp(tn?.mp);
   if (!mp) return null;
   const matches = matchesOf(mp);
   if (!matches.length) return null;
@@ -211,7 +220,7 @@ export function tnResult(tn, state) {
   const s = tnCup(tn);
   if (s) {
     if (s.singles) return null;
-    return { kind: 'cup', a: s.a, b: s.b, ahead: mpOutcome(tn.mp).winner };
+    return { kind: 'cup', a: s.a, b: s.b, ahead: mpOutcome(soundMp(tn.mp)).winner };
   }
   const segments = tnBoards(tn)
     .map(b => ({ division: b.division, won: winners(b.entries) }))
