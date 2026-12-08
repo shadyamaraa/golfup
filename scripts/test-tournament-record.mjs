@@ -15,6 +15,7 @@ import { soundMp, MOST_LETTERS, MOST_A_SIDE } from '../packages/core/src/match-r
 import * as list from '../packages/core/src/tournament-list.js';
 import * as page from '../packages/core/src/tournament-page.js';
 import * as flights from '../packages/core/src/tournament-flights.js';
+import * as cards from '../packages/core/src/tournament-card.js';
 import * as match from '../packages/core/src/tournament-match.js';
 import {
   SP_HOLES, spActive, spEntries, spFieldComplete, spFlightCards, spGroupList, spLiveStandings, spPlayerCard,
@@ -114,10 +115,14 @@ function asked(tn, viewer, now = NOW) {
       [false, true].map(net => page.pageBoards(tn, net).map(b => [b.division, b.ranked, page.cutEdge(b, tn)])),
       page.playerId(tn, viewer?.id), page.scoreDoor(tn, viewer?.id, now), page.drawnRounds(tn), page.scheduleRound(tn, null, now),
       [1, 2, 3].map(r => page.tnSchedule(tn, r, viewer)), page.tnInfo(tn), page.tnLogo(tn), page.tnSponsors(tn), page.tnGuide(tn),
-      page.hasResults(tn, state),
+      page.hasResults(tn, state), page.tnHashtags(tn),
     ],
     flights: [flights.tnFlights(tn, viewer), gids.map(([r, g]) => flights.tnFlight(tn, r, g, viewer))],
     cards: pids.map(pid => [1, 2, 3].map(r => spPlayerCard(tn, pid, r)).concat([spPlayerStats(tn, pid, null), spPlayerStats(tn, pid, 1)])),
+    card: pids.map(pid => [
+      cards.cardKind(tn, pid), cards.tnCardStats(tn, pid), cards.tnCardStats(tn, pid, 1),
+      [null, 1, 2, 3].map(round => [false, true].map(net => cards.tnCard(tn, pid, { round, net, viewer }))),
+    ]),
     field: [spActive(tn), spFieldComplete(tn), spFlightCards(tn), spLiveStandings(tn, pids), [1, 2, 3].map(r => spGroupList(tn, r))],
     match: [
       match.mcKind(tn), match.mcScoreboard(tn), match.mcRecord(tn, viewer), match.mcShelves(tn, viewer, now), match.mcDoor(tn, viewer, now),

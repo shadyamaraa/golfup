@@ -1008,6 +1008,37 @@ test('the mark, the partners and the «Удирдамж» are read as V1 reads t
   assert.equal(page.MAX_SPONSORS, v1media.MAX_SPONSORS);
 });
 
+// V1's line for the hashtags of a shared result (src/tournament-results-page.js: hashtagOf), as it stood on
+// 2026-12-08, word for word; the organiser's own line is read by V1's media module as it is today.
+function v1Hashtags(tn) {
+  const own = v1media.tnHashtag(tn);
+  if (own) return own;
+  const slug = String(tn?.name || '').replace(/[^\p{L}\p{N}]+/gu, '');
+  return `#UBGolf${slug ? ` #${slug}` : ''}`;
+}
+
+test('the hashtags a shared result carries are V1’s: the organiser’s own line, or «#UBGolf» and one made of the name', () => {
+  const records = [
+    ...PAGE_ZOO.map(([, tn]) => tn), {}, null, undefined,
+    { name: 'M Cup 2026' }, { name: 'Хаврын цом 2027' }, { name: ' M-Cup: «2026»! ' }, { name: '한국 오픈 2027' }, { name: '  ' }, { name: '—' },
+    { hashtag: ' #MCup2026 #UBGolf ' }, { hashtag: '#Хаврын_цом', name: 'Хаврын цом 2027' }, { hashtag: '   ', name: 'Spring Open' },
+    { hashtag: '', name: '' }, { hashtag: null, name: 'Open' }, { name: 2027 }, { hashtag: 0, name: 'Zero' }, { hashtag: 7 },
+  ];
+  for (const tn of records) assert.equal(page.tnHashtags(tn), v1Hashtags(tn), JSON.stringify(tn)?.slice(0, 80));
+
+  assert.equal(page.tnHashtags({ name: 'M Cup 2026' }), '#UBGolf #MCup2026');
+  assert.equal(page.tnHashtags({ name: 'Хаврын цом 2027' }), '#UBGolf #Хаврынцом2027');
+  // Whatever is no letter and no figure goes: a space, a dash, a quotation mark.
+  assert.equal(page.tnHashtags({ name: ' M-Cup: «2026»! ' }), '#UBGolf #MCup2026');
+  assert.equal(page.tnHashtags({ name: '한국 오픈 2027' }), '#UBGolf #한국오픈2027');
+  // A name with no letter in it, or no name: the club's own tag alone.
+  assert.equal(page.tnHashtags({ name: '—' }), '#UBGolf');
+  assert.equal(page.tnHashtags({}), '#UBGolf');
+  // The organiser's line as it was typed, without the room around it — and never the name's beside it.
+  assert.equal(page.tnHashtags({ hashtag: ' #MCup2026 #UBGolf ', name: 'M Cup 2026' }), '#MCup2026 #UBGolf');
+  assert.equal(page.tnHashtags({ hashtag: '   ', name: 'Spring Open' }), '#UBGolf #SpringOpen');
+});
+
 test('the partners: a name, a mark that is a picture, an address that can be opened — in the organiser’s order, twelve at most', () => {
   assert.deepEqual(page.tnSponsors({ sponsors: [
     { name: ' Mobicom ', logo: PNG, link: 'mobicom.mn/golf' }, { name: 'Bank', logo: 'x', link: 'ftp://bank.mn' }, { name: '', logo: '' }, { logo: PNG }

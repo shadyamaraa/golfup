@@ -5,8 +5,9 @@
 // carry. V1's page still has its own lines for all of it (src/app.js:
 // tnTabsFor, paintTournamentPage, tnForBoard, tnBoards, tnWithDeltas,
 // tnThruText, renderTnBoard, renderTnList, tnInfoHTML, tnResultsCardHTML;
-// src/tournament-media.js: tnLogo, tnSponsors, tnGuide; src/media.js:
-// validImageData, safeLink); the V2 mobile app's page reads it from here,
+// src/tournament-media.js: tnLogo, tnHashtag, tnSponsors, tnGuide;
+// src/tournament-results-page.js: hashtagOf; src/media.js: validImageData,
+// safeLink); the V2 mobile app's page reads it from here,
 // and scripts/test-tournament-page.mjs checks this file against V1's lines
 // as they stood on 2026-12-08. Pure: the clock and the viewer are passed in,
 // and nothing here words anything — a screen does that.
@@ -421,6 +422,19 @@ export const MAX_SPONSORS = 12;
 
 /** The tournament's own mark, or null (V1: tnLogo). */
 export const tnLogo = (tn) => (validImageData(tn?.logo) ? tn.logo : null);
+
+/**
+ * The hashtags a shared result carries (V1: tnHashtag, and hashtagOf on the
+ * page of results): the organiser's own line where the tournament has one,
+ * and otherwise «#UBGolf» with one made of the letters and the figures of
+ * its name — «#UBGolf #MCup2026».
+ */
+export function tnHashtags(tn) {
+  const line = String(tn?.hashtag || '').trim();
+  if (line) return line;
+  const slug = String(tn?.name || '').replace(/[^\p{L}\p{N}]+/gu, '');
+  return `#UBGolf${slug ? ` #${slug}` : ''}`;
+}
 
 /**
  * The partner organisations, in the organiser's order (V1: tnSponsors): each
