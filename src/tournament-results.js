@@ -17,7 +17,7 @@ import {
 import { rankByDivision, winners, activeRound, isRetired, isCut } from './tournament-sheet.js';
 import {
   teamTotals, sessionTotals, settleMatchOf, statusText, matchState, tournamentComplete,
-  playerStats, tnKind, UNGROUPED, isPlayoff, mpOutcome
+  playerStats, tnKind, UNGROUPED, isPlayoff, mpOutcome, matchSide
 } from './matchplay.js';
 import { teamName, teamShort, teamColor, teamLogo } from './matchplay-view.js';
 
@@ -162,7 +162,7 @@ function ryderModel(tn, state) {
   const winner = out.winner;
   const totals = sessionTotals(matches);
 
-  const names = (m, k) => (m.players?.[k] || [])
+  const names = (m, k) => matchSide(m, k)
     .map(pid => mp.roster?.[pid]?.name || '').filter(Boolean);
   const matchRow = (m) => {
     const st = matchState(m);
@@ -371,15 +371,15 @@ function ryderPlayerShare(tn, model, pid) {
   const matches = [];
   model.sessions.forEach(s => s.matches.forEach(row => {
     const m = mp.matches?.[row.id];
-    if (!m || !(m.players?.[r.teamId] || []).includes(pid)) return;
+    if (!m || !matchSide(m, r.teamId).includes(pid)) return;
     const mine = row.winner === r.teamId;
     matches.push({
       id: row.id,
       number: row.number,
       day: s.day,
       format: s.format,
-      partners: (m.players[r.teamId] || []).filter(id => id !== pid).map(nameOf).filter(Boolean),
-      opponents: (m.players[other] || []).map(nameOf).filter(Boolean),
+      partners: matchSide(m, r.teamId).filter(id => id !== pid).map(nameOf).filter(Boolean),
+      opponents: matchSide(m, other).map(nameOf).filter(Boolean),
       state: row.state,
       result: row.result,
       thru: row.thru,

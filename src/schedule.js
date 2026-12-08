@@ -14,7 +14,7 @@ import * as store from './store.js';
 import { t } from './i18n.js';
 import { spActive, spGroupList, tnHasDivisions, entryDivision } from './strokeplay.js';
 import { genderKey } from './gender.js';
-import { mpSchedule, sessionDate } from './matchplay.js';
+import { mpSchedule, sessionDate, matchSide } from './matchplay.js';
 import { esc, pageUrl, mountQr, copyUrl, printStyleHTML, setPageTitle } from './print-common.js';
 
 // ---- Tournament draws: stroke play flights and the M Cup ----
@@ -104,7 +104,7 @@ export async function renderTnSchedulePage(tnId, ctx) {
 
   const roster = mp.roster || {};
   const nameOf = (pid) => roster[pid]?.name || pid || '';
-  const lineup = (m, side) => (m.players?.[side] || []).filter(Boolean).map(pid => esc(nameOf(pid))).join(' / ');
+  const lineup = (m, side) => matchSide(m, side).map(pid => esc(nameOf(pid))).join(' / ');
   const teamName = (side) => mp.teams?.[side]?.name || side.toUpperCase();
 
   // The draw in the order the Хуваарь tab shows it — one model for both,

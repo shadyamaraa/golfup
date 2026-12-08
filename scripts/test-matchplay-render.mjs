@@ -524,3 +524,32 @@ test('historyHTML lists a finished ryder cup and leaves a singles draw out', () 
   assert.ok(!html.includes('draw-2025'), 'the singles draw is not');
   assert.equal(historyHTML([ryder], 'cup-2025'), '', 'the cup on screen is not its own history');
 });
+
+// A record with a place that holds what it should not: the page still
+// renders, and the matches beside it read as they did.
+test('the page renders past a match that holds what it should not', async () => {
+  const { tnResultModel } = await import('../src/tournament-results.js');
+  const long = {};
+  for (let h = 1; h <= 3000; h++) long[h] = HALVED;
+  const wrong = [
+    { players: 'p1' },
+    { players: { a: 'p1', b: 7 } },
+    { players: { a: { x: 'p1' }, b: [null, 5, {}] } },
+    { players: { a: ['constructor'], b: ['__proto__'] }, sessionId: 'constructor' },
+    { sessionId: '__proto__' },
+    { totalHoles: 1e9 },
+    { totalHoles: 'many', holes: 'aaaa' },
+    { playoff: true, totalHoles: 3, holeList: Array(500).fill(1), holes: long },
+    { playoff: true, totalHoles: 1e9, holes: long }
+  ];
+  for (const over of wrong) {
+    const tn = structuredClone(TN);
+    Object.assign(tn.mp.matches.m1, over);
+    const host = hostStub();
+    renderMatchCenter(host, tn);
+    assert.ok(host.innerHTML.includes('ALTAI'), JSON.stringify(over).slice(0, 60));
+    assert.ok(host.innerHTML.includes('Samadi Batbold') || host.innerHTML.includes('Solongobat'));
+    tnResultModel(tn);
+  }
+  assert.deepEqual(Object.keys(Object.prototype), []);
+});

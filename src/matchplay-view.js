@@ -16,7 +16,7 @@ import {
   settleMatchOf, statusText, matchState, matchPoints, teamTotals, sessionTotals,
   holeTimeline, sortMatchesForDisplay, HALVED, TEAM_KEYS, UNGROUPED,
   playerStats, pairStats, tournamentComplete, tnKind, rosterPid, matchLocked, teamColorOf,
-  isPlayoff, mpOutcome, matchAllowance
+  isPlayoff, mpOutcome, matchAllowance, matchSide
 } from './matchplay.js';
 // The one definition of who may enter a match's scores — the same check the
 // scorer screen enforces, so a button shown here never leads to a dead end.
@@ -55,7 +55,7 @@ export function teamMark(mp, k, size = 8) {
 const matchesOf = (mp) => Object.values(mp?.matches || {}).filter(Boolean);
 
 function playerNames(mp, match, k) {
-  return (match?.players?.[k] || [])
+  return matchSide(match, k)
     .map(pid => mp?.roster?.[pid]?.name || '')
     .filter(Boolean)
     .join(' / ');
@@ -134,7 +134,7 @@ function scoreboardHTML(mp) {
 // the member's userId; older ones carry it in the record.
 export function isPlayerInMatch(userId, match, roster) {
   if (!userId || !match) return false;
-  return TEAM_KEYS.some(k => (match.players?.[k] || [])
+  return TEAM_KEYS.some(k => matchSide(match, k)
     .some(pid => pid === userId || roster?.[pid]?.userId === userId));
 }
 
