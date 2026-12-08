@@ -1,5 +1,27 @@
 # CHANGELOG_AI.md
 
+## 2026-12-08 (V2 branch: the match-play change on main, carried into packages/core)
+
+`main` changed the match-play scoring the same day (the entry below). On
+the V2 branch that file lives in `packages/core/src/matchplay.js`, and
+`src/matchplay.js` only hands it on, so the change was carried over line
+for line when `main` was merged in: where the entry below says
+`src/matchplay.js`, read `packages/core/src/matchplay.js`.
+
+- `packages/core/src/match-record.js` (V2's reader of a match-play record)
+  no longer states the caps a second time: `MOST_HOLES`, `MOST_A_SIDE`,
+  `MOST_LETTERS` and what makes a key are the scoring's own, taken from
+  `matchplay.js` and handed on under the same names. Nothing reads
+  differently.
+- `scripts/test-tournament-match.mjs`: a playoff halved on every hole is
+  thirty-six rows on a match's page, not thirty-seven — the scoring no
+  longer waits for a hole past the last one it reads.
+- `apps/mobile/README.md`, `PROJECT_NOTES.md`: say that the scoring reads a
+  side, a number of holes and a session's key soundly itself now, and that
+  a change to the scoring is made in `packages/core`.
+- Checks: `npm run test:mp` 1165 pass; `npm run build` passes; in
+  `apps/mobile` `npm test` 511 pass, `tsc --noEmit` clean.
+
 ## 2026-12-08 (Match play: the engine reads past what a record should not hold)
 
 The match-play engine took a match's record as it found it. It now reads a

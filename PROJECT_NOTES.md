@@ -351,7 +351,12 @@ Everything is in `docs/course-map.md`.
   a record that holds what it should comes back equal to what went in. The
   scoring itself — who is up, what a match is worth, when a cup is over — is
   `matchplay.js`'s, which V1's pages and its scorer stand on too: a change
-  there changes both apps, and this step made none. The pages only read, but
+  there changes both apps, and this step made none. (One made on `main` the
+  same day did: the scoring reads a side, a number of holes and a session's
+  key soundly itself — `matchSide`, `matchTotalHoles`, `isKey` — and
+  `match-record.js` takes its caps from it. The file lives in
+  `packages/core/src/`; `src/matchplay.js` only hands it on, so a change to
+  the scoring is made in `packages/core`.) The pages only read, but
   for «Мэдэгдэл авах», the board page's switch: in match play the server
   sends a notice to whoever is listed each time a match is decided. A
   match's holes are still entered in V1's scorer.

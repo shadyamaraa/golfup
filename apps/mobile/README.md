@@ -799,9 +799,14 @@ V1's page still runs on its own lines.
   that is none is the eighteen of a match that does not say, a name that is
   no word is no name (`packages/core/src/match-record.js`, with its own
   test, `scripts/test-match-record.mjs`; the tournaments list reads a cup
-  through it as well). V1's lines take a record as it is.
+  through it as well). The scoring both apps stand on reads three of those
+  places that way itself since 2026-12-08 — a side, a number of holes, a
+  session's key (`matchplay.js`: `matchSide`, `matchTotalHoles`, `isKey`) —
+  and the reader takes its caps from there; the rest of V1's lines take a
+  record as it is.
 
-V1 is not changed; whether it should follow is asked in `TASKS.md`.
+This step changed nothing in V1; whether it should follow is asked in
+`TASKS.md`.
 
 Kept as V1 has them, though one might expect otherwise:
 

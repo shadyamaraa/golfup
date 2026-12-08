@@ -1,33 +1,28 @@
 // A match-play tournament's record, as far as it can be read. The scoring
-// (matchplay.js) trusts what it is handed — a side is a list of players, a
-// match has a sensible number of holes — because V1's own pages write a
-// record that way. A record mended by hand in the database is held to
-// nothing, and one wrong place in it must not take a whole page down. So the
-// V2 app's rules read a record through this file first (tournament-list.js,
-// tournament-match.js): what is not what it should be is read as though it
-// were not there, and the rest reads as before. A record that holds what it
-// should comes back equal to what went in.
+// (matchplay.js) reads three places of a record that way itself — a side, a
+// number of holes, a session's key — and takes the rest as it finds it,
+// because V1's own pages write a record that way. A record mended by hand in
+// the database is held to nothing, and one wrong place in it must not take a
+// whole page down. So the V2 app's rules read a record through this file
+// first (tournament-list.js, tournament-match.js): what is not what it
+// should be is read as though it were not there, and the rest reads as
+// before. A record that holds what it should comes back equal to what went
+// in.
 //
 // Pure, and the record it is given is not changed: it gets back a copy.
 
-/** The most holes a match is read over, a playoff's extra ones with them: two rounds. */
-export const MOST_HOLES = 36;
-/** The most players read on one side of a match. No format has more than two; a longer list is cut here. */
-export const MOST_A_SIDE = 4;
-/** The longest a key is, and the longest a match's own words are read: its tee time, its number, its format. */
-export const MOST_LETTERS = 64;
+// The caps and what makes a key are the scoring's own, so that the two
+// cannot come apart: the most holes a match is read over (36), the most
+// players on one side (4), and the longest a key is (64) — which here is
+// also the longest a match's own words are read: its tee time, its number,
+// its format.
+import { MOST_HOLES, MOST_A_SIDE, MOST_LETTERS, isKey } from './matchplay.js';
+
+export { MOST_HOLES, MOST_A_SIDE, MOST_LETTERS };
 
 const isMap = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const isWord = (v) => typeof v === 'string';
 const isShort = (v) => typeof v === 'string' && v.length <= MOST_LETTERS;
-
-/**
- * Whether a word can be the key something is kept under — a player, a
- * session, a match. An empty one cannot, nor one longer than any key is, nor
- * a name every object answers to whatever was put in it (`constructor`,
- * `toString` …): looked up, such a name finds what nobody kept there.
- */
-const isKey = (v) => isShort(v) && v !== '' && !(v in Object.prototype);
 
 /** Takes a place out of a copy when what it holds is not what it should be. */
 function keep(out, key, ok) {
