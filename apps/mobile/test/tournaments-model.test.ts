@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { coursePars } from '@ubgolf/core/courses';
 import type { Tournament } from '../src/data/tournaments.ts';
 import { setLang, t } from '../src/i18n/index.ts';
-import { rowLine, rowMine, rowResults, tournamentFeed, tournamentPath, tournamentRow } from '../src/play/tournaments-model.ts';
+import { pageKind, rowLine, rowMine, rowResults, tournamentFeed, tournamentId, tournamentPath, tournamentRow } from '../src/play/tournaments-model.ts';
 
 const day = (s: string) => new Date(`${s}T00:00:00`).getTime();
 const HOUR = 3600000;
@@ -115,6 +115,29 @@ test('a tournament opens on its own page of the site, and only there', () => {
   for (const id of ['', ' ', 'a/b', '../admin', 'tn 1', 'tn?x=1', 'tn#top', 'constructor', '__proto__', 'toString', 'x'.repeat(81), 7, null, undefined, {}]) {
     assert.equal(tournamentPath(id), null, String(id));
   }
+});
+
+test('the id a tournament is opened by: a key and nothing more', () => {
+  assert.equal(tournamentId('tn_1765000000000_ab3d'), 'tn_1765000000000_ab3d');
+  assert.equal(tournamentId(' tn_demo '), 'tn_demo');
+  assert.equal(tournamentId('x'.repeat(80)), 'x'.repeat(80));
+  // Nothing that could address a place inside another record, or another page.
+  for (const id of ['', ' ', 'a/b', '../admin', 'a.b', 'tn 1', 'tn?x=1', 'tn#top', 'a$b', 'a[b]', 'constructor', '__proto__', 'toString', 'x'.repeat(81), 7, null, undefined, {}, ['tn_demo']]) {
+    assert.equal(tournamentId(id), null, String(id));
+  }
+});
+
+test('whose page a tournament’s is: the app’s for a board, V1’s for match play', () => {
+  assert.equal(pageKind(OPEN()), 'board');
+  assert.equal(pageKind(SCRAMBLE()), 'board');
+  assert.equal(pageKind(SHEET()), 'board');
+  assert.equal(pageKind(OPEN({ spScoring: 'stableford' })), 'board');
+  assert.equal(pageKind(CUP_LIVE()), 'web');
+  assert.equal(pageKind(DRAW()), 'web');
+  // A cup that carries a board of saved lines is still a cup.
+  assert.equal(pageKind({ ...CUP_LIVE(), entries: SHEET().entries }), 'web');
+  // A record that names no format is stroke play, as V1 reads it.
+  assert.equal(pageKind({ id: 'tn_bare' }), 'board');
 });
 
 // ---- The line under the name ----
@@ -359,7 +382,7 @@ test('no line of their own: not in the field, nothing against their name yet, no
 test('a row: the name, the mark, where it opens', () => {
   const ctx = { viewer: GAN, t };
   assert.deepEqual(tournamentRow(OPEN(), 'live', ctx), {
-    id: 'tn_open', path: '/tournament/tn_open', name: 'UB Open', mark: 'live',
+    id: 'tn_open', path: '/tournament/tn_open', opens: 'app', name: 'UB Open', mark: 'live',
     line: '2-р тойрог · Sky Resort Golf Club · 4 тоглогч',
     results: [{
       kind: 'board', caption: 'Тэргүүлж байна', division: null,
@@ -377,7 +400,12 @@ test('a row: the name, the mark, where it opens', () => {
   assert.equal(tournamentRow(OPEN({ registerOpen: true }), 'live', ctx).mark, 'live');
   // A record with no name is still a row; one whose id is not an id opens nothing.
   const odd = tournamentRow({ id: 'a/b', name: '  ' }, 'upcoming', ctx);
-  assert.deepEqual([odd.name, odd.path, odd.line, odd.results, odd.mine], ['—', null, '', [], null]);
+  assert.deepEqual([odd.name, odd.path, odd.opens, odd.line, odd.results, odd.mine], ['—', null, null, '', [], null]);
+  // A board opens on the app's own page; a cup's page is still V1's.
+  assert.deepEqual(
+    [OPEN(), SCRAMBLE(), SHEET(), CUP_LIVE(), DRAW()].map(tn => tournamentRow(tn, 'live', ctx).opens),
+    ['app', 'app', 'app', 'web', 'web'],
+  );
 });
 
 test('the list: being played and to come, the soonest first; over, the latest first and by year', () => {

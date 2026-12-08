@@ -8,6 +8,7 @@ import { tnScoring } from '@ubgolf/core/strokeplay';
 import {
   formatPoints, isMine, scoreText, scoreTone, tnCup, tnDayMs, tnMine, tnPlayerCount, tnResult, tnRound, tnRounds, tnShelves,
 } from '@ubgolf/core/tournament-list';
+import { tnTabs } from '@ubgolf/core/tournament-page';
 import { userNameKeys } from '@ubgolf/core/tournament-sheet';
 import type { Tournament } from '../data/tournaments.ts';
 import { dayRange, nthDay, type Lang } from '../i18n/dates.ts';
@@ -45,8 +46,14 @@ export type MineLine = { pos: string; name: string; score: string; tone: Tone; t
 
 export type TournamentRow = {
   id: string;
-  /** The tournament's page, which is still V1's. null when the record's id could lead anywhere else. */
+  /** The tournament's page on V1's site. null when the record's id could lead anywhere else. */
   path: string | null;
+  /**
+   * Where the row leads: 'app', the app's own page of a tournament ranked on
+   * a board (06); 'web', V1's page, which a match-play cup's still is. null
+   * with no id to open one by.
+   */
+  opens: 'app' | 'web' | null;
   name: string;
   mark: Mark;
   /** «2-р тойрог · Sky Resort Golf Club · 42 тоглогч», «6-р сарын 12–13 · Chinggis Khaan Golf Course» */
@@ -84,11 +91,24 @@ const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 // answers to — the check the notices make before they open one.
 const SAFE_ID = /^[A-Za-z0-9_-]{1,80}$/;
 
-/** A tournament's page on V1's site, where a row leads until the app has its own: «/tournament/{id}». */
-export function tournamentPath(id: unknown): string | null {
+/** An id a tournament can be opened by, as it stands in an address; null for anything else. */
+export function tournamentId(id: unknown): string | null {
   const safe = text(id);
-  return SAFE_ID.test(safe) && !(safe in Object.prototype) ? `/tournament/${safe}` : null;
+  return SAFE_ID.test(safe) && !(safe in Object.prototype) ? safe : null;
 }
+
+/** A tournament's page on V1's site: «/tournament/{id}». */
+export function tournamentPath(id: unknown): string | null {
+  const safe = tournamentId(id);
+  return safe ? `/tournament/${safe}` : null;
+}
+
+/**
+ * Whose page a tournament's is. 'board': the app's own — everything that is
+ * ranked on a board, which is stroke play, Stableford and the team formats.
+ * 'web': match play, whose Match Center is still V1's.
+ */
+export const pageKind = (tn: Tournament): 'board' | 'web' => ((tnTabs(tn) as string[]).includes('match') ? 'web' : 'board');
 
 const hasNumber = (v: unknown) => v !== null && v !== undefined && v !== '' && !isNaN(Number(v));
 
@@ -197,9 +217,11 @@ export function rowMine(tn: Tournament, state: State, viewer: Viewer, results: (
 
 export function tournamentRow(tn: Tournament, state: State, { viewer, t, lang = 'mn' }: Ctx, keys: string[] = userNameKeys(viewer)): TournamentRow {
   const results = rowResults(tn, state, viewer, t, keys);
+  const path = tournamentPath(tn.id);
   return {
     id: tn.id,
-    path: tournamentPath(tn.id),
+    path,
+    opens: !path ? null : pageKind(tn) === 'board' ? 'app' : 'web',
     name: text(tn.name) || '—',
     mark: state === 'live' ? 'live' : state === 'final' ? 'final' : tn.registerOpen ? 'open' : 'soon',
     line: rowLine(tn, state, t, lang),

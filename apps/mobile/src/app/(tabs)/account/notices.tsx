@@ -6,8 +6,8 @@
 // These are V1's notifications, by its rules (src/notices/notices-model.ts).
 // New here: a notice that was read stays, without its dot, until its time is
 // up — V1 removes one the moment it is opened. Pressing a row reads it and
-// opens what it is about: a game's page in the app, or a page that is still
-// V1's (a tournament, coaching).
+// opens what it is about: a game's page or a tournament's in the app, or a
+// page that is still V1's (coaching).
 //
 // «Нэгдэх» on an invitation joins nothing by itself, as in V1: it leads to
 // where the game is joined — its page, or for a game with a tee time booked
@@ -41,10 +41,11 @@ export default function NoticesScreen() {
   const today = dayOf(now);
   const words = { today: t('today'), yesterday: t('yesterday') };
   const back = () => (router.canGoBack() ? router.back() : router.replace('/account'));
-  // A game's page lives in the «Тоглох» tab: it opens there, over the list.
+  // A game's page and a tournament's live in the «Тоглох» tab: each opens there, over the list.
   const open = (target: NoticeTarget) => {
     if (!target) return;
     if (target.to === 'game') router.push({ pathname: '/play/[id]', params: { id: target.id } }, { withAnchor: true });
+    else if (target.to === 'tournament') router.push({ pathname: '/play/tournament/[id]', params: { id: target.id } }, { withAnchor: true });
     else openV1(target.path).catch(() => {});
   };
   const press = (row: NoticeRow) => { readFold(row.fold); open(row.target); };

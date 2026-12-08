@@ -1,0 +1,1049 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { coursePars } from '@ubgolf/core/courses';
+import type { Tournament } from '../src/data/tournaments.ts';
+import { setLang, t } from '../src/i18n/index.ts';
+import {
+  LONG_NAME, boardTab, cardPath, flightPath, infoTab, pageHead, resultsPath, scheduleTab, scorePath, underBoard,
+  type BoardAsk, type BoardRow, type BoardTab, type CutRow, type PageViewer,
+} from '../src/play/tournament-model.ts';
+
+const day = (s: string) => new Date(`${s}T00:00:00`).getTime();
+const HOUR = 3600000;
+const MIN = 60000;
+
+// The members who look at the page.
+const GAN = { id: 'u_gan', firstName: 'Бат', lastName: 'Ганболд', name: 'Ганболд Бат' };
+const TEM = { id: 'u_tem', firstName: 'Дорж', lastName: 'Тэмүүлэн', name: 'Тэмүүлэн Дорж' };
+const ENKH = { id: 'u_enkh', firstName: 'Сараа', lastName: 'Энхжин', name: 'Энхжин Сараа' };
+const NOBODY = { id: 'u_none', firstName: 'Болд', lastName: 'Цэнд', name: 'Цэнд Болд' };
+
+// A card on Sky Resort: par on every hole as far as `upto`, the first |toPar|
+// holes one stroke under it, or over.
+const PARS = coursePars('sky') as Record<number, number>;
+const card = (toPar = 0, upto = 18) => Object.fromEntries(
+  Array.from({ length: upto }, (_, i) => [i + 1, PARS[i + 1] + (i < Math.abs(toPar) ? Math.sign(toPar) : 0)]));
+
+type Roster = Record<string, Record<string, unknown>>;
+const FIELD = (): Roster => ({
+  u_gan: { name: 'Ганболд Бат', userId: 'u_gan', hcp: 8, division: 'male' },
+  u_tem: { name: 'Тэмүүлэн Дорж', userId: 'u_tem', hcp: 12, division: 'male' },
+  u_enkh: { name: 'Энхжин Сараа', userId: 'u_enkh', hcp: 20, division: 'female' },
+  p_guest: { name: 'John Smith' },
+});
+// The second round is on the course: Тэмүүлэн and a guest level at −3 after
+// nine, Ганболд −1 after twelve, Энхжин (+4) not out yet.
+const ON_COURSE = () => ({
+  u_gan: { 1: card(-2), 2: card(1, 12) },
+  u_tem: { 1: card(-3), 2: card(0, 9) },
+  u_enkh: { 1: card(4) },
+  p_guest: { 1: card(-3), 2: card(0, 9) },
+});
+// Every card in: Ганболд wins it at −5.
+const ALL_IN = () => ({
+  u_gan: { 1: card(-2), 2: card(-3) },
+  u_tem: { 1: card(-3), 2: card(0) },
+  u_enkh: { 1: card(4), 2: card(2) },
+  p_guest: { 1: card(-3), 2: card(1) },
+});
+// Stroke play over two rounds at Sky Resort, 21 and 22 August 2026.
+const R1 = day('2026-08-21');
+const R2 = day('2026-08-22');
+type Sp = { players: Roster; scores: Record<string, unknown>; groups?: Record<string, Record<string, Record<string, unknown>>> };
+const OPEN = ({ scores = ON_COURSE(), players = {}, ...extra }: { scores?: object; players?: Roster; [k: string]: unknown } = {}): Tournament & { sp: Sp } => ({
+  id: 'tn_open', name: 'UB Open', format: 'stroke', course: 'sky', venue: 'Sky Resort Golf Club',
+  par: 72, rounds: 2, startDate: '2026-08-21', endDate: '2026-08-22',
+  ...extra,
+  sp: { players: { ...FIELD(), ...players }, scores: scores as Record<string, unknown> },
+});
+// The same with both rounds drawn: two flights a round, the second round's off two tees.
+function DRAWN(extra: Parameters<typeof OPEN>[0] = {}) {
+  const tn = OPEN(extra);
+  const groups: NonNullable<Sp['groups']> = {
+    1: {
+      g_1_a: { number: 1, teeTime: '08:00', players: { u_gan: true, u_tem: true } },
+      g_1_b: { number: 2, teeTime: '08:10', players: { u_enkh: true, p_guest: true } },
+    },
+    2: {
+      g_2_b: { number: 2, teeTime: '09:10', startHole: 1, players: { u_gan: true, u_tem: true } },
+      g_2_a: { number: 1, teeTime: '09:00', startHole: 10, players: { u_enkh: true, p_guest: true } },
+    },
+  };
+  tn.sp.groups = groups;
+  for (const [round, flights] of Object.entries(groups)) {
+    for (const [gid, g] of Object.entries(flights)) {
+      for (const pid of Object.keys(g.players as object)) {
+        const p = tn.sp.players[pid];
+        tn.sp.players[pid] = { ...p, groups: { ...(p.groups as object), [round]: gid } };
+      }
+    }
+  }
+  return tn;
+}
+// A field of eight over two rounds, for the cut and for who moved. The first
+// round: A −4, B and C −2, D and E level, F +1, G +3, H +5.
+const EIGHT = (r2: Record<string, number | [number, number]> = {}, extra: Record<string, unknown> = {}): Tournament => {
+  const r1: Record<string, number> = { a: -4, b: -2, c: -2, d: 0, e: 0, f: 1, g: 3, h: 5 };
+  const players: Roster = {};
+  const scores: Record<string, unknown> = {};
+  for (const k of Object.keys(r1)) {
+    players[`u_${k}`] = { name: `Player ${k.toUpperCase()}`, userId: `u_${k}`, hcp: 10 };
+    const second = r2[k];
+    scores[`u_${k}`] = { 1: card(r1[k]), ...(second === undefined ? {} : { 2: Array.isArray(second) ? card(second[0], second[1]) : card(second) }) };
+  }
+  return {
+    id: 'tn_eight', name: 'Club Championship', format: 'stroke', course: 'sky', venue: 'Sky Resort Golf Club',
+    par: 72, rounds: 2, startDate: '2026-08-21', endDate: '2026-08-22', ...extra, sp: { players, scores },
+  };
+};
+const CUT = { cutAfterRound: 1, cutSize: 3 };
+// The cut made: only the three who made it are out in the second round.
+const CUT_MADE = () => EIGHT({ a: [1, 9], b: [-3, 9], c: [0, 6] }, CUT);
+// Teams of two with one ball each, on 11 July 2026.
+const SCRAMBLE = (extra: Record<string, unknown> = {}): Tournament => ({
+  id: 'tn_scr', name: 'Scramble Day', format: 'scramble', course: 'sky', par: 72, rounds: 1, spTeamSize: 2,
+  startDate: '2026-07-11',
+  ...extra,
+  sp: {
+    players: {
+      'u_gan+u_tem': { kind: 'team', name: 'Ганболд / Тэмүүлэн', members: { u_gan: true, u_tem: true } },
+      'u_a+u_enkh': { kind: 'team', name: 'А / Энхжин', members: { u_a: true, u_enkh: true } },
+      'u_b+u_c': { kind: 'team', name: 'Б / В', members: { u_b: true, u_c: true } },
+      u_gan: { name: 'Ганболд Бат', userId: 'u_gan' }, u_tem: { name: 'Тэмүүлэн Дорж', userId: 'u_tem' },
+      u_enkh: { name: 'Энхжин Сараа', userId: 'u_enkh' }, u_a: { name: 'А А', userId: 'u_a' },
+      u_b: { name: 'Б Б', userId: 'u_b' }, u_c: { name: 'В В', userId: 'u_c' },
+    },
+    scores: { 'u_gan+u_tem': { 1: card(-2) }, 'u_a+u_enkh': { 1: card(-1) }, 'u_b+u_c': { 1: card(-3, 16) } },
+  },
+});
+// Match play in two teams, 5 and 6 September 2026.
+const CUP = (extra: Record<string, unknown> = {}): Tournament => ({
+  id: 'tn_cup', name: 'M Cup', format: 'ryder', venue: 'Chinggis Khaan Golf Course',
+  startDate: '2026-09-05', endDate: '2026-09-06',
+  ...extra,
+  mp: {
+    teams: { a: { name: 'Altai Holding', short: 'ALTAI' }, b: { name: 'Wellcom', short: 'WELLCOM' } },
+    roster: { u_gan: { name: 'Ганболд Бат', userId: 'u_gan', teamId: 'a' }, u_tem: { name: 'Тэмүүлэн Дорж', userId: 'u_tem', teamId: 'b' } },
+    sessions: { s1: { id: 's1', day: 1, number: 1, format: 'SINGLES' } },
+    matches: { m1: { id: 'm1', sessionId: 's1', number: 1, holes: { 1: 'a', 2: 'h' } } },
+  },
+});
+// A record from before scores were kept in the app.
+const SHEET = (): Tournament => ({
+  id: 'tn_sheet', name: 'Autumn Cup 2025', venue: 'Mt. Bogd Golf Club', startDate: '2025-09-13', endDate: '2025-09-14',
+  entries: [
+    { name: 'Бат Ганболд', total: -4, thru: 'F', status: '', rounds: [-2, -2] },
+    { name: 'Дорж Тэмүүлэн', total: 0, thru: '14', status: '', rounds: [0, 0] },
+    { name: 'Сараа Энхжин', total: 3, thru: 'F', status: 'WD', rounds: [3] },
+  ],
+});
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+const SVG = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=';
+
+// A row as one line: the place and how it moved, the name and what marks it
+// — the member's own, in first place, out of it — with what stands under it,
+// the rounds where the table has columns for them, the total, how far round.
+const moved = (m: BoardRow['move']) => (!m ? '' : m.dir === 'same' ? ' =' : ` ${m.dir === 'up' ? '▲' : '▼'}${m.n}`);
+const line = (r: BoardRow | CutRow): string => (r.kind === 'cut' ? `—— ${r.left} · ${r.right}` : [
+  `${r.pos}${moved(r.move)}`,
+  `${r.name}${r.mine ? ' [ТА]' : ''}${r.first ? ' [1]' : ''}${r.out ? ' [out]' : ''}${r.sub ? ` (${r.sub})` : ''}`,
+  ...(r.rounds.length ? [r.rounds.map(c => c.text || '·').join(' ')] : []),
+  r.total.text,
+  r.thru,
+].join(' | '));
+const lines = (b: BoardTab, table = 0) => b.tables[table].rows.map(line);
+const rowsOf = (b: BoardTab, table = 0) => b.tables[table].rows.filter((r): r is BoardRow => r.kind === 'row');
+const board = (tn: Tournament, ask: Partial<BoardAsk> & { now: number }) => boardTab(tn, { viewer: GAN, limit: 20, t, ...ask });
+
+// ---- Where the links lead ----
+
+test('a row leads to the player’s card on the site, a flight to its card, the member to theirs, the results to their page', () => {
+  assert.equal(cardPath('tn_open', 'u_gan'), '/spcard/tn_open/u_gan');
+  assert.equal(cardPath('tn_open', 'p_1765000000000_ab3d'), '/spcard/tn_open/p_1765000000000_ab3d');
+  assert.equal(cardPath('tn_scr', 'u_gan+u_tem'), '/spcard/tn_scr/u_gan+u_tem');
+  assert.equal(cardPath('tn_open', '-Nabc_DEF-123'), '/spcard/tn_open/-Nabc_DEF-123');
+  assert.equal(flightPath('tn_open', 2, 'g_2_b'), '/spgroup/tn_open/2/g_2_b');
+  assert.equal(resultsPath('tn_open'), '/tnresult/tn_open');
+  // The flight's card once the round is drawn, the member's own until then.
+  assert.equal(scorePath('tn_open', { pid: 'u_gan', round: 2, gid: 'g_2_b' }), '/spgroup/tn_open/2/g_2_b');
+  assert.equal(scorePath('tn_open', { pid: 'u_gan', round: 2, gid: null }), '/spscore/tn_open/u_gan');
+});
+
+test('nothing but a key goes into an address', () => {
+  const noKey = ['', ' ', 'a/b', '../admin', 'u gan', ' u_gan', 'u?x=1', 'u#top', 'u%2Fx', 'u.gan', 'ү_gan', 'x'.repeat(201), 7, null, undefined, {}, ['u_gan']];
+  for (const key of noKey) {
+    assert.equal(cardPath('tn_open', key), null, String(key));
+    assert.equal(flightPath('tn_open', 1, key), null, String(key));
+    assert.equal(scorePath('tn_open', { pid: key, round: 1, gid: null }), null, String(key));
+  }
+  assert.equal(cardPath('tn_open', 'x'.repeat(200)), `/spcard/tn_open/${'x'.repeat(200)}`);
+  for (const round of [0, -1, 1.5, NaN, Infinity]) assert.equal(flightPath('tn_open', round, 'g_1_a'), null, String(round));
+  // A flight whose key is no key leads nowhere: the member's own card is not where a drawn round is scored.
+  assert.equal(scorePath('tn_open', { pid: 'u_gan', round: 1, gid: 'g 1' }), null);
+  // Nor does a tournament whose id could lead to another page.
+  for (const id of ['', 'a/b', '../admin', 'tn 1', 'tn?x=1', 'tn+1', 'constructor', '__proto__', 'x'.repeat(81), null, undefined, 7]) {
+    assert.equal(cardPath(id, 'u_gan'), null, String(id));
+    assert.equal(flightPath(id, 1, 'g_1_a'), null, String(id));
+    assert.equal(scorePath(id, { pid: 'u_gan', round: 1, gid: null }), null, String(id));
+    assert.equal(scorePath(id, { pid: 'u_gan', round: 1, gid: 'g_1_a' }), null, String(id));
+    assert.equal(resultsPath(id), null, String(id));
+  }
+});
+
+// ---- The head ----
+
+test('the head while it is played: the mark, the round, the name, where, the days and the format', () => {
+  assert.deepEqual(pageHead(OPEN({ city: 'Улаанбаатар' }), { now: R2 + 10 * HOUR, t }), {
+    state: 'live', kind: 'board', mark: 'live', status: 'R2 · Явагдаж байна', name: 'UB Open',
+    where: 'Sky Resort Golf Club · Улаанбаатар', facts: '8-р сарын 21–22 · Stroke play · 36 нүх',
+    logo: null, tabs: ['board', 'schedule', 'info'], webPath: '/tournament/tn_open',
+  });
+  // Nobody out in the second round yet: the first.
+  assert.equal(pageHead(OPEN({ scores: { u_gan: { 1: card(0, 3) } } }), { now: R1 + 10 * HOUR, t }).status, 'R1 · Явагдаж байна');
+  // One round has no number to tell.
+  const oneDay = pageHead(OPEN({ rounds: 1, endDate: '', scores: { u_gan: { 1: card(0, 3) } } }), { now: R1 + 10 * HOUR, t });
+  assert.equal(oneDay.status, 'Явагдаж байна');
+  assert.equal(oneDay.facts, '8-р сарын 21 · Stroke play · 18 нүх');
+});
+
+test('the head before and after: no round, and the mark says which', () => {
+  const soon = pageHead(OPEN({ scores: {} }), { now: R1 - 40 * HOUR, t });
+  assert.deepEqual([soon.state, soon.mark, soon.status], ['upcoming', 'soon', null]);
+  const open = pageHead(OPEN({ scores: {}, registerOpen: true }), { now: R1 - 40 * HOUR, t });
+  assert.deepEqual([open.state, open.mark, open.status], ['upcoming', 'open', null]);
+  // Registration left open on a tournament that has started says nothing of it.
+  assert.equal(pageHead(OPEN({ registerOpen: true }), { now: R2 + 10 * HOUR, t }).mark, 'live');
+  const over = pageHead(OPEN({ scores: ALL_IN() }), { now: R2 + 20 * HOUR, t });
+  assert.deepEqual([over.state, over.mark, over.status], ['final', 'final', null]);
+  assert.equal(pageHead(OPEN({ scores: ALL_IN(), registerOpen: true }), { now: R2 + 20 * HOUR, t }).mark, 'final');
+  // What an admin pinned wins over the calendar.
+  assert.equal(pageHead(OPEN({ status: 'final' }), { now: R2 + 10 * HOUR, t }).mark, 'final');
+});
+
+test('the line under the name: a team event says its size, anything but stroke play counts rounds', () => {
+  assert.equal(pageHead(SCRAMBLE(), { now: day('2026-07-11') + 10 * HOUR, t }).facts, '7-р сарын 11 · Scramble · 2 хүний баг · 18 нүх');
+  assert.equal(pageHead(SCRAMBLE({ format: 'fourball' }), { now: 0, t }).facts, '7-р сарын 11 · Four-Ball · 2 хүний баг · 18 нүх');
+  assert.equal(pageHead(SCRAMBLE({ format: 'foursome' }), { now: 0, t }).facts, '7-р сарын 11 · Foursomes · 2 хүний баг · 18 нүх');
+  assert.equal(pageHead(SCRAMBLE({ spTeamSize: 4 }), { now: 0, t }).facts, '7-р сарын 11 · Scramble · 4 хүний баг · 18 нүх');
+  assert.equal(pageHead(CUP({ format: 'match', rounds: 3 }), { now: 0, t }).facts, '9-р сарын 5–6 · Match play · 3 тойрог');
+  // A format the app has no word for is written as the record has it; what the record lacks is left out.
+  assert.equal(pageHead({ id: 'tn_x', format: 'texas', rounds: 1, startDate: '2026-08-21' }, { now: 0, t }).facts, '8-р сарын 21 · texas · 18 нүх');
+  assert.equal(pageHead({ id: 'tn_x', startDate: '2026-08-21' }, { now: 0, t }).facts, '8-р сарын 21');
+  const bare = pageHead({ id: 'tn_bare' }, { now: 0, t });
+  assert.deepEqual([bare.name, bare.where, bare.facts, bare.state, bare.mark], ['—', '', '', 'upcoming', 'soon']);
+  assert.equal(pageHead({ id: 'tn_x', name: '  Open  ', venue: ' Sky ', city: '' }, { now: 0, t }).where, 'Sky');
+  assert.equal(pageHead({ id: 'tn_x', name: '  Open  ', city: 'Улаанбаатар' }, { now: 0, t }).name, 'Open');
+});
+
+test('match play: the head, and the way to the web — its Match Center is not the app’s yet', () => {
+  assert.deepEqual(pageHead(CUP(), { now: day('2026-09-05') + 10 * HOUR, t }), {
+    state: 'live', kind: 'web', mark: 'live', status: 'Явагдаж байна', name: 'M Cup',
+    where: 'Chinggis Khaan Golf Course', facts: '9-р сарын 5–6 · Ryder Cup',
+    logo: null, tabs: [], webPath: '/tournament/tn_cup',
+  });
+  const single = pageHead(CUP({ format: 'match' }), { now: day('2026-09-05') + 10 * HOUR, t });
+  assert.deepEqual([single.kind, single.tabs], ['web', []]);
+  // Rounds are not what match play is counted in: no «R1» beside the mark.
+  assert.equal(pageHead(CUP({ format: 'match', rounds: 3 }), { now: day('2026-09-05') + 10 * HOUR, t }).status, 'Явагдаж байна');
+  // A cup that carries a board of its own as well is still a cup.
+  assert.equal(pageHead(CUP({ entries: [{ name: 'Бат Ганболд', total: -1 }] }), { now: 0, t }).kind, 'web');
+  // Every kind that is ranked on a board is the app's own.
+  for (const format of ['stroke', 'scramble', 'fourball', 'foursome', 'texas', undefined]) {
+    const head = pageHead({ ...OPEN(), format }, { now: R2, t });
+    assert.deepEqual([head.kind, head.tabs], ['board', ['board', 'schedule', 'info']], String(format));
+  }
+});
+
+test('the tournament’s mark: a picture a phone can draw, or none', () => {
+  const logoOf = (logo: unknown) => pageHead(OPEN({ logo }), { now: R2, t }).logo;
+  assert.equal(logoOf(PNG), PNG);
+  for (const kind of ['jpeg', 'webp', 'gif']) assert.equal(logoOf(`data:image/${kind};base64,AAAA`), `data:image/${kind};base64,AAAA`);
+  // V1's pages draw an SVG; React Native's Image does not.
+  assert.equal(logoOf(SVG), null);
+  for (const no of ['', 'https://ubgolf.club/logo.png', 'data:text/html;base64,AAAA', 'data:image/png;base64,<svg>', 7, null, {}]) assert.equal(logoOf(no), null, String(no));
+});
+
+test('a tournament whose id could lead elsewhere has no page on the site to open', () => {
+  assert.equal(pageHead({ ...OPEN(), id: 'a/b' }, { now: R2, t }).webPath, null);
+  assert.equal(pageHead({ ...OPEN(), id: 'constructor' }, { now: R2, t }).webPath, null);
+});
+
+test('the head in English', () => {
+  setLang('en');
+  try {
+    const head = pageHead(OPEN({ city: 'Ulaanbaatar' }), { now: R2 + 10 * HOUR, t, lang: 'en' });
+    assert.deepEqual([head.status, head.where, head.facts], ['R2 · In play', 'Sky Resort Golf Club · Ulaanbaatar', 'Aug 21–22 · Stroke play · 36 holes']);
+    assert.equal(pageHead(SCRAMBLE(), { now: 0, t, lang: 'en' }).facts, 'Jul 11 · Scramble · teams of 2 · 18 holes');
+    assert.equal(pageHead(CUP({ format: 'match', rounds: 3 }), { now: 0, t, lang: 'en' }).facts, 'Sep 5–6 · Match play · 3 rounds');
+  } finally {
+    setLang('mn');
+  }
+});
+
+// ---- The board ----
+
+test('the board in its second round: the places, who moved, the rounds in columns, the total, how far round', () => {
+  const b = board(OPEN(), { now: R2 + 12 * HOUR });
+  assert.equal(b.state, 'ok');
+  assert.deepEqual(b.columns, { total: 'Нийт', thru: 'Нүх', rounds: ['R1', 'R2'] });
+  assert.deepEqual(b.tables.map(x => [x.key, x.heading, x.who, x.rest]), [['board', null, 'Тоглогч · 4', 0]]);
+  assert.deepEqual(lines(b), [
+    'T1 = | John Smith [1] | −3 E | −3 | 9',
+    'T1 = | Тэмүүлэн Дорж [1] | −3 E | −3 | 9',
+    '3 = | Ганболд Бат [ТА] | −2 +1 | −1 | 12',
+    '4 = | Энхжин Сараа | +4 – | +4 | F',
+  ]);
+  assert.deepEqual(b.divisions, []);
+  assert.equal(b.warn, null);
+  assert.equal(b.label, null);
+});
+
+test('under par is the red one, level is quiet, over is plain ink, and no score has none', () => {
+  const [guest, , gan, enkh] = rowsOf(board(OPEN(), { now: R2 + 12 * HOUR }));
+  assert.deepEqual(guest.total, { text: '−3', tone: 'under' });
+  assert.deepEqual(guest.rounds, [{ text: '−3', tone: 'under' }, { text: 'E', tone: 'even' }]);
+  assert.deepEqual(gan.rounds, [{ text: '−2', tone: 'under' }, { text: '+1', tone: 'over' }]);
+  assert.deepEqual(enkh.rounds, [{ text: '+4', tone: 'over' }, { text: '–', tone: 'none' }]);
+  assert.deepEqual(enkh.total, { text: '+4', tone: 'over' });
+});
+
+test('a row opens the player’s card, and each row has a key of its own', () => {
+  const b = board(OPEN(), { now: R2 + 12 * HOUR });
+  assert.deepEqual(rowsOf(b).map(r => [r.key, r.cardPath]), [
+    ['board:p_guest', '/spcard/tn_open/p_guest'],
+    ['board:u_tem', '/spcard/tn_open/u_tem'],
+    ['board:u_gan', '/spcard/tn_open/u_gan'],
+    ['board:u_enkh', '/spcard/tn_open/u_enkh'],
+  ]);
+  // A roster key that cannot stand in an address: the row is there, and opens nothing.
+  const odd = board(OPEN({ players: { 'x y': { name: 'Odd Key' } }, scores: { ...ON_COURSE(), 'x y': { 1: card(-9) } } }), { now: R2 + 12 * HOUR });
+  const first = rowsOf(odd)[0];
+  assert.deepEqual([first.name, first.cardPath, first.key], ['Odd Key', null, 'board:#0']);
+  assert.equal(new Set(rowsOf(odd).map(r => r.key)).size, 5);
+});
+
+test('a line with nothing against its name has nothing in the round columns', () => {
+  const b = board(OPEN({ players: { p_late: { name: 'Late Entry' } } }), { now: R2 + 12 * HOUR });
+  assert.equal(lines(b).at(-1), '– | Late Entry | · · | – | –');
+  assert.deepEqual(rowsOf(b).at(-1)?.rounds, [{ text: '', tone: 'none' }, { text: '', tone: 'none' }]);
+  assert.equal(rowsOf(b).at(-1)?.move, null);
+});
+
+test('the first round has no round column: it would say the total again', () => {
+  const b = board(OPEN({ scores: { u_gan: { 1: card(-2, 9) }, u_tem: { 1: card(-3) } } }), { now: R1 + 12 * HOUR });
+  assert.deepEqual(b.columns.rounds, []);
+  assert.deepEqual(lines(b), [
+    '1 | Тэмүүлэн Дорж [1] | −3 | F',
+    '2 | Ганболд Бат [ТА] | −2 | 9',
+    '– | John Smith | – | –',
+    '– | Энхжин Сараа | – | –',
+  ]);
+  // Nobody out at all: everybody in the field, nobody placed, nobody first.
+  const before = board(OPEN({ scores: {} }), { now: R1 - 40 * HOUR });
+  assert.equal(before.state, 'ok');
+  assert.deepEqual(lines(before), [
+    '– | John Smith | – | –',
+    '– | Ганболд Бат [ТА] | – | –',
+    '– | Тэмүүлэн Дорж | – | –',
+    '– | Энхжин Сараа | – | –',
+  ]);
+});
+
+test('on a narrow phone the rounds stand under the name', () => {
+  const b = board(OPEN(), { now: R2 + 12 * HOUR, wide: false });
+  assert.deepEqual(b.columns.rounds, []);
+  assert.deepEqual(lines(b), [
+    'T1 = | John Smith [1] (R1 −3 · R2 E) | −3 | 9',
+    'T1 = | Тэмүүлэн Дорж [1] (R1 −3 · R2 E) | −3 | 9',
+    '3 = | Ганболд Бат [ТА] (R1 −2 · R2 +1) | −1 | 12',
+    '4 = | Энхжин Сараа (R1 +4 · R2 –) | +4 | F',
+  ]);
+});
+
+test('three rounds do not fit beside a name on any phone', () => {
+  const three = (scores: object) => OPEN({ rounds: 3, endDate: '2026-08-23', scores });
+  // The second of three: two columns still.
+  assert.deepEqual(board(three(ON_COURSE()), { now: R2 + 12 * HOUR }).columns.rounds, ['R1', 'R2']);
+  const b = board(three({ u_gan: { 1: card(-2), 2: card(1), 3: card(0, 4) }, u_tem: { 1: card(-3), 2: card(0) } }), { now: R2 + 34 * HOUR });
+  assert.deepEqual(b.columns.rounds, []);
+  assert.deepEqual(lines(b), [
+    '1 = | Тэмүүлэн Дорж [1] (R1 −3 · R2 E · R3 –) | −3 | F',
+    '2 = | Ганболд Бат [ТА] (R1 −2 · R2 +1 · R3 E) | −1 | 4',
+    // Nothing against their name in any round: no line of dashes under it.
+    '– | John Smith | – | –',
+    '– | Энхжин Сараа | – | –',
+  ]);
+});
+
+test('who moved since the round before', () => {
+  const b = board(EIGHT({ a: 2, b: -3, c: 0, d: -4, e: [1, 9], f: [0, 12], g: [-1, 3], h: [0, 1] }), { now: R2 + 12 * HOUR, viewer: { id: 'u_d' } });
+  assert.deepEqual(lines(b), [
+    '1 ▲1 | Player B [1] | −2 −3 | −5 | F',
+    '2 ▲2 | Player D [ТА] | E −4 | −4 | F',
+    'T3 ▼2 | Player A | −4 +2 | −2 | F',
+    'T3 ▼1 | Player C | −2 E | −2 | F',
+    'T5 ▼1 | Player E | E +1 | +1 | 9',
+    'T5 ▲1 | Player F | +1 E | +1 | 12',
+    '7 = | Player G | +3 −1 | +2 | 3',
+    '8 = | Player H | +5 E | +5 | 1',
+  ]);
+  assert.deepEqual(rowsOf(b).slice(0, 3).map(r => r.move), [{ dir: 'up', n: 1 }, { dir: 'up', n: 2 }, { dir: 'down', n: 2 }]);
+  assert.deepEqual(rowsOf(b)[6].move, { dir: 'same', n: 0 });
+  // Nothing to compare with in a first round.
+  assert.deepEqual(rowsOf(board(EIGHT(), { now: R1 + 20 * HOUR })).map(r => r.move), Array(8).fill(null));
+});
+
+test('the cut still ahead: a line under the last who would make it', () => {
+  const b = board(EIGHT({}, CUT), { now: R1 + 20 * HOUR, viewer: { id: 'u_d' } });
+  assert.deepEqual(lines(b), [
+    '1 | Player A [1] | −4 | F',
+    'T2 | Player B | −2 | F',
+    'T2 | Player C | −2 | F',
+    '—— CUT ШУГАМ · эхний 3',
+    'T4 | Player D [ТА] | E | F',
+    'T4 | Player E | E | F',
+    '6 | Player F | +1 | F',
+    '7 | Player G | +3 | F',
+    '8 | Player H | +5 | F',
+  ]);
+  assert.deepEqual(b.tables[0].rows[3], { kind: 'cut', key: 'board:line', left: 'CUT ШУГАМ', right: 'эхний 3' });
+  // Level with the last place makes it too: two get through a cut of one more.
+  const two = board(EIGHT({}, { cutAfterRound: 1, cutSize: 2 }), { now: R1 + 20 * HOUR });
+  assert.equal(lines(two)[3], '—— CUT ШУГАМ · эхний 2');
+  // A size typed as text, or with a fraction, is the whole number in it.
+  assert.equal(lines(board(EIGHT({}, { cutAfterRound: 1, cutSize: '3' }), { now: R1 + 20 * HOUR }))[3], '—— CUT ШУГАМ · эхний 3');
+  assert.equal(lines(board(EIGHT({}, { cutAfterRound: 1, cutSize: 3.9 }), { now: R1 + 20 * HOUR }))[3], '—— CUT ШУГАМ · эхний 3');
+  // No cut, no line.
+  assert.equal(board(EIGHT(), { now: R1 + 20 * HOUR }).tables[0].rows.some(r => r.kind === 'cut'), false);
+});
+
+test('the cut made: a line over those who missed it, each saying so where the holes would be', () => {
+  const b = board(CUT_MADE(), { now: R2 + 12 * HOUR, viewer: { id: 'u_f' } });
+  assert.deepEqual(lines(b), [
+    '1 ▲1 | Player B [1] | −2 −3 | −5 | 9',
+    '2 ▼1 | Player A | −4 +1 | −3 | 9',
+    '3 ▼1 | Player C | −2 E | −2 | 6',
+    '—— CUT-ээс хасагдсан · эхний 3',
+    '– | Player D [out] | E – | E | CUT',
+    '– | Player E [out] | E – | E | CUT',
+    '– | Player F [ТА] [out] | +1 – | +1 | CUT',
+    '– | Player G [out] | +3 – | +3 | CUT',
+    '– | Player H [out] | +5 – | +5 | CUT',
+  ]);
+  assert.deepEqual(b.tables[0].rows[3], { kind: 'cut', key: 'board:missed', left: 'CUT-ээс хасагдсан', right: 'эхний 3' });
+  // A line that is out has no place to have moved from.
+  assert.deepEqual(rowsOf(b).slice(3).map(r => r.move), Array(5).fill(null));
+  // The member who missed it is told so where their place would be.
+  assert.deepEqual(b.mine, {
+    caption: 'Таны байр', pos: 'CUT', totalLabel: 'Нийт', total: { text: '+1', tone: 'over' }, thruLabel: 'Нүх', thru: 'F',
+  });
+});
+
+test('a withdrawal comes last, with no place, and says so', () => {
+  const tn = OPEN({ players: { u_tem: { name: 'Тэмүүлэн Дорж', userId: 'u_tem', hcp: 12, status: 'wd' } } });
+  const b = board(tn, { now: R2 + 12 * HOUR, viewer: TEM });
+  assert.deepEqual(lines(b), [
+    '1 = | John Smith [1] | −3 E | −3 | 9',
+    '2 = | Ганболд Бат | −2 +1 | −1 | 12',
+    '3 = | Энхжин Сараа | +4 – | +4 | F',
+    '– | Тэмүүлэн Дорж [ТА] [out] | −3 E | −3 | WD',
+  ]);
+  assert.deepEqual([b.mine?.pos, b.mine?.thru], ['WD', 'WD']);
+});
+
+test('twenty rows, and how many more «Цааш үзэх» would bring', () => {
+  const four = board(CUT_MADE(), { now: R2 + 12 * HOUR, limit: 4 });
+  assert.deepEqual(lines(four), [
+    '1 ▲1 | Player B [1] | −2 −3 | −5 | 9',
+    '2 ▼1 | Player A | −4 +1 | −3 | 9',
+    '3 ▼1 | Player C | −2 E | −2 | 6',
+    '—— CUT-ээс хасагдсан · эхний 3',
+    '– | Player D [out] | E – | E | CUT',
+  ]);
+  assert.deepEqual([four.tables[0].who, four.tables[0].rest], ['Тоглогч · 8', 4]);
+  // The line over those who missed the cut comes with the first of them.
+  const three = board(CUT_MADE(), { now: R2 + 12 * HOUR, limit: 3 });
+  assert.equal(lines(three).length, 3);
+  assert.equal(three.tables[0].rest, 5);
+  // The line under the last who would make it stands at the foot of a page that ends there.
+  const ahead = board(EIGHT({}, CUT), { now: R1 + 20 * HOUR, limit: 3 });
+  assert.equal(lines(ahead).at(-1), '—— CUT ШУГАМ · эхний 3');
+  assert.equal(ahead.tables[0].rest, 5);
+  assert.equal(board(EIGHT({}, CUT), { now: R1 + 20 * HOUR, limit: 2 }).tables[0].rows.some(r => r.kind === 'cut'), false);
+  const all = board(CUT_MADE(), { now: R2 + 12 * HOUR, limit: 20 });
+  assert.equal(all.tables[0].rest, 0);
+});
+
+test('the search: by a piece of the name, in any case; the cut is not drawn in what it finds', () => {
+  const found = board(EIGHT({}, CUT), { now: R1 + 20 * HOUR, query: '  player C ' });
+  assert.deepEqual(lines(found), ['T2 | Player C | −2 | F']);
+  assert.equal(found.tables[0].who, 'Тоглогч · 1');
+  assert.deepEqual(lines(board(OPEN(), { now: R2 + 12 * HOUR, query: 'ГАНБ' })), ['3 = | Ганболд Бат [ТА] | −2 +1 | −1 | 12']);
+  assert.deepEqual(lines(board(CUT_MADE(), { now: R2 + 12 * HOUR, query: 'player' })).filter(l => l.startsWith('——')), []);
+  // The page is counted in what was found.
+  const paged = board(CUT_MADE(), { now: R2 + 12 * HOUR, query: 'player', limit: 5 });
+  assert.deepEqual([paged.tables[0].who, paged.tables[0].rest, paged.tables[0].rows.length], ['Тоглогч · 8', 3, 5]);
+  const some = board(OPEN(), { now: R2 + 12 * HOUR, query: 'н', limit: 2 });
+  assert.deepEqual([some.tables[0].who, some.tables[0].rest, lines(some).length], ['Тоглогч · 3', 1, 2]);
+});
+
+test('the search finds nobody: the page says so, and the member’s own place stays', () => {
+  const none = board(OPEN(), { now: R2 + 12 * HOUR, query: 'zzz' });
+  assert.equal(none.state, 'none');
+  assert.deepEqual(none.tables, []);
+  assert.equal(none.mine?.pos, '3');
+  assert.deepEqual(none.columns.rounds, ['R1', 'R2']);
+});
+
+test('a board nobody is on is empty', () => {
+  const bare = board({ id: 'tn_bare', name: 'Bare', format: 'stroke', startDate: '2026-08-21' }, { now: R1 + HOUR });
+  assert.deepEqual([bare.state, bare.tables, bare.divisions, bare.mine, bare.door], ['empty', [], [], null, null]);
+  assert.equal(board({ id: 'tn_bare', startDate: '2026-08-21', sp: { players: {} } }, { now: R1 + HOUR }).state, 'empty');
+  // A search on an empty board is still an empty board.
+  assert.equal(board({ id: 'tn_bare' }, { now: R1 + HOUR, query: 'x' }).state, 'empty');
+});
+
+test('net: each line’s handicap comes off every round, and stands under the name', () => {
+  const gross = board(OPEN({ scores: ALL_IN() }), { now: R2 + 20 * HOUR });
+  assert.equal(gross.net, false);
+  assert.deepEqual(lines(gross), [
+    '1 ▲2 | Ганболд Бат [ТА] [1] | −2 −3 | −5 | F',
+    '2 ▼1 | Тэмүүлэн Дорж | −3 E | −3 | F',
+    '3 ▼2 | John Smith | −3 +1 | −2 | F',
+    '4 = | Энхжин Сараа | +4 +2 | +6 | F',
+  ]);
+  const net = board(OPEN({ scores: ALL_IN() }), { now: R2 + 20 * HOUR, net: true });
+  assert.equal(net.net, true);
+  assert.deepEqual(lines(net), [
+    '1 = | Энхжин Сараа [1] (HCP 20) | −16 −18 | −34 | F',
+    '2 = | Тэмүүлэн Дорж (HCP 12) | −15 −12 | −27 | F',
+    '3 = | Ганболд Бат [ТА] (HCP 8) | −10 −11 | −21 | F',
+    // No handicap: nothing comes off, and nothing is said.
+    '4 = | John Smith | −3 +1 | −2 | F',
+  ]);
+  assert.deepEqual(net.mine?.total, { text: '−21', tone: 'under' });
+  assert.equal(net.mine?.pos, '3');
+});
+
+test('net is a choice only where somebody has a handicap', () => {
+  const scratch = OPEN({ players: { u_gan: { name: 'Ганболд Бат', userId: 'u_gan' }, u_tem: { name: 'Тэмүүлэн Дорж' }, u_enkh: { name: 'Энхжин Сараа' } } });
+  const b = board(scratch, { now: R2 + 12 * HOUR, net: true });
+  assert.equal(b.net, null);
+  assert.equal(rowsOf(b).every(r => r.sub === null), true);
+  assert.equal(lines(b)[2], '3 = | Ганболд Бат [ТА] | −2 +1 | −1 | 12');
+  // Nor on a record from before scores were kept in the app, whatever its lines carry.
+  const sheet = SHEET();
+  (sheet.entries as Record<string, unknown>[])[0].hcp = 5;
+  const old = board(sheet, { now: day('2025-09-13') + 10 * HOUR, net: true });
+  assert.equal(old.net, null);
+  assert.equal(rowsOf(old).every(r => r.sub === null), true);
+});
+
+test('Stableford: points, the better the more; said instead of a choice, with the handicap they were counted off', () => {
+  const b = board(OPEN({ spScoring: 'stableford' }), { now: R2 + 12 * HOUR, net: true });
+  assert.deepEqual([b.net, b.label, b.warn], [null, 'Stableford · Net', null]);
+  assert.deepEqual(b.columns, { total: 'оноо', thru: 'Нүх', rounds: ['R1', 'R2'] });
+  assert.deepEqual(lines(b), [
+    '1 ▲1 | Тэмүүлэн Дорж [1] (HCP 12) | 51 24 | 75 | 9',
+    '2 ▲1 | Ганболд Бат [ТА] (HCP 8) | 46 28 | 74 | 12',
+    '3 ▲1 | John Smith | 39 18 | 57 | 9',
+    '4 ▼3 | Энхжин Сараа (HCP 20) | 52 – | 52 | F',
+  ]);
+  // Points are plain ink: none of them is «under».
+  assert.deepEqual(rowsOf(b)[0].total, { text: '75', tone: 'over' });
+  assert.deepEqual(b.mine, {
+    caption: 'Таны байр', pos: '2', totalLabel: 'оноо', total: { text: '74', tone: 'over' }, thruLabel: 'Нүх', thru: '12',
+  });
+  // No points on the holes played is «0» in plain ink: it is not level par.
+  const blown = board(OPEN({ spScoring: 'stableford', scores: { u_gan: { 1: { 1: 12, 2: 12 } }, u_tem: { 1: card(0, 2) } } }), { now: R1 + 12 * HOUR });
+  assert.deepEqual(rowsOf(blown).find(r => r.mine)?.total, { text: '0', tone: 'over' });
+  // On a narrow phone the handicap and the rounds share the line under the name.
+  assert.equal(rowsOf(board(OPEN({ spScoring: 'stableford' }), { now: R2 + 12 * HOUR, wide: false }))[1].sub, 'HCP 8 · R1 46 · R2 28');
+});
+
+test('Stableford on a course with no par for each hole: no points, and the page says why', () => {
+  const b = board(OPEN({ spScoring: 'stableford', course: '', venue: 'Somewhere' }), { now: R2 + 12 * HOUR });
+  assert.equal(b.warn, 'Энэ талбайн нүх бүрийн пар бүртгэлгүй тул Stableford оноо бодогдохгүй.');
+  assert.equal(rowsOf(b).every(r => r.total.text === '–' && r.pos === '–'), true);
+  // Stroke play on the same course needs no warning.
+  assert.equal(board(OPEN({ course: '', venue: 'Somewhere' }), { now: R2 + 12 * HOUR }).warn, null);
+});
+
+test('in divisions: a table for each, the men first, and the choice between them', () => {
+  const tn = OPEN({ spDivisions: 'gender' });
+  const b = board(tn, { now: R2 + 12 * HOUR, viewer: ENKH });
+  assert.deepEqual(b.divisions, [
+    { id: 'all', label: 'Бүгд', on: true }, { id: 'male', label: 'Эр', on: false }, { id: 'female', label: 'Эм', on: false },
+  ]);
+  assert.deepEqual(b.tables.map(x => [x.key, x.heading, x.who]), [['male', 'Эрэгтэй', 'Тоглогч · 3'], ['female', 'Эмэгтэй', 'Тоглогч · 1']]);
+  assert.deepEqual(lines(b, 0), [
+    'T1 = | John Smith [1] | −3 E | −3 | 9',
+    'T1 = | Тэмүүлэн Дорж [1] | −3 E | −3 | 9',
+    '3 = | Ганболд Бат | −2 +1 | −1 | 12',
+  ]);
+  // Ranked on her own board: first of one, with nobody to have moved against.
+  assert.deepEqual(lines(b, 1), ['1 | Энхжин Сараа [ТА] [1] | +4 – | +4 | F']);
+  assert.equal(b.mine?.caption, 'Таны байр · Эм');
+  assert.equal(b.mine?.pos, '1');
+  assert.deepEqual(rowsOf(b, 0).map(r => r.key), ['male:p_guest', 'male:u_tem', 'male:u_gan']);
+
+  const women = board(tn, { now: R2 + 12 * HOUR, viewer: ENKH, division: 'female' });
+  assert.deepEqual(women.tables.map(x => x.key), ['female']);
+  assert.deepEqual(women.divisions.map(d => d.on), [false, false, true]);
+  // The member's own place does not change with what is looked at.
+  assert.equal(board(tn, { now: R2 + 12 * HOUR, viewer: GAN, division: 'female' }).mine?.caption, 'Таны байр · Эр');
+  // A division the tournament does not have is all of them.
+  const odd = board(tn, { now: R2 + 12 * HOUR, viewer: ENKH, division: 'senior' });
+  assert.deepEqual(odd.tables.map(x => x.key), ['male', 'female']);
+  assert.deepEqual(odd.divisions.map(d => d.on), [true, false, false]);
+  // A search leaves out the table it found nobody in.
+  assert.deepEqual(board(tn, { now: R2 + 12 * HOUR, query: 'энх' }).tables.map(x => [x.key, x.who]), [['female', 'Тоглогч · 1']]);
+  // No divisions: no choice, no heading, and a choice left over from another page counts for nothing.
+  const plain = board(OPEN(), { now: R2 + 12 * HOUR, division: 'female' });
+  assert.deepEqual([plain.divisions, plain.tables.map(x => x.heading)], [[], [null]]);
+});
+
+test('in divisions each has its own cut', () => {
+  const players: Roster = {};
+  const scores: Record<string, unknown> = {};
+  [['m1', 'male', -3], ['m2', 'male', -1], ['m3', 'male', 2], ['w1', 'female', 0], ['w2', 'female', 4], ['w3', 'female', 6]].forEach(([k, division, toPar]) => {
+    players[`u_${k}`] = { name: `Player ${String(k).toUpperCase()}`, userId: `u_${k}`, division };
+    scores[`u_${k}`] = { 1: card(toPar as number) };
+  });
+  const tn: Tournament = { ...OPEN(), spDivisions: 'gender', cutAfterRound: 1, cutSize: 2, sp: { players, scores } };
+  const b = board(tn, { now: R1 + 20 * HOUR });
+  assert.deepEqual(lines(b, 0), ['1 | Player M1 [1] | −3 | F', '2 | Player M2 | −1 | F', '—— CUT ШУГАМ · эхний 2', '3 | Player M3 | +2 | F']);
+  assert.deepEqual(lines(b, 1), ['1 | Player W1 [1] | E | F', '2 | Player W2 | +4 | F', '—— CUT ШУГАМ · эхний 2', '3 | Player W3 | +6 | F']);
+  assert.deepEqual(b.tables.map(x => x.rows.filter(r => r.kind === 'cut').map(r => r.key)), [['male:line'], ['female:line']]);
+});
+
+test('a team event ranks teams, and a member’s line is their team’s', () => {
+  const b = board(SCRAMBLE(), { now: day('2026-07-11') + 12 * HOUR });
+  assert.deepEqual(lines(b), [
+    '1 | Б / В [1] | −3 | 16',
+    '2 | Ганболд / Тэмүүлэн [ТА] | −2 | F',
+    '3 | А / Энхжин | −1 | F',
+  ]);
+  assert.equal(b.tables[0].who, 'Баг · 3');
+  assert.equal(rowsOf(b)[1].cardPath, '/spcard/tn_scr/u_gan+u_tem');
+  assert.equal(b.mine?.pos, '2');
+  assert.equal(board(SCRAMBLE(), { now: day('2026-07-11') + 12 * HOUR, viewer: ENKH }).mine?.pos, '3');
+  assert.equal(board(SCRAMBLE(), { now: day('2026-07-11') + 12 * HOUR, viewer: NOBODY }).mine, null);
+});
+
+test('a record from before scores were kept in the app: its saved lines, no card behind any, the member told by name', () => {
+  const b = board(SHEET(), { now: day('2025-09-14') + 10 * HOUR });
+  assert.deepEqual(b.columns.rounds, ['R1', 'R2']);
+  assert.deepEqual(lines(b), [
+    '1 = | Бат Ганболд [ТА] [1] | −2 −2 | −4 | F',
+    '2 = | Дорж Тэмүүлэн | E E | E | 14',
+    '– | Сараа Энхжин [out] | +3 – | +3 | WD',
+  ]);
+  assert.deepEqual(rowsOf(b).map(r => [r.key, r.cardPath]), [['board:#0', null], ['board:#1', null], ['board:#2', null]]);
+  assert.deepEqual([b.net, b.door], [null, null]);
+  assert.equal(b.mine?.pos, '1');
+});
+
+test('a saved line that lacks its rounds or its name, or was typed untidily, is still a row', () => {
+  const tn: Tournament = {
+    id: 'tn_sheet2', name: 'Sheet', startDate: '2025-09-13', endDate: '2025-09-14',
+    entries: [
+      { name: 'Бат Ганболд', total: -4, thru: 'F', rounds: [-2, -2] },
+      { name: '  Padded Name ', total: 5, thru: 'F' },
+      { total: 8, thru: 'F', rounds: [8] },
+      { name: 'Болд Цэнд', total: 9, thru: 'F', status: ' cut ', rounds: [9] },
+    ],
+  };
+  const b = board(tn, { now: day('2025-09-14') + 10 * HOUR, viewer: null });
+  assert.deepEqual(lines(b), [
+    '1 = | Бат Ганболд [1] | −2 −2 | −4 | F',
+    // No rounds saved: nothing in their columns, and nowhere to have moved from.
+    '2 | Padded Name | · · | +5 | F',
+    '3 ▼1 |  | +8 – | +8 | F',
+    // A cut written in the sheet, in a record that does not say how many it let through.
+    '—— CUT-ээс хасагдсан · ',
+    '– | Болд Цэнд [out] | +9 – | +9 | CUT',
+  ]);
+  assert.deepEqual(b.tables[0].rows[3], { kind: 'cut', key: 'board:missed', left: 'CUT-ээс хасагдсан', right: '' });
+});
+
+test('how far round a line is follows what the tournament is: over is «F» for everybody, to come is nothing', () => {
+  // What an admin pinned decides it, whatever the cards say.
+  const over = board(OPEN({ status: 'final' }), { now: R2 + 12 * HOUR });
+  assert.deepEqual([over.mine?.thru, rowsOf(over).map(r => r.thru)], ['F', ['F', 'F', 'F', 'F']]);
+  const held = board(OPEN({ status: 'upcoming' }), { now: R2 + 12 * HOUR });
+  assert.deepEqual([held.mine?.thru, rowsOf(held).map(r => r.thru)], ['–', ['–', '–', '–', '–']]);
+});
+
+test('the member’s own place over the board', () => {
+  const b = board(OPEN(), { now: R2 + 12 * HOUR });
+  assert.deepEqual(b.mine, {
+    caption: 'Таны байр', pos: '3', totalLabel: 'Нийт', total: { text: '−1', tone: 'under' }, thruLabel: 'Нүх', thru: '12',
+  });
+  assert.equal(board(OPEN(), { now: R2 + 12 * HOUR, viewer: TEM }).mine?.pos, 'T1');
+  // Over: everybody is «F».
+  assert.deepEqual(board(OPEN({ scores: ALL_IN() }), { now: R2 + 20 * HOUR }).mine, {
+    caption: 'Таны байр', pos: '1', totalLabel: 'Нийт', total: { text: '−5', tone: 'under' }, thruLabel: 'Нүх', thru: 'F',
+  });
+  // In the field with nothing against their name yet.
+  assert.deepEqual(board(OPEN({ scores: {} }), { now: R1 - 40 * HOUR }).mine, {
+    caption: 'Таны байр', pos: '–', totalLabel: 'Нийт', total: { text: '–', tone: 'none' }, thruLabel: 'Нүх', thru: '–',
+  });
+  // Not in it, or not signed in: no place, and nobody's row is marked.
+  for (const viewer of [NOBODY, null, undefined] as PageViewer[]) {
+    const other = board(OPEN(), { now: R2 + 12 * HOUR, viewer });
+    assert.deepEqual([other.mine, other.door, rowsOf(other).some(r => r.mine)], [null, null, false]);
+  }
+});
+
+test('the member’s way to their card: the flight’s once the round is drawn, waiting for the tee time', () => {
+  // No draw: their own card, and nothing to wait for.
+  assert.deepEqual(board(OPEN(), { now: R2 + 12 * HOUR }).door, { path: '/spscore/tn_open/u_gan', opens: null });
+  // Drawn: the flight's, from the moment it tees off.
+  assert.deepEqual(board(DRAWN(), { now: R2 + 8 * HOUR }).door, { path: '/spgroup/tn_open/2/g_2_b', opens: '09:10-д нээгдэнэ' });
+  assert.deepEqual(board(DRAWN(), { now: R2 + 9 * HOUR + 10 * MIN - 1 }).door, { path: '/spgroup/tn_open/2/g_2_b', opens: '09:10-д нээгдэнэ' });
+  assert.deepEqual(board(DRAWN(), { now: R2 + 9 * HOUR + 10 * MIN }).door, { path: '/spgroup/tn_open/2/g_2_b', opens: null });
+  assert.deepEqual(board(DRAWN(), { now: R2 + 8 * HOUR, viewer: ENKH }).door, { path: '/spgroup/tn_open/2/g_2_a', opens: '09:00-д нээгдэнэ' });
+  // The morning of the first round.
+  assert.deepEqual(board(DRAWN({ scores: {} }), { now: R1 + 7 * HOUR }).door, { path: '/spgroup/tn_open/1/g_1_a', opens: '08:00-д нээгдэнэ' });
+  // After it is over the way is still there (V1 keeps it too).
+  assert.deepEqual(board(OPEN({ scores: ALL_IN() }), { now: R2 + 40 * HOUR }).door, { path: '/spscore/tn_open/u_gan', opens: null });
+  // A roster key that is no key in an address: no way at all.
+  const odd = OPEN({ players: { 'x y': { name: 'Odd', userId: 'u_odd' } } });
+  assert.equal(board(odd, { now: R2 + 12 * HOUR, viewer: { id: 'u_odd' } }).door, null);
+});
+
+test('when the board last changed: the time today, the day before that', () => {
+  const tn = OPEN({ updatedAt: R2 + 16 * HOUR + 5 * MIN });
+  assert.equal(board(tn, { now: R2 + 17 * HOUR }).updated, 'Сүүлд шинэчилсэн: 16:05');
+  assert.equal(board(tn, { now: R2 + 30 * HOUR }).updated, 'Сүүлд шинэчилсэн: 8-р сарын 22');
+  assert.equal(board(tn, { now: day('2027-01-02') }).updated, 'Сүүлд шинэчилсэн: 2026 оны 8-р сарын 22');
+  for (const updatedAt of [undefined, null, 0, '', 'yesterday', NaN]) assert.equal(board(OPEN({ updatedAt }), { now: R2 }).updated, null, String(updatedAt));
+});
+
+test('the board in English', () => {
+  setLang('en');
+  try {
+    const b = board(DRAWN({ spDivisions: 'gender', cutAfterRound: 2, cutSize: 1, updatedAt: R2 + 7 * HOUR }), { now: R2 + 8 * HOUR, lang: 'en', net: true });
+    assert.deepEqual(b.columns, { total: 'TOT', thru: 'THRU', rounds: ['R1', 'R2'] });
+    assert.deepEqual(b.divisions.map(d => d.label), ['All', 'M', 'W']);
+    assert.deepEqual(b.tables.map(x => [x.heading, x.who]), [['Male', 'PLAYER · 3'], ['Female', 'PLAYER · 1']]);
+    assert.deepEqual(b.mine && [b.mine.caption, b.mine.totalLabel, b.mine.thruLabel], ['Your position · M', 'TOT', 'THRU']);
+    assert.deepEqual(b.door, { path: '/spgroup/tn_open/2/g_2_b', opens: 'Opens at 09:10' });
+    assert.equal(b.updated, 'Last updated: 07:00');
+    assert.equal(rowsOf(b).find(r => r.mine)?.sub, 'HCP 8');
+    assert.equal(lines(b, 0).find(l => l.startsWith('——')), '—— CUT LINE · top 1');
+    assert.equal(board(SCRAMBLE(), { now: day('2026-07-11') + HOUR, lang: 'en' }).tables[0].who, 'TEAM · 3');
+    const pts = board(OPEN({ spScoring: 'stableford' }), { now: R2 + 12 * HOUR, lang: 'en' });
+    assert.deepEqual([pts.label, pts.columns.total], ['Stableford · Net', 'pts']);
+    assert.equal(board(CUT_MADE(), { now: R2 + 12 * HOUR, lang: 'en' }).tables[0].rows[3].kind === 'cut' && line(board(CUT_MADE(), { now: R2 + 12 * HOUR, lang: 'en' }).tables[0].rows[3]), '—— Missed cut · top 3');
+  } finally {
+    setLang('mn');
+  }
+});
+
+// ---- Under the board ----
+
+test('the sponsors: the organiser’s order, a mark a phone can draw or the name in its place', () => {
+  const tn = OPEN({
+    sponsors: [
+      { name: ' Golomt Bank ', logo: PNG, link: 'golomt.mn/open' },
+      { name: 'Vector Co', logo: SVG, link: 'https://vector.mn' },
+      { logo: SVG, link: 'https://nameless.mn' },
+      { name: 'Plain', link: 'javascript:alert(1)' },
+      { name: '', logo: 'nope' },
+      { logo: PNG },
+    ],
+  });
+  assert.deepEqual(underBoard(tn, 'live', { t }).sponsors, [
+    { key: '0:Golomt Bank', name: 'Golomt Bank', logo: PNG, link: 'https://golomt.mn/open' },
+    // An SVG gives way to the name beside it.
+    { key: '1:Vector Co', name: 'Vector Co', logo: null, link: 'https://vector.mn' },
+    // …and with no name beside it, the sponsor has nothing to be shown by: left out. An address that is none is no link.
+    { key: '3:Plain', name: 'Plain', logo: null, link: null },
+    { key: '4:', name: '', logo: PNG, link: null },
+  ]);
+  assert.deepEqual(underBoard(OPEN(), 'live', { t }).sponsors, []);
+  // The database hands a list back as an object once something was taken out of it.
+  assert.deepEqual(underBoard(OPEN({ sponsors: { 1: { name: 'B' }, 3: { name: 'D' } } }), 'live', { t }).sponsors.map(s => s.name), ['B', 'D']);
+  // The same name twice is two sponsors, each with a key of its own.
+  assert.deepEqual(underBoard(OPEN({ sponsors: [{ name: 'A' }, { name: 'A' }] }), 'live', { t }).sponsors.map(s => s.key), ['0:A', '1:A']);
+});
+
+test('the way to the results: once there is somebody to name, saying how far the tournament has got', () => {
+  assert.deepEqual(underBoard(OPEN(), 'live', { t }).results, { path: '/tnresult/tn_open', sub: '2-р тойргийн байдлаар · зураг болгож хуваалцах' });
+  assert.deepEqual(underBoard(OPEN({ scores: ALL_IN() }), 'final', { t }).results, { path: '/tnresult/tn_open', sub: 'Албан ёсны дүн · зураг болгож хуваалцах' });
+  // Over with nobody on the board: the page of results is still the place to look.
+  assert.deepEqual(underBoard(OPEN({ scores: {} }), 'final', { t }).results?.sub, 'Албан ёсны дүн · зураг болгож хуваалцах');
+  // Nobody to name yet.
+  assert.equal(underBoard(OPEN({ scores: {} }), 'live', { t }).results, null);
+  assert.equal(underBoard(OPEN(), 'upcoming', { t }).results, null);
+  assert.equal(underBoard({ ...OPEN(), id: 'a/b' }, 'live', { t }).results, null);
+});
+
+test('a member can ask to be told until the tournament is over', () => {
+  assert.equal(underBoard(OPEN(), 'upcoming', { t }).canSubscribe, true);
+  assert.equal(underBoard(OPEN(), 'live', { t }).canSubscribe, true);
+  assert.equal(underBoard(OPEN(), 'final', { t }).canSubscribe, false);
+});
+
+test('under the board in English', () => {
+  setLang('en');
+  try {
+    assert.equal(underBoard(OPEN(), 'live', { t }).results?.sub, 'As of round 2 · share as a picture');
+    assert.equal(underBoard(OPEN({ scores: ALL_IN() }), 'final', { t }).results?.sub, 'Official · share as a picture');
+  } finally {
+    setLang('mn');
+  }
+});
+
+// ---- The draw ----
+
+test('the draw of the round whose day it is: each flight’s number, tee time and players, the member’s own marked', () => {
+  const s = scheduleTab(DRAWN({ scores: {} }), { viewer: GAN, now: R1 + 7 * HOUR, t });
+  assert.deepEqual(s, {
+    rounds: [{ n: 1, label: 'R1', on: true }, { n: 2, label: 'R2', on: false }],
+    round: 1,
+    title: 'Хуваарь · R1',
+    flights: [
+      {
+        gid: 'g_1_a', title: '1-р флайт', teeTime: '08:00', from: null, mine: true, cardPath: '/spgroup/tn_open/1/g_1_a', division: null,
+        players: [
+          { key: 'u_gan', name: 'Ганболд Бат', hcp: 'HCP 8', division: null },
+          { key: 'u_tem', name: 'Тэмүүлэн Дорж', hcp: 'HCP 12', division: null },
+        ],
+      },
+      {
+        gid: 'g_1_b', title: '2-р флайт', teeTime: '08:10', from: null, mine: false, cardPath: null, division: null,
+        players: [
+          { key: 'u_enkh', name: 'Энхжин Сараа', hcp: 'HCP 20', division: null },
+          { key: 'p_guest', name: 'John Smith', hcp: null, division: null },
+        ],
+      },
+    ],
+    door: { path: '/spgroup/tn_open/1/g_1_a', opens: '08:00-д нээгдэнэ' },
+  });
+});
+
+test('a round off two tees: the hole each flight starts from, in the order of their numbers', () => {
+  const s = scheduleTab(DRAWN(), { viewer: GAN, now: R2 + 8 * HOUR, t });
+  assert.deepEqual([s.round, s.title], [2, 'Хуваарь · R2']);
+  assert.deepEqual(s.flights.map(f => [f.gid, f.title, f.teeTime, f.from, f.mine]), [
+    ['g_2_a', '1-р флайт', '09:00', '10-р нүхнээс', false],
+    ['g_2_b', '2-р флайт', '09:10', '1-р нүхнээс', true],
+  ]);
+  assert.deepEqual(s.rounds.map(r => r.on), [false, true]);
+  assert.deepEqual(s.door, { path: '/spgroup/tn_open/2/g_2_b', opens: '09:10-д нээгдэнэ' });
+});
+
+test('a flight says only what the draw says of it: no start hole, none written', () => {
+  const tn = DRAWN();
+  delete tn.sp.groups![2].g_2_a.startHole;
+  const s = scheduleTab(tn, { viewer: GAN, now: R2 + 8 * HOUR, t });
+  assert.deepEqual(s.flights.map(f => f.from), [null, '1-р нүхнээс']);
+});
+
+test('the round the member chose is shown, while the tournament has that many', () => {
+  const first = scheduleTab(DRAWN(), { viewer: GAN, now: R2 + 8 * HOUR, chosen: 1, t });
+  assert.deepEqual([first.round, first.title, first.rounds.map(r => r.on)], [1, 'Хуваарь · R1', [true, false]]);
+  assert.deepEqual(first.flights.map(f => f.from), [null, null]);
+  assert.deepEqual(first.flights.map(f => [f.gid, f.mine, f.cardPath]), [['g_1_a', true, '/spgroup/tn_open/1/g_1_a'], ['g_1_b', false, null]]);
+  // The way to the card stays today's.
+  assert.equal(first.door?.path, '/spgroup/tn_open/2/g_2_b');
+  for (const chosen of [0, 3, -1, NaN, null, undefined]) assert.equal(scheduleTab(DRAWN(), { viewer: GAN, now: R2 + 8 * HOUR, chosen, t }).round, 2, String(chosen));
+});
+
+test('a tournament of one round names no round over its draw, as its head names none', () => {
+  const tn = DRAWN({ rounds: 1, endDate: '', scores: {} });
+  delete tn.sp.groups![2];
+  const s = scheduleTab(tn, { viewer: GAN, now: R1 + 7 * HOUR, t });
+  assert.deepEqual([s.round, s.title, s.rounds], [1, 'Хуваарь', []]);
+  assert.deepEqual(s.flights.map(f => f.title), ['1-р флайт', '2-р флайт']);
+  // Two rounds of which one is drawn: no round to choose, and the title says which this is.
+  const half = DRAWN({ scores: {} });
+  delete half.sp.groups![2];
+  const one = scheduleTab(half, { viewer: GAN, now: R1 + 7 * HOUR, t });
+  assert.deepEqual([one.round, one.title, one.rounds], [1, 'Хуваарь · R1', []]);
+});
+
+test('whose card a flight’s is to open: its own players, an admin and a marshal for every one', () => {
+  const paths = (viewer: PageViewer) => scheduleTab(DRAWN(), { viewer, now: R2 + 8 * HOUR, t }).flights.map(f => f.cardPath);
+  assert.deepEqual(paths(GAN), [null, '/spgroup/tn_open/2/g_2_b']);
+  assert.deepEqual(paths(ENKH), ['/spgroup/tn_open/2/g_2_a', null]);
+  assert.deepEqual(paths({ ...NOBODY, role: 'admin' }), ['/spgroup/tn_open/2/g_2_a', '/spgroup/tn_open/2/g_2_b']);
+  assert.deepEqual(paths({ ...NOBODY, role: 'marshal' }), ['/spgroup/tn_open/2/g_2_a', '/spgroup/tn_open/2/g_2_b']);
+  assert.deepEqual(paths({ ...NOBODY, role: 'member' }), [null, null]);
+  assert.deepEqual(paths(NOBODY), [null, null]);
+  assert.deepEqual(paths(null), [null, null]);
+  const out = scheduleTab(DRAWN(), { viewer: null, now: R2 + 8 * HOUR, t });
+  assert.deepEqual([out.flights.some(f => f.mine), out.door], [false, null]);
+});
+
+test('in divisions: a flight of one says which, one mixed by hand says each player’s', () => {
+  const s = scheduleTab(DRAWN({ spDivisions: 'gender', scores: {} }), { viewer: GAN, now: R1 + 7 * HOUR, t });
+  assert.deepEqual(s.flights.map(f => [f.division, f.players.map(p => p.division)]), [
+    ['Эрэгтэй', [null, null]],
+    // The guest has no division set, and stands with the men.
+    [null, ['Эм', 'Эр']],
+  ]);
+});
+
+test('no draw yet: no flights, no rounds to choose between', () => {
+  const s = scheduleTab(OPEN(), { viewer: GAN, now: R2 + 8 * HOUR, t });
+  assert.deepEqual([s.rounds, s.flights, s.round], [[], [], 2]);
+  assert.deepEqual(s.door, { path: '/spscore/tn_open/u_gan', opens: null });
+  // One round drawn: nothing to choose between.
+  const tn = DRAWN({ scores: {} });
+  delete tn.sp.groups![2];
+  assert.deepEqual(scheduleTab(tn, { viewer: GAN, now: R1 + 7 * HOUR, t }).rounds, []);
+  // A record from before scores were kept in the app has no draw.
+  const sheet = scheduleTab(SHEET(), { viewer: GAN, now: day('2025-09-13') + 10 * HOUR, t });
+  assert.deepEqual([sheet.rounds, sheet.flights, sheet.door, sheet.round], [[], [], null, 1]);
+});
+
+test('a draw a hand has been at: what a flight lacks is not written, and a player the roster lost goes by their key', () => {
+  const tn = DRAWN({ scores: {} });
+  const flights = tn.sp.groups![1];
+  flights.g_1_a.number = 0;
+  delete flights.g_1_b.number;
+  delete flights.g_1_b.teeTime;
+  flights.g_1_b.players = { u_gone: true };
+  flights['g 1 c'] = { number: 3, teeTime: '08:20', players: { u_enkh: true } };
+  tn.sp.players.u_tem = { ...tn.sp.players.u_tem, hcp: 'scratch' };
+  const s = scheduleTab(tn, { viewer: { ...NOBODY, role: 'admin' }, now: R1 + 7 * HOUR, t });
+  assert.deepEqual(s.flights.map(f => [f.gid, f.title, f.teeTime, f.cardPath, f.players.map(p => [p.name, p.hcp])]), [
+    ['g_1_b', 'Флайт', '', '/spgroup/tn_open/1/g_1_b', [['u_gone', null]]],
+    ['g_1_a', '0-р флайт', '08:00', '/spgroup/tn_open/1/g_1_a', [['Ганболд Бат', 'HCP 8'], ['Тэмүүлэн Дорж', null]]],
+    // A flight whose key cannot stand in an address is shown, and opens nothing.
+    ['g 1 c', '3-р флайт', '08:20', null, [['Энхжин Сараа', 'HCP 20']]],
+  ]);
+});
+
+test('the draw in English', () => {
+  setLang('en');
+  try {
+    const s = scheduleTab(DRAWN({ spDivisions: 'gender', scores: {} }), { viewer: GAN, now: R1 + 7 * HOUR, t });
+    assert.equal(s.title, 'Schedule · R1');
+    assert.deepEqual(s.flights.map(f => f.title), ['Flight 1', 'Flight 2']);
+    assert.deepEqual(scheduleTab(DRAWN(), { viewer: GAN, now: R2 + 8 * HOUR, t }).flights.map(f => f.from), ['from hole 10', 'from hole 1']);
+    assert.deepEqual(s.flights.map(f => [f.division, f.players.map(p => p.division)]), [['Male', [null, null]], [null, ['W', 'M']]]);
+    assert.equal(s.door?.opens, 'Opens at 08:00');
+  } finally {
+    setLang('mn');
+  }
+});
+
+// ---- The facts ----
+
+const FULL = () => OPEN({
+  city: 'Улаанбаатар', tee: 'blue', rating: 71.9, slope: 133, womenTee: 'red', womenRating: 69.1, womenSlope: 122,
+  spDivisions: 'gender', cutAfterRound: 1, cutSize: 2, description: '  Two rounds.\nShotgun on the second day.  ',
+  updatedAt: R2 + 9 * HOUR, guide: { text: ' Local rules apply. ', image: PNG },
+});
+const pairs = (rows: { label: string; value: string }[]) => rows.map(r => [r.label, r.value]);
+
+test('the facts of a tournament with everything filled in', () => {
+  const i = infoTab(FULL(), { now: R2 + 17 * HOUR, t });
+  assert.deepEqual(pairs(i.rows), [
+    ['Байршил', 'Sky Resort Golf Club · Улаанбаатар'],
+    ['Огноо', '8-р сарын 21–22'],
+    ['Хэлбэр', 'Stroke play'],
+    ['Талбай', 'Sky Resort Golf Club'],
+    ['Tee', 'Blue · 71.9/133'],
+    ['Эмэгтэй tee', 'Red (L) · 69.1/122'],
+    ['Пар', '72'],
+    ['Нүх', '36'],
+    ['Онооны систем', 'Цохилт (пар харьцангуй)'],
+    ['Cut хийх тойрог', '1-р тойрог · эхний 2'],
+    ['Ангилал', 'Эрэгтэй / Эмэгтэй'],
+    ['Тоглогчид', '4'],
+  ]);
+  assert.equal(i.description, 'Two rounds.\nShotgun on the second day.');
+  assert.deepEqual(i.guide, { text: 'Local rules apply.', image: PNG });
+  assert.equal(i.updated, 'Сүүлд шинэчилсэн: 09:00');
+  assert.deepEqual(i.web, { path: '/tournament/tn_open', sub: 'Флайтуудын оноо, тоглогчийн карт, дүрмийн тайлбар' });
+});
+
+test('a fact the record has nothing for is left out', () => {
+  const i = infoTab({ id: 'tn_bare' }, { now: R2, t });
+  // Stroke play is what a record that names no format is.
+  assert.deepEqual(pairs(i.rows), [['Онооны систем', 'Цохилт (пар харьцангуй)']]);
+  assert.deepEqual([i.description, i.guide, i.updated], ['', null, null]);
+  assert.deepEqual(pairs(infoTab(OPEN({ venue: '', par: '', course: '' }), { now: R2, t }).rows), [
+    ['Огноо', '8-р сарын 21–22'], ['Хэлбэр', 'Stroke play'], ['Нүх', '36'], ['Онооны систем', 'Цохилт (пар харьцангуй)'], ['Тоглогчид', '4'],
+  ]);
+  assert.equal(infoTab({ ...OPEN(), id: 'a/b' }, { now: R2, t }).web, null);
+});
+
+test('a long name leads the facts whole, for the head may have to cut it', () => {
+  const first = (name: unknown) => infoTab(OPEN({ name }), { now: R2, t }).rows[0];
+  const long = 'Монголын гольфын холбооны ерөнхийлөгчийн нэрэмжит улсын аварга шалгаруулах тэмцээн 2026';
+  assert.deepEqual(first(long), { label: 'Тэмцээний нэр', value: long });
+  assert.deepEqual(first(`  ${long}  `), { label: 'Тэмцээний нэр', value: long });
+  // One letter over what the head sets in its full size is long; that many is not.
+  assert.equal(LONG_NAME, 26);
+  assert.deepEqual(first('А'.repeat(27)), { label: 'Тэмцээний нэр', value: 'А'.repeat(27) });
+  for (const name of ['А'.repeat(26), 'Хаврын цом 2026', '', null, 7, `${' '.repeat(30)}Цом`]) assert.equal(first(name).label, 'Байршил', String(name));
+  assert.equal(pageHead(OPEN({ name: long }), { now: R2, t }).name, long);
+  setLang('en');
+  try {
+    assert.equal(first(long).label, 'Tournament name');
+  } finally {
+    setLang('mn');
+  }
+});
+
+test('what the kind adds: Stableford, the women on the main tee, a cut with no size, the size of a team', () => {
+  const rowOf = (tn: Tournament, label: string) => infoTab(tn, { now: R2, t }).rows.find(r => r.label === label)?.value;
+  assert.equal(rowOf(OPEN({ spScoring: 'stableford' }), 'Онооны систем'), 'Stableford');
+  assert.equal(rowOf(OPEN({ tee: 'blue', spDivisions: 'gender' }), 'Эмэгтэй tee'), 'үндсэн tee-тэй адил');
+  assert.equal(rowOf(OPEN({ tee: 'blue' }), 'Эмэгтэй tee'), undefined);
+  // A tee the tournament has no numbers of its own for is the course list's.
+  assert.equal(rowOf(OPEN({ tee: 'white' }), 'Tee'), 'White · 69.4/127');
+  assert.equal(rowOf(OPEN({ cutAfterRound: 1 }), 'Cut хийх тойрог'), '1-р тойрог');
+  assert.equal(rowOf(OPEN({ cutSize: 8 }), 'Cut хийх тойрог'), undefined);
+  assert.equal(rowOf(OPEN({ cutAfterRound: 'x', cutSize: 8 }), 'Cut хийх тойрог'), undefined);
+  // Match play is not scored in strokes or points.
+  assert.equal(rowOf(CUP(), 'Онооны систем'), undefined);
+  assert.equal(rowOf(SCRAMBLE(), 'Багийн хэмжээ'), '2 хүн');
+  assert.equal(rowOf(SCRAMBLE({ spTeamSize: 4 }), 'Багийн хэмжээ'), '4 хүн (нэг флайт = нэг баг)');
+  assert.equal(rowOf(OPEN(), 'Багийн хэмжээ'), undefined);
+  // The field is counted in people: three teams of two are six.
+  assert.equal(rowOf(SCRAMBLE(), 'Тоглогчид'), '6');
+  // A field still to be filled says how many it takes.
+  assert.equal(rowOf({ id: 'tn_max', format: 'stroke', startDate: '2026-10-03', maxPlayers: 48 }, 'Тоглогчид'), '48');
+});
+
+test('the «Удирдамж»: its text, a picture a phone can draw, or both', () => {
+  const guideOf = (guide: unknown) => infoTab(OPEN({ guide }), { now: R2, t }).guide;
+  assert.deepEqual(guideOf({ text: 'Rules' }), { text: 'Rules', image: null });
+  assert.deepEqual(guideOf({ image: PNG }), { text: '', image: PNG });
+  assert.deepEqual(guideOf({ text: 'Rules', image: SVG }), { text: 'Rules', image: null });
+  for (const none of [undefined, null, {}, { text: '   ' }, { image: SVG }, { image: 'https://ubgolf.club/rules.png' }, 'Rules']) assert.equal(guideOf(none), null, JSON.stringify(none));
+});
+
+test('the facts in English', () => {
+  setLang('en');
+  try {
+    const i = infoTab(FULL(), { now: R2 + 30 * HOUR, t, lang: 'en' });
+    assert.deepEqual(pairs(i.rows), [
+      ['Location', 'Sky Resort Golf Club · Улаанбаатар'],
+      ['Date', 'Aug 21–22'],
+      ['Format', 'Stroke play'],
+      ['Course', 'Sky Resort Golf Club'],
+      ['Tee', 'Blue · 71.9/133'],
+      ['Women’s tee', 'Red (L) · 69.1/122'],
+      ['Par', '72'],
+      ['Holes', '36'],
+      ['Scoring', 'Strokes (to par)'],
+      ['Cut after round', 'Round 1 · top 2'],
+      ['Divisions', 'Men / Women'],
+      ['Field', '4'],
+    ]);
+    assert.equal(i.updated, 'Last updated: Aug 22');
+    assert.equal(infoTab(OPEN({ tee: 'blue', spDivisions: 'gender' }), { now: R2, t, lang: 'en' }).rows.find(r => r.label === 'Women’s tee')?.value, 'same as the main tee');
+    assert.equal(infoTab(SCRAMBLE(), { now: R2, t, lang: 'en' }).rows.find(r => r.label === 'Team size')?.value, '2 players');
+  } finally {
+    setLang('mn');
+  }
+});

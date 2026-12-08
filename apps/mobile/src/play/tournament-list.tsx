@@ -6,10 +6,12 @@
 //
 // Which tournaments stand where, who leads and whose line is whose are V1's
 // rules, shared through @ubgolf/core/tournament-list (src/play/
-// tournaments-model.ts). The screen reads and writes nothing itself: a row
-// opens the tournament's page, which is still V1's.
+// tournaments-model.ts). The screen writes nothing: a row opens the
+// tournament's page — the app's own for one ranked on a board (06), V1's
+// for a match-play cup, whose Match Center the app does not have yet.
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { watchTournaments, type Tournament } from '../data/tournaments';
 import { openV1 } from '../data/web';
 import { getLang, t } from '../i18n';
@@ -18,7 +20,7 @@ import { ChevronDownIcon, ChevronUpIcon } from '../ui/icons';
 import { T, Tag, Tile } from '../ui/kit';
 import { useSlow } from '../ui/use-slow';
 import {
-  tournamentFeed, type BoardLine, type CupLine, type Mark, type MineLine, type Tone, type TournamentRow, type Viewer,
+  tournamentFeed, tournamentId, type BoardLine, type CupLine, type Mark, type MineLine, type Tone, type TournamentRow, type Viewer,
 } from './tournaments-model';
 
 const MARK: Record<Mark, { key: 'tagLive' | 'tnRegOpen' | 'tnSoon' | 'tnFinal'; tone: 'live' | 'navy' | 'outline' | 'plain' }> = {
@@ -38,6 +40,7 @@ const inkOf = (tone: Tone) => (tone === 'under' ? color.red : color.ink);
  * it is looked at again.
  */
 export function TournamentList({ viewer, now, shown }: { viewer: Viewer; now: number; shown: boolean }) {
+  const router = useRouter();
   const [all, setAll] = useState<Tournament[] | null>(null);
   useEffect(() => (shown ? watchTournaments(setAll) : undefined), [shown]);
   // The minute the list was last worked out for: it moves on only while the list is looked at.
@@ -60,12 +63,17 @@ export function TournamentList({ viewer, now, shown }: { viewer: Viewer; now: nu
       </ScrollView>
     );
   }
+  const openRow = (row: TournamentRow) => {
+    const id = tournamentId(row.id);
+    if (row.opens === 'app' && id) router.push({ pathname: '/play/tournament/[id]', params: { id } });
+    else if (row.opens === 'web' && row.path) openV1(row.path).catch(() => {});
+  };
   const nothingNow = feed.live.length + feed.upcoming.length === 0;
   return (
     <ScrollView contentContainerStyle={s.page}>
       {nothingNow && <Tile><T kind="muted">{t(feed.pastCount ? 'tnNoneNow' : 'noTournaments')}</T></Tile>}
-      {feed.live.length > 0 && <Shelf title={t('liveNow')} rows={feed.live} />}
-      {feed.upcoming.length > 0 && <Shelf title={t('upcoming')} rows={feed.upcoming} />}
+      {feed.live.length > 0 && <Shelf title={t('liveNow')} rows={feed.live} onOpen={openRow} />}
+      {feed.upcoming.length > 0 && <Shelf title={t('upcoming')} rows={feed.upcoming} onOpen={openRow} />}
       {feed.pastCount > 0 && (
         <View style={[s.shelf, { paddingBottom: 12 }]}>
           <ShelfHead title={t('tnPast')} count={feed.pastCount} />
@@ -84,7 +92,7 @@ export function TournamentList({ viewer, now, shown }: { viewer: Viewer; now: nu
                     <Text style={s.yearCount}>{group.count}</Text>
                     {open ? <ChevronUpIcon color={color.muted} /> : <ChevronDownIcon color={color.muted} />}
                   </Pressable>
-                  {group.rows?.map((row, j) => <Row key={`${j}:${row.id}`} row={row} first={j === 0} />)}
+                  {group.rows?.map((row, j) => <Row key={`${j}:${row.id}`} row={row} first={j === 0} onOpen={openRow} />)}
                 </View>
               );
             })}
@@ -104,23 +112,22 @@ function ShelfHead({ title, count }: { title: string; count: number }) {
   );
 }
 
-function Shelf({ title, rows }: { title: string; rows: TournamentRow[] }) {
+function Shelf({ title, rows, onOpen }: { title: string; rows: TournamentRow[]; onOpen: (row: TournamentRow) => void }) {
   return (
     <View style={s.shelf}>
       <ShelfHead title={title} count={rows.length} />
-      {rows.map((row, i) => <Row key={`${i}:${row.id}`} row={row} />)}
+      {rows.map((row, i) => <Row key={`${i}:${row.id}`} row={row} onOpen={onOpen} />)}
     </View>
   );
 }
 
 // `first`: the first row under a year, which has the year's own button over it and no line.
-function Row({ row, first = false }: { row: TournamentRow; first?: boolean }) {
+function Row({ row, first = false, onOpen }: { row: TournamentRow; first?: boolean; onOpen: (row: TournamentRow) => void }) {
   const mark = MARK[row.mark];
-  const path = row.path;
   return (
     <Pressable
-      accessibilityRole={path ? 'link' : undefined} accessibilityHint={path ? t('openInWeb') : undefined}
-      disabled={!path} onPress={() => { if (path) openV1(path); }}
+      accessibilityRole={row.opens ? 'link' : undefined} accessibilityHint={row.opens === 'web' ? t('openInWeb') : undefined}
+      disabled={!row.opens} onPress={() => onOpen(row)}
       style={({ pressed }) => [s.row, first && { borderTopWidth: 0 }, pressed && { opacity: 0.7 }]}
     >
       <View style={s.top}>
@@ -134,7 +141,8 @@ function Row({ row, first = false }: { row: TournamentRow; first?: boolean }) {
   );
 }
 
-function You() {
+/** «ТА»: the mark on the member's own name — here, and on a tournament's board (06). */
+export function You() {
   return <View style={s.you}><Text style={s.youText}>{t('you').toUpperCase()}</Text></View>;
 }
 

@@ -1,5 +1,98 @@
 # CHANGELOG_AI.md
 
+## 2026-12-08 (V2: a tournament's page is the app's own)
+
+A tournament's own page (06) in the V2 app — `/play/tournament/[id]`, over
+the «Тоглох» tab's list — is now drawn by the app for a tournament that is
+ranked on a board: stroke play with a field of players or of Scramble
+teams, Stableford, divisions, and a record whose board was typed in. Until
+now a row of the «Тэмцээн» list and a tournament's notice opened V1's
+page. It has the head, three tabs («Тэргүүлэгчид», «Хуваарь»,
+«Мэдээлэл»), the member's own place with the way to their card, the board
+read GROSS or NET with each line's movement and the cut, the organiser's
+partners, the way to the results, and «Мэдэгдэл авах». **One thing on it
+is real**: that switch writes the member's wish on the database V1 uses
+(`tnSubs/`), and the server sends a notice to whoever is listed there when
+a round's draw is published. Everything else only reads. The club's real
+tournaments were not read, and no real wish was written, while it was
+built. Match play is not in it yet: for a cup or a draw of singles the
+page says so and leads to V1's.
+
+- **`packages/core/src/tournament-page.js`, new** — what V1's page works
+  out (`src/app.js`: `tnTabsFor`, `paintTournamentPage`, `tnForBoard`,
+  `tnBoards`, `tnWithDeltas`, `tnThruText`, `renderTnBoard`,
+  `renderTnList`, `tnInfoHTML`, `tnResultsCardHTML`;
+  `src/tournament-media.js`: `tnLogo`, `tnSponsors`, `tnGuide`;
+  `src/media.js`: `validImageData`, `safeLink`), apart from any screen:
+  the tabs a tournament has, the board with each line's movement since
+  the round before, where the cut falls, the member's way to their card,
+  the draw of a round, the facts of «Мэдээлэл», and the pictures and the
+  address a record may carry. `scripts/test-tournament-page.mjs`, new, 54
+  tests, keeps V1's own lines as they stood today and checks the file
+  against them. `scripts/tournament-zoo.mjs`, new: the stand-in
+  tournaments the list's test was written with, moved to a file both
+  tests read (`scripts/test-tournament-list.mjs` takes them from there;
+  its 28 tests are as they were). **V1's pages are not rewired** and
+  behave as before.
+- **Where the shared rule parts from V1's lines, on purpose**: a format,
+  a number of rounds or a handicap that is no such thing is left out,
+  where V1 prints it as it came («NaN нүх», empty brackets); a cut size
+  that is no count draws no line, where V1's list stops on one below
+  zero; the field is counted in people, as on the list; an address a
+  partner carries is read by its letters, without the browser's own
+  parser, which a phone does not have whole, and one that is not plainly
+  a site is refused (V1 takes «mailto:a@b.mn» for a site called b.mn).
+- **In the app** (`apps/mobile`): `src/data/tournaments.ts` —
+  `watchTournament` (the one record, for as long as its page is open),
+  `watchSubscribed` and `setSubscribed` (the member's wish: nothing is
+  tried with no connection; a write that is not answered in ten seconds
+  is reported as slow, and its answer too if that comes after all).
+  `src/play/tournament-model.ts`, new — everything the page shows,
+  worked out from the record, the member and the clock alone, with 58
+  tests. `src/play/tournament-screen.tsx`, new — the screen;
+  `src/app/(tabs)/play/tournament/[id].tsx`, new — its route.
+  `src/ui/use-still.ts`, new — whether the phone asks for less motion or a
+  screen reader is on; what slides on a timer asks it first.
+  `src/play/tournaments-model.ts`, `tournament-list.tsx`: a row opens the
+  app's page for a tournament ranked on a board, V1's for match play.
+  `src/notices/notices-model.ts`, `src/app/(tabs)/account/notices.tsx`: a
+  tournament's notice opens the app's page. `src/i18n/dates.ts`:
+  `clockOrDay` (the hour of a change made today, the day of an older one,
+  the year when it is another). New words in both languages; those V1 has
+  too keep V1's key and text.
+- **Nothing in a record is taken on trust**: an address that cannot be a
+  tournament's key asks the database nothing; a player's or a flight's key
+  goes into one of V1's addresses under the same rule; a picture is drawn
+  only when it is an image written out in the record; names and texts are
+  plain text.
+- **The app's own choices on the page** (each is in
+  `apps/mobile/README.md`, «The tournament's page», with the rest): three
+  tabs until «Флайтууд» is built; a line that is out has «–» for its place
+  and «CUT», «WD» or «DQ» where its holes would be; no round column while
+  the first round is played, and two rounds under the name on a narrow
+  phone; the handicap under a name only where the total was worked out
+  with it; each flight of the draw said in words on a card of its own; a
+  name looked for in the whole field; «Сүүлд шинэчилсэн» as a time of day,
+  where V1 and the design say how long ago; the head, the member's place
+  and the filter row staying in place over the board, with the member's
+  place giving its room to what is found while a name is typed; a name of
+  more than 26 letters set smaller in the head and given whole on
+  «Мэдээлэл»; the partners keeping still under a screen reader as well as
+  under Reduce Motion. «Оноо оруулах» waits for the flight's tee time, as
+  V1's does, and opens on the minute with no reload.
+- **Not in it**: the «Флайтууд» tab, the flight matches of a two-team
+  Scramble, the Match Center (06b), the player's card (07), the results
+  (08) and a tournament's score entry (10) as the app's own, the formats'
+  rulebooks, printing the draw, registering (06c to 06g), and the bottom
+  bar's rolling ball, which is the next step. The questions for the owner
+  are in `TASKS.md` («V2, a tournament's page», «V1 tournament page, found
+  while V2's was built»).
+- **Checked**: V1's suite (1089 tests) and build; the app's tests (421),
+  type check, lint from a scratch copy, the Android bundle; and the screen
+  driven in a browser with the data layer replaced, at 390 and 320 points
+  wide, in both languages, on seventeen stand-in tournaments
+  (`apps/mobile/README.md`, «Not yet»). Not tried on a phone.
+
 ## 2026-12-07 (V2: the tournaments list is the app's own)
 
 The «Тэмцээн» half of the V2 app's «Тоглох» tab (03b) is now a list the

@@ -170,8 +170,8 @@
         until its game starts (before: until a day after), and turning
         it down removes every invitation to that game.
       - On a real phone, still to try: the whole screen — it has marked
-        or removed no real notice yet — the in-app browser behind a
-        tournament's row, and the back gesture.
+        or removed no real notice yet — and the back gesture. (A
+        tournament's row opens the app's own page since 2026-12-08.)
 - [ ] V2, joining a game and leaving it — for the owner to decide
       (2026-12-07; see `apps/mobile/README.md`, «Joining a game and
       leaving it»):
@@ -318,7 +318,8 @@
       «Тэмцээн» half of «Тоглох» is the app's own list, read live — the
       tournaments being played, the ones to come, and the ones that are
       over by year. Nothing on it writes; a row opens the tournament's
-      page in V1.
+      page — the app's own since 2026-12-08 (the entry below), V1's for
+      match play.
       - **A lighter place to read the list from.** The database keeps a
         tournament whole in one place, its cards and its pictures with
         it, so the first time the list is opened the phone is sent every
@@ -350,6 +351,74 @@
       - On a real phone, still to try: all of it — the club's real
         tournaments have not been read from the app, and how long the
         first read takes on a phone's connection is not known.
+- [ ] V2, a tournament's page — for the owner to decide (2026-12-08; see
+      `apps/mobile/README.md`, «The tournament's page»). Built: the page
+      of a tournament ranked on a board is the app's own, read live — the
+      head, «Тэргүүлэгчид», «Хуваарь» and «Мэдээлэл», the member's place
+      and the way to their card, the cut, the partners, «Мэдэгдэл авах».
+      The switch is the one thing on it that writes (the member's own
+      wish, where V1's bell writes it); the rest reads.
+      - **Three tabs, and match play.** «Флайтууд» — every flight's
+        scores, hole by hole — is the next step, and a cup's page is its
+        head with the way to V1's Match Center until 06b is built. So a
+        cup's notice now takes one press more than it did. In this
+        order, or the Match Center first?
+      - **How a line of the board reads.** A line that is out has «–»
+        for its place and «CUT», «WD» or «DQ» where its holes would be,
+        as the design draws it (V1 writes the status in the place). The
+        handicap stands under a name only in a net reading and on a
+        Stableford board (V1: whenever the player has one). There is no
+        round column while the first round is played (V1's «R1» says
+        the total again), and two rounds go under the name on a phone
+        narrower than 360 points. Right?
+      - **Where a withdrawn player stands.** One who keeps a total is
+        sorted among those who missed the cut, by the total — V1's
+        order, kept — so the line can stand above «CUT-ЭЭС ХАСАГДСАН».
+        Should the withdrawn and the disqualified always come last?
+        (The entry «V1 tournament page» below has the code's side.)
+      - **A net total while a round is played** has the whole handicap
+        taken off from the first hole, as on V1's board (its code calls
+        it the club's flat reading). Keep it?
+      - **«Сүүлд шинэчилсэн: 13:24»** gives the time of day, and the day
+        for an older change; V1 and the design say how long ago («2m»).
+        Which?
+      - **What stays in place.** The head, the tabs, «Таны байр» and the
+        filter row do not scroll away; the board moves under them, and
+        «Таны байр» gives its room to what is found while a name is
+        typed. On a short phone that leaves the board few lines. Best
+        decided after a try on a real phone.
+      - **«Оноо оруулах».** It is there after the member's round is in
+        too, as on V1's page; until the flight's tee time it waits and
+        reads «Оноо оруулах · 14:10-д нээгдэнэ» (V1: «Оноо оруулах —
+        14:10»); on a narrow phone, and while it waits, it goes under
+        the member's numbers at full width. Right?
+      - **A name is looked for in the whole field**, whichever division
+        is shown (V1: in the one shown). And where there is nothing
+        else to choose — no NET, no divisions — the filter row is the
+        search field itself.
+      - **The head.** A name takes up to three lines and is set smaller
+        when it is long; one of more than 26 letters is also given
+        whole on «Мэдээлэл». A team event says «2 хүний баг» beside its
+        format. As it should be?
+      - **Words.** «Флайт», «Tee», «Пар» and the number first («1-р
+        флайт», «10-р нүхнээс»), where V1's page says «Групп», «Тий»,
+        «PAR»; the results line reads «2-р тойргийн байдлаар» (the
+        design: «R2-ийн дараах байдал»); «Хуваарь» names no round in a
+        tournament of one; a tournament that is not found has «Буцах».
+      - **The partners and the switch.** The partners are plaques that
+        take turns, V1's way, where the design draws one banner; they
+        keep still under a screen reader as well as under Reduce
+        Motion, and the dots under them are not buttons. «Мэдэгдэл
+        авах» is the phone's own switch in the brand's colours, where
+        the design draws one of its own.
+      - **Back from a page a notice opened** leads to the «Тоглох»
+        tab's list — its «Тоглолт» half — as it does from a game a
+        notice opened. To the notices instead? To the «Тэмцээн» half?
+      - **The «Удирдамж» picture** is shown at its own shape and cannot
+        be made larger yet.
+      - On a real phone, still to try: all of it — no real tournament
+        has been read from the app and no real wish written. What to
+        look at first is listed at the end of the README's section.
 - [ ] V1 add, remove and invite, found while V2's were built (2026-12-07;
       V1 left as it is). Decide whether V1 follows V2:
       - «+ Нэмэх» seats a member who plays another game within two
@@ -423,6 +492,35 @@
         «3 баг тэнцсэн».
       - `registerOpen` is read (`tnStateLabel`) and set by no page, so
         «Бүртгэл нээлттэй» can only come from a record edited by hand.
+- [ ] V1 tournament page, found while V2's was built (2026-12-08; V1
+      left as it is). Decide whether V1 follows V2:
+      - The comment over `rankEntries`
+        (`packages/core/src/tournament-sheet.js`, which V1 and V2 both
+        rank by) promises three tiers — a standing, missed the cut,
+        then withdrawn and disqualified — and the sort has two: a
+        withdrawn or disqualified line that keeps a total is sorted
+        among those who missed the cut, by the total. Either the order
+        or the comment is to change.
+      - `tnSponsors` stands twice in each dictionary of `src/i18n.js`,
+        and the later one is the one read: «Ивээн тэтгэгчид»,
+        "Sponsors". The first — «Хамтрагч байгууллагууд», "Partners" —
+        is never shown, on the page or over the admin's form.
+      - A partner's address typed as «mailto:a@b.mn» is taken for a
+        site called b.mn (`safeLink` in `src/media.js` hands the text
+        to the browser's parser). V2 reads an address by its letters
+        and refuses that one.
+      - A name is looked for in the division shown; under «БҮГД» in
+        all. V2 looks in the whole field whichever is shown.
+      - A number of rounds that is no number reads «NaN нүх» under a
+        tournament's name, and a handicap kept as an empty text puts
+        empty brackets beside a player in the draw. V2 leaves both out.
+      - A cut size below zero stops the board from being drawn while
+        the cut is ahead (`renderTnList` reads a line that is not
+        there). The admin's form asks for 1 or more but saves the
+        number as it was typed. V2 draws no cut line for such a
+        number.
+      - Whose line is the member's goes by `tnIsMe` on the page too
+        (the entry «V1 tournaments» above).
 - [ ] V1 booking money, found while V2's was built (2026-12-07; V1 left
       as it is). Decide whether V1 follows V2:
       - V1 asks the club again two and a half seconds after the number

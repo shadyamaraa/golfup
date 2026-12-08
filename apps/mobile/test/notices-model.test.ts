@@ -88,13 +88,13 @@ test('a row says what its leading notice carries, and nothing it does not', () =
 
 // ---- Where a row leads ----
 
-test('a row leads to its game in the app, to the tournament or the page on the web, or nowhere', () => {
+test('a row leads to its game or its tournament in the app, to a page on the web, or nowhere', () => {
   const rows = rowsOf(list(DESIGN, DESIGN_GAMES));
   const target = (id: string) => rows.find(r => r.ids.includes(id))!.target;
   assert.deepEqual(target('j1'), { to: 'game', id: 'g_sky' });
   assert.deepEqual(target('n1'), { to: 'game', id: 'g_fri' });
-  assert.deepEqual(target('t1'), { to: 'web', path: '/tournament/tn_1_abcd' });
-  assert.deepEqual(target('m1'), { to: 'web', path: '/tournament/tn_2_efgh' });
+  assert.deepEqual(target('t1'), { to: 'tournament', id: 'tn_1_abcd' });
+  assert.deepEqual(target('m1'), { to: 'tournament', id: 'tn_2_efgh' });
   assert.deepEqual(target('c1'), { to: 'web', path: '/coaching' });
   // A cancelled game has no page left.
   assert.equal(target('d1'), null);
@@ -108,7 +108,11 @@ test('a link is taken only when it is a page of the app, an id only when it can 
   assert.equal(words({ tnId: '../admin' }), null);
   assert.equal(words({ tnId: 'a/b' }), null);
   assert.equal(words({ tnId: 42 }), null);
-  assert.deepEqual(words({ tnId: 'tn_1_ab', link: '#/coaching' }), { to: 'web', path: '/tournament/tn_1_ab' });
+  assert.deepEqual(words({ tnId: 'tn_1_ab', link: '#/coaching' }), { to: 'tournament', id: 'tn_1_ab' });
+  // A tournament's id is held to the rule a game's is.
+  for (const bad of ['a.b', 'a#b', '__proto__', 'constructor', 'x'.repeat(81), '']) {
+    assert.equal(words({ tnId: bad }), null, JSON.stringify(bad));
+  }
   // A game's id that could address another place is no game's id.
   const plain = (gameId: unknown) => rowsOf(list([{ id: 'p', type: 'new_game', gameId, createdAt: now - 1 }]))[0].target;
   assert.deepEqual(plain('g_1_ab'), { to: 'game', id: 'g_1_ab' });

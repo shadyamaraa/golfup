@@ -99,6 +99,24 @@ export function dayRange(start: string | undefined, end: string | undefined, lan
   return sameMonth ? `${monthDay(first, lang)}–${last.getDate()}` : `${monthDay(first, lang)} – ${monthDay(last, lang)}`;
 }
 
+/**
+ * When something last changed, in the fewest words: the time of day when it
+ * was today («16:05»), the day when it was not («5-р сарын 14»), and the
+ * year with it when that is another one («2025 оны 5-р сарын 14»). '' for
+ * what is no moment.
+ */
+export function clockOrDay(ms: unknown, now: Date, lang: Lang = 'mn'): string {
+  if (typeof ms !== 'number' || !Number.isFinite(ms) || ms <= 0) return '';
+  const d = new Date(ms);
+  if (isNaN(d.getTime())) return '';
+  const two = (n: number) => String(n).padStart(2, '0');
+  if (d.getFullYear() !== now.getFullYear()) {
+    return lang === 'en' ? `${monthDay(d, lang)}, ${d.getFullYear()}` : `${d.getFullYear()} оны ${monthDay(d, lang)}`;
+  }
+  const today = d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  return today ? `${two(d.getHours())}:${two(d.getMinutes())}` : monthDay(d, lang);
+}
+
 // «дэх» after a number said with front vowels — нэг, дөрөв, ес, and the tens
 // дөч, ер — and «дахь» after every other: хоёр, гурав, тав, арав, хорь …
 const takesDeh = (n: number) => {

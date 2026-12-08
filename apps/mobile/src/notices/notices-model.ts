@@ -109,13 +109,18 @@ function kindOf(n: AnyNotice): NoticeKind {
   return noticeHasOwnWords(n) || text(n.title) ? 'words' : 'other';
 }
 
-/** Where a row leads: a game's page in the app, or a page that is still V1's (a tournament, coaching). */
-export type NoticeTarget = { to: 'game'; id: string } | { to: 'web'; path: string } | null;
+/**
+ * Where a row leads: a game's page or a tournament's in the app, or a page
+ * that is still V1's (coaching). A notice does not say what kind of
+ * tournament its own is, so every one leads to the app's page — which, for
+ * match play, is the way on to V1's Match Center.
+ */
+export type NoticeTarget = { to: 'game'; id: string } | { to: 'tournament'; id: string } | { to: 'web'; path: string } | null;
 
 function targetOf(n: AnyNotice, kind: NoticeKind): NoticeTarget {
   if (kind === 'words') {
     const tournament = safeId(n.tnId);
-    if (tournament) return { to: 'web', path: `/tournament/${tournament}` };
+    if (tournament) return { to: 'tournament', id: tournament };
     const page = noticePage(n);
     return page ? { to: 'web', path: page.slice(1) } : null;
   }

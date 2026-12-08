@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { briefDay, dayRange, daysAway, dayHeading, dayLine, nthDay, pastDayLine, shortDay } from '../src/i18n/dates.ts';
+import { briefDay, clockOrDay, dayRange, daysAway, dayHeading, dayLine, nthDay, pastDayLine, shortDay } from '../src/i18n/dates.ts';
 
 const words = { today: 'Өнөөдөр', tomorrow: 'Маргааш' };
 const now = new Date('2026-05-15T08:00:00');   // a Friday
@@ -110,4 +110,29 @@ test('a day counted from the first: «дэх» after нэг, дөрөв and ес
     '11 дэх өдөр', '14 дэх өдөр', '20 дахь өдөр', '39 дэх өдөр', '40 дэх өдөр', '90 дэх өдөр', '100 дахь өдөр', '140 дэх өдөр',
   ]);
   assert.equal(nthDay(2, 'en'), 'Day 2');
+});
+
+test('when something last changed: the time when it was today, the day when it was not, the year with it when that is another', () => {
+  const at = (s: string) => new Date(s).getTime();
+  assert.equal(clockOrDay(at('2026-05-15T07:05:00'), now), '07:05');
+  assert.equal(clockOrDay(at('2026-05-15T00:00:00'), now), '00:00');
+  assert.equal(clockOrDay(at('2026-05-15T23:59:00'), now), '23:59');
+  assert.equal(clockOrDay(at('2026-05-14T23:59:00'), now), '5-р сарын 14');
+  // The same day of another month is not today.
+  assert.equal(clockOrDay(at('2026-04-15T07:05:00'), now), '4-р сарын 15');
+  assert.equal(clockOrDay(at('2026-12-07T07:05:00'), now), '12-р сарын 7');
+  // Nor is the same day of another year.
+  assert.equal(clockOrDay(at('2025-05-15T07:05:00'), now), '2025 оны 5-р сарын 15');
+  assert.equal(clockOrDay(at('2025-12-31T23:59:00'), now), '2025 оны 12-р сарын 31');
+});
+
+test('when something last changed, in English', () => {
+  const at = (s: string) => new Date(s).getTime();
+  assert.equal(clockOrDay(at('2026-05-15T07:05:00'), now, 'en'), '07:05');
+  assert.equal(clockOrDay(at('2026-05-14T23:59:00'), now, 'en'), 'May 14');
+  assert.equal(clockOrDay(at('2025-12-31T23:59:00'), now, 'en'), 'Dec 31, 2025');
+});
+
+test('what is no moment is not written at all', () => {
+  for (const no of [undefined, null, '', '2026-05-15', 0, -1, NaN, Infinity, 9e15, {}, []]) assert.equal(clockOrDay(no, now), '', String(no));
 });

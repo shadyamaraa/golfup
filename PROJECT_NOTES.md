@@ -280,6 +280,30 @@ Everything is in `docs/course-map.md`.
   It reads `tournaments/` whole, as V1's home does — a tournament's
   pictures are kept in its record — once, the first time the list is
   opened, and stays listening while the app runs.
+- V2's page of a tournament goes by `packages/core/src/tournament-page.js`:
+  the tabs a tournament has, the board with each line's movement since the
+  round before, where the cut falls, the member's way to their card, the
+  draw of a round, the facts of «Мэдээлэл», and the pictures and the
+  address a record may carry — V1's steps (`src/app.js`: `tnTabsFor`,
+  `paintTournamentPage`, `tnForBoard`, `tnBoards`, `tnWithDeltas`,
+  `tnThruText`, `renderTnBoard`, `renderTnList`, `tnInfoHTML`,
+  `tnResultsCardHTML`; `src/tournament-media.js`: `tnLogo`, `tnSponsors`,
+  `tnGuide`; `src/media.js`: `validImageData`, `safeLink`) written out
+  apart from any screen. V1's page still carries its own lines: change
+  one, change the other — `scripts/test-tournament-page.mjs` holds V1's
+  lines, over the stand-in tournaments of `scripts/tournament-zoo.mjs`,
+  which the list's test reads too. V2 parts from them on purpose in four
+  places (`apps/mobile/README.md`, «The tournament's page»): a format, a
+  number of rounds or a handicap that is no such thing is left out; a cut
+  size that is no count draws no line; the field is counted in people; a
+  partner's address is read by its letters, without the browser's parser,
+  and more strictly. The app's page is for a
+  tournament ranked on a board — match play's is still V1's — and reads
+  its one record (`tournaments/{id}`) for as long as it is open. **One
+  thing on it is real**: «Мэдэгдэл авах» writes the member's wish at
+  `tnSubs/{tournament}/{member}`, where V1's bell writes it, and the
+  server sends its notices to whoever is listed there — never try it
+  against a real tournament.
 - A member's notices go by one set of rules,
   `packages/core/src/notices.js`: a notice about a game is over when the
   game starts; several about one game are one row, led by the one that
