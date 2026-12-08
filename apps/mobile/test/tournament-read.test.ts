@@ -13,6 +13,7 @@ import { setLang, t } from '../src/i18n/index.ts';
 import { flightPage, flightsTab } from '../src/play/flights-model.ts';
 import { matchPage, matchSchedule, matchTab } from '../src/play/match-model.ts';
 import { cardShare, cardStats, playerCard } from '../src/play/player-card-model.ts';
+import { resultsPage, resultsShare } from '../src/play/results-model.ts';
 import { boardTab, infoTab, pageHead, scheduleTab, underBoard, type PageViewer } from '../src/play/tournament-model.ts';
 import { tournamentFeed } from '../src/play/tournaments-model.ts';
 
@@ -98,7 +99,7 @@ const ADMIN: PageViewer = { id: 'u_adm', role: 'admin' };
 
 // ---- Every screen that shows a tournament ----
 
-/** What the models of the list, the page and its tabs, a flight's page, a card's and a match's hand over for one tournament. */
+/** What the models of the list, the page and its tabs, a flight's page, a card's, a match's and the results' hand over for one tournament. */
 function everyScreen(tn: Tournament, viewer: PageViewer, now: number) {
   const words = { t, lang: 'mn' as const };
   const head = pageHead(tn, { now, ...words });
@@ -125,6 +126,12 @@ function everyScreen(tn: Tournament, viewer: PageViewer, now: number) {
     matches: matchTab(tn, { viewer, now, ...words }),
     matchSchedule: matchSchedule(tn, { viewer, now, ...words }),
     matchPages: [...own(tn.mp?.matches), 'm_none'].map(matchId => matchPage(tn, { viewer, matchId, now, ...words })),
+    // The results while it is played and a month on, when it is over: on a phone with room for the rounds' columns and
+    // on one without, a page of the table at a time and the whole of it; and what sharing them says.
+    results: [now, now + 30 * 24 * HOUR].map(when => [
+      [390, 320].map(width => [2, undefined].map(limit => resultsPage(tn, { viewer, now: when, width, limit, ...words }))),
+      resultsShare(tn, 'https://ubgolf.club', { now: when, t }),
+    ]),
   };
 }
 

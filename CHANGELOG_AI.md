@@ -1,5 +1,122 @@
 # CHANGELOG_AI.md
 
+## 2026-12-08 (V2: a tournament's results, 08)
+
+«Үр дүн» on a tournament's page opens the results in the V2 app now
+(`/play/results/[id]`): who won, or who leads while it is played; a
+board's tables with each round, the total and the strokes; the field's
+statistics; a cup's two teams and every session with its matches; a draw
+of singles' standings; the partners; and a button that shares the result
+in words. Until now the row led to V1's page, which the app's page still
+links to for the sheet to print, its QR code and the picture. The page
+only reads — the tournament's one record, which its page reads already.
+The club's real tournaments were not read while it was built.
+
+- **`packages/core/src/tournament-results.js`, new** — what V1's model
+  works out (`src/tournament-results.js`: `tnResultModel`), apart from any
+  screen: what kind of results a tournament has (`resultsKind`); a team
+  line's members (`lineMembers`); and the results themselves
+  (`tnResults`) — a board's lines in the order a table of results stands
+  in (those with a place, those who missed the cut, those who are out,
+  those with nothing in), who leads it or won it, and the field's
+  numbers; a cup's two teams, when it is over and who took it, and every
+  session with its matches; a draw's standings and who heads them. The
+  ranking stays the tournaments list's (`tnBoards`), a match the Match
+  Center's card, the points `matchplay.js`'s, which V1 reads too.
+  `scripts/test-tournament-results.mjs`, new, 29 tests, runs V1's model
+  beside the file and holds the two to the same answer but for the
+  partings; it is in `test:mp`. **V1's sheet is not rewired** and behaves
+  as before.
+- **Where the shared rule parts from V1's model, on purpose** (the head
+  of the file names each): which results a tournament has is the
+  tournaments list's choice, so match play with nothing drawn has the
+  board its record holds; a tournament still to come has no results; a
+  cup has a winner once it is over — the tournament closed, or every
+  point in — and until then a side is ahead; every point is in on the
+  cup's last day, with every ordinary match decided and no session
+  waiting for its draw, or once a playoff is drawn; the playoff's session
+  has no score; a session nobody is drawn in is left out; and a record is
+  read past what it should not hold.
+- **`packages/core/src/tournament-match.js`**: `mcCards`, every match as
+  the Match Center's card, for the results to lay out session by session;
+  one more test in `scripts/test-tournament-match.mjs` (36).
+  `scripts/test-tournament-record.mjs` hands the results' rules the
+  records with one place wrong that the other rules of the tournament
+  pages are handed.
+- **In the app** (`apps/mobile`): `src/play/results-model.ts`, new —
+  everything the page shows, worked out from the record, the member and
+  the screen's width alone: the header and the head, who won, each table
+  with its columns and how wide they are, the statistics, a cup's teams
+  and sessions, a draw's standings, what a page with nothing yet says,
+  and the words the results are shared by; 22 tests.
+  `src/play/results-screen.tsx`, new — the page;
+  `src/app/(tabs)/play/results/[id].tsx`, new — its route.
+  `src/play/tournament-model.ts`: the «Үр дүн» row carries the way to
+  the app's page (`resultsRoute`), says how far the results have got
+  (`resultsStage`: «2-р тойргийн байдлаар», and «Явагдаж байна» where
+  there is no round to count) and that they can be shared, where it said
+  «зураг болгож хуваалцах»; the sponsors are worked out by themselves
+  (`sponsorsOf`), for both pages; one more test.
+  `src/play/match-model.ts` hands the results a match's row and a
+  player's record (`rowOf`, `recordLine`, as they were).
+  `src/play/tournament-screen.tsx`, `src/play/match-view.tsx`: the row
+  opens the app's page, and no longer carries the mark of a link that
+  leaves the app. `src/ui/icons.tsx`: the cup beside who won.
+  `test/tournament-read.test.ts` hands the results' model the records
+  with one place wrong that it hands the other screens' models. Thirteen
+  new words in both languages.
+- **The app's own choices** (each is in `apps/mobile/README.md`, «The
+  results (08)», with the rest). The design's doing: the head without the
+  city; a table of the place, the name, the rounds, the total and the
+  strokes, with no handicap beside a name, no net column and no column
+  for the holes played; a dash for a line with no place, and «WD» or «DQ»
+  where its total would be; the statistics as four figures and a line for
+  each round finished. The screen's own: the rounds have columns while a
+  name keeps a hundred points beside them, and stand under the name
+  otherwise; only the rounds the field has got to are shown; how far
+  round a line is stands under its name; the strokes under a leader's
+  total wait until the leader is home; two level in first place are each
+  named with their own members; a board in points is headed
+  «Stableford»; a cup's and a draw of singles' results, which the design
+  does not draw, are laid out the same way; a cup with every point in
+  reads «Дууссан» before anybody closes the tournament; a table is shown
+  twenty lines at a time; the results are shared as a few lines and a
+  link, where V1 shares a picture.
+- **Not in it**: the results as a picture, the sheet to print and its QR
+  code, which are V1's page behind «Вебээр нээх»; a net reading of the
+  board; special prizes, which no record holds. The questions for the
+  owner are in `TASKS.md` («V2, a tournament's results», «V1 results
+  page, found while V2's was built» — V1's sheet names a cup's winner
+  from its first point, and calls a cup complete between two sessions).
+- **The tests held to account**: the shared rule was changed on purpose
+  in 133 places, one at a time, and a test failed for 132; the one left
+  looks for eagles and birdies on a course with no pars, where no hole is
+  marked as either. Of 213 such changes to the page's model every one made
+  a test fail, and of 29 to the changed parts of the tournament's model 28
+  — the one left cannot be told apart, a draw of singles having its row
+  only once it is over.
+- **Checked**: V1's suite (1239 tests) and build; the app's tests (571),
+  type check, lint from a scratch copy, the Android bundle; and the page
+  driven in a browser with the data layer replaced, beside the design, at
+  390, 360 and 320 points wide in Mongolian and at 390 and 320 in English,
+  as a member in the field, members who are not and an admin, on
+  forty-seven stand-in tournaments — twenty-nine ranked on a board,
+  fourteen cups, four draws of singles (`apps/mobile/README.md`, «The
+  results (08)», names them and what was pressed). The screens this step
+  left alone — the tournaments list, a board's page, the flights, a
+  flight's page, the Match Center, a match's page, the Scorecard — were
+  shot from the commit before and from this one, 328 pictures of each: the
+  same, but for the «Үр дүн» row (92 pictures: its second line, its mark,
+  and at 320 points what stands under it, twelve points higher where the
+  line no longer turns). The player's card, 96 pictures of each: the same.
+  (The bottom bar's edge comes out some ninety pixels different from one
+  shot to the next of the same build, and was not counted.) The results'
+  rules and the page's model went through the records with one place
+  wrong as the rest do, 141,405 of them: none stopped, none ran without an
+  end. Not tried on a phone.
+- V1's pages are not touched; `package.json` gains the new test in
+  `test:mp`.
+
 ## 2026-12-08 (V2: a player's card in a tournament, 07)
 
 A line of a tournament's board, and a line of the totals on a flight's

@@ -5,7 +5,7 @@
 // file turns them into what the screen draws: the navy head, the board's
 // rows, the strip with the member's own place, the flights of a round, the
 // rows of the «Мэдээлэл» tab, the sponsors and where each link leads — a
-// player's card (07) among them, the app's own page.
+// player's card (07) and the results (08) among them, the app's own pages.
 //
 // The page is the app's own for every kind of tournament. What is ranked on
 // a board — stroke play, Stableford, the team formats — is this file's. A
@@ -21,6 +21,7 @@ import {
   tnFacts, tnGuide, tnInfo, tnLogo, tnSchedule, tnSponsors, tnTabs,
 } from '@ubgolf/core/tournament-page';
 import { MOST_KEY_LETTERS } from '@ubgolf/core/tournament-record';
+import { resultsKind } from '@ubgolf/core/tournament-results';
 import { isCut, noStanding, userNameKeys } from '@ubgolf/core/tournament-sheet';
 import type { Tournament } from '../data/tournaments.ts';
 import type { Key } from '../i18n/index.ts';
@@ -124,7 +125,19 @@ export function scorePath(id: unknown, door: { pid: unknown; round: number; gid:
   return tn && p ? `/spscore/${tn}/${p}` : null;
 }
 
-/** V1's page of a tournament's results, where one is shared as a picture until the app has its own (08). */
+export type ResultsRoute = { pathname: '/play/results/[id]'; params: { id: string } };
+
+/** A tournament's results in the app (08). null for an id that could not stand in an address. */
+export function resultsRoute(id: unknown): ResultsRoute | null {
+  const tn = tournamentId(id);
+  return tn ? { pathname: '/play/results/[id]', params: { id: tn } } : null;
+}
+
+/**
+ * V1's page of a tournament's results, which anyone can open: where a shared
+ * result's link leads, and where the results are printed, carry their QR code
+ * and are shared as a picture.
+ */
 export function resultsPath(id: unknown): string | null {
   const tn = tournamentId(id);
   return tn ? `/tnresult/${tn}` : null;
@@ -136,7 +149,7 @@ export function resultsPath(id: unknown): string | null {
 // pages draw one); React Native's Image does not, so there it gives way to
 // the name beside it.
 const DRAWABLE = /^data:image\/(png|jpeg|webp|gif);base64,/;
-const drawable = (v: unknown): string | null => (typeof v === 'string' && DRAWABLE.test(v) ? v : null);
+export const drawable = (v: unknown): string | null => (typeof v === 'string' && DRAWABLE.test(v) ? v : null);
 
 // ---- The head ----
 
@@ -189,7 +202,8 @@ export type PageHead = {
   tabs: Tab[];
 };
 
-const formatText = (f: { format: string; formatKey: string | null }, t: T) => (f.formatKey ? t(f.formatKey as Key) : f.format);
+/** A format by the word the app has for it, or as the record wrote it. */
+export const formatText = (f: { format: string; formatKey: string | null }, t: T) => (f.formatKey ? t(f.formatKey as Key) : f.format);
 
 type CoreSide = { name: unknown; short: unknown; color: unknown; logo: unknown; points: number; ahead: boolean };
 type CoreBoard = {
@@ -438,7 +452,7 @@ export type BoardAsk = Words & {
 };
 
 const divisionShort = (d: unknown, t: T) => (d === 'female' ? t('tnDivShortFemale') : d === 'male' ? t('tnDivShortMale') : '');
-const divisionLong = (d: unknown, t: T) => (d === 'female' ? t('genderFemale') : d === 'male' ? t('genderMale') : '');
+export const divisionLong = (d: unknown, t: T) => (d === 'female' ? t('genderFemale') : d === 'male' ? t('genderMale') : '');
 
 function doorOf(tn: Tournament, viewer: PageViewer, now: number, t: T): Door | null {
   const d = viewer?.id ? scoreDoor(tn, viewer.id, now) as { pid: string; round: number; gid: string | null; teeTime: string | null } | null : null;
@@ -582,8 +596,8 @@ export type Sponsor = { key: string; name: string; logo: string | null; link: st
 
 export type UnderBoard = {
   sponsors: Sponsor[];
-  /** The «Үр дүн» row: V1's page of results, where a result is shared as a picture. */
-  results: { path: string; sub: string } | null;
+  /** The «Үр дүн» row: the results' own page (08), and how far they have got. */
+  results: { route: ResultsRoute; sub: string } | null;
   /** Whether a member can ask to be told of the tournament's news: not once it is over. */
   canSubscribe: boolean;
   /** What that wish brings (V1: spSubOn, mpSubOn): a round's draw when it is published, and in match play each match as it finishes. */
@@ -591,26 +605,42 @@ export type UnderBoard = {
 };
 
 /**
- * What stands under the board — and under a match-play tournament's matches:
- * the sponsors in the organiser's order, the way to the results once there
- * is somebody to name, and whether the wish to be told is still worth making.
- *
- * A sponsor's mark that a phone cannot draw (an SVG) gives way to the name;
- * one with neither is left out.
+ * How far a tournament's results have got, in a word: «Албан ёсны дүн» once
+ * it is over and «Удахгүй» before it; while it is played, the round a board
+ * has got to — «2-р тойргийн байдлаар» — and «Явагдаж байна» where there is
+ * no round to count: a tournament of one round, and matches.
  */
-export function underBoard(tn: Tournament, state: State, { t }: Words): UnderBoard {
-  const sponsors = (tnSponsors(tn) as { name: string; logo: string | null; link: string | null }[])
+export function resultsStage(tn: Tournament, state: State, board: boolean, t: T): string {
+  if (state !== 'live') return t(state === 'final' ? 'tnFinal' : 'tnSoon');
+  return board && tnRounds(tn) > 1 ? t('tnResultsAsOf', { n: tnRound(tn) }) : t('liveNow');
+}
+
+/**
+ * The sponsors, in the organiser's order. A sponsor's mark that a phone
+ * cannot draw (an SVG) gives way to the name; one with neither is left out.
+ */
+export function sponsorsOf(tn: Tournament): Sponsor[] {
+  return (tnSponsors(tn) as { name: string; logo: string | null; link: string | null }[])
     .map((s, i) => ({ key: `${i}:${s.name}`, name: s.name, logo: drawable(s.logo), link: s.link }))
     .filter(s => s.logo || s.name);
+}
+
+/**
+ * What stands under the board — and under a match-play tournament's matches:
+ * the sponsors, the way to the results once there is somebody to name, and
+ * whether the wish to be told is still worth making.
+ */
+export function underBoard(tn: Tournament, state: State, { t }: Words): UnderBoard {
   const kind = mcKind(tn) as 'cup' | 'singles' | null;
-  const path = hasResults(tn, state) ? resultsPath(tn.id) : null;
-  const results = path ? {
-    path,
+  const route = hasResults(tn, state) ? resultsRoute(tn.id) : null;
+  // What the results are of is the results' own to say: a cup with no match drawn has the board its record holds.
+  const of = resultsKind(tn) as 'board' | 'cup' | 'singles';
+  const results = route ? {
+    route,
     // A cup's results are its two teams and each session's matches, as the design says; anything else is ranked.
-    sub: kind === 'cup' ? t('mpResultsSub')
-      : say(state === 'final' ? t('tnFinal') : t('tnResultsAsOf', { n: tnRound(tn) }), t('tnAsPicture')),
+    sub: of === 'cup' ? t('mpResultsSub') : say(resultsStage(tn, state, of === 'board', t), t('tnShareSub')),
   } : null;
-  return { sponsors, results, canSubscribe: canSubscribe(state) as boolean, subscribeSub: t(kind ? 'mpSubOn' : 'spSubOn') };
+  return { sponsors: sponsorsOf(tn), results, canSubscribe: canSubscribe(state) as boolean, subscribeSub: t(kind ? 'mpSubOn' : 'spSubOn') };
 }
 
 // ---- The draw ----

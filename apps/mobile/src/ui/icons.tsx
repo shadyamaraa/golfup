@@ -102,6 +102,17 @@ export const ExternalIcon = ({ size = 18, color }: P) => (
 export const SignOutIcon = ({ size = 18, color }: P) => (
   <Svg {...base(size)} aria-hidden><Path d="M14 4h5v16h-5" {...line(color)} /><Path d="M4 12h10" {...line(color)} /><Path d="M10 8l4 4-4 4" {...line(color)} /></Svg>
 );
+// A tournament's results (08): the cup beside who won, as on the design canvas.
+export const TrophyIcon = ({ size = 22, color }: P) => (
+  <Svg {...base(size)} aria-hidden>
+    <Path d="M8 4h8v5a4 4 0 0 1-8 0z" {...line(color, 1.75)} />
+    <Path d="M8 6H5v1a3 3 0 0 0 3 3" {...line(color, 1.75)} />
+    <Path d="M16 6h3v1a3 3 0 0 1-3 3" {...line(color, 1.75)} />
+    <Path d="M12 13v4" {...line(color, 1.75)} />
+    <Path d="M8 20h8" {...line(color, 1.75)} />
+    <Path d="M9.5 20v-1.5a2.5 2.5 0 0 1 5 0V20" {...line(color, 1.75)} />
+  </Svg>
+);
 
 // The sky over a game (04): the seven drawings V1 has for it (src/icons.js,
 // wx-*), so a forecast looks the same in both apps. The names are the ones

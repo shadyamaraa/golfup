@@ -359,9 +359,9 @@
       and the way to their card, the cut, the partners, «Мэдэгдэл авах».
       The switch is the one thing on it that writes (the member's own
       wish, where V1's bell writes it); the rest reads. («Флайтууд»,
-      match play and a player's card came after it: the entries «V2, a
-      tournament's flights», «V2, the Match Center» and «V2, a player's
-      card» below.)
+      match play, a player's card and the results came after it: the
+      entries «V2, a tournament's flights», «V2, the Match Center», «V2, a
+      player's card» and «V2, a tournament's results» below.)
       - **How a line of the board reads.** A line that is out has «–»
         for its place and «CUT», «WD» or «DQ» where its holes would be,
         as the design draws it (V1 writes the status in the place). The
@@ -494,11 +494,13 @@
       - **The players' records unfold where they stand** («Тоглогчийн
         статистик»), as V1's do; the design draws the row with an arrow, as
         though to a page of its own. A page?
-      - **«Үр дүн» and sharing.** The row leads to V1's results page (08 is
-        not built), and a cup has it as soon as it is being played, as on
-        V1's page. Sharing a player's result as a picture — the design's
-        button on the member's line, V1's beside every player — is not
-        built. With 08?
+      - **«Үр дүн» and sharing.** The row leads to the results' own page
+        now (08: the entry «V2, a tournament's results» below), and a cup
+        has it as soon as it is being played, as on V1's page. Sharing a
+        player's result as a picture — the design's button on the member's
+        line, V1's beside every player — is not built: the results are
+        shared whole, in words. A player's own result too, and as a
+        picture?
       - **Each format's rules** are on V1's page alone; «Мэдээлэл» says so
         on «Вебээр нээх». In the app as well?
       - **«Өмнөх тэмцээнүүд»** stands under a cup only — a draw of singles
@@ -561,8 +563,9 @@
       - **What «Миний үр дүн» shares.** A few lines — the name and the
         tournament, the place and the total, the hashtags — and a link
         that opens the card on V1's site. V1 shares a picture it draws of
-        the result. A picture in the app too? It would be drawn with the
-        results (08), where V1's picture lives.
+        the result. A picture in the app too? The results (08) are shared
+        in words as well; V1's picture of them is on V1's page, behind
+        «Вебээр нээх».
       - **Whose button says «Миний үр дүн».** The member's own card and
         their team's; anybody else's says «Хуваалцах». V1 says «Миний үр
         дүн» on every card. Right?
@@ -600,6 +603,70 @@
         button from five or so, and on a phone 320 points wide the three
         choices of the statistics tab already do not: the row slides
         sideways. Best decided after a try on a real phone.
+      - On a real phone, still to try: all of it — no real tournament has
+        been read from the app. What to look at first is listed at the end
+        of the README's section.
+- [ ] V2, a tournament's results — for the owner to decide (2026-12-08;
+      see `apps/mobile/README.md`, «The results»). Built: the page behind
+      «Үр дүн» on a tournament's page — who won or who leads, a board's
+      tables, the field's statistics, a cup's teams and its sessions, a
+      draw of singles' standings, the partners, sharing — as the design
+      draws 08. It only reads.
+      - **A cup's results and a draw of singles' have no design.** 08
+        draws a board's. A cup's are laid out the same way here: the two
+        teams and their points where the champions stand, then every
+        session with its score and its matches, which are the Match
+        Center's rows and open a match's page. A draw's: who heads it,
+        then the standings. As they should be?
+      - **When a cup is over.** Here: when the tournament is closed, or
+        when every point is in — every match decided on the cup's last
+        day with no session waiting for its draw, or a playoff drawn.
+        From then the side with more points is «Ялагч» and the page's
+        header reads «Үр дүн · Дууссан», though nobody has closed the
+        tournament yet; until then the side ahead is «Тэргүүлж байна».
+        Right? And should the Match Center's head (06b) say «Дууссан» the
+        same way? It goes by the tournament's days.
+      - **A cup closed with a match unfinished** names the side with more
+        points its winner, and **a draw of singles** names its champion
+        once the tournament is over, not when its last match is decided.
+        Both are V1's ways, kept. Right?
+      - **No net reading.** The design's table has the place, the name,
+        the rounds, the total and the strokes. V1's sheet also has the
+        handicap beside every name and a net column. Here the handicap
+        stands under a name only on a Stableford board, whose points were
+        worked out with it. Should the results be read GROSS / NET, as the
+        board (06) is?
+      - **A round still being played.** How far round a line is stands
+        under its name («12 нүх»); V1's sheet has a column for it. The
+        strokes beside the total are those of the rounds finished, as on
+        V1's sheet, and the strokes under a leader's total are left out
+        until that leader is home, for they are not what the total stands
+        on. Right?
+      - **The statistics** are the design's: four figures and a line for
+        each round finished. V1's tiles also say how many rounds an
+        average counts; that is left out. An eagle or a birdie counts
+        once its round is finished, and a Four-Ball has no statistics —
+        both V1's ways, kept. Right?
+      - **Sharing is words and a link.** V1 draws a picture of the results
+        and shares that. The picture, the sheet to print and its QR code
+        are V1's page, which «Вебээр нээх» under the results opens. A
+        picture drawn in the app too?
+      - **Twenty lines at a time**, and «Цааш үзэх (n)» for twenty more;
+        V1's sheet prints every line. Right for a field of a hundred?
+      - **Names** stand as the record holds them, on a second line where
+        they are long; the design writes an initial («Б. Ганбат»). And
+        the head leaves the city out, as the design does. Right?
+      - **A board in points is headed «Stableford»** on the results; the
+        tournament's own page names the format the record holds («Stroke
+        play»). Which word, on both?
+      - **Match play with nothing drawn** has whatever board its record
+        holds for results — the choice the tournaments list makes for
+        such a row. V1's sheet sets two teams out with no point. Right?
+      - **Special prizes** (nearest to pin, longest drive), which the plan
+        asks about: no record holds them, in V1 or here. They need a place
+        in the organiser's tools before the results can name them.
+      - **In English** a column is as wide as its heading («STROKES»),
+        wider than the design's.
       - On a real phone, still to try: all of it — no real tournament has
         been read from the app. What to look at first is listed at the end
         of the README's section.
@@ -829,6 +896,32 @@
         flight the draw has.
       - «Миний үр дүн» on a card with no line on the board answers with
         the failure toast. V2 shares the name, the hashtags and the link.
+- [ ] V1 results page, found while V2's was built (2026-12-08; V1 left as
+      it is). Decide whether V1 follows V2:
+      - The sheet prints «Ялагч» and the cup over the side of a cup that
+        is ahead from its first point, while the cup is still being
+        played (`src/tournament-results.js`: the winner is whoever has
+        more points). V2 says «Тэргүүлж байна» until the cup is over.
+      - A cup reads as complete whenever every match drawn so far is
+        decided (`mpOutcome`, `tournamentComplete`). Between two sessions
+        drawn one after the other that is not the end: level after the
+        first, the sheet already says «тэнцсэн» and that a playoff is
+        owed. V2 waits for the cup's last day, every ordinary match
+        decided and no session waiting for its draw — or a playoff drawn.
+      - A tournament still to come: the sheet ranks whatever cards are on
+        the record and names who leads. V2 shows nothing of one.
+      - Two level in first place: the champion's card prints the first
+        one's rounds under both names. V2 prints the rounds of one alone.
+      - The words a cup's result is shared with put «Аварга» — «Тэргүүлж
+        байна» while it is played — before the two teams' score and name
+        neither side, level or not. V2 writes the score, and under it who
+        took the cup, who is ahead, or what is still to settle it.
+      - The statistics say «тоглогч» of a team tournament's teams («3
+        тоглогч тэнцсэн» of three teams level on a round's lowest score).
+        V2 says «баг».
+      - Match play with nothing drawn: the sheet sets two teams out with
+        no point and no match. V2 shows the board the record holds, as
+        the tournaments list reads such a row.
 - [ ] V1 booking money, found while V2's was built (2026-12-07; V1 left
       as it is). Decide whether V1 follows V2:
       - V1 asks the club again two and a half seconds after the number

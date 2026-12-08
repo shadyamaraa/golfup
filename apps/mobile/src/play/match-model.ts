@@ -15,6 +15,11 @@
 // design leaves out is V1's page (src/matchplay-view.js). A cup is two teams
 // playing sessions of matches for points; a draw of singles has no teams, so
 // a row there points at the side that is up where a cup's names the team.
+//
+// The results (08: src/play/results-model.ts) set the same rows and the same
+// records out their own way — a cup's matches session by session, a draw's
+// standings with their places — and read a match's row (rowOf) and a
+// player's record (recordLine) from here.
 import { sessionDate, teamColorOf } from '@ubgolf/core/matchplay';
 import { formatPoints, teamShort } from '@ubgolf/core/tournament-list';
 import {
@@ -34,9 +39,9 @@ export type MatchState = 'LIVE' | 'SUSPENDED' | 'UPCOMING' | 'COMPLETED';
 export type Side = 'a' | 'b';
 
 // What the shared rules hand over.
-type Session = { id?: unknown; day?: unknown; number?: unknown; format?: unknown; playoff?: unknown; startTime?: unknown; holeList?: unknown };
-type Points = { a: number; b: number };
-type Card = {
+export type Session = { id?: unknown; day?: unknown; number?: unknown; format?: unknown; playoff?: unknown; startTime?: unknown; holeList?: unknown };
+export type Points = { a: number; b: number };
+export type Card = {
   id: string; number: unknown; playoff: boolean; session: Session | null; format: string; state: MatchState;
   sides: Record<Side, { pid: string; name: string }[]>;
   leader: Side | null; finished: boolean; winner: Side | null; status: string; thru: number; extraHoles: number;
@@ -48,7 +53,7 @@ type CoreShelf = {
   chunks: { sid: string; session: Session | null; split: boolean; folded: boolean; totals: Points | null; matches: Card[] }[];
 };
 type CoreBlock = { session: Session | null; finished: boolean; folded: boolean; date: string; totals: Points | null; matches: Card[] };
-type CoreRecord = { pid: string; name: string; played: number; w: number; l: number; h: number; points: number };
+export type CoreRecord = { pid: string; name: string; played: number; w: number; l: number; h: number; points: number };
 
 const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -100,10 +105,10 @@ const MARK_KEY = { LIVE: 'tagLive', SUSPENDED: 'mpSuspended', UPCOMING: 'tnSoon'
 const matchesN = (n: number, t: T) => t(n === 1 ? 'mpMatchOne' : 'mpMatchesN', { n });
 
 /** The two teams' short names, as a scoreboard has room for them. */
-type Shorts = Record<Side, string>;
+export type Shorts = Record<Side, string>;
 const shortsOf = (tn: Tournament): Shorts => ({ a: String(teamShort(tn.mp, 'a')), b: String(teamShort(tn.mp, 'b')) });
 /** «ALTAI 3.5 – 2.5 WELLCOM» */
-const scoreLine = (shorts: Shorts, v: Points) => `${shorts.a} ${points(v.a)} – ${points(v.b)} ${shorts.b}`;
+export const scoreLine = (shorts: Shorts, v: Points) => `${shorts.a} ${points(v.a)} – ${points(v.b)} ${shorts.b}`;
 
 // ---- Where a match's pages are ----
 
@@ -174,7 +179,7 @@ export type MatchRow = {
   spoken: string;
 };
 
-type Ctx = Words & {
+export type Ctx = Words & {
   tn: Tournament;
   cup: boolean;
   shorts: Shorts;
@@ -182,7 +187,7 @@ type Ctx = Words & {
   you: (pid: string) => boolean;
 };
 
-function ctxOf(tn: Tournament, viewer: PageViewer, words: Words): Ctx {
+export function ctxOf(tn: Tournament, viewer: PageViewer, words: Words): Ctx {
   const roster = tn.mp?.roster;
   const id = viewer?.id;
   return {
@@ -223,7 +228,7 @@ const strokesSpoken = (card: Card, t: T) => (card.strokes
  * for one still to tee off; a decided one reads the way V1's card does — who
  * took it and by how much, the winners marked and the others quiet.
  */
-function rowOf(card: Card, c: Ctx): MatchRow {
+export function rowOf(card: Card, c: Ctx): MatchRow {
   const { t } = c;
   const no = card.playoff || blank(card.number) ? '' : t('mpNoN', { n: String(card.number) });
   // Who is up, or who took it: a cup names the team, a draw of singles has the row point at the side.
@@ -335,7 +340,7 @@ const mineFirst = (cards: Card[]) => [...cards.filter(card => card.mine), ...car
 
 const wlhSpoken = (r: { w: number; l: number; h: number }, t: T) => [t('mpWonN', { n: r.w }), t('mpLostN', { n: r.l }), t('mpHalvedN', { n: r.h })].join(', ');
 
-const recordLine = (r: CoreRecord, c: Ctx): RecordLine => {
+export const recordLine = (r: CoreRecord, c: Ctx): RecordLine => {
   const you = c.you(r.pid);
   return {
     key: r.pid,

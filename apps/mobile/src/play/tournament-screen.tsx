@@ -21,11 +21,11 @@
 // Everything on it is worked out in src/play/tournament-model.ts and
 // src/play/match-model.ts, by V1's rules (@ubgolf/core/tournament-page,
 // @ubgolf/core/tournament-match). The page is the app's own for every kind
-// of tournament, and so is a player's card behind a line of the board (07:
-// src/play/player-card-screen.tsx). The other pages the links here lead to
-// are still V1's — where a flight's strokes (10) and a match's holes (11) are
-// entered, the results (08): they open on V1's site, in the browser inside
-// the app.
+// of tournament, and so are a player's card behind a line of the board (07:
+// src/play/player-card-screen.tsx) and the results (08:
+// src/play/results-screen.tsx). The other pages the links here lead to are
+// still V1's — where a flight's strokes (10) and a match's holes (11) are
+// entered: they open on V1's site, in the browser inside the app.
 //
 // One thing is written here, and it is real: the member's wish to be told
 // (src/play/tournament-under.tsx; src/data/tournaments.ts, setSubscribed).
@@ -323,6 +323,7 @@ const doorLabel = (door: Door) => (door.opens ? `${t('mpEnterScore')} · ${door.
 // ---- «Тэргүүлэгчид» ----
 
 const BoardView = memo(function BoardView({ tn, state, viewer, now, lang, width, focused, shown }: ViewProps) {
+  const router = useRouter();
   const [net, setNet] = useState(false);
   const [division, setDivision] = useState('all');
   const [query, setQuery] = useState('');
@@ -417,7 +418,7 @@ const BoardView = memo(function BoardView({ tn, state, viewer, now, lang, width,
         {(under.results || (under.canSubscribe && memberId)) && (
           <View style={s.rows}>
             {under.results && (
-              <NavRow first leaves title={t('tnResults')} sub={under.results.sub} onPress={() => openOnV1(under.results!.path)} />
+              <NavRow first title={t('tnResults')} sub={under.results.sub} onPress={() => router.push(under.results!.route)} />
             )}
             {under.canSubscribe && memberId && (
               <Subscribe tournamentId={tn.id} memberId={memberId} watching={shown && focused} first={!under.results} sub={under.subscribeSub} />

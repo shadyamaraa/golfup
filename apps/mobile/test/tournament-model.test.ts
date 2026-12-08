@@ -4,8 +4,8 @@ import { coursePars } from '@ubgolf/core/courses';
 import type { Tournament } from '../src/data/tournaments.ts';
 import { setLang, t } from '../src/i18n/index.ts';
 import {
-  BOARD, LONG_NAME, boardTab, boardType, cardAsk, cardPath, cardRoute, flightPath, infoTab, pageHead, resultsPath, scheduleTab, scorePath, sheetPath,
-  shortLines, underBoard,
+  BOARD, LONG_NAME, boardTab, boardType, cardAsk, cardPath, cardRoute, flightPath, infoTab, pageHead, resultsPath, resultsRoute, resultsStage,
+  scheduleTab, scorePath, sheetPath, shortLines, sponsorsOf, underBoard,
   type BoardAsk, type BoardRow, type BoardTab, type CutRow, type PageViewer, type Scoreboard, type TeamSide,
 } from '../src/play/tournament-model.ts';
 
@@ -228,6 +228,8 @@ test('a shared card’s link leads to the player’s card on the site, a flight 
   assert.equal(flightPath('tn_open', 2, 'g_2_b'), '/spgroup/tn_open/2/g_2_b');
   assert.equal(sheetPath('tn_open', 2, 'g_2_b'), '/spsheet/tn_open/2/g_2_b');
   assert.equal(resultsPath('tn_open'), '/tnresult/tn_open');
+  // The results have a page of their own in the app; the site's is where a shared result's link leads.
+  assert.deepEqual(resultsRoute('tn_open'), { pathname: '/play/results/[id]', params: { id: 'tn_open' } });
   // The flight's card once the round is drawn, the member's own until then.
   assert.equal(scorePath('tn_open', { pid: 'u_gan', round: 2, gid: 'g_2_b' }), '/spgroup/tn_open/2/g_2_b');
   assert.equal(scorePath('tn_open', { pid: 'u_gan', round: 2, gid: null }), '/spscore/tn_open/u_gan');
@@ -256,6 +258,7 @@ test('nothing but a key goes into an address', () => {
     assert.equal(scorePath(id, { pid: 'u_gan', round: 1, gid: null }), null, String(id));
     assert.equal(scorePath(id, { pid: 'u_gan', round: 1, gid: 'g_1_a' }), null, String(id));
     assert.equal(resultsPath(id), null, String(id));
+    assert.equal(resultsRoute(id), null, String(id));
   }
 });
 
@@ -1017,6 +1020,10 @@ test('the sponsors: the organiser’s order, a mark a phone can draw or the name
     { key: '4:', name: '', logo: PNG, link: null },
   ]);
   assert.deepEqual(underBoard(OPEN(), 'live', { t }).sponsors, []);
+  // The results' page shows the same sponsors, whatever the tournament's state.
+  assert.deepEqual(sponsorsOf(tn), underBoard(tn, 'final', { t }).sponsors);
+  assert.equal(sponsorsOf(tn).length, 4);
+  assert.deepEqual(sponsorsOf(OPEN()), []);
   // The database hands a list back as an object once something was taken out of it.
   assert.deepEqual(underBoard(OPEN({ sponsors: { 1: { name: 'B' }, 3: { name: 'D' } } }), 'live', { t }).sponsors.map(s => s.name), ['B', 'D']);
   // The same name twice is two sponsors, each with a key of its own.
@@ -1024,14 +1031,35 @@ test('the sponsors: the organiser’s order, a mark a phone can draw or the name
 });
 
 test('the way to the results: once there is somebody to name, saying how far the tournament has got', () => {
-  assert.deepEqual(underBoard(OPEN(), 'live', { t }).results, { path: '/tnresult/tn_open', sub: '2-р тойргийн байдлаар · зураг болгож хуваалцах' });
-  assert.deepEqual(underBoard(OPEN({ scores: ALL_IN() }), 'final', { t }).results, { path: '/tnresult/tn_open', sub: 'Албан ёсны дүн · зураг болгож хуваалцах' });
+  // The app's own page of results (08).
+  const open = { pathname: '/play/results/[id]', params: { id: 'tn_open' } };
+  assert.deepEqual(underBoard(OPEN(), 'live', { t }).results, { route: open, sub: '2-р тойргийн байдлаар · хуваалцах' });
+  assert.deepEqual(underBoard(OPEN({ scores: ALL_IN() }), 'final', { t }).results, { route: open, sub: 'Албан ёсны дүн · хуваалцах' });
   // Over with nobody on the board: the page of results is still the place to look.
-  assert.deepEqual(underBoard(OPEN({ scores: {} }), 'final', { t }).results?.sub, 'Албан ёсны дүн · зураг болгож хуваалцах');
+  assert.deepEqual(underBoard(OPEN({ scores: {} }), 'final', { t }).results?.sub, 'Албан ёсны дүн · хуваалцах');
+  // A tournament of one round has no round to count while it is played.
+  assert.equal(underBoard(SCRAMBLE(), 'live', { t }).results?.sub, 'Явагдаж байна · хуваалцах');
   // Nobody to name yet.
   assert.equal(underBoard(OPEN({ scores: {} }), 'live', { t }).results, null);
   assert.equal(underBoard(OPEN(), 'upcoming', { t }).results, null);
   assert.equal(underBoard({ ...OPEN(), id: 'a/b' }, 'live', { t }).results, null);
+});
+
+test('how far the results have got, in a word: the round a board is at, and no round where there is none to count', () => {
+  // A board over more rounds than one is at a round while it is played: the one the field is in.
+  assert.equal(resultsStage(OPEN(), 'live', true, t), '2-р тойргийн байдлаар');
+  assert.equal(resultsStage(OPEN({ scores: { u_gan: { 1: card(0, 9) } } }), 'live', true, t), '1-р тойргийн байдлаар');
+  // One round has none to count, and matches have no rounds at all — whatever number their record names.
+  assert.equal(resultsStage(SCRAMBLE(), 'live', true, t), 'Явагдаж байна');
+  assert.equal(resultsStage(OPEN(), 'live', false, t), 'Явагдаж байна');
+  assert.equal(resultsStage(CUP({ rounds: 2 }), 'live', false, t), 'Явагдаж байна');
+  // Over, and still to come: the same word whatever is played.
+  for (const tn of [OPEN(), SCRAMBLE(), CUP()]) {
+    for (const board of [true, false]) {
+      assert.equal(resultsStage(tn, 'final', board, t), 'Албан ёсны дүн');
+      assert.equal(resultsStage(tn, 'upcoming', board, t), 'Удахгүй');
+    }
+  }
 });
 
 test('a member can ask to be told until the tournament is over', () => {
@@ -1045,16 +1073,18 @@ test('a member can ask to be told until the tournament is over', () => {
 });
 
 test('under a match-play tournament’s matches: a cup’s results are its teams and its sessions', () => {
-  const cup = { path: '/tnresult/tn_cup', sub: 'Багийн оноо, session бүрийн матч · хуваалцах' };
+  const cup = { route: { pathname: '/play/results/[id]', params: { id: 'tn_cup' } }, sub: 'Багийн оноо, session бүрийн матч · хуваалцах' };
   // From the cup's first day, once a match is drawn: the two teams are there to name, whatever the score.
   assert.deepEqual(underBoard(CUP(), 'live', { t }).results, cup);
   assert.deepEqual(underBoard(CUP(), 'final', { t }).results, cup);
   assert.equal(underBoard(CUP(), 'upcoming', { t }).results, null);
-  // Nothing drawn, there is nobody to name until it is over.
+  // Nothing drawn, there is nobody to name until it is over — and then the results are whatever board its record
+  // holds, not two teams and their sessions.
   assert.equal(underBoard(CUP({ mp: { matches: {} } }), 'live', { t }).results, null);
+  assert.equal(underBoard(CUP({ mp: { matches: {} } }), 'final', { t }).results?.sub, 'Албан ёсны дүн · хуваалцах');
   // Nobody is winning a draw of singles while it is played; over, it has a champion, and its results are a board's kind.
   assert.equal(underBoard(DRAW(), 'live', { t }).results, null);
-  assert.deepEqual(underBoard(DRAW(), 'final', { t }).results, { path: '/tnresult/tn_draw', sub: 'Албан ёсны дүн · зураг болгож хуваалцах' });
+  assert.deepEqual(underBoard(DRAW(), 'final', { t }).results, { route: { pathname: '/play/results/[id]', params: { id: 'tn_draw' } }, sub: 'Албан ёсны дүн · хуваалцах' });
   // The sponsors are the tournament's, whatever is played.
   assert.deepEqual(underBoard(CUP({ sponsors: [{ name: 'Khan Bank' }] }), 'live', { t }).sponsors, [{ key: '0:Khan Bank', name: 'Khan Bank', logo: null, link: null }]);
 });
@@ -1062,8 +1092,11 @@ test('under a match-play tournament’s matches: a cup’s results are its teams
 test('under the board in English', () => {
   setLang('en');
   try {
-    assert.equal(underBoard(OPEN(), 'live', { t }).results?.sub, 'As of round 2 · share as a picture');
-    assert.equal(underBoard(OPEN({ scores: ALL_IN() }), 'final', { t }).results?.sub, 'Official · share as a picture');
+    assert.equal(underBoard(OPEN(), 'live', { t }).results?.sub, 'As of round 2 · share');
+    assert.equal(underBoard(OPEN({ scores: ALL_IN() }), 'final', { t }).results?.sub, 'Official · share');
+    assert.equal(underBoard(SCRAMBLE(), 'live', { t }).results?.sub, 'In play · share');
+    assert.equal(underBoard(CUP(), 'live', { t }).results?.sub, 'Team points, each session’s matches · share');
+    assert.equal(resultsStage(OPEN(), 'upcoming', true, t), 'Upcoming');
   } finally {
     setLang('mn');
   }

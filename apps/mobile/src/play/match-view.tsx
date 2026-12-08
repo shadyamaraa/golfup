@@ -9,9 +9,10 @@
 //
 // Everything on them is worked out in src/play/match-model.ts, by V1's rules
 // (@ubgolf/core/tournament-match). Nothing is written here but the member's
-// wish to be told (src/play/tournament-under.tsx). Where a match's holes are
-// entered (11) and the results (08) are still V1's pages: they open on V1's
-// site, in the browser inside the app.
+// wish to be told (src/play/tournament-under.tsx). The results are the app's
+// own page (08: src/play/results-screen.tsx). Where a match's holes are
+// entered (11) is still V1's page: it opens on V1's site, in the browser
+// inside the app.
 import { memo, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -105,7 +106,7 @@ export const MatchCenterView = memo(function MatchCenterView({ tn, state, viewer
             {stats && records && <Stats stats={stats} />}
             {results && (
               <View style={[s.padded, stats && s.rule]}>
-                <NavRow first leaves title={t('tnResults')} sub={results.sub} onPress={() => openOnV1(results.path)} />
+                <NavRow first title={t('tnResults')} sub={results.sub} onPress={() => router.push(results.route)} />
               </View>
             )}
           </View>
@@ -218,9 +219,10 @@ function Fold({ label, score, open, onPress }: { label: string; score: string; o
  * A match: its two sides, and between them its number, how far it has got
  * and how it stands. It opens the match's own page. A long name goes on to
  * a second line and a third, and the row grows; only one longer than that is
- * cut short.
+ * cut short. A cup's results set the same row out session by session
+ * (src/play/results-screen.tsx).
  */
-function MatchLine({ row, onOpen }: { row: MatchRow; onOpen: () => void }) {
+export function MatchLine({ row, onOpen }: { row: MatchRow; onOpen: () => void }) {
   return (
     <Pressable
       accessibilityRole="button" accessibilityLabel={row.spoken} disabled={!row.route} onPress={onOpen}

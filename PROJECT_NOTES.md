@@ -194,10 +194,12 @@ Everything is in `docs/course-map.md`.
   flights, the page of one flight (`/play/flight/[id]`, read only) and a
   card in it (`/play/card/[id]`, read only), and a match-play one, the
   Match Center, with the page of one match (`/play/match/[id]`, read only)
-  — the club hub (the «Клуб» tab), Account and the member's notices
+  — a tournament's results (`/play/results/[id]`, read only), the club hub
+  (the «Клуб» tab), Account and the member's notices
   (`/account/notices`). The other formats' score entry and cards, the
   printable card, what a tournament's page leads to (a card's and a
-  flight's score entry, a match's holes, the results), and
+  flight's score entry, a match's holes, the results as a sheet to print
+  and a picture), and
   everything the hub and Account lead to but the notices (the menu, an
   order, coaching, the members, the statistics, the profile and its form,
   the admin console) still open V1's page — the table is in
@@ -386,6 +388,33 @@ Everything is in `docs/course-map.md`.
   for «Мэдэгдэл авах», the board page's switch: in match play the server
   sends a notice to whoever is listed each time a match is decided. A
   match's holes are still entered in V1's scorer.
+- V2's results of a tournament go by
+  `packages/core/src/tournament-results.js`: what kind of results a
+  tournament has (a board's, a cup's, a draw of singles'); a board's lines
+  in the order a table of results stands in — those with a place, those
+  who missed the cut, those who are out, those with nothing in — who leads
+  it or won it, and the field's numbers; a cup's two teams, when it is over
+  and who took it, and every session with its matches; a draw's standings
+  and who heads them — V1's model (`src/tournament-results.js`:
+  `tnResultModel`, which `src/tournament-results-page.js` draws) written
+  out apart from any screen. V1's sheet still runs on its own model:
+  change one, change the other — `scripts/test-tournament-results.mjs`
+  runs V1's model beside the file. V2 parts from it on purpose in seven
+  places, which the head of the file names (`apps/mobile/README.md`, «The
+  results», has them with the screen's own): which results a tournament
+  has is the tournaments list's choice, so match play with nothing drawn
+  has the board its record holds; a tournament still to come has none; a
+  cup has a winner once it is over, and until then a side is ahead; a cup
+  is over when the tournament is closed or every point is in — its last
+  day, every ordinary match decided and no session waiting for its draw,
+  or a playoff drawn; the playoff's session has no score; a session nobody
+  is drawn in is left out; and what a record holds that it should not is
+  read past. The ranking is the list's own (`tournament-list.js`:
+  `tnBoards`), a match is the Match Center's card (`tournament-match.js`:
+  `mcCards`), and the points are `matchplay.js`'s, which V1 reads too: a
+  change there changes both apps. The page only reads. The results as a
+  picture, the sheet to print and its QR code are still V1's page, which
+  the app's page links to and a shared result's link opens.
 - V2 reads a tournament's record soundly before any of its rules sees it,
   once, where the app takes it from the database
   (`apps/mobile/src/data/tournament-read.ts`):
