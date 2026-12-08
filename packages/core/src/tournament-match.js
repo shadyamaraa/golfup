@@ -11,7 +11,9 @@
 // they stood on 2026-12-08. The scoring itself — who is up, what a match is
 // worth, when a cup is over — is matchplay.js's, which V1 and this file both
 // stand on. Pure: the clock and the viewer are passed in, and nothing here
-// words anything — a screen does that.
+// words anything — a screen does that. A tournament's results read every
+// match from here too, as the Match Center's card (mcCards;
+// tournament-results.js).
 //
 // Where it parts from V1's lines, on purpose (each is said again where it
 // happens):
@@ -285,6 +287,21 @@ export function mcShelves(tn, viewer, now = Date.now()) {
       }),
     };
   }).filter(shelf => shelf.count > 0);
+}
+
+/**
+ * Every match as a card (cardOf), in the order the record keeps them: for a
+ * reader that lays them out its own way — the results set them out session by
+ * session, whatever they are doing (tournament-results.js). [] for a
+ * tournament that is not match play.
+ *
+ * @param {{ id?: string, role?: string }|null|undefined} viewer
+ */
+export function mcCards(tn, viewer, now = Date.now()) {
+  const r = read(tn);
+  if (!r) return [];
+  const keys = keysOf(r.mp);
+  return matchesOf(r.mp).map(match => cardOf(r.tn, keys.get(match), match, matchState(match), viewer, now));
 }
 
 /**

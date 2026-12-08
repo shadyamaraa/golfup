@@ -17,6 +17,7 @@ import * as page from '../packages/core/src/tournament-page.js';
 import * as flights from '../packages/core/src/tournament-flights.js';
 import * as cards from '../packages/core/src/tournament-card.js';
 import * as match from '../packages/core/src/tournament-match.js';
+import * as results from '../packages/core/src/tournament-results.js';
 import {
   SP_HOLES, spActive, spEntries, spFieldComplete, spFlightCards, spGroupList, spLiveStandings, spPlayerCard,
   spPlayerStats, teamMemberIds,
@@ -128,6 +129,14 @@ function asked(tn, viewer, now = NOW) {
       match.mcKind(tn), match.mcScoreboard(tn), match.mcRecord(tn, viewer), match.mcShelves(tn, viewer, now), match.mcDoor(tn, viewer, now),
       match.mcStandings(tn), match.mcSummary(tn), match.mcStats(tn), match.mcSchedule(tn, viewer, now),
       [...own(tn?.mp?.matches), 'm_none'].map(id => match.mcMatch(tn, id, viewer, now)),
+    ],
+    // The results, as the tournament stands and as they would read with it closed.
+    results: [
+      results.resultsKind(tn), match.mcCards(tn, viewer, now),
+      [...new Set([state, 'final'])].map((st) => {
+        const r = results.tnResults(tn, st, { viewer, now });
+        return [r, r.kind === 'board' ? r.boards.map(b => b.entries.map(e => results.lineMembers(tn, e))) : null];
+      }),
     ],
   };
 }

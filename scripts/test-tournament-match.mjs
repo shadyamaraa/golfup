@@ -713,6 +713,31 @@ test('with no sessions to lay it out by — a draw of singles, a cup without any
   assert.equal(mc.mcKind({ ...SINGLES(ROUND_ONE()), mp: { ...SINGLES(ROUND_ONE()).mp, sessions: SESSIONS() } }), 'cup');
 });
 
+test('every match as a card, for a reader that lays them out its own way: each once, in the order the record keeps them, the card a shelf holds of it', () => {
+  let asked = 0;
+  for (const [name, tn] of EVERY) {
+    for (const user of USERS) {
+      for (const now of momentsOf(tn)) {
+        const cards = mc.mcCards(tn, user, now);
+        const said = `${name}, read by ${who(user)} at ${clock(now)}`;
+        if (!mc.mcKind(tn)) { assert.deepEqual(cards, [], said); continue; }
+        const onShelves = new Map(allCards(mc.mcShelves(tn, user, now)).map(c => [c.id, c]));
+        // What is no match is no card, and a match stands under one key: the keys are the cards.
+        assert.deepEqual(cards.map(c => c.id), Object.keys(tn.mp.matches || {}).filter(key => onShelves.has(key)), said);
+        assert.equal(cards.length, onShelves.size, said);
+        for (const c of cards) assert.deepEqual(c, onShelves.get(c.id), `${said}: ${c.id}`);
+        asked += cards.length;
+      }
+    }
+  }
+  assert.ok(asked > 3000, `${asked} asked`);
+  // Whatever each is doing: the afternoon's twelve stand in the order they were drawn.
+  assert.deepEqual(mc.mcCards(BIG(AFTERNOON()), null, 0).map(c => [c.id, c.state]).slice(0, 5),
+    [['m1', 'COMPLETED'], ['m2', 'COMPLETED'], ['m3', 'LIVE'], ['m4', 'SUSPENDED'], ['m5', 'UPCOMING']]);
+  for (const tn of [null, undefined, {}, { mp: {} }, OPEN(), SHEET(), { ...OPEN(), mp: CUP_LIVE().mp }]) assert.deepEqual(mc.mcCards(tn, GAN), []);
+  assert.deepEqual(mc.mcCards(CUP_EMPTY(), GAN, 0), []);
+});
+
 // ---- A card ----
 
 test('a card: its number, session and format, its state, who plays, who leads and how, how far, its tee time', () => {
@@ -1101,7 +1126,7 @@ test('a cup mended by hand is read as V1 reads it', () => {
 const says = (tn, viewer, now, ids) => JSON.stringify([
   mc.mcKind(tn), mc.mcScoreboard(tn), mc.mcRecord(tn, viewer), mc.mcShelves(tn, viewer, now), mc.mcDoor(tn, viewer, now),
   mc.mcStandings(tn), mc.mcSummary(tn), mc.mcStats(tn), mc.mcSchedule(tn, viewer, now), mc.mcHistory([tn], 't_other'),
-  ids.map(id => mc.mcMatch(tn, id, viewer, now)),
+  ids.map(id => mc.mcMatch(tn, id, viewer, now)), mc.mcCards(tn, viewer, now),
 ]);
 
 const LONG = 'x'.repeat(MOST_LETTERS + 1);
@@ -1217,7 +1242,7 @@ test('nothing here changes the record it is given', () => {
   for (const [name, tn] of PLAYED) {
     const before = JSON.stringify(tn);
     mc.mcScoreboard(tn); mc.mcRecord(tn, GAN); mc.mcShelves(tn, GAN, 0); mc.mcDoor(tn, GAN, 0);
-    mc.mcStandings(tn); mc.mcSummary(tn); mc.mcStats(tn); mc.mcSchedule(tn, GAN, 0); mc.mcHistory([tn], 't_y');
+    mc.mcStandings(tn); mc.mcSummary(tn); mc.mcStats(tn); mc.mcSchedule(tn, GAN, 0); mc.mcHistory([tn], 't_y'); mc.mcCards(tn, GAN, 0);
     for (const id of Object.keys(tn.mp?.matches || {})) mc.mcMatch(tn, id, GAN, 0);
     assert.equal(JSON.stringify(tn), before, name);
   }
