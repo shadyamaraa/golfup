@@ -121,7 +121,8 @@
         tee time and tournaments exist: keep, rename or drop them?
       - Whether the admin's row belongs in the app, and whether «Хэл»
         stays on Account or moves into the settings (both in the plan).
-      - The bottom bar's rolling ball (the design's notch) is not built.
+      - The bottom bar's rolling ball is built since 2026-12-08: see the
+        entry «V2, the bottom bar» below.
       - On a real phone, still to try: both screens, the change of
         language (every screen is drawn again, and where the member is
         should stay), the in-app browser, and the phone's own browser for
@@ -419,6 +420,24 @@
       - On a real phone, still to try: all of it — no real tournament
         has been read from the app and no real wish written. What to
         look at first is listed at the end of the README's section.
+- [ ] V2, the bottom bar — for the owner to look at (2026-12-08; see
+      `apps/mobile/README.md`, «The bottom bar»). Built: the design's bar
+      — a cup in its top edge under the place the member is in, a golf
+      ball in the cup, and the ball rolling to the place that is chosen —
+      with the prototype's own numbers. The plain navy bar is gone.
+      - **The «+» is white in a navy ring now**, as the design draws it;
+        the plain bar had it red. Keep the design's?
+      - **A page runs 24 points under the bar** and shows through the
+        cup; the ball stands over the foot of the page, and a page's
+        last line stops just clear of it. A row behind the ball can be
+        pressed through it. As it should be?
+      - **With a screen reader on, the bar keeps still**, as it does
+        with «Reduce Motion»; the prototype asks only about the latter.
+      - **Pressing the place the member is in** leads back to its first
+        screen — from a game's page to the list — as the plain bar did.
+      - On a real phone, still to try: all of it — the move was seen
+        only in a browser, beside the prototype's. What to look at
+        first is listed at the end of the README's section.
 - [ ] V1 add, remove and invite, found while V2's were built (2026-12-07;
       V1 left as it is). Decide whether V1 follows V2:
       - «+ Нэмэх» seats a member who plays another game within two

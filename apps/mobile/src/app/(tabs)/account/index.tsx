@@ -27,6 +27,7 @@ import { SignOutIcon } from '../../../ui/icons';
 import { TabHeader, Tile } from '../../../ui/kit';
 import { CountBadge, NavRow, RowValue } from '../../../ui/rows';
 import { Dialog, Overlay, Sheet } from '../../../ui/sheet';
+import { UNDER_BAR } from '../../../ui/tab-bar-model';
 
 // How long the language sheet takes to go (its fade), with room to spare.
 const SHEET_GONE_MS = 350;
@@ -87,7 +88,7 @@ export default function Account() {
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
       <TabHeader title={t('tabAccount')} />
-      <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 }}>
+      <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR }}>
         <Tile style={{ gap: 8 }}>
           <View style={s.card}>
             <View style={s.square} aria-hidden><Text style={s.squareText}>{card.initials}</Text></View>

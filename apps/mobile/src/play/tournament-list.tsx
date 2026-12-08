@@ -18,6 +18,7 @@ import { getLang, t } from '../i18n';
 import { color, font, radius, touch } from '../theme/tokens';
 import { ChevronDownIcon, ChevronUpIcon } from '../ui/icons';
 import { T, Tag, Tile } from '../ui/kit';
+import { UNDER_BAR } from '../ui/tab-bar-model';
 import { useSlow } from '../ui/use-slow';
 import {
   tournamentFeed, tournamentId, type BoardLine, type CupLine, type Mark, type MineLine, type Tone, type TournamentRow, type Viewer,
@@ -201,7 +202,7 @@ function Mine({ line }: { line: MineLine }) {
 }
 
 const s = StyleSheet.create({
-  page: { gap: 8, paddingTop: 8, paddingBottom: 24 },
+  page: { gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR },
   shelf: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 },
   title: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },

@@ -34,6 +34,7 @@ import { color, font, radius, touch } from '../theme/tokens';
 import { BackIcon, CloseIcon, ExternalIcon, SearchIcon } from '../ui/icons';
 import { Button, IconButton, T, Tag, Tile } from '../ui/kit';
 import { NavRow } from '../ui/rows';
+import { UNDER_BAR } from '../ui/tab-bar-model';
 import { useSlow } from '../ui/use-slow';
 import { useStill } from '../ui/use-still';
 import { You } from './tournament-list';
@@ -780,7 +781,7 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.ground },
   fill: { flex: 1 },
   aside: { display: 'none' },   // a tab that is not the one chosen: kept as it was left, and not drawn
-  page: { gap: 8, paddingTop: 8, paddingBottom: 24 },
+  page: { gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR },
   rule: { borderTopWidth: 1, borderTopColor: color.line },
 
   header: { backgroundColor: color.navy, paddingHorizontal: 4, paddingBottom: 14 },

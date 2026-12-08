@@ -19,6 +19,7 @@ import { color, font } from '../../theme/tokens';
 import { ChartIcon, ChevronRightIcon, ClubIcon, CoachIcon, ExternalIcon, MembersIcon } from '../../ui/icons';
 import { Button, TabHeader, Tag, Tile } from '../../ui/kit';
 import { NavRow } from '../../ui/rows';
+import { UNDER_BAR } from '../../ui/tab-bar-model';
 
 // The services V1's page lists as «Тун удахгүй»: named, and not to be pressed.
 const SOON = [
@@ -58,7 +59,7 @@ export default function Club() {
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
       <TabHeader title={t('tabClub')} />
-      <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 }}>
+      <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR }}>
         <View style={[s.food, order && { borderBottomColor: color.askLine }]}>
           <View style={s.foodBody}>
             <View style={s.head}>

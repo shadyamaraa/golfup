@@ -30,7 +30,7 @@ No developer account is needed to run it in Expo Go or a simulator.
 | `src/account/` | The Account screen's rules (`account-model.ts`, with tests): the member's card, their Handicap Index®, who sees the admin row, how a count is written on a badge |
 | `src/notices/` | The notices: what the screen shows and what has had its time (`notices-model.ts`), what a row says (`notice-words.ts`), the games behind the invitations (`game-watch.ts`) — all with tests — and `use-notices.tsx`, which reads the member's notices once for every tab that shows them |
 | `src/sign-in/` | The sign-in's rules: when a code runs out, the SMS link |
-| `src/ui/` | Tiles, buttons, text, icons, a tab's header, the rows of a list that leads somewhere (`rows.tsx`), sheets and questions (`sheet.tsx`), when a wait is called slow (`use-slow.ts`), when what moves by itself keeps still (`use-still.ts`) |
+| `src/ui/` | Tiles, buttons, text, icons, a tab's header, the rows of a list that leads somewhere (`rows.tsx`), sheets and questions (`sheet.tsx`), when a wait is called slow (`use-slow.ts`), when what moves by itself keeps still (`use-still.ts`), and the bottom bar: its cup and the ball that rolls in it (`tab-bar.tsx`), with the cup's shape and its motion as numbers (`tab-bar-model.ts`, with tests) |
 | `src/theme/tokens.ts` | B · Tour colours, fonts, sizes. No raw colour in a screen |
 | `src/i18n/` | Words (mn, en) and the language the app speaks now, how a day is written (`dates.ts`) and the handicap marks (`marks.ts`, see `docs/handicap-terms.md`) |
 | `test/` | `node --test` |
@@ -131,6 +131,9 @@ that checks it against those lines.
   tab itself carries in the bottom bar — the profile, the settings, the
   language, the admin console for an admin, and the way out, which asks
   first. See «Account» below.
+- The bottom bar as the design draws it: a cup in its top edge under the
+  place the member is in, a golf ball in the cup, and the ball rolling to
+  the place that is chosen — see «The bottom bar» below.
 - Монгол and English, switched on the Account screen and kept on the phone
   — see «The language» below.
 
@@ -531,8 +534,6 @@ Where it parts from the design (06):
   алга», «Оноо оруулаагүй байна», the Stableford board with no pars to
   count by, the line for match play, «Тэмцээн олдсонгүй», and all of the
   «Хуваарь» and «Мэдээлэл» tabs.
-- **The bottom bar** is still the plain one; the design's ball that rolls
-  to the tab in front comes with the next step.
 
 Not in it: the «Флайтууд» tab and its eighteen-hole grid; the flight
 matches of a two-team Scramble; the Match Center (06b); the player's card
@@ -1812,8 +1813,93 @@ Where it parts from the design (22):
   design draws the GHIN® member's.
 - **The version** reads 0.1.0 until it is raised for a release; the design
   writes 2.0.0.
-- **The bottom bar** has the count but not the rolling ball of the design
-  (see «Not yet»).
+
+## The bottom bar
+
+`src/ui/tab-bar.tsx`, which the tabs are given as their bar
+(`(tabs)/_layout.tsx`): Нүүр, Тоглох, the «+», Клуб, Account, as the design
+draws them («UB Golf Prototype»). The bar's top edge has a round cup under
+the place the member is in, and a golf ball sits in the cup with that
+place's drawing on it. The page shows through the cup.
+
+**Choosing another place rolls the ball there.** The cup flows along the
+edge with its trailing side drawn out. The ball turns as a ball rolling
+that far would, lands the right way up, and goes once round at the least.
+It passes behind the «+», which dips as the cup goes under it. A place's
+drawing in the bar ducks away as the cup comes, and the ball's own drawing
+fades from the place it left into the one it goes to. The count of unread
+notices rides up onto the ball when it comes to Account. On arrival the cup
+sloshes once and the ball settles. A move takes about a second — 0.85 s to
+the next place, 1.1 s from one end of a phone's bar to the other. A second
+place chosen while the ball is on its way turns it round from where it is,
+at the speed it has.
+
+**The numbers are the prototype's**, kept one for one in
+`src/ui/tab-bar-model.ts`: the cup's shape (a ball of 20 points in a scoop
+of 25, met by fillets of 12), the spring that carries it, how far each side
+is drawn out, the turn, the slosh, when a drawing is hidden, how far the
+«+» dips and the count rides. `test/tab-bar-model.test.ts` holds a move to
+what the prototype's own lines give for it, frame for frame.
+
+**How a move is played.** Redrawing the cup sixty times a second from the
+app's own thread would make the ball stutter whenever a tab is slow to
+open. So a move is worked out whole when it starts — a list of frames,
+sixty to the second — and handed to the phone's animation thread, which
+plays it by itself (React Native's `Animated` on the native driver; no
+library was added for it). For that the bar is cut into pieces that only
+slide, stretch, turn or fade: the plain band, the flat edge at either side
+of the cup, the cup's two halves, the ball and the two drawings on it, each
+place's drawing, the «+», the count.
+
+**Under the bar.** A tab's screen reaches 24 points under the bar's top
+edge, so that it is the page that shows through the cup and not a colour.
+Every screen under the tabs therefore leaves that much more room at the
+foot of what it scrolls (`UNDER_BAR`), and its last line stops just clear
+of the ball; a new screen under the tabs has to do the same. The ball
+stands 22 points over the edge and takes no press: what is behind it does.
+
+**Pressing a place** does what the tabs' own bar did: it opens the place,
+with the screen that was last open in it; pressed while the member is in
+it, it leads back to the place's first screen. The «+» opens the wizard
+over the tabs (see «Making a game»); the cup stays where it was, and the
+tab is still there on the way back. The «+» is white in a navy ring, as
+the design draws it; the plain bar the app had until now drew it red.
+
+**Kept still.** With «Reduce Motion» on, or a screen reader, the cup is in
+its new place at once (`src/ui/use-still.ts`). To a screen reader the bar
+is four tabs — the one in front said to be selected, Account with its
+count of unread notices — and a button, «Тоглолт үүсгэх»; the cup and the
+ball are decoration and are not read.
+
+Where it parts from the prototype:
+
+- **«Клуб»** is the fourth place's name, where the prototype's bar says
+  «More» (screen decisions, «Навигаци»).
+- **A screen reader keeps the bar still**, as well as «Reduce Motion»,
+  which is all the prototype asks the phone about.
+- **A move is a list of frames** worked out beforehand, as above; the
+  prototype moves the cup a frame at a time. The frames are the same.
+- **The bar's navy runs on** under the phone's own bottom edge — the home
+  indicator, or Android's gesture bar — which the prototype's phone does
+  not have.
+
+Checked in a browser only, with stand-in data. The app's bar was set
+beside the prototype's a frame at a time at 390 points wide — a move from
+one end to the other, and a second place chosen on its way — and looked at
+by itself at 320 and at 768 points. Also: the cup put in place at once when
+stillness is asked for; the «+» and the way back from the wizard; a tab
+opened by its address; a place pressed while the member is in it; a place
+chosen from a keyboard; no unread notices; the window changing its width;
+every screen under the tabs scrolled to its foot; both languages. In a
+browser the real `use-still.ts` keeps the bar still — react-native-web says
+a screen reader is always on — so the moves were looked at with a stand-in
+for that file. Still to be seen on a phone: all of it, and above all that a
+move plays evenly on an iPhone and on Android, also while a heavy tab
+opens; that no hairline shows between the bar's pieces on any screen; a
+second place chosen on the way (the turn-round asks the phone how far the
+move had got); a press on the upper part of the «+», a press on a row
+behind the ball, and a page dragged from just over the bar; the navy under
+the home indicator; VoiceOver and TalkBack.
 
 ## The language
 
@@ -1996,8 +2082,6 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   from here, and nobody was put on or taken off a real tournament's
   notices. What a phone still has to show is listed at the end of «The
   tournament's page».
-- **The bottom bar's rolling ball** (the design's notch under the chosen
-  tab) is not built; the bar is plain navy.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,
   for scoring with no signal. The JS SDK is what runs in Expo Go with no
   developer account, and it holds unsent strokes only while the app is open

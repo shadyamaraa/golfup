@@ -21,6 +21,7 @@ import { useNotices } from '../../notices/use-notices';
 import { color, font } from '../../theme/tokens';
 import { Button, T, Tile } from '../../ui/kit';
 import { CloseIcon, PeopleIcon } from '../../ui/icons';
+import { UNDER_BAR } from '../../ui/tab-bar-model';
 
 export default function Home() {
   const { member } = useSession();
@@ -79,7 +80,7 @@ export default function Home() {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: color.ground }} contentContainerStyle={{ gap: 8, paddingBottom: 24 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: color.ground }} contentContainerStyle={{ gap: 8, paddingBottom: 24 + UNDER_BAR }}>
       <View style={[s.header, { paddingTop: top + 16 }]}>
         <Text style={s.date}>{dayLabel(localDay(new Date(now)), new Date(now), words, lang)}</Text>
         <Text style={s.hello} accessibilityRole="header">{`${t(greetingKey(new Date(now)))}, ${firstName}`}</Text>

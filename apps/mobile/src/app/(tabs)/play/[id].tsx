@@ -65,6 +65,7 @@ import { color, font, touch } from '../../../theme/tokens';
 import { BackIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, DropIcon, EditIcon, FoodIcon, LockIcon, MoreIcon, PlusIcon, ShareIcon, SkyIcon, StarIcon, WindIcon } from '../../../ui/icons';
 import { Button, IconButton, Initials, T, Tag, Tile } from '../../../ui/kit';
 import { Dialog, Overlay, Sheet } from '../../../ui/sheet';
+import { UNDER_BAR } from '../../../ui/tab-bar-model';
 import { useSlow } from '../../../ui/use-slow';
 
 /** A change to who is in the game, made from this page: the member's own, or the organiser's. */
@@ -357,7 +358,7 @@ export default function GameScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 }}>
+      <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR }}>
         {page.waitingPos !== null && (
           <Tile tone="ask">
             <T style={s.askText}>

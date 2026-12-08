@@ -1,5 +1,46 @@
 # CHANGELOG_AI.md
 
+## 2026-12-08 (V2: the bottom bar's cup and the rolling ball)
+
+The V2 app's bottom bar is now the design's: a round cup in the bar's top
+edge under the place the member is in, a golf ball in the cup with that
+place's drawing on it, and — when another place is chosen — the cup
+flowing there with the ball rolling in it, behind the «+», the count of
+unread notices riding up onto the ball at Account. Until now the app had a
+plain navy bar. The shape and the motion are the prototype's own numbers.
+The bar reads nothing and writes nothing.
+
+- **`apps/mobile/src/ui/tab-bar-model.ts`, new** — the cup's shape and a
+  move as numbers. `flight` works a whole move out, sixty frames to the
+  second, with the prototype's spring, stretch, turn and slosh; `partWay`
+  says where the cup is when another place is chosen on the way, and the
+  next move starts from there at the speed it has; `tracks` turns a move
+  into what the screen plays. `test/tab-bar-model.test.ts`, new, 19
+  tests, holds a move to what the prototype's own lines give for it,
+  frame for frame (the app's tests: 440).
+- **`apps/mobile/src/ui/tab-bar.tsx`, new** — the bar itself, given to
+  the tabs in `(tabs)/_layout.tsx` in place of the plain one. It is cut
+  into pieces that only slide, stretch, turn or fade, and a move is
+  handed whole to the phone's animation thread (React Native's
+  `Animated` on the native driver; no new dependency), so that a tab that
+  is slow to open cannot make the ball stutter. With «Reduce Motion» on,
+  or a screen reader, the cup is in its new place at once.
+- **Every screen under the tabs** — Нүүр, the two lists of «Тоглох», a
+  game's page, its scorecard, a tournament's page, Клуб, Account, the
+  notices — now runs 24 points under the bar, so that the page shows
+  through the cup, and leaves that much more room at its foot
+  (`UNDER_BAR`).
+- **What changes for the member besides the motion**: the «+» is white in
+  a navy ring, as the design draws it (it was red). Pressing a place does
+  what it did.
+- `src/ui/icons.tsx`: the three icons that only the plain bar used are
+  gone.
+- Checked in a browser only, beside the prototype's bar a frame at a
+  time; not seen on a phone yet. `apps/mobile/README.md` («The bottom
+  bar») says what was looked at and what a phone still has to show;
+  `TASKS.md` has the points for the owner.
+- V1 is not touched.
+
 ## 2026-12-08 (V2: a tournament's page is the app's own)
 
 A tournament's own page (06) in the V2 app — `/play/tournament/[id]`, over

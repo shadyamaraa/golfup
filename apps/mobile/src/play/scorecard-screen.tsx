@@ -30,6 +30,7 @@ import { color, font, touch } from '../theme/tokens';
 import { BackIcon } from '../ui/icons';
 import { Button, Chip, IconButton, T, Tag, Tile } from '../ui/kit';
 import { Overlay, Sheet } from '../ui/sheet';
+import { UNDER_BAR } from '../ui/tab-bar-model';
 import {
   cardMemberIds, scorecard, scorecardPath, scorecardShare,
   type CardRow, type CardTable, type Cell, type Report, type ReportKey, type ReportRow,
@@ -50,7 +51,10 @@ const LEGEND: { mark: NonNullable<Cell['mark']>; word: string }[] = [
   { mark: 'bogey', word: 'Bogey' }, { mark: 'other', word: 'Double+' },
 ];
 
-/** `toEdge`: nothing is under the screen — no bottom bar — so the card ends clear of the phone's own bottom edge. */
+/**
+ * `toEdge`: nothing is under the screen — no bottom bar — so the card ends clear of the phone's own bottom edge.
+ * Under the bar it ends clear of the part of the bar that lies over it.
+ */
 export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }) {
   const params = useLocalSearchParams<{ id: string; flight?: string }>();
   const gameId = String(params.id || '');
@@ -128,7 +132,7 @@ export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
       {header}
-      <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + (toEdge ? bottom : 0) }}>
+      <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + (toEdge ? bottom : UNDER_BAR) }}>
         <View style={[s.section, s.game]}>
           <View style={{ gap: 2 }}>
             <View style={s.gameHead}>

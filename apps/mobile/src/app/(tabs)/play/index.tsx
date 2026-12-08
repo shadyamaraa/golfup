@@ -21,6 +21,7 @@ import { TournamentList } from '../../../play/tournament-list';
 import { color, font } from '../../../theme/tokens';
 import { ArchiveIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, LockIcon } from '../../../ui/icons';
 import { Button, Chip, T, TabHeader, Tag, Tile } from '../../../ui/kit';
+import { UNDER_BAR } from '../../../ui/tab-bar-model';
 
 // The archive grows for ever: it is drawn a page at a time.
 const ARCHIVE_PAGE = 30;
@@ -108,7 +109,7 @@ export default function Play() {
           </ScrollView>
         </View>
 
-        <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 }}>
+        <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR }}>
           {games === null ? (
             <Tile><T kind="muted">{t('loading')}</T></Tile>
           ) : list.days.length === 0 ? (

@@ -26,6 +26,7 @@ import { useNotices } from '../../../notices/use-notices';
 import { color, font, radius, touch } from '../../../theme/tokens';
 import { BackIcon } from '../../../ui/icons';
 import { IconButton } from '../../../ui/kit';
+import { UNDER_BAR } from '../../../ui/tab-bar-model';
 
 const KEEP_READ_DAYS = Math.round(KEEP_READ_MS / (24 * 60 * 60 * 1000));
 
@@ -72,7 +73,7 @@ export default function NoticesScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 }}>
+      <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR }}>
         {list.invites.length > 0 && (
           <View style={[s.block, s.ask]}>
             <View style={s.blockHead}>
