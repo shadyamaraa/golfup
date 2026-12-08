@@ -170,7 +170,10 @@ Everything is in `docs/course-map.md`.
   sees a game, the filters, the shelves), a game's card (`game-card.js`)
   and how a forecast is read (`weather.js`: which games get one, which
   hour, what earns a warning, the request itself): change them in one
-  place and both apps follow. Each app keeps its own fetch and cache.
+  place and both apps follow. Each app keeps its own fetch and cache. The
+  course list is there as well (`courses.js`; where a course is, in
+  `weather.js`): a course is added in `packages/core/src/`, `src/courses.js`
+  only hands it on, and the V2 app's forms offer what the list holds.
 - `apps/mobile/` — the Expo app (SDK 58). Its own `package.json`; see
   `apps/mobile/README.md`. Same Firebase project and functions as V1.
 - Handicap wording follows the USGA marks guide: `docs/handicap-terms.md`.

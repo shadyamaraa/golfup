@@ -54,11 +54,24 @@ test('the registry answers by key, name and legacy alias alike', () => {
     [['white', 'White', 69.2, 119], ['redMen', 'Red', 66.1, 108], ['whiteLadies', 'White (L)', 75.2, 133], ['red', 'Red (L)', 71.2, 127]]);
   // A colour rated for men and for women stands twice: the plain name is the men's, «(L)» the women's.
   assert.deepEqual(courseTees('sky').map(x => x.label), ['Black', 'Blue', 'White', 'Gold', 'Red', 'Blue (L)', 'White (L)', 'Gold (L)', 'Red (L)']);
-  for (const c of ['sky', 'chinggis']) assert.equal(new Set(courseTees(c).map(x => x.label)).size, courseTees(c).length, `${c}: no two tees read alike`);
+  for (const c of ['sky', 'chinggis', 'horizon']) assert.equal(new Set(courseTees(c).map(x => x.label)).size, courseTees(c).length, `${c}: no two tees read alike`);
   assert.deepEqual(courseTees('sky'), courseTees('Sky Resort Golf Club'));
   assert.ok(courseTees('sky').some(x => x.key === 'blue' && x.rating === 71.4 && x.slope === 131));
   // A tee as the forms take it: its key, its name, the two numbers — GHIN's id is not part of it.
   assert.deepEqual(Object.keys(courseTees('sky')[0]), ['key', 'label', 'rating', 'slope']);
+  // Horizon Hills' own card: out 36, in 36, the 2nd the hardest hole, the
+  // 16th the easiest. Gold, Blue and White rated for men, White and Red for women.
+  const hh = courseByKey('horizon');
+  const hhSum = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => hh.pars[from + i]).reduce((a, b) => a + b, 0);
+  assert.deepEqual([hh.name, hh.city, hh.par], ['Horizon Hills Golf & Country Club', 'Johor', 72]);
+  assert.deepEqual([hhSum(1, 9), hhSum(10, 18)], [36, 36]);
+  assert.deepEqual([3, 8, 12, 17].map(h => hh.pars[h]), [3, 3, 3, 3]);
+  assert.deepEqual([2, 6, 13, 18].map(h => hh.pars[h]), [5, 5, 5, 5]);
+  assert.deepEqual([hh.si[2], hh.si[14], hh.si[16]], [1, 2, 18]);
+  assert.deepEqual(Object.values(hh.si).sort((a, b) => a - b), Array.from({ length: 18 }, (_, i) => i + 1));
+  assert.deepEqual(courseTees('horizon').map(x => [x.key, x.label, x.rating, x.slope]),
+    [['gold', 'Gold', 73.6, 136], ['blue', 'Blue', 71.9, 134], ['white', 'White', 69.2, 128], ['whiteLadies', 'White (L)', 76.3, 132], ['red', 'Red (L)', 73.4, 126]]);
+  assert.equal(resolveCourse('Horizon Hills').key, 'horizon');
   assert.equal(resolveCourse(''), null);
   assert.equal(coursePars('custom-course'), null);
 });

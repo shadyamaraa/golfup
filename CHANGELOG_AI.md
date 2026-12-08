@@ -1,5 +1,26 @@
 # CHANGELOG_AI.md
 
+## 2026-12-08 (V2 branch: Horizon Hills on main, carried into packages/core)
+
+`main` added a course the same day (the entry «Courses: Horizon Hills Golf
+& Country Club» below). On the V2 branch the course list lives in
+`packages/core/src/courses.js` and where a course is in
+`packages/core/src/weather.js`; `src/courses.js` and `src/weather.js` hand
+them on. So the course, its three spellings and its coordinates were
+carried over line for line when `main` was merged in: where that entry says
+`src/courses.js` or `src/weather.js`, read the file in `packages/core`.
+
+- The V2 app's forms offer what the list holds, so the course is on the
+  list when a game is made or edited there too, with its five tees; its
+  start time is agreed with the course, as Chinggis Khaan's is.
+  `apps/mobile/test/wizard-model.test.ts` and `test/edit-model.test.ts`
+  name the three courses.
+- `PROJECT_NOTES.md`: a course is added in `packages/core/src/`.
+- Checks: `npm run test:mp` 1195 pass; `npm run build` passes; in
+  `apps/mobile` `npm test` 519 pass, `tsc --noEmit` clean; the first and
+  the last step of making a game and the first of editing one looked at in
+  the browser with the three courses, at 320 and 390 wide.
+
 ## 2026-12-08 (V2: a tournament is read soundly where the app takes it in)
 
 V2's rules for a tournament took its record as they found it. The app now
@@ -70,6 +91,31 @@ touched.
   Android bundle builds; every screen of the tournaments list, a
   tournament's page, the flights and the Match Center pictured before and
   after in the browser with stand-in data (256 pictures), none changed.
+
+## 2026-12-08 (Courses: Horizon Hills Golf & Country Club)
+
+The owner asked for Horizon Hills (Johor, Malaysia) on the course list, as
+Chinggis Khaan was added.
+
+- `src/courses.js`: **Horizon Hills Golf & Country Club** (`horizon`) from
+  the club's own scorecard (hhgcc.com.my/scorecard): par 72, out 36, in 36,
+  per-hole par and stroke index. It is offered wherever a course is picked
+  (create and edit a game, the tournament forms), and every feature keyed on
+  the course works there: hole header, to-par, strokes by stroke index, the
+  par + 5 cap. Three spellings resolve to it.
+- **Tees**: the card gives lengths for Gold, Blue, White and Red but no
+  course rating or slope. The owner gave them (2026-12-08): men Gold
+  73.6/136, Blue 71.9/134, White 69.2/128; women White 76.3/132, Red
+  73.4/126. They have not been read from GHIN, so the entry names no GHIN
+  course and no tee-set ids; `scripts/ghin-courses.mjs` now searches GHIN
+  for «Horizon Hills», and GHIN's numbers replace these when read. The
+  profile's course handicaps show the course.
+- `src/weather.js`: the course's coordinates, so its games show Johor's
+  forecast and not Ulaanbaatar's (the two share a clock, UTC+8).
+- Tests: `scripts/test-strokeplay.mjs` checks the card and the tees; in
+  `scripts/test-ghin-course.mjs` a course that names no GHIN course is not
+  held against GHIN and may name no tee-set id.
+- No change to `database.rules.json`, `functions/` or any stored data.
 
 ## 2026-12-08 (V2 branch: the match-play change on main, carried into packages/core)
 

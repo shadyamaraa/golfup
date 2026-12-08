@@ -13,6 +13,7 @@ import { setLang, t } from '../src/i18n/index.ts';
 const NOW = new Date('2026-12-07T10:00:00').getTime();
 const SKY = 'Sky Resort Golf Club';
 const CHINGGIS = 'Chinggis Khaan Golf Course';
+const HORIZON = 'Horizon Hills Golf & Country Club';
 const org = { id: 'u_org', role: 'user' };
 const admin = { id: 'u_adm', role: 'admin' };
 const entry = (id: string) => ({ id, name: id, joinedAt: 1 });
@@ -193,13 +194,13 @@ test('…and the tee\'s numbers go together, with the course they were chosen fo
 // ---- Step 1 ----
 
 test('the courses offered: the app\'s list, and the game\'s own course when it is not on it', () => {
-  assert.deepEqual(coursesFor(game()).map(c => c.name), [SKY, CHINGGIS]);
-  assert.deepEqual(coursesFor(old()).map(c => c.name), [SKY, CHINGGIS, 'Хүй долоон худаг']);
-  assert.deepEqual(coursesFor(game({ location: undefined })).map(c => c.name), [SKY, CHINGGIS]);
-  assert.deepEqual(coursesFor(game({ location: '   ' })).map(c => c.name), [SKY, CHINGGIS]);
+  assert.deepEqual(coursesFor(game()).map(c => c.name), [SKY, CHINGGIS, HORIZON]);
+  assert.deepEqual(coursesFor(old()).map(c => c.name), [SKY, CHINGGIS, HORIZON, 'Хүй долоон худаг']);
+  assert.deepEqual(coursesFor(game({ location: undefined })).map(c => c.name), [SKY, CHINGGIS, HORIZON]);
+  assert.deepEqual(coursesFor(game({ location: '   ' })).map(c => c.name), [SKY, CHINGGIS, HORIZON]);
   // The row it adds is the record's own text to the letter, so it is the one the draft has chosen.
   const spaced = game({ location: ` ${SKY}` });
-  assert.deepEqual(coursesFor(spaced).map(c => c.name), [SKY, CHINGGIS, ` ${SKY}`]);
+  assert.deepEqual(coursesFor(spaced).map(c => c.name), [SKY, CHINGGIS, HORIZON, ` ${SKY}`]);
   assert.equal(coursesFor(spaced).filter(c => c.name === draftOf(spaced).location).length, 1);
 });
 

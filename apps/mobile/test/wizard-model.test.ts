@@ -14,6 +14,7 @@ import {
 const NOW = new Date('2026-12-07T10:00:00').getTime();   // a Monday morning
 const SKY = 'Sky Resort Golf Club';
 const CK = 'Chinggis Khaan Golf Course';
+const HORIZON = 'Horizon Hills Golf & Country Club';
 const T1: TeeSlot = { slotId: 's-1010-1', time: '10:10', status: 'available', startTee: 1, teeLabel: 'T1', price: 180000, spotsLeft: 3 };
 const T10: TeeSlot = { slotId: 's-1010-10', time: '10:10', status: 'available', startTee: 10, teeLabel: 'T10', price: 150000, spotsLeft: 4 };
 const LATE: TeeSlot = { slotId: 's-1620-1', time: '16:20', status: 'available', startTee: 1, price: 90000, spotsLeft: 5 };
@@ -25,7 +26,7 @@ test('the wizard opens on V1\'s form: the club\'s course, today, 18 holes, strok
     holes: 'full18', groupSize: 4, format: 'stroke', strokeMode: 'comp', audience: 'public', invitedIds: [],
     tee: null, rating: '', slope: '', par: '', description: '',
   });
-  assert.deepEqual(COURSES.map(c => c.name), [SKY, CK]);
+  assert.deepEqual(COURSES.map(c => c.name), [SKY, CK, HORIZON]);
   assert.equal(dayOf(new Date('2026-01-05T23:30:00')), '2026-01-05');
 });
 
