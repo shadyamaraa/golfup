@@ -15,6 +15,8 @@ const UB_FALLBACK = { lat: 47.9188, lon: 106.9176 }; // Ulaanbaatar centre
 export const COURSE_GEO = {
   'Sky Resort Golf Club': { lat: 47.880971, lon: 107.042176 },
   'Chinggis Khaan Golf Course': { lat: 47.8, lon: 107.2 }, // approximate
+  // Johor, Malaysia — the same clock as Ulaanbaatar (UTC+8), so the hours read true.
+  'Horizon Hills Golf & Country Club': { lat: 1.446878, lon: 103.639594 },
 };
 
 // Open-Meteo serves hourly + daily data up to 16 days out; games further

@@ -41,7 +41,7 @@ test('courseHandicaps: a woman is shown the tees rated for women — the same co
 test('courseHandicaps: with no gender known, every tee', () => {
   for (const g of ['', undefined, null, 'other']) {
     const list = courseHandicaps(10.8, g);
-    assert.deepEqual(list.map(c => c.tees.length), Object.values(COURSE_DATA).map(c => Object.keys(c.tees).length), String(g));
+    assert.deepEqual(list.map(c => c.tees.length), Object.values(COURSE_DATA).map(c => Object.keys(c.tees).length).filter(Boolean), String(g));   // a course with no rated tee is left out
   }
 });
 

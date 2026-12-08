@@ -57,6 +57,21 @@ export const COURSE_DATA = {
       red: { rating: 71.2, slope: 127, ghinTeeSetId: '443286' },
     },
   },
+  // The club's own scorecard (hhgcc.com.my/scorecard, read 2026-12-08): out
+  // 36, in 36, one stroke index for everyone. The card gives a length for
+  // Gold, Blue, White and Red but no rating or slope, and no other source
+  // found had them — so no tee is offered yet, and rating and slope are
+  // typed by hand where a game wants a handicap. When they are known (GHIN's,
+  // read with scripts/ghin-courses.mjs, are the ones to hold) they go here
+  // with `ghinCourseId`, and scripts/test-ghin-course.mjs takes what GHIN had.
+  'Horizon Hills Golf & Country Club': {
+    key: 'horizon',
+    city: 'Johor',
+    par: 72,
+    pars: { 1: 4, 2: 5, 3: 3, 4: 4, 5: 4, 6: 5, 7: 4, 8: 3, 9: 4, 10: 4, 11: 4, 12: 3, 13: 5, 14: 4, 15: 4, 16: 4, 17: 3, 18: 5 },
+    si:   { 1: 11, 2: 1, 3: 15, 4: 17, 5: 13, 6: 5, 7: 3, 8: 9, 9: 7, 10: 10, 11: 6, 12: 14, 13: 16, 14: 2, 15: 8, 16: 18, 17: 12, 18: 4 },
+    tees: {},
+  },
 };
 
 // Older records (the tournament side's original preset list) spelled Riverside's
@@ -71,6 +86,9 @@ const COURSE_ALIASES = {
   'Sky Resort': 'Sky Resort Golf Club',
   'Riverside': 'Chinggis Khaan Golf Course',
   'Riverside Golf Club': 'Chinggis Khaan Golf Course',
+  'Horizon Hills': 'Horizon Hills Golf & Country Club',
+  'Horizon Hills Golf and Country Club': 'Horizon Hills Golf & Country Club',
+  'Horizon Hills Golf Club': 'Horizon Hills Golf & Country Club',
 };
 
 // A tee is rated apart for men and for women, so a colour can stand twice in

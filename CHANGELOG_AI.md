@@ -1,5 +1,29 @@
 # CHANGELOG_AI.md
 
+## 2026-12-08 (Courses: Horizon Hills Golf & Country Club)
+
+The owner asked for Horizon Hills (Johor, Malaysia) on the course list, as
+Chinggis Khaan was added.
+
+- `src/courses.js`: **Horizon Hills Golf & Country Club** (`horizon`) from
+  the club's own scorecard (hhgcc.com.my/scorecard): par 72, out 36, in 36,
+  per-hole par and stroke index. It is offered wherever a course is picked
+  (create and edit a game, the tournament forms), and every feature keyed on
+  the course works there: hole header, to-par, strokes by stroke index, the
+  par + 5 cap. Three spellings resolve to it.
+- **No tee is offered yet.** The card gives lengths for Gold, Blue, White
+  and Red but no course rating or slope, and none was found elsewhere, so
+  none was written. Until then a game there takes a rating and slope typed
+  by hand, and the profile's course handicaps leave the course out. The
+  entry names no GHIN course either; `scripts/ghin-courses.mjs` now searches
+  GHIN for «Horizon Hills».
+- `src/weather.js`: the course's coordinates, so its games show Johor's
+  forecast and not Ulaanbaatar's (the two share a clock, UTC+8).
+- Tests: `scripts/test-strokeplay.mjs` checks the card; in
+  `scripts/test-ghin-course.mjs` a course with no tee and no GHIN id is not
+  held against GHIN.
+- No change to `database.rules.json`, `functions/` or any stored data.
+
 ## 2026-12-08 (Match play: the engine reads past what a record should not hold)
 
 The match-play engine took a match's record as it found it. It now reads a

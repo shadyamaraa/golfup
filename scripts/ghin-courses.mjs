@@ -29,6 +29,7 @@ const ghin = createRequire(import.meta.url)('../functions/ghin.js');
 const LOOK = {
   chinggis: { words: ['Chinggis'] },
   sky: { words: ['Bogd', 'Sky Resort'] },
+  horizon: { words: ['Horizon Hills'] },
 };
 
 const args = process.argv.slice(2);

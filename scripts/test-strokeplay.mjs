@@ -59,6 +59,18 @@ test('the registry answers by key, name and legacy alias alike', () => {
   assert.ok(courseTees('sky').some(x => x.key === 'blue' && x.rating === 71.4 && x.slope === 131));
   // A tee as the forms take it: its key, its name, the two numbers — GHIN's id is not part of it.
   assert.deepEqual(Object.keys(courseTees('sky')[0]), ['key', 'label', 'rating', 'slope']);
+  // Horizon Hills' own card: out 36, in 36, the 2nd the hardest hole, the
+  // 16th the easiest. Its ratings are not known, so it offers no tee.
+  const hh = courseByKey('horizon');
+  const hhSum = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => hh.pars[from + i]).reduce((a, b) => a + b, 0);
+  assert.deepEqual([hh.name, hh.city, hh.par], ['Horizon Hills Golf & Country Club', 'Johor', 72]);
+  assert.deepEqual([hhSum(1, 9), hhSum(10, 18)], [36, 36]);
+  assert.deepEqual([3, 8, 12, 17].map(h => hh.pars[h]), [3, 3, 3, 3]);
+  assert.deepEqual([2, 6, 13, 18].map(h => hh.pars[h]), [5, 5, 5, 5]);
+  assert.deepEqual([hh.si[2], hh.si[14], hh.si[16]], [1, 2, 18]);
+  assert.deepEqual(Object.values(hh.si).sort((a, b) => a - b), Array.from({ length: 18 }, (_, i) => i + 1));
+  assert.deepEqual(courseTees('horizon'), []);
+  assert.equal(resolveCourse('Horizon Hills').key, 'horizon');
   assert.equal(resolveCourse(''), null);
   assert.equal(coursePars('custom-course'), null);
 });
