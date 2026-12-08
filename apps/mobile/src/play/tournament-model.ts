@@ -13,7 +13,7 @@ import { tnIsTeam, tnPars, tnScoring } from '@ubgolf/core/strokeplay';
 import { isMine, scoreText, scoreTone, tnRound, tnRounds, tnState } from '@ubgolf/core/tournament-list';
 import {
   canNet, canSubscribe, cutEdge, drawnRounds, hasResults, pageBoards, scheduleRound, scoreDoor, thruText,
-  tnFacts, tnGuide, tnInfo, tnLogo, tnSchedule, tnSponsors,
+  tnFacts, tnGuide, tnInfo, tnLogo, tnSchedule, tnSponsors, tnTabs,
 } from '@ubgolf/core/tournament-page';
 import { isCut, noStanding, userNameKeys } from '@ubgolf/core/tournament-sheet';
 import type { Tournament } from '../data/tournaments.ts';
@@ -90,7 +90,9 @@ const drawable = (v: unknown): string | null => (typeof v === 'string' && DRAWAB
 
 // ---- The head ----
 
-export type Tab = 'board' | 'schedule' | 'info';
+export type Tab = 'board' | 'flights' | 'schedule' | 'info';
+// The page's tabs in the order they stand; which of them a tournament has is V1's rule (tnTabs).
+const TABS: Tab[] = ['board', 'flights', 'schedule', 'info'];
 
 export type PageHead = {
   state: State;
@@ -105,6 +107,7 @@ export type PageHead = {
   /** «5-р сарын 14–15 · Stroke play · 36 нүх» */
   facts: string;
   logo: string | null;
+  /** «Флайтууд» is there once a round is drawn (src/play/flights-model.ts); a page that is V1's has none. */
   tabs: Tab[];
   /** The tournament's page on V1's site. null for an id that could lead anywhere else. */
   webPath: string | null;
@@ -143,7 +146,7 @@ export function pageHead(tn: Tournament, { now = Date.now(), t, lang = 'mn' }: W
       f.holes ? t('tnHolesN', { n: f.holes }) : f.rounds ? t('tnRoundsN', { n: f.rounds }) : '',
     ),
     logo: drawable(tnLogo(tn)),
-    tabs: kind === 'board' ? ['board', 'schedule', 'info'] : [],
+    tabs: kind === 'board' ? TABS.filter(tab => (tnTabs(tn) as string[]).includes(tab)) : [],
     webPath: tournamentPath(tn.id),
   };
 }

@@ -9,7 +9,9 @@
 // V1's printed card uses (@ubgolf/core/scorecard). Stroke play is drawn here;
 // any other format's card, and the printable page, are still V1's
 // (#/scorecard/{id}), which the link and the QR code also lead to: that page
-// opens for anyone, with no app and no sign-in.
+// opens for anyone, with no app and no sign-in. The two tables and the legend
+// of their marks are src/play/card-grid.tsx's, which the page of a
+// tournament's flight draws its card with too.
 //
 // The screen has two addresses: in the «Тоглох» tab's stack, over the game's
 // page or the list with the bottom bar under it (app/(tabs)/play/scorecard),
@@ -31,25 +33,15 @@ import { BackIcon } from '../ui/icons';
 import { Button, Chip, IconButton, T, Tag, Tile } from '../ui/kit';
 import { Overlay, Sheet } from '../ui/sheet';
 import { UNDER_BAR } from '../ui/tab-bar-model';
+import { CardGrid, Legend, PAD_X, markScaleFor } from './card-grid';
 import {
   cardMemberIds, scorecard, scorecardPath, scorecardShare,
-  type CardRow, type CardTable, type Cell, type Report, type ReportKey, type ReportRow,
+  type Report, type ReportKey, type ReportRow,
 } from './scorecard-model';
 
-// The card's columns: the player's name, nine holes sharing what is left, the nine's total.
-const NAME_W = 68;
-const SUM_W = 40;
-const PAD_X = 16;
-// The widest mark, a doubled square, with a little air: a narrower column draws its marks smaller.
-const MARK_ROOM = 26;
 // The report's columns as the design draws them, and closed up for a phone narrower than the design.
 const COLS = { place: 28, gross: 46, toPar: 40, hcp: 36, net: 42, gap: 6 };
 const COLS_TIGHT: typeof COLS = { place: 22, gross: 38, toPar: 36, hcp: 28, net: 36, gap: 4 };
-// The words of the legend are golf's own, written the same in both languages.
-const LEGEND: { mark: NonNullable<Cell['mark']>; word: string }[] = [
-  { mark: 'eagle', word: 'Eagle' }, { mark: 'birdie', word: 'Birdie' }, { mark: 'par', word: 'Par' },
-  { mark: 'bogey', word: 'Bogey' }, { mark: 'other', word: 'Double+' },
-];
 
 /**
  * `toEdge`: nothing is under the screen — no bottom bar — so the card ends clear of the phone's own bottom edge.
@@ -121,8 +113,7 @@ export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }
   // Printing is the web page's own: it lays the card out for paper and saves it as a PDF.
   const openOnWeb = () => { openV1(card.path).catch(() => {}); };
   const report = card.reports.find(r => r.key === tab) ?? card.reports[0];
-  const cellW = (width - 2 * PAD_X - NAME_W - SUM_W) / 9;
-  const markScale = Math.min(1, cellW / MARK_ROOM);
+  const markScale = markScaleFor(width);
   // The design is drawn 390 wide: on a narrower phone the report's number columns close up, so a name keeps its room.
   const tight = width < 380;
   // The code drawn on whole pixels, so its modules keep sharp edges: about 240 wide, light border included.
@@ -181,16 +172,7 @@ export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }
 
             {card.tables.map(table => <CardGrid key={table.key} table={table} markScale={markScale} />)}
 
-            {card.marks && card.anyScore && (
-              <View style={[s.section, s.legend]}>
-                {LEGEND.map(({ mark, word }) => (
-                  <View key={mark} style={s.legendItem}>
-                    <Mark cell={{ strokes: mark === 'par' ? 4 : null, mark }} sample />
-                    <Text style={s.legendText}>{word}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
+            {card.marks && card.anyScore && <Legend />}
 
             {report && (
               <ReportTable report={report} reports={card.reports} onTab={setTab} tight={tight} />
@@ -234,81 +216,6 @@ function ActionButton({ label, onPress, small }: { label: string; onPress: () =>
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.action, pressed && { opacity: 0.7 }]}>
       <Text style={[s.actionText, small && { fontSize: 12 }]} numberOfLines={1}>{label}</Text>
     </Pressable>
-  );
-}
-
-/**
- * A hole's strokes with the mark of what they are against par: a circle for
- * a birdie, doubled for an eagle or better; a square for a bogey, doubled for
- * two or more over; a par bare. In the legend (`sample`) the mark is drawn
- * empty, and a par by a number.
- */
-function Mark({ cell, sample = false, scale = 1 }: { cell: Cell; sample?: boolean; scale?: number }) {
-  if (cell.strokes === null && !sample) return null;
-  const n = cell.strokes === null ? '' : String(cell.strokes);
-  const red = cell.mark === 'eagle' || cell.mark === 'birdie';
-  const round = red ? { borderRadius: 12 } : null;
-  const line = { borderColor: red ? color.red : color.ink };
-  const ink = red ? { color: color.red } : null;
-  const shrink = scale < 1 ? { transform: [{ scale }] } : null;
-  if (cell.mark === 'eagle' || cell.mark === 'other') {
-    // Two lines with the row's own ground between them.
-    return (
-      <View style={[sample ? s.ringSample : s.ring, round, line, shrink]}>
-        <View style={[sample ? s.ringInSample : s.ringIn, round, line]}>
-          {!sample && <Text style={[s.strokes, s.strokesSmall, ink]}>{n}</Text>}
-        </View>
-      </View>
-    );
-  }
-  if (cell.mark === 'birdie' || cell.mark === 'bogey') {
-    return (
-      <View style={[sample ? s.boxSample : s.box, round, line, shrink]}>
-        {!sample && <Text style={[s.strokes, ink]}>{n}</Text>}
-      </View>
-    );
-  }
-  return <Text style={[s.strokes, sample && s.legendPar, shrink]}>{n}</Text>;
-}
-
-function CardGrid({ table, markScale }: { table: CardTable; markScale: number }) {
-  return (
-    <View style={s.section}>
-      <View style={s.tableHead}><Text style={s.h2} accessibilityRole="header">{table.title}</Text></View>
-      <View style={[s.gridRow, s.holesRow]}>
-        <Text style={[s.gridLabel, s.nameCol]} numberOfLines={1}>{t('scHole').toUpperCase()}</Text>
-        {table.holes.map(n => <Text key={n} style={[s.gridCell, s.holeNo]}>{n}</Text>)}
-        <Text style={[s.gridLabel, s.sumCol]}>{table.sum}</Text>
-      </View>
-      {table.pars && (
-        <View style={[s.gridRow, s.factRow]} accessible accessibilityLabel={`${t('par')}: ${table.pars.map(p => p ?? '–').join(' ')}`}>
-          <Text style={[s.gridLabel, s.nameCol]} numberOfLines={1}>{t('par').toUpperCase()}</Text>
-          {table.pars.map((p, i) => <Text key={table.holes[i]} style={[s.gridCell, s.parNo]}>{p ?? ''}</Text>)}
-          <Text style={[s.sumCol, s.parNo, { fontFamily: font.display }]}>{table.parTotal ?? ''}</Text>
-        </View>
-      )}
-      {table.si && (
-        <View style={[s.gridRow, s.factRow]} accessible accessibilityLabel={`SI: ${table.si.map(x => x ?? '–').join(' ')}`}>
-          <Text style={[s.gridLabel, s.nameCol]} numberOfLines={1}>SI</Text>
-          {table.si.map((x, i) => <Text key={table.holes[i]} style={[s.gridCell, s.siNo]}>{x ?? ''}</Text>)}
-          <View style={{ width: SUM_W }} />
-        </View>
-      )}
-      {table.rows.map(row => <PlayerRow key={row.id} row={row} sum={table.sum} markScale={markScale} />)}
-    </View>
-  );
-}
-
-function PlayerRow({ row, sum, markScale }: { row: CardRow; sum: string; markScale: number }) {
-  const said = `${row.name}: ${row.cells.map(c => c.strokes ?? '–').join(' ')}${row.total === null ? '' : ` · ${sum} ${row.total}`}`;
-  return (
-    <View style={[s.gridRow, s.playerRow, row.you && s.mine]} accessible accessibilityLabel={said}>
-      <Text style={[s.playerName, s.nameCol, row.you && { fontFamily: font.textBold }]} numberOfLines={1}>{row.name}</Text>
-      {row.cells.map((cell, i) => (
-        <View key={i} style={s.markCell}><Mark cell={cell} scale={markScale} /></View>
-      ))}
-      <Text style={[s.sumCol, s.total]}>{row.total ?? ''}</Text>
-    </View>
   );
 }
 
@@ -397,34 +304,7 @@ const s = StyleSheet.create({
   action: { flex: 1, minWidth: 0, height: touch, borderWidth: 1, borderColor: color.field, borderRadius: 6, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   actionText: { fontFamily: font.textSemi, fontSize: 13, color: color.ink },
   flights: { paddingHorizontal: PAD_X, paddingVertical: 6, gap: 6 },
-  tableHead: { height: 48, paddingHorizontal: PAD_X, justifyContent: 'center' },
-  gridRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: PAD_X, borderTopWidth: 1, borderTopColor: color.line },
-  holesRow: { height: 30, backgroundColor: color.cell },
-  factRow: { height: 26 },
-  playerRow: { height: 38 },
   mine: { backgroundColor: color.ask },
-  nameCol: { width: NAME_W },
-  sumCol: { width: SUM_W, textAlign: 'center' },
-  gridLabel: { fontFamily: font.textBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66, color: color.muted },
-  gridCell: { flex: 1, minWidth: 0, textAlign: 'center' },
-  holeNo: { fontFamily: font.display, fontSize: 13, lineHeight: 16, color: color.ink, ...numbers },
-  parNo: { fontFamily: font.displaySemi, fontSize: 13, lineHeight: 16, color: color.ink, ...numbers },
-  siNo: { fontFamily: font.displaySemi, fontSize: 12, lineHeight: 16, color: color.muted, ...numbers },
-  playerName: { fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.ink, paddingRight: 4 },
-  markCell: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center' },
-  strokes: { fontFamily: font.display, fontSize: 15, lineHeight: 18, color: color.ink, textAlign: 'center', includeFontPadding: false, ...numbers },
-  strokesSmall: { fontSize: 13, lineHeight: 15 },
-  box: { width: 22, height: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  ring: { width: 24, height: 24, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  ringIn: { width: 18, height: 18, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  boxSample: { width: 18, height: 18, borderWidth: 1.5 },
-  ringSample: { width: 22, height: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  ringInSample: { width: 16, height: 16, borderWidth: 1.5 },
-  total: { fontFamily: font.display, fontSize: 16, lineHeight: 20, color: color.ink, ...numbers },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 6, paddingHorizontal: PAD_X, paddingVertical: 10 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  legendText: { fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.muted },
-  legendPar: { fontSize: 14, lineHeight: 16 },
   reportHead: { minHeight: 48, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', justifyContent: 'space-between', columnGap: 8, paddingLeft: PAD_X, paddingRight: 10 },
   tabs: { flexDirection: 'row', gap: 2 },
   tab: { height: touch, paddingHorizontal: 6, justifyContent: 'center' },

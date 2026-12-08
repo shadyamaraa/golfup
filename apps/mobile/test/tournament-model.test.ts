@@ -254,6 +254,22 @@ test('match play: the head, and the way to the web — its Match Center is not t
   }
 });
 
+test('the «Флайтууд» tab is there once a round is drawn, between the board and the draw', () => {
+  const tabs = (tn: Tournament) => pageHead(tn, { now: R2, t }).tabs;
+  assert.deepEqual(tabs(DRAWN()), ['board', 'flights', 'schedule', 'info']);
+  assert.deepEqual(tabs(OPEN()), ['board', 'schedule', 'info'], 'nothing drawn yet');
+  // A draw that was taken away again leaves no tab; a round drawn with nobody in its one flight still has it.
+  const emptied = DRAWN(); emptied.sp.groups = { 1: {} };
+  assert.deepEqual(tabs(emptied), ['board', 'schedule', 'info']);
+  const bare = DRAWN(); bare.sp.groups = { 2: { g_x: { number: 1 } } };
+  assert.deepEqual(tabs(bare), ['board', 'flights', 'schedule', 'info']);
+  // A team event's flights are flights too.
+  const scramble = SCRAMBLE(); (scramble.sp as Sp).groups = { 1: { g1: { number: 1, players: { 'u_gan+u_tem': true } } } };
+  assert.deepEqual(tabs(scramble), ['board', 'flights', 'schedule', 'info']);
+  // Match play has no tabs of the app's at all, whatever was left on its record.
+  assert.deepEqual(tabs({ ...CUP(), sp: DRAWN().sp }), []);
+});
+
 test('the tournament’s mark: a picture a phone can draw, or none', () => {
   const logoOf = (logo: unknown) => pageHead(OPEN({ logo }), { now: R2, t }).logo;
   assert.equal(logoOf(PNG), PNG);
@@ -961,7 +977,7 @@ test('the facts of a tournament with everything filled in', () => {
   assert.equal(i.description, 'Two rounds.\nShotgun on the second day.');
   assert.deepEqual(i.guide, { text: 'Local rules apply.', image: PNG });
   assert.equal(i.updated, 'Сүүлд шинэчилсэн: 09:00');
-  assert.deepEqual(i.web, { path: '/tournament/tn_open', sub: 'Флайтуудын оноо, тоглогчийн карт, дүрмийн тайлбар' });
+  assert.deepEqual(i.web, { path: '/tournament/tn_open', sub: 'Тоглогчийн карт, дүрмийн тайлбар' });
 });
 
 test('a fact the record has nothing for is left out', () => {

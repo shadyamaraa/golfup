@@ -1,19 +1,22 @@
 // 06 · Тэмцээн — a tournament's own page. Blocks, in order (screen
 // decisions, 06): the navy head — the mark, the name, where, when and what
-// is played, the organiser's logo — and three tabs under it.
+// is played, the organiser's logo — and the tabs under it.
 //   «Тэргүүлэгчид»: the member's own place with the way to their card; how
 //     the board is read — gross or net, a division, a name looked for; the
 //     board with its movement and its cut; the sponsors; the way to the
 //     results; the wish to be told of the tournament's news.
+//   «Флайтууд», once a round is drawn: the flights by what they are doing,
+//     each with how its players stand (src/play/flights-view.tsx); a flight
+//     opens its own page, the card hole by hole (src/play/flight-screen.tsx).
 //   «Хуваарь»: a round's flights, a card for each.
 //   «Мэдээлэл»: the facts, the description and the «Удирдамж».
 //
 // Everything on it is worked out in src/play/tournament-model.ts, by V1's
 // rules (@ubgolf/core/tournament-page). The page is the app's own for what
 // is ranked on a board. Match play's Match Center is still V1's, and so are
-// the pages the links here lead to — a player's card (07), a flight's card,
-// where strokes are entered (10), the results (08): they open on V1's site,
-// in the browser inside the app.
+// the pages the links here lead to — a player's card (07), where a flight's
+// strokes are entered (10), the results (08): they open on V1's site, in the
+// browser inside the app.
 //
 // One thing is written here, and it is real: the member's wish to be told
 // (src/data/tournaments.ts, setSubscribed).
@@ -26,17 +29,19 @@ import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'e
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { TN_PAGE_SIZE } from '@ubgolf/core/tournament-page';
-import { setSubscribed, watchSubscribed, watchTournament, type Tournament } from '../data/tournaments';
+import { setSubscribed, watchSubscribed, type Tournament } from '../data/tournaments';
 import { useSession } from '../data/use-session';
 import { openV1, openWeb } from '../data/web';
 import { getLang, t, type Key, type Lang } from '../i18n';
 import { color, font, radius, touch } from '../theme/tokens';
-import { BackIcon, CloseIcon, ExternalIcon, SearchIcon } from '../ui/icons';
+import { BackIcon, CloseIcon, SearchIcon } from '../ui/icons';
 import { Button, IconButton, T, Tag, Tile } from '../ui/kit';
 import { NavRow } from '../ui/rows';
 import { UNDER_BAR } from '../ui/tab-bar-model';
 import { useSlow } from '../ui/use-slow';
 import { useStill } from '../ui/use-still';
+import { FlightHead, FlightLink, flightFrame } from './flight-card';
+import { FlightsView } from './flights-view';
 import { You } from './tournament-list';
 import {
   LONG_NAME, boardTab, infoTab, pageHead, scheduleTab, underBoard,
@@ -44,8 +49,9 @@ import {
   type PageHead, type PageViewer, type Sponsor, type Tab,
 } from './tournament-model';
 import { tournamentId, type Mark, type State, type Tone } from './tournaments-model';
+import { useTournament } from './use-tournament';
 
-const TAB_KEY: Record<Tab, Key> = { board: 'tnLeaderboard', schedule: 'spSchedule', info: 'tnInfo' };
+const TAB_KEY: Record<Tab, Key> = { board: 'tnLeaderboard', flights: 'flights', schedule: 'spSchedule', info: 'tnInfo' };
 const MARK_KEY: Record<Mark, Key> = { live: 'tagLive', open: 'tnRegOpen', soon: 'tnSoon', final: 'tnFinal' };
 const MINUTE = 60_000;
 // The sponsors take the card in turn, as on V1's page: one gives way after
@@ -72,36 +78,6 @@ const inkOf = (tone: Tone): ColorValue => (tone === 'under' ? color.red : tone =
 // A round beside a total is the quieter figure: red under par and ink over it, level par as quiet as nothing yet.
 const roundInk = (tone: Tone): ColorValue => (tone === 'under' ? color.red : tone === 'over' ? color.ink : color.muted);
 
-type Told = { id: string; tn: Tournament | null };
-
-/**
- * The tournament, live. undefined: not told yet; null: there is none.
- *
- * It is listened to for as long as the page is there — letting go whenever
- * the member looks elsewhere and asking again would bring the record down
- * anew, its pictures with it. But the page is drawn again only while it is
- * looked at: put aside, with another tab or another page in front, it stays
- * as it stood, and catches up when the member comes back to it.
- */
-function useTournament(id: string | null): Tournament | null | undefined {
-  const told = useRef<Told | null>(null);
-  const looking = useRef(false);
-  const [seen, setSeen] = useState<Told | null>(null);
-  useEffect(() => {
-    if (!id) return;
-    return watchTournament(id, (tn) => {
-      told.current = { id, tn };
-      if (looking.current) setSeen(told.current);
-    });
-  }, [id]);
-  useFocusEffect(useCallback(() => {
-    looking.current = true;
-    setSeen(told.current);
-    return () => { looking.current = false; };
-  }, []));
-  return seen && seen.id === id ? seen.tn : undefined;
-}
-
 /**
  * The time, to the minute, for as long as the page is looked at: the way to
  * a card opens at the flight's tee time, and today becomes tomorrow, with
@@ -123,6 +99,49 @@ function useMinute(): number {
   return now;
 }
 
+/**
+ * The page's tabs. While their names fit they share the row's width, as the
+ * design draws them. Where they do not — four names on a narrow phone, or
+ * large type — no name is cut short: the row slides sideways, and brings the
+ * chosen one into sight.
+ */
+function TabRow({ tabs, tab, onChoose }: { tabs: Tab[]; tab: Tab; onChoose: (tab: Tab) => void }) {
+  const still = useStill();
+  const row = useRef<ComponentRef<typeof ScrollView>>(null);
+  // Where each name stands in the row; how wide the row is, and all the names together.
+  const spots = useRef<Partial<Record<Tab, { x: number; width: number }>>>({});
+  const size = useRef({ row: 0, all: 0 });
+  const show = useCallback((k: Tab, animated: boolean) => {
+    const spot = spots.current[k];
+    const { row: seen, all } = size.current;
+    if (!seen) return;
+    // The chosen name in the middle, as far as the row's two ends allow; a row that holds every name does not slide.
+    const x = !spot || all <= seen ? 0 : Math.max(0, Math.min(all - seen, spot.x + spot.width / 2 - seen / 2));
+    row.current?.scrollTo({ x, animated });
+  }, []);
+  useEffect(() => { show(tab, !still); }, [tab, still, show]);
+  return (
+    <View style={s.tabs}>
+      <ScrollView
+        ref={row} horizontal bounces={false} overScrollMode="never" showsHorizontalScrollIndicator={false}
+        accessibilityRole="tablist" contentContainerStyle={s.tabsRow}
+        onLayout={(e) => { size.current.row = e.nativeEvent.layout.width; show(tab, false); }}
+        onContentSizeChange={(all) => { size.current.all = all; show(tab, false); }}
+      >
+        {tabs.map(k => (
+          <Pressable
+            key={k} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} onPress={() => onChoose(k)} style={s.tab}
+            onLayout={(e) => { spots.current[k] = { x: e.nativeEvent.layout.x, width: e.nativeEvent.layout.width }; }}
+          >
+            <Text style={[s.tabText, tab === k && { color: color.ink }]} numberOfLines={1}>{t(TAB_KEY[k]).toUpperCase()}</Text>
+            {tab === k && <View style={s.tabLine} />}
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
 export default function TournamentScreen() {
   const params = useLocalSearchParams<{ id: string }>();
   // What the address names — if it can be a tournament's id at all. Nothing else is asked of the database.
@@ -135,9 +154,11 @@ export default function TournamentScreen() {
   const tn = useTournament(id);
   const now = useMinute();
   const slow = useSlow(id !== null && tn === undefined, 0);
-  const [tab, setTab] = useState<Tab>('board');
+  const [chosen, setTab] = useState<Tab>('board');
   // A tab is drawn when it is first opened, and then kept as the member left it.
-  const [opened, setOpened] = useState<Record<Tab, boolean>>({ board: true, schedule: false, info: false });
+  const [opened, setOpened] = useState<Record<Tab, boolean>>({ board: true, flights: false, schedule: false, info: false });
+  // The round the «Хуваарь» tab shows: the one the member chose there, or was sent to from «Флайтууд»; none chosen, the round of the day.
+  const [drawRound, setDrawRound] = useState<number | null>(null);
 
   const lang = getLang();
   const head = useMemo(() => (tn ? pageHead(tn, { now, t, lang }) : null), [tn, now, lang]);
@@ -165,6 +186,8 @@ export default function TournamentScreen() {
   }
 
   const webPath = head.webPath;
+  // «Флайтууд» is there only while a round is drawn: should the draw be taken away while it is looked at, the board is.
+  const tab: Tab = head.tabs.includes(chosen) ? chosen : 'board';
   const shared = { tn, state: head.state, viewer: member, now, lang, width, focused };
   return (
     <View style={s.screen}>
@@ -179,21 +202,26 @@ export default function TournamentScreen() {
         </View>
       ) : (
         <>
-          <View style={s.tabs} accessibilityRole="tablist">
-            {head.tabs.map(k => (
-              <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} onPress={() => choose(k)} style={s.tab}>
-                <Text style={[s.tabText, tab === k && { color: color.ink }]} numberOfLines={1}>{t(TAB_KEY[k]).toUpperCase()}</Text>
-                {tab === k && <View style={s.tabLine} />}
-              </Pressable>
-            ))}
-          </View>
+          <TabRow tabs={head.tabs} tab={tab} onChoose={choose} />
           {opened.board && (
             // The board has a field to type a name into: its list ends where the keyboard begins.
             <KeyboardAvoidingView behavior="padding" style={tab === 'board' ? s.fill : s.aside}>
               <BoardView {...shared} shown={tab === 'board'} />
             </KeyboardAvoidingView>
           )}
-          {opened.schedule && <View style={tab === 'schedule' ? s.fill : s.aside}><ScheduleView {...shared} shown={tab === 'schedule'} /></View>}
+          {opened.flights && head.tabs.includes('flights') && (
+            <View style={tab === 'flights' ? s.fill : s.aside}>
+              <FlightsView
+                tn={tn} viewer={member} lang={lang} shown={tab === 'flights'}
+                onSchedule={(round) => { if (round !== null) setDrawRound(round); choose('schedule'); }}
+              />
+            </View>
+          )}
+          {opened.schedule && (
+            <View style={tab === 'schedule' ? s.fill : s.aside}>
+              <ScheduleView {...shared} shown={tab === 'schedule'} chosen={drawRound} onChoose={setDrawRound} />
+            </View>
+          )}
           {opened.info && <View style={tab === 'info' ? s.fill : s.aside}><InfoView {...shared} shown={tab === 'info'} /></View>}
         </>
       )}
@@ -651,9 +679,11 @@ function Subscribe({ tournamentId: tnId, memberId, watching, first }: { tourname
 
 // ---- «Хуваарь» ----
 
-const ScheduleView = memo(function ScheduleView({ tn, viewer, now, lang }: ViewProps) {
-  // The round the member chose; none chosen, the round of the day.
-  const [chosen, setChosen] = useState<number | null>(null);
+const ScheduleView = memo(function ScheduleView({ tn, viewer, now, lang, chosen, onChoose }: ViewProps & {
+  /** The round chosen; none chosen, the round of the day is shown. */
+  chosen: number | null;
+  onChoose: (round: number) => void;
+}) {
   const schedule = useMemo(() => scheduleTab(tn, { viewer, now, chosen, t, lang }), [tn, viewer, now, chosen, lang]);
   const door = schedule.door;
   const rounds = schedule.rounds;
@@ -669,7 +699,7 @@ const ScheduleView = memo(function ScheduleView({ tn, viewer, now, lang }: ViewP
           <Text style={s.shelfTitle} accessibilityRole="header">{schedule.title}</Text>
           {rounds.length > 0 && (
             <View style={s.roundPicks}>
-              {rounds.map(r => <Pick key={r.n} label={r.label} on={r.on} minWidth={touch} onPress={() => setChosen(r.n)} />)}
+              {rounds.map(r => <Pick key={r.n} label={r.label} on={r.on} minWidth={touch} onPress={() => onChoose(r.n)} />)}
             </View>
           )}
         </View>
@@ -685,20 +715,8 @@ const ScheduleView = memo(function ScheduleView({ tn, viewer, now, lang }: ViewP
 function Flight({ flight: f }: { flight: FlightCard }) {
   const path = f.cardPath;
   return (
-    <View style={s.card}>
-      <View style={s.cardHead}>
-        <View style={s.cardTitle}>
-          <Text style={s.flightName}>{f.title}</Text>
-          {f.mine && <Tag label={t('yours')} tone="navy" />}
-          {f.division && <Tag label={f.division} tone="outline" />}
-        </View>
-        {(f.teeTime || f.from) && (
-          <View style={s.cardWhen}>
-            {f.teeTime ? <Text style={s.teeTime}>{f.teeTime}</Text> : null}
-            {f.from ? <Text style={s.cardFrom}>{f.from}</Text> : null}
-          </View>
-        )}
-      </View>
+    <View style={flightFrame}>
+      <FlightHead title={f.title} mine={f.mine} division={f.division} teeTime={f.teeTime} from={f.from} />
       {f.players.map(p => (
         <View key={p.key} style={s.player}>
           <Text style={s.playerName} numberOfLines={1}>{p.name}</Text>
@@ -706,16 +724,8 @@ function Flight({ flight: f }: { flight: FlightCard }) {
           {p.hcp && <Text style={s.playerHcp}>{p.hcp}</Text>}
         </View>
       ))}
-      {path && (
-        // The flight's card, for its own players and the officials: V1's page, where its strokes are entered.
-        <Pressable
-          accessibilityRole="link" accessibilityHint={t('openInWeb')} onPress={() => openOnV1(path)}
-          style={({ pressed }) => [s.cardLink, pressed && { opacity: 0.6 }]}
-        >
-          <Text style={s.cardLinkText}>{t('scorecard')}</Text>
-          <ExternalIcon color={color.navy} />
-        </Pressable>
-      )}
+      {/* The flight's card, for its own players and the officials: V1's page, where its strokes are entered. */}
+      {path && <FlightLink label={t('scorecard')} onPress={() => openOnV1(path)} />}
     </View>
   );
 }
@@ -801,8 +811,10 @@ const s = StyleSheet.create({
   logoBox: { width: 56, height: 56, borderRadius: 4, borderWidth: 1, borderColor: color.line, backgroundColor: color.cell, overflow: 'hidden' },
   logo: { width: '100%', height: '100%' },
 
-  tabs: { height: 44, flexDirection: 'row', backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
-  tab: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
+  tabs: { height: 44, backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
+  // At least as wide as the row, so that names that fit share it; as wide as the names where they do not.
+  tabsRow: { flexGrow: 1 },
+  tab: { flexGrow: 1, height: 43, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
   tabText: { fontFamily: font.textBold, fontSize: 11, letterSpacing: 0.44, color: color.muted },
   tabLine: { position: 'absolute', left: 8, right: 8, bottom: 0, height: 3, backgroundColor: color.accent },
 
@@ -888,18 +900,9 @@ const s = StyleSheet.create({
   shelfTitle: { flexShrink: 1, fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   roundPicks: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 2, marginRight: -6 },
   none: { fontFamily: font.text, fontSize: 13, lineHeight: 18, color: color.muted, paddingBottom: 8 },
-  card: { borderWidth: 1, borderColor: color.line, borderRadius: 8, paddingHorizontal: 12, marginBottom: 8 },
-  cardHead: { minHeight: 52, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  cardTitle: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  flightName: { fontFamily: font.display, fontSize: 16, lineHeight: 20, letterSpacing: 0.32, color: color.ink },
-  cardWhen: { flexShrink: 0, alignItems: 'flex-end' },
-  teeTime: { fontFamily: font.display, fontSize: 18, lineHeight: 22, color: color.ink, fontVariant: ['tabular-nums'] },
-  cardFrom: { fontFamily: font.textMedium, fontSize: 12, lineHeight: 16, color: color.muted },
   player: { minHeight: touch, paddingVertical: 4, flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: color.line },
   playerName: { flex: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 14, lineHeight: 20, color: color.ink },
   playerHcp: { flexShrink: 0, fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, fontVariant: ['tabular-nums'] },
-  cardLink: { minHeight: touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderTopWidth: 1, borderTopColor: color.line },
-  cardLinkText: { fontFamily: font.textBold, fontSize: 13, lineHeight: 18, color: color.navy },
 
   fact: { minHeight: touch, paddingVertical: 12, flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   factLabel: { flexShrink: 0, maxWidth: '45%', fontFamily: font.textMedium, fontSize: 13, lineHeight: 20, color: color.muted },

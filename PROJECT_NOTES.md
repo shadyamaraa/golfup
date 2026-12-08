@@ -187,12 +187,16 @@ Everything is in `docs/course-map.md`.
   game in three steps (`/new-game`) and editing or deleting one in the
   same three (`/edit-game/[id]`), a stroke-play game's score entry
   (`/score/[id]`) and its scorecard (`/play/scorecard/[id]`, read only),
-  the club hub (the «Клуб» tab), Account and the member's notices
+  the page of a tournament ranked on a board (`/play/tournament/[id]`)
+  with its flights and the page of one flight (`/play/flight/[id]`, read
+  only), the club hub (the «Клуб» tab), Account and the member's notices
   (`/account/notices`). The other formats' score entry and cards, the
-  printable card, a tournament's own page, and everything the hub and
-  Account lead to but the notices (the menu, an order, coaching, the
-  members, the statistics, the profile and its form, the admin console)
-  still open V1's page — the table is in `apps/mobile/README.md`.
+  printable card, a match-play tournament's page, what a tournament's
+  page leads to (a player's card, a flight's score entry, the results),
+  and everything the hub and Account lead to but the notices (the menu, an
+  order, coaching, the members, the statistics, the profile and its form,
+  the admin console) still open V1's page — the table is in
+  `apps/mobile/README.md`.
 - Who is in a game is one set of rules, `packages/core/src/game-roster.js`:
   a joiner takes the first flight with room, else the end of the waiting
   list; when a player leaves, a free seat goes to whoever has waited
@@ -304,6 +308,22 @@ Everything is in `docs/course-map.md`.
   `tnSubs/{tournament}/{member}`, where V1's bell writes it, and the
   server sends its notices to whoever is listed there — never try it
   against a real tournament.
+- V2's «Флайтууд» tab and the page of a flight go by
+  `packages/core/src/tournament-flights.js`: the flights sorted by what
+  they are doing, the rounds in order with the member's own flight first,
+  which rounds are folded away, and who may go on to enter a flight's
+  strokes — V1's steps (`src/strokeplay-flights.js`: `renderSpFlights`,
+  `detailHTML`, `viewerPid`, `canEnter`) written out apart from any
+  screen. V1's tab still carries its own lines: change one, change the
+  other — `scripts/test-tournament-flights.mjs` runs V1's module beside
+  the file. V2 parts from them on purpose in three places
+  (`apps/mobile/README.md`, «The tournament's flights»): a flight does not
+  wait for a player who has left the tournament (withdrawn, disqualified);
+  a tournament that is not stroke play has no flights; a flight is read
+  only in a round the tournament has. What a flight's card holds hole by
+  hole is `strokeplay.js`'s (`spFlightCards`, `spFlightGrid`), which V1's
+  tab and its scorers read too: a change there changes both apps. The tab
+  and the page only read.
 - A member's notices go by one set of rules,
   `packages/core/src/notices.js`: a notice about a game is over when the
   game starts; several about one game are one row, led by the one that

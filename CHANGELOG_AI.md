@@ -1,5 +1,83 @@
 # CHANGELOG_AI.md
 
+## 2026-12-08 (V2: a tournament's «Флайтууд» tab and a flight's page)
+
+A tournament's page in the V2 app has its fourth tab, «Флайтууд», once a
+round is drawn: the flights on the course, those still to tee off and those
+that are in, each a card that says how its players stand. A card opens the
+flight's own page (`/play/flight/[id]`): its card hole by hole, as two
+tables of nine. Until now «Вебээр нээх» led to V1's tab for them. Both only
+read — the tournament's one record, which its page reads already. The
+club's real tournaments were not read while they were built.
+
+- **`packages/core/src/tournament-flights.js`, new** — what V1's tab
+  works out in its own lines (`src/strokeplay-flights.js`:
+  `renderSpFlights`, `detailHTML`, `viewerPid`, `canEnter`), apart from any
+  screen: the flights sorted by what they are doing, the rounds in order
+  with the member's own flight first, which rounds are folded away, and
+  who may go on to enter a flight's strokes (`tnFlights`); and one
+  flight's card to read (`tnFlight`). `scripts/test-tournament-flights.mjs`,
+  new, 20 tests, runs V1's own module beside the file and holds the two to
+  the same answer; it is in `test:mp` (V1's suite: 1109). **V1's tab is
+  not rewired** and behaves as before.
+- **Where the shared rule parts from V1's lines, on purpose**: a flight
+  does not wait for a player who has left the tournament — withdrawn,
+  disqualified and the like. It is finished once every card still being
+  played is in, and the hole it is on is the first one such a card has
+  empty. V1's tab waits for every card, so there a flight one player
+  walked off never finishes, though V1's own reading of the whole field
+  (`spFieldComplete`) leaves such players out. Also: a tournament that is
+  not stroke play has no flights, and a flight is read only in a round
+  the tournament has.
+- **In the app** (`apps/mobile`): `src/play/flights-model.ts`, new — what
+  the tab and a flight's page show, worked out from the record and the
+  member alone, with 36 tests (the app's tests: 477).
+  `src/play/flights-view.tsx`, new — the tab. `src/play/flight-screen.tsx`,
+  new — the flight's page; `src/app/(tabs)/play/flight/[id].tsx`, new — its
+  route. `src/play/card-grid.tsx`, new — the table of a card's holes and
+  the legend of its marks, moved out of the Scorecard's screen so that the
+  Scorecard (12) and a flight's page draw the one grid.
+  `src/play/flight-card.tsx`, new — the frame, the head and the foot of a
+  flight's card, which «Хуваарь» and «Флайтууд» share.
+  `src/play/use-tournament.ts`, new — the one record, live, moved out of
+  the tournament's screen for the flight's page to use too.
+  `src/play/tournament-model.ts`: which tabs a tournament has is V1's
+  rule (`tnTabs`), «Флайтууд» among them. `src/play/tournament-screen.tsx`:
+  the fourth tab; a row of tabs that slides sideways where the names do
+  not fit, so that none is cut; and the round «Хуваарь» shows kept by the
+  page, so that «Флайтууд» can open it at a round. New words in both
+  languages; «Вебээр нээх» on «Мэдээлэл» no longer names the flights'
+  scores.
+- **The app's own choices** (each is in `apps/mobile/README.md`, «The
+  tournament's flights», with the rest): of a round's flights still to tee
+  off three are shown, the member's own first, with a row that opens
+  «Хуваарь» for the others; a round that is in is folded only while
+  something else is on the tab; a row says how far its own card has got
+  («11 нүх») and the flight has no line for it; one who left says «WD» or
+  «DQ» after their score; a course with no par for each hole shows
+  strokes; «Оноо оруулах» on a card does not wait for the tee time, as
+  V1's link on this tab does not; on a flight's page the totals stand over
+  the holes, each line leading to that player's card, and the hole the
+  flight is on is underlined while it is on the course.
+- **Not in it**: entering a flight's strokes (10) and a player's card
+  (07), which are still V1's pages; the flight matches of a two-team
+  Scramble; the Match Center (06b). The questions for the owner are in
+  `TASKS.md` («V2, a tournament's flights», «V1 flights tab, found while
+  V2's was built»).
+- **Checked**: V1's suite (1109 tests) and build; the app's tests (477),
+  type check, lint from a scratch copy, the Android bundle; and the tab
+  and the page driven in a browser with the data layer replaced, at 390
+  and 320 points wide, in both languages, on ten stand-in tournaments
+  made for the flights and six of the earlier ones
+  (`apps/mobile/README.md`, «The tournament's flights»). The Scorecard and
+  the «Хуваарь» tab were shot from the commit before and from this one,
+  52 pictures of each: the Scorecard is the same, and «Хуваарь» but for
+  the row of tabs. (Some ninety pixels on the bottom bar's edge come out
+  differently from one shot to the next of the same build, and were not
+  counted.) Not tried on a phone.
+- V1's pages are not touched; `package.json` gains the new test in
+  `test:mp`.
+
 ## 2026-12-08 (V2: the bottom bar's cup and the rolling ball)
 
 The V2 app's bottom bar is now the design's: a round cup in the bar's top

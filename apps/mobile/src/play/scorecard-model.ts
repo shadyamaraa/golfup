@@ -26,7 +26,11 @@ import { columnNames, type Named } from './names.ts';
 
 export type Mark = 'eagle' | 'birdie' | 'par' | 'bogey' | 'other';
 export type Cell = { strokes: number | null; mark: Mark | null };
-export type CardRow = { id: string; name: string; you: boolean; cells: Cell[]; total: number | null };
+export type CardRow = {
+  id: string; name: string; you: boolean; cells: Cell[]; total: number | null;
+  /** A row worked out from others and nobody's own card — a pair's better ball in a tournament's flight: drawn quiet. */
+  quiet?: boolean;
+};
 export type CardTable = {
   key: 'front' | 'back';
   title: string;                    // «Эхний 9 · OUT»
@@ -38,6 +42,8 @@ export type CardTable = {
   parTotal: number | null;
   si: (number | null)[] | null;
   rows: CardRow[];
+  /** The hole a tournament's flight is on, where it is one of this table's: its number is marked. */
+  current?: number | null;
 };
 
 export type ReportKey = 'overall' | 'front' | 'back' | 'round';

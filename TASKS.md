@@ -358,12 +358,12 @@
       head, «Тэргүүлэгчид», «Хуваарь» and «Мэдээлэл», the member's place
       and the way to their card, the cut, the partners, «Мэдэгдэл авах».
       The switch is the one thing on it that writes (the member's own
-      wish, where V1's bell writes it); the rest reads.
-      - **Three tabs, and match play.** «Флайтууд» — every flight's
-        scores, hole by hole — is the next step, and a cup's page is its
-        head with the way to V1's Match Center until 06b is built. So a
-        cup's notice now takes one press more than it did. In this
-        order, or the Match Center first?
+      wish, where V1's bell writes it); the rest reads. («Флайтууд» came
+      after it: the entry «V2, a tournament's flights» below.)
+      - **Match play.** A cup's page is its head with the way to V1's
+        Match Center until 06b is built. So a cup's notice now takes one
+        press more than it did. Is the Match Center the next thing to
+        build?
       - **How a line of the board reads.** A line that is out has «–»
         for its place and «CUT», «WD» or «DQ» where its holes would be,
         as the design draws it (V1 writes the status in the place). The
@@ -420,6 +420,56 @@
       - On a real phone, still to try: all of it — no real tournament
         has been read from the app and no real wish written. What to
         look at first is listed at the end of the README's section.
+- [ ] V2, a tournament's flights — for the owner to decide (2026-12-08;
+      see `apps/mobile/README.md`, «The tournament's flights»). Built: the
+      «Флайтууд» tab of a tournament's page — the flights on the course,
+      those still to tee off and those that are in, with how each player
+      stands — and behind each card the flight's own page, its card hole
+      by hole. Both only read. The design draws the tab's name and
+      nothing under it, so what it does is V1's tab and how it looks is
+      the app's.
+      - **A flight does not wait for a player who has left.** One who
+        withdrew or was disqualified is not waited for: the flight is
+        «Дууссан» once every card still being played is in, and the hole
+        it is on is the first one such a card has empty. V1's tab waits
+        for every card, so there such a flight stays «LIVE» for ever.
+        Right? (Whether V1 follows: the entry «V1 flights tab» below.)
+      - **Three flights still to tee off, then «Хуваарь».** Of a round's
+        flights that have not teed off the tab shows three, the
+        member's own first, and a row for the rest («Бусад 3 флайт ·
+        Хуваарь») that opens the «Хуваарь» tab at that round. V1 lists
+        every one. Three, more, or all?
+      - **A round that is in is folded** behind one row, V1's way — but
+        stands open where it is all the tab has (a tournament that is
+        over, one round). And a round's line is written once, at the
+        end of the shelf's head, where the shelf is one round's. Right?
+      - **«Оноо оруулах» on a flight's card does not wait for the tee
+        time**, as V1's link on this tab does not — though the button
+        on «Тэргүүлэгчид» and «Хуваарь» waits. So the member's flight of
+        tomorrow's round has it as soon as that round is drawn. Should
+        it wait as the button does?
+      - **How a row reads.** On the course: the score against par and
+        how far that card has got («−1», «11 нүх»); once the flight is
+        in, the score alone; before it tees off, the names alone. The
+        flight has no line of its own for how far it is (V1: «Thru
+        13»). One who left says «WD» or «DQ» after their score, in
+        grey. On a course with no par for each hole a row shows its
+        strokes. Right?
+      - **A flight's page.** The totals stand over the holes, a line
+        for each card that leads to that player's card; the two nines
+        stand one under the other, as on the Scorecard (V1: side by
+        side, swiped between); the hole the flight is on is underlined
+        while it is on the course. As it should be?
+      - **A card on «Хуваарь»** does not open the flight's page: it
+        keeps its «Scorecard» row for whoever may enter. Should a
+        card there open the flight's page too?
+      - **Four tabs on a narrow phone.** Their names do not fit a
+        phone 320 points wide, so the row slides sideways and no name
+        is cut. Shorter names instead? Best decided after a try on a
+        real phone.
+      - On a real phone, still to try: all of it — no real tournament
+        has been read from the app. What to look at first is listed at
+        the end of the README's section.
 - [ ] V2, the bottom bar — for the owner to look at (2026-12-08; see
       `apps/mobile/README.md`, «The bottom bar»). Built: the design's bar
       — a cup in its top edge under the place the member is in, a golf
@@ -540,6 +590,27 @@
         number.
       - Whose line is the member's goes by `tnIsMe` on the page too
         (the entry «V1 tournaments» above).
+- [ ] V1 flights tab, found while V2's was built (2026-12-08; V1 left as
+      it is). Decide whether V1 follows V2:
+      - A flight with a player who withdrew or was disqualified during
+        the round never finishes on the «Флайтууд» tab: it stays «LIVE»,
+        its round is never folded, and its grid goes on marking the hole
+        where that player stopped. `spFlightGrid` and `spFlightCards`
+        (`packages/core/src/strokeplay.js`) wait for every card in the
+        flight, while `spFieldComplete` in the same file leaves the
+        withdrawn and the disqualified out and lets the tournament be
+        final. V2 reads a flight without them
+        (`packages/core/src/tournament-flights.js`). The two functions
+        are also under V1's flight scorer — the hole it follows — so a
+        change there is V1's to try, not only the tab's.
+      - On a course the app holds no par for each hole of, a row of the
+        tab reads «–» for as long as the round lasts, and «0 оноо» in a
+        Stableford tournament (`cardHTML` in `src/strokeplay-flights.js`
+        writes the score against par, or the points, and nothing else).
+        V2 shows the strokes.
+      - One who has left the tournament is not marked on a flight's
+        card: the row shows the score they left with, like anybody's.
+        V2 writes «WD» or «DQ» after it.
 - [ ] V1 booking money, found while V2's was built (2026-12-07; V1 left
       as it is). Decide whether V1 follows V2:
       - V1 asks the club again two and a half seconds after the number
