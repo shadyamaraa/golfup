@@ -14,12 +14,20 @@
 // asking again would bring the pictures down each time. And what it is told
 // is turned into a list only while a screen is watching, so a stroke entered
 // in a tournament costs a phone nothing while nobody looks at the list.
+//
+// Nothing a screen is handed is the record as the database holds it. Every
+// tournament is read through @ubgolf/core/tournament-record on its way in
+// (tournament-read.ts): a copy in which each place the rules read holds the
+// kind of thing it should, or is not there. So a record mended by hand
+// cannot stop a page, and the rules after this file need not ask what they
+// were given.
 import { onValue, ref, remove, set, type DataSnapshot } from 'firebase/database';
 import { connectedWithin } from './connection';
 import { db } from './firebase';
+import { tournamentOf, tournamentsOf } from './tournament-read';
 import { within } from './within';
 
-/** A tournament as the database holds it. What the list reads is named; the rest is there all the same. */
+/** A tournament as the screens are handed it: the database's record, read soundly. What the list reads is named; the rest is there all the same. */
 export type Tournament = {
   id: string;
   name?: string;
@@ -60,13 +68,11 @@ function listen() {
   );
 }
 
-// The list of what was last told, made once for each telling. A record with
-// no id cannot be opened, and a deleted one is not shown (V1: the same two).
+// The list of what was last told, made once for each telling.
 function current(): Tournament[] | null {
   if (!told) return null;
   if (listed !== told) {
-    const data = (told.val() as Record<string, Tournament | null> | null) || {};
-    list = Object.values(data).filter((tn): tn is Tournament => !!tn && !!tn.id && tn.status !== 'deleted');
+    list = tournamentsOf(told.val());
     listed = told;
   }
   return list;
@@ -106,10 +112,7 @@ export const tournamentsHeld = (): boolean => told !== null;
  * a slash in it would address a place inside another record.
  */
 export function watchTournament(id: string, cb: (tournament: Tournament | null) => void): () => void {
-  return onValue(ref(db, `tournaments/${id}`), (snap) => {
-    const tn = snap.val() as Tournament | null;
-    cb(tn && typeof tn === 'object' && tn.status !== 'deleted' ? { ...tn, id } : null);
-  });
+  return onValue(ref(db, `tournaments/${id}`), snap => cb(tournamentOf(id, snap.val())));
 }
 
 /** Whether a member has asked to be told of a tournament's news, live (V1 reads it once: store.isTnSubscribed). */

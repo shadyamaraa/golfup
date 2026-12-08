@@ -836,6 +836,21 @@ test('a saved line that lacks its rounds or its name, or was typed untidily, is 
   assert.deepEqual(b.tables[0].rows[3], { kind: 'cut', key: 'board:missed', left: 'CUT-ээс хасагдсан', right: '' });
 });
 
+test('how far round a saved line is, is a word on the page — the sheet says it with a number as readily as with a word', () => {
+  const tn: Tournament = {
+    id: 'tn_sheet3', name: 'Sheet', status: 'live', startDate: '2025-09-13', endDate: '2025-09-14',
+    entries: [
+      { name: 'Бат Ганболд', total: -4, thru: 12, rounds: [-2, -2] },
+      { name: 'Дорж Тэмүүлэн', total: -1, thru: '14', rounds: [0, -1] },
+      { name: 'Сараа Энхжин', total: 2, thru: 0, rounds: [2] },
+      { name: 'Болд Цэнд', total: 3, thru: { holes: 5 }, rounds: [3] },
+    ],
+  };
+  const b = board(tn, { now: day('2025-09-14') + 10 * HOUR, viewer: GAN });
+  assert.deepEqual(rowsOf(b).map(r => r.thru), ['12', '14', '–', '–']);
+  assert.equal(b.mine?.thru, '12');
+});
+
 test('how far round a line is follows what the tournament is: over is «F» for everybody, to come is nothing', () => {
   // What an admin pinned decides it, whatever the cards say.
   const over = board(OPEN({ status: 'final' }), { now: R2 + 12 * HOUR });

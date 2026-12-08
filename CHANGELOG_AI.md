@@ -1,5 +1,76 @@
 # CHANGELOG_AI.md
 
+## 2026-12-08 (V2: a tournament is read soundly where the app takes it in)
+
+V2's rules for a tournament took its record as they found it. The app now
+reads every tournament in one place before any of its screens or rules sees
+it: a copy that holds only what a record is made of, with each place a rule
+reads held to its kind, and a place that holds something else read as
+though it were not there. A record that holds what it should comes back
+equal to what went in, but for the log of who entered what (`sp.audit`,
+`mp.audit`), which no screen reads and which is left out. V1 is not
+touched.
+
+- `packages/core/src/sound-copy.js` (new): `soundCopy(v)` — maps, lists,
+  words, finite numbers, yes-or-no and blanks; of a map its own entries
+  only, none under a name every object answers to; nothing nested deeper
+  than `MOST_DEEP` (40).
+- `packages/core/src/record-kinds.js` (new): what a number, a count, a
+  handicap and a label are (`numberOf`, `isCount`, `isWithin`, `isUpTo`,
+  `isHcp`, `isLabel`, `keep`), for the two readers below.
+- `packages/core/src/tournament-record.js` (new): `soundTournament(tn)` —
+  the copy, then the places the rules read: words as words; rounds, the
+  current round and the cut's round as counts up to `MOST_ROUNDS` (9); the
+  cut and the field up to `MOST_FIELD` (9,999); a par, a rating and a slope
+  above nought up to `MOST_RATING` (199); a card as strokes 1 …
+  `MOST_STROKES` (99) under the holes 1 … 18 of the rounds 1 … 9, as a map
+  or as the list the database makes of one; the roster, a round's flights,
+  a flight's players and a team's members (four at most) by key; a handicap
+  within `MOST_HCP` (99) of nought; a flight's number and a saved board's
+  totals within `MOST_NUMBER` (9,999); a saved line's rounds as a list, or
+  as the map of its places the database hands back when its only score is
+  in a late round; the partners and the guide as records of words; match
+  play through `soundMp`.
+- `packages/core/src/match-record.js`: takes its kinds from
+  `record-kinds.js`, and also holds a roster's handicap (within 99 of
+  nought), a session's day (a count up to `MOST_DAYS`, 366), a match's
+  number (a label) and a list of holes (each one of the eighteen) to their
+  kinds.
+- `apps/mobile/src/data/tournament-read.ts` (new): `tournamentOf(key,
+  record)` and `tournamentsOf(data)`; `src/data/tournaments.ts` reads the
+  list and a page through them. A tournament is known by the key it is kept
+  under. One that says no id of its own, or is deleted, is no tournament —
+  on its page too now, which showed a record with no id before.
+- `apps/mobile/src/play/tournament-model.ts`: how far round a saved line
+  is, is a word on the page whether the sheet says it with a word or with a
+  number.
+- Where this parts from V1's reading, none of which shows on a record V1's
+  own pages wrote: a hole kept under what is no hole of a course is not
+  counted; a stroke count that is no whole number from 1 to 99 is a hole
+  not played; a handicap, a par or a count that is no number, or further
+  than such a thing can be, is one the record does not say; the list knows
+  a tournament by its key. (`apps/mobile/README.md`, «How a tournament is
+  read».)
+- Tests: `scripts/test-sound-copy.mjs` (10), `scripts/test-tournament-record.mjs`
+  (20: place by place, a sound record equal to itself, and every rule of
+  the tournament pages handed some four thousand records with one place
+  wrong), `scripts/test-match-record.mjs` (12, the new kinds in it), all in
+  `npm run test:mp`; `apps/mobile/test/tournament-read.test.ts` (7, the
+  same through the screens' own models) and one more in
+  `test/tournament-model.test.ts`. Each line of the three core files was
+  changed in turn to see a test fail (212 changes).
+- `TASKS.md`: the owed pass now names the pages on games and the notices
+  only; a V1 item — a board saved from a sheet is not worked out when the
+  only score of one of its lines stands in the third round or later.
+- `apps/mobile/README.md` («How a tournament is read»), `PROJECT_NOTES.md`:
+  a new place a rule reads is added to `tournament-record.js` with its
+  kind, and to its test.
+- Checks: `npm run test:mp` 1195 pass; `npm run build` passes; in
+  `apps/mobile` `npm test` 519 pass, `tsc --noEmit` clean, lint clean, the
+  Android bundle builds; every screen of the tournaments list, a
+  tournament's page, the flights and the Match Center pictured before and
+  after in the browser with stand-in data (256 pictures), none changed.
+
 ## 2026-12-08 (V2 branch: the match-play change on main, carried into packages/core)
 
 `main` changed the match-play scoring the same day (the entry below). On

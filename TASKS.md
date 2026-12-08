@@ -543,18 +543,20 @@
       - On a real phone, still to try: all of it — no real tournament has
         been read from the app. What to look at first is listed at the end
         of the README's section.
-- [ ] V2: the pages built before the Match Center still take a record as
-      they find it (2026-12-08). The Match Center's rules read a match-play
-      record through `packages/core/src/match-record.js`: a place that holds
-      what it should not is read past, and nothing is read without an end.
-      The pages before it — the games list and a game's page, score entry
-      and the scorecard, a board tournament's page and its flights, the
-      notices — stand on V1's rules as those are, and those trust the
+- [ ] V2: the pages on games and the notices still take a record as they
+      find it (2026-12-08). A tournament is read soundly where the app
+      takes it in (`apps/mobile/README.md`, «How a tournament is read»):
+      the tournaments list, a tournament's page, its flights and the Match
+      Center are handed a copy in which each place holds what it should, or
+      is not there, and nothing is read without an end. The pages on games
+      — the games list and a game's page, score entry and the scorecard —
+      and the notices stand on V1's rules as those are, and those trust the
       record, as V1's own pages do: a record mended by hand can stop one of
-      them. The same pass is owed to each: a tidy copy of the record for its
-      rules to read, a test for it, and the rules handed records with one
-      place after another replaced by something it should not hold. Whether
-      V1's pages get the same is the owner's to decide.
+      them. The same pass is owed to each: the copy where its data module
+      takes the record in, a tidy of the places its rules read, a test for
+      it, and the rules handed records with one place after another
+      replaced by something it should not hold. Whether V1's pages get the
+      same is the owner's to decide.
 - [ ] V2, the bottom bar — for the owner to look at (2026-12-08; see
       `apps/mobile/README.md`, «The bottom bar»). Built: the design's bar
       — a cup in its top edge under the place the member is in, a golf
@@ -675,6 +677,12 @@
         number.
       - Whose line is the member's goes by `tnIsMe` on the page too
         (the entry «V1 tournaments» above).
+      - A board saved from a sheet is not worked out when the only
+        score of one of its lines stands in the third round or later:
+        the database hands such a line's rounds back as a map of their
+        places, not as a list, and `activeRound` and `totalThrough`
+        (`packages/core/src/tournament-sheet.js`) read a list. V2 reads
+        either (`packages/core/src/tournament-record.js`).
 - [ ] V1 flights tab, found while V2's was built (2026-12-08; V1 left as
       it is). Decide whether V1 follows V2:
       - A flight with a player who withdrew or was disqualified during

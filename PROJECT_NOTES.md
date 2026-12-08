@@ -360,6 +360,19 @@ Everything is in `docs/course-map.md`.
   for «Мэдэгдэл авах», the board page's switch: in match play the server
   sends a notice to whoever is listed each time a match is decided. A
   match's holes are still entered in V1's scorer.
+- V2 reads a tournament's record soundly before any of its rules sees it,
+  once, where the app takes it from the database
+  (`apps/mobile/src/data/tournament-read.ts`):
+  `packages/core/src/tournament-record.js` (`soundTournament`) makes a copy
+  that holds only what a record is made of (`sound-copy.js`) and in which
+  each place the rules read holds the kind of thing it should, or is not
+  there (`record-kinds.js`; match play through `match-record.js`). A record
+  that holds what it should comes back equal, but for the log of who
+  entered what, which no screen reads. A new place a rule comes to read is
+  added there with its kind, and to `scripts/test-tournament-record.mjs`.
+  V1's pages read the record as it is; the pages on games and the notices
+  in V2 still do too (`TASKS.md`). `apps/mobile/README.md`, «How a
+  tournament is read».
 - A member's notices go by one set of rules,
   `packages/core/src/notices.js`: a notice about a game is over when the
   game starts; several about one game are one row, led by the one that

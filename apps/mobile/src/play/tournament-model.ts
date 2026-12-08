@@ -38,6 +38,11 @@ type Entry = {
 type Board = { division: string | null; ranked: Entry[] };
 
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+/** How far round a line is, as a word: a saved line says it with a number as readily as with a word (12, «12», «F»). */
+const thruWord = (e: Entry, state: unknown): string => {
+  const v: unknown = thruText(e, state);
+  return typeof v === 'number' ? String(v) : typeof v === 'string' ? v : '–';
+};
 const say = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' · ');
 const blank = (v: unknown) => v === null || v === undefined || v === '';
 
@@ -440,7 +445,7 @@ export function boardTab(tn: Tournament, ask: BoardAsk): BoardTab {
       totalLabel: t(points ? 'spPoints' : 'tnTotal'),
       total: cell(me.total),
       thruLabel: t('tnThru'),
-      thru: thruText(me, state) as string,
+      thru: thruWord(me, state),
     } : null,
     door: doorOf(tn, viewer, now, t),
     warn: points && !tnPars(tn) ? t('tnNoParsStableford') : null,
@@ -496,7 +501,7 @@ export function boardTab(tn: Tournament, ask: BoardAsk): BoardTab {
       // A line with no round to its name (a withdrawal before the first tee) has nothing in the round columns.
       rounds: inColumns ? roundNos.map(n => (started ? cell(roundOf(e, n)) : { text: '', tone: 'none' })) : [],
       total: cell(e.total),
-      thru: out ? text(e.posLabel) : thruText(e, state) as string,
+      thru: out ? text(e.posLabel) : thruWord(e, state),
     };
   };
 

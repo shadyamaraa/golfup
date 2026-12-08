@@ -20,7 +20,7 @@ No developer account is needed to run it in Expo Go or a simulator.
 | Folder | What is in it |
 |---|---|
 | `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry) and `scorecard/[id]` (the card, when score entry opens it). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`) and the page of one of its matches (`match/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it |
-| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*` |
+| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read») |
 | `src/home/` | The home screen's rules, as plain functions with tests |
 | `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets |
@@ -47,14 +47,15 @@ counted and folded into rows, which tournaments are being played, still to
 come and over, who leads one or won it, what a tournament's own page
 shows, what each of its flights is doing, and what a match-play
 tournament's Match Center lays out) comes from `packages/core` as
-`@ubgolf/core/<module>`. V1 runs on the same files, but for eleven the app
-alone uses so far: `qr.js`; `game-create.js`, `game-join.js`,
+`@ubgolf/core/<module>`. V1 runs on the same files, but for fourteen the
+app alone uses so far: `qr.js`; `game-create.js`, `game-join.js`,
 `game-manage.js`, `game-edit.js`, `booking-money.js`, `tournament-list.js`,
 `tournament-page.js`, `tournament-flights.js` and `tournament-match.js`,
 which hold what V1's own pages still do in their own lines — each with a
-test that checks it against those lines; and `match-record.js`, through
-which the app's rules read a match-play tournament's record (see «The Match
-Center»).
+test that checks it against those lines; and `sound-copy.js`,
+`record-kinds.js`, `tournament-record.js` and `match-record.js`, through
+which the app reads a tournament's record before any rule sees it (see «How
+a tournament is read»).
 
 ## What works
 
@@ -226,6 +227,77 @@ rebuilt:
   paying a seat by QPay (off in V1 too), and the design's «1-р нүхнээс
   эхэлнэ»: a game does not record the hole it starts from (the booked tee
   time's «T1» is not saved with it).
+
+## How a tournament is read
+
+No screen is handed a tournament as the database holds it. Where the app
+takes one in — `src/data/tournaments.ts`, for the list and for a page alike,
+through `src/data/tournament-read.ts` — the record is read through
+`@ubgolf/core/tournament-record` first, once, and what the screens and their
+rules get is the copy that comes back. The rules after it need not ask what
+they were given.
+
+The copy holds what a record is made of and nothing else
+(`packages/core/src/sound-copy.js`): maps, lists, words, numbers and
+yes-or-no, each map with the entries that are its own and none under a name
+every object answers to, and nothing nested deeper than any record is. Then
+each place the rules read is held to its kind
+(`packages/core/src/tournament-record.js`; what a number, a count and a
+handicap are is in `record-kinds.js`), and a place that holds something else
+is read as though it were not there:
+
+- a word where a word is read: a name, a format, a day, a tee;
+- a count where one is read, with an end to it: nine rounds at most, a cut
+  and a field of 9,999 at most, a start hole among the eighteen;
+- a card as strokes — whole numbers from 1 to 99 — under the holes 1 … 18
+  of the rounds 1 … 9, as a map or as the list the database makes of one;
+- the roster, a round's flights, a flight's players and a team's members by
+  key: a key is never empty, never one of the names every object answers
+  to, and no longer than the database keeps one; a team is four at most;
+- a number a page shows as it stands is one such a thing can be: a handicap
+  within 99 of nought, a par, a rating and a slope above nought and under
+  200, a flight's number and a saved board's totals of four figures at most,
+  the moment of the last change one a date can say;
+- the lines of a board saved before scores were kept in the app: a list of
+  records, each with its rounds as a list — or as the map of its places the
+  database hands back when a line's only score is in a late round;
+- match play as its own reader has it (`match-record.js`, see «The Match
+  Center»), which now holds a roster's handicap, a session's day (366 at
+  most), a match's number and a playoff's list of holes the same way.
+
+A record that holds what it should comes back equal to what went in — every
+stand-in tournament of the tests does — but for the log of who entered what
+(`sp.audit`, `mp.audit`): no screen reads it, it is most of a record that
+has been played, and it is left out before the copy is made.
+
+A tournament is known by the key it is kept under, in the list as on its
+page: the address its page is asked for by, whatever the record says of
+itself. One that says no id of its own is no tournament — what is left of
+one when a stroke is written after it was deleted — and a deleted one is not
+shown; V1's list leaves out the same two.
+
+Where this parts from V1's reading of a record, on purpose. None of it
+shows on a record V1's own pages wrote:
+
+- A hole kept under what is no hole of a course (a 19th, a word) is not
+  counted, and a stroke count that is no whole number from 1 to 99 is a
+  hole not played. V1's total adds up every entry of a round.
+- A handicap, a par or a count that is no number — or one further than such
+  a thing can be — is read as one the record does not say. V1 turns
+  whatever is there into a number.
+- A saved line whose rounds come back as a map of their places is read as
+  the list it was. V1's board is not worked out for such a record (asked in
+  `TASKS.md`).
+- The list knows a tournament by its key. V1's list goes by the `id`
+  written inside the record — the same word in every record V1 has made.
+
+The tests: `scripts/test-sound-copy.mjs` and
+`scripts/test-tournament-record.mjs` (place by place, and every rule of the
+tournament pages handed some four thousand records with one place wrong),
+`scripts/test-match-record.mjs`, and `test/tournament-read.test.ts` here
+(the same through the screens' own models).
+
+Games and notices are not read this way yet (`TASKS.md`).
 
 ## The tournaments list (03b)
 
@@ -803,7 +875,9 @@ V1's page still runs on its own lines.
   places that way itself since 2026-12-08 — a side, a number of holes, a
   session's key (`matchplay.js`: `matchSide`, `matchTotalHoles`, `isKey`) —
   and the reader takes its caps from there; the rest of V1's lines take a
-  record as it is.
+  record as it is. Since the same day the app reads the whole of a
+  tournament's record that way before any rule sees it (see «How a
+  tournament is read»).
 
 This step changed nothing in V1; whether it should follow is asked in
 `TASKS.md`.
