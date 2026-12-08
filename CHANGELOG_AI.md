@@ -1,5 +1,26 @@
 # CHANGELOG_AI.md
 
+## 2026-12-08 (Match play: the engine reads past what a record should not hold)
+
+The match-play engine took a match's record as it found it. It now reads a
+record as far as it holds what it should: a place that holds anything else
+is read as though it were empty, and the rest reads as before. A record
+that is as it should be reads exactly as it did.
+
+- `src/matchplay.js`: `matchSide(match, k)` — a side is always a list of
+  player keys (at most `MOST_A_SIDE`, 4); `matchTotalHoles(v)` — a whole
+  number of holes up to `MOST_HOLES` (36), else eighteen; a playoff's
+  sudden death is read up to hole 36; a hole list longer than that is read
+  as none; `isKey` — a key is a word of at most `MOST_LETTERS` (64) that is
+  not a name every object answers to; a session is looked up only under
+  such a key. The same caps as V2's reader.
+- The pages that read a side themselves now ask `matchSide`:
+  `matchplay-view.js`, `matchplay-score.js`, `tournament-results.js`,
+  `schedule.js`, `app.js`. The admin editor is not changed.
+- No change to `database.rules.json`, `functions/` or any stored data.
+- Tests: `scripts/test-matchplay.mjs` (+7), `scripts/test-matchplay-render.mjs`
+  (+1). `npm run test:mp`: 747 pass. `npm run build` passes.
+
 ## 2026-12-04 (Course map: the green slope is a switch too)
 
 The owner asked for the «Green» slope view to be switched from the admin
