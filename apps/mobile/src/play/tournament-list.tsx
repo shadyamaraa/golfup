@@ -7,13 +7,12 @@
 // Which tournaments stand where, who leads and whose line is whose are V1's
 // rules, shared through @ubgolf/core/tournament-list (src/play/
 // tournaments-model.ts). The screen writes nothing: a row opens the
-// tournament's page — the app's own for one ranked on a board (06), V1's
-// for a match-play cup, whose Match Center the app does not have yet.
+// tournament's own page in the app — a board's (06), or a match-play
+// tournament's Match Center (06b).
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { watchTournaments, type Tournament } from '../data/tournaments';
-import { openV1 } from '../data/web';
 import { getLang, t } from '../i18n';
 import { color, font, radius, touch } from '../theme/tokens';
 import { ChevronDownIcon, ChevronUpIcon } from '../ui/icons';
@@ -66,8 +65,7 @@ export function TournamentList({ viewer, now, shown }: { viewer: Viewer; now: nu
   }
   const openRow = (row: TournamentRow) => {
     const id = tournamentId(row.id);
-    if (row.opens === 'app' && id) router.push({ pathname: '/play/tournament/[id]', params: { id } });
-    else if (row.opens === 'web' && row.path) openV1(row.path).catch(() => {});
+    if (id) router.push({ pathname: '/play/tournament/[id]', params: { id } });
   };
   const nothingNow = feed.live.length + feed.upcoming.length === 0;
   return (
@@ -127,8 +125,7 @@ function Row({ row, first = false, onOpen }: { row: TournamentRow; first?: boole
   const mark = MARK[row.mark];
   return (
     <Pressable
-      accessibilityRole={row.opens ? 'link' : undefined} accessibilityHint={row.opens === 'web' ? t('openInWeb') : undefined}
-      disabled={!row.opens} onPress={() => onOpen(row)}
+      accessibilityRole={row.opens ? 'link' : undefined} disabled={!row.opens} onPress={() => onOpen(row)}
       style={({ pressed }) => [s.row, first && { borderTopWidth: 0 }, pressed && { opacity: 0.7 }]}
     >
       <View style={s.top}>

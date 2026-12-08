@@ -2,7 +2,9 @@
 // «Блокуудын ялгарал»): grey ground, white tiles edge to edge with a title,
 // a yellow tile only for what waits on the member, navy only for live play.
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableProps, type TextProps, type ViewStyle } from 'react-native';
+import {
+  ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, font, radius, space, touch } from '../theme/tokens';
 
@@ -91,6 +93,23 @@ export function IconButton({ label, children, ...rest }: PressableProps & { labe
   );
 }
 
+/**
+ * A line of parts with a dot between them, as a model gives it:
+ * «1 дэх өдөр — FOUR-BALL · 5-р сарын 15 · 13:40». Where the parts do not fit
+ * on one line, the next line begins with a whole part: none is broken in two
+ * — «9-» at a line's end and «р нүх» under it — unless it is too long for a
+ * line by itself.
+ */
+export function DotLine({ line, style }: { line: string; style?: StyleProp<TextStyle> }) {
+  const parts = line.split(' · ');
+  return (
+    // Read out as the one line it is.
+    <View style={s.dotLine} accessible accessibilityLabel={line}>
+      {parts.map((part, i) => <Text key={i} style={[style, s.dotPart]}>{i < parts.length - 1 ? `${part} ·` : part}</Text>)}
+    </View>
+  );
+}
+
 /** A player's initials in a square; navy for the member themselves. */
 export function Initials({ text, size = 28, tone = 'plain' }: { text: string; size?: number; tone?: 'plain' | 'navy' }) {
   return (
@@ -114,6 +133,9 @@ const s = StyleSheet.create({
   chipOn: { backgroundColor: color.navy, borderColor: color.navy },
   chipText: { fontFamily: font.textBold, fontSize: 13, color: color.ink },
   iconBtn: { width: touch, height: touch, alignItems: 'center', justifyContent: 'center' },
+  // Between two parts: as wide as a space of the line's own type.
+  dotLine: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 3.5 },
+  dotPart: { flexShrink: 1, maxWidth: '100%' },
   initials: { borderRadius: 4, backgroundColor: color.cell, alignItems: 'center', justifyContent: 'center' },
   initialsText: { fontFamily: font.textBold, fontSize: 11, color: color.ink },
   tile: { paddingHorizontal: space.padX, paddingVertical: space.padY, gap: 12, borderTopWidth: 1, borderBottomWidth: 1 },

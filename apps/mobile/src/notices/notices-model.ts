@@ -112,8 +112,8 @@ function kindOf(n: AnyNotice): NoticeKind {
 /**
  * Where a row leads: a game's page or a tournament's in the app, or a page
  * that is still V1's (coaching). A notice does not say what kind of
- * tournament its own is, so every one leads to the app's page — which, for
- * match play, is the way on to V1's Match Center.
+ * tournament its own is, and need not: the app has a page for every kind —
+ * a board's (06), a match-play tournament's Match Center (06b).
  */
 export type NoticeTarget = { to: 'game'; id: string } | { to: 'tournament'; id: string } | { to: 'web'; path: string } | null;
 

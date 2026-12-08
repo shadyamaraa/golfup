@@ -19,10 +19,10 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry) and `scorecard/[id]` (the card, when score entry opens it). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`) and the page of one of its flights (`flight/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it |
+| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry) and `scorecard/[id]` (the card, when score entry opens it). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`) and the page of one of its matches (`match/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it |
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*` |
 | `src/home/` | The home screen's rules, as plain functions with tests |
-| `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
+| `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/edit/` | Editing a game and deleting it: the draft the three steps edit, which of its fields the organiser changed, what the save will change and what a delete takes with it (`edit-model.ts`, with tests), and the steps, drawn with the wizard's parts |
@@ -30,7 +30,7 @@ No developer account is needed to run it in Expo Go or a simulator.
 | `src/account/` | The Account screen's rules (`account-model.ts`, with tests): the member's card, their Handicap Index®, who sees the admin row, how a count is written on a badge |
 | `src/notices/` | The notices: what the screen shows and what has had its time (`notices-model.ts`), what a row says (`notice-words.ts`), the games behind the invitations (`game-watch.ts`) — all with tests — and `use-notices.tsx`, which reads the member's notices once for every tab that shows them |
 | `src/sign-in/` | The sign-in's rules: when a code runs out, the SMS link |
-| `src/ui/` | Tiles, buttons, text, icons, a tab's header, the rows of a list that leads somewhere (`rows.tsx`), sheets and questions (`sheet.tsx`), when a wait is called slow (`use-slow.ts`), when what moves by itself keeps still (`use-still.ts`), and the bottom bar: its cup and the ball that rolls in it (`tab-bar.tsx`), with the cup's shape and its motion as numbers (`tab-bar-model.ts`, with tests) |
+| `src/ui/` | Tiles, buttons, text, a line of parts that breaks only between them (`DotLine`, in `kit.tsx`), icons, a tab's header, the rows of a list that leads somewhere (`rows.tsx`), sheets and questions (`sheet.tsx`), when a wait is called slow (`use-slow.ts`), when what moves by itself keeps still (`use-still.ts`), the time to the minute for as long as a page is looked at (`use-minute.ts`), and the bottom bar: its cup and the ball that rolls in it (`tab-bar.tsx`), with the cup's shape and its motion as numbers (`tab-bar-model.ts`, with tests) |
 | `src/theme/tokens.ts` | B · Tour colours, fonts, sizes. No raw colour in a screen |
 | `src/i18n/` | Words (mn, en) and the language the app speaks now, how a day is written (`dates.ts`) and the handicap marks (`marks.ts`, see `docs/handicap-terms.md`) |
 | `test/` | `node --test` |
@@ -45,13 +45,16 @@ and what the answer changes on the game, how a score card's contests are
 ranked, a QR code, where a hole's map opens, how a member's notices are
 counted and folded into rows, which tournaments are being played, still to
 come and over, who leads one or won it, what a tournament's own page
-shows, and what each of its flights is doing) comes from `packages/core` as
-`@ubgolf/core/<module>`. V1 runs on the same files, but for nine the app
-alone uses so far: `qr.js`, and `game-create.js`, `game-join.js`,
+shows, what each of its flights is doing, and what a match-play
+tournament's Match Center lays out) comes from `packages/core` as
+`@ubgolf/core/<module>`. V1 runs on the same files, but for eleven the app
+alone uses so far: `qr.js`; `game-create.js`, `game-join.js`,
 `game-manage.js`, `game-edit.js`, `booking-money.js`, `tournament-list.js`,
-`tournament-page.js` and `tournament-flights.js`, which hold what V1's own
-pages still do in their own lines — each with a test that checks it against
-those lines.
+`tournament-page.js`, `tournament-flights.js` and `tournament-match.js`,
+which hold what V1's own pages still do in their own lines — each with a
+test that checks it against those lines; and `match-record.js`, through
+which the app's rules read a match-play tournament's record (see «The Match
+Center»).
 
 ## What works
 
@@ -83,9 +86,17 @@ those lines.
   the course, still to tee off, in — with how each player stands, and
   behind each the flight's own page (`/play/flight/[id]`), its card hole by
   hole; the draw of a round, a card for each flight; the facts and the
-  «Удирдамж». Match play's Match Center is still V1's. **«Мэдэгдэл авах»
-  writes for real** — see «The tournament's page» and «The tournament's
-  flights» below.
+  «Удирдамж». **«Мэдэгдэл авах» writes for real** — see «The tournament's
+  page» and «The tournament's flights» below.
+- 06b · M Cup матчийн төв, the same page for a match-play tournament, read
+  live: a cup's two teams and their points in the head; the member's own
+  record with the way to their next match's holes; the matches by what they
+  are doing — on the course, stopped, still to tee off, decided — each a
+  row, and behind each the match's own page (`/play/match/[id]`), hole by
+  hole; a cup's score session by session and every player's and pair's
+  record; a draw of singles' standings; the draw, session by session; the
+  cups that are over. **«Мэдэгдэл авах» writes for real** here too — see
+  «The Match Center» below.
 - 04 · Тоглолтын хуудас, a game's page (`/play/[id]`), read live: tee time,
   course, format, organiser; the member's place on the waiting list; their
   green fee on a booked tee time, and for the organiser the booking code
@@ -145,15 +156,16 @@ those lines.
 ## What a V2 screen still hands to V1
 
 The games list, the tournaments list, a game's page, a stroke-play game's
-scorecard, the page of a tournament ranked on a board with its flights and
-their cards, and the member's notices are read in the app, a game is made
-in it, edited in it and deleted in it, a member joins one and leaves it in
-it, its organiser adds, removes and invites players in it, and a
-stroke-play game's scores are entered in it. The other formats' score entry
-and cards, and the printable card, still open V1's page in the in-app
-browser. So do a match-play tournament's page, what a tournament's page and
-a flight's lead to, and everything the club hub and the Account screen lead
-to but the notices, until each part is rebuilt:
+scorecard, a tournament's page — one ranked on a board with its flights and
+their cards, a match-play one with its matches hole by hole — and the
+member's notices are read in the app, a game is made in it, edited in it
+and deleted in it, a member joins one and leaves it in it, its organiser
+adds, removes and invites players in it, and a stroke-play game's scores
+are entered in it. The other formats' score entry and cards, and the
+printable card, still open V1's page in the in-app browser. So do what a
+tournament's page, a flight's and a match's lead to, and everything the
+club hub and the Account screen lead to but the notices, until each part is
+rebuilt:
 
 | On the screen | Opens in V1 |
 |---|---|
@@ -161,9 +173,10 @@ to but the notices, until each part is rebuilt:
 | «2D» and «3D» on score entry | the hole on the course's map (`course.ubgolf.club`) |
 | «Scorecard» and a played game's row with a score, when the game is not stroke play; «Хэвлэх / PDF» on any card | `#/scorecard/{id}` |
 | «Хоол захиалах» | `#/order/{id}` |
-| Тэмцээн: the row of a match-play tournament; «Вебээр нээх» on a tournament's page | `#/tournament/{id}` |
+| A tournament's page: «Вебээр нээх», on «Мэдээлэл» | `#/tournament/{id}` |
 | A tournament's page: a line of the board; a line of the totals on a flight's page | `#/spcard/{id}/{player}` |
 | A tournament's page: «Оноо оруулах» — the board's, the draw's, a flight's on «Флайтууд» and on its own page — and a flight's «Scorecard» on the draw | `#/spgroup/{id}/{round}/{flight}`, or `#/spscore/{id}/{player}` before the round is drawn |
+| A match-play tournament's page: «Оноо оруулах» — the member's own, over the matches and on «Хуваарь», and a match's on its own page | `#/score/{id}/{match}` |
 | A tournament's page: «Үр дүн» | `#/tnresult/{id}` |
 | A tournament's page: a partner's plaque | the partner's own address |
 | Клуб: «Хоолны цэс» | `#/menu` |
@@ -219,9 +232,8 @@ to but the notices, until each part is rebuilt:
 The «Тэмцээн» half of the «Тоглох» tab: `src/play/tournament-list.tsx`
 draws it, `src/play/tournaments-model.ts` works out its rows (with tests),
 `src/data/tournaments.ts` reads it. Nothing on it writes. A row opens the
-tournament's own page: the app's (06, below) for a tournament ranked on a
-board, and V1's (`#/tournament/{id}`, in the in-app browser) for match
-play, whose Match Center the app does not have yet.
+tournament's own page in the app: a board's (06, below), or a match-play
+tournament's with its Match Center (06b, below).
 
 From the top:
 
@@ -332,9 +344,8 @@ Where it parts from the design (03b):
 
 Not in it: registering for a tournament (the design's 06c to 06g — V1 has
 no such thing, and nothing in V1 sets `registerOpen`, so the mark shows
-only on a record somebody set it on by hand); a match-play tournament's
-matches (06b, V1's page for now); and the home screen's block for a
-tournament being played.
+only on a record somebody set it on by hand); and the home screen's block
+for a tournament being played.
 
 ## The tournament's page (06)
 
@@ -356,14 +367,14 @@ is listed there when a round's draw is published. Everything else on the
 page only reads. The page was tried with the data layer replaced, never
 against the club's real tournaments.
 
-The page is the app's own for a tournament that is ranked on a board:
-stroke play — a field of players, of teams (Scramble), for Stableford
-points, in divisions — and a record from before scores were kept in the
-app, whose board was typed in. **Match play is not yet**: for a cup or a
-draw of singles the page shows the head and one line, «Match play
-тэмцээний Match Center одоогоор вебээр нээгдэнэ.», with «Вебээр нээх»,
-which opens V1's page. The tournaments list opens V1's page for those
-directly; a notice opens this one, one press short of it.
+This part is the page of a tournament that is ranked on a board: stroke
+play — a field of players, of teams (Scramble), for Stableford points, in
+divisions — and a record from before scores were kept in the app, whose
+board was typed in. **Match play** — a cup, a draw of singles — has the
+same page with a head and tabs of its own, «Match Center» the first of
+them: «The Match Center», below. Where such a tournament's record holds a
+typed-in board as well, «Тэргүүлэгчид» stands beside «Match Center» and
+reads as it is described here.
 
 From the top:
 
@@ -482,8 +493,8 @@ draw's, a flight's on «Флайтууд» and on its own page — and a flight'
 «Scorecard» on the draw to V1's page of the flight, where its strokes are
 entered (`#/spgroup/{id}/{round}/{flight}`, screen 10), or to the member's
 own (`#/spscore/{id}/{player}`) before a round is drawn; «Үр дүн» to
-`#/tnresult/{id}` (screen 08); «Вебээр нээх» to `#/tournament/{id}`. All in
-the in-app browser.
+`#/tnresult/{id}` (screen 08); «Вебээр нээх», on «Мэдээлэл», to
+`#/tournament/{id}`. All in the in-app browser.
 
 Where it parts from V1's page, on purpose:
 
@@ -550,13 +561,13 @@ Where it parts from the design (06):
   «WD» and «DQ», a table for each division, the handicap and the rounds
   under a name, the button that waits for the tee time, «Тохирох тоглогч
   алга», «Оноо оруулаагүй байна», the Stableford board with no pars to
-  count by, the line for match play, «Тэмцээн олдсонгүй», and all of the
-  «Хуваарь» and «Мэдээлэл» tabs.
+  count by, «Тэмцээн олдсонгүй», and all of the «Хуваарь» and «Мэдээлэл»
+  tabs.
 
-Not in it: the flight matches of a two-team Scramble; the Match Center
-(06b); the player's card (07), the results (08) and score entry (10) as the
-app's own; the formats' rulebooks; printing the draw; making the «Удирдамж»
-picture larger; registering (06c to 06g).
+Not in it: the flight matches of a two-team Scramble; the player's card
+(07), the results (08) and score entry (10) as the app's own; the formats'
+rulebooks; printing the draw; making the «Удирдамж» picture larger;
+registering (06c to 06g).
 
 Checked in a browser only, with stand-in data — seventeen tournaments of
 every kind, at 320 and 390 points wide, in both languages. Still to be seen
@@ -732,6 +743,393 @@ what a screen reader is given. Still to be seen on a phone: a card pushed
 to its page and the phone's back gesture; the fold under a screen reader;
 the tables on a narrow phone with four long names.
 
+## The Match Center (06b)
+
+The page of a match-play tournament: a cup — two teams playing sessions of
+matches for points, as the club's M CUP is — or a plain draw of singles. It
+is the tournament's page (`/play/tournament/[id]`) with a head and tabs of
+its own, and behind each match the page of that match: `/play/match/[id]`,
+with the match after the tournament
+(`/play/match/<tournament>?mid=<match>`). `src/play/match-view.tsx` draws
+the «Match Center» and «Хуваарь» tabs and `src/play/match-screen.tsx` a
+match's page; `src/play/match-model.ts` works out everything on them (with
+tests). The head — a cup's two teams and their points with it — is
+`src/play/tournament-model.ts`'s (`pageHead`, `boardType`).
+
+**One thing on it is real**, the one a board's page has: «Мэдэгдэл авах»
+writes the member's wish (`tnSubs/{tournament}/{member}`), and in match play
+the server sends a notice to whoever is listed there each time a match is
+decided. Everything else only reads: the tournament's one record, as a
+board's page does (`src/play/use-tournament.ts`), and for the cups that are
+over the list of every tournament. No hole is entered here. It was tried
+with the data layer replaced, never against the club's real tournaments.
+
+The design (06b) draws the Match Center of a cup being played; the hole
+strip on a match's page is the design's of screen 11, where a match's holes
+will be entered. What the design leaves out is V1's page
+(`src/matchplay-view.js`). Which matches there are, what each is doing,
+their order, which sessions are folded away, whose match is the member's
+own, who may go on to enter a match's holes and when, each session's score,
+every player's and every pair's record, the draw and the cups that are over
+are V1's rules, written out in `packages/core/src/tournament-match.js`.
+`scripts/test-tournament-match.mjs` runs V1's own page beside that file —
+the module as it is today, with a stand-in for the page it writes into — and
+holds the two to the same answer for every record, reader and moment in the
+test, but for the five things below. The scoring itself — who is up, what a
+match is worth, when a cup is over — is `packages/core/src/matchplay.js`'s,
+which V1's pages and its scorer stand on too; this step does not touch it.
+V1's page still runs on its own lines.
+
+**Five things are not V1's:**
+
+- **A match is known by the key it is kept under**, as a tournament is, and
+  a row opens it by that key. V1's Match Center reads the `id` written
+  inside the match: the same word in every record V1 has made, and where a
+  record mended by hand says another, or none, V1's card opens nothing.
+- **Only a cup has a scoreboard.** Over a draw of singles with nothing drawn
+  yet V1 puts «Team A — Team B».
+- **A cup that a playoff settled names its winner** among the cups that are
+  over. V1's list compares the points alone, and they are level: it names
+  nobody.
+- **A side reads the same wherever it stands**: the names of those the
+  roster has a name for. V1's «Хуваарь» prints the key of a player who has
+  none.
+- **What a record holds that it should not is read past**, as though it were
+  not there: a side that is no list of players is nobody, a number of holes
+  that is none is the eighteen of a match that does not say, a name that is
+  no word is no name (`packages/core/src/match-record.js`, with its own
+  test, `scripts/test-match-record.mjs`; the tournaments list reads a cup
+  through it as well). V1's lines take a record as it is.
+
+V1 is not changed; whether it should follow is asked in `TASKS.md`.
+
+Kept as V1 has them, though one might expect otherwise:
+
+- **A player waits for their match's tee time** before the way to its holes
+  opens — also when the match already has holes in — and the button says the
+  hour alone («08:30-д нээгдэнэ»), for a match that is tomorrow's too. An
+  admin and a marshal never wait (`matchplay.js`, `matchLocked`).
+- **A match that names a session which is no longer there** stands in no
+  block of «Хуваарь», and counts in the cup's score and in no session's
+  line. V1's admin deletes a session's matches with the session, so only a
+  record mended by hand has such a match; on the Match Center it stands
+  under «Session-гүй».
+- **A player the roster gives no team** stands in neither table of the
+  statistics.
+- **The playoff counts in a player's won, lost and halved** and pays no
+  point: it settles the cup, and the score stays level.
+
+The head, navy, on every tab:
+
+- **A cup's**: the mark — «ШУУД», «БҮРТГЭЛ НЭЭЛТТЭЙ», «УДАХГҮЙ», «АЛБАН ЁСНЫ
+  ДҮН» — and beside it, while the cup is played, the session to be looking
+  at («1 ДЭХ ӨДӨР — FOUR-BALL»: the one with a match out or stopped, else
+  the earliest with a match still to finish, else the last), «ЯВАГДАЖ БАЙНА»
+  where there is none to name, and «ОНОО ТЭНЦЛЭЭ — PLAYOFF ШИЙДНЭ» once
+  every match is decided on level points; whenever a playoff has settled it,
+  who took it («WELLCOM PLAYOFF-ООР ЯЛАВ»). Then the name; one line of where
+  and when («Sky Resort Golf Club · 5-р сарын 15–16»); the organiser's logo;
+  and **the scoreboard**: each team's mark — its own logo where the record
+  holds one a phone can draw, a square of its colour otherwise — the name a
+  scoreboard has room for («ALTAI»), the whole name under it where that says
+  more («Altai Eagles»), and its points. The side that is behind is drawn
+  quieter; level, neither is.
+- **A draw of singles'** is a board's head: the mark, «ЯВАГДАЖ БАЙНА» while
+  it is played, the name, the course and the city, the days, the format and
+  the rounds. It has no scoreboard.
+- **The tabs**: «Match Center», «Хуваарь», «Мэдээлэл» — and «Тэргүүлэгчид»
+  after the first where the record holds a typed-in board as well (V1's
+  rule, `tnTabs`).
+
+The scoreboard's type is the design's (the points at 40, a name at 18) where
+each half has room for its mark, its name and its points, and comes down by
+steps — to 22 and 12 at the least — where it has not: a narrower phone, a
+longer name, points grown to «12.5» (`boardType`, which counts the room from
+the widths of the type's own letters). Both halves are set alike. The points
+are never cut short. A team that was given no short name goes by its whole
+one, over two lines.
+
+«Match Center», from the top:
+
+- **The member's own line**, on yellow, over the list and not scrolled away
+  with it, for a member who is on the roster once a match is drawn: «Таны
+  үзүүлэлт · ALTAI» — the team in a cup — their points, and their record
+  over the matches that are decided («оноо · W-L-H 0-0-1»). Beside it
+  **«Оноо оруулах»**, the way to the holes of the member's next match: the
+  earliest they play in that is not decided. Until that match's tee time the
+  button waits and says when it opens («Оноо оруулах · 08:30-д нээгдэнэ»);
+  it opens on the minute, with no reload. It leads to V1's scorer, where
+  holes are entered until screen 11.
+- **Four shelves**, each there only when it has a match, with how many it
+  holds («5 матч»): «ШУУД» — on the course — «ТҮР ЗОГССОН», stopped for a
+  while, «УДАХГҮЙ», still to tee off, and «ДУУССАН». In a cup with sessions
+  a shelf's matches stand under their session. Where the shelf is one
+  session's and stands open, the session and the time it starts end the
+  shelf's head («1 дэх өдөр — FOUR-BALL · 13:00»); otherwise each session
+  has a line of its own over its matches, and the matches that name none
+  stand under «Session-гүй».
+- **A match is a row**: its two sides, a line to a player, and between them
+  its number with how far it has got («№11 · THRU 2») over how it stands. A
+  cup's row names the team that is up before the standing («WELLCOM 1 UP»),
+  and «AS» stands alone; a draw of singles has no team to name, so the row
+  points at the side that is up. A match still to tee off has «№16 · TEE
+  TIME» over its tee time («08:30», or «–» with none). A decided one has its
+  number over who took it and by how much — «ALTAI 4 & 3», «WELLCOM 1 UP»,
+  «ТЭНЦСЭН» for a halved match — the side that took it standing out and the
+  other quiet. The playoff has no number, and past its own holes it says
+  «SUDDEN DEATH» under the standing. In singles played off handicap the
+  strokes a side receives stand under its name («+7 цох.»). The member's own
+  match is on yellow, their name heavier with «ТА» beside it, and it leads
+  its group; the rest keep the order of the draw. A row opens the match's
+  page.
+- **The matches still to tee off** are shown two to a session, with a row
+  under them for the rest — «Бусад 10 матч · Хуваарь» — which opens the
+  «Хуваарь» tab.
+- **A session with every match decided** stands behind one row on the last
+  shelf — what it is and its score, «1 дэх өдөр — FOURSOMES», «ALTAI 3.5 –
+  2.5 WELLCOM» — which opens it and closes it; what the member opened stays
+  open while results come in and while another tab is looked at. Where such
+  a session is all the tab has, it stands open. The playoff is never folded
+  away.
+- **«Session-ийн дүн»**, in a cup with sessions, once a match is drawn: a
+  line for each session in the draw's order with the two teams' points, the
+  side with more of them the dark figure, and a session nobody has a point
+  in yet drawn quiet; one more line for the matches that name no session;
+  and the playoff's line, which has no figures — it pays no point — and says
+  how it stands («WELLCOM 1 UP»).
+- **«Байрлал»**, in a draw of singles: a row for everybody with a decided
+  match — the matches, won-lost-halved, the points — the most points first,
+  then the most wins, then by name. The member's own row is on yellow.
+- **«Тоглогчийн статистик»**, in a cup once a match is decided: a row that
+  unfolds, where it stands, each team's players with the same three columns,
+  and under them «Хосын үзүүлэлт», how each pair has done together.
+- **«Үр дүн»**: V1's page of results — for a cup once it is being played,
+  for a draw of singles once it is over.
+- **«Ивээн тэтгэгчид»** and **«Мэдэгдэл авах»**, as on a board's page; the
+  switch says what it brings here («Матч дуусах бүрд мэдэгдэл очно»).
+- **«Өмнөх тэмцээнүүд»**, under a cup: the cups that are over, the latest
+  first — the name, with the year after one that does not say it, and the
+  score, the side that took the cup the dark one. A row opens that cup's
+  page. They are read from the list of every tournament, the whole of it
+  with its pictures. So they are shown at once only where the app holds that
+  list already — once the «Тэмцээн» list has been opened; a page opened
+  another way, from a notice, has the heading as a row, and asks for the
+  list when the row is pressed («Өмнөх тэмцээн алга» where there is none).
+  The list is listened to only while the tab is looked at. Where it is held
+  and no other cup is over, there is nothing to show, as on V1's page.
+
+A tournament with no match drawn says «Матч үүсгээгүй байна.»
+
+«Хуваарь»: «Оноо оруулах» again, then the draw (V1's tab): a block for each
+session in the draw's order, the ones with every match decided moved to the
+end — the session («1 дэх өдөр — FOUR-BALL»), «ДУУССАН» once it is, its day
+and the time it starts («5-р сарын 15 · 13:00»), a playoff's holes after
+them («1, 8, 9-р нүх»), and its matches by tee time. A row is the Match
+Center's row, in the draw's own order, the member's own match marked where
+it stands. A decided session stands behind its count and its score («6
+матч», «ALTAI 3.5 – 2.5 WELLCOM») unless it is all the draw has; the playoff
+stands open. The matches that name no session have a block of their own,
+«Session-гүй», and a draw with no sessions at all is one block.
+
+«Мэдээлэл» is a board's tab: the facts — a draw's rounds among them — the
+description, the «Удирдамж», and «Вебээр нээх» for what the app's page does
+not hold yet, each format's rules («Форматын дүрэм»).
+
+A match's page, from the top:
+
+- **The header**, navy: «11-Р МАТЧ» — «PLAYOFF» for the playoff, «МАТЧ» for
+  one a hand left with no number — and the way back.
+- **The head**: the tournament's name; «ТАНЫХ» on the member's own match,
+  and what the match is doing; then its session, the session's day, its tee
+  time and a playoff's holes («1 дэх өдөр — FOUR-BALL · 5-р сарын 15 ·
+  13:30»).
+- **The two sides, and between them how the match stands.** In a cup each
+  side is its team's short name over its players; in a draw of singles the
+  player is the side. Each has its mark beside the team's name, or the
+  player's: a square — the first side's dark, the second's pale — which its
+  holes wear below. Between the sides: the team that is up, in a cup, or
+  «TEE TIME» before the off; the standing («2 UP», «AS», «4 & 3», «ТЭНЦСЭН»;
+  the tee time before the off); and under it «THRU 11», and «SUDDEN DEATH»
+  in a playoff past its own holes. A draw of singles has the pointer the
+  rows have. Once the match is decided the side that took it stands out and
+  the other is quiet.
+- **«Оноо оруулах»**, for whoever may enter this match's holes — a player in
+  it, a scorer it was given to, an admin and a marshal — until it is
+  decided. A player and a scorer wait for the tee time, told when it opens;
+  an admin and a marshal never wait. It leads to V1's scorer.
+- **«Нүхнүүд»**, once a hole is played: the holes in rows of nine, each with
+  the number of the hole of the course it is played on — a playoff goes
+  round its own few, and a hole past the match's own has «+» before its
+  number — and the mark of the side that took it: the team's letter on the
+  side's own tone («A», «W»), a dash for a halved hole, nothing for one not
+  played or not counted. While the match is out, or stopped, the hole it is
+  on is outlined. What the marks mean stands beside the heading («A = ALTAI
+  · W = WELLCOM · – = ТЭНЦСЭН»). The letters are the two teams' own first
+  letters, and «A» and «B» where those would be one letter, and in a draw of
+  singles.
+
+A match that is not there — the draw was made again, or the address is an
+old one — reads «Матч олдсонгүй», and a tournament that is not there
+«Тэмцээн олдсонгүй», each with «Буцах». The page is over the tournament's
+page, and «back» leads there; opened by its address alone, it has the
+«Тоглох» list under it.
+
+How it is read. The tabs and a match's page listen to the tournament's one
+record for as long as they are open, as a board's page does, and are drawn
+again only while they are looked at; a tab is made when it is first opened
+and kept from then on with what was unfolded on it. Their clock moves by the
+minute, and only while the page is looked at (`src/ui/use-minute.ts`): that
+is what opens a waiting button at the tee time.
+
+**Nothing in a record is taken on trust**, as on a board's page. The match's
+part of an address is only ever compared with the keys the tournament has,
+and names none where none is equal; an address that cannot be a tournament's
+asks the database nothing. A match's key goes into an address of V1's only
+when it can stand there as it is (letters, digits, «_», «+» and «-»): a
+match whose key cannot is shown, and has no way to the scorer. A team's logo
+is drawn only when it is an image written out in the record itself, and one
+the phone cannot draw gives way to the square of the team's colour. A
+session's format the app does not know stands as the record wrote it. A
+playoff's holes are read only as numbers, eighteen at most. Names are plain
+text.
+
+And what the record itself holds is read through `@ubgolf/core/match-record`
+before any rule sees it. A place that holds what it should not — a side that
+is no list, a match that is no record, a tee time that is no word, a
+session's key that is none — is read as though it were not there, and the
+rest of the page reads as before. Nothing is read without an end either: a
+match over thirty-six holes at most, a playoff's sudden death with them; a
+side over four players; a match's own words — its tee time, its number, its
+format — up to sixty-four letters. A key is never one of the names every
+object answers to. A record that holds what it should comes back equal to
+what went in, so a record V1's pages wrote reads as it did.
+
+Where the page parts from V1's, on purpose — beside the five things above:
+
+- **The scoreboard is in the head**, on every tab; V1 has it on its Match
+  Center tab alone. A cup's head says where and when in one line: its format
+  and its city are on «Мэдээлэл».
+- **A match is a row**, where V1 draws a card; its page is a page, where V1
+  opens a window over the list.
+- **The member's own match leads its group**; V1 keeps the draw's order
+  throughout.
+- **The matches still to tee off are two to a session**, with the row to
+  «Хуваарь»; V1 lists every one.
+- **A session's line** ends the shelf's head where the shelf is one
+  session's, with the time the session starts.
+- **The way to enter holes stands once**, over the matches, for the member's
+  own next match; V1 has one under every card the reader may score, and its
+  home page has this one. An official and a match's scorer find theirs on
+  the match's page.
+- **A decided session is folded only while there is something else on the
+  tab**; V1 folds it always.
+- **A draw of singles has its standings under the matches**; V1 over them.
+- **The cups that are over stand under a cup only**, and wait to be asked
+  for where the app does not hold the list; V1 lists them under a draw of
+  singles too.
+- **The records' heads** are «ТОГЛОГЧ», «МАТЧ», «W-L-H», «ОНОО», and for the
+  pairs «ХОС», «МАТЧ», «W-L-H»; V1 writes «P», «W-L-H», «Pts» in both
+  languages.
+- **A hole is marked with the two teams' own letters**; V1 writes «A» and
+  «W» whatever the teams are called. Its cell wears the side's tone as
+  screen 11 draws it, dark and pale, and so does the square beside the
+  side's name; V1 fills it with the team's colour, which an organiser is
+  free to choose and white letters may not be read on.
+- **A match still to tee off shows its tee time and no holes**; V1's card
+  draws the empty cells.
+- **The playoff is headed «Playoff»**; V1's card says «Match №1».
+- **Words**: «11-р матч», «1 дэх өдөр», «ШУУД», «ТЭНЦСЭН», the number first
+  and the formats as the Rules of Golf name them («FOUR-BALL», «FOURSOMES»),
+  as on the rest of the app.
+
+Where it parts from the design (06b):
+
+- **No share button** beside «Оноо оруулах». Sharing a result as a picture
+  is the results page's (08), which is still V1's.
+- **«ШУУД»** on the first shelf, as in the head and on the rest of the app;
+  the design writes «LIVE» there.
+- **«Тоглогчийн статистик» unfolds where it stands**; the design draws a row
+  that leads on, and no page behind it.
+- **«Үр дүн»** carries the mark of a link that leaves the app, which it is
+  until screen 08.
+- **«Өмнөх тэмцээнүүд» waits to be asked for** where the app does not hold
+  the list of every tournament; the design draws it always.
+- **The partners** stand over «Мэдэгдэл авах», as on a board's page; the
+  design draws none. The switch is the phone's own, in the brand's colours,
+  and says «Матч дуусах бүрд мэдэгдэл очно» (the design: «Match дуусах
+  бүрд…»).
+- **A team's colour is the record's** — V1's blue and burnt orange where the
+  organiser chose none; the design draws a green square and a red one.
+- **The scoreboard's type comes down by steps** where a half has no room for
+  the design's, and a team's whole name may take two lines.
+- **A name may take three lines**, and the row grows; the design draws short
+  ones.
+- **Lines the design does not draw**: a decided match's row and a halved
+  one's, the playoff and «SUDDEN DEATH», the strokes a side receives, the
+  pointer in a draw of singles, «Session-гүй», the playoff's line in the
+  session table, «Байрлал», the button that waits for the tee time, «Матч
+  үүсгээгүй байна.», and all of «Хуваарь», «Мэдээлэл» and a match's own
+  page, which is drawn after 11's two sides and hole strip.
+
+On a narrow phone, and with long names, nothing is cut short for another
+line's sake, and the breaks fall between whole parts:
+
+- **«ТА»** shares the name's line where the two fit, and goes under the name
+  where they do not — on a row, in the records and on a match's page.
+- **A shelf's session line** stands at the head's end where it fits beside
+  the count, and under the count, whole, where it does not.
+- **A row's team and its standing** share a line where they fit; where they
+  do not, the standing goes under the team, whole. A long team name is cut
+  short there, the standing never.
+- **A line of parts with dots between them** — a match's head, a session's
+  day and time — breaks only between its parts, never inside «9-р нүх»
+  (`DotLine` in `src/ui/kit.tsx`).
+- **«Оноо оруулах»** goes under the member's record, at full width, on a
+  phone too narrow for the two side by side and while it has the tee time to
+  say.
+- **On a match's page** the middle is kept narrow for the sides' sake: what
+  stands under the standing is a line to each part, and a standing of more
+  than six letters («ТЭНЦСЭН») is set smaller. On a phone narrower than 360
+  points a singles player's mark stands over the name.
+
+What is still cut or broken at 320 points wide: in the head, a team with no
+short name, and short names of ten letters beside «12.5» and «11.5», are cut
+at the smallest size; on a match's page a ten-letter short name goes on to a
+second line; a name may break after its initial («Л.», «Оюунбилэг»); a part
+of a dotted line longer than the line breaks as any text does; and
+«FOUR-BALL» may break at its hyphen in a narrow cell.
+
+Not in it: entering a match's holes (11) and the results (08), which are
+still V1's pages; sharing a player's result as a picture, which V1 has
+beside a player's line; each format's rules, which V1's page explains;
+registering.
+
+Checked in a browser only, with stand-in data: fifteen tournaments made for
+this — the design's own cup, 24 matches over three sessions with five out,
+one stopped, twelve to come and six decided; the same before anybody is out,
+with one session only, and over; teams with no short name, and with short
+names of ten letters; a cup level and waiting for its playoff, the playoff
+to come, being played, and settled past its own holes; a cup and a draw of
+singles with no match drawn; a draw of singles played off handicap; a cup
+that holds a typed-in board as well; and a record mended by hand — long
+names, a side with nobody, a match with no number and no players, one whose
+session is gone, one that names none, a three-figure number, a format the
+app does not know. At 390, 360 and 320 points wide, in both languages, as a
+member who plays in it, a guest and an admin. With them: every tab; a
+match's page in seventeen states — on the course and the member's own, still
+to tee off, decided, halved, stopped, another's, the playoff in each of its
+states, singles, a match and a tournament that are not there; the statistics
+unfolded; a session opened and closed; the rows to «Хуваарь» and to a match,
+and the way back; the ways to V1's scorer and results, and a button that
+waits; the cups that are over, held and asked for. Still to be seen on a
+phone: the rows that wrap — a name and its «ТА», a shelf's head, a dotted
+line — which were measured in a browser's layout only; the scoreboard with
+the phone's type set larger, and with a team's logo; the member's line
+staying in place over the list; a row pushed to the match's page and the
+phone's back gesture; the folds under a screen reader; the tee time read by
+the phone's own clock («2026-05-15T08:30»); V1's scorer in the in-app
+browser.
+
 ## The notices (02)
 
 `/account/notices`, opened by the first row of the Account screen; the
@@ -770,10 +1168,9 @@ From the top:
 - **A row** has a red dot and heavier words while any notice in it is
   unread. Pressing it marks it read — every notice about that game, on
   whatever day it came — and opens what it is about: the game's page or
-  the tournament's, in the app (a match-play tournament's page there is
-  the way on to V1's Match Center); for a lesson's notice, V1's page. A
-  cancelled game's row leads nowhere. Read, a row stays where it is and
-  says what it said.
+  the tournament's, in the app (a match's result opens the tournament's
+  Match Center); for a lesson's notice, V1's page. A cancelled game's row
+  leads nowhere. Read, a row stays where it is and says what it said.
 - **«Бүгдийг уншсан»** marks everything on the screen read.
 - **The line at the foot** says when a notice goes by itself.
 
@@ -2252,9 +2649,8 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   that are out; a round that is not drawn yet, and one of three rounds; a
   tee time that comes while the page is open; divisions; Stableford;
   Scramble teams; names too long for the head and for a line; a record
-  with next to nothing in it, and one with nobody; a cup, which the page
-  hands to the web; tournaments that are over, to come, and kept from a
-  sheet. With them: a page that loads slowly, one that is not found, an
+  with next to nothing in it, and one with nobody; tournaments that are
+  over, to come, and kept from a sheet. With them: a page that loads slowly, one that is not found, an
   address that is not a tournament's, a tournament deleted while it is
   open; a stroke coming in while the board is looked at, and while another
   tab is; the partners taking turns, and a picture that does not load; the
@@ -2269,6 +2665,13 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   data layer replaced; what they were tried on, and what a phone still has
   to show, is listed at the end of «The tournament's flights». The club's
   real tournaments were not read from here.
+- **The Match Center and a match's page have read no real tournament, and
+  were not tried on a phone.** They were driven in a browser with the data
+  layer replaced; what they were tried on, and what a phone still has to
+  show, is listed at the end of «The Match Center». The club's real
+  tournaments were not read from here, nobody was put on or taken off a
+  real tournament's notices, and no hole was entered: that is still V1's
+  scorer.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,
   for scoring with no signal. The JS SDK is what runs in Expo Go with no
   developer account, and it holds unsent strokes only while the app is open

@@ -1,6 +1,12 @@
 // 06 · Тэмцээн — a tournament's own page. Blocks, in order (screen
-// decisions, 06): the navy head — the mark, the name, where, when and what
-// is played, the organiser's logo — and the tabs under it.
+// decisions, 06 and 06b): the navy head — the mark, the name, where, when
+// and what is played, the organiser's logo, and a cup's two teams with their
+// points — and the tabs under it.
+//   «Match Center», a match-play tournament's first tab: the member's own
+//     record with the way to their match's holes; the matches by what they
+//     are doing; the session scores, the records, the results, the cups that
+//     are over (src/play/match-view.tsx); a match opens its own page, hole by
+//     hole (src/play/match-screen.tsx).
 //   «Тэргүүлэгчид»: the member's own place with the way to their card; how
 //     the board is read — gross or net, a division, a name looked for; the
 //     board with its movement and its cut; the sponsors; the way to the
@@ -8,61 +14,63 @@
 //   «Флайтууд», once a round is drawn: the flights by what they are doing,
 //     each with how its players stand (src/play/flights-view.tsx); a flight
 //     opens its own page, the card hole by hole (src/play/flight-screen.tsx).
-//   «Хуваарь»: a round's flights, a card for each.
+//   «Хуваарь»: a round's flights, a card for each; in match play the
+//     sessions, each with its matches.
 //   «Мэдээлэл»: the facts, the description and the «Удирдамж».
 //
-// Everything on it is worked out in src/play/tournament-model.ts, by V1's
-// rules (@ubgolf/core/tournament-page). The page is the app's own for what
-// is ranked on a board. Match play's Match Center is still V1's, and so are
-// the pages the links here lead to — a player's card (07), where a flight's
-// strokes are entered (10), the results (08): they open on V1's site, in the
-// browser inside the app.
+// Everything on it is worked out in src/play/tournament-model.ts and
+// src/play/match-model.ts, by V1's rules (@ubgolf/core/tournament-page,
+// @ubgolf/core/tournament-match). The page is the app's own for every kind
+// of tournament. The pages the links here lead to are still V1's — a
+// player's card (07), where a flight's strokes (10) and a match's holes (11)
+// are entered, the results (08): they open on V1's site, in the browser
+// inside the app.
 //
 // One thing is written here, and it is real: the member's wish to be told
-// (src/data/tournaments.ts, setSubscribed).
+// (src/play/tournament-under.tsx; src/data/tournaments.ts, setSubscribed).
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
-  Image, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions,
-  type ColorValue, type NativeScrollEvent, type NativeSyntheticEvent,
+  Image, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions,
+  type ColorValue,
 } from 'react-native';
-import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { TN_PAGE_SIZE } from '@ubgolf/core/tournament-page';
-import { setSubscribed, watchSubscribed, type Tournament } from '../data/tournaments';
+import type { Tournament } from '../data/tournaments';
 import { useSession } from '../data/use-session';
-import { openV1, openWeb } from '../data/web';
+import { openV1 } from '../data/web';
 import { getLang, t, type Key, type Lang } from '../i18n';
 import { color, font, radius, touch } from '../theme/tokens';
 import { BackIcon, CloseIcon, SearchIcon } from '../ui/icons';
 import { Button, IconButton, T, Tag, Tile } from '../ui/kit';
 import { NavRow } from '../ui/rows';
 import { UNDER_BAR } from '../ui/tab-bar-model';
+import { useMinute } from '../ui/use-minute';
 import { useSlow } from '../ui/use-slow';
 import { useStill } from '../ui/use-still';
 import { FlightHead, FlightLink, flightFrame } from './flight-card';
 import { FlightsView } from './flights-view';
+import { MatchCenterView, MatchScheduleView } from './match-view';
 import { You } from './tournament-list';
 import {
-  LONG_NAME, boardTab, infoTab, pageHead, scheduleTab, underBoard,
+  BOARD, BOARD_SPACING, LONG_NAME, boardTab, boardType, infoTab, pageHead, scheduleTab, shortLines, underBoard,
   type BoardRow, type BoardTab, type BoardTable, type CutRow, type Door, type FlightCard, type Move, type MyPlace,
-  type PageHead, type PageViewer, type Sponsor, type Tab,
+  type PageHead, type PageViewer, type Scoreboard, type Tab, type TeamSide,
 } from './tournament-model';
+import { Sponsors, Subscribe } from './tournament-under';
 import { tournamentId, type Mark, type State, type Tone } from './tournaments-model';
 import { useTournament } from './use-tournament';
 
-const TAB_KEY: Record<Tab, Key> = { board: 'tnLeaderboard', flights: 'flights', schedule: 'spSchedule', info: 'tnInfo' };
+const TAB_KEY: Record<Tab, Key> = { match: 'mpMatchCenter', board: 'tnLeaderboard', flights: 'flights', schedule: 'spSchedule', info: 'tnInfo' };
 const MARK_KEY: Record<Mark, Key> = { live: 'tagLive', open: 'tnRegOpen', soon: 'tnSoon', final: 'tnFinal' };
-const MINUTE = 60_000;
-// The sponsors take the card in turn, as on V1's page: one gives way after
-// this long, and waits this long after a finger was last on it.
-const TURN_MS = 3500;
-const RESUME_MS = 5000;
-// The screen's side padding, which the sponsors' plaques are measured against.
+// The screen's side padding.
 const PAD_X = 16;
 // Narrower than this, the board has no room for round columns beside a name,
 // and the choices over it stand closer together.
 const WIDE_FROM = 360;
+// The navy head keeps this much clear at each side; what stands in it adds its own.
+const HEAD_PAD = 4;
 // The place column: as wide as «T11 ▲4» as the design draws it, and as wide as its
 // longest line where a board has a longer one — «T124 ▼79», far down a field of over
 // a hundred. Counted in letters, each with a little to spare: the phone is not asked
@@ -77,27 +85,6 @@ const posWidthOf = (tables: BoardTable[]): number => Math.max(POS_WIDTH, ...tabl
 const inkOf = (tone: Tone): ColorValue => (tone === 'under' ? color.red : tone === 'none' ? color.muted : color.ink);
 // A round beside a total is the quieter figure: red under par and ink over it, level par as quiet as nothing yet.
 const roundInk = (tone: Tone): ColorValue => (tone === 'under' ? color.red : tone === 'over' ? color.ink : color.muted);
-
-/**
- * The time, to the minute, for as long as the page is looked at: the way to
- * a card opens at the flight's tee time, and today becomes tomorrow, with
- * no reload.
- */
-function useMinute(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useFocusEffect(useCallback(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    const tick = () => {
-      const at = Date.now();
-      setNow(was => (Math.floor(was / MINUTE) === Math.floor(at / MINUTE) ? was : at));
-      // Again just after the phone's clock turns the minute, so «08:00-д нээгдэнэ» gives way at 08:00.
-      timer = setTimeout(tick, MINUTE - (at % MINUTE) + 50);
-    };
-    tick();
-    return () => clearTimeout(timer);
-  }, []));
-  return now;
-}
 
 /**
  * The page's tabs. While their names fit they share the row's width, as the
@@ -154,9 +141,10 @@ export default function TournamentScreen() {
   const tn = useTournament(id);
   const now = useMinute();
   const slow = useSlow(id !== null && tn === undefined, 0);
-  const [chosen, setTab] = useState<Tab>('board');
+  // The tab the member chose; none chosen, the page's first — the board, or a match-play tournament's Match Center.
+  const [chosen, setTab] = useState<Tab | null>(null);
   // A tab is drawn when it is first opened, and then kept as the member left it.
-  const [opened, setOpened] = useState<Record<Tab, boolean>>({ board: true, flights: false, schedule: false, info: false });
+  const [opened, setOpened] = useState<Partial<Record<Tab, boolean>>>({});
   // The round the «Хуваарь» tab shows: the one the member chose there, or was sent to from «Флайтууд»; none chosen, the round of the day.
   const [drawRound, setDrawRound] = useState<number | null>(null);
 
@@ -185,46 +173,44 @@ export default function TournamentScreen() {
     );
   }
 
-  const webPath = head.webPath;
-  // «Флайтууд» is there only while a round is drawn: should the draw be taken away while it is looked at, the board is.
-  const tab: Tab = head.tabs.includes(chosen) ? chosen : 'board';
+  // A tab is there only while the tournament has it — «Флайтууд» while a round is drawn: should the one being looked at be
+  // taken away, the page's first is. (Every tournament has «Хуваарь» and «Мэдээлэл», so there is always a first.)
+  const tab: Tab = chosen && head.tabs.includes(chosen) ? chosen : head.tabs[0];
+  const has = (k: Tab) => head.tabs.includes(k) && (tab === k || !!opened[k]);
+  const match = head.kind !== 'board';
   const shared = { tn, state: head.state, viewer: member, now, lang, width, focused };
   return (
     <View style={s.screen}>
-      <Head head={head} top={top} onBack={back} />
-      {head.kind === 'web' ? (
-        // Match play: the Match Center is V1's until the app has its own (06b).
-        <View style={{ paddingTop: 8 }}>
-          <Tile>
-            <T kind="muted">{t('tnMatchOnWeb')}</T>
-            {webPath && <Button label={t('openInWeb')} onPress={() => { openV1(webPath).catch(() => {}); }} />}
-          </Tile>
+      <Head head={head} top={top} width={width} onBack={back} />
+      <TabRow tabs={head.tabs} tab={tab} onChoose={choose} />
+      {has('match') && (
+        <View style={tab === 'match' ? s.fill : s.aside}>
+          <MatchCenterView {...shared} shown={tab === 'match'} onSchedule={() => choose('schedule')} />
         </View>
-      ) : (
-        <>
-          <TabRow tabs={head.tabs} tab={tab} onChoose={choose} />
-          {opened.board && (
-            // The board has a field to type a name into: its list ends where the keyboard begins.
-            <KeyboardAvoidingView behavior="padding" style={tab === 'board' ? s.fill : s.aside}>
-              <BoardView {...shared} shown={tab === 'board'} />
-            </KeyboardAvoidingView>
-          )}
-          {opened.flights && head.tabs.includes('flights') && (
-            <View style={tab === 'flights' ? s.fill : s.aside}>
-              <FlightsView
-                tn={tn} viewer={member} lang={lang} shown={tab === 'flights'}
-                onSchedule={(round) => { if (round !== null) setDrawRound(round); choose('schedule'); }}
-              />
-            </View>
-          )}
-          {opened.schedule && (
-            <View style={tab === 'schedule' ? s.fill : s.aside}>
-              <ScheduleView {...shared} shown={tab === 'schedule'} chosen={drawRound} onChoose={setDrawRound} />
-            </View>
-          )}
-          {opened.info && <View style={tab === 'info' ? s.fill : s.aside}><InfoView {...shared} shown={tab === 'info'} /></View>}
-        </>
       )}
+      {has('board') && (
+        // The board has a field to type a name into: its list ends where the keyboard begins.
+        <KeyboardAvoidingView behavior="padding" style={tab === 'board' ? s.fill : s.aside}>
+          <BoardView {...shared} shown={tab === 'board'} />
+        </KeyboardAvoidingView>
+      )}
+      {has('flights') && (
+        <View style={tab === 'flights' ? s.fill : s.aside}>
+          <FlightsView
+            tn={tn} viewer={member} lang={lang} shown={tab === 'flights'}
+            onSchedule={(round) => { if (round !== null) setDrawRound(round); choose('schedule'); }}
+          />
+        </View>
+      )}
+      {has('schedule') && (
+        <View style={tab === 'schedule' ? s.fill : s.aside}>
+          {match
+            // Match play is drawn by session, not by round.
+            ? <MatchScheduleView {...shared} shown={tab === 'schedule'} />
+            : <ScheduleView {...shared} shown={tab === 'schedule'} chosen={drawRound} onChoose={setDrawRound} />}
+        </View>
+      )}
+      {has('info') && <View style={tab === 'info' ? s.fill : s.aside}><InfoView {...shared} shown={tab === 'info'} /></View>}
     </View>
   );
 }
@@ -240,7 +226,7 @@ function Bar({ onBack }: { onBack: () => void }) {
   );
 }
 
-function Head({ head, top, onBack }: { head: PageHead; top: number; onBack: () => void }) {
+function Head({ head, top, width, onBack }: { head: PageHead; top: number; width: number; onBack: () => void }) {
   // A logo the phone could not draw is left out, and the name has the room.
   const [failed, setFailed] = useState<string | null>(null);
   const logo = head.logo && head.logo !== failed ? head.logo : null;
@@ -254,7 +240,8 @@ function Head({ head, top, onBack }: { head: PageHead; top: number; onBack: () =
             <View style={[s.mark, live ? s.markLive : s.markQuiet]}>
               <Text style={[s.markText, !live && { color: color.onNavyMuted }]}>{t(MARK_KEY[head.mark]).toUpperCase()}</Text>
             </View>
-            {head.status ? <Text style={s.heroStatus} numberOfLines={1}>{head.status.toUpperCase()}</Text> : null}
+            {/* A cup's line — its session, or what settles it — is longer than a round's, and is not cut short. */}
+            {head.status ? <Text style={s.heroStatus} numberOfLines={2}>{head.status.toUpperCase()}</Text> : null}
           </View>
           <Text style={[s.heroName, head.name.length > LONG_NAME && s.heroNameLong]} numberOfLines={3} accessibilityRole="header">{head.name}</Text>
           {head.where ? <Text style={s.heroLine} numberOfLines={1}>{head.where}</Text> : null}
@@ -266,8 +253,51 @@ function Head({ head, top, onBack }: { head: PageHead; top: number; onBack: () =
           </View>
         )}
       </View>
+      {head.scoreboard && <Board board={head.scoreboard} width={width} />}
     </View>
   );
+}
+
+/**
+ * A cup's two teams and their points, in the head whichever tab is open: each
+ * side its mark, the name a scoreboard has room for and the whole name under
+ * it, and its points — the side that is behind drawn quieter.
+ */
+function Board({ board, width }: { board: Scoreboard; width: number }) {
+  // The design's sizes where the two halves have room for them, and the next ones down where they have not.
+  const type = useMemo(() => boardType(board, width), [board, width]);
+  const pointsType = { fontSize: type.points, lineHeight: type.points + 2 };
+  const shortType = { fontSize: type.short, lineHeight: type.short + 4, letterSpacing: type.short * BOARD_SPACING };
+  const points = (side: TeamSide) => (
+    <Text style={[s.boardPoints, pointsType, side.behind && s.boardBehind]}>{side.points}</Text>
+  );
+  const who = (side: TeamSide, end: boolean) => (
+    <View style={s.boardWho}>
+      <View style={[s.boardShortRow, end && { justifyContent: 'flex-end' }]}>
+        {!end && <TeamMark side={side} />}
+        <Text style={[s.boardShort, shortType, end && s.toEnd]} numberOfLines={shortLines(side)}>{side.short}</Text>
+        {end && <TeamMark side={side} />}
+      </View>
+      {side.name ? <Text style={[s.boardName, end && s.toEnd]} numberOfLines={2}>{side.name}</Text> : null}
+    </View>
+  );
+  return (
+    // Read out as one line: «ALTAI 3.5, WELLCOM 2.5».
+    <View style={s.board} accessible accessibilityLabel={board.spoken}>
+      <View style={s.boardHalf}>{who(board.a, false)}{points(board.a)}</View>
+      <View style={s.boardSplit} />
+      <View style={s.boardHalf}>{points(board.b)}{who(board.b, true)}</View>
+    </View>
+  );
+}
+
+/** A team's mark beside its name: its logo, where the record holds one a phone can draw, and a square of its colour otherwise. */
+function TeamMark({ side }: { side: TeamSide }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const logo = side.logo && side.logo !== failed ? side.logo : null;
+  return logo
+    ? <Image source={{ uri: logo }} style={s.boardLogo} resizeMode="contain" accessible={false} onError={() => setFailed(logo)} />
+    : <View style={[s.boardSquare, { backgroundColor: side.color }]} />;
 }
 
 // ---- The tabs ----
@@ -389,7 +419,7 @@ const BoardView = memo(function BoardView({ tn, state, viewer, now, lang, width,
               <NavRow first leaves title={t('tnResults')} sub={under.results.sub} onPress={() => openOnV1(under.results!.path)} />
             )}
             {under.canSubscribe && memberId && (
-              <Subscribe tournamentId={tn.id} memberId={memberId} watching={shown && focused} first={!under.results} />
+              <Subscribe tournamentId={tn.id} memberId={memberId} watching={shown && focused} first={!under.results} sub={under.subscribeSub} />
             )}
           </View>
         )}
@@ -549,134 +579,6 @@ function CutLine({ row }: { row: CutRow }) {
   );
 }
 
-/**
- * The sponsors, in the organiser's order. One is a plaque; two or more take
- * the plaque in turn (V1: mountSponsorCarousel) — swiped by hand, and moving
- * on by themselves while the page is looked at, unless the phone asks for
- * the screen to keep still.
- */
-function Sponsors({ list, width, live }: { list: Sponsor[]; width: number; live: boolean }) {
-  const still = useStill();
-  const track = useRef<ComponentRef<typeof ScrollView>>(null);
-  const at = useRef(0);          // the plaque in view
-  const held = useRef(false);    // a finger is on the track
-  const lifted = useRef(0);      // when it was last taken off
-  const [index, setIndex] = useState(0);
-  const count = list.length;
-  const page = Math.max(1, width - 2 * PAD_X);
-
-  useEffect(() => {
-    if (!live || still || count < 2) return;
-    const timer = setInterval(() => {
-      if (held.current || Date.now() - lifted.current < RESUME_MS) return;
-      track.current?.scrollTo({ x: ((at.current + 1) % count) * page, animated: true });
-    }, TURN_MS);
-    return () => clearInterval(timer);
-  }, [live, still, count, page]);
-
-  if (count === 1) {
-    return (
-      <View style={s.sponsors}>
-        <Text style={s.caption}>{t('tnSponsors')}</Text>
-        <Plaque sponsor={list[0]} />
-      </View>
-    );
-  }
-  // The dots follow the track, whoever moved it.
-  const see = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const i = Math.max(0, Math.min(count - 1, Math.round(e.nativeEvent.contentOffset.x / page)));
-    if (i !== at.current) { at.current = i; setIndex(i); }
-  };
-  const hold = () => { held.current = true; };
-  const lift = () => { held.current = false; lifted.current = Date.now(); };
-  return (
-    <View style={s.sponsors}>
-      <Text style={s.caption}>{t('tnSponsors')}</Text>
-      <ScrollView
-        ref={track} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={32}
-        onScroll={see} onMomentumScrollEnd={(e) => { see(e); lift(); }}
-        onTouchStart={hold} onTouchEnd={lift} onTouchCancel={lift} onScrollBeginDrag={hold} onScrollEndDrag={lift}
-      >
-        {list.map(sponsor => <View key={sponsor.key} style={{ width: page }}><Plaque sponsor={sponsor} /></View>)}
-      </ScrollView>
-      <View style={s.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {list.map((sponsor, i) => <View key={sponsor.key} style={[s.dot, i === Math.min(index, count - 1) && s.dotOn]} />)}
-      </View>
-    </View>
-  );
-}
-
-/** A sponsor's mark, or their name where there is no mark a phone can draw. One with an address leads to it. */
-function Plaque({ sponsor }: { sponsor: Sponsor }) {
-  const [failed, setFailed] = useState<string | null>(null);
-  const logo = sponsor.logo && sponsor.logo !== failed ? sponsor.logo : null;
-  const link = sponsor.link;
-  return (
-    <Pressable
-      accessibilityRole={link ? 'link' : 'image'} accessibilityLabel={sponsor.name || t('tnSponsors')}
-      disabled={!link} onPress={() => { if (link) openWeb(link).catch(() => {}); }}
-      style={({ pressed }) => [s.plaque, pressed && { opacity: 0.7 }]}
-    >
-      {logo
-        ? <Image source={{ uri: logo }} style={s.plaqueLogo} resizeMode="contain" accessible={false} onError={() => setFailed(logo)} />
-        : <Text style={s.plaqueName} numberOfLines={2}>{sponsor.name}</Text>}
-    </Pressable>
-  );
-}
-
-/**
- * «Мэдэгдэл авах»: the member's wish to be told of the tournament's news —
- * the server sends a notice to whoever is listed when a round's draw is
- * published. It is read while the row is looked at, and written for real.
- */
-function Subscribe({ tournamentId: tnId, memberId, watching, first }: { tournamentId: string; memberId: string; watching: boolean; first: boolean }) {
-  const key = `${tnId}/${memberId}`;
-  const [told, setTold] = useState<{ key: string; on: boolean } | null>(null);
-  // What the member just asked for, while it is being written: the switch stays where their finger left it.
-  const [wish, setWish] = useState<boolean | null>(null);
-  const [trouble, setTrouble] = useState<string | null>(null);
-  const here = useRef(true);
-  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
-  // The wishes made so far: an answer that comes late speaks only for the latest.
-  const asked = useRef(0);
-  useEffect(
-    () => (watching ? watchSubscribed(tnId, memberId, on => setTold({ key, on })) : undefined),
-    [watching, tnId, memberId, key],
-  );
-  // null: the database has not said yet, and the switch waits for it.
-  const on = told && told.key === key ? told.on : null;
-
-  const change = async (want: boolean) => {
-    if (on === null || wish !== null) return;
-    const mine = ++asked.current;
-    setWish(want);
-    setTrouble(null);
-    const answer = await setSubscribed(tnId, memberId, want, (late) => {
-      // The wish the network was slow with has its answer at last: the line that asked for patience goes, or says it failed.
-      if (here.current && asked.current === mine) setTrouble(late === 'done' ? null : t('tnSubTrouble'));
-    });
-    if (!here.current) return;
-    // Written or not, the switch is the database's again: back where it was, if the wish was not kept.
-    setWish(null);
-    if (answer !== 'done') setTrouble(t(answer === 'offline' ? 'svErrNetwork' : answer === 'slow' ? 'slowNetwork' : 'tnSubTrouble'));
-  };
-
-  return (
-    <View style={[s.subscribe, !first && s.rule]}>
-      <View style={s.rowWords}>
-        <Text style={s.rowTitle}>{t('mpSub')}</Text>
-        <Text style={s.rowSub}>{t('spSubOn')}</Text>
-        {trouble ? <Text style={s.trouble} accessibilityLiveRegion="polite">{trouble}</Text> : null}
-      </View>
-      <Switch
-        value={wish ?? on === true} onValueChange={change} disabled={on === null || wish !== null}
-        trackColor={{ false: color.field, true: color.navy }} thumbColor={color.white} ios_backgroundColor={color.field}
-        accessibilityLabel={t('mpSub')} accessibilityHint={t('spSubOn')}
-      />
-    </View>
-  );
-}
-
 // ---- «Хуваарь» ----
 
 const ScheduleView = memo(function ScheduleView({ tn, viewer, now, lang, chosen, onChoose }: ViewProps & {
@@ -794,7 +696,7 @@ const s = StyleSheet.create({
   page: { gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR },
   rule: { borderTopWidth: 1, borderTopColor: color.line },
 
-  header: { backgroundColor: color.navy, paddingHorizontal: 4, paddingBottom: 14 },
+  header: { backgroundColor: color.navy, paddingHorizontal: HEAD_PAD, paddingBottom: 14 },
   bar: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 2 },
   barTitle: { flex: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 12, letterSpacing: 0.72, color: color.onNavyMuted },
   hero: { paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -810,6 +712,22 @@ const s = StyleSheet.create({
   heroLine: { fontFamily: font.textMedium, fontSize: 12, lineHeight: 16, color: color.onNavyMuted },
   logoBox: { width: 56, height: 56, borderRadius: 4, borderWidth: 1, borderColor: color.line, backgroundColor: color.cell, overflow: 'hidden' },
   logo: { width: '100%', height: '100%' },
+
+  // The measures are the model's (BOARD): the sizes of the board's type are worked out from them.
+  board: { height: 64, marginHorizontal: BOARD.inset - HEAD_PAD, marginTop: 12, borderRadius: 6, backgroundColor: color.navyRaised, flexDirection: 'row', overflow: 'hidden' },
+  boardSplit: { width: BOARD.split, backgroundColor: color.navy },
+  boardHalf: { flex: 1, minWidth: 0, paddingHorizontal: BOARD.pad, flexDirection: 'row', alignItems: 'center', gap: BOARD.gap },
+  // The points keep their room; the team has the rest of its half. Its whole name goes on to a second line where one
+  // is not enough, and is cut short only after that.
+  boardWho: { flex: 1, minWidth: 0 },
+  boardShortRow: { flexDirection: 'row', alignItems: 'center', gap: BOARD.gap },
+  boardSquare: { flexShrink: 0, width: BOARD.mark, height: BOARD.mark, borderRadius: 2, borderWidth: 1, borderColor: color.white },
+  boardLogo: { flexShrink: 0, width: BOARD.logo, height: BOARD.logo },
+  boardShort: { flexShrink: 1, minWidth: 0, fontFamily: font.display, color: color.white },
+  boardName: { fontFamily: font.text, fontSize: 11, lineHeight: 14, color: color.onNavyMuted },
+  boardPoints: { flexShrink: 0, fontFamily: font.display, color: color.white, fontVariant: ['tabular-nums'] },
+  boardBehind: { fontFamily: font.displaySemi, color: color.onNavyMuted },
+  toEnd: { textAlign: 'right' },
 
   tabs: { height: 44, backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
   // At least as wide as the row, so that names that fit share it; as wide as the names where they do not.
@@ -879,21 +797,7 @@ const s = StyleSheet.create({
   tableFoot: { paddingHorizontal: PAD_X, paddingTop: 12, paddingBottom: 14, gap: 10, borderTopWidth: 1, borderTopColor: color.line },
   updated: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, textAlign: 'center' },
 
-  sponsors: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: PAD_X, paddingTop: 12, paddingBottom: 14, gap: 6 },
-  caption: { fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.muted },
-  plaque: { height: 100, borderRadius: 8, borderWidth: 1, borderColor: color.line, backgroundColor: color.white, paddingHorizontal: 12, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  plaqueLogo: { width: '100%', height: '100%' },
-  plaqueName: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.navy, textAlign: 'center' },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, paddingTop: 2 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.field },
-  dotOn: { backgroundColor: color.ink },
-
   rows: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: PAD_X },
-  subscribe: { minHeight: 56, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  rowWords: { flex: 1, minWidth: 0 },
-  rowTitle: { fontFamily: font.textSemi, fontSize: 14, lineHeight: 20, color: color.ink },
-  rowSub: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },
-  trouble: { fontFamily: font.textMedium, fontSize: 12, lineHeight: 16, color: color.red, paddingTop: 2 },
 
   shelf: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: PAD_X, paddingTop: 14, paddingBottom: 6 },
   shelfHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 },

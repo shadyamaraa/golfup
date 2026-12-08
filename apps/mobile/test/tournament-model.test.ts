@@ -4,8 +4,8 @@ import { coursePars } from '@ubgolf/core/courses';
 import type { Tournament } from '../src/data/tournaments.ts';
 import { setLang, t } from '../src/i18n/index.ts';
 import {
-  LONG_NAME, boardTab, cardPath, flightPath, infoTab, pageHead, resultsPath, scheduleTab, scorePath, underBoard,
-  type BoardAsk, type BoardRow, type BoardTab, type CutRow, type PageViewer,
+  BOARD, LONG_NAME, boardTab, boardType, cardPath, flightPath, infoTab, pageHead, resultsPath, scheduleTab, scorePath, shortLines, underBoard,
+  type BoardAsk, type BoardRow, type BoardTab, type CutRow, type PageViewer, type Scoreboard, type TeamSide,
 } from '../src/play/tournament-model.ts';
 
 const day = (s: string) => new Date(`${s}T00:00:00`).getTime();
@@ -116,8 +116,8 @@ const SCRAMBLE = (extra: Record<string, unknown> = {}): Tournament => ({
     scores: { 'u_gan+u_tem': { 1: card(-2) }, 'u_a+u_enkh': { 1: card(-1) }, 'u_b+u_c': { 1: card(-3, 16) } },
   },
 });
-// Match play in two teams, 5 and 6 September 2026.
-const CUP = (extra: Record<string, unknown> = {}): Tournament => ({
+// Match play in two teams, 5 and 6 September 2026. `mp`: what a test puts in place of the cup's own teams, sessions or matches.
+const CUP = ({ mp = {}, ...extra }: { mp?: Record<string, unknown>; [k: string]: unknown } = {}): Tournament => ({
   id: 'tn_cup', name: 'M Cup', format: 'ryder', venue: 'Chinggis Khaan Golf Course',
   startDate: '2026-09-05', endDate: '2026-09-06',
   ...extra,
@@ -126,8 +126,24 @@ const CUP = (extra: Record<string, unknown> = {}): Tournament => ({
     roster: { u_gan: { name: 'Ганболд Бат', userId: 'u_gan', teamId: 'a' }, u_tem: { name: 'Тэмүүлэн Дорж', userId: 'u_tem', teamId: 'b' } },
     sessions: { s1: { id: 's1', day: 1, number: 1, format: 'SINGLES' } },
     matches: { m1: { id: 'm1', sessionId: 's1', number: 1, holes: { 1: 'a', 2: 'h' } } },
+    ...mp,
   },
 });
+// A draw of one against one, with no teams and no sessions, on the same two days.
+const DRAW = (extra: Record<string, unknown> = {}): Tournament => ({
+  id: 'tn_draw', name: 'Match Play Championship', format: 'match', venue: 'Chinggis Khaan Golf Course',
+  startDate: '2026-09-05', endDate: '2026-09-06',
+  ...extra,
+  mp: {
+    roster: { u_gan: { name: 'Ганболд Бат', userId: 'u_gan' }, u_tem: { name: 'Тэмүүлэн Дорж', userId: 'u_tem' } },
+    matches: { m1: { id: 'm1', number: 1, players: { a: ['u_gan'], b: ['u_tem'] }, holes: { 1: 'a', 2: 'h' } } },
+  },
+});
+// A match as its holes decide it: one side takes the first ten of eighteen, 10 & 8; or every hole is shared, and so is the point.
+const TAKEN = (side: 'a' | 'b') => Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i + 1, side]));
+const SHARED = () => Object.fromEntries(Array.from({ length: 18 }, (_, i) => [i + 1, 'h']));
+// A cup's day: its first, at ten in the morning.
+const CUP_DAY = day('2026-09-05') + 10 * HOUR;
 // A record from before scores were kept in the app.
 const SHEET = (): Tournament => ({
   id: 'tn_sheet', name: 'Autumn Cup 2025', venue: 'Mt. Bogd Golf Club', startDate: '2025-09-13', endDate: '2025-09-14',
@@ -196,7 +212,7 @@ test('the head while it is played: the mark, the round, the name, where, the day
   assert.deepEqual(pageHead(OPEN({ city: 'Улаанбаатар' }), { now: R2 + 10 * HOUR, t }), {
     state: 'live', kind: 'board', mark: 'live', status: 'R2 · Явагдаж байна', name: 'UB Open',
     where: 'Sky Resort Golf Club · Улаанбаатар', facts: '8-р сарын 21–22 · Stroke play · 36 нүх',
-    logo: null, tabs: ['board', 'schedule', 'info'], webPath: '/tournament/tn_open',
+    logo: null, scoreboard: null, tabs: ['board', 'schedule', 'info'],
   });
   // Nobody out in the second round yet: the first.
   assert.equal(pageHead(OPEN({ scores: { u_gan: { 1: card(0, 3) } } }), { now: R1 + 10 * HOUR, t }).status, 'R1 · Явагдаж байна');
@@ -225,7 +241,7 @@ test('the line under the name: a team event says its size, anything but stroke p
   assert.equal(pageHead(SCRAMBLE({ format: 'fourball' }), { now: 0, t }).facts, '7-р сарын 11 · Four-Ball · 2 хүний баг · 18 нүх');
   assert.equal(pageHead(SCRAMBLE({ format: 'foursome' }), { now: 0, t }).facts, '7-р сарын 11 · Foursomes · 2 хүний баг · 18 нүх');
   assert.equal(pageHead(SCRAMBLE({ spTeamSize: 4 }), { now: 0, t }).facts, '7-р сарын 11 · Scramble · 4 хүний баг · 18 нүх');
-  assert.equal(pageHead(CUP({ format: 'match', rounds: 3 }), { now: 0, t }).facts, '9-р сарын 5–6 · Match play · 3 тойрог');
+  assert.equal(pageHead(DRAW({ rounds: 3 }), { now: 0, t }).facts, '9-р сарын 5–6 · Match play · 3 тойрог');
   // A format the app has no word for is written as the record has it; what the record lacks is left out.
   assert.equal(pageHead({ id: 'tn_x', format: 'texas', rounds: 1, startDate: '2026-08-21' }, { now: 0, t }).facts, '8-р сарын 21 · texas · 18 нүх');
   assert.equal(pageHead({ id: 'tn_x', startDate: '2026-08-21' }, { now: 0, t }).facts, '8-р сарын 21');
@@ -235,23 +251,163 @@ test('the line under the name: a team event says its size, anything but stroke p
   assert.equal(pageHead({ id: 'tn_x', name: '  Open  ', city: 'Улаанбаатар' }, { now: 0, t }).name, 'Open');
 });
 
-test('match play: the head, and the way to the web — its Match Center is not the app’s yet', () => {
-  assert.deepEqual(pageHead(CUP(), { now: day('2026-09-05') + 10 * HOUR, t }), {
-    state: 'live', kind: 'web', mark: 'live', status: 'Явагдаж байна', name: 'M Cup',
-    where: 'Chinggis Khaan Golf Course', facts: '9-р сарын 5–6 · Ryder Cup',
-    logo: null, tabs: [], webPath: '/tournament/tn_cup',
+test('a cup’s head: where and when on one line, the session beside the mark, and the two teams’ score', () => {
+  assert.deepEqual(pageHead(CUP(), { now: CUP_DAY, t }), {
+    state: 'live', kind: 'cup', mark: 'live', status: '1 дэх өдөр — SINGLES', name: 'M Cup',
+    where: 'Chinggis Khaan Golf Course · 9-р сарын 5–6', facts: '',
+    logo: null,
+    scoreboard: {
+      // A whole name stands under the short one only where it says more: «Wellcom» under «WELLCOM» would not.
+      a: { short: 'ALTAI', name: 'Altai Holding', color: '#3D5A99', logo: null, points: '0', behind: false },
+      b: { short: 'WELLCOM', name: null, color: '#B45A1B', logo: null, points: '0', behind: false },
+      spoken: 'ALTAI 0, WELLCOM 0',
+    },
+    tabs: ['match', 'schedule', 'info'],
   });
-  const single = pageHead(CUP({ format: 'match' }), { now: day('2026-09-05') + 10 * HOUR, t });
-  assert.deepEqual([single.kind, single.tabs], ['web', []]);
+  // The city has no room on a cup's one line; the «Мэдээлэл» tab has it.
+  assert.equal(pageHead(CUP({ city: 'Улаанбаатар' }), { now: CUP_DAY, t }).where, 'Chinggis Khaan Golf Course · 9-р сарын 5–6');
+  assert.equal(pageHead(CUP({ venue: '' }), { now: CUP_DAY, t }).where, '9-р сарын 5–6');
+});
+
+test('a cup’s scoreboard: the points as a scoreboard prints them, and the side that is behind', () => {
+  const board = (matches: Record<string, unknown>) => pageHead(CUP({ mp: { matches } }), { now: CUP_DAY, t }).scoreboard!;
+  // One match taken by the first team and one shared: 1.5 to 0.5.
+  const ahead = board({ m1: { sessionId: 's1', number: 1, holes: TAKEN('a') }, m2: { sessionId: 's1', number: 2, holes: SHARED() } });
+  assert.deepEqual([ahead.a.points, ahead.a.behind, ahead.b.points, ahead.b.behind], ['1.5', false, '0.5', true]);
+  assert.equal(ahead.spoken, 'ALTAI 1.5, WELLCOM 0.5');
+  // Level, neither side is behind — with points or with none.
+  const level = board({ m1: { sessionId: 's1', number: 1, holes: TAKEN('a') }, m2: { sessionId: 's1', number: 2, holes: TAKEN('b') } });
+  assert.deepEqual([level.a.points, level.a.behind, level.b.points, level.b.behind], ['1', false, '1', false]);
+  // A match still on the course pays nothing yet.
+  const early = board({ m1: { sessionId: 's1', number: 1, holes: { 1: 'b', 2: 'b' } } });
+  assert.deepEqual([early.a.points, early.b.points, early.a.behind], ['0', '0', false]);
+});
+
+test('a cup’s teams: the colours the organiser chose, a mark a phone can draw, a name with no short one', () => {
+  const sides = (teams: Record<string, unknown>) => pageHead(CUP({ mp: { teams } }), { now: CUP_DAY, t }).scoreboard!;
+  const own = sides({ a: { name: 'Altai Holding', short: 'ALTAI', color: '#0A7A3C', logo: PNG }, b: { name: 'Wellcom', short: 'WELLCOM', color: '#B3202A', logo: SVG } });
+  assert.deepEqual([own.a.color, own.a.logo, own.b.color, own.b.logo], ['#0A7A3C', PNG, '#B3202A', null]);
+  // With no short name the whole one is the only one — said once.
+  const long = sides({ a: { name: 'Altai Holding' }, b: { name: 'Wellcom' } });
+  assert.deepEqual([long.a.short, long.a.name, long.b.short, long.b.name], ['Altai Holding', null, 'Wellcom', null]);
+  // No teams named at all: the two sides still have something to be called.
+  const bare = sides({});
+  assert.deepEqual([bare.a.short, bare.a.name, bare.b.short, bare.b.name], ['Team A', null, 'Team B', null]);
+  // A colour that is no colour gives way to the side's own.
+  assert.equal(sides({ a: { name: 'A', color: 'red; background:url(x)' }, b: { name: 'B' } }).a.color, '#3D5A99');
+});
+
+test('the scoreboard’s type: the design’s sizes where a half has room, the next ones down where it has not', () => {
+  const side = (short: string, points: string, more: Partial<TeamSide> = {}): TeamSide => ({ short, name: 'The whole name', color: '#3D5A99', logo: null, points, behind: false, ...more });
+  const of = (a: TeamSide, b: TeamSide): Scoreboard => ({ a, b, spoken: '' });
+  // The room one half has for a team's mark, its name and its points: half the board inside its padding, less the gap
+  // between the two. 152.5 on a phone 390 wide, of which the mark and its gap take 18.
+  const room = (width: number) => (width - 2 * BOARD.inset - BOARD.split) / 2 - 2 * BOARD.pad - BOARD.gap;
+  assert.deepEqual([390, 360, 320].map(room), [152.5, 137.5, 117.5]);
+  // The design's own board (06b), 390 wide: «WELLCOM» at 18 is 79.4 and «2.5» at 40 is 52.0 — 149.4 with the mark.
+  const design = of(side('ALTAI', '3.5'), side('WELLCOM', '2.5'));
+  assert.deepEqual(boardType(design, 390), { points: 40, short: 18 });
+  // The last day's score is a figure longer: «11.5» at 40 is 72.2, and 169.6 is too much; at 34 and 16 it is 150.0.
+  const late = of(side('ALTAI', '12.5'), side('WELLCOM', '11.5'));
+  assert.deepEqual(boardType(late, 390), { points: 34, short: 16 });
+  // A narrower phone has less room for the same board; the widest has room for the last day's too.
+  assert.deepEqual(boardType(design, 360), { points: 34, short: 16 });
+  assert.deepEqual(boardType(design, 320), { points: 28, short: 14 });
+  assert.deepEqual(boardType(late, 320), { points: 24, short: 12 });
+  assert.deepEqual(boardType(late, 430), { points: 40, short: 18 });
+  assert.deepEqual(boardType(late, 768), { points: 40, short: 18 });
+  // Both halves are set alike: the longer side decides.
+  assert.deepEqual(boardType(of(side('WELLCOM', '11.5'), side('ALTAI', '12.5')), 390), { points: 34, short: 16 });
+  assert.deepEqual(boardType(of(side('ALTAI', '12.5'), side('ALTAI', '11.5')), 390), { points: 40, short: 18 });
+  // Short names as long as the organiser's form lets them be: ten letters.
+  assert.deepEqual(boardType(of(side('ULAANBAATR', '12.5'), side('CHINGGISKH', '11.5')), 390), { points: 26, short: 13 });
+  // A team's logo is wider than the square that stands in for one.
+  assert.deepEqual(boardType(of(side('ALTAI', '3.5'), side('WELLCOM', '2.5', { logo: 'data:image/png;base64,AAAA' })), 390), { points: 36, short: 17 });
+  // A team with no short name goes by its whole one, which may take two lines — and is sized by the wider of the two.
+  const whole = of(side('Улаанбаатар Голф Клуб', '12.5', { name: null }), side('Чингис Хаан Кантри Клуб', '11.5', { name: null }));
+  assert.deepEqual([shortLines(whole.a), shortLines(design.a)], [2, 1]);
+  assert.deepEqual(boardType(whole, 390), { points: 26, short: 13 });
+  // On one line the same names would have to be far smaller than the type goes.
+  const oneLine = of({ ...whole.a, name: 'x' }, { ...whole.b, name: 'x' });
+  assert.deepEqual(boardType(oneLine, 390), { points: 22, short: 12 });
+  // One word cannot be broken: two lines are no help to it.
+  assert.deepEqual(boardType(of(side('WELLCOM', '11.5', { name: null }), side('ALTAI', '12.5', { name: null })), 390), { points: 34, short: 16 });
+  // Where nothing fits the type stops at its smallest, and the name is what is cut short.
+  assert.deepEqual(boardType(late, 200), { points: 22, short: 12 });
+  // Before a match is decided, and with nothing to call the teams by.
+  assert.deepEqual(boardType(of(side('Team A', '0', { name: null }), side('Team B', '0', { name: null })), 320), { points: 40, short: 18 });
+});
+
+test('beside a cup’s mark: the session, what settles a level cup, and who took the playoff', () => {
+  const head = (mp: Record<string, unknown>, extra: Record<string, unknown> = {}, now = CUP_DAY) => pageHead(CUP({ mp, ...extra }), { now, t });
+  const sessions = {
+    s1: { id: 's1', day: 1, number: 1, format: 'FOURSOMES' },
+    s2: { id: 's2', day: 1, number: 2, format: 'FOURBALL' },
+    s3: { id: 's3', day: 2, number: 1, format: 'SINGLES' },
+  };
+  const done = { m1: { sessionId: 's1', number: 1, holes: TAKEN('a') } };
+  // The session with a match on the course; with none, the first that still has a match to finish.
+  assert.equal(head({ sessions, matches: { ...done, m2: { sessionId: 's2', number: 2, holes: { 1: 'h' } }, m3: { sessionId: 's3', number: 3 } } }).status, '1 дэх өдөр — FOUR-BALL');
+  assert.equal(head({ sessions, matches: { ...done, m2: { sessionId: 's2', number: 2, holes: TAKEN('b') }, m3: { sessionId: 's3', number: 3 } } }).status, '2 дахь өдөр — SINGLES');
+  // A cup with no sessions says only that it is being played; so does one with nothing drawn yet — no session is
+  // the one to be looking at.
+  assert.equal(head({ sessions: {}, matches: { m1: { number: 1, holes: { 1: 'a' } } } }).status, 'Явагдаж байна');
+  assert.equal(head({ sessions, matches: {} }).status, 'Явагдаж байна');
+  assert.equal(head({ sessions, matches: { m1: null } }).status, 'Явагдаж байна');
+  // What is kept where the matches are, and is no match, is not a match drawn.
+  assert.equal(head({ sessions, matches: { m1: true, m2: 'm2' } }).status, 'Явагдаж байна');
+  assert.equal(head({ sessions, matches: 'none' }).status, 'Явагдаж байна');
+  // Every match decided and the points level: a playoff decides it. Said only while the cup is being played.
+  const level = { sessions, matches: { ...done, m2: { sessionId: 's2', number: 2, holes: TAKEN('b') } } };
+  assert.equal(head(level).status, 'Оноо тэнцлээ — playoff шийднэ');
+  assert.equal(head(level, { status: 'final' }).status, null);
+  // The playoff drawn and on the course: the cup is still level, and the playoff is where to look.
+  const playoff = (holes: Record<number, string>) => ({
+    sessions: { ...sessions, sp: { id: 'sp', day: 2, number: 2, format: 'FOURSOMES', playoff: true, holeList: [1, 8, 9] } },
+    matches: { ...level.matches, mp1: { sessionId: 'sp', number: 1, playoff: true, totalHoles: 3, holeList: [1, 8, 9], holes } },
+  });
+  assert.equal(head(playoff({ 1: 'a' })).status, 'Оноо тэнцлээ — playoff шийднэ');
+  // Won — on the third hole, or on an extra one: who took it, for as long as the page is there.
+  const won = playoff({ 1: 'h', 2: 'b', 3: 'h' });
+  assert.equal(head(won).status, 'WELLCOM playoff-оор ялав');
+  assert.equal(head(won, { status: 'final' }).status, 'WELLCOM playoff-оор ялав');
+  assert.equal(head(playoff({ 1: 'h', 2: 'h', 3: 'h', 4: 'a' }), { status: 'final' }).status, 'ALTAI playoff-оор ялав');
+  // The points stay level: a playoff pays none, and neither side is drawn behind.
+  const board = head(won, { status: 'final' }).scoreboard!;
+  assert.deepEqual([board.a.points, board.b.points, board.a.behind, board.b.behind], ['1', '1', false, false]);
+  // Over on points, or still to come: the mark says it all, and the scoreboard stands.
+  const over = head({ sessions, matches: done }, { status: 'final' });
+  assert.deepEqual([over.mark, over.status, over.scoreboard?.spoken], ['final', null, 'ALTAI 1, WELLCOM 0']);
+  const soon = head({ sessions, matches: { m1: { sessionId: 's1', number: 1 } } }, {}, day('2026-09-01'));
+  assert.deepEqual([soon.mark, soon.status, soon.scoreboard?.spoken], ['soon', null, 'ALTAI 0, WELLCOM 0']);
+});
+
+test('a draw of singles: the board’s two lines under the name, no scoreboard, and the Match Center first', () => {
+  assert.deepEqual(pageHead(DRAW({ rounds: 3, city: 'Улаанбаатар' }), { now: CUP_DAY, t }), {
+    state: 'live', kind: 'singles', mark: 'live', status: 'Явагдаж байна', name: 'Match Play Championship',
+    where: 'Chinggis Khaan Golf Course · Улаанбаатар', facts: '9-р сарын 5–6 · Match play · 3 тойрог',
+    logo: null, scoreboard: null, tabs: ['match', 'schedule', 'info'],
+  });
   // Rounds are not what match play is counted in: no «R1» beside the mark.
-  assert.equal(pageHead(CUP({ format: 'match', rounds: 3 }), { now: day('2026-09-05') + 10 * HOUR, t }).status, 'Явагдаж байна');
-  // A cup that carries a board of its own as well is still a cup.
-  assert.equal(pageHead(CUP({ entries: [{ name: 'Бат Ганболд', total: -1 }] }), { now: 0, t }).kind, 'web');
-  // Every kind that is ranked on a board is the app's own.
+  assert.equal(pageHead(DRAW({ rounds: 3, currentRound: 2 }), { now: CUP_DAY, t }).status, 'Явагдаж байна');
+  // Teams or sessions on a record that calls itself match play make it a cup.
+  assert.equal(pageHead({ ...DRAW(), mp: { ...DRAW().mp, sessions: { s1: { id: 's1', day: 1, number: 1, format: 'SINGLES' } } } }, { now: CUP_DAY, t }).kind, 'cup');
+  assert.equal(pageHead(CUP({ format: 'match' }), { now: CUP_DAY, t }).kind, 'cup');
+});
+
+test('what a page is of: a board for whatever is ranked on one, the Match Center for match play', () => {
+  // Every kind that is ranked on a board has the board first.
   for (const format of ['stroke', 'scramble', 'fourball', 'foursome', 'texas', undefined]) {
     const head = pageHead({ ...OPEN(), format }, { now: R2, t });
-    assert.deepEqual([head.kind, head.tabs], ['board', ['board', 'schedule', 'info']], String(format));
+    assert.deepEqual([head.kind, head.scoreboard, head.tabs], ['board', null, ['board', 'schedule', 'info']], String(format));
   }
+  // A cup that carries a board of its own as well — a record from before matches were kept — has both, the matches first.
+  const both = pageHead(CUP({ entries: [{ name: 'Бат Ганболд', total: -1 }] }), { now: CUP_DAY, t });
+  assert.deepEqual([both.kind, both.tabs], ['cup', ['match', 'board', 'schedule', 'info']]);
+  assert.deepEqual(board(CUP({ entries: [{ name: 'Бат Ганболд', total: -1 }] }), { now: CUP_DAY }).tables[0].rows.map(r => r.kind === 'row' && r.name), ['Бат Ганболд']);
+  // A cup with no record of matches at all has no scoreboard to draw, and still its tabs.
+  const none = pageHead({ id: 'tn_cup', name: 'M Cup', format: 'ryder' }, { now: CUP_DAY, t });
+  assert.deepEqual([none.kind, none.scoreboard, none.status, none.tabs], ['cup', null, null, ['match', 'schedule', 'info']]);
 });
 
 test('the «Флайтууд» tab is there once a round is drawn, between the board and the draw', () => {
@@ -266,8 +422,8 @@ test('the «Флайтууд» tab is there once a round is drawn, between the b
   // A team event's flights are flights too.
   const scramble = SCRAMBLE(); (scramble.sp as Sp).groups = { 1: { g1: { number: 1, players: { 'u_gan+u_tem': true } } } };
   assert.deepEqual(tabs(scramble), ['board', 'flights', 'schedule', 'info']);
-  // Match play has no tabs of the app's at all, whatever was left on its record.
-  assert.deepEqual(tabs({ ...CUP(), sp: DRAWN().sp }), []);
+  // Match play has no flights, whatever was left on its record.
+  assert.deepEqual(tabs({ ...CUP(), sp: DRAWN().sp }), ['match', 'schedule', 'info']);
 });
 
 test('the tournament’s mark: a picture a phone can draw, or none', () => {
@@ -279,18 +435,15 @@ test('the tournament’s mark: a picture a phone can draw, or none', () => {
   for (const no of ['', 'https://ubgolf.club/logo.png', 'data:text/html;base64,AAAA', 'data:image/png;base64,<svg>', 7, null, {}]) assert.equal(logoOf(no), null, String(no));
 });
 
-test('a tournament whose id could lead elsewhere has no page on the site to open', () => {
-  assert.equal(pageHead({ ...OPEN(), id: 'a/b' }, { now: R2, t }).webPath, null);
-  assert.equal(pageHead({ ...OPEN(), id: 'constructor' }, { now: R2, t }).webPath, null);
-});
-
 test('the head in English', () => {
   setLang('en');
   try {
     const head = pageHead(OPEN({ city: 'Ulaanbaatar' }), { now: R2 + 10 * HOUR, t, lang: 'en' });
     assert.deepEqual([head.status, head.where, head.facts], ['R2 · In play', 'Sky Resort Golf Club · Ulaanbaatar', 'Aug 21–22 · Stroke play · 36 holes']);
     assert.equal(pageHead(SCRAMBLE(), { now: 0, t, lang: 'en' }).facts, 'Jul 11 · Scramble · teams of 2 · 18 holes');
-    assert.equal(pageHead(CUP({ format: 'match', rounds: 3 }), { now: 0, t, lang: 'en' }).facts, 'Sep 5–6 · Match play · 3 rounds');
+    assert.equal(pageHead(DRAW({ rounds: 3 }), { now: 0, t, lang: 'en' }).facts, 'Sep 5–6 · Match play · 3 rounds');
+    const cup = pageHead(CUP(), { now: CUP_DAY, t, lang: 'en' });
+    assert.deepEqual([cup.status, cup.where, cup.facts], ['Day 1 — SINGLES', 'Chinggis Khaan Golf Course · Sep 5–6', '']);
   } finally {
     setLang('mn');
   }
@@ -801,6 +954,25 @@ test('a member can ask to be told until the tournament is over', () => {
   assert.equal(underBoard(OPEN(), 'upcoming', { t }).canSubscribe, true);
   assert.equal(underBoard(OPEN(), 'live', { t }).canSubscribe, true);
   assert.equal(underBoard(OPEN(), 'final', { t }).canSubscribe, false);
+  // What the wish brings: a round's draw when it is published; in match play, each match as it finishes.
+  assert.equal(underBoard(OPEN(), 'live', { t }).subscribeSub, 'Хуваарь зарлагдахад мэдэгдэл очно');
+  assert.equal(underBoard(CUP(), 'live', { t }).subscribeSub, 'Матч дуусах бүрд мэдэгдэл очно');
+  assert.equal(underBoard(DRAW(), 'upcoming', { t }).subscribeSub, 'Матч дуусах бүрд мэдэгдэл очно');
+});
+
+test('under a match-play tournament’s matches: a cup’s results are its teams and its sessions', () => {
+  const cup = { path: '/tnresult/tn_cup', sub: 'Багийн оноо, session бүрийн матч · хуваалцах' };
+  // From the cup's first day, once a match is drawn: the two teams are there to name, whatever the score.
+  assert.deepEqual(underBoard(CUP(), 'live', { t }).results, cup);
+  assert.deepEqual(underBoard(CUP(), 'final', { t }).results, cup);
+  assert.equal(underBoard(CUP(), 'upcoming', { t }).results, null);
+  // Nothing drawn, there is nobody to name until it is over.
+  assert.equal(underBoard(CUP({ mp: { matches: {} } }), 'live', { t }).results, null);
+  // Nobody is winning a draw of singles while it is played; over, it has a champion, and its results are a board's kind.
+  assert.equal(underBoard(DRAW(), 'live', { t }).results, null);
+  assert.deepEqual(underBoard(DRAW(), 'final', { t }).results, { path: '/tnresult/tn_draw', sub: 'Албан ёсны дүн · зураг болгож хуваалцах' });
+  // The sponsors are the tournament's, whatever is played.
+  assert.deepEqual(underBoard(CUP({ sponsors: [{ name: 'Khan Bank' }] }), 'live', { t }).sponsors, [{ key: '0:Khan Bank', name: 'Khan Bank', logo: null, link: null }]);
 });
 
 test('under the board in English', () => {
@@ -1028,6 +1200,23 @@ test('what the kind adds: Stableford, the women on the main tee, a cut with no s
   assert.equal(rowOf(SCRAMBLE(), 'Тоглогчид'), '6');
   // A field still to be filled says how many it takes.
   assert.equal(rowOf({ id: 'tn_max', format: 'stroke', startDate: '2026-10-03', maxPlayers: 48 }, 'Тоглогчид'), '48');
+});
+
+test('match play’s facts: counted in rounds, with the cup’s city, and the format’s rules on the site', () => {
+  const rowOf = (tn: Tournament, label: string) => infoTab(tn, { now: CUP_DAY, t }).rows.find(r => r.label === label)?.value;
+  assert.equal(rowOf(DRAW({ rounds: 3 }), 'Тойрог'), '3');
+  assert.equal(rowOf(CUP({ rounds: 2 }), 'Тойрог'), '2');
+  assert.equal(rowOf(DRAW({ rounds: 3 }), 'Нүх'), undefined);
+  // A record that keeps no count of rounds has no row; stroke play is counted in holes.
+  assert.equal(rowOf(DRAW(), 'Тойрог'), undefined);
+  assert.equal(rowOf(OPEN(), 'Тойрог'), undefined);
+  assert.equal(rowOf(CUP(), 'Хэлбэр'), 'Ryder Cup');
+  assert.equal(rowOf(DRAW(), 'Хэлбэр'), 'Match play');
+  // The city a cup's head has no room for.
+  assert.equal(rowOf(CUP({ city: 'Улаанбаатар' }), 'Байршил'), 'Chinggis Khaan Golf Course · Улаанбаатар');
+  // What V1's page still has that the app's does not: each format's rules.
+  assert.deepEqual(infoTab(CUP(), { now: CUP_DAY, t }).web, { path: '/tournament/tn_cup', sub: 'Форматын дүрэм' });
+  assert.deepEqual(infoTab(DRAW(), { now: CUP_DAY, t }).web, { path: '/tournament/tn_draw', sub: 'Форматын дүрэм' });
 });
 
 test('the «Удирдамж»: its text, a picture a phone can draw, or both', () => {

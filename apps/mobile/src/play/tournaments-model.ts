@@ -8,7 +8,6 @@ import { tnScoring } from '@ubgolf/core/strokeplay';
 import {
   formatPoints, isMine, scoreText, scoreTone, tnCup, tnDayMs, tnMine, tnPlayerCount, tnResult, tnRound, tnRounds, tnShelves,
 } from '@ubgolf/core/tournament-list';
-import { tnTabs } from '@ubgolf/core/tournament-page';
 import { userNameKeys } from '@ubgolf/core/tournament-sheet';
 import type { Tournament } from '../data/tournaments.ts';
 import { dayRange, nthDay, type Lang } from '../i18n/dates.ts';
@@ -46,14 +45,12 @@ export type MineLine = { pos: string; name: string; score: string; tone: Tone; t
 
 export type TournamentRow = {
   id: string;
-  /** The tournament's page on V1's site. null when the record's id could lead anywhere else. */
-  path: string | null;
   /**
-   * Where the row leads: 'app', the app's own page of a tournament ranked on
-   * a board (06); 'web', V1's page, which a match-play cup's still is. null
-   * with no id to open one by.
+   * The row leads to the tournament's own page in the app — a board's (06) or
+   * a match-play tournament's Match Center (06b). false for a record whose id
+   * could lead anywhere else: there is nothing to open one by.
    */
-  opens: 'app' | 'web' | null;
+  opens: boolean;
   name: string;
   mark: Mark;
   /** «2-р тойрог · Sky Resort Golf Club · 42 тоглогч», «6-р сарын 12–13 · Chinggis Khaan Golf Course» */
@@ -103,12 +100,14 @@ export function tournamentPath(id: unknown): string | null {
   return safe ? `/tournament/${safe}` : null;
 }
 
-/**
- * Whose page a tournament's is. 'board': the app's own — everything that is
- * ranked on a board, which is stroke play, Stableford and the team formats.
- * 'web': match play, whose Match Center is still V1's.
- */
-export const pageKind = (tn: Tournament): 'board' | 'web' => ((tnTabs(tn) as string[]).includes('match') ? 'web' : 'board');
+// A player's, a team's, a flight's or a match's key, as it may stand in an
+// address of V1's: a member's id, a guest's «p_…», a team's «a+b», a flight's
+// «g_1_2», a match's «m_…». V1 cuts the address at every slash and reads the
+// pieces as they come, so nothing but these letters goes into one.
+const PART = /^[A-Za-z0-9_+-]{1,200}$/;
+
+/** A key that can stand in an address of V1's, as it is; null for anything else. */
+export const addressPart = (v: unknown): string | null => (typeof v === 'string' && PART.test(v) ? v : null);
 
 const hasNumber = (v: unknown) => v !== null && v !== undefined && v !== '' && !isNaN(Number(v));
 
@@ -217,11 +216,9 @@ export function rowMine(tn: Tournament, state: State, viewer: Viewer, results: (
 
 export function tournamentRow(tn: Tournament, state: State, { viewer, t, lang = 'mn' }: Ctx, keys: string[] = userNameKeys(viewer)): TournamentRow {
   const results = rowResults(tn, state, viewer, t, keys);
-  const path = tournamentPath(tn.id);
   return {
     id: tn.id,
-    path,
-    opens: !path ? null : pageKind(tn) === 'board' ? 'app' : 'web',
+    opens: tournamentId(tn.id) !== null,
     name: text(tn.name) || '—',
     mark: state === 'live' ? 'live' : state === 'final' ? 'final' : tn.registerOpen ? 'open' : 'soon',
     line: rowLine(tn, state, t, lang),

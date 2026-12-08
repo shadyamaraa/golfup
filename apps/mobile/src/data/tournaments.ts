@@ -87,6 +87,13 @@ export function watchTournaments(cb: (tournaments: Tournament[]) => void): () =>
 }
 
 /**
+ * Whether the app has the list already — a screen that could do with it, and
+ * can do without, shows it then, and otherwise waits to be asked: the list
+ * is every tournament there has ever been, with their pictures.
+ */
+export const tournamentsHeld = (): boolean => told !== null;
+
+/**
  * One tournament, live (V1: store.onTournamentChanged). `null`: there is
  * none under this id, or it was deleted. The record is known by the key it
  * is kept under, whatever it says of itself.

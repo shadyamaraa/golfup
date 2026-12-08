@@ -1,5 +1,125 @@
 # CHANGELOG_AI.md
 
+## 2026-12-08 (V2: the Match Center — a match-play tournament's page, and a match's own)
+
+A match-play tournament — the club's M CUP, or a draw of singles — has its
+page in the V2 app: the two teams and their points in the head; the «Match
+Center» tab with the member's own record, the matches by what they are
+doing, each session's score, the players' records and the cups that are
+over; the «Хуваарь» tab with the draw, session by session; and behind each
+match its own page (`/play/match/[id]`), hole by hole. Until now a row of
+the tournaments list opened V1's page for such a tournament, and the app's
+page was its head with «Вебээр нээх». Everything on it only reads, but for
+«Мэдэгдэл авах», the switch a board's page has. No hole is entered: that is
+still V1's scorer. The club's real tournaments were not read while it was
+built.
+
+- **`packages/core/src/tournament-match.js`, new** — what V1's page works
+  out in its own lines (`src/matchplay-view.js`, `src/matchplay-score.js`,
+  the «Хуваарь» tab in `src/app.js`), apart from any screen: the two teams'
+  score and what settles a level cup (`mcScoreboard`), the member's own
+  record (`mcRecord`), the matches sorted by what they are doing and laid
+  out session by session (`mcShelves`), one match hole by hole (`mcMatch`),
+  the member's way to their next match's holes (`mcDoor`), who may enter a
+  match's holes (`isFielded`, `canScoreMatch`), each session's score
+  (`mcSummary`), every player's and every pair's record (`mcStats`,
+  `mcStandings`), the draw (`mcSchedule`) and the cups that are over
+  (`mcHistory`). `scripts/test-tournament-match.mjs`, new, 35 tests, runs
+  V1's own page beside the file — the module as it is today, drawing into a
+  stand-in — and holds the two to the same answer; it is in `test:mp` (V1's
+  suite: 1157). **V1's page is not rewired** and behaves as before, and
+  `packages/core/src/matchplay.js`, the scoring that V1 and the new file
+  both stand on, is not changed.
+- **`packages/core/src/match-record.js`, new** — a match-play tournament's
+  record as far as it can be read (`soundMp`). The scoring trusts what it is
+  handed, because V1's own pages write a record that way; a record mended by
+  hand is held to nothing. So the app's rules read a record through this
+  file first: what is not what it should be — a side that is no list of
+  players, a match that is no record, a number of holes that is none, a name
+  or a tee time that is no word — is read as though it were not there, and
+  the rest reads as before. Nothing is read without an end: a match over
+  thirty-six holes at most, a playoff's sudden death with them; a side over
+  four players; a match's own words up to sixty-four letters; and a key is
+  never a name every object answers to. A record that holds what it should
+  comes back equal to what went in. `scripts/test-match-record.mjs`, new, 12
+  tests, in `test:mp`. `packages/core/src/tournament-list.js` reads a cup
+  through it as well — the tournaments list's row took a record as it was —
+  and a team's name that is no word is no name (`teamName`, `teamShort`);
+  its test has one more for it.
+- **Where the shared rule parts from V1's lines, on purpose**: a match is
+  known by the key it is kept under, where V1 reads the `id` written inside
+  it; only a cup has a scoreboard, where V1 puts «Team A — Team B» over a
+  draw of singles with nothing drawn; a cup that a playoff settled names
+  its winner among the cups that are over, where V1 compares the points
+  alone and names nobody; and a side reads the same wherever it stands —
+  the names of those who have one — where V1's «Хуваарь» prints the key of
+  a player who has none; and what a record holds that it should not is read
+  past, where V1's lines take a record as it is.
+- **In the app** (`apps/mobile`): `src/play/match-model.ts`, new — what the
+  two tabs and a match's page show, worked out from the record, the member
+  and the clock alone, with 27 tests (the app's tests: 511).
+  `src/play/match-view.tsx`, new — the «Match Center» tab and a match-play
+  tournament's «Хуваарь». `src/play/match-screen.tsx`, new — a match's
+  page; `src/app/(tabs)/play/match/[id].tsx`, new — its route.
+  `src/play/tournament-under.tsx`, new — the partners and the «Мэдэгдэл
+  авах» switch, moved out of the tournament's screen so that a board and
+  the matches have the same ones under them. `src/ui/use-minute.ts`, new —
+  the time to the minute while a page is looked at, moved out of the same
+  screen for a match's page to use too. `src/ui/kit.tsx`: `DotLine`, a line
+  of parts with dots between them that breaks only between its parts.
+  `src/play/tournament-model.ts`: the head of every kind of tournament — a
+  cup's two teams and their points, the session to be looking at, what
+  settles a level cup — and the sizes the scoreboard's type is set in
+  (`boardType`); the tabs are V1's rule for match play too (`tnTabs`).
+  `src/play/tournament-screen.tsx`: the scoreboard in the head, the «Match
+  Center» tab, the draw by session; the line that sent a cup to the web is
+  gone. `src/play/tournaments-model.ts`, `src/play/tournament-list.tsx`:
+  every row of the tournaments list opens the app's page.
+  `src/data/tournaments.ts`: `tournamentsHeld`, whether the app holds the
+  list of every tournament already. New words in both languages; on a
+  match-play tournament's «Мэдээлэл», «Вебээр нээх» names what V1's page
+  still has that the app's does not: each format's rules.
+- **The app's own choices** (each is in `apps/mobile/README.md`, «The
+  Match Center», with the rest): a match is a row, and its card a page; the
+  member's own match leads its group; of a session's matches still to tee
+  off two are shown, with a row that opens «Хуваарь» for the others; the
+  way to enter holes stands once, over the matches, for the member's own
+  next match, and on a match's page for whoever else may; a decided session
+  is folded only while something else is on the tab; every player's record
+  unfolds where it stands; the cups that are over stand under a cup only,
+  and are asked for where the app does not hold the list of every
+  tournament; a hole is marked with the two teams' own letters, on the two
+  tones screen 11 draws and not on the teams' colours; the scoreboard's
+  type comes down by steps where a half has no room; and on a narrow phone
+  a line breaks between whole parts — «ТА» under a name, a session's line
+  under a shelf's count, «9-р нүх» never in two.
+- **Kept as V1 has them**: a player waits for their match's tee time before
+  the way to its holes opens, also when the match already has holes in,
+  and the button says the hour alone; a match that names a session which is
+  no longer there stands in no block of «Хуваарь» and in no session's line;
+  the playoff counts in a player's won, lost and halved and pays no point.
+- **Not in it**: entering a match's holes (11) and the results (08), which
+  are still V1's pages; sharing a player's result as a picture; each
+  format's rules; registering. The questions for the owner are in
+  `TASKS.md` («V2, the Match Center», «V1 Match Center, found while V2's
+  was built»).
+- **Checked**: V1's suite (1157 tests) and build; the app's tests (511),
+  type check, lint from a scratch copy, the Android bundle; and the tabs and
+  a match's page driven in a browser with the data layer replaced, at 390,
+  360 and 320 points wide, in both languages, on fifteen stand-in
+  tournaments made for match play, as a member who plays, a guest and an
+  admin (`apps/mobile/README.md`, «The Match Center»). The screens this step
+  leaves alone — a board tournament's tabs, its flights, the tournaments
+  list, the games list and the home — were pictured from the commit before
+  and from this one, 146 pictures at 390 and 320 points wide: the same. The
+  rules and the pages' models were also handed a record with one place
+  after another replaced by something it should not hold — some 164,000
+  records, by a script that is not kept here: nothing stopped, nothing ran
+  on, and nowhere was a page handed an object where it shows a word. What
+  the same script met in the pages built before this one is a step of its
+  own (`TASKS.md`, «V2: the pages built before the Match Center…»). **Not
+  seen on a phone**, and no real tournament was read.
+
 ## 2026-12-08 (V2: a tournament's «Флайтууд» tab and a flight's page)
 
 A tournament's page in the V2 app has its fourth tab, «Флайтууд», once a

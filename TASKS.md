@@ -319,8 +319,8 @@
       «Тэмцээн» half of «Тоглох» is the app's own list, read live — the
       tournaments being played, the ones to come, and the ones that are
       over by year. Nothing on it writes; a row opens the tournament's
-      page — the app's own since 2026-12-08 (the entry below), V1's for
-      match play.
+      page — the app's own for every kind of tournament since 2026-12-08
+      (the entries below).
       - **A lighter place to read the list from.** The database keeps a
         tournament whole in one place, its cards and its pictures with
         it, so the first time the list is opened the phone is sent every
@@ -358,12 +358,9 @@
       head, «Тэргүүлэгчид», «Хуваарь» and «Мэдээлэл», the member's place
       and the way to their card, the cut, the partners, «Мэдэгдэл авах».
       The switch is the one thing on it that writes (the member's own
-      wish, where V1's bell writes it); the rest reads. («Флайтууд» came
-      after it: the entry «V2, a tournament's flights» below.)
-      - **Match play.** A cup's page is its head with the way to V1's
-        Match Center until 06b is built. So a cup's notice now takes one
-        press more than it did. Is the Match Center the next thing to
-        build?
+      wish, where V1's bell writes it); the rest reads. («Флайтууд» and
+      match play came after it: the entries «V2, a tournament's flights»
+      and «V2, the Match Center» below.)
       - **How a line of the board reads.** A line that is out has «–»
         for its place and «CUT», «WD» or «DQ» where its holes would be,
         as the design draws it (V1 writes the status in the place). The
@@ -470,6 +467,94 @@
       - On a real phone, still to try: all of it — no real tournament
         has been read from the app. What to look at first is listed at
         the end of the README's section.
+- [ ] V2, the Match Center — for the owner to decide (2026-12-08; see
+      `apps/mobile/README.md`, «The Match Center»). Built: the page of a
+      match-play tournament — the club's M CUP, a draw of singles — is the
+      app's own, read live: the two teams' score in the head; «Match Center»
+      with the member's own record, the matches by what they are doing, each
+      session's score, the players' records and the cups that are over;
+      «Хуваарь» with the draw, session by session; «Мэдээлэл»; and behind
+      each match its own page, hole by hole. Nothing on it writes but
+      «Мэдэгдэл авах»; a match's holes are still entered on V1's scorer.
+      - **Two matches still to tee off, then «Хуваарь».** Of a session's
+        matches that have not teed off the tab shows two, the member's own
+        first, and a row for the rest («Бусад 10 матч · Хуваарь»), as the
+        design draws it. V1 lists every one, and the flights' tab shows
+        three. Two, three, or all?
+      - **«Оноо оруулах» stands once**, over the matches, for the member's
+        own next match; whoever else may enter a match's holes — an
+        official, a scorer — finds it on that match's page. V1 has it under
+        every card. Should a row have it for an official and a scorer too?
+      - **A player waits for the tee time** before the way to their match's
+        holes opens, also when the match already has holes in, and the
+        button says the hour alone («08:30-д нээгдэнэ»), for a match that is
+        tomorrow's too. V1's rule, kept. Should it name the day, and stop
+        waiting once a hole is in?
+      - **The players' records unfold where they stand** («Тоглогчийн
+        статистик»), as V1's do; the design draws the row with an arrow, as
+        though to a page of its own. A page?
+      - **«Үр дүн» and sharing.** The row leads to V1's results page (08 is
+        not built), and a cup has it as soon as it is being played, as on
+        V1's page. Sharing a player's result as a picture — the design's
+        button on the member's line, V1's beside every player — is not
+        built. With 08?
+      - **Each format's rules** are on V1's page alone; «Мэдээлэл» says so
+        on «Вебээр нээх». In the app as well?
+      - **«Өмнөх тэмцээнүүд»** stands under a cup only — a draw of singles
+        has none — and where the app does not hold the list of every
+        tournament yet it is asked for first («Өмнөх тэмцээнүүдийг харах»):
+        the list is every tournament there has been, with its pictures. V1
+        has the cups on a tab of their own. Right? (The lighter place to
+        read the list from, asked under «V2, the tournaments list», would
+        settle it.)
+      - **Colours.** The design draws ALTAI green and WELLCOM red. The app
+        wears the colours the record holds and, where it holds none, V1's
+        own two (blue and burnt orange). A hole's mark is on the two tones
+        screen 11 draws, not on the teams' colours, which an organiser is
+        free to choose and white letters may not be read on. Which colours
+        for the club's two teams, and should the holes wear them?
+      - **Words.** The shelf of the matches on the course is «ШУУД», as on
+        the app's other pages (the design: «LIVE»); the switch says «Матч
+        дуусах бүрд мэдэгдэл очно» (the design: «Match дуусах бүрд»); the
+        records' heads are «МАТЧ» and «ХОС» (V1: «P», «Pts»). Right?
+      - **A draw of singles** has its standings under the matches (V1: over
+        them) and no scoreboard; the side that is up is pointed at, and a
+        hole is A's or B's. As it should be?
+      - **The head.** A cup's score is in the head on every tab (V1: on its
+        Match Center alone), and its type comes down by steps where a half
+        has no room for a long name beside the points. While the next
+        session is not drawn the head names the last one, as V1's does.
+        Right?
+      - **Kept as V1 has them, though one might expect otherwise**: the
+        playoff counts in a player's won, lost and halved, and pays no
+        point; a pair is named in the order of its players' keys; a player
+        the roster gives no team stands in neither table of the records; a
+        match whose session was deleted stands in no block of «Хуваарь» and
+        in no session's line (on the Match Center it stands under
+        «Session-гүй»). Which of these should change — here and in V1
+        together, since the scoring is one file for both?
+      - **A typed-in board beside the matches.** A match-play tournament
+        whose record also holds a typed-in board has «Тэргүүлэгчид» beside
+        «Match Center», as V1's tabs do. Is that a case the club has?
+      - **On a narrow phone** a line breaks between whole parts — «ТА» under
+        a name, a session's line under a shelf's count — and what is still
+        cut at 320 points is listed in the README. Best decided after a try
+        on a real phone.
+      - On a real phone, still to try: all of it — no real tournament has
+        been read from the app. What to look at first is listed at the end
+        of the README's section.
+- [ ] V2: the pages built before the Match Center still take a record as
+      they find it (2026-12-08). The Match Center's rules read a match-play
+      record through `packages/core/src/match-record.js`: a place that holds
+      what it should not is read past, and nothing is read without an end.
+      The pages before it — the games list and a game's page, score entry
+      and the scorecard, a board tournament's page and its flights, the
+      notices — stand on V1's rules as those are, and those trust the
+      record, as V1's own pages do: a record mended by hand can stop one of
+      them. The same pass is owed to each: a tidy copy of the record for its
+      rules to read, a test for it, and the rules handed records with one
+      place after another replaced by something it should not hold. Whether
+      V1's pages get the same is the owner's to decide.
 - [ ] V2, the bottom bar — for the owner to look at (2026-12-08; see
       `apps/mobile/README.md`, «The bottom bar»). Built: the design's bar
       — a cup in its top edge under the place the member is in, a golf
@@ -611,6 +696,31 @@
       - One who has left the tournament is not marked on a flight's
         card: the row shows the score they left with, like anybody's.
         V2 writes «WD» or «DQ» after it.
+- [ ] V1 Match Center, found while V2's was built (2026-12-08; V1 left as it
+      is). Decide whether V1 follows V2:
+      - A card is opened by the `id` written inside its match (`cardHTML`,
+        `data-match`, in `src/matchplay-view.js`), and the scorer is reached
+        by it, while a match is kept — and looked up by the scorer — under
+        its key. They are the same word in every record V1's admin has made;
+        in one mended by hand they can differ, and then the card opens
+        nothing. V2 goes by the key.
+      - «Өмнөх тэмцээнүүд» (`historyHTML`) compares the two teams' points to
+        say who took a cup, so a cup settled by its playoff — level on
+        points — names nobody. V2 asks `mpOutcome`, as V1's own scoreboard
+        does.
+      - Over a draw of singles with nothing drawn yet the page puts a
+        scoreboard, «Team A — Team B» (`renderMatchCenter` draws it for any
+        kind while there are no matches). V2 has no scoreboard there.
+      - The «Хуваарь» tab prints the key of a player the roster has no name
+        for (`mpScheduleTabHTML` in `src/app.js`: `roster[pid]?.name ||
+        pid`); the Match Center's own cards leave such a player out. V2
+        leaves them out on both.
+      - A match's open card marks a hole «A» or «W» whatever the two teams
+        are called (`detailHTML`: the letters are written in), and its
+        legend says «A = …, W = …» with the teams' names. V2 writes each
+        team's own first letter.
+      - The playoff's open card is headed «Match №1» like any match. V2
+        heads it «Playoff».
 - [ ] V1 booking money, found while V2's was built (2026-12-07; V1 left
       as it is). Decide whether V1 follows V2:
       - V1 asks the club again two and a half seconds after the number

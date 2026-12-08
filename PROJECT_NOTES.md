@@ -180,20 +180,21 @@ Everything is in `docs/course-map.md`.
   (`packages/core/src/handicap.js`), directly or through another shared
   module, or touch `users/{id}/hcpIndex`; a test there checks it. What a
   round is played off once a handicap is known is in `strokes.js`.
-- V2 screens so far: sign-in, Нүүр, Тоглох (games list, the tournaments
-  list in the tab's other half, a game's page — where a member joins the
-  game and leaves it, and its organiser adds, removes and invites players
-  — and the step before joining a booked tee time, `/join/[id]`), making a
-  game in three steps (`/new-game`) and editing or deleting one in the
-  same three (`/edit-game/[id]`), a stroke-play game's score entry
-  (`/score/[id]`) and its scorecard (`/play/scorecard/[id]`, read only),
-  the page of a tournament ranked on a board (`/play/tournament/[id]`)
-  with its flights and the page of one flight (`/play/flight/[id]`, read
-  only), the club hub (the «Клуб» tab), Account and the member's notices
-  (`/account/notices`). The other formats' score entry and cards, the
-  printable card, a match-play tournament's page, what a tournament's
-  page leads to (a player's card, a flight's score entry, the results),
-  and everything the hub and Account lead to but the notices (the menu, an
+- V2 screens so far: sign-in, Нүүр, Тоглох (games list, the tournaments list
+  in the tab's other half, a game's page — where a member joins the game and
+  leaves it, and its organiser adds, removes and invites players — and the
+  step before joining a booked tee time, `/join/[id]`), making a game in
+  three steps (`/new-game`) and editing or deleting one in the same three
+  (`/edit-game/[id]`), a stroke-play game's score entry (`/score/[id]`) and
+  its scorecard (`/play/scorecard/[id]`, read only), the page of a
+  tournament (`/play/tournament/[id]`) — one ranked on a board, with its
+  flights and the page of one flight (`/play/flight/[id]`, read only), and a
+  match-play one, the Match Center, with the page of one match
+  (`/play/match/[id]`, read only) — the club hub (the «Клуб» tab), Account
+  and the member's notices (`/account/notices`). The other formats' score
+  entry and cards, the printable card, what a tournament's page leads to (a
+  player's card, a flight's score entry, a match's holes, the results), and
+  everything the hub and Account lead to but the notices (the menu, an
   order, coaching, the members, the statistics, the profile and its form,
   the admin console) still open V1's page — the table is in
   `apps/mobile/README.md`.
@@ -301,9 +302,9 @@ Everything is in `docs/course-map.md`.
   number of rounds or a handicap that is no such thing is left out; a cut
   size that is no count draws no line; the field is counted in people; a
   partner's address is read by its letters, without the browser's parser,
-  and more strictly. The app's page is for a
-  tournament ranked on a board — match play's is still V1's — and reads
-  its one record (`tournaments/{id}`) for as long as it is open. **One
+  and more strictly. The page is for a tournament ranked on a board — a
+  match-play tournament's is the Match Center, below — and reads its one
+  record (`tournaments/{id}`) for as long as it is open. **One
   thing on it is real**: «Мэдэгдэл авах» writes the member's wish at
   `tnSubs/{tournament}/{member}`, where V1's bell writes it, and the
   server sends its notices to whoever is listed there — never try it
@@ -324,6 +325,36 @@ Everything is in `docs/course-map.md`.
   hole is `strokeplay.js`'s (`spFlightCards`, `spFlightGrid`), which V1's
   tab and its scorers read too: a change there changes both apps. The tab
   and the page only read.
+- V2's Match Center — the page of a match-play tournament, a cup of two
+  teams or a plain draw of singles — and the page of one match go by
+  `packages/core/src/tournament-match.js`: the two teams' score and what
+  settles a level cup, the matches sorted by what they are doing and laid
+  out session by session, whose match is the member's own, who may go on to
+  enter a match's holes and when, one match hole by hole, each session's
+  score, every player's and every pair's record, the draw as «Хуваарь» reads
+  it, and the cups that are over — V1's steps (`src/matchplay-view.js`:
+  `scoreboardHTML`, `meBannerHTML`, `groupsHTML`, `cardHTML`, `detailHTML`,
+  `standingsHTML`, `summaryHTML`, `statsHTML`, `historyHTML`;
+  `src/matchplay-score.js`: `isFielded`, `canScore`; `src/app.js`:
+  `mpScheduleTabHTML`) written out apart from any screen. V1's pages still
+  carry their own lines: change one, change the other —
+  `scripts/test-tournament-match.mjs` runs V1's module beside the file. V2
+  parts from them on purpose in five places (`apps/mobile/README.md`, «The
+  Match Center»): a match is known by the key it is kept under, not by the
+  `id` written inside it; only a cup has a scoreboard; a cup that a playoff
+  settled names its winner among the cups that are over; a side reads
+  everywhere as the names the roster has; and what a record holds that it
+  should not is read past, as though it were not there. That last is
+  `packages/core/src/match-record.js` (`soundMp`, with
+  `scripts/test-match-record.mjs`), through which the app's rules read a
+  match-play record — the tournaments list reads a cup through it too — and
+  a record that holds what it should comes back equal to what went in. The
+  scoring itself — who is up, what a match is worth, when a cup is over — is
+  `matchplay.js`'s, which V1's pages and its scorer stand on too: a change
+  there changes both apps, and this step made none. The pages only read, but
+  for «Мэдэгдэл авах», the board page's switch: in match play the server
+  sends a notice to whoever is listed each time a match is decided. A
+  match's holes are still entered in V1's scorer.
 - A member's notices go by one set of rules,
   `packages/core/src/notices.js`: a notice about a game is over when the
   game starts; several about one game are one row, led by the one that

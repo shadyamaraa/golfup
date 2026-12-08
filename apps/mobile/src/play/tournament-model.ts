@@ -6,11 +6,14 @@
 // rows, the strip with the member's own place, the flights of a round, the
 // rows of the «Мэдээлэл» tab, the sponsors and where each link leads.
 //
-// The page is the app's own for everything that is ranked on a board —
-// stroke play, Stableford, the team formats. Match play's Match Center is
-// still V1's: for a cup the page is its head and the way to the web.
+// The page is the app's own for every kind of tournament. What is ranked on
+// a board — stroke play, Stableford, the team formats — is this file's. A
+// match-play tournament has its Match Center, its draw and a match's own page
+// in src/play/match-model.ts; its head — a cup's two teams and their points
+// with it — and the tabs it shares with a board's page are here.
 import { tnIsTeam, tnPars, tnScoring } from '@ubgolf/core/strokeplay';
-import { isMine, scoreText, scoreTone, tnRound, tnRounds, tnState } from '@ubgolf/core/tournament-list';
+import { formatPoints, isMine, scoreText, scoreTone, tnRound, tnRounds, tnState } from '@ubgolf/core/tournament-list';
+import { mcKind, mcScoreboard } from '@ubgolf/core/tournament-match';
 import {
   canNet, canSubscribe, cutEdge, drawnRounds, hasResults, pageBoards, scheduleRound, scoreDoor, thruText,
   tnFacts, tnGuide, tnInfo, tnLogo, tnSchedule, tnSponsors, tnTabs,
@@ -20,7 +23,8 @@ import type { Tournament } from '../data/tournaments.ts';
 import type { Key } from '../i18n/index.ts';
 import { clockOrDay, dayRange, type Lang } from '../i18n/dates.ts';
 import type { T } from './list-model.ts';
-import { pageKind, tournamentId, tournamentPath, type Mark, type State, type Tone, type Viewer } from './tournaments-model.ts';
+import { sessionLabel } from './match-model.ts';
+import { addressPart, tournamentId, tournamentPath, type Mark, type State, type Tone, type Viewer } from './tournaments-model.ts';
 
 /** The member looking at the page. An admin and a marshal may open every flight's card. */
 export type PageViewer = (NonNullable<Viewer> & { role?: string }) | null | undefined;
@@ -39,13 +43,10 @@ const blank = (v: unknown) => v === null || v === undefined || v === '';
 
 // ---- Where the page's links lead ----
 
-// A player's, a team's or a flight's key, as it may stand in an address of
-// V1's: a member's id, a guest's «p_…», a team's «a+b», a flight's «g_1_2».
-// V1 cuts the address at every slash and reads the pieces as they come, so
-// nothing but these letters goes into one — and the tournament's own id is
-// held to the rule its page's address is (tournamentId).
-const PART = /^[A-Za-z0-9_+-]{1,200}$/;
-const part = (v: unknown) => (typeof v === 'string' && PART.test(v) ? v : null);
+// A player's, a team's or a flight's key goes into an address of V1's only
+// when it can stand there as it is (addressPart) — and the tournament's own
+// id is held to the rule its page's address is (tournamentId).
+const part = addressPart;
 
 /** A player's card on V1's site, where a row of the board leads until the app has its own (07). null for a line with nobody's card behind it. */
 export function cardPath(id: unknown, pid: unknown): string | null {
@@ -90,30 +91,178 @@ const drawable = (v: unknown): string | null => (typeof v === 'string' && DRAWAB
 
 // ---- The head ----
 
-export type Tab = 'board' | 'flights' | 'schedule' | 'info';
+export type Tab = 'match' | 'board' | 'flights' | 'schedule' | 'info';
 // The page's tabs in the order they stand; which of them a tournament has is V1's rule (tnTabs).
-const TABS: Tab[] = ['board', 'flights', 'schedule', 'info'];
+const TABS: Tab[] = ['match', 'board', 'flights', 'schedule', 'info'];
+
+/** One of a cup's two teams, on the scoreboard. */
+export type TeamSide = {
+  /** «ALTAI»: the name a scoreboard has room for. */
+  short: string;
+  /** The team's whole name under it, where that says more: «Altai Eagles». */
+  name: string | null;
+  color: string;
+  /** The team's mark, where the record holds one a phone can draw. */
+  logo: string | null;
+  /** «3.5» */
+  points: string;
+  /** Behind on points: drawn quieter. Level, neither side is. */
+  behind: boolean;
+};
+export type Scoreboard = { a: TeamSide; b: TeamSide; /** «ALTAI 3.5, WELLCOM 2.5» */ spoken: string };
 
 export type PageHead = {
   state: State;
-  /** 'board': the page is the app's own. 'web': match play, whose Match Center is still V1's. */
-  kind: 'board' | 'web';
+  /**
+   * What the page is of. 'board': a tournament ranked on a board. 'cup': two
+   * teams playing sessions of matches for points. 'singles': a draw of one
+   * against one. The last two have the Match Center (src/play/match-model.ts).
+   */
+  kind: 'board' | 'cup' | 'singles';
   mark: Mark;
-  /** Beside the mark while it is played: «R2 · Явагдаж байна», the round only where there is more than one. */
+  /**
+   * Beside the mark. A board, while it is played: «R2 · Явагдаж байна», the
+   * round only where there is more than one. A cup, while it is played: the
+   * session to be looking at, «1 дэх өдөр — FOUR-BALL» — or, once every match
+   * is decided on level points, that a playoff decides it; and whenever a
+   * playoff has settled it, who took it.
+   */
   status: string | null;
   name: string;
-  /** «Sky Resort Golf Club · Улаанбаатар» */
+  /** «Sky Resort Golf Club · Улаанбаатар»; a cup's one line says where and when: «Sky Resort Golf Club · 5-р сарын 15–16». */
   where: string;
-  /** «5-р сарын 14–15 · Stroke play · 36 нүх» */
+  /** «5-р сарын 14–15 · Stroke play · 36 нүх»; '' for a cup, whose scoreboard stands there. */
   facts: string;
   logo: string | null;
-  /** «Флайтууд» is there once a round is drawn (src/play/flights-model.ts); a page that is V1's has none. */
+  /** A cup's two teams and their points: under the name, whichever tab is open. */
+  scoreboard: Scoreboard | null;
+  /** «Флайтууд» is there once a round is drawn (src/play/flights-model.ts); «Match Center» leads a match-play tournament's. */
   tabs: Tab[];
-  /** The tournament's page on V1's site. null for an id that could lead anywhere else. */
-  webPath: string | null;
 };
 
 const formatText = (f: { format: string; formatKey: string | null }, t: T) => (f.formatKey ? t(f.formatKey as Key) : f.format);
+
+type CoreSide = { name: unknown; short: unknown; color: unknown; logo: unknown; points: number; ahead: boolean };
+type CoreBoard = {
+  a: CoreSide; b: CoreSide;
+  verdict: { kind: 'playoff'; team: 'a' | 'b' } | { kind: 'level' } | null;
+  session: Parameters<typeof sessionLabel>[0];
+  drawn: boolean;
+};
+
+function scoreboardOf(board: CoreBoard): Scoreboard {
+  const side = (k: 'a' | 'b'): TeamSide => {
+    const short = String(board[k].short ?? '');
+    const name = String(board[k].name ?? '');
+    return {
+      short,
+      name: name && name.toLowerCase() !== short.toLowerCase() ? name : null,
+      color: String(board[k].color),
+      logo: drawable(board[k].logo),
+      points: formatPoints(board[k].points) as string,
+      behind: board[k === 'a' ? 'b' : 'a'].ahead,
+    };
+  };
+  const a = side('a');
+  const b = side('b');
+  return { a, b, spoken: `${a.short} ${a.points}, ${b.short} ${b.points}` };
+}
+
+// ---- The scoreboard's type ----
+
+/**
+ * The scoreboard's own measures: the screen draws it by them, and its type is
+ * sized by them. `inset`: from the screen's edge to the board's; `pad`: inside
+ * each half, at both ends; `gap`: between a team's mark, its name and its
+ * points; `mark`: the square of a team's colour, `logo`: a team's own mark.
+ */
+export const BOARD = { inset: 16, pad: 10, gap: 6, split: 1, mark: 12, logo: 20 } as const;
+/** A team's short name is spaced out by this much of its size, as the design draws it. */
+export const BOARD_SPACING = 0.04;
+/** The sizes of a scoreboard's type: the points, and a team's short name. */
+export type BoardType = { points: number; short: number };
+
+// The sizes the type comes down by, the design's own first (06b: the points 40, a name 18).
+const BOARD_STEPS: [number, number][] = [[40, 18], [36, 17], [34, 16], [32, 15], [30, 15], [28, 14], [26, 13], [24, 12], [22, 12]];
+
+// How wide the scoreboard's type runs (Roboto Condensed Bold), in thousandths
+// of its size, read from the font itself. Its figures are all one width, and
+// the capitals a short name is mostly written in each have their own. Any
+// other letter is taken by its kind, a little on the wide side: a name
+// thought narrower than it is would be cut short.
+const FIGURE = 505;
+const POINT = 291;
+const BLANK = 230;
+const CAPITALS = [597, 561, 570, 565, 491, 476, 585, 614, 270, 490, 553, 479, 758, 612, 604, 568, 604, 553, 540, 542, 571, 578, 750, 560, 542, 530]; // A … Z
+const WIDE_CAPITAL = /[ЖШЩЫЮФМ]/;
+const WIDE_SMALL = /[mwжшщыюфм]/;
+const SLIM = /[ijlfrt,:;'’!|()-]/;
+
+function typeWidth(text: string): number {
+  let w = 0;
+  for (const ch of text) {
+    const code = ch.charCodeAt(0);
+    if (ch >= '0' && ch <= '9') w += FIGURE;
+    else if (ch === '.') w += POINT;
+    else if (ch === ' ' || ch === '\u00a0') w += BLANK;
+    else if (ch >= 'A' && ch <= 'Z') w += CAPITALS[code - 65];
+    else if (WIDE_CAPITAL.test(ch)) w += 880;
+    else if (WIDE_SMALL.test(ch)) w += 760;
+    else if (SLIM.test(ch)) w += 330;
+    else w += ch !== ch.toLowerCase() ? 640 : 530;
+  }
+  return w;
+}
+
+/**
+ * How many lines a team's short name may take on the scoreboard: one over the
+ * whole name, and two where no whole name stands under it — a team that was
+ * given no short name goes by its whole one.
+ */
+export const shortLines = (side: TeamSide): 1 | 2 => (side.name ? 1 : 2);
+
+// The room a short name needs, spaced out as it is drawn, in thousandths of its size: over two lines, the wider of
+// the two it breaks into best.
+function shortWidth(side: TeamSide): number {
+  const spaced = (text: string) => typeWidth(text) + 1000 * BOARD_SPACING * Array.from(text).length;
+  const words = side.short.trim().split(/\s+/).filter(Boolean);
+  if (shortLines(side) === 1 || words.length < 2) return spaced(side.short.trim());
+  let best = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    best = Math.min(best, Math.max(spaced(words.slice(0, i).join(' ')), spaced(words.slice(i).join(' '))));
+  }
+  return best;
+}
+
+/**
+ * The sizes a scoreboard's type is set in on a screen this wide: the design's
+ * own where each half has room for its team's mark, its short name and its
+ * points — «ALTAI 3.5» — and the next sizes down where it has not: a narrower
+ * phone, a longer name, or points that have grown to «12.5». The points are
+ * never cut short; a name that does not fit even at the smallest size is.
+ * Both halves are set alike.
+ */
+export function boardType(board: Scoreboard, width: number): BoardType {
+  const room = (width - 2 * BOARD.inset - BOARD.split) / 2 - 2 * BOARD.pad - BOARD.gap;
+  const fits = (side: TeamSide, points: number, short: number) => (
+    (typeWidth(side.points) * points + shortWidth(side) * short) / 1000 + (side.logo ? BOARD.logo : BOARD.mark) + BOARD.gap + 1 <= room
+  );
+  const [points, short] = BOARD_STEPS.find(step => fits(board.a, ...step) && fits(board.b, ...step)) ?? BOARD_STEPS[BOARD_STEPS.length - 1];
+  return { points, short };
+}
+
+// What stands beside the head's mark (PageHead.status).
+function statusOf(tn: Tournament, state: State, board: CoreBoard | null, { t, lang }: Words): string | null {
+  if (board) {
+    if (board.verdict?.kind === 'playoff') return `${String(board[board.verdict.team].short)} ${t('mpPlayoffWon')}`;
+    if (state !== 'live') return null;
+    if (board.verdict?.kind === 'level') return t('mpPlayoffTied');
+    // A session is the one to be looking at once a match is drawn. V1's board names the draw's last session before that.
+    return (board.drawn && sessionLabel(board.session, { t, lang })) || t('liveNow');
+  }
+  if (state !== 'live') return null;
+  return say(!mcKind(tn) && tnRounds(tn) > 1 && `${t('tnRoundShort')}${tnRound(tn)}`, t('liveNow'));
+}
 
 /**
  * A name longer than this many letters is a long one: the head sets it
@@ -126,28 +275,34 @@ export const LONG_NAME = 26;
  * V1's (paintTournamentPage): the days, the format — a team event's team
  * size with it — and how long it is, stroke play in holes («36 нүх») and
  * anything else in rounds.
+ *
+ * A cup's head is the design's (06b): one line of where and when, and under
+ * it the two teams' score, which V1's page has on its Match Center tab alone.
+ * Its format and its city are on the «Мэдээлэл» tab.
  */
 export function pageHead(tn: Tournament, { now = Date.now(), t, lang = 'mn' }: Words & { now?: number }): PageHead {
   const state = tnState(tn, now) as State;
-  const kind = pageKind(tn);
+  const kind = (mcKind(tn) as 'cup' | 'singles' | null) ?? 'board';
+  const board = kind === 'cup' ? mcScoreboard(tn) as CoreBoard | null : null;
   const f = tnFacts(tn) as { format: string; formatKey: string | null; teamSize: number | null; holes: number | null; rounds: number | null };
+  const days = dayRange(tn.startDate, tn.endDate, lang);
+  const tabs = tnTabs(tn) as string[];
   return {
     state,
     kind,
     mark: state === 'live' ? 'live' : state === 'final' ? 'final' : tn.registerOpen ? 'open' : 'soon',
-    status: state !== 'live' ? null
-      : say(kind === 'board' && tnRounds(tn) > 1 && `${t('tnRoundShort')}${tnRound(tn)}`, t('liveNow')),
+    status: statusOf(tn, state, board, { t, lang }),
     name: text(tn.name) || '—',
-    where: say(text(tn.venue), text(tn.city)),
-    facts: say(
-      dayRange(tn.startDate, tn.endDate, lang),
+    where: kind === 'cup' ? say(text(tn.venue), days) : say(text(tn.venue), text(tn.city)),
+    facts: kind === 'cup' ? '' : say(
+      days,
       formatText(f, t),
       f.teamSize ? t('tnTeamOfN', { n: f.teamSize }) : '',
       f.holes ? t('tnHolesN', { n: f.holes }) : f.rounds ? t('tnRoundsN', { n: f.rounds }) : '',
     ),
     logo: drawable(tnLogo(tn)),
-    tabs: kind === 'board' ? TABS.filter(tab => (tnTabs(tn) as string[]).includes(tab)) : [],
-    webPath: tournamentPath(tn.id),
+    scoreboard: board ? scoreboardOf(board) : null,
+    tabs: TABS.filter(tab => tabs.includes(tab)),
   };
 }
 
@@ -382,12 +537,14 @@ export type UnderBoard = {
   results: { path: string; sub: string } | null;
   /** Whether a member can ask to be told of the tournament's news: not once it is over. */
   canSubscribe: boolean;
+  /** What that wish brings (V1: spSubOn, mpSubOn): a round's draw when it is published, and in match play each match as it finishes. */
+  subscribeSub: string;
 };
 
 /**
- * What stands under the board: the sponsors in the organiser's order, the
- * way to the results once there is somebody to name, and whether the wish
- * to be told is still worth making.
+ * What stands under the board — and under a match-play tournament's matches:
+ * the sponsors in the organiser's order, the way to the results once there
+ * is somebody to name, and whether the wish to be told is still worth making.
  *
  * A sponsor's mark that a phone cannot draw (an SVG) gives way to the name;
  * one with neither is left out.
@@ -396,12 +553,15 @@ export function underBoard(tn: Tournament, state: State, { t }: Words): UnderBoa
   const sponsors = (tnSponsors(tn) as { name: string; logo: string | null; link: string | null }[])
     .map((s, i) => ({ key: `${i}:${s.name}`, name: s.name, logo: drawable(s.logo), link: s.link }))
     .filter(s => s.logo || s.name);
+  const kind = mcKind(tn) as 'cup' | 'singles' | null;
   const path = hasResults(tn, state) ? resultsPath(tn.id) : null;
   const results = path ? {
     path,
-    sub: say(state === 'final' ? t('tnFinal') : t('tnResultsAsOf', { n: tnRound(tn) }), t('tnAsPicture')),
+    // A cup's results are its two teams and each session's matches, as the design says; anything else is ranked.
+    sub: kind === 'cup' ? t('mpResultsSub')
+      : say(state === 'final' ? t('tnFinal') : t('tnResultsAsOf', { n: tnRound(tn) }), t('tnAsPicture')),
   } : null;
-  return { sponsors, results, canSubscribe: canSubscribe(state) as boolean };
+  return { sponsors, results, canSubscribe: canSubscribe(state) as boolean, subscribeSub: t(kind ? 'mpSubOn' : 'spSubOn') };
 }
 
 // ---- The draw ----
@@ -498,7 +658,7 @@ export function infoTab(tn: Tournament, { now = Date.now(), t, lang = 'mn' }: Wo
   type Tee = { label?: string; rating?: unknown; slope?: unknown; same?: boolean } | null;
   const i = tnInfo(tn) as {
     venue: string; city: string; startDate: string; endDate: string; format: string; formatKey: string | null;
-    teamSize: number | null; holes: number | null; course: string; tee: Tee; womenTee: Tee; par: unknown;
+    teamSize: number | null; holes: number | null; rounds: number | null; course: string; tee: Tee; womenTee: Tee; par: unknown;
     scoring: string | null; cut: { round: unknown; size: unknown } | null; divided: boolean; players: number | null;
     description: string;
   };
@@ -514,6 +674,7 @@ export function infoTab(tn: Tournament, { now = Date.now(), t, lang = 'mn' }: Wo
     [t('tnWomenTee'), i.womenTee ? (i.womenTee.same ? t('tnWomenTeeSame') : teeText(i.womenTee)) : ''],
     [t('par'), i.par],
     [t('tnHoles'), i.holes],
+    [t('tnRounds'), i.rounds],
     [t('spScoring'), i.scoring === 'stableford' ? t('spScoringStableford') : i.scoring ? t('spScoringStrokes') : ''],
     [t('tnFCutAfter'), i.cut && Number(i.cut.round) > 0
       ? say(t('tnRoundN', { n: Number(i.cut.round) }), Number(i.cut.size) > 0 && `${t('tnCutTop')} ${Number(i.cut.size)}`) : ''],
@@ -529,6 +690,7 @@ export function infoTab(tn: Tournament, { now = Date.now(), t, lang = 'mn' }: Wo
     description: i.description.trim(),
     guide: guide && (guide.text || guide.image) ? guide : null,
     updated: updatedOf(tn, now, t, lang),
-    web: webPath ? { path: webPath, sub: t('tnWebMore') } : null,
+    // What V1's page still has that this one does not: a board's player cards, and each format's rules.
+    web: webPath ? { path: webPath, sub: t(mcKind(tn) ? 'mpRulesTitle' : 'tnWebMore') } : null,
   };
 }
