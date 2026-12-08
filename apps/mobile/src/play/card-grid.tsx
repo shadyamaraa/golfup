@@ -2,7 +2,9 @@
 // pars, a row for each player with the mark of every hole against par, and
 // the nine's total — and the legend of those marks. One grid for the two
 // screens that read a card: a game's Scorecard (12) and a tournament
-// flight's page, so the two cannot drift apart.
+// flight's page, so the two cannot drift apart. A hole's mark and the legend
+// are a tournament card's too (07: src/play/player-card-screen.tsx), which
+// lays its one row of holes out its own way.
 //
 // What it draws is a model's (CardTable: src/play/scorecard-model.ts for a
 // game, src/play/flights-model.ts for a flight), never a record.
@@ -24,8 +26,10 @@ const LEGEND: { mark: NonNullable<Cell['mark']>; word: string }[] = [
   { mark: 'bogey', word: 'Bogey' }, { mark: 'other', word: 'Double+' },
 ];
 
+/** How much smaller than drawn a mark is in a column this wide: 1 where it has room for the widest. */
+export const markScaleOf = (column: number) => Math.min(1, column / MARK_ROOM);
 /** How much smaller than drawn the marks are on a phone of this width: 1 where a hole's column has room for the widest. */
-export const markScaleFor = (width: number) => Math.min(1, (width - 2 * PAD_X - NAME_W - SUM_W) / 9 / MARK_ROOM);
+export const markScaleFor = (width: number) => markScaleOf((width - 2 * PAD_X - NAME_W - SUM_W) / 9);
 
 /**
  * A hole's strokes with the mark of what they are against par: a circle for
@@ -33,7 +37,7 @@ export const markScaleFor = (width: number) => Math.min(1, (width - 2 * PAD_X - 
  * two or more over; a par bare. In the legend (`sample`) the mark is drawn
  * empty, and a par by a number.
  */
-function Mark({ cell, sample = false, scale = 1 }: { cell: Cell; sample?: boolean; scale?: number }) {
+export function Mark({ cell, sample = false, scale = 1 }: { cell: Cell; sample?: boolean; scale?: number }) {
   if (cell.strokes === null && !sample) return null;
   const n = cell.strokes === null ? '' : String(cell.strokes);
   const red = cell.mark === 'eagle' || cell.mark === 'birdie';

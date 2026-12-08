@@ -1,5 +1,114 @@
 # CHANGELOG_AI.md
 
+## 2026-12-08 (V2: a player's card in a tournament, 07)
+
+A line of a tournament's board, and a line of the totals on a flight's
+page, open a card in the V2 app now (`/play/card/[id]`): whose it is and
+where it stands, the round hole by hole as two tables of nine with the
+score running under them, the rounds to choose between, the card's
+statistics, and a button that shares it. Until now both lines led to V1's
+page. The card only reads — the tournament's one record, which its page
+reads already. The club's real tournaments were not read while it was
+built.
+
+- **`packages/core/src/tournament-card.js`, new** — what V1's page works
+  out in its own lines (`src/strokeplay-card.js`: `renderSpPlayerCard`,
+  `headerHTML`), apart from any screen: what kind of card a key of the
+  roster opens (`cardKind`); the card — the round it opens on, the line
+  the board gives it, the round hole by hole, the flight it stands in and
+  who may go on to enter its strokes (`tnCard`); and what its «Статистик»
+  tab counts (`tnCardStats`). What a card holds hole by hole and what its
+  numbers come to stays `strokeplay.js`'s (`spPlayerCard`,
+  `spPlayerStats`, `fourballRound`), which V1's card reads too.
+  `scripts/test-tournament-card.mjs`, new, 13 tests, runs V1's own lines
+  beside the file and holds the two to the same answer; it is in
+  `test:mp`. **V1's page is not rewired** and behaves as before.
+- **Where the shared rule parts from V1's lines, on purpose** (the head of
+  the file names each): a card is somebody's the roster itself holds; a
+  tournament that is not stroke play has no cards; a Four-Ball pair has a
+  card — its better ball hole by hole, with its two members, on whose own
+  cards the strokes are — where V1 opens an empty one under the pair's
+  place; a member of a team that plays one ball has none, the card being
+  the team's; a card has been played in a round once the round holds a
+  stroke; the flight a card leads on to is one the round's draw has; and
+  a round asked for that the tournament does not have is not asked for.
+- **`packages/core/src/tournament-page.js`**: `tnHashtags`, the hashtags a
+  shared result carries — V1's rule (`tnHashtag`, and `hashtagOf` on the
+  page of results), held to V1's line by one more test in
+  `scripts/test-tournament-page.mjs` (55). `scripts/test-tournament-record.mjs`
+  hands the card's rules and the hashtags the records with one place wrong
+  that the other rules of the tournament pages are handed.
+- **In the app** (`apps/mobile`): `src/play/player-card-model.ts`, new —
+  everything the card shows, worked out from the record and the member
+  alone: the head, the strip, the two nines, the sums, the members, the
+  rows that lead on, the statistics and the words it is shared by; 26
+  tests. `src/play/player-card-screen.tsx`, new — the page;
+  `src/app/(tabs)/play/card/[id].tsx`, new — its route.
+  `src/play/tournament-model.ts`: a line of the board carries the way to
+  its card, in the reading the board is in (`cardRoute`, `cardAsk`,
+  `cardPath`; `sheetPath` for the sheet to print); the row of «Мэдээлэл»
+  that leads to the website no longer names the players' cards — it names
+  a format's rules («Форматын дүрэм») where V1's page has them: a cup,
+  match play, a Scramble, a Four-Ball, a Foursome — and nothing for a
+  tournament of players each on their own ball, where V1's page holds no
+  more than the app's; three more tests.
+  `src/play/flights-model.ts`: a line of a flight's totals carries the
+  way to its card on the flight's round, a pair's better ball too.
+  `src/play/tournament-screen.tsx`, `src/play/flight-screen.tsx`: the
+  lines open the app's page. `src/play/card-grid.tsx`: a hole's mark is
+  handed on for the card's own tables. `test/tournament-read.test.ts`
+  hands the card's model the records with one place wrong that it hands
+  the other screens' models, and fails on a screen that says «null» as
+  well. Twenty new words in both languages; one that is no longer said
+  is gone.
+- **The app's own choices** (each is in `apps/mobile/README.md`, «The
+  player's card (07)», with the rest): the design's strip — the place, the
+  total, the round, the holes — with «NET» over a total read net, and no
+  cell for the round where a one-round tournament read gross would say the
+  total twice; two initials, a word's first letter or figure each; the
+  stroke indexes under the pars; «Оноо оруулах» under the card, which
+  opens V1's page until screen 10; the flight as a row that leads to the
+  flight's own page; «Миний үр дүн» on the member's own card and their
+  team's, «Хуваалцах» on anybody else's; a card shared as a few lines and
+  a link, where V1 shares a picture; the statistics' «Net» said only
+  where every round counted is finished; the statistics tab V1's, block
+  for block; «4-р флайт» where the design says «4-р групп». Kept from V1:
+  one who is out has their status where the place would be.
+- **Not in it**: entering strokes (10), the sheet to print and the results
+  (08), which are still V1's pages; the picture V1 shares; the hole's map.
+  The questions for the owner are in `TASKS.md` («V2, a player's card»,
+  «V1 player card, found while V2's was built» — its statistics' «Net»
+  counts the strokes of an unfinished round with the finished ones).
+- **`TASKS.md`**, also: what the web build tells a screen reader of a
+  control's state («V2 in a browser»). A phone is told through
+  `accessibilityState`; the web build carries `aria-selected` and the
+  like only, which a phone reads as well. The card's two tabs say it that
+  way; the earlier screens are as they were.
+- **The tests held to account**: the card's rule was changed on purpose in
+  105 places and the hashtags' in 12, one at a time, and a test failed
+  each time. Of 233 such changes to the card's model 232 made a test
+  fail; the one left shows the row of stroke indexes wherever a course has
+  pars, and each course the app holds has both. Ten more to the rule of
+  that row of «Мэдээлэл»: each made a test fail.
+- **Checked**: V1's suite (1209 tests) and build; the app's tests (548),
+  type check, lint from a scratch copy, the Android bundle; and the card
+  driven in a browser with the data layer replaced, beside the design, at
+  390, 360 and 320 points wide in Mongolian and at 390 and 320 in English,
+  as the member whose card it is, a member who is not in the field and an
+  admin, on three stand-in tournaments made for it and ten of the earlier
+  ones (`apps/mobile/README.md`, «The player's card (07)», names what was
+  pressed). The screens this step left alone — the tournaments list, a
+  board's page, the flights, a flight's page, the Match Center, a match's
+  page, the Scorecard — were shot from the commit before and from this
+  one, 328 pictures of each: the same, but for that row of «Мэдээлэл» (26
+  pictures). (The bottom bar's edge comes out some ninety pixels
+  different from one shot to the next of the same build, and was not
+  counted.) The card's rules and its model went through the records with
+  one place wrong as the rest do: none stopped, none ran without an end.
+  Not tried on a phone.
+- V1's pages are not touched; `package.json` gains the new test in
+  `test:mp`.
+
 ## 2026-12-08 (V2 branch: Horizon Hills on main, carried into packages/core)
 
 `main` added a course the same day (the entry «Courses: Horizon Hills Golf

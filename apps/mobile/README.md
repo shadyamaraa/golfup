@@ -19,10 +19,10 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry) and `scorecard/[id]` (the card, when score entry opens it). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`) and the page of one of its matches (`match/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it |
+| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry) and `scorecard/[id]` (the card, when score entry opens it). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`) and the page of one of its matches (`match/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it |
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read») |
 | `src/home/` | The home screen's rules, as plain functions with tests |
-| `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
+| `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/edit/` | Editing a game and deleting it: the draft the three steps edit, which of its fields the organiser changed, what the save will change and what a delete takes with it (`edit-model.ts`, with tests), and the steps, drawn with the wizard's parts |
@@ -45,12 +45,13 @@ and what the answer changes on the game, how a score card's contests are
 ranked, a QR code, where a hole's map opens, how a member's notices are
 counted and folded into rows, which tournaments are being played, still to
 come and over, who leads one or won it, what a tournament's own page
-shows, what each of its flights is doing, and what a match-play
-tournament's Match Center lays out) comes from `packages/core` as
-`@ubgolf/core/<module>`. V1 runs on the same files, but for fourteen the
-app alone uses so far: `qr.js`; `game-create.js`, `game-join.js`,
-`game-manage.js`, `game-edit.js`, `booking-money.js`, `tournament-list.js`,
-`tournament-page.js`, `tournament-flights.js` and `tournament-match.js`,
+shows, what each of its flights is doing, whose card a key of its roster
+opens and what that card holds, and what a match-play tournament's Match
+Center lays out) comes from `packages/core` as `@ubgolf/core/<module>`. V1
+runs on the same files, but for fifteen the app alone uses so far: `qr.js`;
+`game-create.js`, `game-join.js`, `game-manage.js`, `game-edit.js`,
+`booking-money.js`, `tournament-list.js`, `tournament-page.js`,
+`tournament-flights.js`, `tournament-card.js` and `tournament-match.js`,
 which hold what V1's own pages still do in their own lines — each with a
 test that checks it against those lines; and `sound-copy.js`,
 `record-kinds.js`, `tournament-record.js` and `match-record.js`, through
@@ -89,6 +90,13 @@ a tournament is read»).
   hole; the draw of a round, a card for each flight; the facts and the
   «Удирдамж». **«Мэдэгдэл авах» writes for real** — see «The tournament's
   page» and «The tournament's flights» below.
+- 07 · Тоглогчийн карт (`/play/card/[id]`), read live and never written:
+  behind a line of the board and a line of a flight's totals, that card —
+  whose it is and where it stands on the board; the round as two nines
+  with every hole marked against its par and the score running under
+  them; the rounds to choose between; a team's members, and a Four-Ball
+  pair's better ball with its two; the statistics of a round or of all of
+  them; and sharing the result in words. See «The player's card» below.
 - 06b · M Cup матчийн төв, the same page for a match-play tournament, read
   live: a cup's two teams and their points in the head; the member's own
   record with the way to their next match's holes; the matches by what they
@@ -157,16 +165,16 @@ a tournament is read»).
 ## What a V2 screen still hands to V1
 
 The games list, the tournaments list, a game's page, a stroke-play game's
-scorecard, a tournament's page — one ranked on a board with its flights and
-their cards, a match-play one with its matches hole by hole — and the
-member's notices are read in the app, a game is made in it, edited in it
+scorecard, a tournament's page — one ranked on a board with its flights,
+their cards and each player's own, a match-play one with its matches hole
+by hole — and the member's notices are read in the app, a game is made in it, edited in it
 and deleted in it, a member joins one and leaves it in it, its organiser
 adds, removes and invites players in it, and a stroke-play game's scores
 are entered in it. The other formats' score entry and cards, and the
 printable card, still open V1's page in the in-app browser. So do what a
-tournament's page, a flight's and a match's lead to, and everything the
-club hub and the Account screen lead to but the notices, until each part is
-rebuilt:
+tournament's page, a flight's, a card's and a match's lead to, and
+everything the club hub and the Account screen lead to but the notices,
+until each part is rebuilt:
 
 | On the screen | Opens in V1 |
 |---|---|
@@ -175,8 +183,10 @@ rebuilt:
 | «Scorecard» and a played game's row with a score, when the game is not stroke play; «Хэвлэх / PDF» on any card | `#/scorecard/{id}` |
 | «Хоол захиалах» | `#/order/{id}` |
 | A tournament's page: «Вебээр нээх», on «Мэдээлэл» | `#/tournament/{id}` |
-| A tournament's page: a line of the board; a line of the totals on a flight's page | `#/spcard/{id}/{player}` |
 | A tournament's page: «Оноо оруулах» — the board's, the draw's, a flight's on «Флайтууд» and on its own page — and a flight's «Scorecard» on the draw | `#/spgroup/{id}/{round}/{flight}`, or `#/spscore/{id}/{player}` before the round is drawn |
+| A card in a tournament: «Оноо оруулах» | `#/spscore/{id}/{player}` |
+| A card in a tournament: «Хэвлэх / PDF» | `#/spsheet/{id}/{round}/{flight}` |
+| A card in a tournament: the link a shared card carries | `#/spcard/{id}/{player}`, for whoever opens it |
 | A match-play tournament's page: «Оноо оруулах» — the member's own, over the matches and on «Хуваарь», and a match's on its own page | `#/score/{id}/{match}` |
 | A tournament's page: «Үр дүн» | `#/tnresult/{id}` |
 | A tournament's page: a partner's plaque | the partner's own address |
@@ -295,7 +305,7 @@ The tests: `scripts/test-sound-copy.mjs` and
 `scripts/test-tournament-record.mjs` (place by place, and every rule of the
 tournament pages handed some four thousand records with one place wrong),
 `scripts/test-match-record.mjs`, and `test/tournament-read.test.ts` here
-(the same through the screens' own models).
+(the same through the screens' own models, a card's among them).
 
 Games and notices are not read this way yet (`TASKS.md`).
 
@@ -530,8 +540,11 @@ tournament run in divisions, the women's, par, the holes, how it is
 scored, the cut («1-р тойрог · эхний 8»), the divisions, a team's size, the
 field — then the description, the «Удирдамж» with its text and its picture
 at the picture's own shape, «Вебээр нээх» for what the app's page does not
-hold yet, and when the record last changed. A fact the record has nothing
-for is left out. A name too long for the head (over 26 letters, which the
+hold yet, and when the record last changed. What that is, is a team
+format's rules («Форматын дүрэм»: a Scramble's, a Four-Ball's, a
+Foursome's); V1's page of a tournament of players each on their own ball
+holds nothing more, and there the row names nothing. A fact the record has
+nothing for is left out. A name too long for the head (over 26 letters, which the
 head sets smaller and may cut after three lines) leads the facts, whole.
 
 How it is read. The page listens to its one record
@@ -558,9 +571,10 @@ partner's name); one the phone cannot read is left out. A partner's address
 is opened only when it is plainly a site, by the stricter reading
 `tournament-page.js` explains. Names and texts are plain text.
 
-Where the page's links lead, until each is rebuilt: a line of the board,
-and a line of the totals on a flight's page, to V1's player card
-(`#/spcard/{id}/{player}`, screen 07); «Оноо оруулах» — the board's, the
+A line of the board, and a line of the totals on a flight's page, leads to
+that card's own page in the app (07, «The player's card» below), read as
+the board is — gross or net. Where the page's other links lead, until each
+is rebuilt: «Оноо оруулах» — the board's, the
 draw's, a flight's on «Флайтууд» and on its own page — and a flight's
 «Scorecard» on the draw to V1's page of the flight, where its strokes are
 entered (`#/spgroup/{id}/{round}/{flight}`, screen 10), or to the member's
@@ -636,9 +650,8 @@ Where it parts from the design (06):
   count by, «Тэмцээн олдсонгүй», and all of the «Хуваарь» and «Мэдээлэл»
   tabs.
 
-Not in it: the flight matches of a two-team Scramble; the player's card
-(07), the results (08) and score entry (10) as the app's own; the formats'
-rulebooks; printing the draw; making the «Удирдамж» picture larger;
+Not in it: the flight matches of a two-team Scramble; the results (08) and
+score entry (10) as the app's own; the formats' rulebooks; printing the draw; making the «Удирдамж» picture larger;
 registering (06c to 06g).
 
 Checked in a browser only, with stand-in data — seventeen tournaments of
@@ -744,8 +757,8 @@ A flight's page, from the top:
   played («11», «F»; «WD» for one who left) and the strokes. On a course
   with no par for each hole the total is the strokes, and they have no
   column of their own. The member's own line, or their team's, is on
-  yellow with «ТА». A line opens that player's card — V1's page, until
-  screen 07; a pair's better ball has no card, and leads nowhere.
+  yellow with «ТА». A line opens that card's own page (07), on the
+  flight's round — a pair's better ball too, which is the pair's card.
 - **The card**: holes 1–9 and holes 10–18 as two tables — the pars, each
   row's strokes with every hole marked against its par, the nine's total.
   They are the Scorecard's tables, drawn by the one file
@@ -793,8 +806,8 @@ Where the two part from V1's tab, on purpose — beside the rule above:
 - **Words**: «3-р флайт», «10-р нүхнээс», «ТАНЫХ», «ШУУД», as on the rest
   of the app; V1 says «Групп 3», «10-р нүх», «Миний флайт», «LIVE».
 
-Not in them: entering strokes (10) and a player's card (07), which are
-still V1's pages; the flight matches of a two-team Scramble. A flight's
+Not in them: entering strokes (10), which is still V1's page; the flight
+matches of a two-team Scramble. A flight's
 card on the «Хуваарь» tab does not open the flight's page: it keeps its
 «Scorecard» row, for whoever may enter.
 
@@ -1208,6 +1221,212 @@ staying in place over the list; a row pushed to the match's page and the
 phone's back gesture; the folds under a screen reader; the tee time read by
 the phone's own clock («2026-05-15T08:30»); V1's scorer in the in-app
 browser.
+
+## The player's card (07)
+
+A card in a stroke-play tournament: `/play/card/[id]`, with whose card
+after the tournament (`/play/card/<tournament>?pid=<player>`), and with them
+the round it opens on and the reading of the board it was opened from
+(`&round=1`, `&net=1`). A line of the board opens it, and a line of the
+totals on a flight's page. `src/play/player-card-screen.tsx` draws it and
+`src/play/player-card-model.ts` works out everything on it (with tests).
+**Nothing on it writes.** It reads the tournament's one record, as the
+tournament's page does (`src/play/use-tournament.ts`), and nothing else. It
+was tried with the data layer replaced, never against the club's real
+tournaments.
+
+Whose card a key of the roster opens, the round it opens on, the line the
+board gives it, the round hole by hole, the flight it stands in, who may go
+on to enter its strokes and what its «Статистик» tab counts are V1's rules
+(`src/strokeplay-card.js`), written out in
+`packages/core/src/tournament-card.js`; `scripts/test-tournament-card.mjs`
+holds that file to V1's own lines as they stood on 2026-12-08, but for the
+partings the file names. What a card holds hole by hole and what its numbers
+come to is `packages/core/src/strokeplay.js`'s (`spPlayerCard`,
+`spPlayerStats`, `fourballRound`), which V1's card reads too; the place and
+the total are the board's own line (`tournament-page.js`, `pageBoards`).
+V1's page still runs on its own lines.
+
+**Three kinds of card**, drawn the same way:
+
+- **A player's** — the design's card: the strokes of their own ball.
+- **A team's that plays one ball** (a Scramble, a Foursome): the strokes are
+  kept under the team, the team's members are named under the holes, and a
+  member has no card of their own.
+- **A Four-Ball pair's**: its better ball hole by hole, as a flight's page
+  draws that row, with the two members under it — each with their own round
+  and the way to their own card, where the strokes are. V1 has no card for a
+  pair: there the pair's key opens an empty one under the pair's place.
+
+The page, from the top:
+
+- **The header**, navy: the way back and «ТОГЛОГЧИЙН КАРТ · ХАВРЫН ЦОМ
+  2027» («БАГИЙН КАРТ» for a team's and a pair's); the name with its
+  initials in a square; «HCP 14 · Эрэгтэй · 4-р флайт» — the handicap, the
+  division where the tournament is run in them, the flight the card stands
+  in that round — and «Эхлэх цаг 08:40 · 1-р нүхнээс».
+- **The strip**: «БАЙР T5», «НИЙТ −1», «R2 −2», «НҮХ 12». The place and
+  the total are the board's line of the card, in the reading it was opened
+  from: read net the total says «NET», in a Stableford tournament «ОНОО».
+  The round is the round shown, against par — its strokes on a course the
+  app holds no par for each hole of. The holes are that round's («F» once
+  it is in). Under par is red. A line that is out has its status where the
+  place would be («WD», «CUT», «DQ»), drawn quiet, and one with nothing in
+  a dash.
+- **The tabs** «SCORECARD» and «СТАТИСТИК». A pair's card has no
+  statistics, and no tabs: its members' cards have them.
+- **The rounds**, where the tournament has more than one («R1», «R2»; on
+  «Статистик» also «НИЙТ», every round together), and **the button that
+  shares the card**: «Миний үр дүн» on the member's own card and their
+  team's, «Хуваалцах» on anybody else's. A card opens on the latest round
+  it has a stroke in — else the round the field is in — unless its address
+  names one. Nine rounds do not fit beside the button on a phone: the row
+  slides sideways, and brings the chosen round into sight.
+
+«Scorecard»:
+
+- **The two nines**, holes 1–9 and 10–18, each a table: the holes, their
+  pars, their stroke indexes, the strokes — every hole marked against its
+  par, as the Scorecard (12) marks one — and under them «±», how the round
+  stood against par after each hole played, running on from the first nine
+  into the second. The last column is the nine's: «OUT» or «IN», its par,
+  its strokes, and how the round stood at its end. A Stableford
+  tournament has the points hole by hole in a row of their own («STB»). On
+  a course with no par for each hole the card is its holes and its strokes
+  alone.
+- **The sums**: «OUT 35 −1», «IN 12 −1», «НИЙТ 47 −2» — the strokes
+  entered, and how they stand against par once the nine has a hole.
+- **What the marks mean**, once a hole is in on a course with pars.
+- **«Оноо оруулах»**, for whoever may enter the card's strokes: the player,
+  whoever stands in the same flight that round, an admin and a marshal.
+  Never on a pair's card: there are none to enter. It opens V1's page for
+  the card, where strokes are entered until screen 10.
+- **«Тоглогчид»** under a team's card and a pair's: each member with their
+  handicap, the member reading on yellow with «ТА». A pair's members have
+  their own round's score and how far it has got, and lead to their cards.
+- **The rows that lead on**: a Four-Ball player's pair («Багийн карт ·
+  Байр T3 · Нийт −5»), to the pair's card; the flight («4-р флайт», «R2 ·
+  08:40 · 1-р нүхнээс»), to the flight's page; and «Хэвлэх / PDF», the
+  flight's card as a sheet to print, which is V1's page.
+- **A Stableford tournament on a course with no pars** says over the card
+  that no points can be counted, and a pair's card what a better ball is.
+
+«Статистик», over the round shown or over every round together:
+
+- **«Тоглосон тойрог»**: a row for each round — its strokes, how it stands
+  against par, how far it has got. A row opens that round's card.
+- **«Онооны тархалт»**: how many holes were an eagle or better, a birdie,
+  a par, a bogey, a double bogey or worse, each with a bar.
+- **«Пар төрлөөр»**: the par threes, fours and fives apart — the average
+  strokes, the average against par, how many holes.
+- **The two nines**: the strokes of each and how they stand against par.
+- **«Шилдэг нүх»** and **«Хамгийн муу нүх»**: «12-р нүх · пар 4», the
+  strokes and what they were («Birdie»); the round too where every round
+  is counted together.
+- **The averages**: «Дундаж оноо» over the finished rounds with the
+  field's beside it («Талбайн дундаж»: the player's own division's, where
+  the tournament is run in them), «Нүх тутам», «Gross», and «Net» with the
+  handicap it was worked out with.
+- Nothing played yet: «Оноо ороогүй байна.» On a course with no par for
+  each hole the tab says why so little is counted.
+
+**Sharing** hands the phone's own share sheet a few lines: whose card it is
+and in which tournament; the place on the board and the total, with the
+strokes of the finished rounds; the tournament's hashtags; and the link that
+opens the card for anyone, on V1's site (`#/spcard/{id}/{player}`). The
+hashtags are V1's rule, written out in `tournament-page.js` (`tnHashtags`)
+and held to V1's line by `scripts/test-tournament-page.mjs`.
+
+A card that is not there — nobody the roster holds, a member of a team that
+plays one ball, an address with nobody named, a tournament that is not
+stroke play — reads «Карт олдсонгүй», and a tournament that is not there
+«Тэмцээн олдсонгүй», each with «Буцах». An address that cannot be a card's
+asks the database nothing. The page is over the page it was opened from, and
+«back» leads there; opened by its address alone, it has the «Тоглох» list
+under it, as a game's page has. A key goes into the address as it is,
+whatever a hand wrote into the roster — a space, «&», «%», «+» — and is only
+ever compared with the keys the roster holds.
+
+Where it parts from V1's card, on purpose:
+
+- **The strip** is the design's: the place, the total, the round and the
+  holes played each in a cell of its own. A total read net says so («NET»);
+  V1's caption stays «Нийт». Where the tournament is one round read gross
+  against par, the round has no cell: it would say the total again.
+- **The initials** are two letters, the first letter or figure of a word
+  each, as the design draws them («БТ»); V1 has the name's first character.
+- **On a course with no par for each hole** the round's cell is its
+  strokes; V1 writes a dash.
+- **The stroke indexes** stand under the pars, as the design draws them.
+  V1's card has no such row.
+- **A nine's sums** say how it stands against par only once it has a hole,
+  and a nine with no hole has no points to sum; V1 writes a dash and «0».
+- **«Оноо оруулах» stands under the card**, which is what the page is
+  opened for and what the design draws first; V1 has it over the holes.
+- **The share button says «Миний үр дүн» on the member's own card and
+  their team's**, and «Хуваалцах» on anybody else's; V1 says «Миний үр
+  дүн» on every card.
+- **The flight is a row** that leads to the flight's own page, where its
+  strokes are entered together. V1 leads on by the pointer on the player
+  alone, the flight there or not; here the flight is one the round's draw
+  has.
+- **A pair has a card**, and a pair's player a row that leads to it; a
+  member of a team that plays one ball has none. V1 opens an empty card for
+  each.
+- **A card is somebody's the roster itself holds.** V1 looks the key up as
+  it comes, so a name every object answers to opens a card there that is
+  nobody's. A tournament that is not stroke play has no cards, whatever was
+  left on its record.
+- **A round asked for that the tournament does not have** is not asked for:
+  the card opens on its own round.
+- **Sharing is words and a link.** V1 draws a picture of the result and
+  shares that, and tells of a failure where the card has no line on the
+  board; here such a card still shares its name, the hashtags and the link.
+  The line shared is the board as it is read by itself — gross, or in
+  points, said as points — whatever reading the card was opened in, and one
+  who is out shares their status with no place. A Four-Ball player shares
+  their pair's line; a pair's card, which V1's site does not have, links to
+  the tournament's page there.
+- **The statistics' net** is said only where every round counted is
+  finished. V1 takes a handicap off for each finished round and counts the
+  strokes of an unfinished one with them (asked in `TASKS.md`).
+- **The statistics tab is V1's, block for block**, drawn with this app's
+  rows: the design draws the card's first tab only.
+- **The legend** is the Scorecard's, with its five marks; the design lists
+  three, and V1's card has none.
+- **Words**: «4-р флайт», «1-р нүхнээс», «12-р нүх · пар 4», as on the rest
+  of the app; the design says «4-р групп», and V1 «Групп 4», «Эхлэх нүх
+  1», «НҮХ 12 · Пар 4».
+
+Kept from V1 as it is: a line that is out has its status where the place
+would be. The board of this app, after its design, has a dash there and the
+status where the holes would be; on a card the holes are the shown round's
+own. Who may go on to enter a card's strokes, the round a card opens on,
+and the net while a round is being played — the board's own — are V1's too.
+
+Not in it: entering strokes (10), the sheet to print and the results (08),
+which are still V1's pages; the picture V1 shares; the hole's map.
+
+Checked in a browser only, with stand-in data: three tournaments made for
+this — the design's own card, twelve holes into its second round, in a
+tournament run in divisions; one of nine rounds; one whose keys a hand wrote
+(a space, «&=?», «%», Cyrillic letters, quotes) — and ten of the earlier
+ones: Stableford, Scramble teams, Four-Ball pairs, a course with no pars,
+players withdrawn, disqualified and cut, long names, a flight with no number
+and no time, three rounds, a round not drawn, nothing played. At 390, 360
+and 320 points wide in Mongolian and at 390 and 320 in English, as the
+member whose card it is, a member who is not in the field and an admin. With
+them: a card opened from the board, read gross and net, and from a flight's
+page, and the way back; a round chosen, and one chosen from «Тоглосон
+тойрог»; every round counted together; a pair's card opened from its
+player's and from the board, and a member's from the pair's; a card opened
+by each hand-written key, pressed and by its address; a stroke coming in on
+the card and on its statistics, with the round the member chose kept; what
+the share button hands over; a card, a player and a tournament that are not
+there, and a slow answer; the ways to V1's pages; and what a screen reader
+is given. Still to be seen on a phone: the card pushed over the board and
+the phone's back gesture; the share sheet itself; the row of nine rounds
+under a finger; the tables with the phone's type set larger.
 
 ## The notices (02)
 
@@ -2751,6 +2970,12 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   tournaments were not read from here, nobody was put on or taken off a
   real tournament's notices, and no hole was entered: that is still V1's
   scorer.
+- **A card in a tournament has read no real tournament, and was not tried
+  on a phone.** It was driven in a browser with the data layer replaced;
+  what it was tried on, and what a phone still has to show, is listed at
+  the end of «The player's card». The club's real tournaments were not read
+  from here, the phone's own share sheet has not been opened from it, and
+  no stroke was entered: that is still V1's page.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,
   for scoring with no signal. The JS SDK is what runs in Expo Go with no
   developer account, and it holds unsent strokes only while the app is open

@@ -7,9 +7,10 @@
 //
 // Everything on it is worked out in src/play/flights-model.ts (flightPage),
 // by the rules V1's own flight card stands on (@ubgolf/core/strokeplay:
-// spFlightGrid). The tables are the Scorecard's (src/play/card-grid.tsx).
-// Entering strokes (10) and a player's own card (07) are still V1's pages:
-// they open on V1's site, in the browser inside the app.
+// spFlightGrid). The tables are the Scorecard's (src/play/card-grid.tsx). A
+// line of the totals opens that card's own page (07:
+// src/play/player-card-screen.tsx). Entering strokes (10) is still V1's
+// page: it opens on V1's site, in the browser inside the app.
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ColorValue } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -125,14 +126,15 @@ function Totals({ page }: { page: FlightPage }) {
   );
 }
 
-/** A line of the totals. One with a card behind it leads there — V1's page, until the app has its own (07). */
+/** A line of the totals. It leads to the card behind it (07: src/play/player-card-screen.tsx). */
 function TotalLine({ row }: { row: TotalRow }) {
-  const path = row.cardPath;
+  const router = useRouter();
+  const card = row.card;
   const quiet = row.quiet || row.out;
   return (
     <Pressable
-      accessibilityRole={path ? 'link' : undefined} accessibilityLabel={row.spoken} accessibilityHint={path ? t('openInWeb') : undefined}
-      disabled={!path} onPress={() => { if (path) openOnV1(path); }}
+      accessibilityRole={card ? 'link' : undefined} accessibilityLabel={row.spoken}
+      disabled={!card} onPress={() => { if (card) router.push(card); }}
       style={({ pressed }) => [s.tr, s.row, row.you && s.mine, pressed && { opacity: 0.7 }]}
     >
       <View style={[s.cName, s.nameLine]}>

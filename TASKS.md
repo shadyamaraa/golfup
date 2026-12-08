@@ -358,9 +358,10 @@
       head, «Тэргүүлэгчид», «Хуваарь» and «Мэдээлэл», the member's place
       and the way to their card, the cut, the partners, «Мэдэгдэл авах».
       The switch is the one thing on it that writes (the member's own
-      wish, where V1's bell writes it); the rest reads. («Флайтууд» and
-      match play came after it: the entries «V2, a tournament's flights»
-      and «V2, the Match Center» below.)
+      wish, where V1's bell writes it); the rest reads. («Флайтууд»,
+      match play and a player's card came after it: the entries «V2, a
+      tournament's flights», «V2, the Match Center» and «V2, a player's
+      card» below.)
       - **How a line of the board reads.** A line that is out has «–»
         for its place and «CUT», «WD» or «DQ» where its holes would be,
         as the design draws it (V1 writes the status in the place). The
@@ -543,6 +544,65 @@
       - On a real phone, still to try: all of it — no real tournament has
         been read from the app. What to look at first is listed at the end
         of the README's section.
+- [ ] V2, a player's card — for the owner to decide (2026-12-08; see
+      `apps/mobile/README.md`, «The player's card»). Built: the card
+      behind a line of the board and a line of a flight's totals — whose
+      it is and where it stands, the round as two nines with the score
+      running under them, the rounds to choose between, a team's members,
+      the statistics, sharing — as the design draws 07. It only reads.
+      - **«Флайт», where the design says «групп».** The design's head
+        reads «4-р групп»; the app says «4-р флайт» there, as on every
+        other screen. Keep «флайт»?
+      - **«Оноо оруулах» under the card.** The design has no such button
+        on the card, and V1 has it over the holes. Here it stands under
+        the card, for whoever may enter that card's strokes, and opens
+        V1's page until screen 10. Under the card, over it, or not on the
+        card at all — the flight's page has one for the whole flight?
+      - **What «Миний үр дүн» shares.** A few lines — the name and the
+        tournament, the place and the total, the hashtags — and a link
+        that opens the card on V1's site. V1 shares a picture it draws of
+        the result. A picture in the app too? It would be drawn with the
+        results (08), where V1's picture lives.
+      - **Whose button says «Миний үр дүн».** The member's own card and
+        their team's; anybody else's says «Хуваалцах». V1 says «Миний үр
+        дүн» on every card. Right?
+      - **A Four-Ball pair has a card**: its better ball hole by hole,
+        with the two members under it and the way to each one's own card;
+        a pair's player has a row to the pair's. V1 has no card for a pair
+        (the pair's line of the board opens an empty one). And a member of
+        a team that plays one ball has no card of their own: the card is
+        the team's. Right?
+      - **The strip.** Where the tournament is one round read gross, the
+        strip has no cell for the round: it would say the total again. In
+        a Stableford tournament the round's cell is the round against par,
+        beside the points. On a course with no par for each hole it is the
+        round's strokes. Right?
+      - **One who is out** has their status where the place would be
+        («БАЙР DQ»), V1's way. This app's board, after its design, writes
+        a dash in the place and the status where the holes would be.
+        Should the card follow the board?
+      - **The statistics tab** is not drawn in the design, so it is V1's
+        tab block for block: the rounds played, how the holes read, the
+        par threes, fours and fives, the two nines, the best hole and the
+        worst, the averages. As it should be? (Its net is said only where
+        every round counted is finished: the entry «V1 player card»
+        below.)
+      - **The legend** under the card has the Scorecard's five marks; the
+        design lists three. Five?
+      - **«Вебээр нээх» on a tournament's «Мэдээлэл»** named the players'
+        cards and the format's rules. The cards are the app's now, so it
+        names «Форматын дүрэм» alone, and only where V1's page has them: a
+        cup, match play, a Scramble, a Four-Ball, a Foursome. For a
+        tournament of players each on their own ball V1's page holds
+        nothing the app's does not, and the row stands with no second
+        line. Drop the row there?
+      - **Nine rounds on a phone.** The rounds do not fit beside the share
+        button from five or so, and on a phone 320 points wide the three
+        choices of the statistics tab already do not: the row slides
+        sideways. Best decided after a try on a real phone.
+      - On a real phone, still to try: all of it — no real tournament has
+        been read from the app. What to look at first is listed at the end
+        of the README's section.
 - [ ] V2: the pages on games and the notices still take a record as they
       find it (2026-12-08). A tournament is read soundly where the app
       takes it in (`apps/mobile/README.md`, «How a tournament is read»):
@@ -575,6 +635,20 @@
       - On a real phone, still to try: all of it — the move was seen
         only in a browser, beside the prototype's. What to look at
         first is listed at the end of the README's section.
+- [ ] V2 in a browser: a control's state is not told to a screen reader
+      (2026-12-08; found while the player's card was checked). The screens
+      say that a tab is the chosen one, a row open or a choice ticked
+      through `accessibilityState`. A phone reads that; the web build
+      (`react-native-web`) does not carry it into the page, so there a
+      screen reader is told the role and the words and not the state.
+      `aria-selected`, `aria-expanded`, `aria-checked` and `aria-busy` are
+      read by both. The card's two tabs say it with `aria-selected`; the
+      rest of the app is as it was — the two halves of «Тоглох», a
+      tournament's tabs, the Scorecard's rounds, the chips, the rows that
+      fold, the choices of the wizard. It matters only if the web build is
+      ever given to members: the app is built for phones. Owed then: a
+      pass over the screens, and a listen to each with a phone's screen
+      reader on.
 - [ ] V1 add, remove and invite, found while V2's were built (2026-12-07;
       V1 left as it is). Decide whether V1 follows V2:
       - «+ Нэмэх» seats a member who plays another game within two
@@ -729,6 +803,32 @@
         team's own first letter.
       - The playoff's open card is headed «Match №1» like any match. V2
         heads it «Playoff».
+- [ ] V1 player card, found while V2's was built (2026-12-08; V1 left as
+      it is). Decide whether V1 follows V2:
+      - The «Статистик» tab's «Net» mixes finished and unfinished rounds:
+        `spPlayerStats` (`packages/core/src/strokeplay.js`) takes the
+        handicap off once for every finished round, from strokes that
+        count the unfinished round's holes as well. With a 73 in and
+        twelve holes of the next round played for 47, a 14 handicap reads
+        «Net 106». V2 says the net only where every round counted is
+        finished.
+      - A Four-Ball pair's line of the board opens a card with no strokes
+        on it, under the pair's place and total: nothing is kept under a
+        pair. So does the address of a member of a team that plays one
+        ball. V2 gives a pair its better ball, and a team's member no
+        card (`packages/core/src/tournament-card.js`).
+      - A card opened from the board read net keeps the caption «Нийт»
+        over a net total. V2 says «NET».
+      - On a course the app holds no par for each hole of, the round's
+        figure in the card's head is «–» for as long as the round lasts.
+        V2 shows the strokes.
+      - A nine with no hole yet sums «0» points in a Stableford
+        tournament and a dash against par. V2 leaves both empty.
+      - The card leads on to a flight by the pointer kept on the player,
+        whether that round's draw still has the flight or not. V2 names a
+        flight the draw has.
+      - «Миний үр дүн» on a card with no line on the board answers with
+        the failure toast. V2 shares the name, the hashtags and the link.
 - [ ] V1 booking money, found while V2's was built (2026-12-07; V1 left
       as it is). Decide whether V1 follows V2:
       - V1 asks the club again two and a half seconds after the number

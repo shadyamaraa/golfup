@@ -6,7 +6,8 @@
 // @ubgolf/core/tournament-flights — but for one thing that file says of
 // itself: a flight does not wait for a player who has left the tournament. A
 // flight's card hole by hole is @ubgolf/core/strokeplay's (spFlightGrid), the
-// one V1's scorers stand on.
+// one V1's scorers stand on. A line of a flight's totals leads to that card's
+// own page (07: src/play/player-card-model.ts).
 // This file turns them into what the screens draw: the three shelves with
 // their cards, and a flight's page — its head, its totals and its two nines.
 //
@@ -15,13 +16,14 @@
 // this app's: the shelves as the Match Center (06b) draws its own, a flight
 // as the «Хуваарь» tab draws one, a card's holes as the Scorecard (12) does.
 import { spRoundDate, teamMemberIds, tnPars, tnScoring } from '@ubgolf/core/strokeplay';
+import { cardKind } from '@ubgolf/core/tournament-card';
 import { flightViewer, tnFlight, tnFlights } from '@ubgolf/core/tournament-flights';
 import { scoreText, scoreTone, tnRounds } from '@ubgolf/core/tournament-list';
 import type { Tournament } from '../data/tournaments.ts';
 import { dayRange, type Lang } from '../i18n/dates.ts';
 import type { T } from './list-model.ts';
 import type { CardTable, Mark } from './scorecard-model.ts';
-import { cardPath, flightPath, type Cell, type PageViewer } from './tournament-model.ts';
+import { cardRoute, flightPath, type CardRoute, type Cell, type PageViewer } from './tournament-model.ts';
 import { tournamentId, type Tone } from './tournaments-model.ts';
 
 type Words = { t: T; lang?: Lang };
@@ -55,9 +57,9 @@ const say = (...parts: (string | null | undefined | false)[]) => parts.filter(Bo
 const rosterOf = (tn: Tournament) => (tn.sp?.players || {}) as Roster;
 
 /** «1-р флайт»; «Флайт» for one a hand left with no number. */
-const titleOf = (number: unknown, t: T) => (blank(number) ? t('tnFlightBare') : t('flightN', { n: String(number) }));
+export const flightTitle = (number: unknown, t: T) => (blank(number) ? t('tnFlightBare') : t('flightN', { n: String(number) }));
 /** «10-р нүхнээс»: the hole a flight starts from, where the draw names one for it. */
-const fromOf = (startHole: unknown, t: T) => (startHole ? t('tnFromHole', { n: String(startHole) }) : null);
+export const flightFrom = (startHole: unknown, t: T) => (startHole ? t('tnFromHole', { n: String(startHole) }) : null);
 const flightsN = (n: number, t: T) => t(n === 1 ? 'tnFlightOne' : 'tnFlightsN', { n });
 
 // ---- How a row's score is read ----
@@ -216,8 +218,8 @@ export function flightsTab(tn: Tournament, { viewer, t, lang = 'mn' }: Words & {
     thru: row.left || (state !== 'LIVE' ? null : row.thru === 'F' ? 'F' : row.holesIn ? t('thruN', { n: row.holesIn }) : null),
   });
   const itemOf = (f: CoreFlight): FlightItem => {
-    const title = titleOf(f.number, t);
-    const from = fromOf(f.startHole, t);
+    const title = flightTitle(f.number, t);
+    const from = flightFrom(f.startHole, t);
     const rows = f.rows.map(row => rowOf(row, f.state));
     return {
       key: `${f.round}:${f.gid}`,
@@ -281,8 +283,8 @@ export type TotalRow = {
   quiet: boolean;
   /** Left the tournament. */
   out: boolean;
-  /** The card behind the line, V1's until the app has its own (07). null for a pair's better ball, which has none. */
-  cardPath: string | null;
+  /** The card behind the line (07), opened on the flight's round: a player's, a team's, and a pair's better ball. */
+  card: CardRoute | null;
   total: Cell;
   /** «12», «F», «–»; «WD» for one who left. */
   thru: string;
@@ -329,8 +331,8 @@ const NINES = [
  * What is this screen's own, where V1's card differs:
  *   - the totals stand over the holes, a line for each row — the total as the
  *     board writes it, the holes played, the strokes — and each line leads to
- *     that player's card; V1 has them in a last column, behind the second
- *     nine;
+ *     that card's own page, a pair's better ball too (V1 has no card for a
+ *     pair); V1 has the totals in a last column, behind the second nine;
  *   - the nines stand one under the other, as on the Scorecard, with no
  *     swiping between them;
  *   - the hole the flight is on is marked only while it is on the course;
@@ -369,7 +371,7 @@ export function flightPage(tn: Tournament, { viewer, round, gid, t, lang = 'mn' 
       you,
       quiet: row.kind === 'pair',
       out: left !== '',
-      cardPath: row.link ? cardPath(id, row.pid) : null,
+      card: cardKind(tn, row.pid) ? cardRoute(id, row.pid, { round: card.round }) : null,
       total,
       thru,
       gross,
@@ -412,7 +414,7 @@ export function flightPage(tn: Tournament, { viewer, round, gid, t, lang = 'mn' 
 
   return {
     tournamentId: id,
-    title: titleOf(card.number, t),
+    title: flightTitle(card.number, t),
     name: typeof tn.name === 'string' && tn.name.trim() ? tn.name.trim() : '—',
     state: card.state,
     mark: t(MARK_KEY[card.state]),
@@ -421,7 +423,7 @@ export function flightPage(tn: Tournament, { viewer, round, gid, t, lang = 'mn' 
       tnRounds(tn) > 1 && `${t('tnRoundShort')}${card.round}`,
       dayRange(spRoundDate(tn, card.round) ?? undefined, undefined, lang),
       card.teeTime,
-      fromOf(card.startHole, t),
+      flightFrom(card.startHole, t),
     ),
     enterPath: card.canEnter ? flightPath(id, card.round, card.gid) : null,
     columns,

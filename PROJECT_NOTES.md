@@ -191,12 +191,13 @@ Everything is in `docs/course-map.md`.
   (`/edit-game/[id]`), a stroke-play game's score entry (`/score/[id]`) and
   its scorecard (`/play/scorecard/[id]`, read only), the page of a
   tournament (`/play/tournament/[id]`) — one ranked on a board, with its
-  flights and the page of one flight (`/play/flight/[id]`, read only), and a
-  match-play one, the Match Center, with the page of one match
-  (`/play/match/[id]`, read only) — the club hub (the «Клуб» tab), Account
-  and the member's notices (`/account/notices`). The other formats' score
-  entry and cards, the printable card, what a tournament's page leads to (a
-  player's card, a flight's score entry, a match's holes, the results), and
+  flights, the page of one flight (`/play/flight/[id]`, read only) and a
+  card in it (`/play/card/[id]`, read only), and a match-play one, the
+  Match Center, with the page of one match (`/play/match/[id]`, read only)
+  — the club hub (the «Клуб» tab), Account and the member's notices
+  (`/account/notices`). The other formats' score entry and cards, the
+  printable card, what a tournament's page leads to (a card's and a
+  flight's score entry, a match's holes, the results), and
   everything the hub and Account lead to but the notices (the menu, an
   order, coaching, the members, the statistics, the profile and its form,
   the admin console) still open V1's page — the table is in
@@ -328,6 +329,28 @@ Everything is in `docs/course-map.md`.
   hole is `strokeplay.js`'s (`spFlightCards`, `spFlightGrid`), which V1's
   tab and its scorers read too: a change there changes both apps. The tab
   and the page only read.
+- V2's card in a tournament — a player's, a team's that plays one ball, a
+  Four-Ball pair's — goes by `packages/core/src/tournament-card.js`: whose
+  card a key of the roster opens, the round it opens on, the line the board
+  gives it, the flight it stands in that round, who may go on to enter its
+  strokes, and what its «Статистик» tab counts — V1's steps
+  (`src/strokeplay-card.js`: `renderSpPlayerCard`, `headerHTML`) written
+  out apart from any screen. V1's card still carries its own lines: change
+  one, change the other — `scripts/test-tournament-card.mjs` holds V1's
+  lines. V2 parts from them on purpose in seven places
+  (`apps/mobile/README.md`, «The player's card»): a card is somebody's the
+  roster itself holds; a tournament that is not stroke play has no cards;
+  a Four-Ball pair has a card, its better ball; a member of a team that
+  plays one ball has none; a card has been played in a round once the
+  round holds a stroke; the flight is one the round's draw has; a round the
+  tournament does not have is not asked for. What a card holds hole by hole
+  and what its numbers come to is `strokeplay.js`'s (`spPlayerCard`,
+  `spPlayerStats`, `fourballRound`), which V1's card reads too: a change
+  there changes both apps. The hashtags a shared card carries are V1's rule
+  (`src/tournament-results-page.js`: `hashtagOf`), written out in
+  `tournament-page.js` (`tnHashtags`) and held to V1's line by
+  `scripts/test-tournament-page.mjs`. The card only reads; its strokes are
+  still entered on V1's page.
 - V2's Match Center — the page of a match-play tournament, a cup of two
   teams or a plain draw of singles — and the page of one match go by
   `packages/core/src/tournament-match.js`: the two teams' score and what

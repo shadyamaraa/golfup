@@ -120,6 +120,8 @@ const SCRAMBLE = () => TEAMS('scramble', { 'u_gan+u_tem': { 1: card(-2, 7) }, 'u
 const FOURBALL = () => TEAMS('fourball', { u_gan: { 1: card(-1, 6) }, u_tem: { 1: card(2, 6) }, u_enkh: { 1: card(0, 5) }, u_a: { 1: card(1, 5) } });
 
 const tab = (tn: Tournament, viewer: PageViewer = null, lang: 'mn' | 'en' = 'mn'): FlightsTab => flightsTab(tn, { viewer, t, lang });
+// A card's page in the app, as a line of a flight's totals leads to it: on the flight's round.
+const cardOf = (id: string, pid: string, round: number) => ({ pathname: '/play/card/[id]', params: { id, pid, round: String(round) } });
 const page = (tn: Tournament, round: number, gid: string, viewer: PageViewer = null, lang: 'mn' | 'en' = 'mn'): FlightPage => {
   const p = flightPage(tn, { viewer, round, gid, t, lang });
   assert.ok(p, `a page for ${round}:${gid}`);
@@ -444,11 +446,11 @@ test('a flight’s page while it is on the course: the head, a line of totals fo
   assert.deepEqual(p.columns, { who: 'Тоглогч', total: 'Нийт', thru: 'Нүх', gross: 'Gross' });
   assert.deepEqual(p.totals, [
     {
-      key: 'player:u_gan', name: 'Ганболд Бат', you: true, quiet: false, out: false, cardPath: '/spcard/tn_open/u_gan',
+      key: 'player:u_gan', name: 'Ганболд Бат', you: true, quiet: false, out: false, card: cardOf('tn_open', 'u_gan', 2),
       total: { text: '+1', tone: 'over' }, thru: '12', gross: '50', spoken: 'Ганболд Бат, Та, Нийт +1, Нүх 12, Gross 50',
     },
     {
-      key: 'player:u_tem', name: 'Тэмүүлэн Дорж', you: false, quiet: false, out: false, cardPath: '/spcard/tn_open/u_tem',
+      key: 'player:u_tem', name: 'Тэмүүлэн Дорж', you: false, quiet: false, out: false, card: cardOf('tn_open', 'u_tem', 2),
       total: { text: 'E', tone: 'even' }, thru: '9', gross: '36', spoken: 'Тэмүүлэн Дорж, Нийт E, Нүх 9, Gross 36',
     },
   ]);
@@ -550,22 +552,23 @@ test('a course with no par for each hole: the strokes are the total, the holes c
 test('a scramble’s page has a line a team, the member’s own team marked; a fourball’s has each member and the pair’s better ball', () => {
   const s = page(SCRAMBLE(), 1, 'g1', TEM);
   assert.equal(s.columns.who, 'Баг');
-  assert.deepEqual(s.totals.map(r => [r.key, r.name, r.you, r.quiet, r.cardPath, r.total.text, r.thru, r.gross]), [
-    ['team:u_gan+u_tem', 'Ганболд / Тэмүүлэн', true, false, '/spcard/tn_team/u_gan+u_tem', '−2', '7', '27'],
-    ['team:u_enkh+u_a', 'Энхжин / А', false, false, '/spcard/tn_team/u_enkh+u_a', '+1', '7', '30'],
+  assert.deepEqual(s.totals.map(r => [r.key, r.name, r.you, r.quiet, r.card, r.total.text, r.thru, r.gross]), [
+    ['team:u_gan+u_tem', 'Ганболд / Тэмүүлэн', true, false, cardOf('tn_team', 'u_gan+u_tem', 1), '−2', '7', '27'],
+    ['team:u_enkh+u_a', 'Энхжин / А', false, false, cardOf('tn_team', 'u_enkh+u_a', 1), '+1', '7', '30'],
   ]);
   assert.equal(s.mine, true);
   assert.equal(s.enterPath, '/spgroup/tn_team/1/g1');
 
   const f = page(FOURBALL(), 1, 'g1', GAN);
   assert.equal(f.columns.who, 'Тоглогч');
-  assert.deepEqual(f.totals.map(r => [r.key, r.you, r.quiet, r.cardPath, r.total.text, r.thru, r.gross]), [
-    ['player:u_gan', true, false, '/spcard/tn_team/u_gan', '−1', '6', '24'],
-    ['player:u_tem', false, false, '/spcard/tn_team/u_tem', '+2', '6', '27'],
-    ['pair:u_gan+u_tem', false, true, null, '−1', '6', '24'],
-    ['player:u_enkh', false, false, '/spcard/tn_team/u_enkh', 'E', '5', '21'],
-    ['player:u_a', false, false, '/spcard/tn_team/u_a', '+1', '5', '22'],
-    ['pair:u_enkh+u_a', false, true, null, 'E', '5', '21'],
+  // Each of a pair's two has a card, and the pair's better ball has one too.
+  assert.deepEqual(f.totals.map(r => [r.key, r.you, r.quiet, r.card, r.total.text, r.thru, r.gross]), [
+    ['player:u_gan', true, false, cardOf('tn_team', 'u_gan', 1), '−1', '6', '24'],
+    ['player:u_tem', false, false, cardOf('tn_team', 'u_tem', 1), '+2', '6', '27'],
+    ['pair:u_gan+u_tem', false, true, cardOf('tn_team', 'u_gan+u_tem', 1), '−1', '6', '24'],
+    ['player:u_enkh', false, false, cardOf('tn_team', 'u_enkh', 1), 'E', '5', '21'],
+    ['player:u_a', false, false, cardOf('tn_team', 'u_a', 1), '+1', '5', '22'],
+    ['pair:u_enkh+u_a', false, true, cardOf('tn_team', 'u_enkh+u_a', 1), 'E', '5', '21'],
   ]);
   // The pair's better ball, hole by hole: the lower of the two.
   assert.deepEqual(f.tables[0].rows.map(r => [r.id, r.quiet, r.cells.slice(0, 3).map(c => c.strokes), r.total]), [
@@ -587,9 +590,12 @@ test('on the page too, one who left says so where the holes would be', () => {
   assert.equal(p.totals[1].spoken, 'Тэмүүлэн Дорж, Нийт E, Нүх WD, Gross 36');
 });
 
-test('a line whose key cannot stand in an address of V1’s leads to no card', () => {
+test('a line leads to its card in the app, on the flight’s round, whatever its key; a key longer than the database holds leads to none', () => {
   const tn = OPEN({ scores: {}, players: { 'p x/1': { name: 'Odd Key' } }, groups: { 1: { g1: { number: 1, players: { 'p x/1': true, u_gan: true } } } } });
-  assert.deepEqual(page(tn, 1, 'g1', null).totals.map(r => [r.name, r.cardPath]), [['Odd Key', null], ['Ганболд Бат', '/spcard/tn_open/u_gan']]);
+  assert.deepEqual(page(tn, 1, 'g1', null).totals.map(r => [r.name, r.card]), [['Odd Key', cardOf('tn_open', 'p x/1', 1)], ['Ганболд Бат', cardOf('tn_open', 'u_gan', 1)]]);
+  const long = 'k'.repeat(769);
+  const far = OPEN({ scores: {}, players: { [long]: { name: 'Long Key' } }, groups: { 1: { g1: { number: 1, players: { [long]: true, u_gan: true } } } } });
+  assert.deepEqual(page(far, 1, 'g1', null).totals.map(r => [r.name, r.card]), [['Long Key', null], ['Ганболд Бат', cardOf('tn_open', 'u_gan', 1)]]);
 });
 
 test('an empty flight has a page with nothing on its card', () => {

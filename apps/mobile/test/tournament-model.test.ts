@@ -4,7 +4,8 @@ import { coursePars } from '@ubgolf/core/courses';
 import type { Tournament } from '../src/data/tournaments.ts';
 import { setLang, t } from '../src/i18n/index.ts';
 import {
-  BOARD, LONG_NAME, boardTab, boardType, cardPath, flightPath, infoTab, pageHead, resultsPath, scheduleTab, scorePath, shortLines, underBoard,
+  BOARD, LONG_NAME, boardTab, boardType, cardAsk, cardPath, cardRoute, flightPath, infoTab, pageHead, resultsPath, scheduleTab, scorePath, sheetPath,
+  shortLines, underBoard,
   type BoardAsk, type BoardRow, type BoardTab, type CutRow, type PageViewer, type Scoreboard, type TeamSide,
 } from '../src/play/tournament-model.ts';
 
@@ -170,15 +171,62 @@ const line = (r: BoardRow | CutRow): string => (r.kind === 'cut' ? `—— ${r.l
 const lines = (b: BoardTab, table = 0) => b.tables[table].rows.map(line);
 const rowsOf = (b: BoardTab, table = 0) => b.tables[table].rows.filter((r): r is BoardRow => r.kind === 'row');
 const board = (tn: Tournament, ask: Partial<BoardAsk> & { now: number }) => boardTab(tn, { viewer: GAN, limit: 20, t, ...ask });
+// A card's page in the app, as a line of the board leads to it.
+const cardOf = (id: string, pid: string) => ({ pathname: '/play/card/[id]', params: { id, pid } });
 
 // ---- Where the links lead ----
 
-test('a row leads to the player’s card on the site, a flight to its card, the member to theirs, the results to their page', () => {
+test('a card is a page of the app’s, opened by the tournament and the key, with the round and the reading it was opened in', () => {
+  assert.deepEqual(cardRoute('tn_open', 'u_gan'), { pathname: '/play/card/[id]', params: { id: 'tn_open', pid: 'u_gan' } });
+  assert.deepEqual(cardRoute('tn_open', 'u_gan', { round: 2 }), { pathname: '/play/card/[id]', params: { id: 'tn_open', pid: 'u_gan', round: '2' } });
+  assert.deepEqual(cardRoute('tn_open', 'u_gan', { net: true }), { pathname: '/play/card/[id]', params: { id: 'tn_open', pid: 'u_gan', net: '1' } });
+  assert.deepEqual(cardRoute('tn_open', 'u_gan', { round: 1, net: true }), { pathname: '/play/card/[id]', params: { id: 'tn_open', pid: 'u_gan', round: '1', net: '1' } });
+  // The key is a word of the address and never a part of its path: a pair's, and one no address of V1's could hold, stand there as they are.
+  for (const key of ['u_gan+u_tem', 'x y', 'a/b', '../admin', 'ү_gan', 'u?x=1&net=1', 'x'.repeat(768)]) {
+    assert.deepEqual(cardRoute('tn_open', key)?.params, { id: 'tn_open', pid: key }, key);
+  }
+  // A round that is none is not asked for, and the card opens on its own.
+  for (const round of [0, -1, 1.5, 100, NaN, Infinity, null, undefined]) {
+    assert.deepEqual(cardRoute('tn_open', 'u_gan', { round })?.params, { id: 'tn_open', pid: 'u_gan' }, String(round));
+  }
+  assert.deepEqual(cardRoute('tn_open', 'u_gan', { round: 99 })?.params, { id: 'tn_open', pid: 'u_gan', round: '99' });
+  // Nothing to open a card by: no key, one longer than the database holds, a tournament whose id could lead to another page.
+  for (const key of ['', 'x'.repeat(769), 7, null, undefined, {}, ['u_gan']]) assert.equal(cardRoute('tn_open', key), null, String(key));
+  for (const id of ['', 'a/b', '../admin', 'tn 1', 'tn?x=1', 'tn+1', 'constructor', '__proto__', 'x'.repeat(81), null, undefined, 7]) {
+    assert.equal(cardRoute(id, 'u_gan'), null, String(id));
+  }
+});
+
+test('a card’s address is read back as it was written, and what it cannot be is left out', () => {
+  assert.deepEqual(cardAsk({ id: 'tn_open', pid: 'u_gan' }), { id: 'tn_open', pid: 'u_gan', round: null, net: false });
+  assert.deepEqual(cardAsk({ id: 'tn_open', pid: 'u_gan+u_tem', round: '2', net: '1' }), { id: 'tn_open', pid: 'u_gan+u_tem', round: 2, net: true });
+  // Every address the app writes is read back the same.
+  for (const [key, ask] of [['u_gan', {}], ['x y', { round: 9 }], ['a/b', { net: true }], ['u_gan+u_tem', { round: 99, net: true }]] as const) {
+    const route = cardRoute('tn_open', key, ask)!;
+    assert.deepEqual(cardAsk(route.params), { id: 'tn_open', pid: key, round: 'round' in ask ? ask.round : null, net: 'net' in ask }, key);
+  }
+  // A round that is none, and a reading that is not the one the app writes: the card opens on its own round, read as the board is by itself.
+  for (const round of ['0', '00', '01', '100', '-1', '1.5', '2x', ' 2', '', 'all', 2, null, undefined, ['2']]) {
+    assert.deepEqual(cardAsk({ id: 'tn_open', pid: 'u_gan', round }), { id: 'tn_open', pid: 'u_gan', round: null, net: false }, String(round));
+  }
+  for (const net of ['0', 'true', 'yes', '', 1, true, null, undefined, ['1']]) {
+    assert.equal(cardAsk({ id: 'tn_open', pid: 'u_gan', net })?.net, false, String(net));
+  }
+  // Nobody named, or no tournament: nothing is asked of the database.
+  for (const pid of ['', 'x'.repeat(769), 7, null, undefined, {}, ['u_gan']]) assert.equal(cardAsk({ id: 'tn_open', pid }), null, String(pid));
+  for (const id of ['', 'a/b', '../admin', 'tn 1', 'constructor', '__proto__', 'x'.repeat(81), null, undefined, 7, ['tn_open']]) {
+    assert.equal(cardAsk({ id, pid: 'u_gan' }), null, String(id));
+  }
+  assert.equal(cardAsk({}), null);
+});
+
+test('a shared card’s link leads to the player’s card on the site, a flight to its card and its sheet, the member to theirs, the results to their page', () => {
   assert.equal(cardPath('tn_open', 'u_gan'), '/spcard/tn_open/u_gan');
   assert.equal(cardPath('tn_open', 'p_1765000000000_ab3d'), '/spcard/tn_open/p_1765000000000_ab3d');
   assert.equal(cardPath('tn_scr', 'u_gan+u_tem'), '/spcard/tn_scr/u_gan+u_tem');
   assert.equal(cardPath('tn_open', '-Nabc_DEF-123'), '/spcard/tn_open/-Nabc_DEF-123');
   assert.equal(flightPath('tn_open', 2, 'g_2_b'), '/spgroup/tn_open/2/g_2_b');
+  assert.equal(sheetPath('tn_open', 2, 'g_2_b'), '/spsheet/tn_open/2/g_2_b');
   assert.equal(resultsPath('tn_open'), '/tnresult/tn_open');
   // The flight's card once the round is drawn, the member's own until then.
   assert.equal(scorePath('tn_open', { pid: 'u_gan', round: 2, gid: 'g_2_b' }), '/spgroup/tn_open/2/g_2_b');
@@ -190,16 +238,21 @@ test('nothing but a key goes into an address', () => {
   for (const key of noKey) {
     assert.equal(cardPath('tn_open', key), null, String(key));
     assert.equal(flightPath('tn_open', 1, key), null, String(key));
+    assert.equal(sheetPath('tn_open', 1, key), null, String(key));
     assert.equal(scorePath('tn_open', { pid: key, round: 1, gid: null }), null, String(key));
   }
   assert.equal(cardPath('tn_open', 'x'.repeat(200)), `/spcard/tn_open/${'x'.repeat(200)}`);
-  for (const round of [0, -1, 1.5, NaN, Infinity]) assert.equal(flightPath('tn_open', round, 'g_1_a'), null, String(round));
+  for (const round of [0, -1, 1.5, NaN, Infinity]) {
+    assert.equal(flightPath('tn_open', round, 'g_1_a'), null, String(round));
+    assert.equal(sheetPath('tn_open', round, 'g_1_a'), null, String(round));
+  }
   // A flight whose key is no key leads nowhere: the member's own card is not where a drawn round is scored.
   assert.equal(scorePath('tn_open', { pid: 'u_gan', round: 1, gid: 'g 1' }), null);
   // Nor does a tournament whose id could lead to another page.
   for (const id of ['', 'a/b', '../admin', 'tn 1', 'tn?x=1', 'tn+1', 'constructor', '__proto__', 'x'.repeat(81), null, undefined, 7]) {
     assert.equal(cardPath(id, 'u_gan'), null, String(id));
     assert.equal(flightPath(id, 1, 'g_1_a'), null, String(id));
+    assert.equal(sheetPath(id, 1, 'g_1_a'), null, String(id));
     assert.equal(scorePath(id, { pid: 'u_gan', round: 1, gid: null }), null, String(id));
     assert.equal(scorePath(id, { pid: 'u_gan', round: 1, gid: 'g_1_a' }), null, String(id));
     assert.equal(resultsPath(id), null, String(id));
@@ -476,19 +529,34 @@ test('under par is the red one, level is quiet, over is plain ink, and no score 
   assert.deepEqual(enkh.total, { text: '+4', tone: 'over' });
 });
 
-test('a row opens the player’s card, and each row has a key of its own', () => {
+test('a row opens the player’s card in the app, read as the board is, and each row has a key of its own', () => {
   const b = board(OPEN(), { now: R2 + 12 * HOUR });
-  assert.deepEqual(rowsOf(b).map(r => [r.key, r.cardPath]), [
-    ['board:p_guest', '/spcard/tn_open/p_guest'],
-    ['board:u_tem', '/spcard/tn_open/u_tem'],
-    ['board:u_gan', '/spcard/tn_open/u_gan'],
-    ['board:u_enkh', '/spcard/tn_open/u_enkh'],
+  assert.deepEqual(rowsOf(b).map(r => [r.key, r.card]), [
+    ['board:p_guest', cardOf('tn_open', 'p_guest')],
+    ['board:u_tem', cardOf('tn_open', 'u_tem')],
+    ['board:u_gan', cardOf('tn_open', 'u_gan')],
+    ['board:u_enkh', cardOf('tn_open', 'u_enkh')],
   ]);
-  // A roster key that cannot stand in an address: the row is there, and opens nothing.
+  // A board read net opens its cards read net; one that cannot be read net opens them as it is read.
+  const net = board(OPEN(), { now: R2 + 12 * HOUR, net: true });
+  assert.equal(net.net, true);
+  // (Net, mid-round: Тэмүүлэн −27, Ганболд −17, Энхжин −16, and the guest with no handicap −3.)
+  assert.deepEqual(rowsOf(net).map(r => r.card?.params), [
+    { id: 'tn_open', pid: 'u_tem', net: '1' }, { id: 'tn_open', pid: 'u_gan', net: '1' },
+    { id: 'tn_open', pid: 'u_enkh', net: '1' }, { id: 'tn_open', pid: 'p_guest', net: '1' },
+  ]);
+  assert.deepEqual(rowsOf(net).map(r => r.total.text), ['−27', '−17', '−16', '−3']);
+  const points = board(OPEN({ spScoring: 'stableford' }), { now: R2 + 12 * HOUR, net: true });
+  assert.ok(rowsOf(points).length === 4 && rowsOf(points).every(r => r.card !== null && !('net' in r.card.params)));
+  // A roster key that could not stand in an address of V1's: the row opens its card all the same, and is told from the others by its place.
   const odd = board(OPEN({ players: { 'x y': { name: 'Odd Key' } }, scores: { ...ON_COURSE(), 'x y': { 1: card(-9) } } }), { now: R2 + 12 * HOUR });
   const first = rowsOf(odd)[0];
-  assert.deepEqual([first.name, first.cardPath, first.key], ['Odd Key', null, 'board:#0']);
+  assert.deepEqual([first.name, first.card, first.key], ['Odd Key', cardOf('tn_open', 'x y'), 'board:#0']);
   assert.equal(new Set(rowsOf(odd).map(r => r.key)).size, 5);
+  // A key longer than the database holds is nobody's: the line is there, and opens nothing.
+  const long = 'k'.repeat(769);
+  const far = board(OPEN({ players: { [long]: { name: 'Long Key' } }, scores: { ...ON_COURSE(), [long]: { 1: card(-9) } } }), { now: R2 + 12 * HOUR });
+  assert.deepEqual([rowsOf(far)[0].name, rowsOf(far)[0].card], ['Long Key', null]);
 });
 
 test('a line with nothing against its name has nothing in the round columns', () => {
@@ -794,7 +862,8 @@ test('a team event ranks teams, and a member’s line is their team’s', () => 
     '3 | А / Энхжин | −1 | F',
   ]);
   assert.equal(b.tables[0].who, 'Баг · 3');
-  assert.equal(rowsOf(b)[1].cardPath, '/spcard/tn_scr/u_gan+u_tem');
+  // A team that plays one ball has a card, the team's.
+  assert.deepEqual(rowsOf(b)[1].card, cardOf('tn_scr', 'u_gan+u_tem'));
   assert.equal(b.mine?.pos, '2');
   assert.equal(board(SCRAMBLE(), { now: day('2026-07-11') + 12 * HOUR, viewer: ENKH }).mine?.pos, '3');
   assert.equal(board(SCRAMBLE(), { now: day('2026-07-11') + 12 * HOUR, viewer: NOBODY }).mine, null);
@@ -808,7 +877,7 @@ test('a record from before scores were kept in the app: its saved lines, no card
     '2 = | Дорж Тэмүүлэн | E E | E | 14',
     '– | Сараа Энхжин [out] | +3 – | +3 | WD',
   ]);
-  assert.deepEqual(rowsOf(b).map(r => [r.key, r.cardPath]), [['board:#0', null], ['board:#1', null], ['board:#2', null]]);
+  assert.deepEqual(rowsOf(b).map(r => [r.key, r.card]), [['board:#0', null], ['board:#1', null], ['board:#2', null]]);
   assert.deepEqual([b.net, b.door], [null, null]);
   assert.equal(b.mine?.pos, '1');
 });
@@ -1164,7 +1233,29 @@ test('the facts of a tournament with everything filled in', () => {
   assert.equal(i.description, 'Two rounds.\nShotgun on the second day.');
   assert.deepEqual(i.guide, { text: 'Local rules apply.', image: PNG });
   assert.equal(i.updated, 'Сүүлд шинэчилсэн: 09:00');
-  assert.deepEqual(i.web, { path: '/tournament/tn_open', sub: 'Тоглогчийн карт, дүрмийн тайлбар' });
+  // V1's page of a tournament of players each on their own ball holds nothing the app's does not: the row names nothing.
+  assert.deepEqual(i.web, { path: '/tournament/tn_open', sub: null });
+});
+
+test('the way to V1’s page names the format’s rules only where V1’s page has them', () => {
+  const sub = (tn: Tournament) => infoTab(tn, { now: R2, t }).web?.sub;
+  // V1's page carries the rules of the three team formats (tnTeamRulesHTML), whatever else the record says.
+  assert.equal(sub(SCRAMBLE()), 'Форматын дүрэм');
+  assert.equal(sub(OPEN({ format: 'fourball' })), 'Форматын дүрэм');
+  assert.equal(sub(OPEN({ format: 'foursome' })), 'Форматын дүрэм');
+  setLang('en');
+  try {
+    assert.equal(sub(SCRAMBLE()), 'Format rules');
+  } finally {
+    setLang('mn');
+  }
+  // Stroke play and Stableford, each player on their own ball, have no rules there; nor has a board that was typed in.
+  assert.equal(sub(OPEN()), null);
+  assert.equal(sub(OPEN({ format: 'stroke', scoring: 'stableford' })), null);
+  assert.equal(sub(OPEN({ format: 'Scramble' })), null);
+  assert.equal(sub(OPEN({ format: ['scramble'] })), null);
+  assert.equal(sub(SHEET()), null);
+  assert.equal(sub({ id: 'tn_bare' }), null);
 });
 
 test('a fact the record has nothing for is left out', () => {

@@ -12,6 +12,7 @@ import type { Tournament } from '../src/data/tournaments.ts';
 import { setLang, t } from '../src/i18n/index.ts';
 import { flightPage, flightsTab } from '../src/play/flights-model.ts';
 import { matchPage, matchSchedule, matchTab } from '../src/play/match-model.ts';
+import { cardShare, cardStats, playerCard } from '../src/play/player-card-model.ts';
 import { boardTab, infoTab, pageHead, scheduleTab, underBoard, type PageViewer } from '../src/play/tournament-model.ts';
 import { tournamentFeed } from '../src/play/tournaments-model.ts';
 
@@ -97,13 +98,15 @@ const ADMIN: PageViewer = { id: 'u_adm', role: 'admin' };
 
 // ---- Every screen that shows a tournament ----
 
-/** What the models of the list, the page and its tabs, a flight's page and a match's hand over for one tournament. */
+/** What the models of the list, the page and its tabs, a flight's page, a card's and a match's hand over for one tournament. */
 function everyScreen(tn: Tournament, viewer: PageViewer, now: number) {
   const words = { t, lang: 'mn' as const };
   const head = pageHead(tn, { now, ...words });
   const own = (v: unknown) => (v && typeof v === 'object' ? Object.keys(v) : []);
   const flights: [number, string][] = [[1, 'g_none']];
   for (const round of own(tn.sp?.groups)) for (const gid of own((tn.sp?.groups as Rec)[round])) flights.push([Number(round), gid]);
+  // Every card the roster has, and one it has not.
+  const cards = [...own(tn.sp?.players), 'p_none'];
   return {
     feed: tournamentFeed([tn], { viewer, now, ...words }),
     head,
@@ -114,6 +117,11 @@ function everyScreen(tn: Tournament, viewer: PageViewer, now: number) {
     info: infoTab(tn, { now, ...words }),
     flights: flightsTab(tn, { viewer, ...words }),
     flightPages: flights.map(([round, gid]) => flightPage(tn, { viewer, round, gid, ...words })),
+    cards: cards.map(pid => [
+      ([null, 1, 2, 'all'] as const).map(choice => [false, true].map(net => playerCard(tn, { viewer, pid, choice, net, t }))),
+      ([1, 2, 'all'] as const).map(scope => cardStats(tn, { pid, scope, t })),
+      cardShare(tn, pid, 'https://ubgolf.club', t),
+    ]),
     matches: matchTab(tn, { viewer, now, ...words }),
     matchSchedule: matchSchedule(tn, { viewer, now, ...words }),
     matchPages: [...own(tn.mp?.matches), 'm_none'].map(matchId => matchPage(tn, { viewer, matchId, now, ...words })),
@@ -224,7 +232,7 @@ function places(v: unknown, path: (string | number)[] = [], out: (string | numbe
 }
 const at = (root: unknown, path: (string | number)[]) => path.reduce<unknown>((o, k) => (o as Record<string | number, unknown>)[k], root);
 /** What a screen must never be handed in a word. */
-const NO_SUCH_WORD = /\[object|undefined|NaN|Infinity/;
+const NO_SUCH_WORD = /\[object|undefined|null|NaN|Infinity/;
 
 test('a record with any one place wrong stops no screen, and no screen is handed what is no word or number', () => {
   setLang('mn');

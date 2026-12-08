@@ -4,7 +4,8 @@
 // facts are V1's rules, shared through @ubgolf/core/tournament-page; this
 // file turns them into what the screen draws: the navy head, the board's
 // rows, the strip with the member's own place, the flights of a round, the
-// rows of the «Мэдээлэл» tab, the sponsors and where each link leads.
+// rows of the «Мэдээлэл» tab, the sponsors and where each link leads — a
+// player's card (07) among them, the app's own page.
 //
 // The page is the app's own for every kind of tournament. What is ranked on
 // a board — stroke play, Stableford, the team formats — is this file's. A
@@ -12,12 +13,14 @@
 // in src/play/match-model.ts; its head — a cup's two teams and their points
 // with it — and the tabs it shares with a board's page are here.
 import { tnIsTeam, tnPars, tnScoring } from '@ubgolf/core/strokeplay';
+import { cardKind } from '@ubgolf/core/tournament-card';
 import { formatPoints, isMine, scoreText, scoreTone, tnRound, tnRounds, tnState } from '@ubgolf/core/tournament-list';
 import { mcKind, mcScoreboard } from '@ubgolf/core/tournament-match';
 import {
   canNet, canSubscribe, cutEdge, drawnRounds, hasResults, pageBoards, scheduleRound, scoreDoor, thruText,
   tnFacts, tnGuide, tnInfo, tnLogo, tnSchedule, tnSponsors, tnTabs,
 } from '@ubgolf/core/tournament-page';
+import { MOST_KEY_LETTERS } from '@ubgolf/core/tournament-record';
 import { isCut, noStanding, userNameKeys } from '@ubgolf/core/tournament-sheet';
 import type { Tournament } from '../data/tournaments.ts';
 import type { Key } from '../i18n/index.ts';
@@ -53,7 +56,41 @@ const blank = (v: unknown) => v === null || v === undefined || v === '';
 // id is held to the rule its page's address is (tournamentId).
 const part = addressPart;
 
-/** A player's card on V1's site, where a row of the board leads until the app has its own (07). null for a line with nobody's card behind it. */
+export type CardRoute = { pathname: '/play/card/[id]'; params: { id: string; pid: string; round?: string; net?: string } };
+
+// A key as the database can hold one: nothing longer is anybody's.
+const keyOf = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 && v.length <= MOST_KEY_LETTERS ? v : null);
+
+/**
+ * A card's own page in the app (07): a player's, a team's, a pair's.
+ * `round`: the round it opens on, where that is not to be the card's own;
+ * `net`: the board it was opened from was read net, and so is its total.
+ * null where there is nothing to open one by. Whether the key is anybody's
+ * card is the page's to say (@ubgolf/core/tournament-card: cardKind).
+ */
+export function cardRoute(id: unknown, pid: unknown, { round = null, net = false }: { round?: number | null; net?: boolean } = {}): CardRoute | null {
+  const tn = tournamentId(id);
+  const key = keyOf(pid);
+  if (!tn || !key) return null;
+  const asked = typeof round === 'number' && Number.isInteger(round) && round >= 1 && round <= 99;
+  return { pathname: '/play/card/[id]', params: { id: tn, pid: key, ...(asked ? { round: String(round) } : null), ...(net ? { net: '1' } : null) } };
+}
+
+/**
+ * What a card's address asks for: the tournament and whose card, and with
+ * them the round and the reading it was opened in. null where it names no
+ * tournament or nobody — and then nothing is asked of the database. The key
+ * is only ever compared with the keys the roster has, so any word may stand
+ * there; a round that is none is not asked for.
+ */
+export function cardAsk(params: { id?: unknown; pid?: unknown; round?: unknown; net?: unknown }): { id: string; pid: string; round: number | null; net: boolean } | null {
+  const id = tournamentId(params.id);
+  const pid = keyOf(params.pid);
+  const round = typeof params.round === 'string' && /^[1-9]\d?$/.test(params.round) ? Number(params.round) : null;
+  return id && pid ? { id, pid, round, net: params.net === '1' } : null;
+}
+
+/** A player's card on V1's site, which anyone can open: where a shared card's link leads. null for a key that cannot stand in an address of V1's. */
 export function cardPath(id: unknown, pid: unknown): string | null {
   const tn = tournamentId(id);
   const p = part(pid);
@@ -65,6 +102,13 @@ export function flightPath(id: unknown, round: number, gid: unknown): string | n
   const tn = tournamentId(id);
   const g = part(gid);
   return tn && g && Number.isInteger(round) && round >= 1 ? `/spgroup/${tn}/${round}/${g}` : null;
+}
+
+/** A flight's card on V1's site as a sheet to print, which anyone can open. */
+export function sheetPath(id: unknown, round: number, gid: unknown): string | null {
+  const tn = tournamentId(id);
+  const g = part(gid);
+  return tn && g && Number.isInteger(round) && round >= 1 ? `/spsheet/${tn}/${round}/${g}` : null;
 }
 
 /**
@@ -320,8 +364,8 @@ export type Move = { dir: 'up' | 'down' | 'same'; n: number };
 export type BoardRow = {
   kind: 'row';
   key: string;
-  /** The player's card, V1's until 07. null for a line with nobody's card behind it. */
-  cardPath: string | null;
+  /** The card behind the line (07), read as the board is. null for a line with nobody's card behind it: a saved line of a record from before scores were kept in the app. */
+  card: CardRoute | null;
   /** «1», «T3»; «–» for a line with no place. */
   pos: string;
   move: Move | null;
@@ -488,7 +532,7 @@ export function boardTab(tn: Tournament, ask: BoardAsk): BoardTab {
     return {
       kind: 'row',
       key,
-      cardPath: cardPath(tn.id, e.pid),
+      card: cardKind(tn, e.pid) ? cardRoute(tn.id, e.pid, { net }) : null,
       pos: out ? '–' : text(e.posLabel),
       // Only a line that held a place then and holds one now has moved (withMoves).
       move: e.prevRank === null || e.prevRank === undefined ? null
@@ -648,8 +692,8 @@ export type InfoTab = {
   /** The tournament's «Удирдамж»: its text, a picture of it, or both. */
   guide: { text: string; image: string | null } | null;
   updated: string | null;
-  /** V1's page of the tournament, for what the app's does not hold yet. */
-  web: { path: string; sub: string } | null;
+  /** V1's page of the tournament, with what it holds that the app's does not yet (`sub`): null where that is nothing. */
+  web: { path: string; sub: string | null } | null;
 };
 
 /**
@@ -695,7 +739,9 @@ export function infoTab(tn: Tournament, { now = Date.now(), t, lang = 'mn' }: Wo
     description: i.description.trim(),
     guide: guide && (guide.text || guide.image) ? guide : null,
     updated: updatedOf(tn, now, t, lang),
-    // What V1's page still has that this one does not: a board's player cards, and each format's rules.
-    web: webPath ? { path: webPath, sub: t(mcKind(tn) ? 'mpRulesTitle' : 'tnWebMore') } : null,
+    // What V1's page still has that this one does not: a format's rules — a cup's, plain match play's, and a
+    // team format's: a Scramble's, a Four-Ball's, a Foursome's (V1: tnInfoHTML, tnTeamRulesHTML). A tournament
+    // of players each on their own ball has no rules there, and the row then names nothing.
+    web: webPath ? { path: webPath, sub: mcKind(tn) || tnIsTeam(tn) ? t('mpRulesTitle') : null } : null,
   };
 }

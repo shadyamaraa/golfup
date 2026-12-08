@@ -21,10 +21,11 @@
 // Everything on it is worked out in src/play/tournament-model.ts and
 // src/play/match-model.ts, by V1's rules (@ubgolf/core/tournament-page,
 // @ubgolf/core/tournament-match). The page is the app's own for every kind
-// of tournament. The pages the links here lead to are still V1's — a
-// player's card (07), where a flight's strokes (10) and a match's holes (11)
-// are entered, the results (08): they open on V1's site, in the browser
-// inside the app.
+// of tournament, and so is a player's card behind a line of the board (07:
+// src/play/player-card-screen.tsx). The other pages the links here lead to
+// are still V1's — where a flight's strokes (10) and a match's holes (11) are
+// entered, the results (08): they open on V1's site, in the browser inside
+// the app.
 //
 // One thing is written here, and it is real: the member's wish to be told
 // (src/play/tournament-under.tsx; src/data/tournaments.ts, setSubscribed).
@@ -526,14 +527,15 @@ function spoken(row: BoardRow, columns: BoardTab['columns']): string {
   ].filter(Boolean).join(', ');
 }
 
-/** A line of the board. One with a card behind it leads there — V1's page, until the app has its own (07). */
+/** A line of the board. One with a card behind it leads there (07: src/play/player-card-screen.tsx). */
 function Line({ row, columns, posWidth }: { row: BoardRow; columns: BoardTab['columns']; posWidth: number }) {
-  const path = row.cardPath;
+  const router = useRouter();
+  const card = row.card;
   const quiet = row.out;
   return (
     <Pressable
-      accessibilityRole={path ? 'link' : undefined} accessibilityLabel={spoken(row, columns)} accessibilityHint={path ? t('openInWeb') : undefined}
-      disabled={!path} onPress={() => { if (path) openOnV1(path); }}
+      accessibilityRole={card ? 'link' : undefined} accessibilityLabel={spoken(row, columns)}
+      disabled={!card} onPress={() => { if (card) router.push(card); }}
       style={({ pressed }) => [s.tr, row.mine && s.trMine, pressed && { opacity: 0.7 }]}
     >
       <View style={[s.posCell, { width: posWidth }]}>
@@ -658,7 +660,7 @@ const InfoView = memo(function InfoView({ tn, now, lang }: ViewProps) {
       )}
       {web && (
         <View style={s.rows}>
-          <NavRow first leaves title={t('openInWeb')} sub={web.sub} onPress={() => openOnV1(web.path)} />
+          <NavRow first leaves title={t('openInWeb')} sub={web.sub ?? undefined} onPress={() => openOnV1(web.path)} />
         </View>
       )}
       {info.updated && <Text style={[s.updated, { paddingTop: 4 }]}>{info.updated}</Text>}
