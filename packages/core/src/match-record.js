@@ -15,19 +15,16 @@
 // cannot come apart: the most holes a match is read over (36), the most
 // players on one side (4), and the longest a key is (64) — which here is
 // also the longest a match's own words are read: its tee time, its number,
-// its format.
-import { MOST_HOLES, MOST_A_SIDE, MOST_LETTERS, isKey } from './matchplay.js';
+// its format. What a count, a handicap and a number a page shows as it
+// stands are is told as the tournament's own reader tells them
+// (record-kinds.js).
+import { DEFAULT_HOLES, MOST_HOLES, MOST_A_SIDE, MOST_LETTERS, isKey } from './matchplay.js';
+import { isMap, isWord, isShort, isCount, isHcp, isLabel, keep } from './record-kinds.js';
 
 export { MOST_HOLES, MOST_A_SIDE, MOST_LETTERS };
 
-const isMap = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-const isWord = (v) => typeof v === 'string';
-const isShort = (v) => typeof v === 'string' && v.length <= MOST_LETTERS;
-
-/** Takes a place out of a copy when what it holds is not what it should be. */
-function keep(out, key, ok) {
-  if (out[key] !== undefined && !ok(out[key])) delete out[key];
-}
+/** The most days a tournament's sessions are read to be spread over: a year of them. */
+export const MOST_DAYS = 366;
 
 /**
  * The entries of a place that are records themselves, each under the key it
@@ -41,19 +38,31 @@ function records(v, each) {
     .map(([key, entry]) => [key, each(entry)]));
 }
 
-/** A roster entry: a name that is no word is no name. */
+/** A roster entry: a name that is no word is no name, and a handicap is a number a handicap can be. */
 function soundPlayer(entry) {
   const out = { ...entry };
   keep(out, 'name', isWord);
+  keep(out, 'hcp', isHcp);
   return out;
 }
 
-/** A session: its id is a key, its format and its start are words. */
+/** How many entries a list has, whichever way the database hands it back; Infinity for what is no list. */
+const lengthOf = (v) => (Array.isArray(v) ? v.length : isMap(v) ? Object.keys(v).length : Infinity);
+
+/**
+ * The holes of the course a playoff goes round — «1, 8, 9»: a list of holes
+ * a course has, no longer than a match is read over.
+ */
+const isHoleList = (v) => lengthOf(v) <= MOST_HOLES && Object.values(v).every(isCount(DEFAULT_HOLES));
+
+/** A session: its id is a key, its format and its start are words, its day is one of the tournament's. */
 function soundSession(session) {
   const out = { ...session };
   keep(out, 'id', isKey);
   keep(out, 'format', isShort);
   keep(out, 'startTime', isShort);
+  keep(out, 'day', isCount(MOST_DAYS));
+  keep(out, 'holeList', isHoleList);
   return out;
 }
 
@@ -72,9 +81,6 @@ function holesOf(v) {
   for (let hole = 1; hole <= MOST_HOLES; hole++) if (v[hole] !== undefined) out[hole] = v[hole];
   return out;
 }
-
-/** How many entries a list has, whichever way the database hands it back; Infinity for what is no list. */
-const lengthOf = (v) => (Array.isArray(v) ? v.length : isMap(v) ? Object.keys(v).length : Infinity);
 
 function soundMatch(match) {
   const out = { ...match };
@@ -96,11 +102,10 @@ function soundMatch(match) {
   // scoring reads a match that does not say — eighteen.
   keep(out, 'totalHoles', (v) => (typeof v === 'number' || typeof v === 'string')
     && Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= MOST_HOLES);
-  // The holes of the course a playoff goes round.
-  keep(out, 'holeList', (v) => lengthOf(v) <= MOST_HOLES);
+  keep(out, 'holeList', isHoleList);
 
   keep(out, 'sessionId', isKey);
-  keep(out, 'number', (v) => (typeof v === 'number' ? Number.isFinite(v) : isShort(v)));
+  keep(out, 'number', isLabel);
   keep(out, 'teeTime', isShort);
   keep(out, 'format', isShort);
   keep(out, 'scorerIds', isMap);

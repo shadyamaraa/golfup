@@ -6,7 +6,8 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { soundMp, MOST_HOLES, MOST_A_SIDE, MOST_LETTERS } from '../packages/core/src/match-record.js';
+import { soundMp, MOST_HOLES, MOST_A_SIDE, MOST_LETTERS, MOST_DAYS } from '../packages/core/src/match-record.js';
+import { MOST_HCP, MOST_NUMBER } from '../packages/core/src/record-kinds.js';
 import { tnKind } from '../packages/core/src/matchplay.js';
 import { ZOO } from './tournament-zoo.mjs';
 
@@ -106,13 +107,26 @@ test('the holes a match is played over: a whole number from one to thirty-six, a
   for (const n of [0, -3, 2.5, 37, 1e9, '', 'many', '1e9', true, [18], { n: 18 }]) assert.equal(total(n), undefined, JSON.stringify(n));
 });
 
-test('the holes of the course a playoff goes round: a list of thirty-six at most', () => {
-  const round = (holeList) => read({ holeList }).holeList;
-  assert.deepEqual(round([1, 8, 9]), [1, 8, 9]);
-  assert.deepEqual(round({ 0: 1, 1: 8, 2: 9 }), { 0: 1, 1: 8, 2: 9 }, 'the database’s other way of handing a list back');
-  assert.equal(round(Array(36).fill(1)).length, 36);
-  assert.equal(round(Array(37).fill(1)), undefined);
-  for (const v of ['1,8,9', 189, true]) assert.equal(round(v), undefined, JSON.stringify(v));
+test('the holes of the course a playoff goes round: a list of thirty-six at most, each a hole a course has', () => {
+  // A match says them, and so does the session a playoff is.
+  const readers = [
+    ['a match', (holeList) => read({ holeList }).holeList],
+    ['a session', (holeList) => soundMp({ sessions: { sPo: { holeList } } }).sessions.sPo.holeList],
+  ];
+  for (const [who, round] of readers) {
+    assert.deepEqual(round([1, 8, 9]), [1, 8, 9], who);
+    assert.deepEqual(round([18, '8', 1]), [18, '8', 1], `${who}: a hole written out is a hole`);
+    assert.deepEqual(round({ 0: 1, 1: 8, 2: 9 }), { 0: 1, 1: 8, 2: 9 }, `${who}: the database’s other way of handing a list back`);
+    assert.deepEqual(round([]), [], who);
+    assert.equal(round(Array(36).fill(1)).length, 36, who);
+    assert.equal(round(Array(37).fill(1)), undefined, who);
+    for (const v of ['1,8,9', 189, true]) assert.equal(round(v), undefined, `${who}: ${JSON.stringify(v)}`);
+    // One entry that is no hole, and it is no list of holes: the match is read as one that does not say.
+    for (const hole of [0, 19, -1, 8.5, 1e9, 'x', '', true, [8], { n: 8 }, null]) {
+      assert.equal(round([1, hole, 9]), undefined, `${who}: ${JSON.stringify(hole)}`);
+    }
+    assert.equal(round({ 0: 1, 1: 99 }), undefined, who);
+  }
 });
 
 test('a match’s own words — its tee time, its number, its format, the session it names — are short ones, and its scorers a record', () => {
@@ -125,18 +139,32 @@ test('a match’s own words — its tee time, its number, its format, the sessio
   assert.deepEqual(read({ sessionId: LONG, number: LONG, teeTime: LONG, format: LONG, scorerIds: ['u_a'] }), {});
   assert.deepEqual(read({ sessionId: '', number: [7], teeTime: {}, format: true, scorerIds: 1 }), {});
   assert.deepEqual(read({ number: Infinity }), {});
+  // A number is shown as it stands, so it is one of four figures at most.
+  assert.equal(MOST_NUMBER, 9999);
+  for (const number of [MOST_NUMBER, -MOST_NUMBER, 12.5]) assert.equal(read({ number }).number, number);
+  for (const number of [MOST_NUMBER + 1, -MOST_NUMBER - 1, 1e9, -1e9, 1e308, NaN]) assert.deepEqual(read({ number }), {}, String(number));
   const more = { id: 'm', stateOverride: 'SUSPENDED', playoff: true, note: { any: 'thing' } };
   assert.deepEqual(read(more), more, 'what else a match holds is carried along as it is');
 });
 
-test('a player’s name is a word; a session’s id is a key, its format and its start short words', () => {
+test('a player’s name is a word and a handicap one a handicap can be; a session’s id is a key, its format and its start short words, its day one of a year’s', () => {
   assert.deepEqual(soundMp({
     roster: { u_a: { name: 'A', teamId: 'a', hcp: 12 }, u_b: { name: { first: 'B' }, teamId: 'b' }, u_c: { name: 7 } },
   }).roster, { u_a: { name: 'A', teamId: 'a', hcp: 12 }, u_b: { teamId: 'b' }, u_c: {} });
+  assert.equal(MOST_HCP, 99);
+  const hcpOf = (hcp) => soundMp({ roster: { u_a: { hcp } } }).roster.u_a.hcp;
+  for (const hcp of [0, 12, -2, 7.4, MOST_HCP, -MOST_HCP, '12', '-2', ' 7.4 ']) assert.equal(hcpOf(hcp), hcp, JSON.stringify(hcp));
+  for (const hcp of [MOST_HCP + 1, -MOST_HCP - 1, 1e9, -1e9, 1e308, '', 'x', '1e1', '+12', '9'.repeat(400), true, [12], { n: 12 }, null]) {
+    assert.equal(hcpOf(hcp), undefined, JSON.stringify(hcp));
+  }
   const s1 = { id: 's1', day: 1, number: 1, format: 'FOURSOMES', startTime: '08:00', playoff: false };
   assert.deepEqual(soundMp({
     sessions: { s1, s2: { id: 5, day: 2, format: {}, startTime: 800 }, s3: { id: 'toString', format: LONG, startTime: LONG } },
   }).sessions, { s1, s2: { day: 2 }, s3: {} });
+  assert.equal(MOST_DAYS, 366);
+  const dayOf = (day) => soundMp({ sessions: { s1: { day } } }).sessions.s1.day;
+  for (const day of [1, 2, MOST_DAYS, '2']) assert.equal(dayOf(day), day, JSON.stringify(day));
+  for (const day of [0, -1, 1.5, MOST_DAYS + 1, 1e9, 1e21, 'x', '', true, [1], { d: 1 }]) assert.equal(dayOf(day), undefined, JSON.stringify(day));
 });
 
 test('the two teams are records, or are not there', () => {
