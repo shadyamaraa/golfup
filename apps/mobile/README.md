@@ -390,10 +390,11 @@ From the top:
   was worked out with stands under the name. A tournament run in divisions
   has a table for each. A line opens the player's card.
 - **The cut**: while it is ahead, a line across the board after the last
-  place inside it («CUT ШУГАМ · ЭХНИЙ 8»); once it is made, «CUT-ЭЭС
-  ХАСАГДСАН» over those who missed it. A line that is out — cut,
-  withdrawn, disqualified — is grey, with «–» for its place and «CUT»,
-  «WD» or «DQ» where its holes would be.
+  place inside it — «CUT ШУГАМ» at one end, «ЭХНИЙ 8» at the other; once
+  it is made, «CUT-ЭЭС ХАСАГДСАН», written the same way, over those who
+  missed it. A line that is out — cut, withdrawn, disqualified — is grey,
+  with «–» for its place and «CUT», «WD» or «DQ» where its holes would
+  be.
 - **«Цааш үзэх (22)»** brings twenty more lines, to every table at once
   (V1's way), and under the last table stands «Сүүлд шинэчилсэн: 13:24» —
   the hour today, the day for an older change.
@@ -410,8 +411,8 @@ From the top:
   waits for the database to say how it stands, stays where the finger left
   it while the wish is written, and goes back, saying why, when the wish
   was not kept: no connection (nothing is tried), the database refused, or
-  no answer in ten seconds — «Сүлжээ удаан байна…», which goes when the
-  answer comes after all.
+  no answer in ten seconds — «Сүлжээ удаан байна. Түр хүлээнэ үү…», which
+  goes when the answer comes after all.
 
 «Хуваарь»: «Оноо оруулах» again, then the draw of a round — the round of
 the day, or the one chosen where more than one is drawn («R1», «R2») — a
