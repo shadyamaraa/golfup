@@ -1,101 +1,126 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CLUB_PAGES, ORDER_WINDOW_MS, myOrder, newsRows, orderKeyFrom, webAddress, type Order } from '../src/club/club-model.ts';
+import { ON_WAY_BACK_MS, ON_WAY_MS, orderKeyFrom } from '@ubgolf/core/member-orders';
+import { CLUB_PAGES, ORDER_WINDOW_MS, myOrder, newsRows, webAddress } from '../src/club/club-model.ts';
 
 const SITE = 'https://ubgolf.club';
 // 12:40 on the phone's own clock, whatever zone the test runs in.
 const at = (h: number, m: number) => new Date(2026, 4, 15, h, m).getTime();
 const now = at(13, 30);
 
-// An order as V1's checkout saves it.
-const order = (id: string, more: Partial<Order> = {}): Order => ({
+// An order as V1's checkout saves it, and the place it is kept at.
+type Raw = Record<string, unknown>;
+const order = (id: string, more: Raw = {}): [string, Raw] => [id, {
   id, createdBy: 'me', status: 'paid', createdAt: at(12, 40), total: 67800,
   items: [{ itemId: 'tsuivan', name: 'Цуйван', price: 37900, qty: 1 }, { itemId: 'soup', name: 'Гурилтай шөл', price: 29900, qty: 1 }],
   customerName: 'Тэмүүлэн', customerPhone: '99112233', pickupTime: 'asap', paymentMethod: 'clubhouse',
   ...more,
-});
+}];
+/** What a read of orders/ hands over: a map of key to record. */
+const read = (...orders: [string, Raw][]) => Object.fromEntries(orders);
 
-// ---- The key a read starts from ----
+// ---- The pages that are still V1's ----
 
-test('an order\'s key is its time: the read starts at the first key of the window', () => {
-  assert.equal(orderKeyFrom(1796629000000), 'o_1796629000000');
-  // V1's store: 'o_' + Date.now() + '_' + four letters.
-  const from = orderKeyFrom(1796629000000);
-  assert.ok('o_1796629000000_ab12' >= from, 'made that very millisecond');
-  assert.ok('o_1796629000001_0000' >= from, 'made later');
-  assert.ok('o_1796628999999_zzzz' < from, 'made a millisecond earlier');
-  assert.equal(orderKeyFrom(1796629000000.7), 'o_1796629000000');
-  assert.equal(orderKeyFrom(-5), 'o_0');
+test('the hub\'s rows that are still V1\'s pages: coaching, the members, the ranking — the orders are the app\'s own', () => {
+  assert.deepEqual(CLUB_PAGES, { coaching: '/coaching', members: '/users', ranking: '/stats' });
 });
 
 // ---- The member's order ----
 
-test('an order the kitchen has: when, how many dishes, how much, and V1\'s page for it', () => {
-  assert.deepEqual(myOrder([order('o_1')], 'me', now), {
-    id: 'o_1', time: '12:40', pieces: 2, total: 67800, stage: 'preparing', path: '/orders/o_1',
+test('an order the kitchen has: when, how many dishes, how much', () => {
+  assert.deepEqual(myOrder(read(order('o_1')), 'me', now), {
+    id: 'o_1', time: '12:40', pieces: 2, total: 67800, stage: 'preparing',
   });
 });
 
 test('an order waiting for its QPay payment is on its way too', () => {
-  assert.equal(myOrder([order('o_1', { status: 'pending' })], 'me', now)?.stage, 'pending');
+  assert.equal(myOrder(read(order('o_1', { status: 'pending' })), 'me', now)?.stage, 'pending');
 });
 
 test('nothing to show: no orders, served ones, other people\'s, statuses the app does not know', () => {
-  assert.equal(myOrder([], 'me', now), null);
-  assert.equal(myOrder([order('o_1', { status: 'completed' })], 'me', now), null);
-  assert.equal(myOrder([order('o_1', { createdBy: 'ganzo' })], 'me', now), null);
-  assert.equal(myOrder([order('o_1', { createdBy: null })], 'me', now), null, 'the kiosk\'s order is nobody\'s');
-  assert.equal(myOrder([order('o_1', { status: 'cancelled' })], 'me', now), null);
-  assert.equal(myOrder([order('o_1', { status: undefined })], 'me', now), null);
-  assert.equal(myOrder([order('o_1')], '', now), null, 'nobody signed in');
+  assert.equal(myOrder(read(), 'me', now), null);
+  for (const nothing of [null, undefined, '', 0, []]) assert.equal(myOrder(nothing, 'me', now), null, String(nothing));
+  assert.equal(myOrder(read(order('o_1', { status: 'completed' })), 'me', now), null);
+  assert.equal(myOrder(read(order('o_1', { createdBy: 'ganzo' })), 'me', now), null);
+  assert.equal(myOrder(read(order('o_1', { createdBy: null })), 'me', now), null, 'the kiosk\'s order is nobody\'s');
+  assert.equal(myOrder(read(order('o_1', { status: 'cancelled' })), 'me', now), null);
+  assert.equal(myOrder(read(order('o_1', { status: undefined })), 'me', now), null);
+  assert.equal(myOrder(read(order('o_1')), '', now), null, 'nobody signed in');
 });
 
-test('an order left open longer than the window was forgotten, not cooking', () => {
-  const edge = now - ORDER_WINDOW_MS;
-  assert.equal(myOrder([order('o_1', { createdAt: edge })], 'me', now)?.id, 'o_1');
-  assert.equal(myOrder([order('o_1', { createdAt: edge - 1 })], 'me', now), null);
-  assert.equal(myOrder([order('o_1', { createdAt: undefined })], 'me', now), null, 'no time at all');
+test('an order left open longer than half a day was forgotten, not cooking', () => {
+  const edge = now - ON_WAY_MS;
+  assert.equal(myOrder(read(order('o_1', { createdAt: edge })), 'me', now)?.id, 'o_1');
+  assert.equal(myOrder(read(order('o_1', { createdAt: edge - 1 })), 'me', now), null);
+  assert.equal(myOrder(read(order('o_1', { createdAt: undefined })), 'me', now), null, 'no time at all');
+});
+
+test('an order asked for a later time is on its way until half a day after that time', () => {
+  // Made yesterday at 18:00 for today 09:00: nineteen and a half hours old, and still to come.
+  const evening = order('o_1', { createdAt: new Date(2026, 4, 14, 18, 0).getTime(), pickupTime: '2026-05-15T09:00' });
+  assert.equal(myOrder(read(evening), 'me', now)?.id, 'o_1');
+  assert.equal(myOrder(read(evening), 'me', at(21, 0))?.id, 'o_1');
+  assert.equal(myOrder(read(evening), 'me', at(21, 1)), null);
+  assert.equal(myOrder(read(order('o_1', { createdAt: new Date(2026, 4, 14, 18, 0).getTime() })), 'me', now), null, 'the same order with no time asked for');
+});
+
+test('the hub reads back as far as an order made in the app can still be on its way', () => {
+  assert.equal(ORDER_WINDOW_MS, ON_WAY_BACK_MS);
+  assert.equal(ORDER_WINDOW_MS, 60 * 3600 * 1000);
+  // Made a minute after midnight for the last ten minutes of the next day: on its way to the end, and inside the read.
+  const made = new Date(2026, 4, 14, 0, 1).getTime();
+  const last = new Date(2026, 4, 15, 23, 50).getTime() + ON_WAY_MS;
+  const late = order(`${orderKeyFrom(made)}_ab12`, { createdAt: made, pickupTime: '2026-05-15T23:50' });
+  assert.equal(myOrder(read(late), 'me', last)?.id, late[0]);
+  assert.ok(late[0] >= orderKeyFrom(last - ORDER_WINDOW_MS));
 });
 
 test('another device\'s clock may run a little ahead, not far ahead', () => {
-  assert.equal(myOrder([order('o_1', { createdAt: now + 2 * 60 * 1000 })], 'me', now)?.id, 'o_1');
-  assert.equal(myOrder([order('o_1', { createdAt: now + 6 * 60 * 1000 })], 'me', now), null);
+  assert.equal(myOrder(read(order('o_1', { createdAt: now + 2 * 60 * 1000 })), 'me', now)?.id, 'o_1');
+  assert.equal(myOrder(read(order('o_1', { createdAt: now + 6 * 60 * 1000 })), 'me', now), null);
 });
 
-test('several on their way: the newest, and the row leads to the list', () => {
-  const orders = [
+test('several on their way: the newest', () => {
+  const orders = read(
     order('o_a', { createdAt: at(11, 5), status: 'pending' }),
-    order('o_b', { createdAt: at(13, 10), total: 29900, items: [{ qty: 1 }] }),
+    order('o_b', { createdAt: at(13, 10), total: 29900, items: [{ name: 'Гурилтай шөл', qty: 1 }] }),
     order('o_c', { createdAt: at(13, 20), status: 'completed' }),
     order('o_d', { createdAt: at(13, 25), createdBy: 'ganzo' }),
-  ];
+  );
   assert.deepEqual(myOrder(orders, 'me', now), {
-    id: 'o_b', time: '13:10', pieces: 1, total: 29900, stage: 'preparing', path: CLUB_PAGES.orders,
+    id: 'o_b', time: '13:10', pieces: 1, total: 29900, stage: 'preparing',
   });
 });
 
 test('two made the same millisecond: the later key', () => {
-  const orders = [order('o_1_aaaa'), order('o_1_bbbb')];
-  assert.equal(myOrder(orders, 'me', now)?.id, 'o_1_bbbb');
-  assert.equal(myOrder([...orders].reverse(), 'me', now)?.id, 'o_1_bbbb');
+  const [a, b] = [order('o_1_aaaa'), order('o_1_bbbb')];
+  assert.equal(myOrder(read(a, b), 'me', now)?.id, 'o_1_bbbb');
+  assert.equal(myOrder(read(b, a), 'me', now)?.id, 'o_1_bbbb');
+});
+
+test('an order is known by the key it is kept under, whatever it says of itself', () => {
+  assert.equal(myOrder(read(order('o_1', { id: 'o_another' })), 'me', now)?.id, 'o_1');
 });
 
 test('dishes are counted by portion; a line with no count is one', () => {
-  assert.equal(myOrder([order('o_1', { items: [{ qty: 4 }] })], 'me', now)?.pieces, 4);
-  assert.equal(myOrder([order('o_1', { items: [{ qty: 2 }, { qty: 2 }, {}] })], 'me', now)?.pieces, 5);
-  assert.equal(myOrder([order('o_1', { items: [{ qty: 0 }, { qty: -2 }, { qty: 'x' as unknown as number }] })], 'me', now)?.pieces, 3);
+  assert.equal(myOrder(read(order('o_1', { items: [{ qty: 4 }] })), 'me', now)?.pieces, 4);
+  assert.equal(myOrder(read(order('o_1', { items: [{ qty: 2 }, { qty: 2 }, {}] })), 'me', now)?.pieces, 5);
+  assert.equal(myOrder(read(order('o_1', { items: [{ qty: 0 }, { qty: -2 }, { qty: 'x' }] })), 'me', now)?.pieces, 3);
   // The database hands a list back as an object when a line was removed.
-  assert.equal(myOrder([order('o_1', { items: { 0: { qty: 1 }, 2: { qty: 2 } } })], 'me', now)?.pieces, 3);
-  assert.equal(myOrder([order('o_1', { items: undefined })], 'me', now)?.pieces, 0);
+  assert.equal(myOrder(read(order('o_1', { items: { 0: { qty: 1 }, 2: { qty: 2 } } })), 'me', now)?.pieces, 3);
+  assert.equal(myOrder(read(order('o_1', { items: undefined })), 'me', now)?.pieces, 0);
+  // What is no line of an order is not counted as a dish.
+  assert.equal(myOrder(read(order('o_1', { items: [{ qty: 2 }, null, 'soup', 7] })), 'me', now)?.pieces, 2);
 });
 
 test('a total that is no amount is shown as none', () => {
-  assert.equal(myOrder([order('o_1', { total: undefined })], 'me', now)?.total, 0);
-  assert.equal(myOrder([order('o_1', { total: -5 })], 'me', now)?.total, 0);
+  assert.equal(myOrder(read(order('o_1', { total: undefined })), 'me', now)?.total, 0);
+  assert.equal(myOrder(read(order('o_1', { total: -5 })), 'me', now)?.total, 0);
+  assert.equal(myOrder(read(order('o_1', { total: 0 })), 'me', now)?.total, 0);
 });
 
 test('the time is the phone\'s own clock, two digits each', () => {
-  assert.equal(myOrder([order('o_1', { createdAt: at(9, 5) })], 'me', now)?.time, '09:05');
+  assert.equal(myOrder(read(order('o_1', { createdAt: at(9, 5) })), 'me', now)?.time, '09:05');
 });
 
 // ---- An address an admin typed ----

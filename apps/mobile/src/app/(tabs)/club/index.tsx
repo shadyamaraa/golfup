@@ -3,24 +3,25 @@
 // coaching, the members and the ranking; the club's news; and the four
 // services the club does not offer through the app yet.
 //
-// The hub itself is the app's own, and so is the menu it opens (14). What
-// else it leads to — an order, coaching, the members, the ranking — is still
-// V1's page, opened over the app, until each is rebuilt
-// (src/club/club-model.ts, CLUB_PAGES).
+// The hub itself is the app's own, and so are the menu it opens (14) and the
+// member's orders (15), a screen of this tab. What else it leads to —
+// coaching, the members, the ranking — is still V1's page, opened over the
+// app, until each is rebuilt (src/club/club-model.ts, CLUB_PAGES).
 import { useCallback, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { CLUB_PAGES, ORDER_WINDOW_MS, RESTAURANT, myOrder, newsRows, type NewsItem, type NewsRow, type Order } from '../../club/club-model';
-import { onNews, onOrdersSince } from '../../data/club';
-import { useSession } from '../../data/use-session';
-import { V1_URL, openV1, openWeb } from '../../data/web';
-import { t } from '../../i18n';
-import { money } from '../../i18n/money';
-import { color, font } from '../../theme/tokens';
-import { ChartIcon, ChevronRightIcon, ClubIcon, CoachIcon, ExternalIcon, MembersIcon } from '../../ui/icons';
-import { Button, TabHeader, Tag, Tile } from '../../ui/kit';
-import { NavRow } from '../../ui/rows';
-import { UNDER_BAR } from '../../ui/tab-bar-model';
+import { CLUB_PAGES, ORDER_WINDOW_MS, RESTAURANT, myOrder, newsRows, type NewsItem, type NewsRow } from '../../../club/club-model';
+import { onNews } from '../../../data/club';
+import { onOrdersSince } from '../../../data/orders';
+import { useSession } from '../../../data/use-session';
+import { V1_URL, openV1, openWeb } from '../../../data/web';
+import { t } from '../../../i18n';
+import { money } from '../../../i18n/money';
+import { color, font } from '../../../theme/tokens';
+import { ChartIcon, ChevronRightIcon, ClubIcon, CoachIcon, ExternalIcon, MembersIcon } from '../../../ui/icons';
+import { Button, TabHeader, Tag, Tile } from '../../../ui/kit';
+import { NavRow } from '../../../ui/rows';
+import { UNDER_BAR } from '../../../ui/tab-bar-model';
 
 // The services V1's page lists as «Тун удахгүй»: named, and not to be pressed.
 const SOON = [
@@ -35,8 +36,9 @@ export default function Club() {
   const memberId = member?.id || '';
   const router = useRouter();
   const [news, setNews] = useState<NewsItem[] | null>(null);
-  // The orders of the last hours, with the moment they were read: «still on its way» is told by that clock.
-  const [orders, setOrders] = useState<{ at: number; list: Order[] }>({ at: 0, list: [] });
+  // The orders of the last hours as the database handed them over, with the moment they were read: «still on its
+  // way» is told by that clock.
+  const [orders, setOrders] = useState<{ at: number; raw: unknown }>({ at: 0, raw: null });
 
   // Both are read only while the hub is looked at: an order's state changes
   // by the minute while it is cooked, and nobody is told when the member is
@@ -44,12 +46,12 @@ export default function Club() {
   useFocusEffect(useCallback(() => {
     const offNews = onNews(setNews);
     const offOrders = memberId
-      ? onOrdersSince(Date.now() - ORDER_WINDOW_MS, (list) => setOrders({ at: Date.now(), list }))
+      ? onOrdersSince(Date.now() - ORDER_WINDOW_MS, (raw) => setOrders({ at: Date.now(), raw }))
       : undefined;
     return () => { offNews(); offOrders?.(); };
   }, [memberId]));
 
-  const order = useMemo(() => myOrder(orders.list, memberId, orders.at), [orders, memberId]);
+  const order = useMemo(() => myOrder(orders.raw, memberId, orders.at), [orders, memberId]);
   const rows = useMemo(() => (news ? newsRows(news, V1_URL) : null), [news]);
 
   const orderLine = order
@@ -77,7 +79,7 @@ export default function Club() {
           <Pressable
             accessibilityRole="link"
             accessibilityLabel={[t('myOrders'), stage, orderLine].filter(Boolean).join(', ')}
-            onPress={() => openV1(order ? order.path : CLUB_PAGES.orders)}
+            onPress={() => router.push('/club/orders')}
             style={({ pressed }) => [s.order, order && s.orderOn, pressed && { opacity: 0.6 }]}
           >
             <View style={{ flex: 1, minWidth: 0 }}>

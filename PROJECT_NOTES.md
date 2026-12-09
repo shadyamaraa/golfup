@@ -199,13 +199,15 @@ Everything is in `docs/course-map.md`.
   flight's page and a card over it, `/tournament-flight/[id]` and
   `/tournament-card/[id]`), a match's score entry (`/match-score/[id]`),
   the club hub (the «Клуб» tab), the restaurant's menu and the step that
-  sends an order (`/menu`, `/checkout`), Account and the member's notices
+  sends an order (`/menu`, `/checkout`), the member's food orders and an
+  order's own page (`/club/orders`, `/club/orders/[id]`, read only),
+  Account and the member's notices
   (`/account/notices`). The other formats' score entry and cards, the
   printable cards, what a tournament's page leads to (a flight's sheet to
   print, the results as a sheet to print and a picture), and
-  everything the hub and Account lead to but the menu and the notices (an
-  order, coaching, the members, the statistics, the profile and its form,
-  the admin console) still open V1's page — the table is in
+  everything the hub and Account lead to but the menu, the member's orders
+  and the notices (coaching, the members, the statistics, the profile and
+  its form, the admin console) still open V1's page — the table is in
   `apps/mobile/README.md`.
 - Who is in a game is one set of rules, `packages/core/src/game-roster.js`:
   a joiner takes the first flight with room, else the end of the waiting
@@ -548,11 +550,35 @@ Everything is in `docs/course-map.md`.
   separate one. A V2 screen reads its words when it is drawn, so the root
   layout draws every screen again when the language changes
   (`apps/mobile/README.md`, «The language»).
-- V2's club hub reads the member's food order by key, from twelve hours
+- V2's club hub reads the member's food order by key, from sixty hours
   back (`orders/` keys are `o_<ms>_…`), and only while the hub is looked
   at — never the whole `orders/` list, which V1's «Миний захиалга» reads.
   One member's orders alone would need an index on `createdBy`: a rules
   change, not made.
+- A member's food orders in V2 go by
+  `packages/core/src/member-orders.js`: whose an order is and the order
+  they come in, an order as far as it can be read, where it stands and
+  its four steps, whether it is still on its way, and how far back a read
+  of `orders/` reaches — V1's two pages (`src/app.js`: `renderMyOrders`,
+  `orderStatusChip`, `renderOrderDetail`) and the lines of V1's store
+  they go through (`src/store.js`: `onOrdersChanged`, `onOrderChanged`),
+  written out apart from any screen. V1's pages still run on their own
+  lines: change one, change the other — `scripts/test-member-orders.mjs`
+  keeps V1's lines beside the file, and fails when V1's two files no
+  longer have them. V2 parts from V1 on purpose in seven places, which
+  the head of the file names (`apps/mobile/README.md`, «The member's
+  orders», has them with the screens' own): an order is known by the key
+  it is kept under; it is read as far as it can be; of two made the same
+  moment the later key comes first; a time asked for is read only where
+  it is one; an order is «on its way» — with the kitchen, or waiting to
+  be paid for — for twelve hours after it was made or after the time it
+  was asked for, and history after that; an order's page is the member's
+  own order's; and the orders are read from the newest back, five hundred
+  at first and twice as many each time earlier ones are asked for, to
+  eight thousand (`apps/mobile/src/data/orders.ts`). The hub's row and
+  the list go by the one rule for «on its way» (`isOnWay`). Both screens
+  only read, and only while they are looked at; the restaurant's real
+  orders were not read while they were built.
 - Ordering food in V2 goes by `packages/core/src/food-order.js`: the
   menu's order and its categories, what a search looks through, a dish's
   words by language, what a cart holds and comes to, the games an order

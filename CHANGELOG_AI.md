@@ -1,5 +1,107 @@
 # CHANGELOG_AI.md
 
+## 2026-12-09 (V2: the member's orders, 15)
+
+«Миний захиалга» on the club hub, and on the checkout once an order is
+taken, opens the member's food orders in the V2 app now (`/club/orders`,
+under the «Клуб» tab): each order still on its way as a card on yellow —
+its four steps, when it was made, where the food is brought and when it is
+wanted, its dishes and what they come to — and the others as rows under
+«Түүх»; and «Дэлгэрэнгүй» or a row opens an order's own page
+(`/club/orders/[id]`). Until now both led to V1's pages. **Nothing is
+written by either screen**: the orders, and the restaurant's tables where
+an order names one, are only read, and only while a screen is looked at.
+No real order or table was read while it was built.
+
+- **`packages/core/src/member-orders.js`, new** — what V1's two pages do
+  (`src/app.js`: `renderMyOrders`, `orderStatusChip`, `renderOrderDetail`),
+  with the lines of V1's store they go through (`onOrdersChanged`,
+  `onOrderChanged`), apart from any screen: an order as far as it can be
+  read (`soundOrder`), the member's own among what was read and their
+  order (`memberOrders`, `memberOrder`), where an order stands and its
+  four steps (`orderStage`, `orderTrack`), how many dishes it is
+  (`orderPieces`), whether it is still on its way (`isOnWay`,
+  `splitOrders`), the moment a key and a kept time name (`keyMoment`,
+  `orderKeyFrom`, `pickupMoment`), and how far back a read reaches
+  (`ORDER_READS`, `widerRead`, `readReach`). **V1's pages and store are
+  not rewired** and behave as before.
+- **`scripts/test-member-orders.mjs`, new**, 37 tests, in `test:mp`: it
+  keeps V1's own lines as they stood on 2026-12-09 and holds the shared
+  file to them — whose an order is, the newest first, the three words for
+  where an order stands, the four steps, where the food is brought, a
+  line and the list's one line of dishes — and then shows each place
+  where the file parts from V1. Its first test reads V1's two files and
+  fails when one of those lines is no longer in them.
+- **Where the shared rule parts from V1's pages, on purpose** (the head of
+  the file names the seven): an order is known by the key it is kept
+  under; an order is read as far as it can be — a line with no name is
+  still a line, a count that is none reads as one, a total that is no
+  amount is not shown as nought; of two orders made the same moment the
+  later key comes first; a time the food was asked for is read only where
+  it is one; an order is «on its way» — with the kitchen, or waiting to be
+  paid for — for twelve hours after it was made, or after the time it was
+  asked for where that is later, and history after that; an order's page
+  is the member's own order's; and the orders are read from the newest
+  back, five hundred at first and twice as many each time earlier ones
+  are asked for, to eight thousand.
+- **In the app** (`apps/mobile`): `src/club/orders-model.ts`, new —
+  everything the two screens show, worked out from what was read, the
+  member, the tables and the clock alone; 22 tests.
+  `src/club/orders-screen.tsx`, new — the list; `order-screen.tsx`, new —
+  an order's page; `order-parts.tsx`, new — an order's card and a row of
+  the history. `src/data/orders.ts`, new — the three reads of `orders/`:
+  the newest so many, the last hours' (moved here from `data/club.ts`),
+  and one by its key. `src/app/(tabs)/club/`: the tab is a stack of its
+  own now — `_layout.tsx`, new; `index.tsx`, the hub (`club.tsx` until
+  now); `orders/index.tsx` and `orders/[id].tsx`, new. `src/i18n/dates.ts`:
+  the day of a moment in words (`plainDay`), which `clockOrDay` now goes
+  through. Twenty-one new words in both languages.
+- **The pages that lead to it**: the hub's «Миний захиалга» row and the
+  checkout's «Миний захиалга» (`src/food/checkout-screen.tsx`) open the
+  list — where the order on its way is the card on top — instead of that
+  order's page in V1 (`CLUB_PAGES` in `src/club/club-model.ts` no longer
+  names V1's orders).
+- **The hub's order row goes by the same rule** (`myOrder` in
+  `src/club/club-model.ts`, on `memberOrders` and `splitOrders`): what is
+  «on its way» is said once, for the row and the list alike. The hub now
+  reads sixty hours back, where it read twelve — as far back as an order
+  made in the app can still be on its way, since one asked for tomorrow
+  evening is on its way until the morning after — and an order asked for
+  a later time stays on the row until twelve hours after that time.
+- **The app's own choices** (each is in `apps/mobile/README.md`, «The
+  member's orders (15)», with the rest): the orders on their way stand
+  apart as cards, as the design draws them, and several are a card each;
+  a read that comes back full says from which day it shows and offers
+  «Өмнөх захиалгууд»; «Танд захиалга алга байна» is said only when every
+  order was read; the moment an order was made and the time the food is
+  wanted are said in words («Өнөөдөр · 12:40», «Маргааш · 07:30»); the
+  table is named where the restaurant's tables still have it; an order's
+  page says how it is paid for; an address that names no key, a key that
+  keeps no order and an order somebody else made all read «Захиалга
+  олдсонгүй.»; back from an order's page leads to the list, and from the
+  list to the hub.
+- **Not in it**: cancelling an order and ordering the same again (neither
+  is in V1); the game an order was made for; paying a waiting order by
+  QPay. The questions for the owner are in `TASKS.md` («V2, the member's
+  orders»), and what was found in V1's pages on the way in «V1 food
+  orders, found while V2's were built».
+- **Checked**: `npm run test:mp` (1365 tests) and the app's `npm test`
+  (709), `tsc`, lint, V1's build and the Android bundle. Lines of the rule
+  changed on purpose, one at a time: the tests caught 166 of 166, and nine
+  more changes were shown to give the same answers; of the app's model,
+  149 of 149. In a browser with stand-in data: sixteen sets of stand-in
+  orders and reads that fail, never answer or answer late, 121 states at
+  390, 360 and 320 points wide in both languages, 726 pictures; the three
+  widths agree state by state on every word, every address and every read;
+  no page of V1 was opened and nothing was written but by the checkout's
+  own runs. Before and after, 783 pictures of the food menu, the checkout
+  and the screens around them: 705 the same, 72 a spinner's turn or a few
+  pixels of a picture, and six the step's own change — the checkout's
+  «Миний захиалга», which opens the app's list now. And the rule and the
+  screens' model went through orders with one place wrong, as the member
+  and as another: 485,016 readings: none stopped, none ran without an end.
+  **Not seen on a phone; no real order was read.**
+
 ## 2026-12-09 (V2: the food menu and the checkout, 14, 14b)
 
 «Хоолны цэс» on the club hub and «Хоол захиалах» on a game's page open

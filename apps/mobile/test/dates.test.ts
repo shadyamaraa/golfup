@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { briefDay, clockOrDay, dayRange, daysAway, dayHeading, dayLine, nthDay, pastDayLine, shortDay } from '../src/i18n/dates.ts';
+import { briefDay, clockOrDay, dayRange, daysAway, dayHeading, dayLine, nthDay, pastDayLine, plainDay, shortDay } from '../src/i18n/dates.ts';
 
 const words = { today: 'Өнөөдөр', tomorrow: 'Маргааш' };
 const now = new Date('2026-05-15T08:00:00');   // a Friday
@@ -135,4 +135,24 @@ test('when something last changed, in English', () => {
 
 test('what is no moment is not written at all', () => {
   for (const no of [undefined, null, '', '2026-05-15', 0, -1, NaN, Infinity, 9e15, {}, []]) assert.equal(clockOrDay(no, now), '', String(no));
+});
+
+test('the day of a moment: the day itself, today too, and the year with it when that is another', () => {
+  const at = (s: string) => new Date(s).getTime();
+  // Today is a day like any other here: the word for it is the caller's to say.
+  assert.equal(plainDay(at('2026-05-15T07:05:00'), now), '5-р сарын 15');
+  assert.equal(plainDay(at('2026-05-14T23:59:00'), now), '5-р сарын 14');
+  assert.equal(plainDay(at('2026-01-01T00:00:00'), now), '1-р сарын 1');
+  assert.equal(plainDay(at('2026-12-31T23:59:00'), now), '12-р сарын 31');
+  // The same day of another year carries the year, before or after this one.
+  assert.equal(plainDay(at('2025-05-15T07:05:00'), now), '2025 оны 5-р сарын 15');
+  assert.equal(plainDay(at('2025-12-31T23:59:00'), now), '2025 оны 12-р сарын 31');
+  assert.equal(plainDay(at('2027-01-01T00:00:00'), now), '2027 оны 1-р сарын 1');
+  assert.equal(plainDay(at('2026-05-14T23:59:00'), now, 'en'), 'May 14');
+  assert.equal(plainDay(at('2025-12-31T23:59:00'), now, 'en'), 'Dec 31, 2025');
+  // Where it is not today, the last change is said by the same words.
+  for (const day of ['2026-05-14T23:59:00', '2026-04-15T07:05:00', '2025-05-15T07:05:00']) {
+    for (const lang of ['mn', 'en'] as const) assert.equal(clockOrDay(at(day), now, lang), plainDay(at(day), now, lang), `${day} ${lang}`);
+  }
+  for (const no of [undefined, null, '', '2026-05-15', 0, -1, NaN, Infinity, 9e15, {}, []]) assert.equal(plainDay(no, now), '', String(no));
 });

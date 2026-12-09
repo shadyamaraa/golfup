@@ -98,17 +98,20 @@
 - [ ] V2, the club hub and Account — for the owner to decide (2026-12-07;
       see `apps/mobile/README.md`, «The club hub», «Account», «The
       language»):
-      - **The rows open V1's pages for now**: an order, coaching, the
-        members, the statistics, the profile and its form. Each becomes
-        a screen of the app when it is rebuilt.
+      - **The rows open V1's pages for now**: coaching, the members, the
+        statistics, the profile and its form. Each becomes a screen of
+        the app when it is rebuilt.
       - «Хоолны цэс» opens the app's own menu (14) since 2026-12-09: see
         the entry «V2, the food menu and the checkout» below.
+      - «Миний захиалга» opens the app's own orders (15) since
+        2026-12-09: see the entry «V2, the member's orders» below.
       - «Мэдэгдэл» opens the app's own notices (02) since 2026-12-07:
         see the entry below.
-      - The member's order is read by key, from twelve hours back: no
-        index is needed, but everyone's orders of those hours come down
-        and the app keeps the member's own. One member's orders alone
-        need an index on `orders` by `createdBy` — a change to
+      - The member's order is read by key, from sixty hours back (twelve
+        until 2026-12-09; the entry «V2, the member's orders» says why):
+        no index is needed, but the club's orders of those hours come
+        down and the app keeps the member's own. One member's orders
+        alone need an index on `orders` by `createdBy` — a change to
         `database.rules.json`, which waits for a yes.
       - «148 гишүүн» on the members row is not shown: it means reading
         the whole members list each time, or a counter the server keeps
@@ -854,8 +857,9 @@
         back. Right?
       - **After the order** the step reads it back, and «Хаах» leads to
         where the menu was opened from; «Миний захиалга» there opens
-        V1's page of the order until the app has its own (15). V1 goes
-        to the game's page, or home, at once. As it should be?
+        the member's orders in the app (15, since 2026-12-09), with the
+        order just made on top. V1 goes to the game's page, or home, at
+        once. As it should be?
       - **The game the food is for** is a field on the menu, also when
         the menu is opened from a game's page — that game is chosen, and
         the member may choose another of theirs, or none. The game is
@@ -897,6 +901,68 @@
       - On a real phone, still to try: all of it — no real order has
         been sent from the app. What to look at first is listed at the
         end of the README's section.
+- [ ] V2, the member's orders — for the owner to decide (2026-12-09; see
+      `apps/mobile/README.md`, «The member's orders»). Two screens under
+      the «Клуб» tab, read only: nothing is written by either.
+      - **How far back the list reads.** The newest five hundred orders
+        of the club are read and the member's own kept; where that is
+        not every order there is, the list says from which day it shows
+        and «Өмнөх захиалгууд» reads twice as many, up to eight
+        thousand. How many orders does the restaurant take in a day? At
+        fifty a day five hundred is ten days: a member who orders once a
+        month would see «Энэ хугацаанд таны захиалга алга.» and the
+        button first.
+      - **One member's orders alone** need an index on `orders` by
+        `createdBy` — a change to `database.rules.json`, the same one
+        the hub's row waits for. With it the list reads the member's own
+        orders, all of them, and the period and the button go. Prepare
+        it?
+      - **Twelve hours on its way.** An order the kitchen has, or one
+        waiting to be paid for, is on yellow for twelve hours after it
+        was made — or after the time the food was asked for, where that
+        is later — and is history after that, under the word its record
+        still says («Төлөгдсөн»). V1 has one list and no such rule. Does
+        the kitchen close every order on its screen? If some are left
+        open, is twelve hours the right length?
+      - **The second step reads «Төлөгдсөн» with a tick** as soon as the
+        kitchen has the order, also when it is to be paid for at the
+        clubhouse: V1's record says `paid` for both, and V1's page shows
+        the same. Leave it, or another word for an order still to be
+        paid for at the clubhouse?
+      - **An order asked for a later time** stands at «Бэлдэж байна»
+        from the moment it is made, as in V1, though the kitchen holds
+        it until its time. A word of its own for that («Товлосон»)?
+      - **Cancelling an order, and ordering the same again**: neither is
+        in V1, and neither is in the app. Wanted? Cancelling needs the
+        kitchen's side too: its screen would have to take the order off.
+      - **A state the app does not know** reads «Хүлээгдэж байна», as
+        V1's chip does, and such an order is not on its way. If the
+        kitchen ever writes another state («cancelled»), its word has to
+        come with it.
+      - **«Дэлгэрэнгүй»** opens the order's own page: the card again,
+        and under it who the order is for, the phone number, how it is
+        paid for and the note. Enough — or should the page hold more
+        (the game the food was for, a way to call the restaurant)?
+      - **The game an order was made for** is kept on the order and
+        shown nowhere, in V1 or in the app. Show it?
+      - **The dishes' names** are shown as they were saved, which is in
+        Mongolian, also for a member who reads English. Enough?
+      - **The hub's row and the checkout's «Миний захиалга» open the
+        list**, where the order on its way is the card on top; before,
+        they opened that one order's page in V1. As it should be?
+      - **The hub looks sixty hours back** for its row, as far back as
+        an order made in the app can still be on its way. An order made
+        in V1 for a day further off stays on yellow in the list and
+        leaves the hub's row after those hours. Enough?
+      - **A wider read that fails** says so, and the list stays as it
+        was last read until «Өмнөх захиалгууд» is pressed again. Enough?
+      - **Where words do not fit.** A long answer on a card takes a
+        second line and is cut after it; a dish's name gives way to its
+        count and its sum; on a narrow phone «Бэлдэж байна» stands on
+        two lines. Best decided after a try on a real phone.
+      - On a real phone, still to try: all of it — no real order has
+        been read by the app's list. What to look at first is listed at
+        the end of the README's section.
 - [ ] V2: the pages on games and the notices still take a record as they
       find it (2026-12-08). A tournament is read soundly where the app
       takes it in (`apps/mobile/README.md`, «How a tournament is read»):
@@ -1257,6 +1323,21 @@
         so such a dish is not on its menu.
       - A menu cut into any number of categories has a tab for each. V2
         has sixty at most.
+- [ ] V1 food orders, found while V2's were built (2026-12-09; V1 left as
+      it is). Decide whether V1 follows V2
+      (`scripts/test-member-orders.mjs` keeps V1's own lines):
+      - «Миний захиалга» reads every order the club has ever had when it
+        opens, and sorts and draws them all again whenever any order
+        changes while it is open. It grows with the restaurant's
+        history. V2 reads the newest so many.
+      - An order's page shows the time the food was asked for as it is
+        kept («2026-05-16T07:30»), does not say when the order was made
+        or how it is paid for, and names «Ресторанд ширээ» without the
+        table. V2 says each.
+      - «Захиалга олдсонгүй.» is written into the page: a member who
+        reads English or Korean gets it in Mongolian.
+      - An order with no total reads «0₮» in the list and on its page.
+        V2 shows «–».
 - [ ] V1 booking money, found while V2's was built (2026-12-07; V1 left
       as it is). Decide whether V1 follows V2:
       - V1 asks the club again two and a half seconds after the number

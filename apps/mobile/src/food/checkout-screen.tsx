@@ -22,12 +22,10 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ORDER_TEXT, customerOf, newOrder, newOrderId } from '@ubgolf/core/food-order';
 import { isKey } from '@ubgolf/core/matchplay';
-import { CLUB_PAGES } from '../club/club-model';
 import { Choice, Choices, MainButton, Named, PickField, SideButton, Trouble } from '../create/parts';
 import { connectedWithin } from '../data/connection';
 import { onMenu, onTables, saveOrder, type OrderRecord } from '../data/food';
 import { useSession } from '../data/use-session';
-import { openV1 } from '../data/web';
 import { getLang, t } from '../i18n';
 import { money } from '../i18n/money';
 import { color, font, radius, touch } from '../theme/tokens';
@@ -122,6 +120,17 @@ export default function CheckoutScreen() {
     left.current = true;
     if (router.canDismiss()) router.dismiss(2); else router.replace('/club');
   };
+  /** Out of ordering, and on to the member's orders (15), where the order just made is on its way. */
+  const toOrders = () => {
+    if (left.current) return;
+    left.current = true;
+    if (router.canDismiss()) {
+      router.dismiss(2);
+      router.push('/club/orders', { withAnchor: true });
+    } else {
+      router.replace('/club/orders');
+    }
+  };
 
   // With nothing in the cart there is nothing to check out: the menu is where a cart is filled (V1: the same).
   const nothing = cart.length === 0 && !sent;
@@ -214,7 +223,7 @@ export default function CheckoutScreen() {
           </View>
           <Summary title={sent.title} lines={sent.lines} total={sent.total} />
           <Tile style={s.rows}>
-            <NavRow first title={t('myOrders')} onPress={() => openV1(`${CLUB_PAGES.orders}/${sent.id}`)} />
+            <NavRow first title={t('myOrders')} onPress={toOrders} />
           </Tile>
         </ScrollView>
         <View style={[s.bottom, { paddingBottom: 12 + insets.bottom }]}>

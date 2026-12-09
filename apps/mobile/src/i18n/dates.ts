@@ -106,15 +106,30 @@ export function dayRange(start: string | undefined, end: string | undefined, lan
  * what is no moment.
  */
 export function clockOrDay(ms: unknown, now: Date, lang: Lang = 'mn'): string {
-  if (typeof ms !== 'number' || !Number.isFinite(ms) || ms <= 0) return '';
-  const d = new Date(ms);
-  if (isNaN(d.getTime())) return '';
+  const d = momentOf(ms);
+  if (!d) return '';
   const two = (n: number) => String(n).padStart(2, '0');
-  if (d.getFullYear() !== now.getFullYear()) {
-    return lang === 'en' ? `${monthDay(d, lang)}, ${d.getFullYear()}` : `${d.getFullYear()} оны ${monthDay(d, lang)}`;
-  }
-  const today = d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
-  return today ? `${two(d.getHours())}:${two(d.getMinutes())}` : monthDay(d, lang);
+  const today = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  return today ? `${two(d.getHours())}:${two(d.getMinutes())}` : plainDay(ms, now, lang);
+}
+
+/**
+ * The day of a moment, in words: «5-р сарын 14», and the year with it when
+ * that is another one («2025 оны 5-р сарын 14»; "May 14, 2025"). '' for what
+ * is no moment.
+ */
+export function plainDay(ms: unknown, now: Date, lang: Lang = 'mn'): string {
+  const d = momentOf(ms);
+  if (!d) return '';
+  if (d.getFullYear() === now.getFullYear()) return monthDay(d, lang);
+  return lang === 'en' ? `${monthDay(d, lang)}, ${d.getFullYear()}` : `${d.getFullYear()} оны ${monthDay(d, lang)}`;
+}
+
+/** A moment as a day of the calendar, or null for what is none. */
+function momentOf(ms: unknown): Date | null {
+  if (typeof ms !== 'number' || !Number.isFinite(ms) || ms <= 0) return null;
+  const d = new Date(ms);
+  return isNaN(d.getTime()) ? null : d;
 }
 
 // «дэх» after a number said with front vowels — нэг, дөрөв, ес, and the tens

@@ -2,16 +2,17 @@
 // so it can be tested without a phone: the member's own food order that is
 // still on its way, and the club's news.
 //
-// The menu is the app's own (14: src/food). The other parts the hub leads
-// to — the orders, coaching, the members, the ranking — are still V1's pages
-// (CLUB_PAGES); each becomes a screen of the app when it is rebuilt.
+// The menu is the app's own (14: src/food), and so are the member's orders
+// (15: orders-model.ts). The other parts the hub leads to — coaching, the
+// members, the ranking — are still V1's pages (CLUB_PAGES); each becomes a
+// screen of the app when it is rebuilt.
+import { ON_WAY_BACK_MS, memberOrders, orderPieces, splitOrders } from '@ubgolf/core/member-orders';
 
 /** The restaurant the menu is, named as V1's services page names it. */
 export const RESTAURANT = 'Mt. Bogd restaurant';
 
 /** V1's page for each part of the hub, until the app has its own. */
 export const CLUB_PAGES = {
-  orders: '/orders',
   coaching: '/coaching',
   members: '/users',
   // V1's statistics page carries the eagles and birdies and leads on to the ranking.
@@ -20,38 +21,12 @@ export const CLUB_PAGES = {
 
 // ---- The member's food order ----
 
-export type OrderItem = { itemId?: string; name?: string; price?: number; qty?: number };
-
-/** A food order as V1's checkout saves it (orders/{id}); only what the hub reads is named. */
-export type Order = {
-  id: string;
-  createdBy?: string | null;
-  status?: string;            // 'pending' (QPay not paid yet), 'paid' (the kitchen has it), 'completed'
-  createdAt?: number;
-  total?: number;
-  items?: OrderItem[] | Record<string, OrderItem>;
-  [k: string]: unknown;
-};
-
 /**
- * How far back the hub looks for an order still on its way. An order is
- * made and served within the day, so half a day covers a morning order for
- * the evening; one left open longer than that was forgotten, not cooking.
+ * How far back the hub looks for an order still on its way: as far back as
+ * one can have been made in the app (@ubgolf/core/member-orders). The hub
+ * reads the orders made since then, and never the whole list.
  */
-export const ORDER_WINDOW_MS = 12 * 60 * 60 * 1000;
-
-// An order made a moment ago on another device, whose clock runs a little
-// ahead of this phone's, is still this member's order.
-const CLOCK_SLACK_MS = 5 * 60 * 1000;
-
-/**
- * Orders are saved under 'o_<when, in ms>_<four letters>' (V1's store), so
- * a key is also a time. This is the lowest key an order made at `ms` or
- * later can have: the hub reads from here on, and never the whole list.
- */
-export function orderKeyFrom(ms: number): string {
-  return `o_${Math.max(0, Math.floor(ms))}`;
-}
+export const ORDER_WINDOW_MS = ON_WAY_BACK_MS;
 
 export type OrderStage = 'pending' | 'preparing';
 
@@ -63,12 +38,7 @@ export type MyOrder = {
   pieces: number;
   total: number;
   stage: OrderStage;
-  /** V1's page for it: the order itself, or the list when several are on their way. */
-  path: string;
 };
-
-const listOf = <T,>(v: T[] | Record<string, T> | undefined | null): T[] =>
-  (Array.isArray(v) ? v : Object.values(v && typeof v === 'object' ? v : {}));
 
 const clock = (ms: number) => {
   const d = new Date(ms);
@@ -76,35 +46,25 @@ const clock = (ms: number) => {
   return `${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
-const stageOf = (status: unknown): OrderStage | null =>
-  (status === 'paid' ? 'preparing' : status === 'pending' ? 'pending' : null);
-
 /**
  * The member's order that is still on its way — paid and with the kitchen,
- * or waiting for its QPay payment — the newest when there are several.
- * null when there is none: nothing served, nothing of anyone else's, and
- * nothing older than the window.
+ * or waiting for its payment — the newest when there are several, from what
+ * a read of the last hours' orders handed over. null when there is none:
+ * nothing served, nothing of anyone else's, and nothing left open too long.
+ * What «on its way» is, the list of the member's orders goes by too
+ * (@ubgolf/core/member-orders: isOnWay).
  */
-export function myOrder(orders: Order[], memberId: string, now: number): MyOrder | null {
-  if (!memberId) return null;
-  const mine = orders
-    .filter(o => o && o.id && o.createdBy === memberId && stageOf(o.status))
-    .filter(o => typeof o.createdAt === 'number' && o.createdAt - now <= CLOCK_SLACK_MS && now - o.createdAt <= ORDER_WINDOW_MS)
-    .sort((a, b) => (b.createdAt! - a.createdAt!) || (a.id < b.id ? 1 : -1));
-  const first = mine[0];
+export function myOrder(raw: unknown, memberId: string, now: number): MyOrder | null {
+  type Sound = { id: string; status: string | null; createdAt: number; total: number | null };
+  const { onWay } = splitOrders(memberOrders(raw, memberId), now) as { onWay: Sound[] };
+  const first = onWay[0];
   if (!first) return null;
-  const pieces = listOf(first.items).reduce((sum, item) => {
-    const qty = Number(item?.qty);
-    return sum + (Number.isFinite(qty) && qty > 0 ? Math.floor(qty) : 1);
-  }, 0);
-  const total = Number(first.total);
   return {
     id: first.id,
-    time: clock(first.createdAt!),
-    pieces,
-    total: Number.isFinite(total) && total > 0 ? total : 0,
-    stage: stageOf(first.status)!,
-    path: mine.length === 1 ? `${CLUB_PAGES.orders}/${first.id}` : CLUB_PAGES.orders,
+    time: clock(first.createdAt),
+    pieces: orderPieces(first) as number,
+    total: first.total !== null && first.total > 0 ? first.total : 0,
+    stage: first.status === 'paid' ? 'preparing' : 'pending',
   };
 }
 
