@@ -1,5 +1,140 @@
 # CHANGELOG_AI.md
 
+## 2026-12-09 (V2: a match's score entry, 11)
+
+«Оноо оруулах» on the pages of a match-play tournament opens score entry
+in the V2 app now (`/match-score/[id]`): a match's holes, entered by its
+players — which side took each, or that it was halved — with the two sides
+and how the match stands, the changes that wait for the consent of whoever
+entered a hole, the holes to step back to and correct, the last hole taken
+away, the match stopped for a while, and a cup's score along the bottom
+edge with the other matches behind it. Until now the button led to V1's
+scorer. **What the screen writes is real**: a hole's result with who
+entered it, a request and its answer, a match stopped, a line of the log
+of who entered what and — from an admin's phone — when the tournament was
+last changed, each where V1's store writes it; and the phone's entry in
+the club's list of devices. **The hole that decides a match has its result
+sent by the server to every member who asked for the tournament's
+notices.** No real tournament was read or written while it was built, and
+no real phone was listed.
+
+- **`packages/core/src/match-score.js`, new** — what V1's scorer does
+  (`src/matchplay-score.js`: `renderScorerPage`), with the lines of V1's
+  store it writes through, apart from any screen: who may come to enter a
+  match in a tournament at all (`scoresMatches`); everything the screen
+  reads (`matchScoreEntry`: who may enter the match and from when, the
+  hole it is on and the holes that may be opened, the strokes a side
+  receives, the requests that wait and what the reader may do with each);
+  what a tap on one of the three results writes (`tapHole`), what «undo»
+  takes away (`undoHole`), an answer to a request (`answerRequest`), a
+  request taken back (`withdrawRequest`), a match stopped or taken up
+  again (`pauseMatch`); and the places a step takes in the database, with
+  its line for the log (`matchWrites`). Who is up, when a match is over,
+  the wait for a tee time and whose consent a change asks stay
+  `matchplay.js`'s, which V1 reads too. **V1's page and store are not
+  rewired** and behave as before.
+- **`scripts/test-match-score.mjs`, new**, 23 tests, in `test:mp`: it runs
+  V1's page and V1's store as they are, reads back what the page drew and
+  what a tap left in the record, and holds the shared file to both — for
+  every stand-in tournament, every reader and several moments — and then
+  shows each place where the file parts from V1, with what V1 does there.
+  For that it has **`scripts/stand-in-firebase.mjs`, new** — a database
+  kept in the test's own process, answering what V1's store asks of the
+  three Firebase packages as the database and the SDK answer it (what a
+  null takes away, a list handed back as a list, the order of keys, a
+  listener told before a promise settles, what the SDK throws on) — and
+  **`scripts/stand-in-firebase-hooks.mjs`, new**, which puts it in their
+  place and lets no other part of Firebase be loaded in that process.
+  V1's store is built with the club's real settings: the test starts it
+  only once it has seen that the stand-in is what answers, and stops
+  otherwise. Nothing leaves the process.
+- **Where the shared rule parts from V1's page, on purpose** (the head of
+  the file names each): a tap names the hole it is for, and is taken only
+  while that hole is still one to enter; «undo», an answer, a taking back
+  and a stop name what they were made on in the same way; a tap that
+  would change nothing writes nothing; a hole is opened only as far as
+  the match goes; a request is approved only where its change could be
+  entered now; whoever asked for a change can take the request back; a
+  request is its member's own only where there is a member; what a record
+  should not hold is read past; only a match-play tournament's match is
+  entered; and the places of a step go in together.
+- **`packages/core/src/match-record.js`**: who entered each hole and the
+  changes that wait are read soundly too (`holeMeta`, `pending`) — an
+  entry that names nobody says nothing, and a request that asks for none
+  of the four things one can ask (`REQUESTS`) is no request.
+  `scripts/test-match-record.mjs`, 14 tests now.
+  `packages/core/src/tournament-match.js` hands on the tournament as it is
+  read (`mcRead`) and a match out of that reading (`mcMatchIn`), so that
+  score entry reads the record once.
+- **In the app** (`apps/mobile`): `src/score/match-score-model.ts`, new —
+  everything the screen shows and what a press writes, worked out from
+  the record, the member and the time alone; 25 tests.
+  `src/score/match-score-screen.tsx`, new — the screen;
+  `match-parts.tsx`, new — the band of a request, the strip of holes, the
+  three keys, «undo» and the stop; `match-sheets.tsx`, new — the hole
+  picker and the other matches; `use-rest.ts`, new — the keys' rest after
+  what they act on has changed. `src/data/match-scores.ts`, new — the
+  writes: the places of a step in one write, then the line for the log.
+  `src/app/match-score/[id].tsx`, new — the route, over the tabs.
+  `src/play/match-standing.tsx`, new — the two sides and the standing
+  between them, taken out of the match's page so that both screens draw
+  them with one piece (`Standing`, `SideMark`); the pale side's mark has a
+  line round it now, as the design draws it, on the match's page as well.
+  `src/play/match-model.ts` hands on what both screens read (`scoreOf`,
+  `MatchScore`, `lettersOf`, `sideName`, `legendOf`, `titleOf`, `MARK_KEY`,
+  `matchesN`); a match's way to score entry is the app's own route
+  (`matchScoreRoute`; `matchScorePath`, the way to V1's scorer, is gone).
+  `src/score/parts.tsx`: the band about what is not sent yet takes a
+  screen's own words (`SaveNote`). `src/ui/icons.tsx`: five marks
+  (`EvenIcon`, `UndoIcon`, `PauseIcon`, `ResumeIcon`, `WaitIcon`).
+  Twenty-seven new words in both languages.
+- **The pages that lead to it**: `src/play/match-view.tsx`,
+  `match-screen.tsx` — «Оноо оруулах» over the Match Center, on «Хуваарь»
+  and on a match's page opens the app's screen; a row of the other
+  matches can be drawn to read only (`MatchLine` with no `onOpen`).
+  `src/play/tournament-model.ts`, `tournament-screen.tsx` — opening a
+  match-play tournament's page lists the phone for whoever may come to
+  enter a match there (`mayScore`, by `scoresMatches`), as a stroke-play
+  tournament's does for its players.
+- **A match kept under any key has its «Оноо оруулах».** A match's key is
+  only compared with the keys the record has; while the button led to
+  V1's scorer, a match whose key an address of V1's could not carry had
+  none.
+- **The app's own choices** (each is in `apps/mobile/README.md`, «A
+  match's score entry (11)», with the rest): one step at a time, with no
+  connection as well; the keys rest for eight tenths of a second after
+  what they act on has changed; the head says the match's own tee time; a
+  hole with a change waiting keeps its result on the strip; the holes
+  wear the two teams' own letters; the handicaps stand under the sides'
+  names; «САМБАР» stands along the bottom edge with the other matches
+  behind it; a playoff past its own holes has no count in the head; a
+  side's long name is set a size down on its key, and the other side's
+  with it; when the tournament was last changed is asked of the database
+  from an admin's phone only; and the keys wait until the phone is known
+  to be listed.
+- **Not in it**: the hole's map; a way into a decided match, which V1 has
+  not either; V1's «Эрх хүсэх» for a phone that could not list itself.
+  The questions for the owner are in `TASKS.md` («V2, a match's score
+  entry»), and what was found in V1's scorer on the way in «V1 match
+  scorer, found while V2's was built».
+- **Checked**: `npm run test:mp` (1295 tests) and the app's `npm test`
+  (641), `tsc`, lint, V1's build and the Android bundle. Lines of the
+  rule changed on purpose, one at a time: the tests caught 193 of 193; of
+  the record's reading 27 of 27; of the app's model 189 of 192, the three
+  left changing nothing that can be seen (a request is never both the
+  reader's to answer and to take back; on an open page a hole on the
+  screen and keys to enter it are one condition; a list's key). In a
+  browser with stand-in data: thirteen tournaments, sixty states at 390,
+  360 and 320 points wide in both languages, 360 pictures; the rest and
+  the one step at a time by a script with the page's clock held still;
+  the ways in pressed on the Match Center, on «Хуваарь» and on a match's
+  page. The screens this step did not set out to change were pictured
+  before and after, 640 pictures: 568 the same, 68 with the line round the
+  pale side's mark on a match's page, four with a spinner caught at
+  another turn; what those pages said and wrote was the same but for the
+  phone's listing on a match-play tournament's page.
+  **Not seen on a phone.**
+
 ## 2026-12-09 (V2: a tournament's score entry, 10)
 
 «Оноо оруулах» on the pages of a stroke-play tournament opens score entry

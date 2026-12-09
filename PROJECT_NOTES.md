@@ -197,11 +197,11 @@ Everything is in `docs/course-map.md`.
   — a tournament's results (`/play/results/[id]`, read only), a
   stroke-play tournament's score entry (`/tournament-score/[id]`, with the
   flight's page and a card over it, `/tournament-flight/[id]` and
-  `/tournament-card/[id]`), the club hub (the «Клуб» tab), Account and the
-  member's notices (`/account/notices`). The other formats' score entry
-  and cards, the printable cards, what a tournament's page leads to (a
-  match's holes, a flight's sheet to print, the results as a sheet to
-  print and a picture), and
+  `/tournament-card/[id]`), a match's score entry (`/match-score/[id]`),
+  the club hub (the «Клуб» tab), Account and the member's notices
+  (`/account/notices`). The other formats' score entry and cards, the
+  printable cards, what a tournament's page leads to (a flight's sheet to
+  print, the results as a sheet to print and a picture), and
   everything the hub and Account lead to but the notices (the menu, an
   order, coaching, the members, the statistics, the profile and its form,
   the admin console) still open V1's page — the table is in
@@ -452,8 +452,46 @@ Everything is in `docs/course-map.md`.
   (`apps/mobile/src/data/tournament-scores.ts`). It keeps no round among
   a member's own and moves no handicap — V1's scorer does both for a
   finished card (`finalizeSpRoundIfComplete`), the app neither
-  (`TASKS.md`, «V2, a tournament's score entry»). A match's holes, the
-  sheet to print and other formats' cards are still V1's pages.
+  (`TASKS.md`, «V2, a tournament's score entry»). The sheet to print and
+  other formats' cards are still V1's pages.
+- V2's score entry of a match goes by `packages/core/src/match-score.js`:
+  who may enter a match's holes and from when, the hole the match is on
+  and the holes that may be opened to correct, what a tap on one of the
+  three results writes, what «undo» takes away, the changes that wait for
+  the consent of whoever entered a hole and who may answer them, a match
+  stopped for a while, and the places each step takes in the database —
+  V1's scorer (`src/matchplay-score.js`: `renderScorerPage`) and the lines
+  of V1's store it writes through (`src/store.js`: `saveTnMatchHole`,
+  `proposeTnHoleChange`, `resolveTnHoleChange`, `setTnMatchSuspended`),
+  written out apart from any screen. V1's page and store still run on
+  their own lines: change one, change the other —
+  `scripts/test-match-score.mjs` runs both beside the file. To do that it
+  starts V1's store over a database kept in the test's own process
+  (`scripts/stand-in-firebase.mjs`, put in the place of the three Firebase
+  packages by `scripts/stand-in-firebase-hooks.mjs`): V1's store is built
+  with the club's real settings, so the test starts it only once it has
+  seen that the stand-in is what answers, and stops otherwise. V2 parts
+  from V1 on purpose in ten places, which the head of the file names
+  (`apps/mobile/README.md`, «A match's score entry», has them with the
+  screen's own): every press names what it was made on — a tap its hole,
+  «undo» the hole it takes away, an answer the request as it stood, a stop
+  which way it goes — and is taken only while that holds; a tap that would
+  change nothing writes nothing; a hole is opened only as far as the match
+  goes; a request is approved only where its change could be entered now;
+  whoever asked can take a request back; a request is its member's own
+  only where there is a member; what a record should not hold is read
+  past; only a match-play tournament's match is entered; and the places of
+  a step go in together. Who is up, when a match is over, the wait for a
+  tee time and whose consent a change asks are `matchplay.js`'s, and a
+  match as a card is `tournament-match.js`'s, which V1 reads too: a change
+  there changes both apps. **The screen writes for real**, each thing
+  where V1's store writes it (`apps/mobile/src/data/match-scores.ts`): a
+  hole's result with who entered it, a request and its answer, a match
+  stopped, a line of the log of who entered what, and from an admin's
+  phone when the tournament was last changed. **And the server sends the
+  result of a match that a hole decides to every member who asked for the
+  tournament's notices** (`functions/index.js`: `mcupMatchFinished`): the
+  screen is never tried on a tournament that is being played.
 - The database takes a tournament's strokes from a device in the club's
   list of devices (`mpDevices`), so V2 lists the phone for the member who
   is signed in, as V1's store lists a browser (`src/store.js`:
@@ -470,8 +508,11 @@ Everything is in `docs/course-map.md`.
   while the app is open, a good answer is kept on the phone, and with no
   connection the kept one answers. **The entry is real**, and is written
   when the page of a stroke-play tournament is opened by a member who
-  plays in it, by an admin or by a marshal, and when score entry opens —
-  V1 writes it for every signed-in browser, on every page.
+  plays in it, by an admin or by a marshal; when the page of a match-play
+  tournament is opened by one who may come to enter a match there — a
+  player some match fields, a scorer some match was given to, an admin, a
+  marshal (`match-score.js`: `scoresMatches`); and when either score entry
+  opens — V1 writes it for every signed-in browser, on every page.
 - V2 reads a tournament's record soundly before any of its rules sees it,
   once, where the app takes it from the database
   (`apps/mobile/src/data/tournament-read.ts`):

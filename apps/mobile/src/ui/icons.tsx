@@ -86,6 +86,23 @@ export const PennantIcon = ({ size = 16, color }: P) => (
 export const ArrowRightIcon = ({ size = 20, color }: P) => (
   <Svg {...base(size)} aria-hidden><Path d="M5 12h14M13 6l6 6-6 6" {...line(color)} /></Svg>
 );
+// A match's score entry (11), as on the design canvas: the key of a halved hole, the last hole taken away, a match
+// stopped for a while and taken up again, and the mark of a hole a change is waiting on.
+export const EvenIcon = ({ size = 16, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M5 9h14M5 15h14" {...line(color, 2.5)} /></Svg>
+);
+export const UndoIcon = ({ size = 16, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M4 9h10a5 5 0 0 1 0 10H9" {...line(color)} /><Path d="M8 5 4 9l4 4" {...line(color)} /></Svg>
+);
+export const PauseIcon = ({ size = 16, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M9 6v12M15 6v12" {...line(color, 2.25)} /></Svg>
+);
+export const ResumeIcon = ({ size = 16, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M8 6v12l10-6z" {...line(color, 2.25)} /></Svg>
+);
+export const WaitIcon = ({ size = 12, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Circle cx={12} cy={12} r={9} {...line(color, 2.5)} /><Path d="M12 7v5l3 2" {...line(color, 2.5)} /></Svg>
+);
 // The club hub (13) and Account (22): what each row is, a row that leaves the app, the way out.
 export const CoachIcon = ({ size = 20, color }: P) => (
   <Svg {...base(size)} aria-hidden><Path d="M2.5 9.5 12 5l9.5 4.5L12 14 2.5 9.5z" {...line(color, 1.75)} /><Path d="M6.5 11.5V16c1.5 1.3 3.4 2 5.5 2s4-.7 5.5-2v-4.5" {...line(color, 1.75)} /><Path d="M21.5 9.5V15" {...line(color, 1.75)} /></Svg>

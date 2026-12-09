@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { Tournament } from '../src/data/tournaments.ts';
 import { setLang, t } from '../src/i18n/index.ts';
 import {
-  SOON_SHOWN, cupHistory, formatName, matchAsk, matchPage, matchRoute, matchSchedule, matchScorePath, matchTab, sessionLabel,
+  SOON_SHOWN, cupHistory, formatName, matchAsk, matchPage, matchRoute, matchSchedule, matchScoreRoute, matchTab, sessionLabel,
   type MatchPage, type MatchRow, type MatchTab, type RowSide,
 } from '../src/play/match-model.ts';
 import type { PageViewer } from '../src/play/tournament-model.ts';
@@ -18,6 +18,9 @@ const TEM = { id: 'u_tem' };
 const NOBODY = { id: 'u_none' };
 const ADMIN = { id: 'u_adm', role: 'admin' };
 const MARSHAL = { id: 'u_mar', role: 'marshal' };
+
+/** The way to a match's score entry in the app (11), as a page hands it on. */
+const door = (mid: string, opens: string | null = null, id = 'tn_cup') => ({ route: { pathname: '/match-score/[id]', params: { id, mid } }, opens });
 
 // A match as its holes decide it: one side takes the first ten of eighteen, 10 & 8; or every hole is shared, and so is the point.
 const TAKEN = (side: 'a' | 'b') => Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i + 1, side]));
@@ -168,25 +171,25 @@ test('a session’s line: the day counted from the first, and the format; the pl
 test('a match’s page in the app, what its address asks for, and where its holes are entered', () => {
   assert.deepEqual(matchRoute('tn_cup', 'm3'), { pathname: '/play/match/[id]', params: { id: 'tn_cup', mid: 'm3' } });
   assert.deepEqual(matchAsk({ id: 'tn_cup', mid: 'm3' }), { id: 'tn_cup', matchId: 'm3' });
-  assert.equal(matchScorePath('tn_cup', 'm3'), '/score/tn_cup/m3');
-  // A key V1 never made, but the database allows: a page opens by it — it is only ever compared with the keys the
-  // tournament has — and it goes into an address of the site only where it can stand in one as it is.
-  assert.deepEqual(matchRoute('tn_cup', 'match 3'), { pathname: '/play/match/[id]', params: { id: 'tn_cup', mid: 'match 3' } });
-  assert.equal(matchScorePath('tn_cup', 'match 3'), null);
-  assert.equal(matchScorePath('tn_cup', 'a+b'), '/score/tn_cup/a+b');
-  for (const key of ['', 'a/b', '../x', 'm?x=1', 'm#1', 'x'.repeat(201), 7, null, undefined, ['m3']]) {
-    assert.equal(matchScorePath('tn_cup', key), null, String(key));
+  assert.deepEqual(matchScoreRoute('tn_cup', 'm3'), { pathname: '/match-score/[id]', params: { id: 'tn_cup', mid: 'm3' } });
+  // A key V1 never made, but the database allows: a page opens by it, and so does its score entry — it is only ever
+  // compared with the keys the tournament has.
+  for (const key of ['match 3', 'a+b', 'a/b', '../x', 'm?x=1', 'm#1', 'x'.repeat(200)]) {
+    assert.deepEqual(matchRoute('tn_cup', key), { pathname: '/play/match/[id]', params: { id: 'tn_cup', mid: key } });
+    assert.deepEqual(matchScoreRoute('tn_cup', key), { pathname: '/match-score/[id]', params: { id: 'tn_cup', mid: key } });
+    assert.deepEqual(matchAsk({ id: 'tn_cup', mid: key }), { id: 'tn_cup', matchId: key });
   }
   // No match named, or one that could not be a key at all.
   for (const key of ['', 'x'.repeat(201), 7, null, undefined, ['m3']]) {
     assert.equal(matchRoute('tn_cup', key), null, String(key));
+    assert.equal(matchScoreRoute('tn_cup', key), null, String(key));
     assert.equal(matchAsk({ id: 'tn_cup', mid: key }), null, String(key));
   }
   // A tournament whose id could lead to another page has no page, and nothing is asked for it.
   for (const id of ['', 'a/b', '../admin', 'tn 1', 'tn?x=1', 'constructor', '__proto__', 'x'.repeat(81), null, undefined, 7]) {
     assert.equal(matchRoute(id, 'm3'), null, String(id));
     assert.equal(matchAsk({ id, mid: 'm3' }), null, String(id));
-    assert.equal(matchScorePath(id, 'm3'), null, String(id));
+    assert.equal(matchScoreRoute(id, 'm3'), null, String(id));
   }
 });
 
@@ -424,25 +427,25 @@ test('every player’s record in a cup, team by team, and each pair’s together
 
 test('the member’s way to their next match’s holes: it waits for the tee time, and then for the next match', () => {
   // Their four-ball went off at 13:10.
-  assert.deepEqual(tab(CUP()).door, { path: '/score/tn_cup/m3', opens: null });
-  assert.deepEqual(tab(CUP(), TEM, D1 + 13 * HOUR).door, { path: '/score/tn_cup/m3', opens: '13:10-д нээгдэнэ' });
-  assert.deepEqual(tab(CUP(), TEM, D1 + 13 * HOUR + 10 * MIN - 1).door, { path: '/score/tn_cup/m3', opens: '13:10-д нээгдэнэ' });
-  assert.deepEqual(tab(CUP(), TEM, D1 + 13 * HOUR + 10 * MIN).door, { path: '/score/tn_cup/m3', opens: null });
-  assert.deepEqual(tab(CUP(), GAN).door, { path: '/score/tn_cup/m3', opens: null });
+  assert.deepEqual(tab(CUP()).door, door('m3'));
+  assert.deepEqual(tab(CUP(), TEM, D1 + 13 * HOUR).door, door('m3', '13:10-д нээгдэнэ'));
+  assert.deepEqual(tab(CUP(), TEM, D1 + 13 * HOUR + 10 * MIN - 1).door, door('m3', '13:10-д нээгдэнэ'));
+  assert.deepEqual(tab(CUP(), TEM, D1 + 13 * HOUR + 10 * MIN).door, door('m3'));
+  assert.deepEqual(tab(CUP(), GAN).door, door('m3'));
   // That one decided, the next is tomorrow's single.
   const next = CUP(); (next.mp!.matches as Record<string, Record<string, unknown>>).m3.holes = TAKEN('b');
-  assert.deepEqual(tab(next).door, { path: '/score/tn_cup/m9', opens: '08:30-д нээгдэнэ' });
-  assert.deepEqual(tab(next, TEM, D1 + 32 * HOUR + 30 * MIN).door, { path: '/score/tn_cup/m9', opens: null });
+  assert.deepEqual(tab(next).door, door('m9', '08:30-д нээгдэнэ'));
+  assert.deepEqual(tab(next, TEM, D1 + 32 * HOUR + 30 * MIN).door, door('m9'));
   // A match with no time of its own waits for its session's start.
   const untimed = CUP(); (untimed.mp!.matches as Record<string, Record<string, unknown>>).m3.teeTime = '';
-  assert.deepEqual(tab(untimed, TEM, D1 + 12 * HOUR).door, { path: '/score/tn_cup/m3', opens: '13:00-д нээгдэнэ' });
+  assert.deepEqual(tab(untimed, TEM, D1 + 12 * HOUR).door, door('m3', '13:00-д нээгдэнэ'));
   // Nothing left to play; not in any match; an official, who has the way on each match's own page; nobody signed in.
   const done = CUP({ mp: { matches: { m1: MATCHES().m1 } } });
   assert.equal(tab(done).door, null);
   for (const viewer of [NOBODY, ADMIN, MARSHAL, null, undefined] as PageViewer[]) assert.equal(seenBy(CUP(), viewer).door, null, String(viewer?.id));
-  // A match kept under a key that cannot stand in an address has no way on from here.
+  // A match kept under a key V1 never made is entered all the same: the app's own screen opens by the key as it is.
   const odd = CUP({ mp: { matches: { 'match 3': MATCHES().m3 } } });
-  assert.equal(tab(odd).door, null);
+  assert.deepEqual(tab(odd).door, door('match 3'));
 });
 
 test('a draw of singles: the row points at the side that is up, the strokes a side receives, and the standings', () => {
@@ -469,7 +472,7 @@ test('a draw of singles: the row points at the side that is up, the strokes a si
     { key: 'p_4', name: 'Ж. Маргад', you: false, played: '1', wlh: '1-0-0', points: '1', spoken: 'Ж. Маргад, 1 матч, 1 ялалт, 0 ялагдал, 0 тэнцээ, 1 оноо' },
     { key: 'p_3', name: 'Д. Энхжин', you: false, played: '1', wlh: '0-1-0', points: '0', spoken: 'Д. Энхжин, 1 матч, 0 ялалт, 1 ялагдал, 0 тэнцээ, 0 оноо' },
   ]);
-  assert.deepEqual(m.door, { path: '/score/tn_draw/d1', opens: null });
+  assert.deepEqual(m.door, door('d1', null, 'tn_draw'));
   // A cup's singles are played off handicap too, where the roster has one for each.
   const cup = CUP();
   Object.assign((cup.mp!.roster as Record<string, Record<string, unknown>>).u_gan, { hcp: 20 });
@@ -509,8 +512,8 @@ test('a record a hand has been at: a side with nobody, a match with no number, a
   // A match is known by the key it is kept under, whatever it says of itself.
   const renamed = CUP({ mp: { matches: { mX: { ...MATCHES().m3, id: 'other' } } } });
   assert.equal(shelfOf(tab(renamed), 'LIVE').chunks[0].matches[0].route?.params.mid, 'mX');
-  assert.deepEqual(tab(renamed).door, { path: '/score/tn_cup/mX', opens: null });
-  // A tournament whose id could lead elsewhere: its rows open nothing, and there is no way on to the site.
+  assert.deepEqual(tab(renamed).door, door('mX'));
+  // A tournament whose id could lead elsewhere: its rows open nothing, and there is no way on to its holes.
   const lost = tab({ ...CUP(), id: 'a/b' });
   assert.deepEqual([shelfOf(lost, 'LIVE').chunks[0].matches.map(r => r.route), lost.door], [[null, null], null]);
 });
@@ -611,7 +614,7 @@ test('the «Хуваарь» tab: the sessions in the draw’s order, each with 
   ]);
   assert.deepEqual(s.blocks[1].matches.map(r => r.key), ['m6', 'm7', 'm8', 'm9']);
   assert.deepEqual(s.blocks[2].matches.map(r => r.key), ['m1', 'm2']);
-  assert.deepEqual(s.door, { path: '/score/tn_cup/m3', opens: null });
+  assert.deepEqual(s.door, door('m3'));
   // A session that is all the draw has is not folded away.
   const only = matchSchedule(CUP({ mp: { matches: { m1: MATCHES().m1, m2: MATCHES().m2 } } }), { viewer: NOBODY, now: NOW, t });
   assert.deepEqual(only.blocks.map(b => [b.title, b.finished, b.fold, b.matches.length]), [['1 дэх өдөр — FOURSOMES', true, null, 2]]);
@@ -661,7 +664,7 @@ test('a match on the course: the two sides, the team that is up, how far it has 
     line: '1 дэх өдөр — FOUR-BALL · 5-р сарын 15 · 13:10',
     teams: { a: 'ALTAI', b: 'WELLCOM' },
     over: 'WELLCOM', main: '1 UP', under: 'THRU 2', pointer: null,
-    enter: { path: '/score/tn_cup/m3', opens: null },
+    enter: door('m3'),
     legend: 'A = ALTAI · W = WELLCOM · – = ТЭНЦСЭН',
     holesSpoken: '1 WELLCOM, 2 Тэнцсэн',
     spoken: 'Б. Ганболд, Д. Энхжин – Б. Тэмүүлэн, Д. Батсайхан, WELLCOM 1 UP, THRU 2',
@@ -689,14 +692,14 @@ test('a match still to tee off: its tee time, no holes, and the way on waiting f
   assert.deepEqual([p.over, p.main, p.under, p.holes, p.legend, p.holesSpoken], ['Tee time', '08:30', null, [], null, '']);
   assert.equal(p.spoken, 'Б. Ганболд – Б. Тэмүүлэн, Tee time 08:30');
   // The players wait for the tee time; so does the scorer a match was given.
-  assert.deepEqual(p.enter, { path: '/score/tn_cup/m9', opens: '08:30-д нээгдэнэ' });
-  assert.deepEqual(page(CUP(), 'm9', TEM, D1 + 32 * HOUR + 30 * MIN).enter, { path: '/score/tn_cup/m9', opens: null });
+  assert.deepEqual(p.enter, door('m9', '08:30-д нээгдэнэ'));
+  assert.deepEqual(page(CUP(), 'm9', TEM, D1 + 32 * HOUR + 30 * MIN).enter, door('m9'));
   const given = CUP(); (given.mp!.matches as Record<string, Record<string, unknown>>).m9.scorerIds = { u_none: true };
-  assert.deepEqual(page(given, 'm9', NOBODY).enter, { path: '/score/tn_cup/m9', opens: '08:30-д нээгдэнэ' });
+  assert.deepEqual(page(given, 'm9', NOBODY).enter, door('m9', '08:30-д нээгдэнэ'));
   // An admin and a marshal never wait, and have the way on every match that is not decided.
   for (const official of [ADMIN, MARSHAL]) {
-    assert.deepEqual(page(CUP(), 'm9', official).enter, { path: '/score/tn_cup/m9', opens: null });
-    assert.deepEqual(page(CUP(), 'm4', official).enter, { path: '/score/tn_cup/m4', opens: null });
+    assert.deepEqual(page(CUP(), 'm9', official).enter, door('m9'));
+    assert.deepEqual(page(CUP(), 'm4', official).enter, door('m4'));
     assert.equal(page(CUP(), 'm1', official).enter, null);
   }
   // Anybody else has none: not their match, or nobody signed in.
@@ -741,7 +744,7 @@ test('the playoff’s page: its own few holes, and the same again one at a time'
   assert.equal(page(PLAYOFF({ 1: 'a', 2: 'b', 3: 'h', 4: 'h' }), 'mp1', TEM, D1 + 40 * HOUR).under, 'THRU 4 · Sudden death');
   // Drawn and still to tee off: the player has the way on, and waits.
   const soon = page(PLAYOFF({}), 'mp1', TEM, D1 + 38 * HOUR);
-  assert.deepEqual([soon.over, soon.main, soon.holes, soon.enter], ['Tee time', '15:00', [], { path: '/score/tn_cup/mp1', opens: '15:00-д нээгдэнэ' }]);
+  assert.deepEqual([soon.over, soon.main, soon.holes, soon.enter], ['Tee time', '15:00', [], door('mp1', '15:00-д нээгдэнэ')]);
 });
 
 test('a match of a draw of singles: the side that is up is pointed at, and the holes are A’s and B’s', () => {

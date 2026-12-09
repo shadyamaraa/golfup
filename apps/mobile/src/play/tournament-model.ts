@@ -12,6 +12,7 @@
 // match-play tournament has its Match Center, its draw and a match's own page
 // in src/play/match-model.ts; its head — a cup's two teams and their points
 // with it — and the tabs it shares with a board's page are here.
+import { scoresMatches } from '@ubgolf/core/match-score';
 import { tnKind } from '@ubgolf/core/matchplay';
 import { spActive, tnIsTeam, tnPars, tnScoring } from '@ubgolf/core/strokeplay';
 import { cardKind } from '@ubgolf/core/tournament-card';
@@ -501,14 +502,18 @@ function doorOf(tn: Tournament, viewer: PageViewer, now: number, t: T): Door | n
 }
 
 /**
- * Whether this reader may come to enter strokes in the tournament: one
- * scored in the app in stroke play, read by an official, or by a member who
- * plays in it. For them the page has the phone put on the club's list of
- * devices (src/data/device.ts), which the database asks of a phone before it
- * takes a stroke from it.
+ * Whether this reader may come to enter scores in the tournament. In one
+ * scored in the app in stroke play: an official, or a member who plays in
+ * it. In match play: an official, a player some match fields, a scorer some
+ * match names (@ubgolf/core/match-score: scoresMatches). For them the page
+ * has the phone put on the club's list of devices (src/data/device.ts),
+ * which the database asks of a phone before it takes a stroke or a hole from
+ * it.
  */
 export function mayScore(tn: Tournament, viewer: PageViewer): boolean {
-  if (!viewer || !spActive(tn) || tnKind(tn) !== 'stroke') return false;
+  if (!viewer) return false;
+  if (scoresMatches(tn, viewer)) return true;
+  if (!spActive(tn) || tnKind(tn) !== 'stroke') return false;
   return viewer.role === 'admin' || viewer.role === 'marshal' || playerId(tn, viewer.id) !== null;
 }
 

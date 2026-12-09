@@ -1019,24 +1019,44 @@ test('a member of a team that plays one ball has a way to score entry once the r
   assert.equal(board(scr, { now: day1 + 9 * HOUR, viewer: { id: 'u_b' } }).door, null);
 });
 
-test('whom the app lists the phone for when a tournament is opened: one who plays in it, and an official', () => {
+test('whom the app lists the phone for when a tournament is opened: one who plays in it, a scorer a match names, and an official', () => {
+  const ADMIN = { ...NOBODY, role: 'admin' };
+  const MARSHAL = { ...NOBODY, role: 'marshal' };
   assert.equal(mayScore(OPEN(), GAN), true);
   assert.equal(mayScore(OPEN(), NOBODY), false, 'a member who is not in the field');
-  assert.equal(mayScore(OPEN(), { ...NOBODY, role: 'admin' }), true);
-  assert.equal(mayScore(OPEN(), { ...NOBODY, role: 'marshal' }), true);
+  assert.equal(mayScore(OPEN(), ADMIN), true);
+  assert.equal(mayScore(OPEN(), MARSHAL), true);
   assert.equal(mayScore(OPEN(), { ...NOBODY, role: 'member' }), false);
   for (const viewer of [null, undefined, { id: '' }] as PageViewer[]) assert.equal(mayScore(OPEN(), viewer), false);
   // A member the roster keeps under an older key is told by the id on it; a member of a team by their own entry.
   assert.equal(mayScore(OPEN({ players: { p_old: { name: 'Цэнд Болд', userId: 'u_none' } } }), NOBODY), true);
   assert.equal(mayScore(SCRAMBLE(), GAN), true);
   assert.equal(mayScore(SCRAMBLE(), NOBODY), false);
-  // Strokes are not entered in a match-play tournament here, nor on a board typed in by hand: nobody's phone is listed for those.
-  for (const viewer of [GAN, { ...NOBODY, role: 'admin' }] as PageViewer[]) {
-    assert.equal(mayScore(CUP(), viewer), false);
-    assert.equal(mayScore(SHEET(), viewer), false);
-    // A cup that was set up for stroke play first, and still holds that field.
-    assert.equal(mayScore(CUP({ sp: { players: { u_gan: { name: 'Ганболд Бат', userId: 'u_gan' } } } }), viewer), false);
+  // Nothing is entered on a board typed in by hand: nobody's phone is listed for it.
+  for (const viewer of [GAN, ADMIN, MARSHAL] as PageViewer[]) assert.equal(mayScore(SHEET(), viewer), false);
+
+  // Match play (11): an official's phone always — a match is theirs to enter before it is even drawn.
+  for (const tn of [CUP(), CUP({ mp: { matches: {} } }), DRAW()]) {
+    assert.equal(mayScore(tn, ADMIN), true);
+    assert.equal(mayScore(tn, MARSHAL), true);
+    for (const viewer of [null, undefined, { id: '' }] as PageViewer[]) assert.equal(mayScore(tn, viewer), false);
   }
+  // A member's where some match fields them — being on a team's roster is not yet that —
+  const fielded = { m1: { id: 'm1', sessionId: 's1', number: 1, players: { a: ['u_gan'], b: ['u_tem'] } } };
+  assert.equal(mayScore(CUP(), GAN), false, 'on the roster, in no match');
+  assert.equal(mayScore(CUP({ mp: { matches: fielded } }), GAN), true);
+  assert.equal(mayScore(CUP({ mp: { matches: fielded } }), NOBODY), false);
+  assert.equal(mayScore(DRAW(), GAN), true);
+  assert.equal(mayScore(DRAW(), NOBODY), false);
+  // told, as on a board, by the id on an entry kept under an older key —
+  const older = { roster: { p_old: { name: 'Цэнд Болд', userId: 'u_none', teamId: 'a' } }, matches: { m1: { ...fielded.m1, players: { a: ['p_old'], b: ['u_tem'] } } } };
+  assert.equal(mayScore(CUP({ mp: older }), NOBODY), true);
+  // or where a match names them its scorer, in whichever match that is.
+  const named = { m1: fielded.m1, m2: { id: 'm2', sessionId: 's1', number: 2, scorerIds: { u_none: true } } };
+  assert.equal(mayScore(CUP({ mp: { matches: named } }), NOBODY), true);
+  assert.equal(mayScore(CUP({ mp: { matches: named } }), { ...NOBODY, id: 'u_other' }), false);
+  // A cup that was set up for stroke play first, and still holds that field: it lists nobody.
+  assert.equal(mayScore(CUP({ sp: { players: { u_gan: { name: 'Ганболд Бат', userId: 'u_gan' } } } }), GAN), false);
 });
 
 test('when the board last changed: the time today, the day before that', () => {

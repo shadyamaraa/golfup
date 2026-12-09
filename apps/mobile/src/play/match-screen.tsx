@@ -9,14 +9,14 @@
 // Everything on it is worked out in src/play/match-model.ts (matchPage), by
 // the rules V1's own match card stands on (@ubgolf/core/tournament-match:
 // mcMatch; @ubgolf/core/matchplay). How the two sides and the holes look is
-// 11's, the screen the holes will be entered on. Entering them (11) is still
-// V1's page: it opens on V1's site, in the browser inside the app.
+// 11's, the screen the holes are entered on (src/score/match-score-screen),
+// which the way on leads to; the two sides and the standing are drawn by the
+// same piece there and here (src/play/match-standing).
 import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../data/use-session';
-import { openV1 } from '../data/web';
 import { getLang, t } from '../i18n';
 import { color, font } from '../theme/tokens';
 import { BackIcon } from '../ui/icons';
@@ -24,26 +24,16 @@ import { Button, DotLine, IconButton, T, Tag, Tile } from '../ui/kit';
 import { UNDER_BAR } from '../ui/tab-bar-model';
 import { useMinute } from '../ui/use-minute';
 import { useSlow } from '../ui/use-slow';
-import { matchAsk, matchPage, type HoleCell, type MatchPage, type RowSide, type Side } from './match-model';
-import { Pointer } from './match-view';
-import { You } from './tournament-list';
+import { matchAsk, matchPage, type HoleCell, type MatchPage, type Side } from './match-model';
+import { NARROW_UNDER, Standing, TONE } from './match-standing';
 import { useTournament } from './use-tournament';
 
 // The screen's side padding.
 const PAD_X = 16;
-// The two sides' marks, as 11 draws them: the first side's dark, the second's pale. A hole's cell wears the mark of the
-// side that took it — so do the squares beside the sides' names — whatever colours the teams have chosen for themselves.
-const TONE: Record<Side, string> = { a: color.navy, b: color.onNavyMuted };
 // Nine holes to a row, with this much between two cells; the rows are no wider than a large phone's.
 const CELL_GAP = 4;
 const ROW_MAX = 420;
 const cellSizeFor = (width: number) => Math.floor((Math.min(width, ROW_MAX) - 2 * PAD_X - 8 * CELL_GAP) / 9);
-// Narrower than this, a side's column has no room for its mark beside a player's name: the mark goes over the name.
-const NARROW_UNDER = 360;
-// A standing of more letters than this — «ТЭНЦСЭН» — is set smaller, so that it takes no more room than «10 & 8» does.
-const LONG_STANDING = 6;
-
-const openOnV1 = (path: string) => { openV1(path).catch(() => {}); };
 
 export default function MatchScreen() {
   const params = useLocalSearchParams<{ id: string; mid?: string }>();
@@ -112,90 +102,19 @@ export default function MatchScreen() {
             </View>
             {page.line ? <DotLine line={page.line} style={s.line} /> : null}
           </View>
-          <Score page={page} narrow={width < NARROW_UNDER} />
+          <Standing score={page} narrow={width < NARROW_UNDER} />
           {enter && (
             // Before the match's tee time its holes are not open yet: the button says when they will be.
             <View style={s.enter}>
               <Button
                 label={enter.opens ? `${t('mpEnterScore')} · ${enter.opens}` : t('mpEnterScore')} off={enter.opens !== null}
-                onPress={() => openOnV1(enter.path)}
+                onPress={() => router.push(enter.route)}
               />
             </View>
           )}
         </View>
         {page.holes.length > 0 && <Holes page={page} size={cellSizeFor(width)} />}
       </ScrollView>
-    </View>
-  );
-}
-
-/**
- * The two sides, and between them how the match stands. The middle is kept
- * narrow, for the sides' sake: what stands under the standing is a line to
- * each part — «THRU 4», «SUDDEN DEATH» — and a long standing is set smaller.
- */
-function Score({ page, narrow }: { page: MatchPage; narrow: boolean }) {
-  const long = Array.from(page.main).length > LONG_STANDING;
-  return (
-    // Read out as one line: «Б. Ганболд, Д. Энхжин – Б. Тэмүүлэн, Д. Батсайхан, WELLCOM 1 UP, THRU 2».
-    <View style={s.score} accessible accessibilityLabel={page.spoken}>
-      <Party side={page.a} k="a" team={page.teams ? page.teams.a : null} narrow={narrow} />
-      <View style={s.centre}>
-        {page.over ? <Text style={s.small} numberOfLines={2}>{page.over.toUpperCase()}</Text> : null}
-        <View style={s.standing}>
-          {page.pointer === 'a' && <Pointer to="a" size={12} />}
-          <Text style={[s.main, long && s.mainLong]} numberOfLines={2}>{page.main}</Text>
-          {page.pointer === 'b' && <Pointer to="b" size={12} />}
-        </View>
-        {page.under ? page.under.split(' · ').map(part => <Text key={part} style={s.small} numberOfLines={2}>{part.toUpperCase()}</Text>) : null}
-      </View>
-      <Party side={page.b} k="b" team={page.teams ? page.teams.b : null} narrow={narrow} end />
-    </View>
-  );
-}
-
-/**
- * One side of the match: in a cup the team over its players, in a draw of
- * singles the player. The side's mark stands beside whichever leads — the
- * one its holes wear below.
- */
-function Party({ side, k, team, narrow, end = false }: { side: RowSide; k: Side; team: string | null; narrow: boolean; end?: boolean }) {
-  const mark = <View style={[s.square, { backgroundColor: TONE[k] }]} />;
-  const tone = [side.won && s.nameWon, side.lost && s.nameLost, end && s.toEnd];
-  // On the far side every line runs from the row's end towards its middle.
-  const lead = [s.lead, end && s.fromEnd];
-  // On a narrow phone the mark stands over a player's name, at the side's own edge, and the name has the column's width.
-  const over = [s.over, end && { alignItems: 'flex-end' as const }];
-  return (
-    <View style={s.party}>
-      {team !== null && (
-        <View style={lead}>
-          {mark}
-          <Text style={[s.team, end && s.toEnd]} numberOfLines={2}>{team}</Text>
-        </View>
-      )}
-      {side.names.length === 0 && (
-        <View style={lead}>
-          {team === null && mark}
-          <Text style={[s.name, s.nameLost, end && s.toEnd]}>—</Text>
-        </View>
-      )}
-      {side.names.map((name, i) => {
-        // In a draw of singles the player is the side: the mark stands beside the name.
-        const marked = team === null && i === 0;
-        return (
-          // «ТА» shares the name's line where the two fit, and goes under the name where they do not: the name keeps
-          // the column's whole width, and is not cut short for the mark's sake.
-          <View key={name.key} style={[s.nameLine, end && s.fromEnd]}>
-            <View style={[marked && narrow ? over : lead, s.named]}>
-              {marked && mark}
-              <Text style={[team === null ? s.solo : s.name, ...tone, name.you && s.nameYou]} numberOfLines={3}>{name.text}</Text>
-            </View>
-            {name.you && <You />}
-          </View>
-        );
-      })}
-      {side.strokes ? <Text style={[s.strokes, end && s.toEnd]}>{side.strokes}</Text> : null}
     </View>
   );
 }
@@ -247,35 +166,12 @@ const s = StyleSheet.create({
   title: { flex: 1, minWidth: 0, fontFamily: font.display, fontSize: 20, lineHeight: 24, letterSpacing: 0.4, textTransform: 'uppercase', color: color.white },
   section: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
   h2: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
-  toEnd: { textAlign: 'right' },
 
   head: { paddingHorizontal: PAD_X, paddingTop: 14, paddingBottom: 12, gap: 2 },
   headTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   tags: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 6 },
   line: { fontFamily: font.textMedium, fontSize: 13, lineHeight: 18, color: color.ink, ...numbers },
 
-  score: { paddingHorizontal: PAD_X, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: color.line },
-  party: { flex: 1, minWidth: 0, gap: 2 },
-  lead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  fromEnd: { flexDirection: 'row-reverse' },
-  nameLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6, rowGap: 2 },
-  named: { flexShrink: 1, minWidth: 0, maxWidth: '100%' },
-  over: { gap: 4 },
-  square: { flexShrink: 0, width: 12, height: 12, borderRadius: 2 },
-  team: { flexShrink: 1, minWidth: 0, fontFamily: font.display, fontSize: 16, lineHeight: 20, letterSpacing: 0.48, color: color.ink },
-  // Under a team's name its players are the quieter line; in a draw of singles the player is the side.
-  name: { flexShrink: 1, minWidth: 0, fontFamily: font.text, fontSize: 13, lineHeight: 18, color: color.muted },
-  solo: { flexShrink: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 14, lineHeight: 20, color: color.ink },
-  nameYou: { fontFamily: font.textBold, color: color.ink },
-  // Once the match is decided: the side that took it stands out, the other is quiet.
-  nameWon: { fontFamily: font.textSemi, color: color.ink },
-  nameLost: { fontFamily: font.text, color: color.muted },
-  strokes: { fontFamily: font.textMedium, fontSize: 11, lineHeight: 14, color: color.muted, ...numbers },
-  centre: { flexShrink: 0, minWidth: 96, maxWidth: '40%', alignItems: 'center' },
-  small: { textAlign: 'center', fontFamily: font.textBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66, color: color.muted, ...numbers },
-  standing: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  main: { flexShrink: 1, textAlign: 'center', fontFamily: font.display, fontSize: 28, lineHeight: 32, color: color.ink, ...numbers },
-  mainLong: { fontSize: 22, lineHeight: 28 },
   enter: { paddingHorizontal: PAD_X, paddingBottom: 14 },
 
   holes: { paddingHorizontal: PAD_X, paddingTop: 14, paddingBottom: 16, gap: 10 },

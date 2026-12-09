@@ -10,15 +10,13 @@
 // Everything on them is worked out in src/play/match-model.ts, by V1's rules
 // (@ubgolf/core/tournament-match). Nothing is written here but the member's
 // wish to be told (src/play/tournament-under.tsx). The results are the app's
-// own page (08: src/play/results-screen.tsx). Where a match's holes are
-// entered (11) is still V1's page: it opens on V1's site, in the browser
-// inside the app.
+// own page (08: src/play/results-screen.tsx), and so is where a match's
+// holes are entered (11: src/score/match-score-screen.tsx), over the tabs.
 import { memo, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 import { tournamentsHeld, watchTournaments, type Tournament } from '../data/tournaments';
-import { openV1 } from '../data/web';
 import { t, type Lang } from '../i18n';
 import { color, font, touch } from '../theme/tokens';
 import { ChevronDownIcon, ChevronRightIcon, ChevronUpIcon } from '../ui/icons';
@@ -52,7 +50,6 @@ type Props = {
 // left it — what was unfolded — and catches up when it is chosen.
 const asLeft = (was: Props, is: Props) => !was.shown && !is.shown;
 
-const openOnV1 = (path: string) => { openV1(path).catch(() => {}); };
 const doorLabel = (door: MatchDoor) => (door.opens ? `${t('mpEnterScore')} · ${door.opens}` : t('mpEnterScore'));
 
 // ---- «Match Center» ----
@@ -130,6 +127,7 @@ export const MatchCenterView = memo(function MatchCenterView({ tn, state, viewer
  * record, at full width.
  */
 function Banner({ banner, door }: { banner: MatchBanner | null; door: MatchDoor | null }) {
+  const router = useRouter();
   return (
     <View style={s.strip}>
       {banner && (
@@ -145,7 +143,7 @@ function Banner({ banner, door }: { banner: MatchBanner | null; door: MatchDoor 
       {door && (
         // Before the match's tee time its holes are not open yet: the button says when they will be.
         <View style={s.stripDoor}>
-          <Button label={doorLabel(door)} off={door.opens !== null} onPress={() => openOnV1(door.path)} />
+          <Button label={doorLabel(door)} off={door.opens !== null} onPress={() => router.push(door.route)} />
         </View>
       )}
     </View>
@@ -220,12 +218,13 @@ function Fold({ label, score, open, onPress }: { label: string; score: string; o
  * and how it stands. It opens the match's own page. A long name goes on to
  * a second line and a third, and the row grows; only one longer than that is
  * cut short. A cup's results set the same row out session by session
- * (src/play/results-screen.tsx).
+ * (src/play/results-screen.tsx). With no `onOpen` the row is only read: the
+ * other matches behind a match's score entry are (src/score/match-sheets.tsx).
  */
-export function MatchLine({ row, onOpen }: { row: MatchRow; onOpen: () => void }) {
+export function MatchLine({ row, onOpen }: { row: MatchRow; onOpen?: () => void }) {
   return (
     <Pressable
-      accessibilityRole="button" accessibilityLabel={row.spoken} disabled={!row.route} onPress={onOpen}
+      accessibilityRole={onOpen ? 'button' : undefined} accessibilityLabel={row.spoken} disabled={!row.route || !onOpen} onPress={onOpen}
       style={({ pressed }) => [s.match, row.mine && s.matchMine, pressed && { opacity: 0.7 }]}
     >
       <Names side={row.a} />
@@ -458,7 +457,7 @@ export const MatchScheduleView = memo(function MatchScheduleView({ tn, viewer, n
     <ScrollView contentContainerStyle={s.page}>
       {door && (
         <Tile>
-          <Button label={doorLabel(door)} off={door.opens !== null} onPress={() => openOnV1(door.path)} />
+          <Button label={doorLabel(door)} off={door.opens !== null} onPress={() => router.push(door.route)} />
         </Tile>
       )}
       {schedule.blocks.length === 0 && <Tile title={t('spSchedule')}><T kind="muted">{t('mpNoMatches')}</T></Tile>}

@@ -740,6 +740,80 @@
       - On a real phone, still to try: all of it — no real stroke has
         been written from the app, and no real tournament read. What to
         look at first is listed at the end of the README's section.
+- [ ] V2, a match's score entry — for the owner to decide (2026-12-09;
+      see `apps/mobile/README.md`, «A match's score entry»). Built: the
+      screen behind «Оноо оруулах» on a match-play tournament's pages — a
+      match's holes, entered by its players — as the design draws 11. **It
+      writes real results, and the hole that decides a match has its
+      result sent to the members who follow the tournament.** It puts the
+      phone on the club's list of devices as well.
+      - **To try it**, an admin makes a cup for the trial on V1's site,
+        with players made for it, and deletes it afterwards: the app
+        makes no tournament. It must not be tried on a tournament that is
+        being played.
+      - **The two sides wear the screen's two tones**, dark and pale, as
+        the design draws them, and no crest. The teams' own colours and
+        logos here?
+      - **A decided match has no way in**, here or in V1: «Оноо оруулах»
+        stands until the match is decided. Whoever has the screen open
+        then can still take the last hole back or correct one. A way in
+        for an admin and a marshal, to correct a result afterwards?
+      - **«Буцааж авах»**: whoever asked for a change can take the
+        request back. V1 has no way to. Keep?
+      - **One step at a time, and a rest.** The keys take no step until
+        the database has answered the one before — with no connection as
+        well, where a second hole waits until the first is sent — and
+        they rest for eight tenths of a second after what they act on
+        has changed, the member's own tap included. Right, and the right
+        length?
+      - **A request is approved only where its change could be entered
+        now.** Where the match has moved on it can only be refused
+        («Матч өөрчлөгдсөн тул одоо зөвшөөрөх боломжгүй.»). V1 approves
+        any. Right?
+      - **A request made on a hole that has another member's waiting
+        takes its place**, as in V1. Should the second be told that one
+        waits already?
+      - **A match that is stopped still takes holes**, as in V1. Should
+        its keys close until it is taken up again?
+      - **«САМБАР» along the bottom edge**, with the cup's score and how
+        many matches are out, where the design writes «M CUP»; behind it
+        the other matches, to read. As it should be?
+      - **Two phones on one hole.** A press is taken only for what its
+        screen showed, and a hole goes in together with who entered it.
+        Two members who tap the same hole in the same instant are still
+        both taken, the later over the earlier, as in V1. Taking only
+        the first needs the write made as a transaction, which neither
+        app does. Worth it?
+      - **In singles played off handicap** the two handicaps stand under
+        the names with the strokes the one receives, a dot marks the
+        holes a stroke falls on, and the key of the side it falls to
+        says «+1 цох.». And «ТҮР ЗОГССОН» stands beside the keys' title.
+        As they should be?
+      - **A hole with a change waiting keeps its result**, with a clock
+        beside it; the design draws the clock alone. Keep?
+      - **«ТА» at the member's own name** between the two sides, and
+        «7-Р МАТЧ» for the design's «MATCH №7». Right?
+      - **«Маркер: матчийн тоглогчид»** stands for a scorer the match
+        was given to, and for an official, as well. Say who marks, for
+        each?
+      - **In a playoff past its own holes** the head has no count («5 /
+        3» would be none): the hole is «2-р нэмэлт нүх» among the facts.
+        Right?
+      - **A side's name of more than nine letters** is set a size down on
+        its key, and the other side's with it. Best decided after a try
+        on a real phone.
+      - **A phone that cannot list itself** is told so, with «Дахин
+        бүртгэх». V1's scorer also has «Эрх хүсэх», which asks an admin.
+        Wanted in the app?
+      - **The hole's map** is not on this screen: still to decide, with
+        what a competition round allows.
+      - **A match's own page** (06b) draws its holes its own way — a
+        wider gap, rounded cells — and with no mark for a change that
+        waits or for a stroke that falls: the two were drawn at different
+        steps. One strip for both?
+      - On a real phone, still to try: all of it — no real hole has been
+        written from the app. What to look at first is listed at the end
+        of the README's section.
 - [ ] V2: the pages on games and the notices still take a record as they
       find it (2026-12-08). A tournament is read soundly where the app
       takes it in (`apps/mobile/README.md`, «How a tournament is read»):
@@ -1026,6 +1100,44 @@
         three the list has is never written again: the role is looked up
         among everything an object answers to. V2 ranks such a role under
         every role the list has, and writes the entry anew.
+- [ ] V1 match scorer, found while V2's was built (2026-12-09; V1 left
+      as it is). Decide whether V1 follows V2 — each has a test in
+      `scripts/test-match-score.mjs` that shows what V1 does:
+      - The hole a tap marks is worked out when the tap lands
+        (`src/matchplay-score.js`), from the match as it then stands: a
+        tap that lands as another phone's entry arrives marks the hole
+        after the one the scorer was looking at. V2's tap names its hole.
+      - «Undo», an approval and «Түр зогсоох» are read off the match in
+        the same way: an «undo» that lands after another phone's takes a
+        second hole away, an approval meant for one request passes the
+        one that has just taken its place, and a stop pressed as another
+        phone stops the match takes it up again. In V2 each names what
+        it was made on.
+      - A tap on the result a hole already holds writes it again, and on
+        a hole somebody else entered files a request that changes no
+        result. V2 writes nothing.
+      - The hole a scorer stepped back to is kept whatever becomes of the
+        match meanwhile, and the hole after a decided match's last can
+        be opened and entered. V2 opens a hole only as far as the match
+        goes.
+      - Any request can be approved: one that takes a hole out of the
+        middle of a match leaves every hole after it uncounted. V2
+        approves only what could be entered now; the rest is refused.
+      - A request cannot be taken back by whoever made it. V2 has
+        «Буцааж авах».
+      - A hole, and who entered it, are written one after the other, and
+        a failure of the second is passed over: the hole is then
+        nobody's. So are an approval and the request it answers. V2
+        writes the places of a step together.
+      - The page's head says when the session starts, and the wait is
+        for the match's own tee time: the two can differ. V2 says the
+        tee time.
+      - A hole with a change waiting shows «⏳» where its result was. V2
+        keeps the result beside the mark.
+      - The comment over the page's write says a write made with no
+        connection is answered at once; it is answered when the database
+        has taken it, so the page takes no second tap until the
+        connection is back. V2 says so on the screen.
 - [ ] V1 booking money, found while V2's was built (2026-12-07; V1 left
       as it is). Decide whether V1 follows V2:
       - V1 asks the club again two and a half seconds after the number

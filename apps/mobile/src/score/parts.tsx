@@ -5,9 +5,10 @@
 // worked out in score/score-model; these only draw it and say what was tapped.
 // A tournament's score entry (10) is drawn from some of them too — the mark,
 // the strip of holes, the lines about saving, the edge — and from its own
-// (score/tournament-parts).
+// (score/tournament-parts); a match's (11) from the lines about saving and
+// the edge, and its own (score/match-parts).
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { t } from '../i18n';
+import { t, type Key } from '../i18n';
 import { unbroken } from '../play/results-model';
 import type { Mark } from '../play/scorecard-model';
 import { color, font, radius } from '../theme/tokens';
@@ -167,13 +168,18 @@ export function SaveLine({ state }: { state: SaveState }) {
   return <View style={s.save} />;
 }
 
-/** No connection, or a stroke the database refused: a band across the screen, read out as it appears. */
-export function SaveNote({ state }: { state: SaveState }) {
+/**
+ * No connection, or a stroke the database refused: a band across the screen,
+ * read out as it appears. `unsent`: the words for what is entered and not
+ * sent yet, where a screen has its own — a match's score entry (11) takes no
+ * other step meanwhile, and says so.
+ */
+export function SaveNote({ state, unsent = 'scoreUnsent' }: { state: SaveState; unsent?: Key }) {
   if (state === 'saved' || state === 'saving') return null;
   const failed = state === 'failed';
   return (
     <View style={[s.note, failed && s.noteFailed]} accessibilityRole="alert" accessibilityLiveRegion="polite">
-      <Text style={[s.noteText, failed && { color: color.red }]}>{t(failed ? 'scoreFailed' : state === 'unsent' ? 'scoreUnsent' : 'scoreOffline')}</Text>
+      <Text style={[s.noteText, failed && { color: color.red }]}>{t(failed ? 'scoreFailed' : state === 'unsent' ? unsent : 'scoreOffline')}</Text>
     </View>
   );
 }

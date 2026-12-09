@@ -24,17 +24,17 @@
 // of tournament, and so are a player's card behind a line of the board (07:
 // src/play/player-card-screen.tsx), the results (08:
 // src/play/results-screen.tsx) and score entry for a flight or a card (10:
-// src/score/tournament-score-screen.tsx). Where a match's holes are entered
-// (11) is still V1's page: it opens on V1's site, in the browser inside the
-// app.
+// src/score/tournament-score-screen.tsx) and for a match (11:
+// src/score/match-score-screen.tsx).
 //
 // Two things are written here, and they are real: the member's wish to be
 // told (src/play/tournament-under.tsx; src/data/tournaments.ts,
 // setSubscribed) — and, for a member who plays in a tournament scored in the
-// app, and for an official, this phone's place in the club's list of devices
-// (src/data/device.ts), which the database asks of a phone before it takes a
-// stroke from it. It is asked for here, while there is a connection to ask
-// with, so that score entry opens ready out on the course.
+// app, for a scorer a match names and for an official, this phone's place in
+// the club's list of devices (src/data/device.ts), which the database asks of
+// a phone before it takes a stroke or a hole from it. It is asked for here,
+// while there is a connection to ask with, so that score entry opens ready
+// out on the course.
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   Image, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions,
@@ -159,8 +159,8 @@ export default function TournamentScreen() {
   const lang = getLang();
   const head = useMemo(() => (tn ? pageHead(tn, { now, t, lang }) : null), [tn, now, lang]);
 
-  // Whoever may come to enter strokes here has the phone listed for it now (see the head of this file).
-  const scores = !!tn && mayScore(tn, member);
+  // Whoever may come to enter strokes, or a match's holes, here has the phone listed for it now (see the head of this file).
+  const scores = useMemo(() => !!tn && mayScore(tn, member), [tn, member]);
   useEffect(() => { if (scores) void listDevice(member); }, [scores, member]);
 
   // Opened from the list or from a notice, that is underneath; opened by its address alone, the «Тоглох» tab is.

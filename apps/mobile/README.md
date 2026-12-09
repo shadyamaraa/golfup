@@ -111,13 +111,15 @@ a tournament is read»).
   result in words. See «The results» below.
 - 06b · M Cup матчийн төв, the same page for a match-play tournament, read
   live: a cup's two teams and their points in the head; the member's own
-  record with the way to their next match's holes; the matches by what they
-  are doing — on the course, stopped, still to tee off, decided — each a
+  record with the way to their next match's holes (11); the matches by what
+  they are doing — on the course, stopped, still to tee off, decided — each a
   row, and behind each the match's own page (`/play/match/[id]`), hole by
   hole; a cup's score session by session and every player's and pair's
   record; a draw of singles' standings; the draw, session by session; the
-  cups that are over. **«Мэдэгдэл авах» writes for real** here too — see
-  «The Match Center» below.
+  cups that are over. **«Мэдэгдэл авах» writes for real** here too, **and
+  opening the page puts the phone of whoever may enter a match's holes on
+  the club's list of devices** — see «The Match Center» and «A match's
+  score entry» below.
 - 04 · Тоглолтын хуудас, a game's page (`/play/[id]`), read live: tee time,
   course, format, organiser; the member's place on the waiting list; their
   green fee on a booked tee time, and for the organiser the booking code
@@ -159,6 +161,15 @@ a tournament is read»).
   leaders along the bottom edge with the whole board behind them, and the
   round's summary once every card is in. **What it writes is real** — see
   «A tournament's score entry» below.
+- 11 · Оноо оруулах: M Cup (`/match-score/[id]`): a match's holes, entered
+  by its players — which side took each, or that it was halved — with the
+  two sides and how the match stands, the changes that wait for the
+  consent of whoever entered a hole, the holes to step back to and
+  correct, the last hole taken away, the match stopped for a while, and a
+  cup's score along the bottom edge with the other matches behind it.
+  **What it writes is real, and the hole that decides a match sends its
+  result to the members who follow the tournament** — see «A match's score
+  entry» below.
 - 12 · Scorecard (`/play/scorecard/[id]`), read live and never written: a
   stroke-play game's card as two tables a phone is wide enough for (holes
   1–9 and 10–18), one flight at a time, each hole marked against its par;
@@ -189,10 +200,10 @@ scorecard, a tournament's page — one ranked on a board with its flights,
 their cards and each player's own, a match-play one with its matches hole
 by hole — a tournament's results and the member's notices are read in the app, a game is made in it, edited in it
 and deleted in it, a member joins one and leaves it in it, its organiser
-adds, removes and invites players in it, and a stroke-play game's scores
-and a stroke-play tournament's are entered in it. A game's other formats'
-score entry and cards, a match's score entry and the printable cards still
-open V1's page in the in-app browser. So do what a tournament's page, a
+adds, removes and invites players in it, and a stroke-play game's scores,
+a stroke-play tournament's and a match's holes are entered in it. A game's
+other formats' score entry and cards and the printable cards still open
+V1's page in the in-app browser. So do what a tournament's page, a
 flight's, a card's, a match's and the results still lead to outside the
 app, and everything the club hub and the Account screen lead to but the
 notices, until each part is rebuilt:
@@ -206,7 +217,6 @@ notices, until each part is rebuilt:
 | A tournament's page: «Вебээр нээх», on «Мэдээлэл» | `#/tournament/{id}` |
 | A flight's page and a card in a tournament: «Хэвлэх / PDF» | `#/spsheet/{id}/{round}/{flight}` |
 | A card in a tournament: the link a shared card carries | `#/spcard/{id}/{player}`, for whoever opens it |
-| A match-play tournament's page: «Оноо оруулах» — the member's own, over the matches and on «Хуваарь», and a match's on its own page | `#/score/{id}/{match}` |
 | A tournament's results: «Вебээр нээх», and the link shared results carry | `#/tnresult/{id}`, for whoever opens it |
 | A tournament's page: a partner's plaque | the partner's own address |
 | Клуб: «Хоолны цэс» | `#/menu` |
@@ -883,7 +893,7 @@ tournaments.
 
 The design (06b) draws the Match Center of a cup being played; the hole
 strip on a match's page is the design's of screen 11, where a match's holes
-will be entered. What the design leaves out is V1's page
+are entered. What the design leaves out is V1's page
 (`src/matchplay-view.js`). Which matches there are, what each is doing,
 their order, which sessions are folded away, whose match is the member's
 own, who may go on to enter a match's holes and when, each session's score,
@@ -982,8 +992,8 @@ one, over two lines.
   **«Оноо оруулах»**, the way to the holes of the member's next match: the
   earliest they play in that is not decided. Until that match's tee time the
   button waits and says when it opens («Оноо оруулах · 08:30-д нээгдэнэ»);
-  it opens on the minute, with no reload. It leads to V1's scorer, where
-  holes are entered until screen 11.
+  it opens on the minute, with no reload. It leads to the match's score
+  entry (11, «A match's score entry» below).
 - **Four shelves**, each there only when it has a match, with how many it
   holds («5 матч»): «ШУУД» — on the course — «ТҮР ЗОГССОН», stopped for a
   while, «УДАХГҮЙ», still to tee off, and «ДУУССАН». In a cup with sessions
@@ -1080,7 +1090,8 @@ A match's page, from the top:
 - **«Оноо оруулах»**, for whoever may enter this match's holes — a player in
   it, a scorer it was given to, an admin and a marshal — until it is
   decided. A player and a scorer wait for the tee time, told when it opens;
-  an admin and a marshal never wait. It leads to V1's scorer.
+  an admin and a marshal never wait. It leads to the match's score entry
+  (11).
 - **«Нүхнүүд»**, once a hole is played: the holes in rows of nine, each with
   the number of the hole of the course it is played on — a playoff goes
   round its own few, and a hole past the match's own has «+» before its
@@ -1108,9 +1119,10 @@ is what opens a waiting button at the tee time.
 **Nothing in a record is taken on trust**, as on a board's page. The match's
 part of an address is only ever compared with the keys the tournament has,
 and names none where none is equal; an address that cannot be a tournament's
-asks the database nothing. A match's key goes into an address of V1's only
-when it can stand there as it is (letters, digits, «_», «+» and «-»): a
-match whose key cannot is shown, and has no way to the scorer. A team's logo
+asks the database nothing. Score entry is opened by the match's key in the
+same way (11), so a match kept under any key has its «Оноо оруулах» —
+while the button led to V1's scorer, one whose key an address of V1's
+could not carry had none. A team's logo
 is drawn only when it is an image written out in the record itself, and one
 the phone cannot draw gives way to the square of the team's colour. A
 session's format the app does not know stands as the record wrote it. A
@@ -1157,8 +1169,9 @@ Where the page parts from V1's, on purpose — beside the five things above:
 - **A hole is marked with the two teams' own letters**; V1 writes «A» and
   «W» whatever the teams are called. Its cell wears the side's tone as
   screen 11 draws it, dark and pale, and so does the square beside the
-  side's name; V1 fills it with the team's colour, which an organiser is
-  free to choose and white letters may not be read on.
+  side's name — the pale one with a line round it, since 11; V1 fills it
+  with the team's colour, which an organiser is free to choose and white
+  letters may not be read on.
 - **A match still to tee off shows its tee time and no holes**; V1's card
   draws the empty cells.
 - **The playoff is headed «Playoff»**; V1's card says «Match №1».
@@ -1221,10 +1234,10 @@ second line; a name may break after its initial («Л.», «Оюунбилэг»
 of a dotted line longer than the line breaks as any text does; and
 «FOUR-BALL» may break at its hyphen in a narrow cell.
 
-Not in it: entering a match's holes (11), which is still V1's page;
-sharing a player's result as a picture, which V1 has beside a player's
-line; each format's rules, which V1's page explains;
-registering.
+Not in it: sharing a player's result as a picture, which V1 has beside a
+player's line; each format's rules, which V1's page explains; registering.
+A match's holes are entered on their own screen since 11 («A match's score
+entry» below).
 
 Checked in a browser only, with stand-in data: fifteen tournaments made for
 this — the design's own cup, 24 matches over three sessions with five out,
@@ -1242,15 +1255,15 @@ match's page in seventeen states — on the course and the member's own, still
 to tee off, decided, halved, stopped, another's, the playoff in each of its
 states, singles, a match and a tournament that are not there; the statistics
 unfolded; a session opened and closed; the rows to «Хуваарь» and to a match,
-and the way back; the ways to V1's scorer and to the results, and a button that
-waits; the cups that are over, held and asked for. Still to be seen on a
+and the way back; the ways to score entry — V1's scorer then, the app's own
+screen since 11 — and to the results, and a button that waits; the cups that
+are over, held and asked for. Still to be seen on a
 phone: the rows that wrap — a name and its «ТА», a shelf's head, a dotted
 line — which were measured in a browser's layout only; the scoreboard with
 the phone's type set larger, and with a team's logo; the member's line
 staying in place over the list; a row pushed to the match's page and the
 phone's back gesture; the folds under a screen reader; the tee time read by
-the phone's own clock («2026-05-15T08:30»); V1's scorer in the in-app
-browser.
+the phone's own clock («2026-05-15T08:30»).
 
 ## The player's card (07)
 
@@ -2993,11 +3006,11 @@ Where it parts from the design (10):
   gives way where there is no room for both. The leaders take another line
   rather than cut a place off.
 
-Not in it: a match-play tournament's score entry (11), which is still V1's
-page; the hole's map; a typed figure; locking a card, or a marker's
+Not in it: the hole's map; a typed figure; locking a card, or a marker's
 confirmation of it; turning a finished round into a record for V1's index;
 the sheet to print, which is V1's page and opens from a flight's page and
-from a card.
+from a card. A match-play tournament's holes are entered on their own
+screen (11, below).
 
 Checked in a browser only, with stand-in data, the database's part played
 by a stand-in that keeps what is written to it: fifteen tournaments. Seven
@@ -3029,7 +3042,8 @@ being played and one that is over, and under each card kept under a
 hand-written key; «SCORECARD» from a flight and from a card on its own,
 what the pages it opens lead to, and the way back to the hole; whom a
 tournament's page lists the phone for — a player and an admin, and not a
-member outside the field or a player of a match-play cup; and what a
+member outside the field, nor then a player of a match-play cup, whom the
+page lists since 11; and what a
 screen reader is given on the screen, the hole picker and the board. The
 screens this step did not set out to change — the tournaments' pages,
 flights, cards and results, the lists, a match's page, the scorecard and a
@@ -3055,6 +3069,326 @@ no signal and sent when it is back; the steppers under a thumb at 320
 points, and the row with the phone's type set larger; the sheets over the
 screen and the phone's back gesture on each; «SCORECARD» opening over the
 screen and coming back to the same hole.
+
+## A match's score entry (11)
+
+**It is real.** There is no test system behind the app. A key writes the
+hole to the tournament in the database V1 uses, and it is on V1's scorer,
+on the Match Center — the app's and V1's — and on the match's own page at
+once, for everyone who follows the tournament. **And the hole that decides
+a match has its result sent out**: the server tells every member who asked
+for that tournament's notices. **Never try the screen on a tournament that
+is being played.** The app makes no tournament and deletes none: to try
+the screen, an admin makes a cup for the trial on V1's site, with players
+made for it, and deletes it there afterwards.
+
+`/match-score/[id]?mid=…` — a tournament and one of its matches — stands
+over the tabs with no bottom bar, as the other score entries do. It opens
+from «Оноо оруулах» wherever a match-play tournament's pages have it: on
+the member's own line over the Match Center and on «Хуваарь», for the
+member's next match once its tee time has come; and on a match's own page,
+for whoever may enter that match's holes. Until this step those buttons
+led to V1's scorer.
+
+The rules are those of V1's scorer (`src/matchplay-score.js`) and of the
+lines of V1's store it writes through, written out once in
+`packages/core/src/match-score.js`, apart from any screen. They are held
+to what V1 does by `scripts/test-match-score.mjs`, which runs V1's page
+and V1's store as they are — the store over a database kept in the test's
+own process (`scripts/stand-in-firebase.mjs`), so that a tap goes all the
+way through V1's own lines and nothing leaves the process — and compares
+what the page drew and what the tap left in the record with what the
+shared file says:
+
+- **Who enters a match's holes**: its players, a scorer the match was given
+  to, an admin and a marshal.
+- **From when**: a player and a scorer wait for the match's tee time; an
+  admin and a marshal never wait.
+- **The hole the match is on** is the next one to play, and nothing past it
+  is entered. A playoff goes round its own few holes, and past them grows
+  by a hole at a time.
+- **A tap on one of the three results** writes the hole — the side that
+  took it, or that it was halved — and with it who entered it.
+- **A hole somebody else entered is not written over.** A tap on it files a
+  request for that member's consent, and the request waits on the hole
+  until the member who entered it, an admin or a marshal approves or
+  refuses it — never the one who asked. An admin and a marshal change any
+  hole at once, and so does whoever may enter the match where the hole
+  names nobody.
+- **«Undo»** takes away the last hole counted, and only ever that one — or
+  asks to, where somebody else entered it.
+- **A match is stopped for a while, and taken up again**, by whoever may
+  enter its holes, until it is decided.
+- **A decided match is still corrected** by whoever has it open: its holes
+  open as before, and the last one can be taken away.
+
+What the screen shows and what a press writes is worked out in
+`src/score/match-score-model.ts`, with tests.
+
+What is written, each where V1 writes it (`src/data/match-scores.ts`,
+`src/data/device.ts`):
+
+| What | Where |
+|---|---|
+| A hole's result — `a`, `b`, or `h` for a halved one — and who entered it | `tournaments/{id}/mp/matches/{match}/holes/{hole}`, `…/holeMeta/{hole}` |
+| A change asked of whoever entered a hole: what is asked, who asks, when | `tournaments/{id}/mp/matches/{match}/pending/{hole}` |
+| A match stopped for a while | `tournaments/{id}/mp/matches/{match}/stateOverride` |
+| A line for every step (when, who, the match, the hole, what was done), once the step is in | `tournaments/{id}/mp/audit` |
+| When the tournament was last changed, from an admin's phone | `tournaments/{id}/updatedAt` |
+| The phone in the club's list of devices | `mpDevices/{uid}`, the uid of the member's sign-in |
+
+And nothing else. The places of one step go in one write — a hole with who
+entered it, an approval with the request it answers — together, or not at
+all. The line for the log follows it, and nothing waits on that line.
+
+**The phone in the club's list of devices.** The database takes a match's
+holes from a phone that list holds, as it does a tournament's strokes, and
+the app lists the phone the same way («A tournament's score entry» above).
+The page of a match-play tournament asks for it now as well, when it is
+opened by a member who may come to enter a match there — a player some
+match fields, a scorer some match was given to, an admin, a marshal — and
+score entry asks again when it opens. The keys wait until the phone is
+known to be listed, and say the same things meanwhile: that it is being
+asked, that it was refused, with «Дахин бүртгэх», or that it cannot be
+asked for want of a connection. A step the database refuses all the same
+is put back as it was and said («Хадгалж чадсангүй. Оноогоо шалгаад дахин
+оруулна уу.»); it is not sent again by itself.
+
+**One step at a time.** Until the database has answered a step, the keys,
+«undo», the stop and a band's buttons take no other. And when what they
+act on changes — a hole comes in from another phone, the member's own tap
+moves the match on to its next hole, a request is answered elsewhere —
+they rest for eight tenths of a second (`src/score/use-rest.ts`): a finger
+already on its way does not land on what has just taken their place, and a
+tap that follows another at once is not taken for the next hole. Every
+press names what it was made on — the hole, the request as its band showed
+it, which way a stop goes — and is worked out from the tournament as the
+database last gave it, so one made on what is no longer there writes
+nothing.
+
+From the top:
+
+- **The head**, navy: the tournament — a long name is cut short — and the
+  match, always whole («M CUP 2026 · 7-Р МАТЧ», «… · PLAYOFF»); how far
+  through the match's own holes it is («12 / 18»), and in a decided match
+  how far it got; the hole, large («12-Р НҮХ»: the hole of the course it
+  is played on; «ДУУССАН» for a decided match with no hole opened); and
+  under it the format, the tee time, the par and the stroke index
+  («FOUR-BALL · 13:00 · ПАР 5 · SI 2»). Past a playoff's own holes the
+  count gives way to «2-Р НЭМЭЛТ НҮХ» among those facts.
+- **The two sides, and between them how the match stands**, drawn by the
+  piece that draws them on the match's own page
+  (`src/play/match-standing.tsx`): in a cup the team over its players,
+  «ТА» at the member's own name, the team that is up over the standing
+  («2 UP», «AS»), and under it «THRU 11», «DORMIE», «SUDDEN DEATH». In
+  singles played off handicap each side's handicap stands under the name,
+  with the strokes the one receives («HCP 15 · +7 цох.»).
+- **A band a change that waits**, on yellow: who asks («Засварын хүсэлт ·
+  Номин»; «… · Та» on the reader's own) and what for («9-р нүх: ТЭНЦСЭН →
+  WELLCOM»; «… → арилгах» for a hole to take away). Whoever may answer it
+  has «Зөвшөөрөх» and a cross for «Татгалзах»; where the match has moved
+  on and the change can no longer be entered, «Татгалзах» alone, under
+  «Матч өөрчлөгдсөн тул одоо зөвшөөрөх боломжгүй.»; the member who asked
+  has «Зөвшөөрөл хүлээж байна» and «Буцааж авах»; everybody else reads
+  «Хүлээгдэж байна». The words are never cut: a long name takes another
+  line, and the band grows.
+- **«Нүхнүүд»**: the holes nine to a row, as on the match's page — the
+  number of the hole of the course, «+» before one past the match's own,
+  and the mark of the side that took it: the team's letter on the side's
+  own tone, a dash for a halved hole. The hole on the screen is outlined.
+  A hole with a change waiting has a dashed red frame and a clock beside
+  its result; in a match played off handicap a dot after the number says a
+  stroke falls on that hole. What the marks mean stands beside the
+  heading. Pressing the holes brings them up larger («Нүх сонгох»): a hole
+  that is in is opened to correct it, the next one to play to enter it,
+  and the holes after that are faint and wait their turn.
+- **The keys**, held at the bottom edge: «12-р нүх · хэн хожсон бэ?» — on
+  a hole stepped back to «9-р нүх · засаж байна», with «Одоогийн нүх рүү»
+  to go back — and «ТҮР ЗОГССОН» beside it while the match is stopped;
+  then the first side, «ТЭНЦСЭН» and the second side, a hundred points
+  high. The result the hole holds is ticked. In a match played off
+  handicap the key of the side a stroke falls to says so («+1 цох.»).
+  Where somebody else entered the hole, a line over the keys says what a
+  tap will do («Энэ нүхийг өөр гишүүн оруулсан. Таны өөрчлөлт түүний
+  зөвшөөрлийг хүлээнэ.»). After a key the screen is back on the hole being
+  played.
+- **«Сүүлийн нүхийг буцаах»**, and **«Түр зогсоох»** or **«Үргэлжлүүлэх»**.
+- **«✓ Хадгалагдсан»**, or that the step is on its way; and beside it who
+  marks («Маркер: матчийн тоглогчид»).
+- **«САМБАР»**, along the bottom edge: a cup's score and how many matches
+  are out («ALTAI 3.5 – 2.5 WELLCOM · 5 матч шууд»); in a draw of singles
+  the matches alone. Pressing it brings up the tournament's other matches,
+  on the shelves the Match Center has — on the course, stopped, still to
+  tee off, decided — each a row to read. Nothing there leads away from the
+  hole being entered.
+
+A member who may not enter the match is told so («Танд энэ матчийн оноо
+оруулах эрх алга.»). A player or a scorer who comes before the tee time
+sees the two sides with the tee time between them and when the holes open
+(«Матч эхлээгүй байна. Оноо оруулах 08:00-д нээгдэнэ.», with the day where
+it is another day); they open on the minute, with no reload. Once the match
+is decided the keys give way to «Матч дууссан. Засах бол дээрх нүхнүүдээс
+сонгоно уу.», and «Сүүлийн нүхийг буцаах» stays. A match the tournament no
+longer has — the draw was made again, or the address is an old one — reads
+«Матч олдсонгүй», and so does the address of a tournament that is not
+match play. A tournament that is not there reads «Тэмцээн олдсонгүй», and
+so does an address that names no tournament or no match, which asks the
+database nothing. A match's key is only ever compared with the keys the
+record has, so the screen opens for a match kept under any key the
+database allows — one that an address of V1's cannot carry as well, which
+had no «Оноо оруулах» while the button led to V1's page.
+
+**With no connection** the phone shows a step at once and sends it when
+the connection is back — **for as long as the app stays open** — and takes
+no other step until then («Сүлжээгүй байна. Оруулсан оноо сүлжээ ормогц
+илгээгдэнэ, тэр хүртэл дараагийнхыг оруулах боломжгүй. Аппаа бүү
+хаагаарай.»). The phone shows the match as it last knew it, and a row of
+steps made on that could write over what the others have entered
+meanwhile. A phone that was never listed needs a connection the first
+time.
+
+Where it parts from V1's page. The first ten are the shared rules' own
+(the head of `packages/core/src/match-score.js`), each with a test that
+shows what V1 does there:
+
+- **A tap names the hole it is for** — the one its screen showed — and is
+  taken only while that hole is still one to enter. V1 works the hole out
+  again when the tap lands: a tap that lands as another phone's entry
+  arrives marks the hole after.
+- **So do the other presses name what they were made on**: «undo» the hole
+  it takes away, an answer or a taking back the request as it then stood,
+  a stop or a start which of the two. V1 reads each off the match when the
+  press lands: an «undo» that lands after another phone's takes a second
+  hole away, and an approval meant for one request passes the one that has
+  just taken its place.
+- **A tap that would change nothing writes nothing**: the result the hole
+  already holds, the request the member already has waiting. V1 writes it
+  again — and on a hole somebody else entered it files a request that
+  changes no result.
+- **A hole is opened only as far as the match goes**: up to the next hole
+  to play, and in a decided match up to the last hole counted. V1 keeps
+  the hole a scorer stepped back to whatever becomes of the match
+  meanwhile, and opens the hole after a decided match's last.
+- **A request is approved only where its change could be entered now**: a
+  result on a hole no further than the next to play, and a hole taken away
+  only while it is the last one counted. V1 approves any — and a hole
+  taken out of the middle of a match leaves every hole after it
+  uncounted.
+- **Whoever asked for a change can take the request back.** V1 has no way
+  to.
+- **A request is its member's own only where there is a member.** V1
+  reads one that names nobody as the own request of a reader who is
+  nobody.
+- **What a record holds that it should not is read past**
+  (`packages/core/src/match-record.js`): a request that asks for nothing a
+  hole can hold is no request.
+- **Only a match-play tournament's match is entered.** V1's page opens
+  the match of any record that has one under the key in its address.
+- **What a step writes goes in together.** V1 writes each place on its
+  own, one after another.
+- **The keys rest after what they act on has changed**, and no step is
+  taken while one waits, with no connection as well. V1 takes no second
+  tap while its write waits, and has no rest.
+- **The head's time is the match's own tee time**, and its session's start
+  only where it has none: the tee time is what the holes wait for. V1
+  writes the session's start.
+- **A hole with a change waiting keeps its result on the strip**, beside
+  the clock. V1 writes the clock in the result's place.
+- **The holes are marked with the two teams' own letters**, as on the
+  match's page; V1 writes «A» and «W» whatever the teams are called.
+- **The handicaps stand under the sides' names**, and a stroke on the key
+  of the side it falls to; V1 has a line for each.
+- **The cup's score stands along the bottom edge**, with the other matches
+  behind it; V1 has the score over the page, and no list.
+- **When the tournament was last changed is written from an admin's phone
+  only**, as in a tournament's score entry.
+- **The keys wait until the phone is known to be listed.** V1 lets the tap
+  go, and says so if the database refuses it.
+
+Kept from V1 as it is: who enters a match's holes and from when; whose
+consent a change asks, and who may answer; a match that is stopped still
+takes holes; a decided match is corrected by whoever has it open, and no
+button leads into one; and what each step writes, and where.
+
+Where it parts from the design (11):
+
+- **«САМБАР» stands along the edge**, as on a tournament's score entry,
+  where the design writes «M CUP»: a draw of singles has no cup. The match
+  is «7-Р МАТЧ» for the design's «MATCH №7», as on the Match Center.
+- **A hole with a change waiting keeps its result**; the design draws the
+  clock alone.
+- **«ТА» stands at the member's own name** between the two sides.
+- **Names are written as the record holds them.** A side's name of more
+  than nine letters is set a size down on its key and goes on to a second
+  line, and the other side's with it, so that the two keys are set alike.
+- **Not in the design**: a request seen by the member who asked, with
+  «Буцааж авах», and by those who can only read it; one that can only be
+  refused; a hole stepped back to, with the hint and the way back; a match
+  stopped for a while; a decided match; the wait for the tee time; the
+  handicaps and the strokes of singles; a playoff's extra holes; the hole
+  picker and the other matches; what is said of the phone's listing and of
+  the connection.
+- **On a phone narrower than the design** (under 390 points) the hole's
+  name is drawn smaller and the holes' cells narrower; under 360 the keys'
+  type steps down, and in a draw of singles a side's mark stands over the
+  player's name.
+
+Not in it: the hole's map; a way into a decided match, which V1 has not
+either; asking an admin to list a phone that could not list itself, which
+V1's scorer offers («Эрх хүсэх»); giving a match to a scorer, and the
+draw, which are the admin's pages.
+
+Checked in a browser only, with stand-in data, the database's part played
+by a stand-in that keeps what is written to it: thirteen tournaments. Ten
+made for this — the design's own, its seventh match on the 12th with a
+change waiting on the 9th; the same with nothing waiting; with three
+requests at once, one of them past approving; stopped for a while;
+dormie; one hole from the end and all square; two teams under short names
+of ten letters, in a tournament with a long name; a draw of singles played
+off handicap; singles under the longest names, on a course the app has no
+card for; a playoff on the second of its extra holes — two of the Match
+Center's, and a stroke-play tournament. At 390, 360 and 320 points wide in
+both languages, as a player of each side, a scorer the match was given to,
+an admin, a marshal and a member outside it: sixty states a width. With
+them: each of the three keys, and what it writes; a hole stepped back to,
+corrected as the member who entered it and asked for as another; a request
+approved, refused and taken back; «undo» as the member who entered the
+hole and as another; a match stopped and taken up again; the hole that
+decides a match, and a decided match with one of its holes opened; the
+wait for the tee time on the day and on the day before, and the holes
+opening on the minute; the playoff's holes and its picker; the other
+matches; the phone's listing slow, refused, refused once and asked again,
+not to be had for want of a connection, and kept from the day before; a
+step that the database refuses, one that fails, one that is slow, one made
+with no connection, and a hole coming in from another phone; a match, a
+tournament and an address that are not there, a stroke-play tournament's
+address, and a database that never answers. The rest and the one step at a
+time were checked by a script with the page's clock held still: a press
+inside the eight tenths of a second after another phone's hole, or after
+the member's own, writes nothing, and one after it writes the next hole;
+with a slow database and with no connection a second press writes nothing
+until the first is answered; a refused step is put back, and can be
+entered again. The ways in were pressed: «Оноо оруулах» over the Match
+Center, on «Хуваарь» and on a match's page — as a player, a scorer and an
+admin — opens the screen, and «back» leads to the page it was pressed on;
+a button that waits for the tee time does nothing, and opens on the
+minute; a member outside the match has none. The screens this step did
+not set out to change — the Match Center with its «Хуваарь», «Мэдээлэл»
+and a match's page, the board tournaments' pages with their flights, cards
+and results, the lists, the home, a game's page and its score entry, the
+notices, the club hub and Account, and a tournament's score entry — were
+pictured before and after, 640 pictures: 568 are the same, 68 differ by
+the line round the pale side's mark on a match's page, which this step
+drew, and four by a spinner caught at another turn. What those pages said
+and wrote was the same but for the phone's listing, which a match-play
+tournament's page asks for now — for a player of a match and an admin, and
+not for a member outside the matches. Still to be seen on a phone,
+first: a hole entered on a cup made for the trial, and that V1's scorer
+and Match Center show it; two phones entering the same match; the phone
+taking its place in the club's list as a match's player; the keys under a
+thumb at 320 points, and with the phone's type set larger; the rest, as
+it feels under a finger; a step made with no signal and sent when it is
+back; the two sheets over the screen and the phone's back gesture on each.
 
 ## The scorecard (12)
 

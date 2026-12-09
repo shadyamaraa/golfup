@@ -19,7 +19,10 @@
 // The results (08: src/play/results-model.ts) set the same rows and the same
 // records out their own way — a cup's matches session by session, a draw's
 // standings with their places — and read a match's row (rowOf) and a
-// player's record (recordLine) from here.
+// player's record (recordLine) from here. A match's score entry (11:
+// src/score/match-score-model.ts) reads its two sides and how it stands
+// (scoreOf), the letters its holes are marked with (lettersOf) and the rows
+// of the other matches (rowOf) from here.
 import { sessionDate, teamColorOf } from '@ubgolf/core/matchplay';
 import { formatPoints, teamShort } from '@ubgolf/core/tournament-list';
 import {
@@ -30,7 +33,7 @@ import type { Key } from '../i18n/index.ts';
 import { dayRange, nthDay, type Lang } from '../i18n/dates.ts';
 import type { T } from './list-model.ts';
 import type { PageViewer } from './tournament-model.ts';
-import { addressPart, tournamentId } from './tournaments-model.ts';
+import { tournamentId } from './tournaments-model.ts';
 
 type Words = { t: T; lang?: Lang };
 
@@ -101,8 +104,10 @@ function playoffHoles(session: Session | null | undefined, t: T): string {
   return list.length ? t('mpPlayoffHoles', { list: list.join(', ') }) : '';
 }
 
-const MARK_KEY = { LIVE: 'tagLive', SUSPENDED: 'mpSuspended', UPCOMING: 'tnSoon', COMPLETED: 'tagFinished' } as const;
-const matchesN = (n: number, t: T) => t(n === 1 ? 'mpMatchOne' : 'mpMatchesN', { n });
+/** What a match is doing, in a word: «Шууд», «Түр зогссон», «Удахгүй», «Дууссан». */
+export const MARK_KEY = { LIVE: 'tagLive', SUSPENDED: 'mpSuspended', UPCOMING: 'tnSoon', COMPLETED: 'tagFinished' } as const;
+/** «5 матч», «1 матч» */
+export const matchesN = (n: number, t: T) => t(n === 1 ? 'mpMatchOne' : 'mpMatchesN', { n });
 
 /** The two teams' short names, as a scoreboard has room for them. */
 export type Shorts = Record<Side, string>;
@@ -122,10 +127,11 @@ export function matchRoute(id: unknown, matchId: unknown): MatchRoute | null {
 }
 
 /**
- * What a match's address asks for: the tournament and the match. null where
- * it names none that could be — and then nothing is asked of the database.
- * The match's key is only ever compared with the keys the tournament has
- * (mcMatch), so any word may stand there.
+ * What a match's address asks for — its page's, and its score entry's: the
+ * tournament and the match. null where it names none that could be — and
+ * then nothing is asked of the database. The match's key is only ever
+ * compared with the keys the tournament has (mcMatch), so any word may stand
+ * there.
  */
 export function matchAsk(params: { id?: unknown; mid?: unknown }): { id: string; matchId: string } | null {
   const id = tournamentId(params.id);
@@ -133,15 +139,20 @@ export function matchAsk(params: { id?: unknown; mid?: unknown }): { id: string;
   return id && matchId ? { id, matchId } : null;
 }
 
-/** The way to a match's score entry — V1's page, until the app has its own (11). `opens`: it waits for the tee time, and says so («08:00-д нээгдэнэ»). */
-export type MatchDoor = { path: string; opens: string | null };
+export type MatchScoreRoute = { pathname: '/match-score/[id]'; params: { id: string; mid: string } };
 
-/** Where a match's holes are entered: V1's scorer, until the app has its own (11). null for a key that cannot stand in an address. */
-export function matchScorePath(id: unknown, matchId: unknown): string | null {
-  const tn = tournamentId(id);
-  const m = addressPart(matchId);
-  return tn && m ? `/score/${tn}/${m}` : null;
+/**
+ * Where a match's holes are entered: the app's own screen (11), over the
+ * tabs. null where a match's page has no address either (matchRoute).
+ * Whether the reader may enter anything there is that screen's to say.
+ */
+export function matchScoreRoute(id: unknown, matchId: unknown): MatchScoreRoute | null {
+  const page = matchRoute(id, matchId);
+  return page ? { pathname: '/match-score/[id]', params: page.params } : null;
 }
+
+/** The way to a match's score entry (11). `opens`: it waits for the tee time, and says so («08:00-д нээгдэнэ»). */
+export type MatchDoor = { route: MatchScoreRoute; opens: string | null };
 
 // ---- A match as a row ----
 
@@ -203,7 +214,7 @@ export function ctxOf(tn: Tournament, viewer: PageViewer, words: Words): Ctx {
 }
 
 /** «11-р матч»; the playoff is «Playoff»; «Матч» for one a hand left with no number. */
-const titleOf = (card: Card, t: T) => (card.playoff ? t('mpPlayoff') : blank(card.number) ? t('mpMatchBare') : t('mpMatchN', { n: String(card.number) }));
+export const titleOf = (card: Card, t: T) => (card.playoff ? t('mpPlayoff') : blank(card.number) ? t('mpMatchBare') : t('mpMatchN', { n: String(card.number) }));
 const namesOf = (card: Card, k: Side) => card.sides[k].map(p => p.name).join(', ');
 
 /** How a match stands, said whole — a screen reader has no pointer to follow. */
@@ -358,8 +369,8 @@ export const recordLine = (r: CoreRecord, c: Ctx): RecordLine => {
 
 function doorOf(tn: Tournament, viewer: PageViewer, now: number, t: T): MatchDoor | null {
   const d = mcDoor(tn, viewer, now) as { matchId: string; opens: string | null } | null;
-  const path = d ? matchScorePath(tn.id, d.matchId) : null;
-  return path ? { path, opens: d!.opens ? t('mpScoreOpens', { time: d!.opens }) : null } : null;
+  const route = d ? matchScoreRoute(tn.id, d.matchId) : null;
+  return route ? { route, opens: d!.opens ? t('mpScoreOpens', { time: d!.opens }) : null } : null;
 }
 
 /**
@@ -585,18 +596,8 @@ export type HoleCell = {
   current: boolean;
 };
 
-export type MatchPage = {
-  tournamentId: string;
-  /** «11-р матч», «Playoff» */
-  title: string;
-  /** The tournament's name. */
-  name: string;
-  state: MatchState;
-  /** «Шууд», «Түр зогссон», «Удахгүй», «Дууссан» */
-  mark: string;
-  mine: boolean;
-  /** «1 дэх өдөр — FOUR-BALL · 5-р сарын 15 · 13:30»; the playoff's holes after them: «… · 1, 8, 9-р нүх». */
-  line: string;
+/** The two sides of a match and, between them, how it stands: what a match's own page draws, and its score entry (11). */
+export type MatchScore = {
   /** A cup's two teams, over their players, by the name a scoreboard has room for. null in a draw of singles. */
   teams: Record<Side, string> | null;
   a: RowSide;
@@ -609,7 +610,23 @@ export type MatchPage = {
   under: string | null;
   /** In a draw of singles, the side that is up or took it. */
   pointer: Side | null;
-  /** Where its holes are entered — V1's scorer until 11 — for whoever may. `opens`: it waits for the tee time. */
+  /** The two sides and the standing, as a screen reader says them. */
+  spoken: string;
+};
+
+export type MatchPage = MatchScore & {
+  tournamentId: string;
+  /** «11-р матч», «Playoff» */
+  title: string;
+  /** The tournament's name. */
+  name: string;
+  state: MatchState;
+  /** «Шууд», «Түр зогссон», «Удахгүй», «Дууссан» */
+  mark: string;
+  mine: boolean;
+  /** «1 дэх өдөр — FOUR-BALL · 5-р сарын 15 · 13:30»; the playoff's holes after them: «… · 1, 8, 9-р нүх». */
+  line: string;
+  /** Where its holes are entered (11), for whoever may. `opens`: it waits for the tee time. */
   enter: MatchDoor | null;
   /** The holes in rows of nine, once one is played. */
   holes: HoleCell[][];
@@ -617,18 +634,46 @@ export type MatchPage = {
   legend: string | null;
   /** The holes as a screen reader says them. */
   holesSpoken: string;
-  /** The two sides and the standing, as a screen reader says them. */
-  spoken: string;
 };
 
-// The letters a hole is marked with: each team's first, as the design draws
-// them («A», «W») — and «A» and «B» where the two would be the same letter,
-// and in a draw of singles, which has no teams.
-function lettersOf(c: Ctx): Record<Side, string> {
+/**
+ * The letters a hole is marked with: each team's first, as the design draws
+ * them («A», «W») — and «A» and «B» where the two would be the same letter,
+ * and in a draw of singles, which has no teams.
+ */
+export function lettersOf(c: Ctx): Record<Side, string> {
   const first = (s: string) => (Array.from(s.trim())[0] || '').toUpperCase();
   const a = first(c.shorts.a);
   const b = first(c.shorts.b);
   return c.cup && a && b && a !== b ? { a, b } : { a: 'A', b: 'B' };
+}
+
+/** A side by the name a hole's result goes by: a cup's team, by the name a scoreboard has room for; in a draw of singles its player; the side's letter where it has nobody. */
+export const sideName = (card: Card, k: Side, c: Ctx): string => (c.cup ? c.shorts[k] : card.sides[k].map(p => p.name).join(' / ') || lettersOf(c)[k]);
+
+/** «A = ALTAI · W = WELLCOM · – = ТЭНЦСЭН»: what the marks on a match's holes mean. */
+export function legendOf(card: Card, c: Ctx): string {
+  const letters = lettersOf(c);
+  return `${letters.a} = ${sideName(card, 'a', c)} · ${letters.b} = ${sideName(card, 'b', c)} · – = ${c.t('mpHalved').toUpperCase()}`;
+}
+
+/** The two sides of a match and how it stands (MatchScore). */
+export function scoreOf(card: Card, c: Ctx): MatchScore {
+  const { t } = c;
+  const started = card.thru > 0;
+  const side = card.finished ? card.winner : card.leader;
+  const note = noteOf(card, t);
+  return {
+    teams: c.cup ? c.shorts : null,
+    a: sideOf(card, 'a', c),
+    b: sideOf(card, 'b', c),
+    over: card.finished || started ? (c.cup && side ? c.shorts[side] : null) : card.teeTime ? t('mpTee') : null,
+    main: card.finished ? (card.winner ? card.status : t('mpHalved').toUpperCase()) : started ? card.status : card.teeTime || '–',
+    under: say(started && !card.finished && t('tnThruN', { n: card.thru }), note) || null,
+    pointer: !c.cup && (card.finished || started) ? side : null,
+    spoken: [`${namesOf(card, 'a') || '—'} – ${namesOf(card, 'b') || '—'}`, standingSpoken(card, c), note, strokesSpoken(card, t)]
+      .filter(Boolean).join(', '),
+  };
 }
 
 /**
@@ -653,13 +698,12 @@ export function matchPage(tn: Tournament, { viewer, matchId, now = Date.now(), t
   if (!id || !card) return null;
   const c = ctxOf(tn, viewer, { t, lang });
   const started = card.thru > 0;
-  const side = card.finished ? card.winner : card.leader;
   const day = Number(card.session?.day);
   const date = Number.isInteger(day) && day > 0 ? sessionDate(tn.startDate, day) as string : '';
-  const path = card.canScore ? matchScorePath(id, card.id) : null;
+  const route = card.canScore ? matchScoreRoute(id, card.id) : null;
   const letters = lettersOf(c);
   const playing = card.state === 'LIVE' || card.state === 'SUSPENDED';
-  const who = (k: Side) => (c.cup ? c.shorts[k] : card.sides[k].map(p => p.name).join(' / ') || letters[k]);
+  const who = (k: Side) => sideName(card, k, c);
   const cells = !started ? [] : card.timeline.map((hole): HoleCell => ({
     key: String(hole.hole),
     no: `${hole.extra ? '+' : ''}${hole.no}`,
@@ -669,7 +713,6 @@ export function matchPage(tn: Tournament, { viewer, matchId, now = Date.now(), t
   }));
   const rows: HoleCell[][] = [];
   for (let i = 0; i < cells.length; i += 9) rows.push(cells.slice(i, i + 9));
-  const note = noteOf(card, t);
   return {
     tournamentId: id,
     title: titleOf(card, t),
@@ -681,19 +724,11 @@ export function matchPage(tn: Tournament, { viewer, matchId, now = Date.now(), t
       sessionLabel(card.session, c) || formatName(card.format, t), dayRange(date || undefined, undefined, lang), card.teeTime,
       playoffHoles(card.session, t),
     ),
-    teams: c.cup ? c.shorts : null,
-    a: sideOf(card, 'a', c),
-    b: sideOf(card, 'b', c),
-    over: card.finished || started ? (c.cup && side ? c.shorts[side] : null) : card.teeTime ? t('mpTee') : null,
-    main: card.finished ? (card.winner ? card.status : t('mpHalved').toUpperCase()) : started ? card.status : card.teeTime || '–',
-    under: say(started && !card.finished && t('tnThruN', { n: card.thru }), note) || null,
-    pointer: !c.cup && (card.finished || started) ? side : null,
-    enter: path ? { path, opens: card.opens ? t('mpScoreOpens', { time: card.opens }) : null } : null,
+    ...scoreOf(card, c),
+    enter: route ? { route, opens: card.opens ? t('mpScoreOpens', { time: card.opens }) : null } : null,
     holes: rows,
-    legend: cells.some(cell => cell.won) ? `${letters.a} = ${who('a')} · ${letters.b} = ${who('b')} · – = ${t('mpHalved').toUpperCase()}` : null,
+    legend: cells.some(cell => cell.won) ? legendOf(card, c) : null,
     holesSpoken: card.timeline.filter(hole => hole.result)
       .map(hole => `${hole.extra ? '+' : ''}${hole.no} ${hole.result === 'h' ? t('mpHalved') : who(hole.result as Side)}`).join(', '),
-    spoken: [`${namesOf(card, 'a') || '—'} – ${namesOf(card, 'b') || '—'}`, standingSpoken(card, c), note, strokesSpoken(card, t)]
-      .filter(Boolean).join(', '),
   };
 }

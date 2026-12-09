@@ -16,6 +16,7 @@ import { cardShare, cardStats, playerCard } from '../src/play/player-card-model.
 import { resultsPage, resultsShare } from '../src/play/results-model.ts';
 import { boardTab, infoTab, pageHead, scheduleTab, underBoard, type PageViewer } from '../src/play/tournament-model.ts';
 import { tournamentFeed } from '../src/play/tournaments-model.ts';
+import { matchReading, matchScorePage, pressOf, type Press } from '../src/score/match-score-model.ts';
 
 const day = (s: string) => new Date(`${s}T00:00:00`).getTime();
 const HOUR = 3600000;
@@ -86,7 +87,10 @@ const CUP = (): Rec => ({
     matches: {
       m1: { id: 'm1', sessionId: 's1', number: 1, teeTime: '08:00', players: { a: ['u_gan', 'p_a2'], b: ['u_tem', 'p_b2'] },
         holes: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i + 1, 'a'])) },
-      m2: { id: 'm2', sessionId: 's2', number: 2, teeTime: '08:00', players: { a: ['u_gan'], b: ['u_tem'] }, holes: { 1: 'b', 2: 'h' }, scorerIds: { u_mar: true } },
+      // Out on the second day: each of its two holes entered by one of its players, and each asked to be changed by the other.
+      m2: { id: 'm2', sessionId: 's2', number: 2, teeTime: '08:00', players: { a: ['u_gan'], b: ['u_tem'] }, holes: { 1: 'b', 2: 'h' }, scorerIds: { u_mar: true },
+        holeMeta: { 1: { by: 'u_tem' }, 2: { by: 'u_gan' } },
+        pending: { 1: { value: 'a', by: 'u_gan', byName: 'Ганболд Бат', at: 1 }, 2: { value: 'clear', by: 'u_tem', byName: 'Б. Тэмүүлэн', at: 2 } } },
       m3: { id: 'm3', sessionId: 's2', number: 3, teeTime: '08:10', players: { a: ['p_a2'], b: ['p_b2'] }, holeList: [1, 8, 9], totalHoles: 3 },
     },
     audit: { a1: { at: 1, by: 'u_mar', match: 'm1', hole: 1, value: 'a' } },
@@ -99,7 +103,37 @@ const ADMIN: PageViewer = { id: 'u_adm', role: 'admin' };
 
 // ---- Every screen that shows a tournament ----
 
-/** What the models of the list, the page and its tabs, a flight's page, a card's, a match's and the results' hand over for one tournament. */
+/**
+ * A match's score entry (11) as its screen uses the model: the page with the
+ * match followed and with a hole stepped back to, and what every press it
+ * offers would write — a key for each result, the last hole taken away, the
+ * match stopped and taken up again, each waiting change approved, refused
+ * and taken back — with two presses made on what the page does not show.
+ */
+function matchScores(tn: Tournament, viewer: PageViewer, matchId: string, now: number) {
+  return [null, 1, 2].map((hole) => {
+    const reading = matchReading(tn, { viewer, matchId, hole, now });
+    if (!reading) return null;
+    const page = matchScorePage(tn, reading, { viewer, now, t, lang: 'mn' });
+    const presses: Press[] = [
+      { kind: 'result', hole: 3, value: 'h' }, { kind: 'answer', hole: 1, approve: true, seen: { value: 'a', by: 'u_gan' } },
+      { kind: 'pause', suspend: true }, { kind: 'pause', suspend: false },
+    ];
+    if (page.state === 'open') {
+      for (const value of ['a', 'h', 'b'] as const) if (page.hole !== null) presses.push({ kind: 'result', hole: page.hole, value });
+      presses.push({ kind: 'undo', hole: page.thru });
+      for (const band of page.requests) {
+        presses.push(
+          { kind: 'answer', hole: band.hole, approve: true, seen: band.seen }, { kind: 'answer', hole: band.hole, approve: false, seen: band.seen },
+          { kind: 'withdraw', hole: band.hole, seen: band.seen },
+        );
+      }
+    }
+    return [page, presses.map(press => pressOf(tn, viewer, matchId, press, now))];
+  });
+}
+
+/** What the models of the list, the page and its tabs, a flight's page, a card's, a match's, its score entry's and the results' hand over for one tournament. */
 function everyScreen(tn: Tournament, viewer: PageViewer, now: number) {
   const words = { t, lang: 'mn' as const };
   const head = pageHead(tn, { now, ...words });
@@ -126,6 +160,7 @@ function everyScreen(tn: Tournament, viewer: PageViewer, now: number) {
     matches: matchTab(tn, { viewer, now, ...words }),
     matchSchedule: matchSchedule(tn, { viewer, now, ...words }),
     matchPages: [...own(tn.mp?.matches), 'm_none'].map(matchId => matchPage(tn, { viewer, matchId, now, ...words })),
+    matchScores: [...own(tn.mp?.matches), 'm_none'].map(matchId => matchScores(tn, viewer, matchId, now)),
     // The results while it is played and a month on, when it is over: on a phone with room for the rounds' columns and
     // on one without, a page of the table at a time and the whole of it; and what sharing them says.
     results: [now, now + 30 * 24 * HOUR].map(when => [
