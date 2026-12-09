@@ -61,12 +61,16 @@ export function mcKind(tn) {
  * and `tn`, the tournament with that `mp` in it, for the scoring's rules that
  * take a tournament. null for a tournament that is not match play, and for
  * one with no record.
+ *
+ * A match's score entry starts from it too (match-score.js), and reads its
+ * match out of the same reading (mcMatchIn).
  */
-function read(tn) {
+export function mcRead(tn) {
   const kind = mcKind(tn);
   const mp = kind ? soundMp(tn.mp) : null;
   return mp ? { kind, mp, tn: { ...tn, mp } } : null;
 }
+const read = mcRead;
 
 /**
  * The key each match is kept under. A page opens a match by it, and V1's
@@ -315,7 +319,11 @@ export function mcCards(tn, viewer, now = Date.now()) {
  * null for a key the tournament has no match under.
  */
 export function mcMatch(tn, matchId, viewer, now = Date.now()) {
-  const r = read(tn);
+  return mcMatchIn(read(tn), matchId, viewer, now);
+}
+
+/** The same, of a tournament that is already read (mcRead): for a rule that goes on to read the match itself. */
+export function mcMatchIn(r, matchId, viewer, now = Date.now()) {
   if (!r || typeof matchId !== 'string') return null;
   const match = own(r.mp.matches || {}, matchId) ? r.mp.matches[matchId] : null;
   if (!match) return null;

@@ -1,12 +1,12 @@
 // packages/core/src/match-record.js — a match-play tournament's record as far
 // as it can be read: what the V2 app's rules are handed in place of the
-// record itself (tournament-list.js, tournament-match.js). This file says
-// what is taken to be what it should be, and that everything else is read as
-// though it were not there. Nothing here reads a database.
+// record itself (tournament-list.js, tournament-match.js, match-score.js).
+// This file says what is taken to be what it should be, and that everything
+// else is read as though it were not there. Nothing here reads a database.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { soundMp, MOST_HOLES, MOST_A_SIDE, MOST_LETTERS, MOST_DAYS } from '../packages/core/src/match-record.js';
+import { soundMp, REQUESTS, MOST_HOLES, MOST_A_SIDE, MOST_LETTERS, MOST_DAYS } from '../packages/core/src/match-record.js';
 import { MOST_HCP, MOST_NUMBER } from '../packages/core/src/record-kinds.js';
 import { tnKind } from '../packages/core/src/matchplay.js';
 import { ZOO } from './tournament-zoo.mjs';
@@ -145,6 +145,56 @@ test('a match’s own words — its tee time, its number, its format, the sessio
   for (const number of [MOST_NUMBER + 1, -MOST_NUMBER - 1, 1e9, -1e9, 1e308, NaN]) assert.deepEqual(read({ number }), {}, String(number));
   const more = { id: 'm', stateOverride: 'SUSPENDED', playoff: true, note: { any: 'thing' } };
   assert.deepEqual(read(more), more, 'what else a match holds is carried along as it is');
+});
+
+test('who entered a hole: an entry a hole, each naming a member by their key — read as far as the thirty-sixth', () => {
+  const enterers = (holeMeta) => read({ holeMeta }).holeMeta;
+  const ok = { 1: { by: 'u_a' }, 2: { by: 'u_b', at: 5 }, 36: { by: AS_LONG_AS_ANY } };
+  assert.deepEqual(enterers(ok), ok, 'what else an entry holds is carried along');
+  assert.notEqual(enterers(ok)[1], ok[1], 'and an entry that comes back is not the record’s own');
+  const list = [];
+  list[1] = { by: 'u_a' };
+  list[3] = { by: 'u_b' };
+  assert.deepEqual(enterers(list), { 1: { by: 'u_a' }, 3: { by: 'u_b' } }, 'the list the database makes of them is read by its places, and comes back a record by hole');
+  assert.deepEqual(enterers({ 1: { by: '' }, 2: { by: 7 }, 3: {}, 4: 'u_a', 5: ['u_a'], 6: null, 7: { by: 'toString' }, 8: { by: LONG }, 9: { by: ['u_a'] }, 10: { by: 'u_a' } }),
+    { 10: { by: 'u_a' } }, 'an entry that names nobody says nothing');
+  assert.deepEqual(enterers({ 0: { by: 'u_a' }, 36: { by: 'u_b' }, 37: { by: 'u_c' }, note: { by: 'u_d' }, 1.5: { by: 'u_e' }, '-1': { by: 'u_f' } }),
+    { 36: { by: 'u_b' } }, 'nor does one kept under what is no hole');
+  assert.deepEqual(enterers([{ by: 'u_0' }, ...Array.from({ length: 60 }, (_, i) => ({ by: `u_${i + 1}` }))]),
+    Object.fromEntries(Array.from({ length: MOST_HOLES }, (_, i) => [i + 1, { by: `u_${i + 1}` }])), 'what is kept past the thirty-sixth is left behind');
+  for (const holeMeta of ['u_a', 5, true, null]) assert.deepEqual(read({ holeMeta, number: 1 }), { number: 1 }, JSON.stringify(holeMeta));
+  assert.deepEqual(read({ holeMeta: {}, number: 1 }), { holeMeta: {}, number: 1 }, 'a place that is there and holds nothing is there, and empty');
+  assert.deepEqual(read({ holeMeta: { 1: 'x' }, number: 1 }), { holeMeta: {}, number: 1 });
+  assert.deepEqual(read({ number: 1 }), { number: 1 }, 'and one that is not there is not made up');
+});
+
+test('the changes waiting on a match’s holes: one a hole, each asking for a side’s hole, a halved one, or the hole taken away', () => {
+  const waiting = (pending) => read({ pending }).pending;
+  assert.deepEqual(REQUESTS, ['a', 'b', 'h', 'clear']);
+  const ok = {
+    2: { value: 'b', by: 'u_a', byName: 'A', at: 5 }, 3: { value: 'clear', by: 'u_b', byName: 'B', at: 6 },
+    4: { value: 'h', by: AS_LONG_AS_ANY, byName: LONG }, 36: { value: 'a' },
+  };
+  assert.deepEqual(waiting(ok), ok, 'what else a request holds is carried along; a name is a word of any length');
+  assert.notEqual(waiting(ok)[2], ok[2]);
+  const list = [];
+  list[2] = { value: 'a', by: 'u_a' };
+  assert.deepEqual(waiting(list), { 2: { value: 'a', by: 'u_a' } }, 'the list the database makes of them is read by its places');
+  for (const value of ['x', '', 'A', 'H', 'CLEAR', 'clear ', null, undefined, 0, 1, true, ['a'], { v: 'a' }]) {
+    assert.deepEqual(waiting({ 1: { value, by: 'u_a' }, 2: { value: 'a', by: 'u_b' } }), { 2: { value: 'a', by: 'u_b' } },
+      `${JSON.stringify(value)}: one that asks for anything else is no request`);
+  }
+  assert.deepEqual(waiting({ 1: 'b', 2: ['b'], 3: 7, 4: true, 5: null, 6: { value: 'b' } }), { 6: { value: 'b' } }, 'nor is what is no record');
+  assert.deepEqual(waiting({
+    1: { value: 'a', by: 7, byName: { first: 'A' }, at: 1 }, 2: { value: 'h', by: 'toString', byName: 5 },
+    3: { value: 'b', by: LONG, byName: '' }, 4: { value: 'clear', by: '', byName: ['A'] },
+  }), { 1: { value: 'a', at: 1 }, 2: { value: 'h' }, 3: { value: 'b', byName: '' }, 4: { value: 'clear' } },
+  'who asks is a member’s key and their name a word: a request with neither still asks what it asks');
+  assert.deepEqual(waiting({ 0: { value: 'a' }, 36: { value: 'b' }, 37: { value: 'a' }, note: { value: 'a' }, 2.5: { value: 'h' } }), { 36: { value: 'b' } },
+    'one kept under what is no hole is left out');
+  for (const pending of ['b', 5, true, null]) assert.deepEqual(read({ pending, number: 1 }), { number: 1 }, JSON.stringify(pending));
+  assert.deepEqual(read({ pending: {}, number: 1 }), { pending: {}, number: 1 });
+  assert.deepEqual(read({ pending: { 1: { value: 'x' } }, number: 1 }), { pending: {}, number: 1 });
 });
 
 test('a player’s name is a word and a handicap one a handicap can be; a session’s id is a key, its format and its start short words, its day one of a year’s', () => {

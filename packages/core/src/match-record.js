@@ -4,10 +4,10 @@
 // because V1's own pages write a record that way. A record mended by hand in
 // the database is held to nothing, and one wrong place in it must not take a
 // whole page down. So the V2 app's rules read a record through this file
-// first (tournament-list.js, tournament-match.js): what is not what it
-// should be is read as though it were not there, and the rest reads as
-// before. A record that holds what it should comes back equal to what went
-// in.
+// first (tournament-list.js, tournament-match.js, match-score.js): what is
+// not what it should be is read as though it were not there, and the rest
+// reads as before. A record that holds what it should comes back equal to
+// what went in.
 //
 // Pure, and the record it is given is not changed: it gets back a copy.
 
@@ -18,7 +18,7 @@
 // its format. What a count, a handicap and a number a page shows as it
 // stands are is told as the tournament's own reader tells them
 // (record-kinds.js).
-import { DEFAULT_HOLES, MOST_HOLES, MOST_A_SIDE, MOST_LETTERS, isKey } from './matchplay.js';
+import { DEFAULT_HOLES, HALVED, MOST_HOLES, MOST_A_SIDE, MOST_LETTERS, isKey } from './matchplay.js';
 import { isMap, isWord, isShort, isCount, isHcp, isLabel, keep } from './record-kinds.js';
 
 export { MOST_HOLES, MOST_A_SIDE, MOST_LETTERS };
@@ -82,6 +82,44 @@ function holesOf(v) {
   return out;
 }
 
+/**
+ * What a match keeps hole by hole beside the results — who entered a hole,
+ * the change asked for on one — as far as it is read: the entries under 1 …
+ * MOST_HOLES that are records, each read through `each`, which hands back
+ * null for one that says nothing. A record by hole comes back, whichever way
+ * the database handed the place over; null for what is no collection at all.
+ */
+function byHole(v, each) {
+  if (!v || typeof v !== 'object') return null;
+  const out = {};
+  for (let hole = 1; hole <= MOST_HOLES; hole++) {
+    const entry = isMap(v[hole]) ? each(v[hole]) : null;
+    if (entry) out[hole] = entry;
+  }
+  return out;
+}
+
+/** Who entered a hole: a member, by their key. An entry that names nobody says nothing. */
+function soundEnterer(entry) {
+  return isKey(entry.by) ? { ...entry } : null;
+}
+
+/** What a change asked for on a hole can ask: a side's hole, a halved one, or the hole taken away. */
+export const REQUESTS = ['a', 'b', HALVED, 'clear'];
+
+/**
+ * A change asked for on a hole: what it asks is one of the four things a
+ * change can ask (REQUESTS), who asks is a member's key, and their name a
+ * word. One that asks for anything else is no request.
+ */
+function soundRequest(entry) {
+  if (!REQUESTS.includes(entry.value)) return null;
+  const out = { ...entry };
+  keep(out, 'by', isKey);
+  keep(out, 'byName', isWord);
+  return out;
+}
+
 function soundMatch(match) {
   const out = { ...match };
 
@@ -109,6 +147,14 @@ function soundMatch(match) {
   keep(out, 'teeTime', isShort);
   keep(out, 'format', isShort);
   keep(out, 'scorerIds', isMap);
+
+  // Beside the holes: who entered each, and the changes waiting for that member's consent (match-score.js).
+  const place = (key, each) => {
+    const read = byHole(match[key], each);
+    if (read) out[key] = read; else delete out[key];
+  };
+  place('holeMeta', soundEnterer);
+  place('pending', soundRequest);
   return out;
 }
 
