@@ -132,7 +132,12 @@ no real phone was listed.
   before and after, 640 pictures: 568 the same, 68 with the line round the
   pale side's mark on a match's page, four with a spinner caught at
   another turn; what those pages said and wrote was the same but for the
-  phone's listing on a match-play tournament's page.
+  phone's listing on a match-play tournament's page. With the step's last
+  change in, the sixty states were pictured again at 390 points (59 the
+  same, one with a spinner caught at another turn), and the rule and the
+  screen's model went through the records with one place wrong: eleven
+  stand-in tournaments, each read as a player, a member outside the field
+  and an admin, 435,765 readings: none stopped, none ran without an end.
   **Not seen on a phone.**
 
 ## 2026-12-09 (V2: a tournament's score entry, 10)

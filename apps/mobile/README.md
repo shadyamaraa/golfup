@@ -3382,7 +3382,15 @@ the line round the pale side's mark on a match's page, which this step
 drew, and four by a spinner caught at another turn. What those pages said
 and wrote was the same but for the phone's listing, which a match-play
 tournament's page asks for now — for a player of a match and an admin, and
-not for a member outside the matches. Still to be seen on a phone,
+not for a member outside the matches. With the step's last change in, the
+sixty states were pictured again at 390 points: 59 the same, and one with
+a spinner caught at another turn. The rule and this screen's model then
+went through the records with one place wrong that the other tournament
+pages are handed: eleven stand-in tournaments, each place in turn holding
+what it should not, read as a player, a member outside the field and an
+admin — 435,765 readings, none of which stopped or ran without an end;
+the slow ones were the records made up with three thousand entries in
+one place. Still to be seen on a phone,
 first: a hole entered on a cup made for the trial, and that V1's scorer
 and Match Center show it; two phones entering the same match; the phone
 taking its place in the club's list as a match's player; the keys under a
