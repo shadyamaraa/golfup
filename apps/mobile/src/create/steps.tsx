@@ -172,8 +172,8 @@ export function StepReview({ draft, people, lang, locked, onEdit, onOpen, onCour
         // A tee time is booked with the game; the organiser's green fee is paid at the clubhouse until QPay is switched on.
         <Tile title={t('payment')} aside={fee ? <Text style={s.aside}>{fee}</Text> : undefined} style={s.tile}>
           <Choices label={t('payment')}>
-            <Choice label={t('payClubhouse')} on />
-            <Choice label={t('payQpay')} note={t('payComingSoon')} on={false} disabled />
+            <Choice words label={t('payClubhouse')} on />
+            <Choice words label={t('payQpay')} note={t('payComingSoon')} on={false} disabled />
           </Choices>
           <Text style={s.small}>{t('eachPaysOwnFee')}</Text>
         </Tile>

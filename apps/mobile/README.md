@@ -19,14 +19,15 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), and `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it |
-| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests |
+| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), and `menu` and `checkout` (the restaurant's menu, and the step that sends an order). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it |
+| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and an order are `food.ts` |
 | `src/home/` | The home screen's rules, as plain functions with tests |
 | `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
-| `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets; a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`) |
+| `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets; a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`) |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/edit/` | Editing a game and deleting it: the draft the three steps edit, which of its fields the organiser changed, what the save will change and what a delete takes with it (`edit-model.ts`, with tests), and the steps, drawn with the wizard's parts |
 | `src/club/` | The club hub's rules (`club-model.ts`, with tests): the member's food order that is on its way, the news, and V1's page for each part not rebuilt yet |
+| `src/food/` | Ordering food: what the menu and the checkout show (`food-model.ts`, with tests), the cart the two screens share (`cart-store.ts`, with tests, and `use-cart.ts`), the screens (`menu-screen.tsx`, `checkout-screen.tsx`), their parts and their sheets |
 | `src/account/` | The Account screen's rules (`account-model.ts`, with tests): the member's card, their Handicap Index®, who sees the admin row, how a count is written on a badge |
 | `src/notices/` | The notices: what the screen shows and what has had its time (`notices-model.ts`), what a row says (`notice-words.ts`), the games behind the invitations (`game-watch.ts`) — all with tests — and `use-notices.tsx`, which reads the member's notices once for every tab that shows them |
 | `src/sign-in/` | The sign-in's rules: when a code runs out, the SMS link |
@@ -48,15 +49,17 @@ come and over, who leads one or won it, what a tournament's own page
 shows, what each of its flights is doing, whose card a key of its roster
 opens and what that card holds, what a match-play tournament's Match
 Center lays out, what a tournament's results are, how a tournament's
-strokes are entered, and when a phone stands in the club's list of
-devices) comes from `packages/core` as `@ubgolf/core/<module>`. V1 runs on
-the same files, but for eighteen the app alone uses so far: `qr.js`;
+strokes and a match's holes are entered, when a phone stands in the
+club's list of devices, and how food is ordered from the restaurant)
+comes from `packages/core` as `@ubgolf/core/<module>`. V1 runs on the same
+files, but for twenty the app alone uses so far: `qr.js`;
 `game-create.js`, `game-join.js`, `game-manage.js`, `game-edit.js`,
 `booking-money.js`, `tournament-list.js`, `tournament-page.js`,
 `tournament-flights.js`, `tournament-card.js`, `tournament-match.js`,
-`tournament-results.js`, `tournament-score.js` and `device-access.js`,
-which hold what V1's own pages and its store still do in their own lines —
-each with a test that checks it against those lines; and `sound-copy.js`,
+`tournament-results.js`, `tournament-score.js`, `match-score.js`,
+`device-access.js` and `food-order.js`, which hold what V1's own pages
+and its store still do in their own lines — each with a test that checks
+it against those lines; and `sound-copy.js`,
 `record-kinds.js`, `tournament-record.js` and `match-record.js`, through
 which the app reads a tournament's record before any rule sees it (see «How
 a tournament is read»).
@@ -180,8 +183,16 @@ a tournament is read»).
 - 13 · Клубын төв (the «Клуб» tab): food ordering with the member's own
   order while it is on its way, the ways to coaching, the members and the
   ranking, the club's news, and the four services that are not offered yet.
-  The hub is the app's own; what its rows lead to is still V1's page — see
-  «The club hub» below.
+  The hub is the app's own, and so is the menu it opens (14); what its
+  other rows lead to is still V1's page — see «The club hub» below.
+- 14, 14b · Хоолны цэс, Сагс ба төлбөр (`/menu`, `/checkout`): the
+  restaurant's menu, read live — its categories, a search through every
+  dish, each dish with its picture, its names and its price, and the cart
+  along the bottom edge — and the step that sends the order: the cart read
+  back, who it is for, where the food is brought and when, and the order
+  as it was taken. The menu opens from the club hub and from a game's
+  page, which names its game. **«Захиалах» writes a real order, and the
+  kitchen has it at once** — see «The food menu and the checkout» below.
 - 22 · Account: the member's card (with their Handicap Index® when GHIN®
   gives one), the way to the notices with how many are unread — which the
   tab itself carries in the bottom bar — the profile, the settings, the
@@ -200,27 +211,27 @@ scorecard, a tournament's page — one ranked on a board with its flights,
 their cards and each player's own, a match-play one with its matches hole
 by hole — a tournament's results and the member's notices are read in the app, a game is made in it, edited in it
 and deleted in it, a member joins one and leaves it in it, its organiser
-adds, removes and invites players in it, and a stroke-play game's scores,
-a stroke-play tournament's and a match's holes are entered in it. A game's
+adds, removes and invites players in it, a stroke-play game's scores,
+a stroke-play tournament's and a match's holes are entered in it, and food
+is ordered from the restaurant's menu in it. A game's
 other formats' score entry and cards and the printable cards still open
 V1's page in the in-app browser. So do what a tournament's page, a
 flight's, a card's, a match's and the results still lead to outside the
 app, and everything the club hub and the Account screen lead to but the
-notices, until each part is rebuilt:
+menu and the notices, until each part is rebuilt:
 
 | On the screen | Opens in V1 |
 |---|---|
 | «Оноо оруулах» and the home card's «Оноо руу», when the game is not stroke play | `#/gscore/{id}/{flight}` |
 | «2D» and «3D» on score entry | the hole on the course's map (`course.ubgolf.club`) |
 | «Scorecard» and a played game's row with a score, when the game is not stroke play; «Хэвлэх / PDF» on any card | `#/scorecard/{id}` |
-| «Хоол захиалах» | `#/order/{id}` |
 | A tournament's page: «Вебээр нээх», on «Мэдээлэл» | `#/tournament/{id}` |
 | A flight's page and a card in a tournament: «Хэвлэх / PDF» | `#/spsheet/{id}/{round}/{flight}` |
 | A card in a tournament: the link a shared card carries | `#/spcard/{id}/{player}`, for whoever opens it |
 | A tournament's results: «Вебээр нээх», and the link shared results carry | `#/tnresult/{id}`, for whoever opens it |
 | A tournament's page: a partner's plaque | the partner's own address |
-| Клуб: «Хоолны цэс» | `#/menu` |
 | Клуб: «Миний захиалга» | `#/orders/{id}` when one order is on its way, else `#/orders` |
+| An order that was taken, on the checkout: «Миний захиалга» | `#/orders/{id}` |
 | Клуб: «Дасгалжуулагч», «Гишүүд», «Чансаа ба статистик» | `#/coaching`, `#/users`, `#/stats` |
 | Клуб: a piece of news with a link | the link itself |
 | Мэдэгдэл: a lesson's notice | `#/coaching` (the page the notice names) |
@@ -3507,14 +3518,16 @@ Where it parts from the design (12):
 
 ## The club hub (13)
 
-The «Клуб» tab. The hub is drawn by the app; every row on it leads to a page
-of V1 for now (`CLUB_PAGES` in `src/club/club-model.ts`), and becomes a
-screen of the app when that part is rebuilt. Nothing on it writes.
+The «Клуб» tab. The hub is drawn by the app. «Хоолны цэс» opens the app's
+own menu (see «The food menu and the checkout»); every other row leads to
+a page of V1 for now (`CLUB_PAGES` in `src/club/club-model.ts`), and
+becomes a screen of the app when that part is rebuilt. Nothing on the hub
+writes.
 
 From the top:
 
 - **«Хоол захиалга»**, with the restaurant's name and «Хоолны цэс», which
-  opens V1's menu.
+  opens the menu (14).
 - **«Миний захиалга».** While the member has an order on its way the row is
   yellow and says when it was made, how many dishes and how much
   («12:40 · 2 зүйл · 67,800₮»), with its state: «Бэлдэж байна» for an order
@@ -3560,6 +3573,377 @@ Where it parts from the design (13):
   draw: V1 has it.
 - **On a phone narrower than the design** the order's line and the «Тун
   удахгүй» cells wrap to a second line instead of being cut.
+
+## The food menu and the checkout (14, 14b)
+
+**It is real.** There is no test system behind the app, and no test
+kitchen. «Захиалах» on the checkout saves the order where V1 saves one, as
+paid at the clubhouse — so the kitchen has it at once: its screen sounds
+for it and lists it to be cooked, and the day's count of orders and of
+money takes it in. **Never press it to try the screen.** Nothing is
+written before that press — the menu, the tables and the games are only
+read, and the cart is kept on the phone — and the press writes one thing.
+To try the screen for real the restaurant is told first, and closes the
+order on its own screen afterwards.
+
+Two screens over the tabs, with no bottom bar: the menu at `/menu`, and on
+top of it the checkout at `/checkout`. Either address may name the game
+the food is for (`?game=…`). The menu opens from «Хоолны цэс» on the club
+hub and from «Хоол захиалах» on a game's page, which names its game; the
+checkout from «Захиалах» on the menu. Until this step the two buttons led
+to V1's pages.
+
+The rules are those of V1's two pages (`src/app.js`: `renderFoodOrder`,
+`renderCheckout`) and of the lines of V1's store they go through
+(`loadMenu`, `loadTables`, `createOrder`), written out once in
+`packages/core/src/food-order.js`, apart from any screen. V1's pages are
+not rewired to it. `scripts/test-food-order.mjs` keeps V1's own lines as
+they stood on 2026-12-09 and holds the shared file to them, dish by dish
+and order by order; its first test reads V1's two files and fails when one
+of those lines is no longer there:
+
+- **The menu's order**: what is asked for most first, then each dish by
+  its place; a dish that is switched off is not on it.
+- **The categories**, each once, in the order of the lowest place among
+  its dishes, under V1's labels («Golfer's Fav»); the menu opens on the
+  first of them.
+- **A search** looks through every dish, whatever category is open: both
+  names, the Korean one, and both descriptions, capitals and small letters
+  alike.
+- **A dish's words** by language, and that a dish for working days is not
+  served on a Saturday or a Sunday, by the phone's own day.
+- **The cart**: «+», «−», how many it holds and what it comes to.
+- **The games an order can be for**: the member's own that have not teed
+  off — played in, or waited for a seat in — the soonest first, six of
+  them.
+- **What an order is asked for, in V1's order**: a name, a phone number, a
+  table where the food goes to one, a time where one is asked for.
+- **The order's record**, field for field, and its key.
+
+What the two screens show is worked out in `src/food/food-model.ts`, with
+tests; the cart they share is `src/food/cart-store.ts`, with tests.
+
+What is read and what is written, each where V1 keeps it
+(`src/data/food.ts`):
+
+| What | Where |
+|---|---|
+| The menu, read for as long as either screen is open | `menu/` |
+| The restaurant's tables, read for as long as the checkout is open | `tables/` |
+| The member's games, as the lists read them | `games/` |
+| The order, on «Захиалах» | `orders/{id}` |
+
+And nothing else. The order's key is V1's — the moment it is made and four
+letters (`o_1796629000000_4fzz`) — and its record is V1's: who it is for
+(`customerName`, `customerPhone`), who made it (`createdBy`), the game or
+none (`gameId`), each dish with its Mongolian name, its price and how many
+(`items`), what it comes to (`total`), where the food is brought
+(`deliveryLocation`: `table`, `outdoor` or `course`; `tableId`), when it
+is wanted (`pickupTime`: `asap`, or the day and the time as
+«2026-05-15T13:40»), the note (`orderNotes`), and that it is paid at the
+clubhouse (`paymentMethod: 'clubhouse'`, `status: 'paid'`, `paidAt`,
+`notified: false` — the two the kitchen's screen and its own app go by).
+
+### The menu
+
+From the top:
+
+- **The head**, navy: the way back and «ХООЛНЫ ЦЭС».
+- **«Аль тоглолтод зориулах вэ?»**, where the member has a game to name:
+  the field says the game («Бя 5/16 · 09:20 · Sky Resort Golf Club») or
+  «Тоглолтгүй захиалах», and pressing it brings up the games to choose
+  from. They are V1's list, and before them the game whose page the menu
+  was opened from, whoever plays in it and whenever it tees off — chosen
+  to begin with, and the member may let go of it. A game that was chosen
+  stays chosen when its tee time passes. With no game to offer there is no
+  field. The game is only kept on the order: nothing about the food
+  depends on it.
+- **«Хоол хайх…»**. While a dish is looked for — the field is being typed
+  in, or holds something — the game's field steps aside, so that the room
+  over the keyboard is the list's; the tab drawn as chosen is «БҮГД»,
+  since a search looks through every dish.
+- **The categories**, «БҮГД» first: a row that slides sideways where the
+  names do not fit, and brings the chosen one into sight. A name longer
+  than the narrowest phone could show whole is cut short. Pressing one
+  shows its dishes from the top and lets go of what was being searched
+  for.
+- **The dishes** of the category that is open: a picture — the dish's own,
+  or a knife and fork where it has none or it does not load — the name on
+  three lines at most, a star beside one that is asked for most, the name
+  in the other language where it says something else, what the dish is on
+  one line, the price, and «+». Once a dish is in the cart its row has
+  «−  2  +»; at 99 «+» is greyed. A dish that is not cooked today is
+  named in grey, with «Зөвхөн ажлын өдөр» where the buttons would stand.
+- **The cart**, held at the bottom edge once something in it can be sent:
+  «Сагс · 2 ширхэг», what it comes to, and «ЗАХИАЛАХ», which leads to the
+  checkout. What it comes to is never cut short: a sum too long to stand
+  beside the button has the line to itself, and the button the next one.
+
+The head, the game's field, the search and the categories stay where they
+are; the dishes scroll under them.
+
+The menu is live. A dish the restaurant switches off while the member is
+reading goes from the list at once, and its price is the one the menu has
+now. The cart keeps the line of a dish that has gone — it counts again if
+the dish comes back — and leaves it out of the count and of the total
+meanwhile. On a Saturday or a Sunday a dish for working days in the cart
+is left out the same way.
+
+A visit to the menu starts with nothing in the cart, as V1's does, and the
+cart is kept on the phone, in the app's memory, for the member who filled
+it: the checkout reads the same cart, «Засах» there leads back to it, and
+closing the app, signing out or an order empties it.
+
+While the menu is read the screen says so, and after eight seconds that
+the network is slow. A menu that cannot be read says «Цэс уншигдсангүй.
+Холболтоо шалгаад дахин оролдоно уу.», with «Дахин оролдох». A restaurant
+with no dish to order reads «Цэс байхгүй байна.», and a search that finds
+nothing «Хайлтын үр дүн олдсонгүй.».
+
+### The checkout
+
+From the top:
+
+- **The head**: the way back — to the menu, the cart as it is — and
+  «ЗАХИАЛГЫН МЭДЭЭЛЭЛ».
+- **The cart, read back**: «Сагс · 2 ширхэг» with «Засах», a line for each
+  dish in the order they went in («Цуйван × 1 … 37,900₮»), and «Нийт дүн».
+  A dish that can no longer be had stays on its line, in grey, with why in
+  the place of its price — «Цэсэнд алга», «Зөвхөн ажлын өдөр» — and out of
+  the count and the total. One that has left the menu is named as the cart
+  holds it, which is in Mongolian, whatever language the member reads.
+- **«Нэр»** and **«Утасны дугаар»**, filled in as V1 fills them — the
+  member's first name and phone number — and the member's to change.
+- **«Хаана авах вэ?»**: «Ресторанд ширээ», «Гадаа ширээ», which a new
+  order starts on, and «Талбай дээр (Маршал)». Choosing the first brings
+  up the restaurant's tables, and the one chosen stands on a field under
+  the three.
+- **«Хэзээ авах вэ?»**: «Бэлэн болсон даруй», which a new order starts on,
+  or «Цаг зааж авах», which brings up the picker: «Өнөөдөр» or «Маргааш»,
+  the hour from 06 to 23, the minute on the ten. Only a time that has not
+  gone by is there to choose, the list shortens as the minutes pass, and
+  after the day's last time today cannot be chosen. The button under them
+  says what it will set («Болсон · Өнөөдөр · 13:50»), and the time chosen
+  stands on a field under the two.
+- **«Төлбөр»**: «Clubhouse-д төлөх». «QPay» is drawn with «Удахгүй» and
+  cannot be chosen: paying an order by QPay is switched off in V1 too.
+- **«Тайлбар»**, for the kitchen.
+- **Held at the bottom edge**: what stands in the way, if anything, in
+  red; «Болих», back to the menu; and «ЗАХИАЛАХ · 67,800₮», whose sum
+  takes a second line of the button before it is cut short.
+
+While the menu and the tables are read the step says so, and after eight
+seconds that the network is slow. If either cannot be read it says «Цэс,
+ширээний мэдээлэл уншигдсангүй. Холболтоо шалгаад дахин оролдоно уу.»,
+with «Дахин оролдох».
+
+What stands in the way of an order is said when «Захиалах» is pressed, and
+goes when the member changes something: «Нэрээ оруулна уу», «Утасны
+дугаараа оруулна уу», «Ширээгээ сонгоно уу», «Цагаа оруулна уу» — V1's
+four, in V1's order — and «Сонгосон цаг өнгөрсөн байна. Цагаа дахин сонгоно
+уу.» for a time that went by while the step stood open. When nothing in
+the cart can be sent any more the step says so without a press («Сагсан
+дахь хоол одоо цэсэнд алга. Цэс рүү буцаж сонгоно уу.») and its button is
+«Цэс рүү буцах».
+
+**The press.** What is sent is what the screen would show at that moment:
+the clock is asked again, and the menu and the tables are the ones last
+read. Then:
+
+- **A phone with no connection sends nothing** and says so («Интернэт
+  холболтгүй байна. Холболтоо шалгаад дахин оролдоно уу.»). The database's
+  client would hold the order and make it whenever the connection came
+  back — food nobody is waiting for by then.
+- **An order has one key**, made at the first press and kept: a press
+  after a refusal is the same order, not a second one.
+- **While the order is on its way** the button turns and says «Захиалж
+  байна…», the fields rest, and neither the arrow nor the side button —
+  which says «Хаах» now, not «Болих» — leads away. After eight seconds the
+  step says «Сүлжээ удаан байна. Түр хүлээнэ үү… Хаасан ч захиалга
+  цуцлагдахгүй.» and the two can be pressed: an order that was sent is
+  made however long it takes, for as long as the app stays open, and
+  leaving the step does not take it back. Should the database refuse it
+  after the member has left the step, they are not told.
+- **An order the database refuses** is said («Захиалга илгээгдсэнгүй.
+  Дахин оролдоно уу.»); nothing was saved, and the step is as it was.
+
+**Once the order is taken** the step reads it back in the place of the
+form: «Захиалга амжилттай!» on yellow, with where the food is brought and
+when («Ресторанд ширээ · VIP өрөө · Маргааш · 07:30») and «Төлбөрөө
+Clubhouse-д төлнө.»; the dishes that were sent and what they come to;
+«Миний захиалга», which opens that order's page in V1; and «ХААХ». The
+cart is empty from then on. «Хаах», the arrow and the phone's back button
+all lead out of ordering altogether — to the hub, where «Миний захиалга»
+now shows the order on its way, or to the game's page the menu was opened
+from. A swipe from the edge leads nowhere there: it would lead back to a
+menu with an empty cart.
+
+Opened with nothing in the cart — by its address, or after the app was
+closed — the checkout leads to the menu, as V1's does.
+
+### Where they part from V1's pages
+
+The first twelve are the shared rules' own (the head of
+`packages/core/src/food-order.js`), each with a test that shows what V1
+does there:
+
+- **A dish and a table are known by the key they are kept under.** V1
+  reads the id written inside the record.
+- **A dish is read as far as it can be**, and one with no name, or with no
+  price that is a whole number of tögrög above nought, is not on the menu.
+  V1's own form saves no dish without the two; it does save a price with a
+  fraction, and then shows and adds up the fraction.
+- **A dish's second name is shown only where it says something else.** V1
+  writes «Chicken Fajita» under «Chicken Fajita».
+- **What is typed into the search is trimmed**: spaces alone look for
+  nothing.
+- **One dish is ordered 99 times at most.**
+- **What can no longer be had is not sent.** At the order, a dish that has
+  left the menu, was switched off or is not served today is left out of
+  the order and of its total. V1 sends the first under its id at a price
+  of nought, and the others as they are.
+- **The name, the phone number and the note are kept to a length**: 40, 20
+  and 200 letters.
+- **A time is asked for today or tomorrow, on a ten minutes' mark that has
+  not gone by.** V1 takes any day and any minute, gone by or not.
+- **With no table on record, a table is not offered.** V1 offers one, and
+  then refuses the order for want of it.
+- **The member's games are put in order by the start they are chosen by.**
+  V1 sorts them on a time it has not padded.
+- **Every dish is asked for by naming no category.** V1 asks by the word
+  `all`, so a category an admin calls «all» shows every dish.
+- **The menu has sixty categories at most**, the first in its order. The
+  dishes of one past them are under «БҮГД» and found by a search. V1 has a
+  tab for each, however many.
+
+And the screens' own:
+
+- **The menu and the tables are read for as long as the screens are open.**
+  V1 reads them once, when its page opens.
+- **A dish that has gone is said to have gone**, on its line of the cart,
+  before the order. V1 leaves the line out of what it reads back and sends
+  it all the same.
+- **The game the food is for is a field**, there whenever the member has
+  a game to name, and also when the menu is opened from a game's page,
+  with that game chosen. V1 offers the games as links on a menu opened by
+  itself, and nothing on one opened from a game.
+- **A dish that names no category stands under «Бусад»** («Other» in
+  English). V1's tab says «Other» in both.
+- **A table and a time are chosen in a panel over the step.** V1 lists the
+  tables on the page and takes the time from the browser's own field.
+- **A time that went by while the step stood open is asked for again.** V1
+  sends it.
+- **No connection, no order**, and a slow order says that it is slow. V1
+  writes at once and waits; an order made with no connection is made when
+  the connection is back.
+- **The order is read back on the step itself**, and «Хаах» leads to where
+  the menu was opened from. V1 says «Захиалга амжилттай!» in passing and
+  goes to the game's page, or home.
+
+Kept from V1 as it is: the day and the clock are the phone's own; whether
+a dish is served is asked of the day the order is made on, also when the
+food is wanted tomorrow; an order is paid at the clubhouse; a visit to the
+menu starts with an empty cart; the kitchen is sent each dish under its
+Mongolian name, whatever language the member reads.
+
+### Where they part from the design (14, 14b)
+
+- **«QPay» cannot be chosen**, and says «Удахгүй»; the design draws it as
+  a second choice.
+- **A dish's name may take a second line and a third**; the design cuts it
+  at one.
+- **Words too long for their place take a second line before they are cut
+  short**: a choice («Бэлэн болсон даруй» on a narrow phone), and the sum
+  on «Захиалах». **The cart's sum is never cut**: too long to stand beside
+  the button, it has the line to itself.
+- **«Ресторанд ширээ» is missing where the restaurant has no table on
+  record**, and the two other places share the row.
+- **The table and the time are fields under their choices**, each with its
+  panel; the design draws the choices alone.
+- **Not in the design**: a dish that is not cooked today; a dish that has
+  left the menu while it was in the cart; the 99; a menu that is slow,
+  cannot be read or is empty; a search that finds nothing; the step with
+  nothing left to send; an order that is on its way, slow, refused, or
+  made with no connection; and the order read back.
+- **On a phone narrower than the design** (under 350 points) a dish's
+  picture is smaller, and «Захиалах» stands over «Болих».
+
+Not in them: paying by QPay; an order's own page and the member's orders,
+which are still V1's (15); the Korean names, which are searched and not
+shown — the app reads in Mongolian and in English.
+
+Checked in a browser only, with stand-in data, the database's part played
+by a stand-in that keeps what is written to it. The menu was the 126
+dishes in sixteen categories that the repository's seed script lists —
+read out of the script as text; the script itself was not run — and beside
+it menus made for this: one with everything odd at once (a dish and a
+category under names longer than a phone is wide, a category called «all»,
+a dish that names no category, one whose two names are the same, a picture
+that does not load and one kept under an address of its own kind, a dish
+for working days, a dish at 1₮ and one at 99,999,999₮, and entries that
+are no dish: no name, no price, a price below nought or in words); a small
+one; one of a single dish; the whole menu without a picture; an empty one;
+one with every dish switched off; and none. The tables: six, none, forty,
+and odd ones. At 390, 360 and 320 points wide in both languages, as a
+member with games to name, one who waits for a seat in a game and has no
+phone number on record, and one with no game at all: ninety-five states a
+width, 570 pictures. With them, on the menu: the categories and the row
+that slides; a search in Mongolian and in English, with spaces and
+capitals, one that finds nothing, one let go of by a press on a category,
+and a dish added while one is looked for; «+» and «−» up to the 99; the
+game's field — its sheet, a game chosen and let go of, the menu opened
+from a game's page, from the page of one that has teed off, and from an
+address that names no game; a dish that leaves the menu, is switched off
+or changes its price while it is in the cart, and the whole menu going; a
+Friday turning into a Saturday with a dish for working days in the cart;
+and a menu that cannot be read, cannot be read at first, never answers,
+and answers late. On the checkout: each of the three places and the sheet
+of tables — six, forty, odd ones, none on record, a list that cannot be
+read or never answers, and a table that goes while the step is open; the
+time's sheet, today and tomorrow, and a time that goes by while the step
+stands open; each thing that stands in the way, and one put right; an
+order taken — with a table and a time, for the course, and «Миний
+захиалга» pressed after it; an order the database refuses, refuses once,
+and fails; one that is slow, slow and then taken, and never answered; one
+made with no connection, and again when it is back; «Засах», «Болих» and
+the arrow; a dish that goes, changes its price or is no longer served
+while the step is open, and all of them going; the longest name and the
+largest sum; the fields filled past their lengths; the step's address
+opened with nothing in the cart; and the ways in and out — from the hub
+and from a game's page, an order sent, and «Хаах» back to where the menu
+was opened from, after a slow order as well. What a press wrote was read
+back from the stand-in: one order a press; a press after a refusal writes
+under the same key; with no connection nothing is written; an order made
+from a game's page names the game. The screens this step did not set out
+to change — the club hub, a game's page, the step before joining a booked
+tee time, the wizard that makes a game and the one that edits it, Account
+with its sheets, the home, the lists and the notices — were pictured
+before and after at the three widths, 165 pictures: 156 are the same, and
+nine differ by the hyphen of «Clubhouse-д төлөх» on the join step and on
+the wizard's last step, which this step set as a word's. With the last
+change in, the 570 were taken again and held against the ones looked at:
+444 are the same to the pixel; 57 differ by a spinner caught at another
+turn or by a few pixels of drawing (a stand-in dish's picture, a rounded
+corner); and 69 by what was put right after the first look, each looked at
+again — the checkout's own words for a menu or tables that cannot be read,
+a dish's name on three lines, a category's name cut short, «Бэлэн болсон
+даруй» on two lines on the narrowest phone, the sum on a second line of
+«Захиалах», and the cart's bar with its button under the sum. The rule and
+the screens' model were also given records with one place wrong: four
+stand-in menus — three dishes; a dozen, ten of them the restaurant's own;
+the odd one; and the whole 126 — and their tables, each place of each in
+turn holding what it should not, read on a working day and on a Saturday
+in both languages: 444,280 readings, none stopped and none ran without an
+end. A price with a fraction, and a tab for each of any number of
+categories, came out of the first such pass and are answered in the rule.
+Still to be seen on a phone, first: an order sent for real, with the
+restaurant told first, and that the kitchen's screen shows it as it shows
+one of V1's; the keyboard over the search and over the step's fields; the
+two sheets and the phone's back gesture on each, and the gesture on an
+order read back; the cart's bar, a choice on two lines and a sum on two
+lines on a narrow phone, and with the phone's type set larger; the dishes'
+pictures on a phone's own connection; and a slow and a lost connection as
+they really are.
 
 ## Account (22)
 
@@ -3882,9 +4266,8 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   were not tried on a phone.** They were driven in a browser with the data
   layer replaced; what they were tried on, and what a phone still has to
   show, is listed at the end of «The Match Center». The club's real
-  tournaments were not read from here, nobody was put on or taken off a
-  real tournament's notices, and no hole was entered: that is still V1's
-  scorer.
+  tournaments were not read from here, and nobody was put on or taken off
+  a real tournament's notices.
 - **A card in a tournament has read no real tournament, and was not tried
   on a phone.** It was driven in a browser with the data layer replaced;
   what it was tried on, and what a phone still has to show, is listed at
@@ -3904,6 +4287,21 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   is listed at the end of «A tournament's score entry». The club's real
   tournaments were not read from here, no stroke was written to one, and
   the club's list of devices was neither read nor written.
+- **A match's score entry has written no real hole, sent no real notice
+  and put no real phone on the club's list of devices, and was not tried
+  on a phone.** It was driven in a browser with the data layer replaced —
+  a stand-in that keeps the matches, the lines of the log and the list of
+  devices written to it; what it was tried on, and what a phone still has
+  to show first, is listed at the end of «A match's score entry». The
+  club's real tournaments were not read from here, and no hole was written
+  to one.
+- **The food menu and the checkout have sent no real order, and were not
+  tried on a phone.** They were driven in a browser with the data layer
+  replaced — a stand-in menu, stand-in tables, and a stand-in that keeps
+  the orders written to it; what they were tried on, and what a phone
+  still has to show first, is listed at the end of «The food menu and the
+  checkout». The restaurant's real menu, its tables and its orders were
+  neither read nor written from here.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,
   for scoring with no signal. The JS SDK is what runs in Expo Go with no
   developer account, and it holds unsent strokes only while the app is open

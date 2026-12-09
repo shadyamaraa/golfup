@@ -44,9 +44,13 @@ export function Grid({ label, per, children }: { label: string; per: number; chi
 /**
  * One chip: «18 нүх», «4», «9/9». It shares its row equally with the others.
  * `note` is a second, smaller line («Удахгүй» on what cannot be chosen yet).
+ * `words` is a chip that says no figure («Clubhouse-д төлөх»): its hyphen is
+ * a word's, not a column of figures', and words too long for the chip take a
+ * second line before they are cut short («Бэлэн болсон даруй» on a narrow
+ * phone).
  */
-export function Choice({ label, note, on, big = false, disabled = false, onPress }: {
-  label: string; note?: string; on: boolean; big?: boolean; disabled?: boolean; onPress?: () => void;
+export function Choice({ label, note, on, big = false, disabled = false, words = false, onPress }: {
+  label: string; note?: string; on: boolean; big?: boolean; disabled?: boolean; words?: boolean; onPress?: () => void;
 }) {
   return (
     <Pressable
@@ -54,7 +58,12 @@ export function Choice({ label, note, on, big = false, disabled = false, onPress
       disabled={disabled} onPress={onPress}
       style={({ pressed }) => [s.choice, on && s.on, disabled && s.disabled, pressed && s.pressed]}
     >
-      <Text style={[s.choiceText, big && { fontSize: 15 }, on && { color: color.white }, disabled && { color: color.muted }]} numberOfLines={1}>{label}</Text>
+      <Text
+        style={[s.choiceText, big && { fontSize: 15 }, words && s.choiceWords, on && { color: color.white }, disabled && { color: color.muted }]}
+        numberOfLines={words && !note ? 2 : 1}
+      >
+        {label}
+      </Text>
       {note ? <Text style={s.choiceNote} numberOfLines={1}>{note}</Text> : null}
     </Pressable>
   );
@@ -138,10 +147,12 @@ export function Trouble({ text, children }: { text: string; children?: ReactNode
 /**
  * The main button of a bar or a panel: 50 px, navy, its words in capitals, as
  * wide as it is given. Waiting, it says what on. `tight` sets long words a
- * size smaller and closer, for a phone too narrow for them as they are.
+ * size smaller and closer, for a phone too narrow for them as they are. `sum`
+ * is a button that says what is to be paid: a sum too long for the line
+ * takes a second one, and is never cut short.
  */
-export function MainButton({ label, onPress, disabled = false, busy = false, tight = false }: {
-  label: string; onPress: () => void; disabled?: boolean; busy?: boolean; tight?: boolean;
+export function MainButton({ label, onPress, disabled = false, busy = false, tight = false, sum = false }: {
+  label: string; onPress: () => void; disabled?: boolean; busy?: boolean; tight?: boolean; sum?: boolean;
 }) {
   return (
     <Pressable
@@ -149,23 +160,32 @@ export function MainButton({ label, onPress, disabled = false, busy = false, tig
       style={({ pressed }) => [s.main, disabled && !busy && { opacity: 0.5 }, pressed && { opacity: 0.85 }]}
     >
       {busy ? <ActivityIndicator color={color.white} /> : null}
-      <Text style={[s.mainText, tight && s.mainTight, busy && { textTransform: 'none', letterSpacing: 0 }]} numberOfLines={1}>{label}</Text>
+      <Text
+        style={[s.mainText, tight && s.mainTight, sum && s.mainSum, busy && { textTransform: 'none', letterSpacing: 0 }]}
+        numberOfLines={sum ? 2 : 1}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
 
 /**
- * «Буцах», beside it: 112 px. `wide` is the second answer of a question, as
- * wide as the first. `quiet` is the way out of a step that asks one thing
- * («Болих» beside «Нэгдэх», as 04b draws it): a thin grey outline, dark words.
+ * «Буцах», beside it: 112 px, or the `width` a screen draws it at. `wide` is
+ * the second answer of a question, as wide as the first. `quiet` is the way
+ * out of a step that asks one thing («Болих» beside «Нэгдэх», as 04b draws
+ * it): a thin grey outline, dark words.
  */
-export function SideButton({ label, onPress, disabled = false, wide = false, quiet = false }: {
-  label: string; onPress: () => void; disabled?: boolean; wide?: boolean; quiet?: boolean;
+export function SideButton({ label, onPress, disabled = false, wide = false, quiet = false, width }: {
+  label: string; onPress: () => void; disabled?: boolean; wide?: boolean; quiet?: boolean; width?: number;
 }) {
   return (
     <Pressable
       accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-      style={({ pressed }) => [s.side, quiet && s.sideQuiet, wide ? s.sideWide : s.sideBeside, disabled && s.disabled, pressed && s.pressed]}
+      style={({ pressed }) => [
+        s.side, quiet && s.sideQuiet, wide ? s.sideWide : s.sideBeside, !wide && width !== undefined && { width },
+        disabled && s.disabled, pressed && s.pressed,
+      ]}
     >
       <Text style={[s.sideText, quiet && s.sideQuietText]} numberOfLines={1}>{label}</Text>
     </Pressable>
@@ -179,6 +199,8 @@ const s = StyleSheet.create({
   pad: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
   choice: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   choiceText: { fontFamily: font.textBold, fontSize: 13, color: color.ink, fontVariant: ['tabular-nums'] },
+  // Two lines of 16 stand in the chip's 44.
+  choiceWords: { fontVariant: ['proportional-nums'], lineHeight: 16, textAlign: 'center' },
   choiceNote: { fontFamily: font.textMedium, fontSize: 11, lineHeight: 13, color: color.muted },
   on: { backgroundColor: color.navy, borderColor: color.navy },
   disabled: { opacity: 0.55 },
@@ -198,6 +220,8 @@ const s = StyleSheet.create({
   main: { alignSelf: 'stretch', height: 50, borderRadius: radius.button, backgroundColor: color.navy, paddingHorizontal: 12, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   mainText: { flexShrink: 1, fontFamily: font.textBold, fontSize: 14, letterSpacing: 0.56, color: color.white, textTransform: 'uppercase' },
   mainTight: { fontSize: 13, letterSpacing: 0 },
+  // The line a label has anyway, said out: two of them stand in the button's 50.
+  mainSum: { lineHeight: 17, textAlign: 'center' },
   sideBeside: { width: 112 },
   sideWide: { alignSelf: 'stretch' },
   side: { height: 50, borderRadius: radius.button, borderWidth: 1.5, borderColor: color.navy, backgroundColor: color.white, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },

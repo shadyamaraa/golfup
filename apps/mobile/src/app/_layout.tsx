@@ -6,7 +6,8 @@
 // So is a tournament's score entry (10), with the flight's card and a
 // player's when they are opened from it, and a match's score entry (11). So
 // is the step before joining a game that has a tee time booked (04b), and
-// the wizard opened on a game to edit or delete it (04, 05).
+// the wizard opened on a game to edit or delete it (04, 05). So are the
+// restaurant's menu (14) and, on top of it, the checkout (14b).
 //
 // The language is the root's too: the one chosen on this phone is read
 // before anything is drawn, and when the member changes it (Account → «Хэл»)
@@ -68,6 +69,8 @@ function Gate() {
           <Stack.Screen name="tournament-card/[id]" />
           <Stack.Screen name="match-score/[id]" />
           <Stack.Screen name="join/[id]" />
+          <Stack.Screen name="menu" />
+          <Stack.Screen name="checkout" />
         </Stack.Protected>
         <Stack.Protected guard={state !== 'signed-in'}>
           <Stack.Screen name="sign-in" />

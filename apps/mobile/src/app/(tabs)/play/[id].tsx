@@ -33,8 +33,9 @@
 // the club is told behind that, and the page says so while it is.
 //
 // The pencil opens the game in the wizard's three steps, to be edited or
-// deleted (/edit-game/[id]). Score entry of the formats other than stroke
-// play still happens on V1's page.
+// deleted (/edit-game/[id]). «Хоол захиалах» opens the restaurant's menu
+// with this game named as the one the food is for (14, /menu). Score entry
+// of the formats other than stroke play still happens on V1's page.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -573,7 +574,7 @@ export default function GameScreen() {
           )}
           <LinkRow
             label={t('orderFood')} first={!page.scorecard} icon={<FoodIcon color={color.muted} />}
-            onPress={() => openV1(`/order/${game.id}`)}
+            onPress={() => router.push({ pathname: '/menu', params: { game: game.id } })}
           />
         </View>
 

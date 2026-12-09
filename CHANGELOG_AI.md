@@ -1,5 +1,124 @@
 # CHANGELOG_AI.md
 
+## 2026-12-09 (V2: the food menu and the checkout, 14, 14b)
+
+«Хоолны цэс» on the club hub and «Хоол захиалах» on a game's page open
+the restaurant's menu in the V2 app now (`/menu`), and «Захиалах» there
+the step that sends the order (`/checkout`): the menu read live — its
+categories, a search through every dish, each dish with its picture, its
+names and its price, the cart along the bottom edge, and the game the food
+is for — and then the cart read back, who the order is for, where the food
+is brought and when, and the order as it was taken. Until now the two
+buttons led to V1's pages. **«Захиалах» writes a real order**: one record
+where V1's store saves one, paid at the clubhouse, so the kitchen's screen
+and its tray app have it at once and the day's count takes it in. Nothing
+else is written, and nothing before that press. No real menu, table or
+order was read or written while it was built.
+
+- **`packages/core/src/food-order.js`, new** — what V1's two pages do
+  (`src/app.js`: `renderFoodOrder`, `renderCheckout`), with the lines of
+  V1's store they go through (`loadMenu`, `loadTables`, `createOrder`),
+  apart from any screen: the menu and the tables as far as they can be
+  read (`soundMenu`, `soundTables`), the menu's order and its categories
+  (`menuDishes`, `menuCategories`), what a list shows and what a search
+  finds (`menuList`), a dish's words by language and whether it is served
+  today (`dishWords`, `servedOn`), the cart (`cartAdd`, `cartTake`,
+  `cartQty`, `cartLines`), the games an order can be for (`orderGames`),
+  the times that can be asked for (`pickupDays`, `pickupStamp`), who the
+  order is for and what stands in its way (`customerOf`, `orderProblem`),
+  and the order's key and its record (`newOrderId`, `newOrder`). **V1's
+  pages and store are not rewired** and behave as before.
+- **`scripts/test-food-order.mjs`, new**, 33 tests, in `test:mp`: it keeps
+  V1's own lines as they stood on 2026-12-09 and holds the shared file to
+  them — the menu's order, the categories, the search, a dish's words,
+  the cart's count and total, the checks before an order, the order's
+  record and its key — and then shows each place where the file parts
+  from V1, with what V1 does there. Its first test reads V1's two files
+  and fails when one of those lines is no longer in them.
+- **Where the shared rule parts from V1's pages, on purpose** (the head of
+  the file names the twelve): a dish and a table are known by the key
+  they are kept under; a dish with no name, or with no price that is a
+  whole number of tögrög above nought, is not on the menu; a dish's second
+  name is shown only where it says something else; what is typed into the
+  search is trimmed; one dish is ordered 99 times at most; a dish that
+  can no longer be had is left out of the order and of its total; the
+  name, the phone number and the note are kept to a length; a time is
+  asked for today or tomorrow, on a ten minutes' mark that has not gone
+  by; with no table on record a table is not offered; the member's games
+  stand in the order of their start; every dish is asked for by naming no
+  category; and a menu has sixty categories at most.
+- **In the app** (`apps/mobile`): `src/food/food-model.ts`, new —
+  everything the two screens show, worked out from the menu, the tables,
+  the cart, the form and the time alone; 29 tests. `src/food/cart-store.ts`,
+  new — the cart the two screens share, one member's, kept in the app's
+  memory; 13 tests; `use-cart.ts`, new. `src/food/menu-screen.tsx`, new —
+  the menu; `checkout-screen.tsx`, new — the step that sends the order
+  and reads it back; `food-parts.tsx`, new — the head, the row of
+  categories, a dish's row, the cart's bar and the cart read back;
+  `food-sheets.tsx`, new — the table to choose and the time to choose.
+  `src/data/food.ts`, new — the menu and the tables, read for as long as
+  a screen is open, and the order's one write. `src/app/menu.tsx`,
+  `src/app/checkout.tsx`, new — the routes, over the tabs.
+  `src/create/parts.tsx`: a choice that says words takes a second line
+  before it is cut short, and is set as words are (`Choice` with
+  `words`); the main button's sum takes a second line too (`MainButton`
+  with `sum`); and the side button can be given its width (`SideButton`
+  with `width`). Forty-four new words in both languages.
+- **The pages that lead to it**: `src/app/(tabs)/club.tsx` — «Хоолны цэс»
+  opens the app's menu (`CLUB_PAGES` in `src/club/club-model.ts` no longer
+  names V1's); `src/app/(tabs)/play/[id].tsx` — «Хоол захиалах» opens it
+  with the game named. `src/app/_layout.tsx`: the two routes.
+- **«Clubhouse-д төлөх» on two screens built earlier**: the payment
+  choice on the step before joining a booked tee time
+  (`src/app/join/[id].tsx`) and on the wizard's last step
+  (`src/create/steps.tsx`) is a choice that says words now. A choice's
+  label was set with figures of one width, which draws a hyphen as wide
+  as a figure — «Clubhouse - д»; it reads as one word now, there as on
+  the checkout. Nothing else on the two screens changed.
+- **The app's own choices** (each is in `apps/mobile/README.md`, «The
+  food menu and the checkout (14, 14b)», with the rest): the menu and the
+  tables are read for as long as the screens are open, so a dish switched
+  off goes from the list at once, and stays on its line of the cart, in
+  grey, out of the count and the total; the game the food is for is a
+  field, with the game whose page the menu was opened from chosen first;
+  a dish that names no category stands under «Бусад»; a table and a time
+  are chosen in a panel over the step; a time that went by while the step
+  stood open is asked for again; a phone with no connection sends
+  nothing, and says so; an order has one key, made at the first press and
+  kept; a slow order says that it is slow, and that leaving does not take
+  it back; the order is read back on the step itself, and «Хаах» leads to
+  where the menu was opened from; «QPay» is drawn and cannot be chosen,
+  as it is switched off in V1; the checkout says in its own words that
+  the menu and the tables could not be read; a dish's name takes up to
+  three lines, and a category's is cut short where it is longer than a
+  narrow phone shows whole; and what the cart comes to is never cut
+  short.
+- **Not in it**: paying by QPay; an order's own page and the member's
+  orders, which are still V1's (15); the Korean names, which are searched
+  and not shown. The questions for the owner are in `TASKS.md` («V2, the
+  food menu and the checkout»), and what was found in V1's pages on the
+  way in «V1 food ordering, found while V2's was built».
+- **Checked**: `npm run test:mp` (1328 tests) and the app's `npm test`
+  (683), `tsc`, lint, V1's build and the Android bundle. Lines of the rule
+  changed on purpose, one at a time: the tests caught 286 of 286; of the
+  app's model and the cart's store 194 of 194. In a browser with stand-in
+  data: the 126 dishes the repository's seed script lists (read out of it
+  as text; the script was not run) and menus made for this, ninety-five
+  states at 390, 360 and 320 points wide in both languages, 570 pictures,
+  looked at one by one; what each press wrote was read back from the
+  stand-in (one order a press; the same key after a refusal; nothing with
+  no connection; the game named when the menu was opened from a game's
+  page). The screens this step did not set out to change were pictured
+  before and after, 165 pictures: 156 the same, nine with the hyphen of
+  «Clubhouse-д төлөх» on the join step and on the wizard's last step. With
+  the step's last change in, the 570 were pictured again: 444 the same, 57
+  with a spinner caught at another turn or a few pixels of drawing, 69
+  where something was put right after the first look; and the rule and the
+  screens' model went through records with one place wrong: four stand-in
+  menus and their tables, read on a working day and on a Saturday in both
+  languages, 444,280 readings: none stopped, none ran without an end.
+  **Not seen on a phone; no real order was sent.**
+
 ## 2026-12-09 (V2: a match's score entry, 11)
 
 «Оноо оруулах» on the pages of a match-play tournament opens score entry

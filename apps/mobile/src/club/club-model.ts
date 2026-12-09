@@ -2,16 +2,15 @@
 // so it can be tested without a phone: the member's own food order that is
 // still on its way, and the club's news.
 //
-// The parts the hub leads to — the menu, the orders, coaching, the members,
-// the ranking — are still V1's pages (CLUB_PAGES); each becomes a screen of
-// the app when it is rebuilt.
+// The menu is the app's own (14: src/food). The other parts the hub leads
+// to — the orders, coaching, the members, the ranking — are still V1's pages
+// (CLUB_PAGES); each becomes a screen of the app when it is rebuilt.
 
 /** The restaurant the menu is, named as V1's services page names it. */
 export const RESTAURANT = 'Mt. Bogd restaurant';
 
 /** V1's page for each part of the hub, until the app has its own. */
 export const CLUB_PAGES = {
-  menu: '/menu',
   orders: '/orders',
   coaching: '/coaching',
   members: '/users',

@@ -3,12 +3,13 @@
 // coaching, the members and the ranking; the club's news; and the four
 // services the club does not offer through the app yet.
 //
-// The hub itself is the app's own. What it leads to — the menu, an order,
-// coaching, the members, the ranking — is still V1's page, opened over the
-// app, until each is rebuilt (src/club/club-model.ts, CLUB_PAGES).
+// The hub itself is the app's own, and so is the menu it opens (14). What
+// else it leads to — an order, coaching, the members, the ranking — is still
+// V1's page, opened over the app, until each is rebuilt
+// (src/club/club-model.ts, CLUB_PAGES).
 import { useCallback, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { CLUB_PAGES, ORDER_WINDOW_MS, RESTAURANT, myOrder, newsRows, type NewsItem, type NewsRow, type Order } from '../../club/club-model';
 import { onNews, onOrdersSince } from '../../data/club';
 import { useSession } from '../../data/use-session';
@@ -32,6 +33,7 @@ const SOON = [
 export default function Club() {
   const { member } = useSession();
   const memberId = member?.id || '';
+  const router = useRouter();
   const [news, setNews] = useState<NewsItem[] | null>(null);
   // The orders of the last hours, with the moment they were read: «still on its way» is told by that clock.
   const [orders, setOrders] = useState<{ at: number; list: Order[] }>({ at: 0, list: [] });
@@ -68,7 +70,7 @@ export default function Club() {
             </View>
             <View style={s.foodLine}>
               <Text style={s.foodText}>{t('svFoodDesc')}</Text>
-              <Button label={t('foodMenu')} onPress={() => openV1(CLUB_PAGES.menu)} />
+              <Button label={t('foodMenu')} onPress={() => router.push('/menu')} />
             </View>
           </View>
           {/* The member's order: yellow while one is on its way (it waits on them: to pay, or to be met at the table). */}

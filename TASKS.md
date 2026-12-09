@@ -98,9 +98,11 @@
 - [ ] V2, the club hub and Account — for the owner to decide (2026-12-07;
       see `apps/mobile/README.md`, «The club hub», «Account», «The
       language»):
-      - **The rows open V1's pages for now**: the menu, an order,
-        coaching, the members, the statistics, the profile and its form.
-        Each becomes a screen of the app when it is rebuilt.
+      - **The rows open V1's pages for now**: an order, coaching, the
+        members, the statistics, the profile and its form. Each becomes
+        a screen of the app when it is rebuilt.
+      - «Хоолны цэс» opens the app's own menu (14) since 2026-12-09: see
+        the entry «V2, the food menu and the checkout» below.
       - «Мэдэгдэл» opens the app's own notices (02) since 2026-12-07:
         see the entry below.
       - The member's order is read by key, from twelve hours back: no
@@ -814,6 +816,87 @@
       - On a real phone, still to try: all of it — no real hole has been
         written from the app. What to look at first is listed at the end
         of the README's section.
+- [ ] V2, the food menu and the checkout — for the owner to decide
+      (2026-12-09; see `apps/mobile/README.md`, «The food menu and the
+      checkout»). Built: the restaurant's menu behind «Хоолны цэс» on the
+      club hub and «Хоол захиалах» on a game's page, and the step that
+      sends the order, as the design draws 14 and 14b. **«Захиалах» writes
+      a real order, and the kitchen has it at once.**
+      - **To try it**, the restaurant is told first: there is no test
+        kitchen. An order sounds on the kitchen's screen, stands among
+        those to cook until the kitchen closes it, and counts in the
+        day's orders and money.
+      - **When the kitchen is open.** A time is asked for today or
+        tomorrow, from 06 to 23, on the ten minutes: the app has no
+        record of the restaurant's hours. What are they — and is food
+        for a later day wanted at all? V1 takes any day and any minute.
+      - **A dish for working days** is held by the day the order is made
+        on, as in V1, also when the food is wanted tomorrow: a Friday's
+        order for Saturday morning may hold one, a Sunday's for Monday
+        may not. Should the day the food is wanted for decide?
+      - **With no table on record «Ресторанд ширээ» is not offered.** V1
+        offers it and then refuses the order. Right?
+      - **«QPay» is drawn and cannot be chosen** («Удахгүй»), as in V1.
+        When paying an order by QPay is switched on, the step needs the
+        payment itself — V1's is a step of its own, with a code to scan —
+        and before that: whose account the money goes to, and the
+        receipt (и-баримт).
+      - **A slow order.** After eight seconds the member may leave the
+        step, and is told that leaving takes nothing back: the order is
+        made when the network is back, for as long as the app stays
+        open. Closed before that, it is lost, and nobody is told; nor is
+        the member told if the database refuses the order after they
+        have left the step. The phone itself would keep it with the
+        native database client, which comes with the developer accounts.
+        Enough until then?
+      - **No connection, no order**: the step says so and sends nothing,
+        where V1 waits and sends the order whenever the connection is
+        back. Right?
+      - **After the order** the step reads it back, and «Хаах» leads to
+        where the menu was opened from; «Миний захиалга» there opens
+        V1's page of the order until the app has its own (15). V1 goes
+        to the game's page, or home, at once. As it should be?
+      - **The game the food is for** is a field on the menu, also when
+        the menu is opened from a game's page — that game is chosen, and
+        the member may choose another of theirs, or none. The game is
+        only kept on the order. And two of the member's games at the
+        same time on the same course read the same in the list. Enough?
+      - **«ширхэг» or «зүйл».** The menu and the checkout count «2
+        ширхэг», the design's word; the hub's line of an order says «2
+        зүйл», V1's. One word for both?
+      - **Which restaurant.** The hub names «Mt. Bogd restaurant», V1's
+        word for it; the dishes the repository's seed script holds are
+        another restaurant's. Which name belongs on the hub?
+      - **Two dishes under one name.** A menu may hold the same name
+        twice, in two categories: a search then shows two rows that read
+        alike. Told apart by their category on the row?
+      - **The clock is the phone's own**, as in V1: the times that can be
+        asked for, the weekend, and the time an order carries. A phone
+        that keeps another country's time offers, and sends, that
+        country's hours. Ulaanbaatar's clock whatever the phone says?
+      - **The Korean names** of the dishes are searched and never shown:
+        the app has no Korean (asked under «V2, the club hub and
+        Account»).
+      - **A price is a whole number of tögrög.** A dish whose price
+        has a fraction is not on the app's menu; V1 shows it, fraction
+        and all, and adds the fraction into the total. Right — or shown
+        rounded?
+      - **Sixty categories at most** have a tab, the first in the menu's
+        order; the dishes of one past them are under «Бүгд» and found by
+        a search. The restaurant's menu has sixteen. Enough?
+      - **A dish that has left the menu** is named on its line of the
+        cart as the cart holds it — in Mongolian, also for a member who
+        reads English. Enough?
+      - **Where words do not fit.** A dish's name takes up to three
+        lines, where the design cuts it at one, and its picture is
+        smaller on a narrow phone; a choice's words and the sum on
+        «Захиалах» take a second line; the cart's sum is never cut — the
+        button moves under it; a category's name is cut short where it
+        is longer than a narrow phone shows whole. Best decided after a
+        try on a real phone.
+      - On a real phone, still to try: all of it — no real order has
+        been sent from the app. What to look at first is listed at the
+        end of the README's section.
 - [ ] V2: the pages on games and the notices still take a record as they
       find it (2026-12-08). A tournament is read soundly where the app
       takes it in (`apps/mobile/README.md`, «How a tournament is read»):
@@ -1138,6 +1221,42 @@
         connection is answered at once; it is answered when the database
         has taken it, so the page takes no second tap until the
         connection is back. V2 says so on the screen.
+- [ ] V1 food ordering, found while V2's was built (2026-12-09; V1 left
+      as it is). Decide whether V1 follows V2 — each has a test in
+      `scripts/test-food-order.mjs` that shows what V1 does:
+      - A dish that has left the menu between the menu's page and the
+        checkout's is sent to the kitchen under its id, at a price of
+        nought, and is missing from what the member reads back; one that
+        is not served today is sent as it is. V2 sends neither, and says
+        so on the dish's line.
+      - The kitchen's card names a table by the key it is kept under
+        («Ширээ tbl_…»), not by its label (`src/app.js`,
+        `renderKitchenDisplay`). An order from either app reads so.
+      - With no table on record «Ресторанд ширээ» is still offered, and
+        the order is then refused for want of a table.
+      - A time is taken from the browser's own field: any day and any
+        minute, one that has gone by as well.
+      - A dish can be put in the cart any number of times, and the name,
+        the phone number and the note have no length. V2: 99 of a dish;
+        40, 20 and 200 letters.
+      - Two names that are the same are both written («Chicken Fajita»
+        under «Chicken Fajita»).
+      - A search of spaces alone looks for a dish with a space in its
+        name.
+      - A category an admin calls «all» shows every dish, and one named
+        as every object answers (`toString`) gets no tab.
+      - The member's coming games are sorted on a time that is not
+        padded: with a tee time written «7:30» among them, the order of
+        the list is whatever the browser makes of a date that is none.
+      - The menu and the tables are read once, when the page opens: a
+        dish switched off a minute later can still be ordered from an
+        open page. V2 reads both for as long as its screens are open.
+      - The admin's form saves a price as it is typed, a fraction
+        included («22900.5»): the menu shows the fraction and the total
+        adds it up. V2 reads only a whole number of tögrög as a price,
+        so such a dish is not on its menu.
+      - A menu cut into any number of categories has a tab for each. V2
+        has sixty at most.
 - [ ] V1 booking money, found while V2's was built (2026-12-07; V1 left
       as it is). Decide whether V1 follows V2:
       - V1 asks the club again two and a half seconds after the number

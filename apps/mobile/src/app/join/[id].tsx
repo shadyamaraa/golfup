@@ -261,8 +261,8 @@ export default function JoinScreen() {
           // A seat is paid at the clubhouse until paying it by QPay is switched on.
           <Tile title={t('payment')} style={{ gap: 10 }}>
             <Choices label={t('payment')}>
-              <Choice label={t('payClubhouse')} on />
-              <Choice label={t('payQpay')} note={t('payComingSoon')} on={false} disabled />
+              <Choice words label={t('payClubhouse')} on />
+              <Choice words label={t('payQpay')} note={t('payComingSoon')} on={false} disabled />
             </Choices>
           </Tile>
         )}

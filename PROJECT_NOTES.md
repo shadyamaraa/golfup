@@ -198,11 +198,12 @@ Everything is in `docs/course-map.md`.
   stroke-play tournament's score entry (`/tournament-score/[id]`, with the
   flight's page and a card over it, `/tournament-flight/[id]` and
   `/tournament-card/[id]`), a match's score entry (`/match-score/[id]`),
-  the club hub (the «Клуб» tab), Account and the member's notices
+  the club hub (the «Клуб» tab), the restaurant's menu and the step that
+  sends an order (`/menu`, `/checkout`), Account and the member's notices
   (`/account/notices`). The other formats' score entry and cards, the
   printable cards, what a tournament's page leads to (a flight's sheet to
   print, the results as a sheet to print and a picture), and
-  everything the hub and Account lead to but the notices (the menu, an
+  everything the hub and Account lead to but the menu and the notices (an
   order, coaching, the members, the statistics, the profile and its form,
   the admin console) still open V1's page — the table is in
   `apps/mobile/README.md`.
@@ -552,6 +553,35 @@ Everything is in `docs/course-map.md`.
   at — never the whole `orders/` list, which V1's «Миний захиалга» reads.
   One member's orders alone would need an index on `createdBy`: a rules
   change, not made.
+- Ordering food in V2 goes by `packages/core/src/food-order.js`: the
+  menu's order and its categories, what a search looks through, a dish's
+  words by language, what a cart holds and comes to, the games an order
+  can be for, the times that can be asked for, what an order is asked for
+  before it is sent, and the order as it is saved — V1's two pages
+  (`src/app.js`: `renderFoodOrder`, `renderCheckout`) and the lines of
+  V1's store they go through (`src/store.js`: `loadMenu`, `loadTables`,
+  `createOrder`), written out apart from any screen. V1's pages still run
+  on their own lines: change one, change the other —
+  `scripts/test-food-order.mjs` keeps V1's lines beside the file, and
+  fails when V1's two files no longer have them. V2 parts from V1 on
+  purpose in twelve places, which the head of the file names
+  (`apps/mobile/README.md`, «The food menu and the checkout», has them
+  with the screens' own): a dish and a table are known by the key they are
+  kept under; a dish with no name, or with no price that is a whole number
+  above nought, is not on the menu; a second name is shown only where it
+  says something else; a search is trimmed; one dish is ordered 99 times
+  at most; what can no longer be had is not sent; what is typed is kept to
+  a length; a time is asked for today or tomorrow, on the ten minutes, and
+  not gone by; with no table on record a table is not offered; the
+  member's games stand in the order of their start; every dish is asked
+  for by naming no category; and a menu has sixty categories at most. The
+  menu and the tables are read through the same file, which reads past
+  what a record should not hold. **«Захиалах» writes for real**
+  (`apps/mobile/src/data/food.ts`): one record at `orders/{id}`, V1's
+  field for field and paid at the clubhouse — so the kitchen's screen
+  (`#/kitchen`) and the kitchen's tray app have it at once, and the day's
+  count takes it in. There is no test kitchen: the screen is never tried
+  against the restaurant.
 - Entering a casual game's card is one set of rules,
   `packages/core/src/game-card.js`: who marks whom, what «+» and «−» make
   of a hole, the hole a group opens on, who ends the round, the figure
