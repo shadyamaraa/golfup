@@ -674,9 +674,9 @@ test('the rounds have columns of their own while the name keeps its room beside 
   // The champion's rounds stand under the name whatever the table does.
   assert.equal(narrow.champions[0].rounds, 'R1 −2 · R2 −4 · R3 −1');
   // Where such a line has to turn, it turns between two parts: no part is broken between its own words.
-  assert.equal(unbroken('R1 −2 · R2 −4 · 12 нүх'), 'R1\u00a0−2 · R2\u00a0−4 · 12\u00a0нүх');
-  assert.equal(unbroken('HCP 14 · thru 9'), 'HCP\u00a014 · thru\u00a09');
-  assert.equal(unbroken('70 (−2) · 4 тоглогч тэнцсэн'), '70\u00a0(−2) · 4\u00a0тоглогч\u00a0тэнцсэн');
+  assert.equal(unbroken('R1 −2 · R2 −4 · 12 нүх'), 'R1\u00a0−2\u00a0· R2\u00a0−4\u00a0· 12\u00a0нүх');
+  assert.equal(unbroken('HCP 14 · thru 9'), 'HCP\u00a014\u00a0· thru\u00a09');
+  assert.equal(unbroken('70 (−2) · 4 тоглогч тэнцсэн'), '70\u00a0(−2)\u00a0· 4\u00a0тоглогч\u00a0тэнцсэн');
   assert.equal(unbroken('WD'), 'WD');
   // Where exactly: the side padding twice, the place, three rounds, the total, the strokes and five gaps take 250 points,
   // and the name is left a hundred or the rounds go under it.

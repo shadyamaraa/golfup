@@ -1,15 +1,18 @@
 // A flight of a tournament — its card, read and never written here. Opened
-// from the «Флайтууд» tab of the tournament's page (06). Blocks, in order:
-// the tournament and what the flight is doing, with the round's day, the tee
-// time and the hole it starts from; the way on to enter its strokes, for
-// whoever may; a line of totals for each card in it; the card as two tables a
-// phone is wide enough for, holes 1–9 and 10–18; what the marks mean.
+// from the «Флайтууд» tab of the tournament's page (06), and from score entry
+// (10), whose «SCORECARD» it is. Blocks, in order: the tournament and what
+// the flight is doing, with the round's day, the tee time and the hole it
+// starts from; the way on to enter its strokes, for whoever may; a line of
+// totals for each card in it; the card as two tables a phone is wide enough
+// for, holes 1–9 and 10–18; what the marks mean; the card as a sheet to
+// print.
 //
 // Everything on it is worked out in src/play/flights-model.ts (flightPage),
 // by the rules V1's own flight card stands on (@ubgolf/core/strokeplay:
 // spFlightGrid). The tables are the Scorecard's (src/play/card-grid.tsx). A
 // line of the totals opens that card's own page (07:
-// src/play/player-card-screen.tsx). Entering strokes (10) is still V1's
+// src/play/player-card-screen.tsx); «Оноо оруулах» opens score entry (10:
+// src/score/tournament-score-screen.tsx). The sheet to print is still V1's
 // page: it opens on V1's site, in the browser inside the app.
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ColorValue } from 'react-native';
@@ -21,10 +24,12 @@ import { getLang, t } from '../i18n';
 import { color, font } from '../theme/tokens';
 import { BackIcon } from '../ui/icons';
 import { Button, IconButton, T, Tag, Tile } from '../ui/kit';
+import { NavRow } from '../ui/rows';
 import { UNDER_BAR } from '../ui/tab-bar-model';
 import { useSlow } from '../ui/use-slow';
 import { CardGrid, Legend, PAD_X, markScaleFor } from './card-grid';
 import { flightAsk, flightPage, type FlightPage, type TotalRow } from './flights-model';
+import { cardOver, type CardRoute } from './tournament-model';
 import { You } from './tournament-list';
 import type { Tone } from './tournaments-model';
 import { useTournament } from './use-tournament';
@@ -33,13 +38,19 @@ import { useTournament } from './use-tournament';
 const inkOf = (tone: Tone): ColorValue => (tone === 'under' ? color.red : tone === 'none' ? color.muted : color.ink);
 const openOnV1 = (path: string) => { openV1(path).catch(() => {}); };
 
-export default function FlightScreen() {
+/**
+ * `toEdge`: the page stands over the tabs, with no bottom bar — opened from
+ * score entry (10). It ends clear of the phone's own bottom edge, the card
+ * behind a line of its totals opens over the tabs too, and it has no way on
+ * to score entry: that is where «back» leads.
+ */
+export default function FlightScreen({ toEdge = false }: { toEdge?: boolean }) {
   const params = useLocalSearchParams<{ id: string; round?: string; gid?: string }>();
   // What the address names — if it can be a flight of a tournament at all. Nothing else is asked of the database.
   const ask = useMemo(() => flightAsk({ id: params.id, round: params.round, gid: params.gid }), [params.id, params.round, params.gid]);
   const { member } = useSession();
   const router = useRouter();
-  const top = useSafeAreaInsets().top;
+  const { top, bottom } = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const tn = useTournament(ask?.id ?? null);
   const slow = useSlow(ask !== null && tn === undefined, 0);
@@ -49,8 +60,9 @@ export default function FlightScreen() {
     [tn, ask, member, lang],
   );
 
-  // Opened from the tournament's page, that is underneath. Opened by its address alone, the «Тоглох» list is — the
-  // stack's anchor (app/(tabs)/play/_layout). With nothing underneath at all, the tournament's page is where it belongs.
+  // Opened from the tournament's page or from score entry, that is underneath. Opened by its address alone, the «Тоглох»
+  // list is — the stack's anchor (app/(tabs)/play/_layout). With nothing underneath at all, the tournament's page is
+  // where it belongs.
   const back = () => {
     if (router.canGoBack()) router.back();
     else if (ask) router.replace({ pathname: '/play/tournament/[id]', params: { id: ask.id } });
@@ -82,12 +94,15 @@ export default function FlightScreen() {
     );
   }
 
-  const enterPath = page.enterPath;
+  const enter = toEdge ? null : page.enter;
+  const printPath = page.printPath;
+  const openCard = (route: CardRoute) => router.push(toEdge ? cardOver(route) : route);
   const markScale = markScaleFor(width);
   return (
     <View style={s.screen}>
       {header}
-      <ScrollView contentContainerStyle={s.page}>
+      {/* Under the bottom bar the page ends clear of the part of the bar that lies over it; over the tabs, of the phone's own edge. */}
+      <ScrollView contentContainerStyle={[s.page, { paddingBottom: 24 + (toEdge ? bottom : UNDER_BAR) }]}>
         <View style={[s.section, s.head]}>
           <View style={{ gap: 2 }}>
             <View style={s.headTop}>
@@ -99,19 +114,24 @@ export default function FlightScreen() {
             </View>
             {page.line ? <Text style={s.line} numberOfLines={2}>{page.line}</Text> : null}
           </View>
-          {enterPath && <Button label={t('mpEnterScore')} onPress={() => openOnV1(enterPath)} />}
+          {enter && <Button label={t('mpEnterScore')} onPress={() => router.push(enter)} />}
         </View>
 
-        {page.totals.length > 0 && <Totals page={page} />}
+        {page.totals.length > 0 && <Totals page={page} onOpen={openCard} />}
         {page.totals.length > 0 && page.tables.map(table => <CardGrid key={table.key} table={table} markScale={markScale} />)}
         {page.legend && <Legend />}
+        {printPath && (
+          <View style={s.rows}>
+            <NavRow first leaves title={t('scPrint')} onPress={() => openOnV1(printPath)} />
+          </View>
+        )}
       </ScrollView>
     </View>
   );
 }
 
 /** A line for each card in the flight: who, the total as the board writes it, the holes played, the strokes. */
-function Totals({ page }: { page: FlightPage }) {
+function Totals({ page, onOpen }: { page: FlightPage; onOpen: (route: CardRoute) => void }) {
   const { columns } = page;
   return (
     <View style={s.section}>
@@ -121,20 +141,19 @@ function Totals({ page }: { page: FlightPage }) {
         <Text style={[s.th, s.cThru]} numberOfLines={1}>{columns.thru.toUpperCase()}</Text>
         {columns.gross !== null && <Text style={[s.th, s.cGross]} numberOfLines={1}>{columns.gross.toUpperCase()}</Text>}
       </View>
-      {page.totals.map(row => <TotalLine key={row.key} row={row} />)}
+      {page.totals.map(row => <TotalLine key={row.key} row={row} onOpen={onOpen} />)}
     </View>
   );
 }
 
 /** A line of the totals. It leads to the card behind it (07: src/play/player-card-screen.tsx). */
-function TotalLine({ row }: { row: TotalRow }) {
-  const router = useRouter();
+function TotalLine({ row, onOpen }: { row: TotalRow; onOpen: (route: CardRoute) => void }) {
   const card = row.card;
   const quiet = row.quiet || row.out;
   return (
     <Pressable
       accessibilityRole={card ? 'link' : undefined} accessibilityLabel={row.spoken}
-      disabled={!card} onPress={() => { if (card) router.push(card); }}
+      disabled={!card} onPress={() => { if (card) onOpen(card); }}
       style={({ pressed }) => [s.tr, s.row, row.you && s.mine, pressed && { opacity: 0.7 }]}
     >
       <View style={[s.cName, s.nameLine]}>
@@ -151,12 +170,12 @@ function TotalLine({ row }: { row: TotalRow }) {
 const numbers = { fontVariant: ['tabular-nums' as const] };
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.ground },
-  // The screen reaches under the bottom bar: what it scrolls ends clear of the part of the bar that lies over it.
-  page: { gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR },
+  page: { gap: 8, paddingTop: 8 },
   header: { backgroundColor: color.navy, paddingHorizontal: 4 },
   bar: { height: 56, flexDirection: 'row', alignItems: 'center' },
   title: { flex: 1, minWidth: 0, fontFamily: font.display, fontSize: 20, lineHeight: 24, letterSpacing: 0.4, textTransform: 'uppercase', color: color.white },
   section: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
+  rows: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: PAD_X },
   h2: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   head: { paddingHorizontal: PAD_X, paddingVertical: 14, gap: 12 },
   headTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },

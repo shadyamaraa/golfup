@@ -3,8 +3,12 @@
 // mark around them, the strip of holes, the line that says where the strokes
 // are, and the game's standing along the bottom edge. What each one shows is
 // worked out in score/score-model; these only draw it and say what was tapped.
+// A tournament's score entry (10) is drawn from some of them too — the mark,
+// the strip of holes, the lines about saving, the edge — and from its own
+// (score/tournament-parts).
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { t } from '../i18n';
+import { unbroken } from '../play/results-model';
 import type { Mark } from '../play/scorecard-model';
 import { color, font, radius } from '../theme/tokens';
 import { AddIcon, CheckIcon, ChevronRightIcon, MinusIcon } from '../ui/icons';
@@ -177,12 +181,21 @@ export function SaveNote({ state }: { state: SaveState }) {
 /** The game's standing along the bottom edge: «САМБАР · НЕТ  1 Номин −13 · 2 Билгүүн −12 · 3 Та −11». It opens the card. */
 export function BoardStrip({ board, bottom, onPress }: { board: Board | null; bottom: number; onPress: () => void }) {
   const title = board ? `${t('board')} · ${board.by === 'net' ? t('gsNet') : 'GROSS'}` : t('board');
-  const text = board ? board.text : t('scNoScores');
-  // Where the line has to break, it breaks between two places, never inside one.
-  const drawn = text.split(' · ').map(place => place.replace(/ /g, '\u00A0')).join(' · ');
+  return <EdgeStrip title={title} text={board ? board.text : t('scNoScores')} bottom={bottom} onPress={onPress} />;
+}
+
+/**
+ * A standing along the bottom edge, after its title: the places with « · »
+ * between them. `role`: what pressing it does — 'link' leads to another
+ * page, 'button' brings something up over this one.
+ */
+export function EdgeStrip({ title, text, bottom, role = 'link', onPress }: { title: string; text: string; bottom: number; role?: 'link' | 'button'; onPress: () => void }) {
+  // Where the line has to break, it breaks between two places — after the dot, not before it — and inside one only
+  // at a hyphen its name has.
+  const drawn = unbroken(text);
   return (
     <Pressable
-      accessibilityRole="link" accessibilityLabel={`${title}: ${text}`} onPress={onPress}
+      accessibilityRole={role} accessibilityLabel={`${title}: ${text}`} onPress={onPress}
       style={({ pressed }) => [s.board, { minHeight: 44 + bottom, paddingBottom: 6 + bottom }, pressed && { opacity: 0.85 }]}
     >
       <Text style={s.boardTitle}>{title.toUpperCase()}</Text>

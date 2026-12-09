@@ -1,5 +1,161 @@
 # CHANGELOG_AI.md
 
+## 2026-12-09 (V2: a tournament's score entry, 10)
+
+«Оноо оруулах» on the pages of a stroke-play tournament opens score entry
+in the V2 app now (`/tournament-score/[id]`): a flight's cards a hole at a
+time — «−», the strokes, «+» for each, with the card's live place on the
+board — or one card's, in a round that is not drawn for it; a Four-Ball's
+pairs, two teams read as a match, the strip of holes in the order the
+flight plays them, the leaders along the bottom edge with the whole board
+behind them, and the round's summary once every card is in. Until now the
+button led to V1's page. **What the screen writes is real**: a hole's
+strokes, a line of the log of who entered what and — from an admin's phone
+— when the tournament was last changed, each where V1's store writes it;
+and the phone's entry in the club's list of devices, which V1's site
+writes for a browser. No real tournament was read or written while it was
+built, and no real phone was listed.
+
+- **`packages/core/src/tournament-score.js`, new** — what V1's two pages
+  do (`src/strokeplay-score.js`: `renderSpGroupScorer`, `renderSpScorer`),
+  apart from any screen: where an ask for score entry leads — a flight, or
+  a card on its own (`tnScoreTarget`); everything the screen reads
+  (`tnScoreEntry`: who may mark which card, the holes in the order the
+  flight plays them and the hole it is on, each card's strokes, its live
+  place and the board's total, a Four-Ball pair's better ball, two teams
+  read as a match, the leaders and the whole board); what «+» and «−» make
+  of a hole (`tapStroke`); how long a flight has been out (`paceClock`);
+  and which places moved between two readings (`placeMoves`). Who may
+  mark a card, a flight's cards, the board and the match stay
+  `strokeplay.js`'s, and the stepper `game-card.js`'s, which V1 reads too.
+  `scripts/test-tournament-score.mjs`, new, 23 tests, runs V1's two pages
+  beside the file and holds the two to the same answer but for the
+  partings; it is in `test:mp`. **V1's pages are not rewired** and behave
+  as before.
+- **Where the shared rule parts from V1's pages, on purpose** (the head of
+  the file names each): a hole is stepped, never typed — on a card on its
+  own as well — and nothing past 15 is entered; the holes are stepped
+  through in the order the flight plays them, 18 leading on to 1; a flight
+  does not wait for a player who has left the tournament; strokes are
+  entered only on a card that is somebody's — a player's own ball, or a
+  team's one ball; a team's members are the ones the roster holds; only a
+  flight the «Флайтууд» tab shows is entered, in a round the tournament
+  has; and a flight no card stands in has nothing to enter.
+- **`packages/core/src/device-access.js`, new** — when a device's entry in
+  the club's list stands and what is written where it does not, the role
+  a member's device is listed with, and how a write the database refused
+  is told from one that only failed: the rule of V1's store
+  (`src/store.js`: `deviceRoleFor`, `ensureDeviceAccess`,
+  `isPermissionDenied`), which is not rewired to it.
+  `scripts/test-device-register.mjs`, new, 7 tests, holds the file to V1's
+  lines; it is in `test:mp`. It parts from them in one place: a role the
+  ladder does not have ranks under every one it has.
+  `packages/core/src/tournament-card.js` hands on a team's members
+  (`membersOf`, as it was).
+- **In the app** (`apps/mobile`): `src/score/tournament-score-model.ts`,
+  new — everything the screen shows and what a tap writes, worked out
+  from the record, the member, the time and the screen's width alone; 22
+  tests. `src/score/tournament-score-screen.tsx`, new — the screen;
+  `tournament-parts.tsx` and `tournament-sheets.tsx`, new — the band with
+  the tee time, a card's row with its place, the pairs, the match, what is
+  said of the phone's listing, and the sheets for the whole board and the
+  round's summary (the strip of holes, the hole picker, the lines about
+  saving and the strip along the edge are a game's score entry's:
+  `parts.tsx` hands the strip on as `EdgeStrip`); `use-place-moves.ts`,
+  new — for how long a place that moved says so; `use-device.ts`, new —
+  whether the phone is known to be listed.
+  `src/data/tournament-scores.ts`, new — the writes;
+  `src/data/listed-device.ts`, new — the steps that get a phone into the
+  list, apart from the database and the phone's storage, with 18 tests,
+  and `src/data/device.ts`, new, which gives them both.
+  `src/app/tournament-score/[id].tsx`, new — the route, over the tabs, and
+  with it `tournament-flight/[id].tsx` and `tournament-card/[id].tsx`: a
+  flight's page and a card as score entry opens them, so that «back» leads
+  to the hole being entered. `src/play/use-tournament.ts` gives a page
+  that writes the record as the database last gave it
+  (`useLiveTournament`), so that a tap is counted on from a stroke another
+  phone entered a moment ago.
+- **The pages that lead to it**: `src/play/tournament-model.ts` — the
+  member's «Оноо оруулах» and a flight's on «Хуваарь» carry the way to the
+  app's screen (`scoreRoute`, `scoreAsk`; `flightPath` and `scorePath`,
+  the ways to V1's two pages, are gone), and `mayScore` says for whom
+  opening the page lists the phone; `flights-model.ts`,
+  `player-card-model.ts` — a flight's button and a card's lead there too,
+  and a flight's page has «Хэвлэх / PDF» now, V1's sheet to print;
+  `tournament-screen.tsx`, `flights-view.tsx`,
+  `flight-screen.tsx`, `player-card-screen.tsx` — the buttons, and the two
+  pages drawn over the tabs as well; `match-model.ts`, `match-view.tsx` —
+  a match's way to V1's scorer keeps its own type (`MatchDoor`).
+  `src/play/results-model.ts`: a line of parts keeps the dot with the part
+  before it (`unbroken`), so no line begins with the dot — the results'
+  lines, and the strip under a game's score entry (`src/score/parts.tsx`),
+  which goes by the same rule now. `src/play/flight-card.tsx`: the row at
+  a flight card's foot that leads to score entry is a row of the app's,
+  with a chevron (`FlightLink`); it was drawn as a link that leaves the
+  app. Fourteen new words in both languages.
+- **A card kept under any key can be entered.** A flight's key and a
+  card's are only compared with the keys the record has, so a card kept
+  under a key an address of V1's cannot carry has «Оноо оруулах» now; it
+  had none while the button led to V1's page.
+- **The whole board comes a hundred lines of a table at a time**
+  (`BOARD_LINES`), with «Цааш үзэх (n)» for the rest: V1's sheet draws
+  every line of the field at once.
+- **A flight's card is read from its own flight**
+  (`packages/core/src/tournament-flights.js`: `tnFlight`, `flightCard`).
+  It was looked for among the cards of every flight of every round each
+  time it was asked for. A flight's page could afford that; «Хуваарь»
+  could not once each flight on it asks for its way in: for an admin or a
+  marshal, on a field of 130, the tab took some 60 ms to work out on a
+  desktop where there is one round and 180 where there are three, at
+  every stroke that came in. It takes 5 now, and score entry's own
+  reading 1 ms where it took 2.7 (1.4 where it took 6.4, over three
+  rounds). The card is the same card — the tests
+  that hold it to the tab's and to V1's stand as they were — and three
+  new ones hold the reading to the flight asked for (`test-tournament-
+  flights.mjs`, 21 tests now; `test-tournament-score.mjs`; the app's
+  `tournament-model.test.ts`: twice the flights, twice the reading).
+- **The app's own choices** (each is in `apps/mobile/README.md`, «A
+  tournament's score entry (10)», with the rest): the screen never steps
+  on by itself; the row's figure is the round so far and the place carries
+  the board's total; a cup marks the place that heads the board; the
+  leaders stand along the bottom edge; «Тойргийн дүн» stands where V1 has
+  «✓ Дуусгах»; when the tournament was last changed is asked of the
+  database from an admin's phone only; the steppers wait until the phone
+  is known to be listed; a member of a team that plays one ball has no
+  «Оноо оруулах» before the round is drawn; a name takes a second line
+  before it is cut; and the phone is listed when a stroke-play
+  tournament's page is opened by a member who plays in it, an admin or a
+  marshal, and when score entry opens — V1 lists every signed-in browser
+  on every page.
+- **Not in it**: a match's score entry (11), which is still V1's page; the
+  hole's map; a typed figure; locking a card or a marker's confirmation;
+  the sheet to print. **A round entered here does not move V1's handicap
+  index**: V1's scorer turns a finished card into a record of the
+  member's rounds and works its index out again, and the app does neither
+  — the owner's decision of 2026-12-07 for a game's round, put to the
+  owner again for a tournament's. The questions for the owner are in
+  `TASKS.md` («V2, a tournament's score entry», «V1 tournament score
+  entry, found while V2's was built»).
+- **The tests held to account**: each rule and model was changed a line
+  at a time and the tests run against the change. The shared rule: 160
+  changes, every one caught. The device's rule: 35, every one caught. The
+  screen's model: 185, every one caught. The steps that list a phone: 48
+  of 49 caught, the doors on the tournament's pages 52 of 54, a flight's
+  own card 5 of 7 — the five left change nothing that can be seen.
+- **Checked**: `npm run test:mp` (1270 pass) and `npm run build` at the
+  root; in `apps/mobile` `npm test` (616 pass), `npx tsc --noEmit`, the
+  lint and the Android bundle. Driven in a browser with stand-in data
+  only, the database's part played by a stand-in that keeps what is
+  written to it: fifteen tournaments, 38 states at 390, 360 and 320
+  points wide in both languages, 228 pictures, beside the design; and the
+  screens this step did not set out to change pictured before and after,
+  602 pictures: 515 the same, 87 the rows this step changed but for one
+  with a few pixels of a letter's edge. Not tried on a phone, and nothing
+  real was read or written: what a phone has to show first is at the end
+  of the README's section.
+- V1's pages are not touched; `package.json` gains the two new tests in
+  `test:mp`.
+
 ## 2026-12-08 (V2: a tournament's results, 08)
 
 «Үр дүн» on a tournament's page opens the results in the V2 app now

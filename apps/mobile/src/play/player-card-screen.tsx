@@ -1,10 +1,11 @@
 // 07 · Тоглогчийн карт — a card in a tournament, read and never written
-// here. Opened from a line of the board (06) and from a line of a flight's
-// page. Blocks, in order (screen decisions, 07): the navy head — whose card
-// it is, the handicap, the division and the flight, and when that flight
-// tees off; the strip of the place, the total, the round and the holes
-// played; the tabs «Scorecard» and «Статистик»; the rounds to choose between,
-// and the button that shares the card.
+// here. Opened from a line of the board (06), from a line of a flight's page,
+// and from score entry (10), where a card entered on its own has this for its
+// «SCORECARD». Blocks, in order (screen decisions, 07): the navy head — whose
+// card it is, the handicap, the division and the flight, and when that
+// flight tees off; the strip of the place, the total, the round and the
+// holes played; the tabs «Scorecard» and «Статистик»; the rounds to choose
+// between, and the button that shares the card.
 //   «Scorecard»: the round as two nines — the holes, their pars and stroke
 //     indexes, the strokes with their marks, the score running under them —
 //     the sums, what the marks mean; «Оноо оруулах» for whoever may enter the
@@ -18,8 +19,9 @@
 // Everything on it is worked out in src/play/player-card-model.ts, by the
 // rules V1's own card stands on (@ubgolf/core/tournament-card). The same page
 // is a team's that plays one ball, and a Four-Ball pair's — its better ball.
-// Entering strokes (10) and the sheet to print are still V1's pages: they
-// open on V1's site, in the browser inside the app.
+// «Оноо оруулах» opens score entry (10: src/score/tournament-score-screen.tsx).
+// The sheet to print is still V1's page: it opens on V1's site, in the
+// browser inside the app.
 //
 // The words are the language's the app was opened in: a change of language
 // builds every screen anew (src/app/_layout.tsx).
@@ -38,13 +40,13 @@ import { UNDER_BAR } from '../ui/tab-bar-model';
 import { useSlow } from '../ui/use-slow';
 import { useStill } from '../ui/use-still';
 import { Legend, Mark, PAD_X, markScaleOf } from './card-grid';
-import type { FlightRoute } from './flights-model';
+import { flightOver, type FlightRoute } from './flights-model';
 import {
   cardShare, cardStats, playerCard,
   type CardNine, type CardStats, type MemberRow, type PlayerCard, type RoundChoice, type SumCell,
 } from './player-card-model';
 import { You } from './tournament-list';
-import { cardAsk, type CardRoute } from './tournament-model';
+import { cardAsk, cardOver, type CardRoute, type ScoreRoute } from './tournament-model';
 import type { Tone } from './tournaments-model';
 import { useTournament } from './use-tournament';
 
@@ -66,7 +68,13 @@ const quietInk = (tone: Tone): ColorValue => (tone === 'under' ? color.red : ton
 const openOnV1 = (path: string) => { openV1(path).catch(() => {}); };
 const said = (list: (number | string | null)[]) => list.map(x => x ?? '–').join(' ');
 
-export default function PlayerCardScreen() {
+/**
+ * `toEdge`: the page stands over the tabs, with no bottom bar — opened from
+ * score entry (10), or from a flight's card that was. It ends clear of the
+ * phone's own bottom edge, the pages its rows lead to open over the tabs too,
+ * and it has no way on to score entry: that is where «back» leads.
+ */
+export default function PlayerCardScreen({ toEdge = false }: { toEdge?: boolean }) {
   const params = useLocalSearchParams<{ id: string; pid?: string; round?: string; net?: string }>();
   // What the address names — if it can be a card of a tournament at all. Nothing else is asked of the database.
   const ask = useMemo(
@@ -74,13 +82,13 @@ export default function PlayerCardScreen() {
     [params.id, params.pid, params.round, params.net],
   );
   // The round and the tab the member chose are that card's own: another card in its place starts as itself.
-  return <CardPage key={ask ? `${ask.id}/${ask.pid}` : ''} ask={ask} />;
+  return <CardPage key={ask ? `${ask.id}/${ask.pid}` : ''} ask={ask} toEdge={toEdge} />;
 }
 
-function CardPage({ ask }: { ask: Ask | null }) {
+function CardPage({ ask, toEdge }: { ask: Ask | null; toEdge: boolean }) {
   const { member } = useSession();
   const router = useRouter();
-  const top = useSafeAreaInsets().top;
+  const { top, bottom } = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const tn = useTournament(ask?.id ?? null);
   const slow = useSlow(ask !== null && tn === undefined, 0);
@@ -99,8 +107,9 @@ function CardPage({ ask }: { ask: Ask | null }) {
     [tn, ask, tab, scope],
   );
 
-  // Opened from the board or from a flight's page, that is underneath. Opened by its address alone, the «Тоглох» list is —
-  // the stack's anchor (app/(tabs)/play/_layout). With nothing underneath at all, the tournament's page is where it belongs.
+  // Opened from the board, from a flight's page or from score entry, that is underneath. Opened by its address alone, the
+  // «Тоглох» list is — the stack's anchor (app/(tabs)/play/_layout). With nothing underneath at all, the tournament's page
+  // is where it belongs.
   const back = () => {
     if (router.canGoBack()) router.back();
     else if (ask) router.replace({ pathname: '/play/tournament/[id]', params: { id: ask.id } });
@@ -135,7 +144,12 @@ function CardPage({ ask }: { ask: Ask | null }) {
     const message = cardShare(tn, ask.pid, V1_URL, t);
     if (message) Share.share({ message }).catch(() => {});
   };
-  const open = (route: CardRoute) => router.push(route);
+  // Over the tabs, what a row leads to opens over them as well.
+  const open = (route: CardRoute) => router.push(toEdge ? cardOver(route) : route);
+  const openFlight = (route: FlightRoute) => router.push(toEdge ? flightOver(route) : route);
+  const enter = toEdge ? null : card.enter;
+  // Under the bottom bar the page ends clear of the part of the bar that lies over it; over the tabs, of the phone's own edge.
+  const page = [s.page, { paddingBottom: 24 + (toEdge ? bottom : UNDER_BAR) }];
   const choices: Choice[] = tab === 'stats' ? stats?.scopes ?? [] : card.rounds.map(r => ({ id: r.n, label: r.label, on: r.on }));
   return (
     <View style={s.screen}>
@@ -177,13 +191,13 @@ function CardPage({ ask }: { ask: Ask | null }) {
       </View>
 
       {tab === 'stats' ? (
-        <ScrollView key="stats" contentContainerStyle={s.page}>
+        <ScrollView key="stats" contentContainerStyle={page}>
           {/* A round of the list is the way to its card. */}
           {stats && <Stats stats={stats} onRound={(round) => { setChoice(round); setTab('card'); }} />}
         </ScrollView>
       ) : (
-        <ScrollView key="card" contentContainerStyle={s.page}>
-          <CardTab card={card} width={width} onOpen={open} onFlight={(route) => router.push(route)} />
+        <ScrollView key="card" contentContainerStyle={page}>
+          <CardTab card={card} width={width} enter={enter} onEnter={route => router.push(route)} onOpen={open} onFlight={openFlight} />
         </ScrollView>
       )}
     </View>
@@ -242,10 +256,13 @@ function Choices({ items, onChoose }: { items: Choice[]; onChoose: (id: number |
 
 // ---- «Scorecard» ----
 
-function CardTab({ card, width, onOpen, onFlight }: {
-  card: PlayerCard; width: number; onOpen: (route: CardRoute) => void; onFlight: (route: FlightRoute) => void;
+function CardTab({ card, width, enter, onEnter, onOpen, onFlight }: {
+  card: PlayerCard; width: number;
+  /** The way on to score entry (10), where the page has one. */
+  enter: ScoreRoute | null; onEnter: (route: ScoreRoute) => void;
+  onOpen: (route: CardRoute) => void; onFlight: (route: FlightRoute) => void;
 }) {
-  const { enterPath, printPath } = card;
+  const { printPath } = card;
   // A row is one that leads somewhere.
   const teamCard = card.team?.route ?? null;
   const team = teamCard && card.team ? { ...card.team, route: teamCard } : null;
@@ -261,7 +278,7 @@ function CardTab({ card, width, onOpen, onFlight }: {
       <Sums cells={card.sums} />
       {card.legend && <Legend />}
       {/* Under the card, which is what the page is opened for: the design draws the card first, and so it stands. */}
-      {enterPath && <Tile><Button label={t('mpEnterScore')} onPress={() => openOnV1(enterPath)} /></Tile>}
+      {enter && <Tile><Button label={t('mpEnterScore')} onPress={() => onEnter(enter)} /></Tile>}
       {card.members.length > 0 && <Members rows={card.members} onOpen={onOpen} />}
       {(team || flight || printPath) && (
         <View style={s.rows}>
@@ -479,7 +496,7 @@ const numbers = { fontVariant: ['tabular-nums' as const] };
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.ground },
   // The screen reaches under the bottom bar: what it scrolls ends clear of the part of the bar that lies over it.
-  page: { gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR },
+  page: { gap: 8, paddingTop: 8 },
 
   header: { backgroundColor: color.navy, paddingHorizontal: 4 },
   headerFull: { paddingBottom: 14 },

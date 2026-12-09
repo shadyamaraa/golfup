@@ -64,10 +64,11 @@ const blank = (v: unknown) => v === null || v === undefined || v === '';
 const say = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' · ');
 
 /**
- * A line of parts — «R1 −2 · R2 −4 · 12 нүх» — for a narrow place: no part is broken between its own words, so the
- * line turns only where a part ends — «… R2 −4 ·» and «12 нүх» under it, never «12» and «нүх».
+ * A line of parts — «R1 −2 · R2 −4 · 12 нүх» — for a narrow place: no part is broken between its own words, and
+ * the dot after a part stays with it, so the line turns only where a part ends — «… R2 −4 ·» and «12 нүх» under it,
+ * never «12» and «нүх», and never a line that begins with the dot.
  */
-export const unbroken = (line: string): string => line.split(' · ').map(part => part.replace(/ /g, '\u00a0')).join(' · ');
+export const unbroken = (line: string): string => line.split(' · ').map(part => part.replace(/ /g, '\u00a0')).join('\u00a0· ');
 const points = (n: number) => formatPoints(n) as string;
 const oneDp = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
 const roundName = (n: number, t: T) => `${t('tnRoundShort')}${n}`;

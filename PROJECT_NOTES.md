@@ -194,12 +194,14 @@ Everything is in `docs/course-map.md`.
   flights, the page of one flight (`/play/flight/[id]`, read only) and a
   card in it (`/play/card/[id]`, read only), and a match-play one, the
   Match Center, with the page of one match (`/play/match/[id]`, read only)
-  — a tournament's results (`/play/results/[id]`, read only), the club hub
-  (the «Клуб» tab), Account and the member's notices
-  (`/account/notices`). The other formats' score entry and cards, the
-  printable card, what a tournament's page leads to (a card's and a
-  flight's score entry, a match's holes, the results as a sheet to print
-  and a picture), and
+  — a tournament's results (`/play/results/[id]`, read only), a
+  stroke-play tournament's score entry (`/tournament-score/[id]`, with the
+  flight's page and a card over it, `/tournament-flight/[id]` and
+  `/tournament-card/[id]`), the club hub (the «Клуб» tab), Account and the
+  member's notices (`/account/notices`). The other formats' score entry
+  and cards, the printable cards, what a tournament's page leads to (a
+  match's holes, a flight's sheet to print, the results as a sheet to
+  print and a picture), and
   everything the hub and Account lead to but the notices (the menu, an
   order, coaching, the members, the statistics, the profile and its form,
   the admin console) still open V1's page — the table is in
@@ -310,11 +312,13 @@ Everything is in `docs/course-map.md`.
   partner's address is read by its letters, without the browser's parser,
   and more strictly. The page is for a tournament ranked on a board — a
   match-play tournament's is the Match Center, below — and reads its one
-  record (`tournaments/{id}`) for as long as it is open. **One
-  thing on it is real**: «Мэдэгдэл авах» writes the member's wish at
+  record (`tournaments/{id}`) for as long as it is open. **Two
+  things on it are real**: «Мэдэгдэл авах» writes the member's wish at
   `tnSubs/{tournament}/{member}`, where V1's bell writes it, and the
   server sends its notices to whoever is listed there — never try it
-  against a real tournament.
+  against a real tournament; and opening the page of a stroke-play
+  tournament lists the phone of whoever may enter its scores in the
+  club's list of devices (below).
 - V2's «Флайтууд» tab and the page of a flight go by
   `packages/core/src/tournament-flights.js`: the flights sorted by what
   they are doing, the rounds in order with the member's own flight first,
@@ -329,8 +333,13 @@ Everything is in `docs/course-map.md`.
   a tournament that is not stroke play has no flights; a flight is read
   only in a round the tournament has. What a flight's card holds hole by
   hole is `strokeplay.js`'s (`spFlightCards`, `spFlightGrid`), which V1's
-  tab and its scorers read too: a change there changes both apps. The tab
-  and the page only read.
+  tab and its scorers read too: a change there changes both apps. One
+  flight's card (`tnFlight`) is read from that flight alone, not found
+  among the cards of the whole draw: score entry asks for it at every
+  stroke, and «Хуваарь» for every flight an official may enter — keep it
+  so (the tests count how often the other flights are read). The tab and
+  the page only read; «Оноо оруулах» on a flight opens the app's score
+  entry (below).
 - V2's card in a tournament — a player's, a team's that plays one ball, a
   Four-Ball pair's — goes by `packages/core/src/tournament-card.js`: whose
   card a key of the roster opens, the round it opens on, the line the board
@@ -351,8 +360,8 @@ Everything is in `docs/course-map.md`.
   there changes both apps. The hashtags a shared card carries are V1's rule
   (`src/tournament-results-page.js`: `hashtagOf`), written out in
   `tournament-page.js` (`tnHashtags`) and held to V1's line by
-  `scripts/test-tournament-page.mjs`. The card only reads; its strokes are
-  still entered on V1's page.
+  `scripts/test-tournament-page.mjs`. The card only reads; «Оноо оруулах»
+  under it opens the app's score entry (below).
 - V2's Match Center — the page of a match-play tournament, a cup of two
   teams or a plain draw of singles — and the page of one match go by
   `packages/core/src/tournament-match.js`: the two teams' score and what
@@ -415,6 +424,54 @@ Everything is in `docs/course-map.md`.
   change there changes both apps. The page only reads. The results as a
   picture, the sheet to print and its QR code are still V1's page, which
   the app's page links to and a shared result's link opens.
+- V2's score entry of a tournament goes by
+  `packages/core/src/tournament-score.js`: which flight or card an ask
+  leads to, who may mark which card, the holes in the order the flight
+  plays them and the hole it is on, what «+» and «−» make of a hole, each
+  card's live place on the board, a Four-Ball pair's better ball, and two
+  teams in a flight read as a match — V1's two pages
+  (`src/strokeplay-score.js`: `renderSpGroupScorer`, `renderSpScorer`)
+  written out apart from any screen. V1's pages still run on their own
+  lines: change one, change the other —
+  `scripts/test-tournament-score.mjs` runs V1's two pages beside the file.
+  V2 parts from them on purpose in seven places, which the head of the
+  file names (`apps/mobile/README.md`, «A tournament's score entry», has
+  them with the screen's own): a hole is stepped, never typed, and never
+  past 15; the holes are stepped through in the order the flight plays
+  them, 18 leading on to 1; a flight does not wait for a player who has
+  left; strokes are entered on a card that is somebody's — a player's own
+  ball, or a team's one ball; a team's members are the ones the roster
+  holds; only a flight the «Флайтууд» tab shows is entered, in a round the
+  tournament has; and a flight no card stands in has nothing to enter.
+  Who may mark a card, a flight's cards, the board and the match are
+  `strokeplay.js`'s, and the stepper is `game-card.js`'s, which V1 reads
+  too: a change there changes both apps. **The screen writes for real**,
+  each thing where V1's store writes it (`src/store.js`: `saveTnSpScore`):
+  a hole's strokes, a line of the log of who entered what, and from an
+  admin's phone when the tournament was last changed
+  (`apps/mobile/src/data/tournament-scores.ts`). It keeps no round among
+  a member's own and moves no handicap — V1's scorer does both for a
+  finished card (`finalizeSpRoundIfComplete`), the app neither
+  (`TASKS.md`, «V2, a tournament's score entry»). A match's holes, the
+  sheet to print and other formats' cards are still V1's pages.
+- The database takes a tournament's strokes from a device in the club's
+  list of devices (`mpDevices`), so V2 lists the phone for the member who
+  is signed in, as V1's store lists a browser (`src/store.js`:
+  `ensureDeviceAccess`). `packages/core/src/device-access.js` holds the
+  rule — the role a member's device is listed with, when the entry that
+  is there stands and what is written where it does not, and how a write
+  the database refused is told from one that only failed — and
+  `scripts/test-device-register.mjs` holds it to V1's lines. V1's store is
+  not rewired to the file: change one, change the other. It parts from
+  V1 in one place: a role the ladder does not have ranks under every one
+  it has. The steps around the rule are the app's
+  (`apps/mobile/src/data/listed-device.ts`, with tests; `device.ts` gives
+  them the database and the phone's storage): the list is asked once
+  while the app is open, a good answer is kept on the phone, and with no
+  connection the kept one answers. **The entry is real**, and is written
+  when the page of a stroke-play tournament is opened by a member who
+  plays in it, by an admin or by a marshal, and when score entry opens —
+  V1 writes it for every signed-in browser, on every page.
 - V2 reads a tournament's record soundly before any of its rules sees it,
   once, where the app takes it from the database
   (`apps/mobile/src/data/tournament-read.ts`):

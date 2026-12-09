@@ -1,5 +1,6 @@
 // One tournament's record, live, for the pages that show one: the
-// tournament's own page (06) and the page of one of its flights.
+// tournament's own page (06), the page of one of its flights, a player's
+// card, the results, and score entry (10).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { watchTournament, type Tournament } from '../data/tournaments';
@@ -19,6 +20,16 @@ type Told = { id: string; tn: Tournament | null };
  * the database's client answers it from what it already holds.
  */
 export function useTournament(id: string | null): Tournament | null | undefined {
+  return useLiveTournament(id).tn;
+}
+
+/**
+ * The same, for a page that writes: `tn` is what is drawn, and `latest()`
+ * the record as the database last gave it — what a tap is worked out from,
+ * so that a stroke entered on another phone a moment ago is counted on from,
+ * not written over, whether or not the page has drawn it yet.
+ */
+export function useLiveTournament(id: string | null): { tn: Tournament | null | undefined; latest: () => Tournament | null | undefined } {
   const told = useRef<Told | null>(null);
   const looking = useRef(false);
   const [seen, setSeen] = useState<Told | null>(null);
@@ -34,5 +45,6 @@ export function useTournament(id: string | null): Tournament | null | undefined 
     setSeen(told.current);
     return () => { looking.current = false; };
   }, []));
-  return seen && seen.id === id ? seen.tn : undefined;
+  const latest = useCallback(() => (told.current && told.current.id === id ? told.current.tn : undefined), [id]);
+  return { tn: seen && seen.id === id ? seen.tn : undefined, latest };
 }

@@ -4,13 +4,12 @@
 //
 // Everything on it is worked out in src/play/flights-model.ts, by V1's rules
 // (@ubgolf/core/tournament-flights). Nothing is written here. Whoever may
-// enter a flight's strokes has the way to V1's page for it, where they are
-// entered until the app enters them (10).
+// enter a flight's strokes has the way to score entry for it (10:
+// src/score/tournament-score-screen.tsx).
 import { memo, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type ColorValue } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { Tournament } from '../data/tournaments';
-import { openV1 } from '../data/web';
 import { t, type Lang } from '../i18n';
 import { color, font, touch } from '../theme/tokens';
 import { ChevronDownIcon, ChevronRightIcon, ChevronUpIcon } from '../ui/icons';
@@ -115,9 +114,10 @@ function Round({ round, open, onFold, onOpen, afterFold }: {
   );
 }
 
-/** A flight: its head, a row for each of its cards, and — for whoever may enter its strokes — the way to V1's page for that. */
+/** A flight: its head, a row for each of its cards, and — for whoever may enter its strokes — the way to score entry (10). */
 function FlightCard({ flight: f, onOpen }: { flight: FlightItem; onOpen: () => void }) {
-  const enterPath = f.enterPath;
+  const router = useRouter();
+  const enter = f.enter;
   // While a flight is on the course its rows say how far each has got, and one who left the tournament says so
   // whatever the flight is doing: a column kept for all the rows, so the scores stand in line.
   const far = f.rows.some(row => row.thru !== null);
@@ -130,7 +130,7 @@ function FlightCard({ flight: f, onOpen }: { flight: FlightItem; onOpen: () => v
         <FlightHead title={f.title} mine={f.mine} teeTime={f.teeTime} from={f.from} />
         {f.rows.map(row => <Row key={row.key} row={row} far={far} />)}
       </Pressable>
-      {enterPath && <FlightLink label={t('mpEnterScore')} onPress={() => { openV1(enterPath).catch(() => {}); }} />}
+      {enter && <FlightLink label={t('mpEnterScore')} onPress={() => router.push(enter)} />}
     </View>
   );
 }

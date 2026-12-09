@@ -153,6 +153,8 @@ const running = (n: CardNine) => (n.running ? n.running.map(r => (r ? r.text : '
 const sums = (c: { label: string; strokes: string; toPar: Cell | null }[]) => c.map(x => [x.label, x.strokes, x.toPar ? figure(x.toPar) : null]);
 const cardOf = (id: string, pid: string, more: Record<string, string> = {}) => ({ pathname: '/play/card/[id]', params: { id, pid, ...more } });
 const flightOf = (id: string, round: number, gid: string) => ({ pathname: '/play/flight/[id]', params: { id, round: String(round), gid } });
+// Score entry in the app (10), opened by a card: on the round the card shows.
+const enterOf = (id: string, round: number, pid: string) => ({ pathname: '/tournament-score/[id]', params: { id, round: String(round), pid } });
 const inEnglish = (check: () => void) => {
   setLang('en');
   try { check(); } finally { setLang('mn'); }
@@ -195,7 +197,7 @@ test('the card the design draws: the head, the strip, the two nines with the sco
   assert.deepEqual(c.flight, { title: '4-р флайт', sub: 'R2 · 08:40 · 1-р нүхнээс', route: flightOf('tn_spring', 2, 'g4') });
   assert.equal(c.printPath, '/spsheet/tn_spring/2/g4');
   // It is the member's own.
-  assert.deepEqual([c.mine, c.shareLabel, c.enterPath], [true, 'Миний үр дүн', '/spscore/tn_spring/u_tem']);
+  assert.deepEqual([c.mine, c.shareLabel, c.enter], [true, 'Миний үр дүн', enterOf('tn_spring', 2, 'u_tem')]);
 });
 
 test('a hole two or more under its par is marked as an eagle is, and one two or more over as a double', () => {
@@ -340,20 +342,24 @@ test('on a course with no par for each hole the card is its strokes alone', () =
 });
 
 test('who may go on to enter the card’s strokes: the player, whoever stands in the same flight that round, an official', () => {
-  const pathFor = (pid: string, viewer: PageViewer, ask: Ask = {}) => cardFor(OPEN(), pid, viewer, ask).enterPath;
-  assert.equal(pathFor('u_gan', GAN), '/spscore/tn_open/u_gan');
-  assert.equal(pathFor('u_gan', TEM), '/spscore/tn_open/u_gan', 'the same flight in the second round');
-  assert.equal(pathFor('u_enkh', TEM, { choice: 2 }), null, 'another flight');
-  assert.equal(pathFor('p_guest', ENKH, { choice: 2 }), '/spscore/tn_open/p_guest');
-  assert.equal(pathFor('u_gan', ENKH), null);
-  assert.equal(pathFor('u_gan', NOBODY), null, 'a member who is not in the field');
-  assert.equal(pathFor('u_gan', null), null, 'nobody signed in');
-  assert.equal(pathFor('p_guest', { id: '' } as PageViewer), null, 'a reader with no id is nobody');
-  assert.equal(pathFor('u_gan', ADMIN), '/spscore/tn_open/u_gan');
-  assert.equal(pathFor('p_guest', MARSHAL), '/spscore/tn_open/p_guest');
-  // A key that cannot stand in an address of V1's has no page there to enter strokes on.
+  const enterFor = (pid: string, viewer: PageViewer, ask: Ask = {}) => cardFor(OPEN(), pid, viewer, ask).enter;
+  // The second round is the one being played, and the card opens on it.
+  assert.deepEqual(enterFor('u_gan', GAN), enterOf('tn_open', 2, 'u_gan'));
+  assert.deepEqual(enterFor('u_gan', TEM), enterOf('tn_open', 2, 'u_gan'), 'the same flight in the second round');
+  assert.equal(enterFor('u_enkh', TEM, { choice: 2 }), null, 'another flight');
+  assert.deepEqual(enterFor('p_guest', ENKH, { choice: 2 }), enterOf('tn_open', 2, 'p_guest'));
+  assert.equal(enterFor('u_gan', ENKH), null);
+  assert.equal(enterFor('u_gan', NOBODY), null, 'a member who is not in the field');
+  assert.equal(enterFor('u_gan', null), null, 'nobody signed in');
+  assert.equal(enterFor('p_guest', { id: '' } as PageViewer), null, 'a reader with no id is nobody');
+  assert.deepEqual(enterFor('u_gan', ADMIN), enterOf('tn_open', 2, 'u_gan'));
+  assert.deepEqual(enterFor('p_guest', MARSHAL), enterOf('tn_open', 2, 'p_guest'));
+  // The way on is to the round the card shows: the first, where that was chosen — the two stood in one flight then too.
+  assert.deepEqual(enterFor('u_gan', TEM, { choice: 1 }), enterOf('tn_open', 1, 'u_gan'));
+  // A key that cannot stand in an address of V1's is entered in the app all the same: its keys are only ever compared.
+  // A card with no stroke at all opens on the round the field is in — the second — and that is the round entered.
   const odd = OPEN({ players: { 'x y': { name: 'Odd Key' } } });
-  assert.equal(cardFor(odd, 'x y', ADMIN).enterPath, null);
+  assert.deepEqual(cardFor(odd, 'x y', ADMIN).enter, enterOf('tn_open', 2, 'x y'));
 
   // Whose card it is: «Миний үр дүн» on the member's own, «Хуваалцах» on anybody else's.
   assert.deepEqual([cardFor(OPEN(), 'u_gan', GAN).mine, cardFor(OPEN(), 'u_gan', GAN).shareLabel], [true, 'Миний үр дүн']);
@@ -362,7 +368,7 @@ test('who may go on to enter the card’s strokes: the player, whoever stands in
   assert.equal(cardFor(OPEN(), 'u_gan', null).mine, false);
   // A member the roster keeps under an older key is told by the id on it.
   const old = OPEN({ players: { p_old: { name: 'Цэнд Болд', userId: 'u_none', hcp: 3 } } });
-  assert.deepEqual([cardFor(old, 'p_old', NOBODY).mine, cardFor(old, 'p_old', NOBODY).enterPath], [true, '/spscore/tn_open/p_old']);
+  assert.deepEqual([cardFor(old, 'p_old', NOBODY).mine, cardFor(old, 'p_old', NOBODY).enter], [true, enterOf('tn_open', 2, 'p_old')]);
   assert.equal(cardFor(old, 'p_old', GAN).mine, false);
 });
 
@@ -380,7 +386,7 @@ test('the flight a card stands in: named in the head, a row to its page, and its
   // A round that is not drawn: no flight is named, and no row leads to one.
   const none = cardFor(OPEN({ groups: {} }), 'u_gan', GAN);
   assert.deepEqual([none.line, none.start, none.flight, none.printPath], ['HCP 8', '', null, null]);
-  assert.equal(none.enterPath, '/spscore/tn_open/u_gan');
+  assert.deepEqual(none.enter, enterOf('tn_open', 2, 'u_gan'));
   // A flight with no number and no tee time is still a flight.
   const bare = cardFor(OPEN({ groups: { 2: { gx: { players: { u_gan: true } } } } }), 'u_gan');
   assert.deepEqual([bare.line, bare.start], ['HCP 8 · Флайт', '']);
@@ -413,8 +419,8 @@ test('a team that plays one ball has one card, the team’s, with its members na
   ]);
   assert.deepEqual([c.stats, c.note, c.team, c.legend], [true, null, null, true]);
   // The member's team's card is theirs, and theirs to go on and score.
-  assert.deepEqual([c.mine, c.shareLabel, c.enterPath], [true, 'Миний үр дүн', '/spscore/tn_team/u_gan+u_tem']);
-  assert.deepEqual([cardFor(SCRAMBLE(), 'u_gan+u_tem', NOBODY).mine, cardFor(SCRAMBLE(), 'u_gan+u_tem', NOBODY).enterPath], [false, null]);
+  assert.deepEqual([c.mine, c.shareLabel, c.enter], [true, 'Миний үр дүн', enterOf('tn_team', 1, 'u_gan+u_tem')]);
+  assert.deepEqual([cardFor(SCRAMBLE(), 'u_gan+u_tem', NOBODY).mine, cardFor(SCRAMBLE(), 'u_gan+u_tem', NOBODY).enter], [false, null]);
   assert.deepEqual(cardFor(SCRAMBLE(), 'u_gan+u_tem', ENKH).members.map(m => m.you), [false, false]);
   assert.equal(read(SCRAMBLE(), 'u_gan', GAN), null, 'a member of a team that plays one ball has no card');
 });
@@ -442,8 +448,8 @@ test('a Four-Ball pair’s card is its better ball, with each member’s own rou
     },
   ]);
   // Nothing is entered on a pair's card, and nothing counted: its members' cards have both.
-  assert.deepEqual([c.stats, c.enterPath, c.team], [false, null, null]);
-  assert.equal(cardFor(FOURBALL(), 'u_gan+u_tem', ADMIN).enterPath, null);
+  assert.deepEqual([c.stats, c.enter, c.team], [false, null, null]);
+  assert.equal(cardFor(FOURBALL(), 'u_gan+u_tem', ADMIN).enter, null);
   assert.deepEqual([c.mine, c.shareLabel], [true, 'Миний үр дүн']);
   assert.deepEqual(c.flight, { title: '1-р флайт', sub: '08:00', route: flightOf('tn_team', 1, 'g1') });
   assert.equal(c.printPath, '/spsheet/tn_team/1/g1');
@@ -486,7 +492,7 @@ test('a Four-Ball player’s card is their own ball, with a row to the pair it c
   assert.deepEqual(c.team, { name: 'Ганболд / Тэмүүлэн', sub: 'Багийн карт · Байр 1 · Нийт −1', route: cardOf('tn_team', 'u_gan+u_tem', { round: '1' }) });
   assert.deepEqual([c.members, c.note, c.stats], [[], null, true]);
   // Whoever stands in the flight may go on to score it.
-  assert.equal(c.enterPath, '/spscore/tn_team/u_gan');
+  assert.deepEqual(c.enter, enterOf('tn_team', 1, 'u_gan'));
   // Read net, the row says the pair's net and leads on read net.
   const net = cardFor(FOURBALL(), 'u_gan', null, { net: true });
   assert.deepEqual(net.team, { name: 'Ганболд / Тэмүүлэн', sub: 'Багийн карт · Байр 1 · Net −6', route: cardOf('tn_team', 'u_gan+u_tem', { round: '1', net: '1' }) });

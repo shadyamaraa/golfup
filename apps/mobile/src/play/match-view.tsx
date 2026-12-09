@@ -27,11 +27,11 @@ import { NavRow } from '../ui/rows';
 import { UNDER_BAR } from '../ui/tab-bar-model';
 import {
   cupHistory, matchSchedule, matchTab,
-  type DrawBlock, type MatchBanner, type MatchChunk, type MatchRow, type MatchShelf, type PastCup, type RecordLine,
+  type DrawBlock, type MatchBanner, type MatchChunk, type MatchDoor, type MatchRow, type MatchShelf, type PastCup, type RecordLine,
   type RowSide, type SessionTable, type Side, type StatsBlock,
 } from './match-model';
 import { You } from './tournament-list';
-import { underBoard, type Door, type PageViewer } from './tournament-model';
+import { underBoard, type PageViewer } from './tournament-model';
 import { Sponsors, Subscribe } from './tournament-under';
 import { tournamentId, type State } from './tournaments-model';
 
@@ -53,7 +53,7 @@ type Props = {
 const asLeft = (was: Props, is: Props) => !was.shown && !is.shown;
 
 const openOnV1 = (path: string) => { openV1(path).catch(() => {}); };
-const doorLabel = (door: Door) => (door.opens ? `${t('mpEnterScore')} · ${door.opens}` : t('mpEnterScore'));
+const doorLabel = (door: MatchDoor) => (door.opens ? `${t('mpEnterScore')} · ${door.opens}` : t('mpEnterScore'));
 
 // ---- «Match Center» ----
 
@@ -129,7 +129,7 @@ export const MatchCenterView = memo(function MatchCenterView({ tn, state, viewer
  * the button has the tee time to say as well — the button goes under the
  * record, at full width.
  */
-function Banner({ banner, door }: { banner: MatchBanner | null; door: Door | null }) {
+function Banner({ banner, door }: { banner: MatchBanner | null; door: MatchDoor | null }) {
   return (
     <View style={s.strip}>
       {banner && (

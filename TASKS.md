@@ -670,6 +670,76 @@
       - On a real phone, still to try: all of it — no real tournament has
         been read from the app. What to look at first is listed at the end
         of the README's section.
+- [ ] V2, a tournament's score entry — for the owner to decide
+      (2026-12-09; see `apps/mobile/README.md`, «A tournament's score
+      entry»). Built: the screen behind «Оноо оруулах» on a stroke-play
+      tournament's pages — a flight's strokes a hole at a time, or one
+      card's in a round that is not drawn — as the design draws 10. **It
+      writes real strokes**, and it puts the phone on the club's list of
+      devices.
+      - **To try it**, an admin makes a tournament for the trial on V1's
+        site, with a field of test players, and deletes it afterwards:
+        the app makes no tournament. It must not be tried on a tournament
+        that is being played.
+      - **A round entered here does not move V1's index.** V1's scorer
+        turns a finished card into a round for its own index, for a
+        member with a GHIN® number on a tee with a rating and a slope;
+        the app writes the strokes and nothing else of the round, as with
+        a game's (decided 2026-12-07). A tournament's rounds are the ones
+        a club most wants counted: is it right for them too?
+      - **A card is never locked**, in V1 or here: whoever may mark it
+        can change a hole after the round is in. A step to hand the card
+        in, and a marker's confirmation of it? (The plan's question for
+        this screen.)
+      - **«Тойргийн дүн»** stands where V1 has «✓ Дуусгах», once every
+        card of the flight is in. Both only bring up the round's summary,
+        and nothing is written. Enough, or should the end of a round do
+        something?
+      - **A place that moved** says so for four seconds — the design's
+        arrow and number. Right, and long enough?
+      - **A Four-Ball's pairs** stand under the players' rows, «БАГИЙН
+        САЙН БӨМБӨГ», each with its better ball and its place; **two
+        teams in a flight** are read as a match under the rows. The
+        design draws neither. As they should be?
+      - **The figure at a row's end** is the round so far, headed «R2» in
+        a tournament of several rounds and «НИЙТ» in one; points in a
+        Stableford tournament («ОНОО»), strokes on a course with no par
+        for each hole («GROSS»). The place under the name carries the
+        board's total. Right?
+      - **The name's side of a row brings up the board**, as the line
+        along the bottom edge does. Nothing on the row says so. Keep?
+      - **The whole board** comes up a hundred lines of a table at a
+        time, with «Цааш үзэх» for the rest of a longer field, and does
+        not move to the flight's own lines by itself, as V1's sheet
+        does. Enough?
+      - **A cup on the place that heads the board**; the first three are
+        not set apart, as V1 sets them. Right?
+      - **A flight's link on «Хуваарь» reads «Оноо оруулах»** now and
+        leads to score entry; it read «Scorecard» and led to V1's page of
+        the flight.
+      - **A member of a team that plays one ball has no «Оноо оруулах»
+        before the round is drawn**: the ball's card is the team's, and
+        until the draw only an official marks it. V1 opens such a member
+        a card of their own. Right?
+      - **The steppers go to 15**, on a card on its own as well; V1's
+        page of one card takes a typed figure up to 19. Enough?
+      - **The phone and the club's list of devices.** The app lists the
+        phone when a tournament's page is opened by a member who plays in
+        it or by an official, and when score entry opens; the steppers
+        wait until the phone is known to be listed. A phone that was
+        never listed cannot enter with no connection; one that was can.
+        Right?
+      - **On a narrow phone** a long name takes a second line, «ТА» and a
+        status go under the name where they have no room beside it, the
+        leaders along the edge take a second or a third line, and for the
+        seconds a place's move shows, how far round the card is gives way
+        to it. Best decided after a try on a real phone.
+      - **The hole's map** is not on this screen (2D / 3D, as a game's
+        score entry has): still to decide, with what a competition round
+        allows.
+      - On a real phone, still to try: all of it — no real stroke has
+        been written from the app, and no real tournament read. What to
+        look at first is listed at the end of the README's section.
 - [ ] V2: the pages on games and the notices still take a record as they
       find it (2026-12-08). A tournament is read soundly where the app
       takes it in (`apps/mobile/README.md`, «How a tournament is read»):
@@ -922,6 +992,40 @@
       - Match play with nothing drawn: the sheet sets two teams out with
         no point and no match. V2 shows the board the record holds, as
         the tournaments list reads such a row.
+- [ ] V1 tournament score entry, found while V2's was built (2026-12-09;
+      V1 left as it is). Decide whether V1 follows V2:
+      - The flight's scorer follows the flight until its first tap
+        (`src/strokeplay-score.js`): until then a stroke entered on
+        another phone can move the hole under a finger about to tap, and
+        the tap lands on the wrong hole. V2 opens on the hole the flight
+        is on and never steps on by itself.
+      - The scorer steps from hole 1 to hole 18 whatever hole the flight
+        starts on, and stops at both ends. V2 steps through the holes in
+        the order the flight plays them.
+      - The page of one card takes a typed figure up to 19; the flight's
+        page steps, and stops at 15. V2 steps on both, to 15.
+      - A flight waits for a player who has left the tournament: the hole
+        it is on and «✓ Дуусгах» wait for a card that will not be
+        finished. V2 reads them from the cards still being played (the
+        rule of «Флайтууд», above).
+      - A member of a team that plays one ball is opened a card of their
+        own before the round is drawn; strokes entered there are kept,
+        and no board reads them. V2 enters strokes on the team's card
+        alone.
+      - A team's member the roster has lost is named by their key, and a
+        flight whose every player the roster has lost draws its head over
+        no rows. V2 names the members the roster holds, and has nothing
+        to enter in such a flight.
+      - Before a match's first hole the flight's match line reads «THRU
+        0». V2 says only what the match is played off.
+      - Every saved stroke also asks the database to write when the
+        tournament was last changed, from every browser; where the
+        database does not take it the refusal is only logged. V2 asks
+        from an admin's phone alone.
+      - A device's entry in the club's list whose role is none of the
+        three the list has is never written again: the role is looked up
+        among everything an object answers to. V2 ranks such a role under
+        every role the list has, and writes the entry anew.
 - [ ] V1 booking money, found while V2's was built (2026-12-07; V1 left
       as it is). Decide whether V1 follows V2:
       - V1 asks the club again two and a half seconds after the number

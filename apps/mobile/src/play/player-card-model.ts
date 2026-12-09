@@ -23,7 +23,7 @@ import { flightFrom, flightRoute, flightTitle, type FlightRoute } from './flight
 import type { T } from './list-model.ts';
 import { initials } from './names.ts';
 import type { Cell as HoleCell, Mark } from './scorecard-model.ts';
-import { cardPath, cardRoute, scorePath, sheetPath, type CardRoute, type Cell, type PageViewer } from './tournament-model.ts';
+import { cardPath, cardRoute, scoreRoute, sheetPath, type CardRoute, type Cell, type PageViewer, type ScoreRoute } from './tournament-model.ts';
 import { tournamentId, tournamentPath, type Tone } from './tournaments-model.ts';
 
 type Words = { t: T };
@@ -151,8 +151,8 @@ export type PlayerCard = {
   shareLabel: string;
   /** Stableford on a course with no par for each hole: no points can be counted. */
   warn: string | null;
-  /** Where the card's strokes are entered — V1's page until the app enters them (10) — for whoever may. */
-  enterPath: string | null;
+  /** Score entry for the card's round (10) — its flight's, or the card on its own in a round not drawn for it — for whoever may mark it. */
+  enter: ScoreRoute | null;
   /** Over a pair's holes: what the card is. */
   note: string | null;
   nines: CardNine[];
@@ -308,7 +308,7 @@ export function playerCard(tn: Tournament, { viewer, pid, choice = null, net = f
     rounds: core.rounds > 1 ? Array.from({ length: core.rounds }, (_, i) => ({ n: i + 1, label: roundName(i + 1, t), on: i + 1 === core.round })) : [],
     shareLabel: t(mine ? 'shMyResult' : 'share'),
     warn: points && !c.hasPars ? t('tnNoParsStableford') : null,
-    enterPath: core.may ? scorePath(id, { pid: core.pid, round: core.round, gid: null }) : null,
+    enter: core.may ? scoreRoute(id, { round: core.round, pid: core.pid }) : null,
     note: core.kind === 'pair' ? t('tnBetterBall') : null,
     nines,
     sums: [sumOf('front', 'OUT', c.front), sumOf('back', 'IN', c.back), sumOf('total', t('tnTotal'), c.total)],

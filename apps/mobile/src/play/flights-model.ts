@@ -23,7 +23,7 @@ import type { Tournament } from '../data/tournaments.ts';
 import { dayRange, type Lang } from '../i18n/dates.ts';
 import type { T } from './list-model.ts';
 import type { CardTable, Mark } from './scorecard-model.ts';
-import { cardRoute, flightPath, type CardRoute, type Cell, type PageViewer } from './tournament-model.ts';
+import { cardRoute, scoreRoute, sheetPath, type CardRoute, type Cell, type PageViewer, type ScoreRoute } from './tournament-model.ts';
 import { tournamentId, type Tone } from './tournaments-model.ts';
 
 type Words = { t: T; lang?: Lang };
@@ -92,6 +92,13 @@ export function flightRoute(id: unknown, round: number, gid: string): FlightRout
 }
 
 /**
+ * The same page over the tabs, with no bottom bar: where score entry (10)
+ * opens a flight's card, so that «back» leads to the hole being entered.
+ */
+export type FlightOverRoute = { pathname: '/tournament-flight/[id]'; params: FlightRoute['params'] };
+export const flightOver = (route: FlightRoute): FlightOverRoute => ({ pathname: '/tournament-flight/[id]', params: route.params });
+
+/**
  * What a flight's address asks for: the tournament, the round and the flight.
  * null where it names none that could be — and then nothing is asked of the
  * database. The flight's key is only ever compared with the keys the draw
@@ -140,8 +147,8 @@ export type FlightItem = {
   rows: FlightRow[];
   /** The flight's page in the app. */
   route: FlightRoute | null;
-  /** Where its strokes are entered — V1's page until the app enters them (10) — for whoever may: its own players and the officials. */
-  enterPath: string | null;
+  /** Score entry for the flight (10), for whoever may enter its strokes: its own players and the officials. */
+  enter: ScoreRoute | null;
   /** The card as a screen reader says it. */
   spoken: string;
 };
@@ -231,7 +238,7 @@ export function flightsTab(tn: Tournament, { viewer, t, lang = 'mn' }: Words & {
       mine: f.mine,
       rows,
       route: flightRoute(tn.id, f.round, f.gid),
-      enterPath: f.canEnter ? flightPath(tn.id, f.round, f.gid) : null,
+      enter: f.canEnter ? scoreRoute(tn.id, { round: f.round, gid: f.gid }) : null,
       spoken: [
         [title, f.mine && t('yours'), f.teeTime, from].filter(Boolean).join(', '),
         ...rows.map(row => [row.name, row.score && [row.score.text, row.score.unit].filter(Boolean).join(' '), row.thru].filter(Boolean).join(', ')),
@@ -306,8 +313,10 @@ export type FlightPage = {
   mine: boolean;
   /** «R2 · 5-р сарын 15 · 09:10 · 1-р нүхнээс»; the round only where the tournament has more than one. */
   line: string;
-  /** Where the flight's strokes are entered — V1's page until 10 — for whoever may enter them. */
-  enterPath: string | null;
+  /** Score entry for the flight (10), for whoever may enter its strokes. */
+  enter: ScoreRoute | null;
+  /** The flight's card as a sheet to print, on V1's site, which anyone can open. null for a key that cannot stand in an address of V1's. */
+  printPath: string | null;
   /** The totals' columns: who, the total («Нийт», «оноо»; «Gross» on a course with no pars), the holes, and the strokes beside them. */
   columns: { who: string; total: string; thru: string; gross: string | null };
   totals: TotalRow[];
@@ -425,7 +434,8 @@ export function flightPage(tn: Tournament, { viewer, round, gid, t, lang = 'mn' 
       card.teeTime,
       flightFrom(card.startHole, t),
     ),
-    enterPath: card.canEnter ? flightPath(id, card.round, card.gid) : null,
+    enter: card.canEnter ? scoreRoute(id, { round: card.round, gid: card.gid }) : null,
+    printPath: sheetPath(id, card.round, card.gid),
     columns,
     totals,
     tables,

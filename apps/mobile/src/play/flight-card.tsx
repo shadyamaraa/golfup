@@ -1,11 +1,12 @@
 // A flight's card as a tournament's page (06) draws one, on the «Хуваарь» tab
 // and on the «Флайтууд» tab: the frame, the head — its number, whose it is,
 // when it tees off and from where — and the row at its foot that leads on to
-// V1's page. What stands between the head and the foot is each tab's own.
+// score entry (10). What stands between the head and the foot is each tab's
+// own.
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { t } from '../i18n';
 import { color, font, touch } from '../theme/tokens';
-import { ExternalIcon } from '../ui/icons';
+import { ChevronRightIcon } from '../ui/icons';
 import { Tag } from '../ui/kit';
 
 /** «1-р флайт», «ТАНЫХ», a division where the flight is one division's; «08:10» and «10-р нүхнээс» at the end. */
@@ -29,15 +30,15 @@ export function FlightHead({ title, mine, division = null, teeTime, from }: {
   );
 }
 
-/** The row at a card's foot that opens a page of V1's, in the browser inside the app. */
+/** The row at a card's foot that leads on to a page of the app: the chevron of a row that stays in it. */
 export function FlightLink({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable
-      accessibilityRole="link" accessibilityHint={t('openInWeb')} onPress={onPress}
+      accessibilityRole="link" onPress={onPress}
       style={({ pressed }) => [s.link, pressed && { opacity: 0.6 }]}
     >
       <Text style={s.linkText}>{label}</Text>
-      <ExternalIcon color={color.navy} />
+      <ChevronRightIcon color={color.navy} />
     </Pressable>
   );
 }

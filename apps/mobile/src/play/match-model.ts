@@ -29,7 +29,7 @@ import type { Tournament } from '../data/tournaments.ts';
 import type { Key } from '../i18n/index.ts';
 import { dayRange, nthDay, type Lang } from '../i18n/dates.ts';
 import type { T } from './list-model.ts';
-import type { Door, PageViewer } from './tournament-model.ts';
+import type { PageViewer } from './tournament-model.ts';
 import { addressPart, tournamentId } from './tournaments-model.ts';
 
 type Words = { t: T; lang?: Lang };
@@ -132,6 +132,9 @@ export function matchAsk(params: { id?: unknown; mid?: unknown }): { id: string;
   const matchId = typeof params.mid === 'string' && params.mid.length > 0 && params.mid.length <= 200 ? params.mid : null;
   return id && matchId ? { id, matchId } : null;
 }
+
+/** The way to a match's score entry — V1's page, until the app has its own (11). `opens`: it waits for the tee time, and says so («08:00-д нээгдэнэ»). */
+export type MatchDoor = { path: string; opens: string | null };
 
 /** Where a match's holes are entered: V1's scorer, until the app has its own (11). null for a key that cannot stand in an address. */
 export function matchScorePath(id: unknown, matchId: unknown): string | null {
@@ -322,7 +325,7 @@ export type MatchTab = {
   kind: 'cup' | 'singles';
   banner: MatchBanner | null;
   /** The member's way to their next match's holes. `opens`: it waits for the tee time, and says so. */
-  door: Door | null;
+  door: MatchDoor | null;
   shelves: MatchShelf[];
   /** A cup's score session by session. */
   sessions: SessionTable | null;
@@ -353,7 +356,7 @@ export const recordLine = (r: CoreRecord, c: Ctx): RecordLine => {
   };
 };
 
-function doorOf(tn: Tournament, viewer: PageViewer, now: number, t: T): Door | null {
+function doorOf(tn: Tournament, viewer: PageViewer, now: number, t: T): MatchDoor | null {
   const d = mcDoor(tn, viewer, now) as { matchId: string; opens: string | null } | null;
   const path = d ? matchScorePath(tn.id, d.matchId) : null;
   return path ? { path, opens: d!.opens ? t('mpScoreOpens', { time: d!.opens }) : null } : null;
@@ -541,7 +544,7 @@ export type DrawBlock = {
   matches: MatchRow[];
 };
 
-export type MatchSchedule = { blocks: DrawBlock[]; door: Door | null };
+export type MatchSchedule = { blocks: DrawBlock[]; door: MatchDoor | null };
 
 /**
  * The «Хуваарь» tab of a match-play tournament (V1: mpScheduleTabHTML): the
@@ -607,7 +610,7 @@ export type MatchPage = {
   /** In a draw of singles, the side that is up or took it. */
   pointer: Side | null;
   /** Where its holes are entered — V1's scorer until 11 — for whoever may. `opens`: it waits for the tee time. */
-  enter: Door | null;
+  enter: MatchDoor | null;
   /** The holes in rows of nine, once one is played. */
   holes: HoleCell[][];
   /** «A = ALTAI · W = WELLCOM · – = ТЭНЦСЭН» */

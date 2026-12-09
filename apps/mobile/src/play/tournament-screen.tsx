@@ -22,13 +22,19 @@
 // src/play/match-model.ts, by V1's rules (@ubgolf/core/tournament-page,
 // @ubgolf/core/tournament-match). The page is the app's own for every kind
 // of tournament, and so are a player's card behind a line of the board (07:
-// src/play/player-card-screen.tsx) and the results (08:
-// src/play/results-screen.tsx). The other pages the links here lead to are
-// still V1's — where a flight's strokes (10) and a match's holes (11) are
-// entered: they open on V1's site, in the browser inside the app.
+// src/play/player-card-screen.tsx), the results (08:
+// src/play/results-screen.tsx) and score entry for a flight or a card (10:
+// src/score/tournament-score-screen.tsx). Where a match's holes are entered
+// (11) is still V1's page: it opens on V1's site, in the browser inside the
+// app.
 //
-// One thing is written here, and it is real: the member's wish to be told
-// (src/play/tournament-under.tsx; src/data/tournaments.ts, setSubscribed).
+// Two things are written here, and they are real: the member's wish to be
+// told (src/play/tournament-under.tsx; src/data/tournaments.ts,
+// setSubscribed) — and, for a member who plays in a tournament scored in the
+// app, and for an official, this phone's place in the club's list of devices
+// (src/data/device.ts), which the database asks of a phone before it takes a
+// stroke from it. It is asked for here, while there is a connection to ask
+// with, so that score entry opens ready out on the course.
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   Image, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions,
@@ -38,6 +44,7 @@ import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { TN_PAGE_SIZE } from '@ubgolf/core/tournament-page';
+import { listDevice } from '../data/device';
 import type { Tournament } from '../data/tournaments';
 import { useSession } from '../data/use-session';
 import { openV1 } from '../data/web';
@@ -55,7 +62,7 @@ import { FlightsView } from './flights-view';
 import { MatchCenterView, MatchScheduleView } from './match-view';
 import { You } from './tournament-list';
 import {
-  BOARD, BOARD_SPACING, LONG_NAME, boardTab, boardType, infoTab, pageHead, scheduleTab, shortLines, underBoard,
+  BOARD, BOARD_SPACING, LONG_NAME, boardTab, boardType, infoTab, mayScore, pageHead, scheduleTab, shortLines, underBoard,
   type BoardRow, type BoardTab, type BoardTable, type CutRow, type Door, type FlightCard, type Move, type MyPlace,
   type PageHead, type PageViewer, type Scoreboard, type Tab, type TeamSide,
 } from './tournament-model';
@@ -151,6 +158,10 @@ export default function TournamentScreen() {
 
   const lang = getLang();
   const head = useMemo(() => (tn ? pageHead(tn, { now, t, lang }) : null), [tn, now, lang]);
+
+  // Whoever may come to enter strokes here has the phone listed for it now (see the head of this file).
+  const scores = !!tn && mayScore(tn, member);
+  useEffect(() => { if (scores) void listDevice(member); }, [scores, member]);
 
   // Opened from the list or from a notice, that is underneath; opened by its address alone, the «Тоглох» tab is.
   const back = () => (router.canGoBack() ? router.back() : router.replace('/play'));
@@ -436,6 +447,7 @@ const BoardView = memo(function BoardView({ tn, state, viewer, now, lang, width,
  * tee time to say as well — the button goes under the numbers, at full width.
  */
 function Strip({ mine, door }: { mine: MyPlace | null; door: Door | null }) {
+  const router = useRouter();
   return (
     <View style={s.strip}>
       {mine && (
@@ -461,7 +473,7 @@ function Strip({ mine, door }: { mine: MyPlace | null; door: Door | null }) {
       {door && (
         // Before the flight's tee time the card is not open yet: the button says when it will be.
         <View style={s.stripDoor}>
-          <Button label={doorLabel(door)} off={door.opens !== null} onPress={() => openOnV1(door.path)} />
+          <Button label={doorLabel(door)} off={door.opens !== null} onPress={() => router.push(door.route)} />
         </View>
       )}
     </View>
@@ -589,6 +601,7 @@ const ScheduleView = memo(function ScheduleView({ tn, viewer, now, lang, chosen,
   chosen: number | null;
   onChoose: (round: number) => void;
 }) {
+  const router = useRouter();
   const schedule = useMemo(() => scheduleTab(tn, { viewer, now, chosen, t, lang }), [tn, viewer, now, chosen, lang]);
   const door = schedule.door;
   const rounds = schedule.rounds;
@@ -596,7 +609,7 @@ const ScheduleView = memo(function ScheduleView({ tn, viewer, now, lang, chosen,
     <ScrollView contentContainerStyle={s.page}>
       {door && (
         <Tile>
-          <Button label={doorLabel(door)} off={door.opens !== null} onPress={() => openOnV1(door.path)} />
+          <Button label={doorLabel(door)} off={door.opens !== null} onPress={() => router.push(door.route)} />
         </Tile>
       )}
       <View style={[s.shelf, rounds.length > 0 && { paddingTop: 3 }]}>
@@ -618,7 +631,8 @@ const ScheduleView = memo(function ScheduleView({ tn, viewer, now, lang, chosen,
 
 /** A flight of the draw: its number, when it tees off and from where, and who is in it. */
 function Flight({ flight: f }: { flight: FlightCard }) {
-  const path = f.cardPath;
+  const router = useRouter();
+  const enter = f.enter;
   return (
     <View style={flightFrame}>
       <FlightHead title={f.title} mine={f.mine} division={f.division} teeTime={f.teeTime} from={f.from} />
@@ -629,8 +643,8 @@ function Flight({ flight: f }: { flight: FlightCard }) {
           {p.hcp && <Text style={s.playerHcp}>{p.hcp}</Text>}
         </View>
       ))}
-      {/* The flight's card, for its own players and the officials: V1's page, where its strokes are entered. */}
-      {path && <FlightLink label={t('scorecard')} onPress={() => openOnV1(path)} />}
+      {/* For the flight's own players and the officials: where its strokes are entered (10). */}
+      {enter && <FlightLink label={t('mpEnterScore')} onPress={() => router.push(enter)} />}
     </View>
   );
 }

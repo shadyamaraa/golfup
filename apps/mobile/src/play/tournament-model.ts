@@ -12,15 +12,17 @@
 // match-play tournament has its Match Center, its draw and a match's own page
 // in src/play/match-model.ts; its head — a cup's two teams and their points
 // with it — and the tabs it shares with a board's page are here.
-import { tnIsTeam, tnPars, tnScoring } from '@ubgolf/core/strokeplay';
+import { tnKind } from '@ubgolf/core/matchplay';
+import { spActive, tnIsTeam, tnPars, tnScoring } from '@ubgolf/core/strokeplay';
 import { cardKind } from '@ubgolf/core/tournament-card';
 import { formatPoints, isMine, scoreText, scoreTone, tnRound, tnRounds, tnState } from '@ubgolf/core/tournament-list';
 import { mcKind, mcScoreboard } from '@ubgolf/core/tournament-match';
 import {
-  canNet, canSubscribe, cutEdge, drawnRounds, hasResults, pageBoards, scheduleRound, scoreDoor, thruText,
+  canNet, canSubscribe, cutEdge, drawnRounds, hasResults, pageBoards, playerId, scheduleRound, scoreDoor, thruText,
   tnFacts, tnGuide, tnInfo, tnLogo, tnSchedule, tnSponsors, tnTabs,
 } from '@ubgolf/core/tournament-page';
 import { MOST_KEY_LETTERS } from '@ubgolf/core/tournament-record';
+import { tnScoreTarget } from '@ubgolf/core/tournament-score';
 import { resultsKind } from '@ubgolf/core/tournament-results';
 import { isCut, noStanding, userNameKeys } from '@ubgolf/core/tournament-sheet';
 import type { Tournament } from '../data/tournaments.ts';
@@ -78,6 +80,13 @@ export function cardRoute(id: unknown, pid: unknown, { round = null, net = false
 }
 
 /**
+ * The same page over the tabs, with no bottom bar: where score entry (10),
+ * and a flight's card opened from it, lead — so that «back» returns there.
+ */
+export type CardOverRoute = { pathname: '/tournament-card/[id]'; params: CardRoute['params'] };
+export const cardOver = (route: CardRoute): CardOverRoute => ({ pathname: '/tournament-card/[id]', params: route.params });
+
+/**
  * What a card's address asks for: the tournament and whose card, and with
  * them the round and the reading it was opened in. null where it names no
  * tournament or nobody — and then nothing is asked of the database. The key
@@ -91,6 +100,45 @@ export function cardAsk(params: { id?: unknown; pid?: unknown; round?: unknown; 
   return id && pid ? { id, pid, round, net: params.net === '1' } : null;
 }
 
+export type ScoreRoute = { pathname: '/tournament-score/[id]'; params: { id: string; round: string; gid?: string; pid?: string } };
+
+// A flight's key as an address carries one (flights-model.ts: flightAsk), and a round one.
+const flightKey = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 && v.length <= 200 ? v : null);
+const roundAsked = (v: unknown): number | null => (typeof v === 'string' && /^[1-9]\d?$/.test(v) ? Number(v) : null);
+
+/**
+ * Score entry in the app (10): a round's strokes, asked for by a flight
+ * (`gid`), by a card (`pid`) or by both. A card leads to the flight it
+ * stands in that round, and is entered on its own where the round is not
+ * drawn for it; asked for by both it is the flight, and the card where that
+ * flight is no longer there (@ubgolf/core/tournament-score). null where
+ * there is nothing to open it by. Whether there is anything to enter, and
+ * by whom, is the page's to say.
+ */
+export function scoreRoute(id: unknown, to: { round: unknown; gid?: unknown; pid?: unknown }): ScoreRoute | null {
+  const tn = tournamentId(id);
+  const round = typeof to.round === 'number' && Number.isInteger(to.round) && to.round >= 1 && to.round <= 99 ? to.round : null;
+  const gid = flightKey(to.gid);
+  const pid = keyOf(to.pid);
+  if (!tn || round === null || (!gid && !pid)) return null;
+  return { pathname: '/tournament-score/[id]', params: { id: tn, round: String(round), ...(gid ? { gid } : null), ...(pid ? { pid } : null) } };
+}
+
+/**
+ * What score entry's address asks for: the tournament, the round, and a
+ * flight, a card or both. null where it names no tournament, no round or
+ * neither of the two — and then nothing is asked of the database. The keys
+ * are only ever compared with the ones the record has, so any word may
+ * stand there.
+ */
+export function scoreAsk(params: { id?: unknown; round?: unknown; gid?: unknown; pid?: unknown }): { id: string; round: number; gid: string | null; pid: string | null } | null {
+  const id = tournamentId(params.id);
+  const round = roundAsked(params.round);
+  const gid = flightKey(params.gid);
+  const pid = keyOf(params.pid);
+  return id && round && (gid || pid) ? { id, round, gid, pid } : null;
+}
+
 /** A player's card on V1's site, which anyone can open: where a shared card's link leads. null for a key that cannot stand in an address of V1's. */
 export function cardPath(id: unknown, pid: unknown): string | null {
   const tn = tournamentId(id);
@@ -98,31 +146,11 @@ export function cardPath(id: unknown, pid: unknown): string | null {
   return tn && p ? `/spcard/${tn}/${p}` : null;
 }
 
-/** A flight's card on V1's site, where its strokes are entered until the app enters them (10). */
-export function flightPath(id: unknown, round: number, gid: unknown): string | null {
-  const tn = tournamentId(id);
-  const g = part(gid);
-  return tn && g && Number.isInteger(round) && round >= 1 ? `/spgroup/${tn}/${round}/${g}` : null;
-}
-
 /** A flight's card on V1's site as a sheet to print, which anyone can open. */
 export function sheetPath(id: unknown, round: number, gid: unknown): string | null {
   const tn = tournamentId(id);
   const g = part(gid);
   return tn && g && Number.isInteger(round) && round >= 1 ? `/spsheet/${tn}/${round}/${g}` : null;
-}
-
-/**
- * A member's way to their card (V1: myCardHref): the flight's when the round
- * is drawn, otherwise their own. A flight whose key cannot stand in an
- * address leads nowhere — it is not swapped for the member's own card, which
- * is not where a drawn round is scored.
- */
-export function scorePath(id: unknown, door: { pid: unknown; round: number; gid: unknown }): string | null {
-  if (door.gid) return flightPath(id, door.round, door.gid);
-  const tn = tournamentId(id);
-  const p = part(door.pid);
-  return tn && p ? `/spscore/${tn}/${p}` : null;
 }
 
 export type ResultsRoute = { pathname: '/play/results/[id]'; params: { id: string } };
@@ -414,8 +442,8 @@ export type BoardTable = {
 
 /** The member's own place, over the board: «Таны байр T5 · НИЙТ −1 · НҮХ 12». */
 export type MyPlace = { caption: string; pos: string; totalLabel: string; total: Cell; thruLabel: string; thru: string };
-/** The member's way to their card. `opens`: it waits for the flight's tee time, and says so («08:00-д нээгдэнэ»). */
-export type Door = { path: string; opens: string | null };
+/** The member's way to score entry (10). `opens`: it waits for the flight's tee time, and says so («08:00-д нээгдэнэ»). */
+export type Door = { route: ScoreRoute; opens: string | null };
 
 export type BoardTab = {
   /** 'empty': nobody is on the board at all. 'none': the search found nobody. */
@@ -454,10 +482,34 @@ export type BoardAsk = Words & {
 const divisionShort = (d: unknown, t: T) => (d === 'female' ? t('tnDivShortFemale') : d === 'male' ? t('tnDivShortMale') : '');
 export const divisionLong = (d: unknown, t: T) => (d === 'female' ? t('genderFemale') : d === 'male' ? t('genderMale') : '');
 
+/**
+ * The member's way to score entry (V1: myCardHref and myTeeWait). Which round
+ * it is, the member's flight in it and how long the way waits are V1's
+ * (@ubgolf/core/tournament-page: scoreDoor); where it leads is score
+ * entry's own to say (@ubgolf/core/tournament-score: tnScoreTarget) — their
+ * flight, their card on its own in a round not drawn for it, or nowhere: a
+ * member of a team that plays one ball has no card of their own, and till
+ * the round is drawn nobody but an official marks the team's. V1 opens that
+ * member a card of their own there, which no board reads.
+ */
 function doorOf(tn: Tournament, viewer: PageViewer, now: number, t: T): Door | null {
   const d = viewer?.id ? scoreDoor(tn, viewer.id, now) as { pid: string; round: number; gid: string | null; teeTime: string | null } | null : null;
-  const path = d ? scorePath(tn.id, d) : null;
-  return path ? { path, opens: d!.teeTime ? t('mpScoreOpens', { time: d!.teeTime }) : null } : null;
+  const to = d ? tnScoreTarget(tn, { round: d.round, gid: d.gid, pid: d.pid, viewer }) as { gid: string | null } | null : null;
+  // Both go into the address: should the flight be drawn anew while the page is open, the card still leads to where it stands.
+  const route = d && to ? scoreRoute(tn.id, { round: d.round, gid: to.gid, pid: d.pid }) : null;
+  return route ? { route, opens: d!.teeTime ? t('mpScoreOpens', { time: d!.teeTime }) : null } : null;
+}
+
+/**
+ * Whether this reader may come to enter strokes in the tournament: one
+ * scored in the app in stroke play, read by an official, or by a member who
+ * plays in it. For them the page has the phone put on the club's list of
+ * devices (src/data/device.ts), which the database asks of a phone before it
+ * takes a stroke from it.
+ */
+export function mayScore(tn: Tournament, viewer: PageViewer): boolean {
+  if (!viewer || !spActive(tn) || tnKind(tn) !== 'stroke') return false;
+  return viewer.role === 'admin' || viewer.role === 'marshal' || playerId(tn, viewer.id) !== null;
 }
 
 const updatedOf = (tn: Tournament, now: number, t: T, lang: Lang) => {
@@ -655,8 +707,8 @@ export type FlightCard = {
   from: string | null;
   /** The member's own flight. */
   mine: boolean;
-  /** The flight's card on V1's site, for whoever may open it: its own players and the officials. */
-  cardPath: string | null;
+  /** Score entry for the flight (10), for whoever may open it: its own players and the officials. */
+  enter: ScoreRoute | null;
   /** «Эрэгтэй», «Эмэгтэй» for a flight of one division. */
   division: string | null;
   players: { key: string; name: string; hcp: string | null; division: string | null }[];
@@ -701,7 +753,7 @@ export function scheduleTab(tn: Tournament, { viewer, now = Date.now(), chosen =
       teeTime: g.teeTime,
       from: g.startHole ? t('tnFromHole', { n: String(g.startHole) }) : null,
       mine: g.mine,
-      cardPath: g.canOpen ? flightPath(tn.id, round, g.gid) : null,
+      enter: g.canOpen && tnScoreTarget(tn, { round, gid: g.gid, viewer }) ? scoreRoute(tn.id, { round, gid: g.gid }) : null,
       division: divisionLong(g.division, t) || null,
       players: g.players.map(p => ({
         key: p.pid,

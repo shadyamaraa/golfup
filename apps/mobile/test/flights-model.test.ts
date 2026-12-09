@@ -5,7 +5,7 @@ import { spFlightCards } from '@ubgolf/core/strokeplay';
 import type { Tournament } from '../src/data/tournaments.ts';
 import { setLang, t } from '../src/i18n/index.ts';
 import {
-  SOON_SHOWN, flightAsk, flightPage, flightRoute, flightsTab,
+  SOON_SHOWN, flightAsk, flightOver, flightPage, flightRoute, flightsTab,
   type FlightItem, type FlightPage, type FlightsTab,
 } from '../src/play/flights-model.ts';
 import type { PageViewer } from '../src/play/tournament-model.ts';
@@ -16,6 +16,9 @@ const TEM = { id: 'u_tem', firstName: 'Дорж', lastName: 'Тэмүүлэн', 
 const ENKH = { id: 'u_enkh', firstName: 'Сараа', lastName: 'Энхжин', name: 'Энхжин Сараа' };
 const NOBODY = { id: 'u_none', firstName: 'Болд', lastName: 'Цэнд', name: 'Цэнд Болд' };
 const ADMIN = { ...NOBODY, role: 'admin' };
+
+// Score entry in the app (10), opened by a flight.
+const entry = (id: string, round: number, gid: string) => ({ pathname: '/tournament-score/[id]', params: { id, round: String(round), gid } });
 
 // A card on Sky Resort: par on every hole as far as `upto`, the first |toPar|
 // holes one stroke under it, or over.
@@ -164,10 +167,10 @@ test('a flight on the course: its number, its tee time, where it starts, and how
     { key: 'player:u_tem', name: 'Тэмүүлэн Дорж', quiet: false, out: false, score: { text: 'E', tone: 'even', unit: null }, thru: '9 нүх' },
   ]);
   assert.deepEqual(mine.route, { pathname: '/play/flight/[id]', params: { id: 'tn_open', round: '2', gid: 'g_2_b' } });
-  assert.equal(mine.enterPath, '/spgroup/tn_open/2/g_2_b');
+  assert.deepEqual(mine.enter, entry('tn_open', 2, 'g_2_b'));
   assert.equal(mine.spoken, '2-р флайт, Таных, 09:10, 1-р нүхнээс. Ганболд Бат, +1, 12 нүх. Тэмүүлэн Дорж, E, 9 нүх');
 
-  assert.deepEqual([other.title, other.teeTime, other.from, other.mine, other.enterPath], ['1-р флайт', '09:00', '10-р нүхнээс', false, null]);
+  assert.deepEqual([other.title, other.teeTime, other.from, other.mine, other.enter], ['1-р флайт', '09:00', '10-р нүхнээс', false, null]);
   // One who has not teed off yet has a dash, and nothing after it.
   assert.deepEqual(rows(other), [['John Smith', 'E', '9 нүх'], ['Энхжин Сараа', '–', null]]);
   assert.deepEqual(other.rows[1].score, { text: '–', tone: 'none', unit: null });
@@ -184,7 +187,7 @@ test('under par is written golf’s way, and a card that is in on a flight still
 
 test('a finished flight’s rows have their scores and nothing after them', () => {
   const done = tab(OPEN(), GAN).shelves[1].rounds[0].flights;
-  assert.deepEqual(done.map(f => [f.title, f.mine, f.enterPath, rows(f)]), [
+  assert.deepEqual(done.map(f => [f.title, f.mine, f.enter, rows(f)]), [
     ['1-р флайт', true, null, [['Ганболд Бат', '−2', null], ['Тэмүүлэн Дорж', '−3', null]]],
     ['2-р флайт', false, null, [['John Smith', '−3', null], ['Энхжин Сараа', '+4', null]]],
   ]);
@@ -204,7 +207,7 @@ test('before anybody is out: one shelf, each round under its own line, the names
   ]);
   assert.equal(first.spoken, '2-р флайт, Таных, 08:10. John Smith. Энхжин Сараа');
   // Her own flight is hers to enter, though it has not teed off: V1's tab does not wait for the tee time.
-  assert.equal(first.enterPath, '/spgroup/tn_open/1/g_1_b');
+  assert.deepEqual(first.enter, entry('tn_open', 1, 'g_1_b'));
 });
 
 test('when every card is in: each round folded, under one shelf', () => {
@@ -214,8 +217,8 @@ test('when every card is in: each round folded, under one shelf', () => {
     ['R1 · 8-р сарын 21', '2 флайт', 2],
     ['R2 · 8-р сарын 22', '2 флайт', 2],
   ]);
-  assert.ok(all(f).every(x => x.enterPath === null), 'a finished flight is nobody’s to enter');
-  assert.ok(all(tab(OPEN({ scores: ALL_IN() }), ADMIN)).every(x => x.enterPath === null));
+  assert.ok(all(f).every(x => x.enter === null), 'a finished flight is nobody’s to enter');
+  assert.ok(all(tab(OPEN({ scores: ALL_IN() }), ADMIN)).every(x => x.enter === null));
 });
 
 test('a round that is in is not folded away when it is all the tab has', () => {
@@ -343,9 +346,9 @@ test('a flight does not wait for one who has left: it is finished once the other
   const f = tab(tn, ADMIN);
   assert.deepEqual(f.shelves.map(s => [s.state, s.count]), [['COMPLETED', '2 флайт']]);
   assert.deepEqual(rows(all(f)[0]), [['Ганболд Бат', '−2', 'WD'], ['Тэмүүлэн Дорж', '−3', null]]);
-  assert.deepEqual(all(f).map(x => x.enterPath), [null, null], 'nobody goes on to enter a finished flight’s strokes');
+  assert.deepEqual(all(f).map(x => x.enter), [null, null], 'nobody goes on to enter a finished flight’s strokes');
   const done = page(tn, 1, 'g_1_a', ADMIN);
-  assert.deepEqual([done.state, done.mark, done.enterPath], ['COMPLETED', 'Дууссан', null]);
+  assert.deepEqual([done.state, done.mark, done.enter], ['COMPLETED', 'Дууссан', null]);
   assert.deepEqual(done.totals.map(r => [r.name, r.out, r.total.text, r.thru, r.gross]), [
     ['Ганболд Бат', true, '−2', 'WD', '34'],
     ['Тэмүүлэн Дорж', false, '−3', 'F', '69'],
@@ -365,7 +368,7 @@ test('a scramble’s rows are its teams; a fourball’s are its members, each pa
     ['team:u_enkh+u_a', 'Энхжин / А', false, '+1', '7 нүх'],
   ]);
   assert.equal(scramble.mine, true, 'a team’s member stands in the team’s flight');
-  assert.equal(scramble.enterPath, '/spgroup/tn_team/1/g1');
+  assert.deepEqual(scramble.enter, entry('tn_team', 1, 'g1'));
   const [fourball] = all(tab(FOURBALL(), ENKH));
   assert.deepEqual(fourball.rows.map(r => [r.key, r.name, r.quiet, r.score?.text, r.thru]), [
     ['player:u_gan', 'Ганболд Бат', false, '−1', '6 нүх'],
@@ -380,24 +383,29 @@ test('a scramble’s rows are its teams; a fourball’s are its members, each pa
 
 test('who may go on to enter a flight’s strokes: an official any flight still open, a member their own, nobody else', () => {
   const tn = OPEN({ scores: { u_gan: { 1: card(-2) }, u_tem: { 1: card(-3) }, u_enkh: { 1: card(4, 14) } } });
-  const may = (viewer: PageViewer) => all(tab(tn, viewer)).filter(x => x.enterPath).map(x => x.enterPath).sort();
+  const may = (viewer: PageViewer) => all(tab(tn, viewer)).flatMap(x => (x.enter ? [x.enter] : []))
+    .map(r => `${r.pathname} ${r.params.id}/${r.params.round}/${r.params.gid}`).sort();
+  const to = '/tournament-score/[id] tn_open';
   assert.deepEqual(may(null), []);
   assert.deepEqual(may(NOBODY), []);
-  assert.deepEqual(may(GAN), ['/spgroup/tn_open/2/g_2_b']);
-  assert.deepEqual(may(ENKH), ['/spgroup/tn_open/1/g_1_b', '/spgroup/tn_open/2/g_2_a']);
-  assert.deepEqual(may(ADMIN), ['/spgroup/tn_open/1/g_1_b', '/spgroup/tn_open/2/g_2_a', '/spgroup/tn_open/2/g_2_b']);
+  assert.deepEqual(may(GAN), [`${to}/2/g_2_b`]);
+  assert.deepEqual(may(ENKH), [`${to}/1/g_1_b`, `${to}/2/g_2_a`]);
+  assert.deepEqual(may(ADMIN), [`${to}/1/g_1_b`, `${to}/2/g_2_a`, `${to}/2/g_2_b`]);
   assert.deepEqual(may({ ...NOBODY, role: 'marshal' }), may(ADMIN));
-  assert.deepEqual(may({ ...TEM, role: 'member' }), ['/spgroup/tn_open/2/g_2_b']);
+  assert.deepEqual(may({ ...TEM, role: 'member' }), [`${to}/2/g_2_b`]);
 });
 
-test('a flight whose key cannot stand in an address of V1’s still has its page in the app, and no way to V1', () => {
+test('a flight whose key cannot stand in an address of V1’s still has its page and its score entry in the app — and no sheet to print', () => {
   const tn = OPEN({ scores: {}, groups: { 1: { 'g 1/x': { number: 1, teeTime: '08:00', players: { u_gan: true } }, g_ok: { number: 2, players: { u_tem: true } } } } });
   const [odd, ok] = all(tab(tn, ADMIN));
-  assert.deepEqual([odd.gid, odd.enterPath, odd.route?.params], ['g 1/x', null, { id: 'tn_open', round: '1', gid: 'g 1/x' }]);
-  assert.equal(ok.enterPath, '/spgroup/tn_open/1/g_ok');
+  assert.deepEqual([odd.gid, odd.enter, odd.route?.params], ['g 1/x', entry('tn_open', 1, 'g 1/x'), { id: 'tn_open', round: '1', gid: 'g 1/x' }]);
+  assert.deepEqual(ok.enter, entry('tn_open', 1, 'g_ok'));
+  // The sheet to print is V1's page: it has an address only for a key that can stand in one.
+  assert.equal(page(tn, 1, 'g 1/x', ADMIN).printPath, null);
+  assert.equal(page(tn, 1, 'g_ok', ADMIN).printPath, '/spsheet/tn_open/1/g_ok');
   // A tournament whose own id could lead elsewhere has neither.
   const bad = all(tab({ ...tn, id: 'a/b' }, ADMIN));
-  assert.deepEqual(bad.map(x => [x.route, x.enterPath]), [[null, null], [null, null]]);
+  assert.deepEqual(bad.map(x => [x.route, x.enter]), [[null, null], [null, null]]);
 });
 
 test('a draw mended by hand: a flight with no number, no time, nobody in it', () => {
@@ -440,8 +448,8 @@ test('the tab in English', () => inEnglish(() => {
 test('a flight’s page while it is on the course: the head, a line of totals for each card, the two nines', () => {
   const p = page(OPEN(), 2, 'g_2_b', GAN);
   assert.deepEqual(
-    [p.tournamentId, p.title, p.name, p.state, p.mark, p.mine, p.line, p.enterPath, p.legend],
-    ['tn_open', '2-р флайт', 'UB Open', 'LIVE', 'Шууд', true, 'R2 · 8-р сарын 22 · 09:10 · 1-р нүхнээс', '/spgroup/tn_open/2/g_2_b', true],
+    [p.tournamentId, p.title, p.name, p.state, p.mark, p.mine, p.line, p.enter, p.printPath, p.legend],
+    ['tn_open', '2-р флайт', 'UB Open', 'LIVE', 'Шууд', true, 'R2 · 8-р сарын 22 · 09:10 · 1-р нүхнээс', entry('tn_open', 2, 'g_2_b'), '/spsheet/tn_open/2/g_2_b', true],
   );
   assert.deepEqual(p.columns, { who: 'Тоглогч', total: 'Нийт', thru: 'Нүх', gross: 'Gross' });
   assert.deepEqual(p.totals, [
@@ -483,8 +491,8 @@ test('the marks of a hole against par: a double bogey or worse is the card’s �
 
 test('a finished flight’s page: nobody’s to enter, no hole marked, every card at F', () => {
   const p = page(OPEN(), 1, 'g_1_a', GAN);
-  assert.deepEqual([p.title, p.state, p.mark, p.mine, p.line, p.enterPath], ['1-р флайт', 'COMPLETED', 'Дууссан', true, 'R1 · 8-р сарын 21 · 08:00', null]);
-  assert.equal(page(OPEN(), 1, 'g_1_a', ADMIN).enterPath, null);
+  assert.deepEqual([p.title, p.state, p.mark, p.mine, p.line, p.enter, p.printPath], ['1-р флайт', 'COMPLETED', 'Дууссан', true, 'R1 · 8-р сарын 21 · 08:00', null, '/spsheet/tn_open/1/g_1_a']);
+  assert.equal(page(OPEN(), 1, 'g_1_a', ADMIN).enter, null);
   assert.deepEqual(p.totals.map(r => [r.name, r.total, r.thru, r.gross]), [
     ['Ганболд Бат', { text: '−2', tone: 'under' }, 'F', '70'],
     ['Тэмүүлэн Дорж', { text: '−3', tone: 'under' }, 'F', '69'],
@@ -496,14 +504,14 @@ test('a finished flight’s page: nobody’s to enter, no hole marked, every car
 test('a flight still to tee off: dashes for totals, no legend, and an official may go on to enter', () => {
   const tn = OPEN({ scores: {} });
   const p = page(tn, 1, 'g_1_b', NOBODY);
-  assert.deepEqual([p.state, p.mark, p.mine, p.enterPath, p.legend], ['UPCOMING', 'Удахгүй', false, null, false]);
+  assert.deepEqual([p.state, p.mark, p.mine, p.enter, p.legend], ['UPCOMING', 'Удахгүй', false, null, false]);
   assert.deepEqual(p.totals.map(r => [r.name, r.total, r.thru, r.gross, r.spoken]), [
     ['John Smith', { text: '–', tone: 'none' }, '–', '–', 'John Smith, Нийт –, Нүх –, Gross –'],
     ['Энхжин Сараа', { text: '–', tone: 'none' }, '–', '–', 'Энхжин Сараа, Нийт –, Нүх –, Gross –'],
   ]);
   assert.deepEqual(p.tables.map(x => [x.current, x.rows.map(r => r.total)]), [[null, [null, null]], [null, [null, null]]]);
-  assert.equal(page(tn, 1, 'g_1_b', ADMIN).enterPath, '/spgroup/tn_open/1/g_1_b');
-  assert.equal(page(tn, 1, 'g_1_b', ENKH).enterPath, '/spgroup/tn_open/1/g_1_b');
+  assert.deepEqual(page(tn, 1, 'g_1_b', ADMIN).enter, entry('tn_open', 1, 'g_1_b'));
+  assert.deepEqual(page(tn, 1, 'g_1_b', ENKH).enter, entry('tn_open', 1, 'g_1_b'));
 });
 
 test('the hole a flight is on is marked in the nine that has it', () => {
@@ -557,7 +565,7 @@ test('a scramble’s page has a line a team, the member’s own team marked; a f
     ['team:u_enkh+u_a', 'Энхжин / А', false, false, cardOf('tn_team', 'u_enkh+u_a', 1), '+1', '7', '30'],
   ]);
   assert.equal(s.mine, true);
-  assert.equal(s.enterPath, '/spgroup/tn_team/1/g1');
+  assert.deepEqual(s.enter, entry('tn_team', 1, 'g1'));
 
   const f = page(FOURBALL(), 1, 'g1', GAN);
   assert.equal(f.columns.who, 'Тоглогч');
@@ -642,4 +650,8 @@ test('a flight’s address: the tournament, the round and the flight — or noth
   // What the tab makes, the page reads back.
   const route = flightRoute('tn_open', 2, 'g_2_b')!;
   assert.deepEqual(flightAsk(route.params), { id: 'tn_open', round: 2, gid: 'g_2_b' });
+  // The same flight over the tabs, as score entry (10) opens it: another page, the same ask.
+  const over = flightOver(route);
+  assert.deepEqual(over, { pathname: '/tournament-flight/[id]', params: { id: 'tn_open', round: '2', gid: 'g_2_b' } });
+  assert.deepEqual(flightAsk(over.params), flightAsk(route.params));
 });
