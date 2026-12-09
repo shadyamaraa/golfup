@@ -53,6 +53,22 @@ export function flightViewer(players, userId) {
 /** An official may enter any flight's strokes (V1: canEnter). */
 const official = (viewer) => !!viewer && (viewer.role === 'admin' || viewer.role === 'marshal');
 
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+/**
+ * One flight's card as the tab has it (strokeplay.js: spFlightCards), read
+ * from a draw that holds that flight alone. A card is made of its own flight
+ * and of nothing else in the draw, so this is the card the whole draw would
+ * give — and a page that asks for one flight, or for each flight of a round
+ * in turn, does not read every flight of every round each time it asks.
+ */
+function flightCard(tn, round, gid) {
+  const drawn = tn?.sp?.groups?.[round];
+  if (drawn === null || drawn === undefined || !own(drawn, gid)) return null;
+  const alone = { ...tn, sp: { ...tn.sp, groups: { [round]: { [gid]: drawn[gid] } } } };
+  return spFlightCards(alone).find(c => c.round === round && c.gid === gid) || null;
+}
+
 /**
  * Who in a flight has left the tournament, and as what: the roster's status
  * of each, trimmed and in capitals («WD»), by the id their row goes under.
@@ -155,7 +171,7 @@ export function tnFlights(tn, viewer) {
  */
 export function tnFlight(tn, round, gid, viewer) {
   if (tnKind(tn) !== 'stroke' || typeof gid !== 'string') return null;
-  const card = spFlightCards(tn).find(c => c.round === round && c.gid === gid);
+  const card = flightCard(tn, round, gid);
   const grid = card ? spFlightGrid(tn, round, gid) : null;
   if (!card || !grid) return null;
   const players = tn?.sp?.players || {};

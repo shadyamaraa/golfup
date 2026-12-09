@@ -605,3 +605,37 @@ test('no card for a flight the tab does not show', () => {
   assert.equal(flights.tnFlight(one, 2, 'g_2_a', GAN), null);
   assert.ok(flights.tnFlight(one, 1, 'g_1_a', GAN));
 });
+
+// A draw whose flights count how often their players are read — every flight's, or every one but those named.
+function counted(tn, but = []) {
+  let reads = 0;
+  for (const [round, list] of Object.entries(tn.sp.groups)) {
+    for (const [gid, g] of Object.entries(list)) {
+      if (but.includes(`${round}:${gid}`)) continue;
+      const players = g.players;
+      Object.defineProperty(g, 'players', { get() { reads += 1; return players; }, enumerable: true, configurable: true });
+    }
+  }
+  return { tn, reads: () => reads };
+}
+
+test('a flight’s card is read from its own flight: asking for one reads nothing of the rest of the draw', () => {
+  for (const user of USERS) {
+    const { tn, reads } = counted(DRAWN(), ['2:g_2_b']);
+    const card = flights.tnFlight(tn, 2, 'g_2_b', user);
+    assert.equal(reads(), 0, `read by ${who(user)}`);
+    assert.deepEqual(card, flights.tnFlight(DRAWN(), 2, 'g_2_b', user), `the same card, read by ${who(user)}`);
+  }
+  // A field of twelve, three to a flight: the third flight alone.
+  const twelve = counted(TWELVE(), ['1:g3']);
+  assert.ok(flights.tnFlight(twelve.tn, 1, 'g3', GAN).mine);
+  assert.equal(twelve.reads(), 0);
+  // The tab reads every flight, as it must — the count is one that counts.
+  const all = counted(DRAWN());
+  flights.tnFlights(all.tn, GAN);
+  assert.ok(all.reads() >= 4, `the tab read the flights ${all.reads()} times`);
+  // And a flight that is not there is not looked for among the others.
+  const none = counted(DRAWN());
+  assert.equal(flights.tnFlight(none.tn, 1, 'g_none', GAN), null);
+  assert.equal(none.reads(), 0);
+});

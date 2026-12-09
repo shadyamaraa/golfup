@@ -68,7 +68,7 @@ export function cardKind(tn, pid) {
 }
 
 /** The roster entries a team is made of, in the order the team keeps them: those the roster holds, and no team among them. */
-const membersOf = (players, p) => teamMemberIds(p).filter((m) => { const e = kept(players, m); return !!e && !isTeamEntry(e); });
+export const membersOf = (players, p) => teamMemberIds(p).filter((m) => { const e = kept(players, m); return !!e && !isTeamEntry(e); });
 
 const thruOf = (total) => (total.holesIn >= SP_HOLES ? 'F' : total.holesIn ? String(total.holesIn) : '');
 
