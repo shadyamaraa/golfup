@@ -3038,14 +3038,23 @@ the same, and the 87 that differ are the rows this step changed (a
 flight's link on «Хуваарь» and «Флайтууд», the sheet to print on a
 flight's page, «Оноо оруулах» under a card kept under a hand-written key,
 and none for a member of a one-ball team before the draw) but for one with
-a few pixels of a letter's edge. Still to be seen on a phone, first: a
-stroke entered on a tournament made for the trial, and that V1's scorer
-and board show it; the phone taking its place in the club's list, and the
-steppers waiting for it on a slow connection; strokes entered with no
-signal and sent when it is back; the steppers under a thumb at 320 points,
-and the row with the phone's type set larger; the sheets over the screen
-and the phone's back gesture on each; «SCORECARD» opening over the screen
-and coming back to the same hole.
+a few pixels of a letter's edge. With the step's last change in, score
+entry was pictured again — 229 pictures, the same but for a spinner caught
+at another turn in 11 — and so were 406 of the screens around it, the
+same. The rule and this screen's model then went through the records with
+one place wrong that the other tournament pages are handed: eleven
+stand-in tournaments, each place in turn holding what it should not, read
+as a player, a member outside the field and an admin — 424,215 readings,
+none of which stopped or ran without an end. That pass is what found an
+official's «Хуваарь» reading the whole draw again for every flight; a
+flight's door reads the one flight now. Still to be seen on a phone,
+first: a stroke entered on a tournament made for the trial, and that V1's
+scorer and board show it; the phone taking its place in the club's list,
+and the steppers waiting for it on a slow connection; strokes entered with
+no signal and sent when it is back; the steppers under a thumb at 320
+points, and the row with the phone's type set larger; the sheets over the
+screen and the phone's back gesture on each; «SCORECARD» opening over the
+screen and coming back to the same hole.
 
 ## The scorecard (12)
 

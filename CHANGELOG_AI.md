@@ -150,7 +150,15 @@ built, and no real phone was listed.
   points wide in both languages, 228 pictures, beside the design; and the
   screens this step did not set out to change pictured before and after,
   602 pictures: 515 the same, 87 the rows this step changed but for one
-  with a few pixels of a letter's edge. Not tried on a phone, and nothing
+  with a few pixels of a letter's edge. With the step's last change in,
+  score entry was pictured again, 229 pictures — the same, but for a
+  spinner caught at another turn in 11 — and so were 406 of the screens
+  around it, the same. The rule and the screen's model then went through
+  the records with one place wrong as the rest do — eleven stand-in
+  tournaments, each read as a player, a member outside the field and an
+  admin, 424,215 readings: none stopped, none ran without an end. That
+  pass is what found an official's «Хуваарь» reading the whole draw again
+  for every flight, mended in this step. Not tried on a phone, and nothing
   real was read or written: what a phone has to show first is at the end
   of the README's section.
 - V1's pages are not touched; `package.json` gains the two new tests in
