@@ -24,3 +24,13 @@ export function openWeb(url: string) {
 export function openV1Outside(hashPath = '/') {
   return Linking.openURL(`${V1_URL}/#${hashPath}`);
 }
+
+/**
+ * The phone's own dialler with a number in it, for the member to press
+ * «call» themselves: the app calls nobody. `number` is figures with a plus
+ * before them where one is written, and nothing else (coaching-model.ts:
+ * phoneOf). Rejects when the phone has nothing to call with.
+ */
+export function openDialler(number: string) {
+  return Linking.openURL(`tel:${number}`);
+}

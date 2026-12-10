@@ -110,18 +110,24 @@ function kindOf(n: AnyNotice): NoticeKind {
 }
 
 /**
- * Where a row leads: a game's page or a tournament's in the app, or a page
- * that is still V1's (coaching). A notice does not say what kind of
- * tournament its own is, and need not: the app has a page for every kind —
- * a board's (06), a match-play tournament's Match Center (06b).
+ * Where a row leads: a game's page, a tournament's or coaching's in the
+ * app, or a page that is still V1's (a coach's own desk). A notice does not
+ * say what kind of tournament its own is, and need not: the app has a page
+ * for every kind — a board's (06), a match-play tournament's Match Center
+ * (06b).
  */
-export type NoticeTarget = { to: 'game'; id: string } | { to: 'tournament'; id: string } | { to: 'web'; path: string } | null;
+export type NoticeTarget = { to: 'game'; id: string } | { to: 'tournament'; id: string } | { to: 'coaching' } | { to: 'web'; path: string } | null;
+
+/** The page V1's coaching notices name where they name none of their own: coaching's first page, the app's own since 16. */
+const COACHING_PAGE = '#/coaching';
 
 function targetOf(n: AnyNotice, kind: NoticeKind): NoticeTarget {
   if (kind === 'words') {
     const tournament = safeId(n.tnId);
     if (tournament) return { to: 'tournament', id: tournament };
     const page = noticePage(n);
+    // That page alone, to the letter: what lies under it — a coach's desk, a program — is still V1's.
+    if (page === COACHING_PAGE) return { to: 'coaching' };
     return page ? { to: 'web', path: page.slice(1) } : null;
   }
   // A cancelled game has no page left to open.

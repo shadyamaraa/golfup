@@ -1,5 +1,130 @@
 # CHANGELOG_AI.md
 
+## 2026-12-10 (V2: coaching's first page, 16)
+
+«Дасгалжуулагч» on the club hub, and a lesson's notice, open coaching in
+the V2 app now (`/club/coaching`, under the «Клуб» tab): the lessons the
+member has booked that are still to come, the programs they asked to
+join, the programs on offer, and the coaches with the next time each has
+open — read live, and only while the screen is looked at. Until now both
+led to V1's page. **Three things on it write, and each is real**:
+«Цуцлах» cancels a lesson — the time opens again and the coach is sent a
+notice — «Хүсэлтээ буцаах» takes back a request to move a lesson, and
+«Жагсаалтаас хасах» takes a lesson whose time the coach withdrew off the
+member's list. No real lesson was read or cancelled while it was built.
+It is the first of three steps: a coach's own page with the times to
+book, «Цаг солих» and a program's page still open V1's pages.
+
+- **`packages/core/src/member-coaching.js`, new** — what V1's page does
+  around the arithmetic of `coaching.js` and `coaching-programs.js`
+  (`src/coaching-page.js`: `renderHome`; `src/coaching-program-page.js`:
+  `programCardHTML`; `src/app.js`: `coachNotify`; the coaching writes of
+  `src/store.js`), apart from any screen: the coaches, a coach's times, a
+  member's lessons and programs as far as each can be read
+  (`soundCoaches`, `soundSlots`, `soundLessons`, `soundPrograms`,
+  `wantedStart`), what a page has to read once it has the four lists
+  (`hubNeeds`), the page itself (`coachingHub`), a program's price line
+  (`programPrice`), the key a read of a coach's times starts from
+  (`slotsFrom`), the notice a coach is sent (`coachNotice`) and the three
+  changes (`cancelLesson`, `takeBackRequest`, `dropLesson`). **V1's pages
+  and store are not rewired** and behave as before.
+- **`scripts/test-member-coaching.mjs`, new**, 36 tests, in `test:mp`: it
+  keeps V1's own lines as they stood on 2026-12-10 and holds the shared
+  file to them — which lessons a member is shown and what can be done
+  about each, the programs asked for and on offer, the coaches and the
+  order they come in, a program's price line, a coach's prices, the three
+  writes and the notice — and then shows each place where the file parts
+  from V1. Its first test reads V1's four files and fails when one of
+  those lines is no longer in them; another holds the lengths the file
+  cuts a word to against those `database.rules.json` names.
+- **Where the shared rule parts from V1's page, on purpose** (the head of
+  the file names the seven): a record is read as far as it can be, and
+  taken in only under a key that can stand in an address; a lesson that
+  names no coach or no time that can be found is shown as withdrawn, to
+  be taken off the list; so many are listed and no more — sixty coaches,
+  a hundred lessons, sixty programs in each list, two thousand times of
+  one coach; a time that began more than an hour ago is not read; every
+  order V1 leaves to the database is set; a program the member's list
+  names twice is listed once; and a change is checked before it is sent —
+  nothing is written for a lesson the page did not offer the change for,
+  and a cancel is not sent once the twelve hours have come by the clock
+  handed in.
+- **In the app** (`apps/mobile`): `src/coaching/coaching-model.ts`, new —
+  what the page still has to read, its rows and its words, the question
+  before a cancel and the notice's line, worked out from what was read,
+  the member and the clock alone; 27 tests. `use-coaching.ts`, new — the
+  four lists, then a reading of its own for each coach's times, each
+  lesson's request and each number wanted, kept while it is asked for and
+  the screen is looked at. `coaching-screen.tsx` and `coaching-parts.tsx`,
+  new — the screen, a lesson's card, a program's row and a coach's.
+  `src/data/coaching.ts`, new — the reads, and the one write;
+  `src/data/coaching-changes.ts`, new — the three changes, one at a time
+  and none with no connection. `src/data/members.ts`: the records a page
+  cannot be drawn without (`loadMembersSurely`) and a coach's number, read
+  by itself (`loadCoachPhone`). `src/data/web.ts`: the phone's own dialler
+  (`openDialler`). `src/i18n/dates.ts`: a moment said whole
+  (`dayAndHour`) and a day in the fewest letters, with its year when it
+  is more than half a year off (`briefMoment`).
+  `src/app/(tabs)/club/coaching/index.tsx`, new — the route.
+  `src/ui/kit.tsx`: the line of parts that breaks only between them
+  (`DotLine`) can stand in a row that is read out as one piece (`quiet`),
+  and sets its parts a space of their own size apart (`spaceOf`) — 3.5 px
+  at the match pages' size, as before. Thirty-seven new words in both
+  languages.
+- **The ways to it**: the hub's «Дасгалжуулагч» row
+  (`src/app/(tabs)/club/index.tsx`; `CLUB_PAGES` in
+  `src/club/club-model.ts` no longer names V1's coaching), and a notice
+  that names coaching's first page, to the letter
+  (`src/notices/notices-model.ts`: a row's target `coaching`;
+  `src/app/(tabs)/account/notices.tsx`). A notice that names a page under
+  it — a coach's desk — still opens V1's.
+- **The app's own choices** (each is in `apps/mobile/README.md`,
+  «Coaching (16)», with the rest): the page is drawn when everything it
+  needs is there, and a read that is refused is said, with a way to ask
+  again; a coach's times are read from an hour back, by the database's
+  clock; a coach is named as the app's lists name a member; a coach's
+  place has a line of its own and the price line is always there; a
+  coach's number is asked for by itself, only while a lesson of theirs is
+  too late to cancel, and pressing it opens the phone's dialler; the
+  cancel is asked about with which lesson it is and what cancelling does;
+  the twelve hours are counted on the database's clock, at the press too;
+  one change at a time, none with no connection, and the page stands
+  still while one is on its way; a refusal is said under the lesson it
+  was asked of; the notice a coach is sent says the day whole
+  («Тэмүүлэн Бат · 5-р сарын 18 · Даваа 10:00»), where V1 writes
+  «Маргааш»; and on a narrow phone no fact of a row is cut short — a
+  line of facts goes on to a next line between two of them, the next
+  open time goes under its first words with its «+5» — while a name, a
+  program's title and a coach's place end in «…» past their second line.
+- **Not in it**: booking a time, moving a lesson, a coach's own page, a
+  program's page with joining and leaving, a coach's desk — V1's pages
+  still. The questions for the owner are in `TASKS.md` («V2, coaching's
+  first page»), and what was found in V1's page on the way in «V1
+  coaching, found while V2's first page was built».
+- **Checked**: `npm run test:mp` (1401 tests) and the app's `npm test`
+  (739), `tsc`, lint, V1's build and the Android bundle. Lines of the
+  rule changed on purpose, one at a time: the tests caught 229 of 229,
+  and eleven more changes were shown to give the same answers; of the
+  app's model, with the two date functions and the notice's target, 211
+  of 211, and one more the same. Driven in a browser with stand-in data
+  only: thirteen sets of coaching and reads that fail, never answer or
+  answer late; 104 states at 390, 360 and 320 points wide, in Mongolian
+  and English, 1,392 pictures, the three widths agreeing state by state
+  on every word, every address, every read and every write. Before and
+  after, 1,097 pictures of the screens around it — the hub, a game's
+  page, the wizard, Account, the notices, the lists, the food menu, the
+  checkout and the member's orders — and of the match pages, whose lines
+  the same part draws: 981 the same; 104 with the bottom bar a shade off
+  at the foot of a whole-page picture, a spinner at another point of its
+  turn or a few pixels of a picture; and twelve the hub's row and the
+  notice, which open the app's page now. And the rule and the screen's
+  model went through coaching with one place wrong — three stand-in
+  clubs, each place of a coach, a time, a lesson, a request, a program
+  and a member replaced by what it should not hold, then the three
+  changes against a stand-in — 704,676 readings: none stopped, none ran
+  without an end. **Not seen on a phone; no real lesson was read, and
+  none cancelled.**
+
 ## 2026-12-09 (V2: the member's orders, 15)
 
 «Миний захиалга» on the club hub, and on the checkout once an order is

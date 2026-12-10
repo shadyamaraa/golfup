@@ -201,14 +201,17 @@ Everything is in `docs/course-map.md`.
   the club hub (the «Клуб» tab), the restaurant's menu and the step that
   sends an order (`/menu`, `/checkout`), the member's food orders and an
   order's own page (`/club/orders`, `/club/orders/[id]`, read only),
+  coaching's first page (`/club/coaching`),
   Account and the member's notices
   (`/account/notices`). The other formats' score entry and cards, the
   printable cards, what a tournament's page leads to (a flight's sheet to
-  print, the results as a sheet to print and a picture), and
-  everything the hub and Account lead to but the menu, the member's orders
-  and the notices (coaching, the members, the statistics, the profile and
-  its form, the admin console) still open V1's page — the table is in
-  `apps/mobile/README.md`.
+  print, the results as a sheet to print and a picture), what coaching's
+  first page leads on to (a coach's page with the times to book, a lesson
+  moved to another time, a program's page, a coach's desk), and
+  everything the hub and Account lead to but the menu, the member's
+  orders, coaching and the notices (the members, the statistics, the
+  profile and its form, the admin console) still open V1's page — the
+  table is in `apps/mobile/README.md`.
 - Who is in a game is one set of rules, `packages/core/src/game-roster.js`:
   a joiner takes the first flight with room, else the end of the waiting
   list; when a player leaves, a free seat goes to whoever has waited
@@ -555,6 +558,37 @@ Everything is in `docs/course-map.md`.
   at — never the whole `orders/` list, which V1's «Миний захиалга» reads.
   One member's orders alone would need an index on `createdBy`: a rules
   change, not made.
+- Coaching's first page in V2 goes by
+  `packages/core/src/member-coaching.js`: the lessons a member has booked
+  that are still to come and what can be done about each, the programs
+  they asked to join and those on offer, the coaches and the order they
+  come in, and the three changes a member makes there — a lesson
+  cancelled, a request to move one taken back, a lesson whose time the
+  coach withdrew taken off the list — V1's page (`src/coaching-page.js`:
+  `renderHome`), its row for a program (`src/coaching-program-page.js`:
+  `programCardHTML`), its notice to a coach (`src/app.js`: `coachNotify`)
+  and the coaching writes of V1's store, written out apart from any
+  screen, over the arithmetic both run (`coaching.js`,
+  `coaching-programs.js`). V1's page still runs on its own lines: change
+  one, change the other — `scripts/test-member-coaching.mjs` keeps V1's
+  lines beside the file, and fails when V1's four files no longer have
+  them. V2 parts from V1 on purpose in seven places, which the head of
+  the file names (`apps/mobile/README.md`, «Coaching», has them with the
+  screen's own): a record is read as far as it can be, and only under a
+  key that can stand in an address; a lesson that names no coach or no
+  time that can be found is shown as withdrawn; so many are listed and no
+  more (sixty coaches, a hundred lessons, sixty programs in each list,
+  two thousand times of one coach); a time that began more than an hour
+  ago is not read (`apps/mobile/src/data/coaching.ts` reads a coach's
+  times by key, from an hour back); every order V1 leaves to the database
+  is set; a program asked for twice is listed once; and a change is
+  checked before it is sent — nothing is written for a lesson the page
+  did not offer the change for, and a cancel is not sent once the twelve
+  hours have come by the database's clock. **The three changes are real**
+  — a cancel opens the time again and sends the coach a notice — and the
+  club's real coaching was neither read nor written while the page was
+  built. A coach's own page, booking, «Цаг солих» and a program's page
+  are not in the app yet.
 - A member's food orders in V2 go by
   `packages/core/src/member-orders.js`: whose an order is and the order
   they come in, an order as far as it can be read, where it stands and

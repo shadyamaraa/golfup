@@ -98,16 +98,28 @@ export function IconButton({ label, children, ...rest }: PressableProps & { labe
  * «1 дэх өдөр — FOUR-BALL · 5-р сарын 15 · 13:40». Where the parts do not fit
  * on one line, the next line begins with a whole part: none is broken in two
  * — «9-» at a line's end and «р нүх» under it — unless it is too long for a
- * line by itself.
+ * line by itself, and none is cut short.
+ *
+ * `quiet`: the line stands in a row that is read out as one piece, and is
+ * not read out by itself.
  */
-export function DotLine({ line, style }: { line: string; style?: StyleProp<TextStyle> }) {
+export function DotLine({ line, style, quiet = false }: { line: string; style?: StyleProp<TextStyle>; quiet?: boolean }) {
   const parts = line.split(' · ');
   return (
-    // Read out as the one line it is.
-    <View style={s.dotLine} accessible accessibilityLabel={line}>
+    // Read out as the one line it is. Between two parts, the room a space of the line's own size takes.
+    <View style={[s.dotLine, { columnGap: spaceOf(style) }]} {...(quiet ? null : { accessible: true, accessibilityLabel: line })}>
       {parts.map((part, i) => <Text key={i} style={[style, s.dotPart]}>{i < parts.length - 1 ? `${part} ·` : part}</Text>)}
     </View>
   );
+}
+
+/**
+ * How wide a space is in words of a style's size, to a quarter of a pixel:
+ * the app's text face gives it 0.27 of the size — 3.5 px at 13, 3.25 at 12.
+ * What stands in a row of its own beside other words is set this far off.
+ */
+export function spaceOf(style: StyleProp<TextStyle>): number {
+  return Math.round((StyleSheet.flatten(style)?.fontSize ?? 14) * 0.2692 * 4) / 4;
 }
 
 /** A player's initials in a square; navy for the member themselves. */
@@ -133,8 +145,8 @@ const s = StyleSheet.create({
   chipOn: { backgroundColor: color.navy, borderColor: color.navy },
   chipText: { fontFamily: font.textBold, fontSize: 13, color: color.ink },
   iconBtn: { width: touch, height: touch, alignItems: 'center', justifyContent: 'center' },
-  // Between two parts: as wide as a space of the line's own type.
-  dotLine: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 3.5 },
+  // The room between two parts is set where the line is drawn: a space of the line's own size (`spaceOf`).
+  dotLine: { flexDirection: 'row', flexWrap: 'wrap' },
   dotPart: { flexShrink: 1, maxWidth: '100%' },
   initials: { borderRadius: 4, backgroundColor: color.cell, alignItems: 'center', justifyContent: 'center' },
   initialsText: { fontFamily: font.textBold, fontSize: 11, color: color.ink },

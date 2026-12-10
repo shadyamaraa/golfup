@@ -98,9 +98,11 @@
 - [ ] V2, the club hub and Account — for the owner to decide (2026-12-07;
       see `apps/mobile/README.md`, «The club hub», «Account», «The
       language»):
-      - **The rows open V1's pages for now**: coaching, the members, the
+      - **The rows open V1's pages for now**: the members, the
         statistics, the profile and its form. Each becomes a screen of
         the app when it is rebuilt.
+      - «Дасгалжуулагч» opens the app's own coaching (16) since
+        2026-12-10: see the entry «V2, coaching's first page» below.
       - «Хоолны цэс» opens the app's own menu (14) since 2026-12-09: see
         the entry «V2, the food menu and the checkout» below.
       - «Миний захиалга» opens the app's own orders (15) since
@@ -963,6 +965,77 @@
       - On a real phone, still to try: all of it — no real order has
         been read by the app's list. What to look at first is listed at
         the end of the README's section.
+- [ ] V2, coaching's first page — for the owner to decide (2026-12-10; see
+      `apps/mobile/README.md`, «Coaching»). One screen under the «Клуб»
+      tab. **Three things on it are real**: a lesson cancelled, a request
+      to move one taken back, a lesson taken off the list.
+      - **Three steps.** This is the first: the page that opens from the
+        hub. A coach's own page with the times to book and «Цаг солих»
+        are the second (16b), a program's page with joining and leaving
+        the third (16c). Until then a coach's row, a program's row,
+        «Цаг солих» and a coach's «Миний хуваарь» open V1's pages in the
+        in-app browser, where the member signs in once more. As it
+        should be, or the three together before anything else?
+      - **A coach's desk** («Миний хуваарь») is not in the app's plan:
+        in the app as well, or in the web console only? (Asked in the
+        plan too.)
+      - **A cancel has been made against no real lesson.** The first
+        real one sends a real coach a notice: tell that coach first.
+      - **The notice says the day whole** («Тэмүүлэн Бат · 5-р сарын 18 ·
+        Даваа 10:00»). V1's says «Маргааш · Бямба 10:00», which reads
+        wrongly on any other day. Leave the app's so — and V1's (the
+        entry below)?
+      - **The notice a coach is sent opens coaching's first page** — the
+        link is V1's. In the app that is this screen, with «Миний
+        хуваарь» on top; the coach's desk is one press further. Name the
+        desk in the notice instead? That changes what V1's bell opens
+        too.
+      - **The coach's number** is shown under a lesson only once it is
+        too late to cancel, as in V1, as «Залгах: 88110001»; pressing it
+        opens the phone's dialler. Show it under every lesson?
+      - **The price line is always there**: «Үнийг дасгалжуулагчаас
+        асууна» also for a coach who names a place and no price. V1
+        says it only where neither is set. As it should be?
+      - **A coach is named as the app's lists name a member** («Н.
+        Баярсайхан», «НБ» in the square), where V1 shows the nickname
+        and the member's picture. The app draws no member's picture
+        anywhere yet. With the members' screen (17)?
+      - **Twelve hours, on the database's clock.** «Цуцлах» can still
+        stand for up to a minute after the twelve hours have come — the
+        page looks at the clock every minute — and a press in that
+        minute is told that it is too late. Enough?
+      - **So many are listed**: sixty coaches, a hundred lessons, sixty
+        programs in each list, and of one coach's times the soonest two
+        thousand. How many coaches and programs does the club expect?
+      - **A coach's times are read from an hour back**, not whole. The
+        ones that are over stay in the database, as in V1; nothing
+        clears them.
+      - **The programs come with their small pictures, all at once**, as
+        V1's list reads them: each picture is up to some 45 kB, so sixty
+        programs can be a few megabytes on the first read. Reading the
+        pictures apart needs them kept apart — a change to where V1
+        saves a program's picture. Wanted?
+      - **A day more than half a year off takes its year** («2027 · Да
+        1/4»). Enough?
+      - **A change still unanswered when the member leaves the page**:
+        on a new visit the database's client shows it as made until the
+        database answers, and a refusal that comes then is told to
+        nobody — the lesson is simply there again. Enough for now?
+      - **Coaching opened from a notice leads back to the club hub**,
+        not to the notices: it lives under «Клуб», as a game opened from
+        a notice lives under «Тоглох». As it should be?
+      - **A number the phone has nothing to call with** (a tablet) stays
+        on the line to be read; pressing it does nothing.
+      - **Where words do not fit**, on a narrow phone: a line of facts
+        goes on to a next line between two of them, and the next open
+        time goes under its first words with its «+5» — no fact is cut
+        short. A name, a program's title and a coach's place take two
+        lines, and what is longer ends in «…» (a place can be 120
+        letters, a title 80). V1's rows show every line whole. Two
+        lines enough?
+      - On a real phone, still to try: all of it — no real lesson has
+        been read or cancelled by the app. What to look at first is
+        listed at the end of the README's section.
 - [ ] V2: the pages on games and the notices still take a record as they
       find it (2026-12-08). A tournament is read soundly where the app
       takes it in (`apps/mobile/README.md`, «How a tournament is read»):
@@ -1323,6 +1396,42 @@
         so such a dish is not on its menu.
       - A menu cut into any number of categories has a tab for each. V2
         has sixty at most.
+- [ ] V1 coaching, found while V2's first page was built (2026-12-10; V1
+      left as it is). Decide whether V1 follows V2
+      (`scripts/test-member-coaching.mjs` keeps V1's own lines):
+      - `#/coaching` reads every member's record and every time every
+        coach has ever opened, each time it is opened and again after
+        each change made on it. It grows with the club's history. V2
+        reads the records of the coaches its rows name, and each
+        coach's times from an hour back.
+      - A read of coaching that is refused, or fails, is taken for
+        nothing: with the coaches unread the page says «Одоогоор
+        дасгалжуулагч бүртгэгдээгүй байна», and with the lessons unread
+        the member's lessons are not there. V2 says that coaching could
+        not be read, and offers to try again.
+      - «Хүсэлтээ буцаах» and «Жагсаалтаас хасах» that fail say nothing:
+        the page is drawn again as it was. V2 says so under the lesson.
+      - «Цуцлах» goes by the phone's clock as the page stood when it was
+        drawn: a page left open past the twelve hours still offers it,
+        and the press is refused with «Цуцалж чадсангүй.
+        Дасгалжуулагчтайгаа холбогдоно уу». V2 counts on the database's
+        clock, at the press too, and says that it is too late.
+      - The notice a coach is sent says the day as the page words it
+        («Маргааш · Бямба 10:00»), whichever day the coach reads it on;
+        and for a member whose record has no name it carries the
+        member's id. V2 writes the date («5-р сарын 18 · Даваа 10:00»),
+        and «—» for no name.
+      - A coach who names a place and no price has no price line; «Үнийг
+        дасгалжуулагчаас асууна» is said only where neither is set.
+      - A program whose level is none of the four reads «Бүх түвшин»,
+        while «all» itself is not said.
+      - Two lessons at one moment, two programs made at one moment, and
+        two coaches with the same next time and the same nickname come
+        in whatever order the database hands them over; and a program
+        the member's list names twice is listed twice. V2 sets each
+        order, and lists the program once.
+      - The question before a cancel is the browser's own box, and says
+        neither which lesson nor what cancelling does.
 - [ ] V1 food orders, found while V2's were built (2026-12-09; V1 left as
       it is). Decide whether V1 follows V2
       (`scripts/test-member-orders.mjs` keeps V1's own lines):

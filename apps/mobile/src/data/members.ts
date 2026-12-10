@@ -2,8 +2,9 @@
 // records by id (never the whole list — the plan's «өгөгдөл унших арга»),
 // and who follows whom, kept the way V1 keeps it:
 //   follows/{me}/{them}: true   and   followers/{them}/{me}: true
-// One thing here reads the private half too, and only for the club's
-// booking: loadBookingPeople.
+// Two things here read from the private half too, each for one purpose:
+// loadBookingPeople, for the club's booking, and loadCoachPhone, the one
+// number a member is shown when a lesson is too late to cancel in the app.
 import { get, onValue, ref, remove, set } from 'firebase/database';
 import { mergeMember } from '@ubgolf/core/member-record';
 import { db } from './firebase';
@@ -40,6 +41,53 @@ export async function loadMembers(ids: string[], now = Date.now()): Promise<Reco
   const out: Record<string, PublicMember> = {};
   for (const id of want) { const m = cache.get(id)?.member; if (m) out[id] = m; }
   return out;
+}
+
+// How long a read a page cannot be drawn without is waited for before it is given up.
+const SURE_WAIT_MS = 30 * 1000;
+
+/**
+ * The public records of these members, for a page that cannot be drawn
+ * without them: every id answers, with its record or with null for a member
+ * who has none. A record that cannot be read fails the whole read — unless
+ * it was read before, however long ago: an old name is better than a page
+ * that is not there.
+ */
+export function loadMembersSurely(ids: string[], now = Date.now()): Promise<Record<string, PublicMember | null>> {
+  const want = [...new Set(ids.filter(Boolean))];
+  return within(SURE_WAIT_MS, Promise.all(want.map(async (id) => {
+    const hit = cache.get(id);
+    if (hit && now - hit.at < KEEP_MS) return;
+    try {
+      const snap = await get(ref(db, `users/${id}`));
+      cache.set(id, { at: now, member: snap.exists() ? ({ ...(snap.val() as object), id } as PublicMember) : null });
+    } catch (err) {
+      if (!hit) throw err;
+    }
+  }))).then(() => Object.fromEntries(want.map(id => [id, cache.get(id)?.member ?? null])));
+}
+
+const phones = new Map<string, { at: number; phone: unknown }>();
+
+/**
+ * A coach's phone number as it is kept, or '' where there is none — the one
+ * thing of another member's private half that a member is shown: under a
+ * lesson that is too late to cancel in the app, so that they can reach the
+ * coach (V1's page shows it there too). It is read by itself, only when such
+ * a lesson is on the page, and kept ten minutes. One that cannot be read
+ * just now is none: the line stands without a number.
+ */
+export async function loadCoachPhone(coachId: string, now = Date.now()): Promise<unknown> {
+  const hit = phones.get(coachId);
+  if (hit && now - hit.at < KEEP_MS) return hit.phone;
+  try {
+    const snap = await within(SURE_WAIT_MS, get(ref(db, `userPrivate/${coachId}/phone`)));
+    const phone: unknown = snap.exists() ? snap.val() : '';
+    phones.set(coachId, { at: now, phone });
+    return phone;
+  } catch {
+    return hit ? hit.phone : '';
+  }
 }
 
 // How long the records for a booking are waited for before the sending is given up.

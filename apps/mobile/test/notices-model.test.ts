@@ -88,14 +88,14 @@ test('a row says what its leading notice carries, and nothing it does not', () =
 
 // ---- Where a row leads ----
 
-test('a row leads to its game or its tournament in the app, to a page on the web, or nowhere', () => {
+test('a row leads to its game, its tournament or coaching in the app, to a page on the web, or nowhere', () => {
   const rows = rowsOf(list(DESIGN, DESIGN_GAMES));
   const target = (id: string) => rows.find(r => r.ids.includes(id))!.target;
   assert.deepEqual(target('j1'), { to: 'game', id: 'g_sky' });
   assert.deepEqual(target('n1'), { to: 'game', id: 'g_fri' });
   assert.deepEqual(target('t1'), { to: 'tournament', id: 'tn_1_abcd' });
   assert.deepEqual(target('m1'), { to: 'tournament', id: 'tn_2_efgh' });
-  assert.deepEqual(target('c1'), { to: 'web', path: '/coaching' });
+  assert.deepEqual(target('c1'), { to: 'coaching' });
   // A cancelled game has no page left.
   assert.equal(target('d1'), null);
 });
@@ -109,6 +109,15 @@ test('a link is taken only when it is a page of the app, an id only when it can 
   assert.equal(words({ tnId: 'a/b' }), null);
   assert.equal(words({ tnId: 42 }), null);
   assert.deepEqual(words({ tnId: 'tn_1_ab', link: '#/coaching' }), { to: 'tournament', id: 'tn_1_ab' });
+  // Coaching's first page is the app's own, to the letter; what lies under it, and any other page, is V1's.
+  assert.deepEqual(words({ link: '#/coaching' }), { to: 'coaching' });
+  assert.deepEqual(words({ link: '#/coaching/me' }), { to: 'web', path: '/coaching/me' });
+  assert.deepEqual(words({ link: '#/coaching/c/u_1_ab' }), { to: 'web', path: '/coaching/c/u_1_ab' });
+  assert.deepEqual(words({ link: '#/coaching/' }), { to: 'web', path: '/coaching/' });
+  assert.deepEqual(words({ link: '#/Coaching' }), { to: 'web', path: '/Coaching' });
+  assert.deepEqual(words({ link: '#/coachingx' }), { to: 'web', path: '/coachingx' });
+  assert.deepEqual(words({ link: '#/stats' }), { to: 'web', path: '/stats' });
+  assert.equal(words({ link: ' #/coaching' }), null);
   // A tournament's id is held to the rule a game's is.
   for (const bad of ['a.b', 'a#b', '__proto__', 'constructor', 'x'.repeat(81), '']) {
     assert.equal(words({ tnId: bad }), null, JSON.stringify(bad));

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { briefDay, clockOrDay, dayRange, daysAway, dayHeading, dayLine, nthDay, pastDayLine, plainDay, shortDay } from '../src/i18n/dates.ts';
+import { briefDay, briefMoment, clockOrDay, dayAndHour, dayRange, daysAway, dayHeading, dayLine, nthDay, pastDayLine, plainDay, shortDay } from '../src/i18n/dates.ts';
 
 const words = { today: 'Өнөөдөр', tomorrow: 'Маргааш' };
 const now = new Date('2026-05-15T08:00:00');   // a Friday
@@ -155,4 +155,63 @@ test('the day of a moment: the day itself, today too, and the year with it when 
     for (const lang of ['mn', 'en'] as const) assert.equal(clockOrDay(at(day), now, lang), plainDay(at(day), now, lang), `${day} ${lang}`);
   }
   for (const no of [undefined, null, '', '2026-05-15', 0, -1, NaN, Infinity, 9e15, {}, []]) assert.equal(plainDay(no, now), '', String(no));
+});
+
+test('a moment said whole: the day, its weekday and the hour — the year with it when that is another', () => {
+  const at = (s: string) => new Date(s).getTime();
+  assert.equal(dayAndHour(at('2026-05-18T10:00:00'), now), '5-р сарын 18 · Даваа 10:00');
+  // Today and tomorrow are days like any other: the words are read on another day than they were written.
+  assert.equal(dayAndHour(at('2026-05-15T18:05:00'), now), '5-р сарын 15 · Баасан 18:05');
+  assert.equal(dayAndHour(at('2026-05-16T07:00:00'), now), '5-р сарын 16 · Бямба 07:00');
+  assert.equal(dayAndHour(at('2026-05-17T00:00:00'), now), '5-р сарын 17 · Ням 00:00');
+  assert.equal(dayAndHour(at('2027-01-04T09:30:00'), now), '2027 оны 1-р сарын 4 · Даваа 09:30');
+  assert.equal(dayAndHour(at('2025-12-31T23:59:00'), now), '2025 оны 12-р сарын 31 · Лхагва 23:59');
+  assert.equal(dayAndHour(at('2026-05-18T10:00:00'), now, 'en'), 'May 18 · Monday 10:00');
+  assert.equal(dayAndHour(at('2027-01-04T09:30:00'), now, 'en'), 'Jan 4, 2027 · Monday 09:30');
+  for (const no of [undefined, null, '', '2026-05-18', 0, -1, NaN, Infinity, 9e15, {}, []]) assert.equal(dayAndHour(no, now), '', String(no));
+});
+
+test('the day of a moment in the fewest letters, with its year when it is more than half a year off', () => {
+  const at = (s: string) => new Date(s).getTime();
+  const from = now.getTime();
+  assert.equal(briefMoment(at('2026-05-16T10:00:00'), from), 'Бя 5/16');
+  assert.equal(briefMoment(at('2026-05-17T23:59:00'), from), 'Ня 5/17');
+  assert.equal(briefMoment(at('2026-05-18T00:00:00'), from), 'Да 5/18');
+  assert.equal(briefMoment(at('2026-05-15T08:00:00'), from), 'Ба 5/15');
+  assert.equal(briefMoment(at('2026-05-16T10:00:00'), from, 'en'), 'Sat 5/16');
+  // Half a year is 183 days: to the day it is said alone, past it with its year — ahead or behind, and whatever the calendar year.
+  const day = 24 * 60 * 60 * 1000;
+  assert.equal(briefMoment(from + 183 * day, from), briefMoment(from + 183 * day, from + 183 * day));
+  assert.ok(!briefMoment(from + 183 * day, from).includes(' · '));
+  assert.equal(briefMoment(from + 183 * day + 1, from), `2026 · ${briefMoment(from + 183 * day + 1, from + 183 * day)}`);
+  assert.equal(briefMoment(at('2027-01-04T09:30:00'), from), '2027 · Да 1/4');
+  assert.equal(briefMoment(at('2025-11-01T09:30:00'), from), '2025 · Бя 11/1');
+  assert.equal(briefMoment(at('2027-01-04T09:30:00'), from, 'en'), '2027 · Mon 1/4');
+  // A day of next January seen from December is near, and needs no year.
+  assert.equal(briefMoment(at('2027-01-04T09:30:00'), at('2026-12-20T09:30:00')), 'Да 1/4');
+  for (const no of [undefined, null, '', '2026-05-18', 0, -1, NaN, Infinity, 9e15, {}, []]) assert.equal(briefMoment(no, from), '', String(no));
+});
+
+test('a moment is said by the phone\'s own clock', () => {
+  // Where this test's clock can be moved, it is moved to Ulaanbaatar, eight hours ahead of the world's.
+  const was = process.env.TZ;
+  process.env.TZ = 'Asia/Ulaanbaatar';
+  try {
+    const ms = Date.UTC(2026, 4, 17, 18, 5);           // Monday the 18th, 02:05 there — and still Sunday evening by the world's clock
+    if (new Date(ms).getHours() !== 2) return;         // a clock that cannot be moved
+    const from = new Date(Date.UTC(2026, 4, 15, 0, 0));
+    assert.equal(dayAndHour(ms, from), '5-р сарын 18 · Даваа 02:05');
+    assert.equal(dayAndHour(ms, from, 'en'), 'May 18 · Monday 02:05');
+    assert.equal(briefMoment(ms, from.getTime()), 'Да 5/18');
+    // The last evening of a year there is the year's own, though the world's clock is still hours short of the next morning.
+    const eve = Date.UTC(2026, 11, 31, 15, 30);        // 31 December, 23:30
+    assert.equal(briefMoment(eve, Date.UTC(2026, 0, 1, 0, 0)), '2026 · Пү 12/31');
+    assert.equal(briefMoment(eve + 3600000, Date.UTC(2026, 0, 1, 0, 0)), '2027 · Ба 1/1');
+    // A visitor's phone may keep a clock half an hour off the world's: the minutes are its own too.
+    process.env.TZ = 'Asia/Kolkata';
+    if (new Date(ms).getMinutes() !== 35) return;
+    assert.equal(dayAndHour(ms, from), '5-р сарын 17 · Ням 23:35');
+  } finally {
+    if (was === undefined) delete process.env.TZ; else process.env.TZ = was;
+  }
 });

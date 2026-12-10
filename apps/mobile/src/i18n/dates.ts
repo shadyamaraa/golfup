@@ -125,6 +125,34 @@ export function plainDay(ms: unknown, now: Date, lang: Lang = 'mn'): string {
   return lang === 'en' ? `${monthDay(d, lang)}, ${d.getFullYear()}` : `${d.getFullYear()} оны ${monthDay(d, lang)}`;
 }
 
+/**
+ * A moment said whole, for words that are read on another day than they
+ * were written (a notice): «5-р сарын 18 · Даваа 10:00», and the year with
+ * it when that is another one («2027 оны 1-р сарын 4 · Даваа 10:00»;
+ * "May 18 · Monday 10:00"). '' for what is no moment.
+ */
+export function dayAndHour(ms: unknown, now: Date, lang: Lang = 'mn'): string {
+  const d = momentOf(ms);
+  if (!d) return '';
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${plainDay(ms, now, lang)} · ${weekday(d, lang)} ${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+
+/** Further off than this, a day is said with its year: the same date of another year lies nearer. */
+const HALF_YEAR_MS = 183 * 24 * 60 * 60 * 1000;
+
+/**
+ * The day of a moment in the fewest letters, as briefDay says a date: «Ня
+ * 5/16», "Sun 5/16". A day more than half a year off takes its year before
+ * it: «2027 · Ня 5/16». '' for what is no moment.
+ */
+export function briefMoment(ms: unknown, now: number, lang: Lang = 'mn'): string {
+  const d = momentOf(ms);
+  if (!d) return '';
+  const day = `${WEEKDAY_SHORT[lang][d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
+  return Math.abs(d.getTime() - now) > HALF_YEAR_MS ? `${d.getFullYear()} · ${day}` : day;
+}
+
 /** A moment as a day of the calendar, or null for what is none. */
 function momentOf(ms: unknown): Date | null {
   if (typeof ms !== 'number' || !Number.isFinite(ms) || ms <= 0) return null;
