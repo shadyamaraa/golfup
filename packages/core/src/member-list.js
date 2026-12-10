@@ -119,7 +119,7 @@ const ghinNumberOf = (v) => (typeof v === 'string' || (typeof v === 'number' && 
  * spaces in them is one space, as a web page shows it — and no longer than
  * `most` letters. What is not a word is none.
  */
-const lineOf = (v, most) => {
+export const lineOf = (v, most) => {
   if (typeof v !== 'string') return '';
   // No more is read than eight times what is shown — room for words that stand several spaces apart — and a letter
   // written in two halves is not left as one half where the reading stops.
