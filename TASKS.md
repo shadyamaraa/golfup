@@ -98,9 +98,13 @@
 - [ ] V2, the club hub and Account — for the owner to decide (2026-12-07;
       see `apps/mobile/README.md`, «The club hub», «Account», «The
       language»):
-      - **The rows open V1's pages for now**: the statistics, the
-        profile and its form. Each becomes a screen of the app when it
-        is rebuilt.
+      - **Account's rows open V1's pages for now**: the profile and its
+        form. Each becomes a screen of the app when it is rebuilt.
+        Every row of the hub opens a screen of the app since
+        2026-12-10.
+      - «Чансаа ба статистик» opens the app's own ranking (18) since
+        2026-12-10: see the entry «V2, the ranking» below. That
+        screen's two other tabs still open V1's statistics page.
       - «Гишүүд» opens the app's own list (17) since 2026-12-10: see
         the entry «V2, the members' list» below.
       - «Дасгалжуулагч» opens the app's own coaching (16) since
@@ -1273,6 +1277,75 @@
         tabs sliding, the panel, a copy pasted into a bank's app, and
         the star with the other member told first. What to look at
         first is listed at the end of the README's section.
+- [ ] V2, the ranking — for the owner to decide (2026-12-10; see
+      `apps/mobile/README.md`, «The ranking»). One screen under the
+      «Клуб» tab, which the hub's «Чансаа ба статистик» row opens. It
+      only reads: a ranking is still uploaded on V1's admin page.
+      - **Two steps.** This one is the screen's frame and its «Чансаа»
+        tab. «Eagle · Birdie» and «Статистик» open V1's statistics page
+        over the app until the next step (18b) builds them.
+      - **Which row is the member's** is told by name, since an upload
+        is a sheet of names: both names whole; or with one letter
+        amiss, where the row writes its names out; or shortened as a
+        list shortens one («Б.Тэмүүлэн»). Two members whose names the
+        list writes alike are both shown that row as their own, and a
+        member the list spells another way is shown none. The sure way
+        is an upload that names the member: the admin's page matching
+        each row to a member when the sheet is uploaded, and asking
+        the admin where it cannot tell. Wanted? (The plan asks the
+        same.)
+      - **«ШИНЭ» only against a ranking before.** In the first ranking
+        ever uploaded no row says «ШИНЭ»; V1 marks every row of it with
+        its dot. As it should be?
+      - **Points written with a comma**: «65,7» is read as 65.7, as V1
+        reads it. «1,234» is shown as it stands, since a sheet that
+        shows its thousands so hands that over; V1's page shows «1.2»
+        for it. And where a sheet has no column of places, V1's upload
+        orders the rows by their points and reads «1,234» as 1.234
+        there too. Do the club's sheets ever write a thousand with a
+        comma? If so V1's upload needs a fix of its own (not made
+        here).
+      - **A word where points should stand** — «DQ», «–» — is shown as
+        it stands where it has twelve letters at most, and not at all
+        where it is longer. V1 shows any word whole, and reads a number
+        off the front of one that begins with a number.
+      - **A thousand rows at most** are read and listed, the first of
+        the list. The club's ranking is far from it.
+      - **Twenty rows a page**, with «Цааш үзэх (130)» for the next
+        twenty, as a tournament's board has it. The design draws twelve
+        and V1 all of them at once. As it should be?
+      - **The day of the upload is the phone's own**, with its weekday
+        («5-р сарын 10 · Ням»). V1 writes the day it was in London at
+        that moment: for an upload before eight in the morning here,
+        the day before.
+      - **The ranking is read each time the page is opened** and
+        nothing of it is kept on the phone, so a member with no
+        connection sees none. A pull to read it again is not built:
+        leaving the page and coming back reads it. Wanted otherwise?
+      - **The moment and the rows are two reads**, sent together. An
+        upload that lands between the two answers would show the new
+        rows under the old day, or the other way round, until the page
+        is opened again. One read of the whole place would end that,
+        and would bring the ranking before along each time, as V1's
+        does.
+      - **A letter amiss in a short word**: the ranking does not take
+        «Ат.Тэмүүлэн» for «Бат Тэмүүлэн». The rule a tournament's board
+        goes by for a line that carries no member — V1's, and the
+        app's — still does. Should that one be held to the same?
+      - **V1's home page shows the first ten of the ranking.** The
+        app's home screen has no such block, and the design draws none.
+        Wanted there?
+      - **Words that are the app's own**, to be read once: «Чансааг
+        уншиж чадсангүй.», «НЭР» over the names, «ШИНЭ», and what a
+        screen reader is told of a row and of the band («Таны байр 12,
+        2 байр ахисан, оноо 254.0»). The others are V1's or the
+        tournament page's.
+      - On a real phone, still to try: all of it — the list under a
+        finger with the band standing over it, «Цааш үзэх» down a long
+        list, the two tabs that open V1's page and the way back, and
+        the page on a narrow phone and with the phone's type set
+        larger. What to look at first is listed at the end of the
+        README's section.
 - [ ] V2: the pages on games and the notices still take a record as they
       find it (2026-12-08). A tournament is read soundly where the app
       takes it in (`apps/mobile/README.md`, «How a tournament is read»):

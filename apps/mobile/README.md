@@ -19,17 +19,18 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), and `join-program/[coach]/[id]` (the step that asks to join a program). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it. And so is «Клуб» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`) and a program's (`coaching/p/[coach]/[id]`), and the members' list (`members`) |
-| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts` |
+| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), and `join-program/[coach]/[id]` (the step that asks to join a program). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it. And so is «Клуб» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`) and a program's (`coaching/p/[coach]/[id]`), the members' list (`members`) and the ranking (`ranking`) |
+| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts` |
 | `src/home/` | The home screen's rules, as plain functions with tests |
 | `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets; a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`) |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/edit/` | Editing a game and deleting it: the draft the three steps edit, which of its fields the organiser changed, what the save will change and what a delete takes with it (`edit-model.ts`, with tests), and the steps, drawn with the wizard's parts |
-| `src/club/` | The club hub's rules (`club-model.ts`, with tests): the member's food order that is on its way, the news, and V1's page for each part not rebuilt yet; the member's orders and an order's own page — what they show (`orders-model.ts`, with tests), their screens (`orders-screen.tsx`, `order-screen.tsx`) and the parts both are drawn from (`order-parts.tsx`) |
+| `src/club/` | The club hub's rules (`club-model.ts`, with tests): the member's food order that is on its way, and the news; the member's orders and an order's own page — what they show (`orders-model.ts`, with tests), their screens (`orders-screen.tsx`, `order-screen.tsx`) and the parts both are drawn from (`order-parts.tsx`) |
 | `src/coaching/` | Coaching's first page: what it has to read and what it shows (`coaching-model.ts`, with tests), what it reads and when (`use-coaching.ts`), its screen (`coaching-screen.tsx`) and the parts it is drawn from (`coaching-parts.tsx`); a coach's own page, the step that books a time and the step that moves a lesson — what each shows (`coach-model.ts`, `book-model.ts`, `move-model.ts`, all with tests), what the three read and when (`use-coach.ts`), their screens (`coach-screen.tsx`, `book-screen.tsx`, `move-screen.tsx`), the parts they share (`coach-parts.tsx`), and the word the booking step leaves for the first page, that a lesson was just booked (`lesson-booked.ts`); a program's own page and the step that asks to join it — what each shows (`program-model.ts`, `join-program-model.ts`, both with tests), what the two read and when (`use-program.ts`), their screens (`program-screen.tsx`, `join-program-screen.tsx`), the parts they are drawn from (`program-parts.tsx`), and the word the step leaves for the page, that a request was just made (`program-joined.ts`) |
 | `src/food/` | Ordering food: what the menu and the checkout show (`food-model.ts`, with tests), the cart the two screens share (`cart-store.ts`, with tests, and `use-cart.ts`), the screens (`menu-screen.tsx`, `checkout-screen.tsx`), their parts and their sheets |
 | `src/members/` | The members' list: what the list, its tabs, a search and a member's panel show (`members-model.ts`, with tests), what it reads and when (`use-members.ts`), its screen (`members-screen.tsx`) and the parts it is drawn from (`members-parts.tsx`) |
+| `src/ranking/` | The ranking: what its page shows (`ranking-model.ts`, with tests), what it reads and when (`use-ranking.ts`), its screen (`ranking-screen.tsx`) and the parts it is drawn from (`ranking-parts.tsx`) |
 | `src/account/` | The Account screen's rules (`account-model.ts`, with tests): the member's card, their Handicap Index®, who sees the admin row, how a count is written on a badge |
 | `src/notices/` | The notices: what the screen shows and what has had its time (`notices-model.ts`), what a row says (`notice-words.ts`), the games behind the invitations (`game-watch.ts`) — all with tests — and `use-notices.tsx`, which reads the member's notices once for every tab that shows them |
 | `src/sign-in/` | The sign-in's rules: when a code runs out, the SMS link |
@@ -56,18 +57,19 @@ club's list of devices, how food is ordered from the restaurant, which
 food orders are a member's own and where each of them stands, what a
 member is shown of coaching and may change there, what a coach's own
 page shows and how a lesson is booked and moved, what a program's own
-page shows and how a member asks to join it and takes that back, and who
+page shows and how a member asks to join it and takes that back, who
 is listed among the club's members, in which circles, and how a member's
-index and bank details are shown)
+index and bank details are shown, and how the club's ranking is read and
+which of its rows is a member's own)
 comes from `packages/core` as `@ubgolf/core/<module>`. V1 runs on the same
-files, but for twenty-five the app alone uses so far: `qr.js`;
+files, but for twenty-six the app alone uses so far: `qr.js`;
 `game-create.js`, `game-join.js`, `game-manage.js`, `game-edit.js`,
 `booking-money.js`, `tournament-list.js`, `tournament-page.js`,
 `tournament-flights.js`, `tournament-card.js`, `tournament-match.js`,
 `tournament-results.js`, `tournament-score.js`, `match-score.js`,
 `device-access.js`, `food-order.js`, `member-orders.js`,
-`member-coaching.js`, `lesson-booking.js`, `program-joining.js` and
-`member-list.js`, which hold
+`member-coaching.js`, `lesson-booking.js`, `program-joining.js`,
+`member-list.js` and `club-ranking.js`, which hold
 what V1's own pages and its store still do in their own lines — each with a test that checks
 it against those lines; and `sound-copy.js`,
 `record-kinds.js`, `tournament-record.js` and `match-record.js`, through
@@ -244,6 +246,12 @@ a tournament is read»).
   viewer who is shown GHIN®, and a panel for one member — who they are,
   and their bank details with «Хуулах». **The star is real: it follows a
   member, or stops following them** — see «The members' list» below.
+- 18 · Чансаа ба статистик (`/club/ranking`, under the «Клуб» tab): the
+  club's ranking — each row's place, name and points, and how it moved
+  since the ranking before — twenty rows at a time, with the member's own
+  place over the list when the list names them. It only reads. The
+  screen's two other tabs, «Eagle · Birdie» and «Статистик», open V1's
+  statistics page for now — see «The ranking» below.
 - 22 · Account: the member's card (with their Handicap Index® when GHIN®
   gives one), the way to the notices with how many are unread — which the
   tab itself carries in the bottom bar — the profile, the settings, the
@@ -266,13 +274,15 @@ adds, removes and invites players in it, a stroke-play game's scores,
 a stroke-play tournament's and a match's holes are entered in it, food
 is ordered from the restaurant's menu in it, the member's food orders
 are read in it, and so are coaching's first page, where a lesson is
-cancelled, and a coach's own, from where a lesson is booked and moved. A game's
+cancelled, a coach's own, from where a lesson is booked and moved, a
+program's, which a member asks to join there, the members' list and the
+club's ranking. A game's
 other formats' score entry and cards and the printable cards still open
 V1's page in the in-app browser. So do what a tournament's page, a
 flight's, a card's, a match's and the results still lead to outside the
-app, what coaching's first page leads on to, and everything the club hub
-and the Account screen lead to but the menu, the member's orders, coaching
-and the notices, until each part is rebuilt:
+app, what coaching's first page leads on to, the ranking's two other tabs,
+a piece of the hub's news that has a link, and everything the Account
+screen leads to but the notices, until each part is rebuilt:
 
 | On the screen | Opens in V1 |
 |---|---|
@@ -284,7 +294,7 @@ and the notices, until each part is rebuilt:
 | A card in a tournament: the link a shared card carries | `#/spcard/{id}/{player}`, for whoever opens it |
 | A tournament's results: «Вебээр нээх», and the link shared results carry | `#/tnresult/{id}`, for whoever opens it |
 | A tournament's page: a partner's plaque | the partner's own address |
-| Клуб: «Чансаа ба статистик» | `#/stats` |
+| Чансаа ба статистик: «Eagle · Birdie» and «Статистик» | `#/stats` |
 | Дасгалжуулагч, a coach's page of their own and a program of their own: «Миний хуваарь» (a coach) | `#/coaching/me` |
 | A program of the coach's own: «Засах» | `#/coaching/edit/{program}` |
 | Клуб: a piece of news with a link | the link itself |
@@ -3581,10 +3591,9 @@ Where it parts from the design (12):
 The «Клуб» tab. The hub is drawn by the app. «Хоолны цэс» opens the app's
 own menu (see «The food menu and the checkout»), «Миний захиалга» the
 member's orders (see «The member's orders»), «Дасгалжуулагч» coaching
-(see «Coaching») and «Гишүүд» the members' list (see «The members'
-list»); the one other row leads to a page of V1 for now (`CLUB_PAGES` in
-`src/club/club-model.ts`), and becomes a screen of the app when that part
-is rebuilt. Nothing on the hub writes.
+(see «Coaching»), «Гишүүд» the members' list (see «The members'
+list») and «Чансаа ба статистик» the ranking (see «The ranking»): every
+row of the hub opens a screen of the app now. Nothing on the hub writes.
 
 From the top:
 
@@ -3602,8 +3611,8 @@ From the top:
 - **«Дасгалжуулагч»**: coaching's first page, in the app (16), from
   which a coach's own page opens (16b).
 - **«Гишүүд»**: the members' list, in the app (17).
-- **«Чансаа ба статистик»**: V1's statistics page, which leads on to the
-  ranking.
+- **«Чансаа ба статистик»**: the ranking, in the app (18); its two other
+  tabs lead on to V1's statistics page for now.
 - **«Мэдээ»**: the club's news (`news/`), newest first — a picture, a title
   on two lines at most, and the «leaves the app» arrow on a piece that has a
   link, which opens in the in-app browser. With no news it shows V1's own
@@ -5900,6 +5909,270 @@ what a bank's app is then given to paste; the star on a real connection, a
 slow one and a lost one; and the page on a narrow phone and with the
 phone's type set larger.
 
+## The ranking (18)
+
+One screen, under the «Клуб» tab with the bottom bar, at `/club/ranking`:
+the hub's «Чансаа ба статистик» row opens it. Until this step that row
+opened V1's statistics page over the app.
+
+The design's screen 18 has three tabs — «Чансаа», «Eagle · Birdie» and
+«Статистик». This step is the screen's frame and the first of them. The
+two others are one page in V1, its statistics page; until the app has its
+own of them (18b) a press on either opens that page over the app, and a
+screen reader is told that the two lead out: each is announced as a link,
+and «Чансаа» as the tab that is chosen.
+
+**Nothing here writes.** The ranking is uploaded by an admin on V1's page;
+the app only reads it. The screen was tried with the data layer replaced,
+never against the club's own ranking.
+
+The rules are those of V1's page and of the panel on its home page
+(`src/app.js`: `renderRankingPage`, `renderHomeRanking`, `rankingRowHTML`,
+`rankingDeltaHTML`, `formatRankingPoints`), written out once in
+`packages/core/src/club-ranking.js`, apart from any screen. V1's pages are
+not rewired to it. `scripts/test-club-ranking.mjs` keeps V1's own lines as
+they stood on 2026-12-10 and holds the shared file to them — over rankings
+made the way V1 makes one, an upload and another after it
+(`packages/core/src/ranking.js`: `mergeRankingUpload`, which is V1's admin
+page's and is not touched) — and its first test reads V1's two files and
+fails when one of those lines is no longer there:
+
+- **A row**: the place the upload gave it, the name, and the points with
+  one figure after the point.
+- **How a row moved**: up or down by as many places as lie between the
+  place it held in the ranking before and the one it holds now; a dash for
+  the same place; a mark of its own for a name the ranking before did not
+  hold.
+- **The order**: the rows as the upload saved them, two rows on one place
+  as they are.
+
+What the screen shows is worked out in `src/ranking/ranking-model.ts`,
+with tests.
+
+What is read, where V1 keeps it (`src/data/ranking.ts`), by one hook
+(`use-ranking.ts`):
+
+| What | Where | When |
+|---|---|---|
+| The moment of the upload | `ranking/updatedAt` | each time the screen comes into sight |
+| The rows, from the first on: a thousand at most, asked for by key | `ranking/entries` | the same |
+
+Nothing else is asked for: V1 reads `ranking` whole at each visit, and with
+it the whole ranking before this one, which only the next upload needs. A
+row carries the place it held before.
+
+The ranking is waited for thirty seconds. After eight the page says the
+network is slow; a read that is refused, or that never answers, ends in
+«Чансааг уншиж чадсангүй.» and «Дахин оролдох». A ranking that has been
+read stays on the screen: a later read that says the same changes nothing,
+a newer upload takes its place without closing the pages the member had
+opened, and a later read that fails leaves what was read.
+
+### The page
+
+From the top:
+
+- **The tabs.**
+- **«Шинэчлэгдсэн: 5-р сарын 10 · Ням»**: the day of the upload on the
+  phone's own calendar, with its weekday, and with its year when that is
+  another one. No line where the record does not say when.
+- **«Таны байр»**, a yellow band over the list: the member's own place,
+  how it moved, and their points with «ОНОО» — there before their row is
+  reached, and it stays while the list is drawn up under it. Only for a
+  member the list names (below).
+- **The list**: «БАЙР», «НЭР», «ОНОО» and how each row moved — a
+  triangle up or down with the number of places, a dash, or «ШИНЭ». The
+  first three places stand in a navy square, whoever shares them. The
+  member's own row is yellow and carries «ТА».
+- **«Цааш үзэх (130)»** under the twentieth row: twenty more, and in
+  brackets how many of the list are not shown yet. No button once all are.
+- **With no ranking**: «Чансаа оруулаагүй байна» — nothing uploaded yet, or
+  a list with no row in it.
+
+### Which row is the member's
+
+An upload is a spreadsheet of names: a row names a person and holds no
+member. So the name is all there is to go by, as on a tournament's board
+whose line carries no id. `rankingMine` takes a row for the member's by
+one of three readings, the surest first:
+
+- both names whole, in either order, however capitals, dots and hyphens
+  stand in them, in any spelling the member's record holds (the given name
+  and the father's, the whole name, the old name);
+- the same with one letter of one word amiss — only for a row that writes
+  its words out. A row with a word of one or two letters is a shortened
+  name, and a letter amiss in so short a word is another name:
+  «Ат.Тэмүүлэн» is not «Бат Тэмүүлэн», and «Д.Тэмүүлэн» is not
+  «Б.Тэмүүлэн»;
+- the name as a list shortens one: the given name whole, and of the
+  father's name its first letter or two — «Б.Тэмүүлэн», «Ба. Тэмүүлэн»,
+  «Тэмүүлэн Б».
+
+The surest reading that finds any row decides, and only where it finds
+exactly one: of two rows that could both be the member's, neither is.
+
+**A name is not a member.** Two members whose names the list writes the
+same way are both shown its row as their own — the one it is not, too,
+where the other is not on the list. That cannot be told from a list of
+names; it ends when an upload names the member (asked in `TASKS.md`).
+
+The member's own names are read as far as they are words, each on one line
+and no longer than a name is shown: a record that holds something else
+where a name should stand names nobody by it, and the page is drawn all
+the same.
+
+### Where it parts from V1's page
+
+The first five are the shared rule's own (the head of
+`packages/core/src/club-ranking.js`), each with a test:
+
+- **The record is read as far as it can be.** The rows are the list's
+  places in their order — or, where the database hands the list over as
+  numbered places and not as a list, those in the order of their numbers —
+  and a thousand at most. A place that holds no record is no row, and
+  neither is a record with no name; a name is words on one line, cut to
+  sixty letters. V1 takes the list as the record has it.
+- **A place is a whole number from 1 to 9,999**, as a number or written
+  out; a row with anything else there stands in the list with no place and
+  no movement. V1 takes the place as the record has it.
+- **Points take one figure after the point where they are a number written
+  plainly** — «254», «65.66667», «65,7» — and are shown as they stand,
+  on one line, where they are any other word of twelve letters at most; a
+  longer word is not shown in part. A comma with three figures after it
+  may mark a thousand — a sheet that shows its numbers so hands «1,234»
+  over — so such a word is left as it stands. V1 reads a number off the
+  front of whatever is there: «1,234» and «1,234.5» both read «1.2» with
+  it, and «12 оноо хасагдсан» reads «12.0». Points below nought carry a
+  minus sign, and none where they round to nought.
+- **A row is new only against a ranking before.** How a row moved is said
+  against the place it held before, where the record holds one that is a
+  place; a row that holds none is «ШИНЭ» in a ranking where some row holds
+  one, and where no row does nothing is said. V1 marks every row of a
+  first ranking as new.
+- **The member's own row is found**, by name. V1 has no such row.
+
+The screen's own:
+
+- **The member's place stands over the list**, and their row is marked in
+  it.
+- **The list comes a page at a time**, twenty rows, as a tournament's
+  board does. V1 draws every row at once.
+- **A ranking that cannot be read is told**, with a way to try again. V1
+  shows the page of a ranking that is not there.
+- **The day of the upload is the phone's own**, with its weekday. V1
+  writes the day it was in London at that moment.
+- **A column only where some row has something to stand in it**: no
+  «ОНОО» over a list of names alone, no place kept for a movement in a
+  first ranking. The columns are as wide as the whole list needs from the
+  first page on, so that a page brought after it does not move them.
+- **A name takes a second line before it is cut.**
+- **A row the ranking before did not hold says «ШИНЭ»**, as the design
+  draws it. V1 marks it with a dot.
+- **The ranking is read again each time the screen comes into sight**, in
+  two reads that are bounded (above). V1 reads all of it at each visit.
+
+### Where it parts from the design (18)
+
+- **«Eagle · Birdie» and «Статистик» lead out to V1** for now (18b).
+- **The day is written the app's way**, «5-р сарын 10 · Ням»; the canvas
+  has «5-р сар 10 · Даваа», and 10 May 2026 is a Sunday.
+- **Twenty rows to a page.** The canvas draws twelve, as many as its
+  picture holds, and «Цааш үзэх (138)».
+- **A column the list has nothing for is left out**; the canvas draws a
+  ranking that has all three.
+- **The band and a row on a narrow phone**: the points go under the place
+  where the two do not fit side by side, and a name takes a second line.
+- **The names and counts are the club's own**, not the canvas's.
+
+
+### What it was tried on
+
+It was driven in a browser with the data layer replaced, never against the
+club's own ranking: twenty-four stand-in rankings — the design's, 150 rows
+with the member twelfth and up two places; a first ranking, one of names
+alone, and one with neither points nor a place before; nothing uploaded, and
+a list with no row in it; five rows, twenty, and twenty-one; one that no
+upload could have saved, with a place, a name and points of every wrong
+kind; the list handed over as numbered places; a thousand rows with the
+member 998th; long names, long points and places of four figures; two rows
+that could both be the member's; the member's name written whole, and with a
+letter amiss; the member's row with no place, as a new row, on the place it
+held and nine places down; rows that share a place; an upload of last year,
+and one that does not say when; and a newer upload at every other read — six
+viewers — the member the design draws, the same as an admin, a member the
+list does not name, one with a nickname alone, one whose given name the list
+has under another father's letter, and one whose record holds no word where
+its names should stand — and reads that are refused, refused once, refused
+after the first, late, and never answered. 60 states a width — 31 of the
+page, 5 of what is read, 8 of the pages, 8 of the tabs and 8 of the ways in
+and out — at 390, 360 and 320 points in both languages, and every page of
+the thousand rows at three of those six: 363 states, 762 pictures. The three
+widths agree, state by state, on every word, every address and on what was
+read, and the two languages on all of it but the words — but that a picture
+of the hub's stand-in news that is not there was asked for once or twice, as
+the browser pleases (it does so on the build before this step too). Among
+them: the page as each of the six is shown it; every ranking above, on its
+first page and on the page after it; «Цааш үзэх» pressed to the last row of
+150, and forty-nine times down the thousand, where the member's row comes
+into the list on the fiftieth page while the band has named it from the
+first; a ranking refused, and read at a second try; one that answers after
+fourteen seconds, with «Ачаалж байна…» and then the line about a slow
+network before it; one that never answers, given up after thirty seconds and
+started again; the two tabs that lead to V1, each pressed, both pressed and
+«Чансаа» after them, with a ranking that failed and with none, and reached
+with the Tab key; the hub's row, the arrow back, the address alone, another
+tab and back — the ranking read again, a newer upload taking the old one's
+place with the pages the member had opened still open, a later read that
+fails leaving what was read — and a page opened anew after a failure, which
+says so. Nothing was written, and V1 was opened by the two tabs alone. What
+no picture runs — the data module's own lines, a stand-in standing in their
+place — was run by itself against a stand-in for the database's module,
+outside the repository: the moment and the rows asked for and nothing of the
+ranking before, a list longer than the page lists cut to its first thousand
+rows in their order, a list with a few rows taken out handed over with those
+places empty and one with most of it taken out as numbered places, nothing
+uploaded read as nothing, either place refused, and whatever is there handed
+on as it is. Before and after, the screens around it — the hub in each set
+of orders and as four other members, a game's page, the wizard that makes a
+game and the one that edits it, the step before joining, Account with its
+two sheets, the notices, the lists and the home screen, at three widths and
+five of them in English; and the other screens under the «Клуб» tab: the
+member's orders, coaching's first page in both languages, a coach's page, a
+program's page, and the members' list at 390 and 320 points and in English
+with its ways in and out — were pictured on the build before this step and
+on the final one, 1,778 pairs: 1,604 the same; 58 with the bottom bar a
+shade off, a faint band at the foot of a whole-page picture; 82 with a few
+pixels of one of the bar's icons, of the red badge on Account's row of
+notices or of a stand-in picture; 17 a spinner at another point of its turn;
+and 17 the members' long list in a whole-page picture of another length — a
+run's own: taken again, each build gave each length, and two pictures of one
+length were the same picture. None is the step's own. What the pages said,
+read, wrote and opened was the same on both builds in all 636 cases logged.
+Lines of the rule changed on purpose — 265 of them — each made a test fail
+but ten, which give the same answers; and of 128 in the app's model, each
+did but one, which gives the same answers too. And the rule and the model
+were handed the ranking and the member's record with one place after another
+replaced by what it should not hold — a word, a number, a list, nothing, a
+record of the wrong kind, a name every object answers to, a word of a
+million letters — from five beginnings, a ranking as the design draws it, a
+bare one, one whose rows are odd already, one whose rows stand far apart and
+a thousand rows, and then each of the rule's functions by itself: 875,464
+readings in the last pass, none stopped, none ran without an end, and
+nothing was found to set right. The script that does this was held to
+account too: of 88 faults planted in the rule and the model, one at a time,
+it noticed 86, and the other two change no answer. Three faults came to
+light on the way and were set right, each with a test: a word where points
+stand was shown in part — up to a long run of spaces in it, or cut at its
+twelfth letter; the member's own names were taken as they stood, where a
+row's are read as far as they are words; and a word of any length was read
+to its end before it was turned away. Still to be seen on a phone, first:
+the list under a finger with the band standing over it, and how long a
+ranking takes to arrive on a phone's own connection; «Цааш үзэх» down a long
+list; the row of tabs on a narrow phone and with the phone's type set
+larger, where it slides; the two tabs that open V1's page in the in-app
+browser, and the way back from it; and the phone's back button and back
+gesture on the screen.
+
 ## Account (22)
 
 The «Account» tab. Like the hub, the screen is the app's own. Its first row
@@ -6297,6 +6570,14 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   it; what it was tried on, and what a phone still has to show first, is
   listed at the end of «The members' list». The club's real members,
   their bank details and their follows were neither read nor written
+  from here.
+- **The ranking has read no real ranking, and was not tried on a phone.**
+  It was driven in a browser with the data layer replaced — a stand-in
+  that keeps the moment of an upload and its rows, and answers, refuses
+  or keeps silent as it is told; what it was tried on, and what a phone
+  still has to show first, is listed at the end of «The ranking». Its
+  two other tabs, «Eagle · Birdie» and «Статистик», open V1's page
+  until the app has its own (18b). The club's real ranking was not read
   from here.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,
   for scoring with no signal. The JS SDK is what runs in Expo Go with no

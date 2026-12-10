@@ -924,6 +924,14 @@ const mn = {
   mbBankFailed: 'Дансны мэдээллийг уншиж чадсангүй.',
   mbNoBank: 'Данс бүртгээгүй байна.',
   mbNoBankMine: 'Та дансаа бүртгээгүй байна. Тохиргоо хэсэгт нэмнэ үү.',
+  // The ranking (18). «Чансаа», «Шинэчлэгдсэн», «Чансаа оруулаагүй байна» and «Eagle · Birdie» are V1's keys and words.
+  rankingTitle: 'Чансаа',
+  rankingUpdated: 'Шинэчлэгдсэн',
+  rankingEmpty: 'Чансаа оруулаагүй байна',
+  rankingFailed: 'Чансааг уншиж чадсангүй.',
+  pubHoles: 'Eagle · Birdie',
+  rkName: 'Нэр',
+  rkNew: 'Шинэ',
   loading: 'Ачаалж байна…',
 };
 
@@ -1815,6 +1823,13 @@ const en: Dict = {
   mbBankFailed: 'The bank details could not be read.',
   mbNoBank: 'No bank details on record.',
   mbNoBankMine: 'You have no bank details on record. Add them in Settings.',
+  rankingTitle: 'Ranking',
+  rankingUpdated: 'Updated',
+  rankingEmpty: 'No ranking yet',
+  rankingFailed: 'The ranking could not be read.',
+  pubHoles: 'Eagle · Birdie',
+  rkName: 'Name',
+  rkNew: 'New',
   loading: 'Loading…',
 };
 

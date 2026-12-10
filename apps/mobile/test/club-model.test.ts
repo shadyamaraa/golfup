@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ON_WAY_BACK_MS, ON_WAY_MS, orderKeyFrom } from '@ubgolf/core/member-orders';
-import { CLUB_PAGES, ORDER_WINDOW_MS, myOrder, newsRows, webAddress } from '../src/club/club-model.ts';
+import { ORDER_WINDOW_MS, myOrder, newsRows, webAddress } from '../src/club/club-model.ts';
 
 const SITE = 'https://ubgolf.club';
 // 12:40 on the phone's own clock, whatever zone the test runs in.
@@ -18,12 +18,6 @@ const order = (id: string, more: Raw = {}): [string, Raw] => [id, {
 }];
 /** What a read of orders/ hands over: a map of key to record. */
 const read = (...orders: [string, Raw][]) => Object.fromEntries(orders);
-
-// ---- The pages that are still V1's ----
-
-test('the hub\'s row that is still V1\'s page: the ranking — the orders, coaching and the members are the app\'s own', () => {
-  assert.deepEqual(CLUB_PAGES, { ranking: '/stats' });
-});
 
 // ---- The member's order ----
 

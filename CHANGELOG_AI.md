@@ -1,5 +1,97 @@
 # CHANGELOG_AI.md
 
+## 2026-12-10 (V2: the ranking, 18)
+
+The hub's «Чансаа ба статистик» row opens the V2 app's own screen now
+(`/club/ranking`, under the «Клуб» tab): the club's ranking — each row's
+place, name and points, and how it moved since the ranking before — twenty
+rows at a time, with the member's own place over the list where the list
+names them. Until now the row opened V1's statistics page over the app.
+**The screen only reads**: a ranking is still uploaded on V1's admin page.
+It is the first of two steps — the screen's two other tabs, «Eagle ·
+Birdie» and «Статистик», open V1's statistics page until the next (18b).
+The club's real ranking was not read while it was built.
+
+- **`packages/core/src/club-ranking.js`, new** — what V1's page and the
+  panel on its home page do (`src/app.js`: `renderRankingPage`,
+  `renderHomeRanking`, `rankingRowHTML`, `rankingDeltaHTML`,
+  `formatRankingPoints`), apart from any screen: the ranking as far as it
+  can be read (`soundRanking`), points as they are shown (`pointsText`),
+  the words of a name (`nameWords`) and which row is a member's own
+  (`rankingMine`). **V1's pages are not rewired** and behave as before;
+  how an upload becomes a ranking (`packages/core/src/ranking.js`) is not
+  touched.
+- **`scripts/test-club-ranking.mjs`, new**, 19 tests, in `test:mp`: it
+  keeps V1's own lines as they stood on 2026-12-10 and holds the shared
+  file to them, row for row, over rankings made the way V1 makes one — an
+  upload, and another after it — and then shows each place where the file
+  parts from V1. Its first test reads V1's two files and fails when one of
+  those lines is no longer in them.
+- **Where the shared rule parts from V1's page, on purpose** (the head of
+  the file names the five): the record is read as far as it can be — a
+  thousand rows at most, a place of the list that holds no record or no
+  name is no row, a name is words on one line of sixty letters at most; a
+  place is a whole number from 1 to 9,999, and anything else is none;
+  points take one figure after the point only where they are a number
+  written plainly, a comma with three figures after it is left as it
+  stands, and any other word is shown as it stands where it has twelve
+  letters at most; a row is new only in a ranking where some row holds a
+  place from before; and the member's own row is found, by name.
+- **`packages/core/src/member-list.js`**: `lineOf` — words on one line,
+  cut to so many letters and never in the middle of one — is exported;
+  the ranking reads its names with it. Nothing else there changed.
+- **In the app** (`apps/mobile`): `src/ranking/ranking-model.ts`, new —
+  the page's rows, the member's own place, which columns the list needs
+  and how wide, the day of the upload and what a screen reader is told,
+  worked out from what was read and the viewer alone; 14 tests.
+  `use-ranking.ts`, new — what the screen reads and when.
+  `ranking-screen.tsx` and `ranking-parts.tsx`, new — the screen, and
+  the tabs, the line of the upload's day, the member's band and the list
+  that it is drawn from. One route, `src/app/(tabs)/club/ranking.tsx`.
+  `src/data/ranking.ts`, new — the moment of the upload, and the rows
+  from the first on, a thousand at most, asked for by key.
+  `src/club/club-model.ts` and the hub: «Чансаа ба статистик» is the
+  app's (`CLUB_PAGES` is gone: every row of the hub opens a screen of the
+  app). `src/i18n/index.ts`: the screen's words, in Mongolian and English
+  — V1's keys with V1's words, and three of the app's own.
+- **Checked**: `npm run test:mp` (1507 tests) and the app's `npm test`
+  (886), `tsc`, lint, V1's build and the Android bundle. Lines of the rule
+  changed on purpose, one at a time: the tests caught 255 of 265, and the
+  other ten give the same answers; of the app's model, 127 of 128, the other
+  the same. Driven in a browser with stand-in data only, never against the
+  club's ranking: twenty-four rankings as six viewers, and reads that are
+  refused, late or never answered; 363 states at 390, 360 and 320 points
+  wide, in Mongolian and English, 762 pictures, the three widths agreeing
+  state by state on every word, every address and every read, and the two
+  languages on all but the words. The data module's two reads, which no
+  picture runs, were run against a stand-in for the database's module.
+  Before and after, 1,778 pictures of the screens around it — the hub in
+  each set of orders and as four other members, a game's page, the two
+  wizards, the step before joining, Account with its two sheets, the
+  notices, the lists and the home screen, and under the «Клуб» tab the
+  member's orders, coaching's first page, a coach's page, a program's page
+  and the members' list: 1,604 the same; 58 with the bottom bar a shade off;
+  82 with a few pixels of one of the bar's icons, of the red badge on
+  Account's row of notices or of a stand-in picture; 17 a spinner at another
+  point of its turn; and 17 the members' long list in a whole-page picture
+  of another length, which is a run's own — taken again, each build gave
+  each length, and two pictures of one length were the same picture. None is
+  the step's own, and what the pages said, read, wrote and opened was the
+  same on both builds in all 636 cases logged. And the rule and the model
+  went through the ranking and the member's record with one place wrong —
+  from five beginnings, then function by function — 875,464 readings in the
+  last pass: none stopped, none ran without an end, and nothing was found to
+  set right; of 88 faults planted in the rule and the model, the script that
+  does this noticed 86, and the other two change no answer. Three faults
+  that came to light on the way were set right, each with a test: a word
+  where points stand was shown in part; the member's own names were taken as
+  they stood, where a row's are read as far as they are words; and a word of
+  any length was read to its end before it was turned away.
+- **Not done**: seen on a phone; a real ranking read; the «Eagle ·
+  Birdie» and «Статистик» tabs (18b); an upload that names the member, so
+  that a row is a member's and not a name's; the first ten of the ranking
+  on the home screen, which V1's has; a pull to read the ranking again.
+
 ## 2026-12-10 (V2: the members' list, 17)
 
 The hub's «Гишүүд» row opens the V2 app's own list now (`/club/members`,

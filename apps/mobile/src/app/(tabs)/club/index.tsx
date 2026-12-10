@@ -3,19 +3,17 @@
 // coaching, the members and the ranking; the club's news; and the four
 // services the club does not offer through the app yet.
 //
-// The hub itself is the app's own, and so are the menu it opens (14), the
-// member's orders (15), coaching (16) and the members' list (17), screens
-// of this tab. What else it leads to — the ranking — is still V1's page,
-// opened over the app, until it is rebuilt (src/club/club-model.ts,
-// CLUB_PAGES).
+// The hub itself is the app's own, and so is everything it leads to: the
+// menu (14), and — screens of this tab — the member's orders (15), coaching
+// (16), the members' list (17) and the ranking (18).
 import { useCallback, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { CLUB_PAGES, ORDER_WINDOW_MS, RESTAURANT, myOrder, newsRows, type NewsItem, type NewsRow } from '../../../club/club-model';
+import { ORDER_WINDOW_MS, RESTAURANT, myOrder, newsRows, type NewsItem, type NewsRow } from '../../../club/club-model';
 import { onNews } from '../../../data/club';
 import { onOrdersSince } from '../../../data/orders';
 import { useSession } from '../../../data/use-session';
-import { V1_URL, openV1, openWeb } from '../../../data/web';
+import { V1_URL, openWeb } from '../../../data/web';
 import { t } from '../../../i18n';
 import { money } from '../../../i18n/money';
 import { color, font } from '../../../theme/tokens';
@@ -95,7 +93,7 @@ export default function Club() {
         <Tile style={s.rows}>
           <NavRow first icon={<CoachIcon color={color.navy} />} title={t('svCoach')} sub={t('svCoachDesc')} onPress={() => router.push('/club/coaching')} />
           <NavRow icon={<MembersIcon color={color.navy} />} title={t('clubMembers')} sub={t('clubMembersDesc')} onPress={() => router.push('/club/members')} />
-          <NavRow icon={<ChartIcon color={color.navy} />} title={t('clubRanking')} sub={t('clubRankingDesc')} onPress={() => openV1(CLUB_PAGES.ranking)} />
+          <NavRow icon={<ChartIcon color={color.navy} />} title={t('clubRanking')} sub={t('clubRankingDesc')} onPress={() => router.push('/club/ranking')} />
         </Tile>
 
         <Tile title={t('newsTag')} style={s.news}>

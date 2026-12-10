@@ -206,16 +206,17 @@ Everything is in `docs/course-map.md`.
   (`/book-lesson/[coach]/[slot]`, `/move-lesson/[coach]/[slot]`), a
   program's own page (`/club/coaching/p/[coach]/[id]`) and the step that
   asks to join it (`/join-program/[coach]/[id]`), the members' list
-  (`/club/members`),
+  (`/club/members`), the club's ranking (`/club/ranking`, read only),
   Account and the member's notices
   (`/account/notices`). The other formats' score entry and cards, the
   printable cards, what a tournament's page leads to (a flight's sheet to
   print, the results as a sheet to print and a picture), what coaching
   leads on to (a coach's desk, with the form that makes a program), and
   everything the hub and Account lead to but the menu, the member's
-  orders, coaching, the members' list and the notices (the statistics,
-  the profile and its form, the admin console) still open V1's page — the
-  table is in `apps/mobile/README.md`.
+  orders, coaching, the members' list, the ranking and the notices (the
+  statistics, which the ranking's two other tabs lead to, the profile and
+  its form, the admin console) still open V1's page — the table is in
+  `apps/mobile/README.md`.
 - Who is in a game is one set of rules, `packages/core/src/game-roster.js`:
   a joiner takes the first flight with room, else the end of the waiting
   list; when a player leaves, a free seat goes to whoever has waited
@@ -662,6 +663,30 @@ Everything is in `docs/course-map.md`.
   members were neither read nor written while the screen was built. The
   app has one more module for it, `expo-clipboard`, through which a
   number is copied.
+- The club's ranking as a page shows it goes, in V2, by
+  `packages/core/src/club-ranking.js`: the rows in their order, a row's
+  place, its name, its points with one figure after the point, how it
+  moved since the ranking before, and which row is a member's own —
+  V1's page and the panel on its home page (`src/app.js`:
+  `renderRankingPage`, `renderHomeRanking`, `rankingRowHTML`,
+  `rankingDeltaHTML`, `formatRankingPoints`), written out apart from any
+  screen. V1's pages still run on their own lines: change one, change the
+  other — `scripts/test-club-ranking.mjs` keeps V1's lines beside the
+  file, and fails when V1's two files no longer have them. How an upload
+  becomes a ranking is V1's still, untouched
+  (`packages/core/src/ranking.js`, `mergeRankingUpload`), and the test
+  makes its rankings with it. V2 parts from V1 on purpose in five places,
+  which the head of the file names (`apps/mobile/README.md`, «The
+  ranking», has them with the screen's own): the record is read as far
+  as it can be, a thousand rows at most; a place is a whole number from 1
+  to 9,999; points take one figure after the point only where they are a
+  number written plainly, and any other word is shown as it stands or not
+  at all; a row is new only against a ranking before; and the member's
+  own row is found, by name — a name is not a member, and an upload that
+  names the member is asked for in `TASKS.md`. The screen only reads, at
+  each visit; the club's real ranking was not read while it was built.
+  Its two other tabs, «Eagle · Birdie» and «Статистик», open V1's
+  statistics page until the app has its own (18b).
 - A member's food orders in V2 go by
   `packages/core/src/member-orders.js`: whose an order is and the order
   they come in, an order as far as it can be read, where it stands and

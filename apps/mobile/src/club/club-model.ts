@@ -2,21 +2,13 @@
 // so it can be tested without a phone: the member's own food order that is
 // still on its way, and the club's news.
 //
-// The menu is the app's own (14: src/food), and so are the member's orders
-// (15: orders-model.ts), coaching (16: src/coaching) and the members' list
-// (17: src/members). The one other part the hub leads to — the ranking — is
-// still V1's page (CLUB_PAGES); it becomes a screen of the app when it is
-// rebuilt.
+// Everything the hub leads to is the app's own: the menu (14: src/food), the
+// member's orders (15: orders-model.ts), coaching (16: src/coaching), the
+// members' list (17: src/members) and the ranking (18: src/ranking).
 import { ON_WAY_BACK_MS, memberOrders, orderPieces, splitOrders } from '@ubgolf/core/member-orders';
 
 /** The restaurant the menu is, named as V1's services page names it. */
 export const RESTAURANT = 'Mt. Bogd restaurant';
-
-/** V1's page for each part of the hub that the app does not have its own of yet. */
-export const CLUB_PAGES = {
-  // V1's statistics page carries the eagles and birdies and leads on to the ranking.
-  ranking: '/stats',
-} as const;
 
 // ---- The member's food order ----
 
