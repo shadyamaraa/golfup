@@ -104,7 +104,9 @@
         2026-12-10.
       - «Чансаа ба статистик» opens the app's own ranking (18) since
         2026-12-10: see the entry «V2, the ranking» below. That
-        screen's two other tabs still open V1's statistics page.
+        screen's two other tabs are the app's own too since the same
+        day (18b): see «V2, a season's eagles and birdies and its
+        figures» below.
       - «Гишүүд» opens the app's own list (17) since 2026-12-10: see
         the entry «V2, the members' list» below.
       - «Дасгалжуулагч» opens the app's own coaching (16) since
@@ -1282,8 +1284,9 @@
       «Клуб» tab, which the hub's «Чансаа ба статистик» row opens. It
       only reads: a ranking is still uploaded on V1's admin page.
       - **Two steps.** This one is the screen's frame and its «Чансаа»
-        tab. «Eagle · Birdie» and «Статистик» open V1's statistics page
-        over the app until the next step (18b) builds them.
+        tab. «Eagle · Birdie» and «Статистик» opened V1's statistics
+        page over the app until the next step (18b) built them: the
+        entry after this one.
       - **Which row is the member's** is told by name, since an upload
         is a sheet of names: both names whole; or with one letter
         amiss, where the row writes its names out; or shortened as a
@@ -1342,9 +1345,103 @@
         tournament page's.
       - On a real phone, still to try: all of it — the list under a
         finger with the band standing over it, «Цааш үзэх» down a long
-        list, the two tabs that open V1's page and the way back, and
-        the page on a narrow phone and with the phone's type set
-        larger. What to look at first is listed at the end of the
+        list, and the page on a narrow phone and with the phone's type
+        set larger. What to look at first is listed at the end of the
+        README's section.
+- [ ] V2, a season's eagles and birdies and its figures — for the owner
+      to decide (2026-12-10; see `apps/mobile/README.md`, «A season's
+      eagles and birdies, and its figures»). The two other tabs of the
+      ranking's screen, «Eagle · Birdie» and «Статистик», which opened
+      V1's statistics page until this step. They only read: the
+      tournaments, and nothing else.
+      - **A tournament with no day is in no season.** A season is the
+        year of a tournament's first day, read as the tournaments' list
+        reads a day, and the list holds a tournament with no day to be
+        still to come. V1 takes the first four letters of whatever
+        stands there. As it should be?
+      - **A tournament that begins on 31 December and ends in January**
+        is the old year's here, by its first day, as V1 has it. The
+        tournaments' list files it under the year of its last day once
+        it is over. Should the two go by one day?
+      - **The tabs open on this year as soon as a tournament of it is
+        entered**, played or not: «ТЭМЦЭЭН 1», «ТОЙРОГ 0», nobody to
+        name. V1's page does the same. Or should the season before stay
+        in front until something of the new one has been played?
+      - **The champions are one season's**, twenty at a time under
+        «Цааш үзэх». V1 lists every year's on one page. As it should
+        be?
+      - **Which round can be «Шилдэг тойрог»**, as V1 has it: the
+        lowest by strokes, whatever the course's par. A Scramble's and
+        a Foursome's round is the team's and stands beside a single
+        player's; a Stableford tournament's rounds count, by their
+        strokes; a Four-Ball's do not, its pairs having no card of
+        their own, though its members' cards count for eagles and
+        birdies. As it should be — or a team's round apart from a
+        player's?
+      - **Of rounds level on the lowest, the earliest is named**, and
+        «өөр 2 тойрог тэнцсэн» says how many others there are. V1 names
+        the first it meets, with «(+2)» after the name. Should all
+        those level be named?
+      - **The member's own lowest round is not marked**: a finished
+        round carries a name there and no member. Their own name among
+        the champions carries «ТА». Wanted on the round too?
+      - **«Статистик» does not say the eagles and birdies again.** V1's
+        page has them among the season's tiles and again over the
+        holes, and its two counts part wherever a round is unfinished
+        or a Four-Ball's members hold the cards. Here they are counted
+        once, on their own tab. As it should be?
+      - **Of a tournament still to come, itself, its format and the
+        people entered are counted, and nothing else**, whatever cards
+        were left on its record — a trial of the score entry before the
+        day, say. V1 counts those rounds and birdies. As it should be?
+      - **Who is one person**, as V1 has it: a member by their id, a
+        guest by their name. So two guests of one name are one person,
+        and a member written by name alone on a sheet from before
+        scores were kept in the app is counted apart from themselves.
+        A member of a team is counted once here; V1 counts some of them
+        twice.
+      - **A draw of singles has nobody who won it**: its row says
+        «Байрлал» and whoever stands first in its standings — one or
+        two by name, more as a count — as V1's page says it. Should a
+        draw that was played to its end name a winner? Nothing on a
+        draw's record says it has one.
+      - **A season of records from before scores were kept in the app**
+        says «ТОЙРОГ 0», and has no «Шилдэг тойрог» and no eagle or
+        birdie: such a record holds totals alone. Its champions are
+        named. Should such a season say «–» where it cannot know, in
+        place of 0?
+      - **A year written wrongly is a season of its own**: a first day
+        in the year 26 makes a season «26», and «2026-02-30» is read as
+        a day of 2026 — both as the tournaments' list reads them. V1's
+        page leaves out a year under 1900.
+      - **A champion's row opens the tournament's page, and «Шилдэг
+        тойрог» its results**, both under the «Тоглох» tab, where those
+        pages live. Back from either leads to that tab's list, as it
+        does from a notice and from the home screen, and the statistics
+        are still open under «Клуб», as they were left. Should back
+        lead to the statistics instead?
+      - **V1's home page shows the season's eagles and birdies** — the
+        two counts, the best hole and the first course's holes — where
+        there are any. The app's home screen has no such block, and the
+        design draws none. Wanted there?
+      - **The look of the two tabs is nobody's design**: the canvas
+        draws the «Чансаа» tab alone. They are made of what the app's
+        other screens are made of — figures under their captions, who
+        won as the tournaments' list says it, a table as a card has
+        one, the seasons as a strip of filters. To be looked at once,
+        and drawn otherwise where wanted.
+      - **Words that are the app's own**, to be read once: «Энэ улиралд
+        аварга тодроогүй байна», «5 дууссан», «1 явагдаж байна», «9
+        карт», «өөр 2 тойрог тэнцсэн», «Багийн тэмцээн», and what a
+        screen reader is told of a figure, a champion's row and a cell
+        of a table. The others are V1's or the other screens'.
+      - On a real phone, still to try: all of it — the strip of years
+        under a finger where the years do not fit, the two tables on a
+        narrow phone and with the phone's type set larger, a long list
+        of champions under «Цааш үзэх», a tab found as it was left, a
+        press on a champion's row and on the lowest round and the way
+        back, and the figures moving while a tournament is being
+        played. What to look at first is listed at the end of the
         README's section.
 - [ ] V2: the pages on games and the notices still take a record as they
       find it (2026-12-08). A tournament is read soundly where the app

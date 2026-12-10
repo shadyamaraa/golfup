@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { MOST_RANKED } from '@ubgolf/core/club-ranking';
 import { mergeRankingUpload } from '@ubgolf/core/ranking';
 import { setLang, t } from '../src/i18n/index.ts';
-import { RANK_PAGE, RANK_TABS, STATS_PAGE, rankingPage, readRanking, type Ranking, type RankingPage, type Viewer } from '../src/ranking/ranking-model.ts';
+import { RANK_PAGE, RANK_TABS, rankingPage, readRanking, type Ranking, type RankingPage, type Viewer } from '../src/ranking/ranking-model.ts';
 
 /** In English for as long as `run` takes, and Mongolian again after it. */
 function inEnglish(run: () => void) {
@@ -36,9 +36,8 @@ const long = (count: number): Ranking => readRanking({ updatedAt: UPLOADED, entr
 
 // ---- The tabs ----
 
-test('the screen\'s tabs: the ranking is the app\'s own, the two after it are V1\'s statistics page', () => {
-  assert.deepEqual(RANK_TABS.map(k => [k.key, t(k.label), k.own]), [['ranking', 'Чансаа', true], ['holes', 'Eagle · Birdie', false], ['stats', 'Статистик', false]]);
-  assert.equal(STATS_PAGE, '/stats');
+test('the screen\'s tabs: the ranking, and the two that are told of a season', () => {
+  assert.deepEqual(RANK_TABS.map(k => [k.key, t(k.label)]), [['ranking', 'Чансаа'], ['holes', 'Eagle · Birdie'], ['stats', 'Статистик']]);
   inEnglish(() => assert.deepEqual(RANK_TABS.map(k => t(k.label)), ['Ranking', 'Eagle · Birdie', 'Statistics']));
 });
 

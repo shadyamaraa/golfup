@@ -249,9 +249,12 @@ a tournament is read»).
 - 18 · Чансаа ба статистик (`/club/ranking`, under the «Клуб» tab): the
   club's ranking — each row's place, name and points, and how it moved
   since the ranking before — twenty rows at a time, with the member's own
-  place over the list when the list names them. It only reads. The
-  screen's two other tabs, «Eagle · Birdie» and «Статистик», open V1's
-  statistics page for now — see «The ranking» below.
+  place over the list when the list names them — and, in its two other
+  tabs, a season of the club's tournaments: where its eagles and birdies
+  fell, course by course and hole by hole («Eagle · Birdie»), and its
+  figures, its lowest round and its champions («Статистик»). It only
+  reads. See «The ranking» and «A season's eagles and birdies, and its
+  figures» below.
 - 22 · Account: the member's card (with their Handicap Index® when GHIN®
   gives one), the way to the notices with how many are unread — which the
   tab itself carries in the bottom bar — the profile, the settings, the
@@ -275,12 +278,12 @@ a stroke-play tournament's and a match's holes are entered in it, food
 is ordered from the restaurant's menu in it, the member's food orders
 are read in it, and so are coaching's first page, where a lesson is
 cancelled, a coach's own, from where a lesson is booked and moved, a
-program's, which a member asks to join there, the members' list and the
-club's ranking. A game's
+program's, which a member asks to join there, the members' list, the
+club's ranking and a season's figures. A game's
 other formats' score entry and cards and the printable cards still open
 V1's page in the in-app browser. So do what a tournament's page, a
 flight's, a card's, a match's and the results still lead to outside the
-app, what coaching's first page leads on to, the ranking's two other tabs,
+app, what coaching's first page leads on to,
 a piece of the hub's news that has a link, and everything the Account
 screen leads to but the notices, until each part is rebuilt:
 
@@ -294,7 +297,6 @@ screen leads to but the notices, until each part is rebuilt:
 | A card in a tournament: the link a shared card carries | `#/spcard/{id}/{player}`, for whoever opens it |
 | A tournament's results: «Вебээр нээх», and the link shared results carry | `#/tnresult/{id}`, for whoever opens it |
 | A tournament's page: a partner's plaque | the partner's own address |
-| Чансаа ба статистик: «Eagle · Birdie» and «Статистик» | `#/stats` |
 | Дасгалжуулагч, a coach's page of their own and a program of their own: «Миний хуваарь» (a coach) | `#/coaching/me` |
 | A program of the coach's own: «Засах» | `#/coaching/edit/{program}` |
 | Клуб: a piece of news with a link | the link itself |
@@ -360,7 +362,10 @@ each place the rules read is held to its kind
 handicap are is in `record-kinds.js`), and a place that holds something else
 is read as though it were not there:
 
-- a word where a word is read: a name, a format, a day, a tee;
+- a word where a word is read: a name, a format, a tee;
+- a tournament's first day and its last as a short word, sixty-four
+  letters at most where a day is ten: a day is read again every time
+  tournaments are put in order or a season is counted (18b);
 - a count where one is read, with an end to it: nine rounds at most, a cut
   and a field of 9,999 at most, a start hole among the eighteen;
 - a card as strokes — whole numbers from 1 to 99 — under the holes 1 … 18
@@ -374,7 +379,9 @@ is read as though it were not there:
   the moment of the last change one a date can say;
 - the lines of a board saved before scores were kept in the app: a list of
   records, each with its rounds as a list — or as the map of its places the
-  database hands back when a line's only score is in a late round;
+  database hands back when a line's only score is in a late round — and
+  the member a line was saved for as a key (18b: the list tells a member's
+  own line by it, and a season counts its people by it);
 - match play as its own reader has it (`match-record.js`, see «The Match
   Center»), which now holds a roster's handicap, a session's day (366 at
   most), a match's number and a playoff's list of holes the same way.
@@ -663,9 +670,12 @@ but the member's wish, and that only while the board is looked at. It is
 drawn again only while it is looked at: with another page or another tab of
 the app in front it stays as it stood and catches up on the way back, and
 its clock moves only then too. Each tab is made when it is first opened
-and kept from then on with what was chosen on it; a tab that is not the one
-chosen is not drawn again. Choosing how the board is read,
-or typing a name, starts the board again from its first line. While a name
+and kept from then on with what was chosen on it — the page's first one
+like the rest: until step 18b the first tab, which nobody chose, was let
+go of the first time the member left it, and came back as it first stood;
+a tab that is not the one chosen is not drawn again. Choosing how the
+board is read, or typing a name, starts the board again from its first
+line. While a name
 is looked for, «Таны байр» gives its room to what is found, and the list
 ends where the keyboard begins.
 
@@ -1187,9 +1197,11 @@ page, and «back» leads there; opened by its address alone, it has the
 How it is read. The tabs and a match's page listen to the tournament's one
 record for as long as they are open, as a board's page does, and are drawn
 again only while they are looked at; a tab is made when it is first opened
-and kept from then on with what was unfolded on it. Their clock moves by the
-minute, and only while the page is looked at (`src/ui/use-minute.ts`): that
-is what opens a waiting button at the tee time.
+and kept from then on with what was unfolded on it — «Match Center», the
+first, like the rest since step 18b («The tournament's page», above). Their
+clock moves by the minute, and only while the page is looked at
+(`src/ui/use-minute.ts`): that is what opens a waiting button at the tee
+time.
 
 **Nothing in a record is taken on trust**, as on a board's page. The match's
 part of an address is only ever compared with the keys the tournament has,
@@ -3611,8 +3623,8 @@ From the top:
 - **«Дасгалжуулагч»**: coaching's first page, in the app (16), from
   which a coach's own page opens (16b).
 - **«Гишүүд»**: the members' list, in the app (17).
-- **«Чансаа ба статистик»**: the ranking, in the app (18); its two other
-  tabs lead on to V1's statistics page for now.
+- **«Чансаа ба статистик»**: the ranking, in the app (18), with a season's
+  eagles and birdies and its figures on its two other tabs (18b).
 - **«Мэдээ»**: the club's news (`news/`), newest first — a picture, a title
   on two lines at most, and the «leaves the app» arrow on a piece that has a
   link, which opens in the in-app browser. With no news it shows V1's own
@@ -5916,11 +5928,10 @@ the hub's «Чансаа ба статистик» row opens it. Until this step
 opened V1's statistics page over the app.
 
 The design's screen 18 has three tabs — «Чансаа», «Eagle · Birdie» and
-«Статистик». This step is the screen's frame and the first of them. The
-two others are one page in V1, its statistics page; until the app has its
-own of them (18b) a press on either opens that page over the app, and a
-screen reader is told that the two lead out: each is announced as a link,
-and «Чансаа» as the tab that is chosen.
+«Статистик». This section is the screen's frame and the first of them.
+The two others — one page in V1, its statistics page — are the next
+section's (18b); until that step a press on either opened V1's page over
+the app.
 
 **Nothing here writes.** The ranking is uploaded by an admin on V1's page;
 the app only reads it. The screen was tried with the data layer replaced,
@@ -5954,7 +5965,7 @@ What is read, where V1 keeps it (`src/data/ranking.ts`), by one hook
 
 | What | Where | When |
 |---|---|---|
-| The moment of the upload | `ranking/updatedAt` | each time the screen comes into sight |
+| The moment of the upload | `ranking/updatedAt` | each time the tab comes into sight: the screen in front, and «Чансаа» the tab chosen |
 | The rows, from the first on: a thousand at most, asked for by key | `ranking/entries` | the same |
 
 Nothing else is asked for: V1 reads `ranking` whole at each visit, and with
@@ -6068,12 +6079,13 @@ The screen's own:
 - **A name takes a second line before it is cut.**
 - **A row the ranking before did not hold says «ШИНЭ»**, as the design
   draws it. V1 marks it with a dot.
-- **The ranking is read again each time the screen comes into sight**, in
+- **The ranking is read again each time its tab comes into sight**, in
   two reads that are bounded (above). V1 reads all of it at each visit.
 
 ### Where it parts from the design (18)
 
-- **«Eagle · Birdie» and «Статистик» lead out to V1** for now (18b).
+- **«Eagle · Birdie» and «Статистик» are not on the canvas**, which
+  draws this tab alone (the next section).
 - **The day is written the app's way**, «5-р сарын 10 · Ням»; the canvas
   has «5-р сар 10 · Даваа», and 10 May 2026 is a Sunday.
 - **Twenty rows to a page.** The canvas draws twelve, as many as its
@@ -6086,6 +6098,10 @@ The screen's own:
 
 
 ### What it was tried on
+
+(As it was tried at this step, when the two other tabs still opened V1's
+page; the next section has their own trial, and the «Чансаа» tab's again
+beside it.)
 
 It was driven in a browser with the data layer replaced, never against the
 club's own ranking: twenty-four stand-in rankings — the design's, 150 rows
@@ -6147,7 +6163,7 @@ notices or of a stand-in picture; 17 a spinner at another point of its turn;
 and 17 the members' long list in a whole-page picture of another length — a
 run's own: taken again, each build gave each length, and two pictures of one
 length were the same picture. None is the step's own. What the pages said,
-read, wrote and opened was the same on both builds in all 636 cases logged.
+read, wrote and opened was the same on both builds in all 624 cases logged.
 Lines of the rule changed on purpose — 265 of them — each made a test fail
 but ten, which give the same answers; and of 128 in the app's model, each
 did but one, which gives the same answers too. And the rule and the model
@@ -6169,9 +6185,317 @@ to its end before it was turned away. Still to be seen on a phone, first:
 the list under a finger with the band standing over it, and how long a
 ranking takes to arrive on a phone's own connection; «Цааш үзэх» down a long
 list; the row of tabs on a narrow phone and with the phone's type set
-larger, where it slides; the two tabs that open V1's page in the in-app
-browser, and the way back from it; and the phone's back button and back
-gesture on the screen.
+larger, where it slides; and the phone's back button and back gesture on
+the screen.
+
+## A season's eagles and birdies, and its figures (18b)
+
+The two other tabs of the ranking's screen (`/club/ranking`): «Eagle ·
+Birdie» and «Статистик». Until this step a press on either opened V1's
+statistics page over the app. Now all three are the app's own: each is
+announced as a tab, and the one looked at as the one chosen.
+
+Both are told of **a season** — a year in which the club has played. One
+season is chosen over both tabs, in a strip of years under the tabs where
+there is more than one.
+
+**Nothing here writes.** The two tabs read the tournaments and nothing
+else. They were tried with the data layer replaced, never against the
+club's own tournaments.
+
+They show what V1's statistics page shows (`src/public-home.js`:
+`renderClubStatsPage`), which draws V1's own model of it
+(`src/club-stats.js`: `seasonYears`, `defaultSeasonYear`, `seasonStats`,
+`championsWall`, `holeStats`). The same is written out in
+`packages/core/src/club-seasons.js`, apart from any screen; V1's page is
+not rewired to it. `scripts/test-club-seasons.mjs` runs V1's model beside
+the shared file — over seasons made of every kind of tournament the app
+knows — and says, wherever the two part on purpose (below), how. Nothing
+of a tournament is worked out there a second time: who won is what the
+tournaments' list reads, the lowest round what a results page reads, a
+card what the score entry reads. The file adds up.
+
+What the screen shows is worked out in `src/ranking/season-model.ts`, with
+tests.
+
+What is read, and when:
+
+| What | Where | When |
+|---|---|---|
+| The tournaments, as the tournaments' list has them (`src/data/tournaments.ts`) | `tournaments` | while one of the two tabs is the one chosen and the screen is in front |
+| The ranking (18) | `ranking/updatedAt`, `ranking/entries` | while «Чансаа» is the one chosen and the screen is in front — until this step, whenever the screen was |
+
+The app asks for the tournaments once and is then told of every change
+for as long as it runs (`tournaments.ts`); the screen is among those it
+tells only while one of the two tabs is looked at. So a stroke entered in
+a tournament moves the figures under the member's eyes; and while
+«Чансаа» is chosen or another page is in front, the screen has no list
+made for it and draws nothing — the app itself goes on being told, as it
+is for the tournaments' list. A tab is drawn when it is first opened and
+then kept as the member left it — how far down it was, how many champions
+had been brought; put aside, it is not drawn again until it is chosen.
+
+While the tournaments are on their way a tab says «Ачаалж байна…», and
+after eight seconds that the network is slow.
+
+### The season
+
+- **The seasons** are the years in which a tournament began, the latest
+  first. A tournament still to come makes its year a season.
+- **The tabs open on** this year where it has a tournament, else on the
+  latest season there is.
+- **The strip** is there where there is more than one season: a row of
+  years, the chosen one filled, sliding sideways where they do not fit. A
+  choice holds for both tabs for as long as that year is still a season;
+  another season is another page, from its top.
+- With one season, or none, there is no strip: each tab's head says the
+  year.
+
+### «Eagle · Birdie»
+
+From the top:
+
+- **«EAGLE 1», «BIRDIE 23»**: how many of each were made in the season.
+- **«Шилдэг нүх»**: the hole with the most of the two together, over all
+  the courses — «12-р нүх», and beside it «PAR 5 · Sky Resort Golf Club ·
+  Birdie 6 · Eagle 1». Of holes level, the one on the course that stands
+  first, and there the lowest number.
+- **A table for each course** a card was kept on, the one with the most
+  cards first: its name, «9 карт · Eagle 1 · Birdie 23», and two nines as
+  a card has them — the holes, their pars, and how many birdies and eagles
+  were made on each, with the nine's total under «OUT» and «IN». A figure
+  is tinted the more the larger it is, the largest of the course's table
+  the strongest; a hole nobody made one on has a dash.
+- **With none made**: «Энэ улиралд eagle, birdie бүртгэгдээгүй байна».
+
+A card is one player's round with a hole in, finished or not, in a
+tournament whose strokes are kept in the app hole by hole, on a course
+whose pars the app holds, that is being played or is over. A Four-Ball's
+cards are its members'; a Scramble's and a Foursome's card is the team's.
+
+### «Статистик»
+
+From the top:
+
+- **«Улирлын тоо баримт»** and the year.
+- **«ТЭМЦЭЭН 5»**, and under it «1 явагдаж байна» while one is being
+  played, else «5 дууссан»; **«ОРОЛЦОГЧ 9»**, each person once however
+  many tournaments they were in; **«ТОЙРОГ 16»**, the rounds finished on
+  a board, and under it «5 матч», the matches decided.
+- **«Шилдэг тойрог»**: the season's lowest round — «66», and beside it
+  «(−6) · Ганболд / Тэмүүлэн · R1 · Scramble Day», with «өөр 2 тойрог
+  тэнцсэн» where other rounds are level on it. A press opens that
+  tournament's results.
+- **The formats** the season has, each with its count: «STROKE PLAY · 3»,
+  «STABLEFORD · 1», «БАГИЙН ТЭМЦЭЭН · 2», «RYDER CUP · 1», «MATCH PLAY ·
+  1».
+- **«Аваргууд»** and how many: the tournaments that are over and have
+  somebody to name, the latest first. A row is the tournament's mark — a
+  cup where it has none a phone can draw —, its name, «8-р сарын 21–22 ·
+  Sky Resort Golf Club», and the line its own row has in the tournaments'
+  list: «Ялагч» with the name and the score, a line for each division, a
+  cup's two sides and their points, and who took it where a playoff
+  settled it; for a draw of singles, «Байрлал» and whoever stands first.
+  The member's own name carries «ТА». A row opens the tournament's page.
+- **«Цааш үзэх (12)»** under the twentieth champion: twenty more.
+- **With nobody to name yet**: «Энэ улиралд аварга тодроогүй байна» under
+  the figures. **With no tournament in the season**: «Энэ улиралд тэмцээн
+  болоогүй байна».
+
+A champion's row and the lowest round open their pages under the «Тоглох»
+tab, where those pages live, as a notice opens them: back from either
+leads to that tab's list, and the statistics are still open under «Клуб»,
+as they were left. A row whose tournament is kept under a key no address
+can hold says who won and opens nothing.
+
+### Where they part from V1's page
+
+Nine are the shared rule's own (the head of
+`packages/core/src/club-seasons.js`), each with a test that runs V1's
+model beside it:
+
+- **A season is the year of a tournament's first day, read as the list
+  reads a day.** A first day that is no day puts a tournament in no
+  season: the list reads such a tournament as still to come, whatever it
+  holds. V1 takes the first four letters, wherever they are a number over
+  1900.
+- **A tournament still to come counts as a tournament, under its format,
+  and so do the people entered in it — and nothing else of it does**,
+  whatever cards and matches were left on its record: it has no results on
+  its own page either. V1 counts the rounds and the birdies it finds
+  there, and names the lowest round.
+- **Which results a tournament has is the list's choice**, so a champion's
+  row names what the tournament's own row names: match play with nothing
+  drawn has the board its record holds. V1 goes by the format alone, and
+  names nobody for it.
+- **A person is counted once.** A team's member is counted by the line the
+  field holds for them. V1 counts a member of a team by their key besides,
+  so a guest in a team, and a member whose line carries an id other than
+  its key, are two people there.
+- **Of rounds level on the lowest score the earliest is named** — in the
+  tournament that began first, the earlier round, the line that stands
+  first on its board. V1 names the first it meets, in whatever order it
+  was handed the tournaments.
+- **Eagles and birdies are counted in one place**, over every card with a
+  hole in. V1 counts them a second time for its season's tiles, over the
+  finished rounds of the lines that stand on a board, and the two counts
+  part wherever a round is unfinished or a Four-Ball's members hold the
+  cards.
+- **A course is the registry's own record** — the one whose pars the cards
+  were read against — under the registry's name for it, and one nobody
+  has a card on is left out. V1 names it by the record's first word for
+  it, and keeps a course with no card.
+- **The totals over the courses and the best hole of them all** are worked
+  out by the rule. V1 leaves both to its page.
+- **What stands level is put in order by the letters' own numbers**, the
+  same on every phone. V1 asks the browser, which orders by the language
+  it is set to.
+
+The pages' own (`src/ranking/season-model.ts`):
+
+- **Two tabs of one screen, with one season chosen over both.** V1 has one
+  page.
+- **The champions are one season's, twenty at a time.** V1 lists every
+  year's on one page.
+- **A champion's line is the line the tournament's own row has in the
+  list**, with the member's own name marked on it.
+- **The lowest round stands once**, as a row that opens that tournament's
+  results; V1 has it in a tile and again as a line under the tiles. How
+  many other rounds are level on it is said in words — «өөр 2 тойрог
+  тэнцсэн» — where V1's tile writes «(+2)» after the name.
+- **A course's eagles and birdies stand in a table of two nines over
+  their pars**, each nine with its total, as a card has them, in place of
+  V1's cells and their legend. Each figure is tinted by itself; V1 tints
+  a hole once, by the two together.
+- **The best hole says its par too**, and writes out what was made on
+  it: «Birdie 6 · Eagle 1», where V1 writes «6 + E1».
+- **«Статистик» does not say the eagles and birdies again**: they are the
+  other tab's.
+- **The figures follow the play**: the tournaments are watched while a tab
+  is looked at. V1's page reads them once, when it is opened.
+- **A count has its thousands apart** wherever it stands, and a cell of a
+  table holds four letters at most: beyond 9,999 it is written in
+  thousands and in millions, «12k», «3M».
+
+And two of the reading itself (`packages/core/src/tournament-record.js`),
+which hold for every tournament screen of the app. **A tournament's first
+day and its last are held to a short word** — sixty-four letters at most,
+where a day is ten — because a day is read again every time tournaments
+are put in order or a season is counted; a longer word there is read as no
+day. And **the member a line was saved for**, on a board from before
+scores were kept in the app, **is held to a key**, like every other place
+that names a member: a season counts its people by it.
+
+### Where they part from the design (18)
+
+The canvas draws the «Чансаа» tab alone. These two are made of what the
+app's other screens are made of: figures under their captions as a
+tournament's results have them (08), who won as the tournaments' list
+says it (03b), a table as a card has one (12), the seasons as the filters
+of the «Тоглох» tab. Whether they should look otherwise is asked in
+`TASKS.md`.
+
+### What they were tried on
+
+They were driven in a browser with the data layer replaced, never against
+the club's own tournaments: thirteen stand-in sets of tournaments — a season
+as a club has one, fifteen tournaments of this year with three of the year
+before, two of the year before that and one with no day: a cup played out,
+the member's own win, a Scramble the member's team won, three level in
+front, a Four-Ball with each member on a card of their own, a draw of
+singles with two level on top, names too long for a line and two rounds
+level on the year's lowest, a day with two eagles on one par five, a mark
+the phone cannot draw, a key no address can hold, one over with nobody on
+its board and one still to come; the same with twelve more champions than a
+page holds; the same with a season for every year since 2014 and one whose
+year was mistyped; a thousand cards on one course and a hundred and twenty
+on the other; one season alone; a season of pars; one with nothing over yet;
+the four that the tournaments' own screens were tried on — the design's, the
+odd cases, only what is over, the cups; no tournament at all; and a database
+that never answers — seven viewers — the member the design draws, whose name
+three champions' rows carry: a win of their own, their team's, and a draw
+they stand level on top of; the same as an admin; and five whose name no row
+carries: a member who played in none of it, one with a nickname alone, one
+whose record holds no word where its names should stand, and two whose given
+names the season has as somebody else's — and three clocks: the middle of
+May with most of the season ahead, late October with all of it over but one,
+and the second day of the next year. 78 states a width — 30 of «Статистик»,
+19 of «Eagle · Birdie», 6 of the season chosen, 8 of the tabs, 9 of the ways
+in and out and 6 of a change while the member looks — at 390, 360 and 320
+points in both languages: 468 states, 996 pictures. The three widths agree,
+state by state, on every word of the two tabs, every address and on what was
+read, and the two languages on all of it but the words — but that a picture
+of the hub's stand-in news that is not there was asked for once or twice, as
+the browser pleases, and that the tournament's page and the results a row
+opens lay their rounds out under the name on the narrowest phone, as their
+own steps made them. Among them: each set as each tab shows it; the seasons
+of two sets chosen one by one, and the earliest and the mistyped one of
+fourteen, in a strip that slides; a season chosen held over both tabs and
+through «Чансаа», let go of when it stops being a season, and the strip
+coming when a second season does; another season opened from its top with
+its first twenty champions; «Цааш үзэх» to the twenty-fifth; the year
+turned, where the tabs open on the latest season there is; tournaments that
+never come, with «Ачаалж байна…» and then the line about a slow network, and
+the wait said again from its start on the way back; the three tabs pressed,
+and reached with the Tab key; what each tab reads only while it is the one
+looked at — the ranking not read again on «Статистик» and read again on the
+way back, the tournaments watched on a season tab alone and one list made of
+them; a tab kept as it was left, twenty-five champions brought and still
+there after each of the other tabs; the two tabs with a ranking refused and
+with none uploaded; the hub's row, the arrow back, the address alone; a
+champion's row and the lowest round each opening its page, back from each,
+and the «Клуб» tab after each, the statistics as they were left; the row
+whose key no address can hold, which is no link where the twelve others are;
+another tab of the app and back, with the tournaments changed in between;
+and a change while the member looks — more champions, every tournament gone,
+the first one come — and while another tab is looked at, which draws nothing
+until the tab is chosen. Nothing was written. Before and after, the screens
+around them — the «Чансаа» tab of the same screen, with its page, what it
+reads, its pages and its ways in and out, at 390 and 320 points and in
+English, and its thousand rows; a tournament's page tab by tab, the
+tournaments' lists, the Match Center and a match's page, the scorecard and a
+flight's page of every kind of tournament, at 390 and 320 points; the
+results, which the season's lowest round opens, at the same two widths; the
+hub in each set of orders and as four other members; a game's page, the
+wizard that makes a game and the one that edits it, the step before joining,
+Account with its two sheets, the notices, the lists and the home screen, at
+three widths and five of them in English — were pictured on the build before
+this step and on the final one, 1,614 pairs: 1,582 the same; 29 with the
+bottom bar a shade off, a faint band at the foot of a whole-page picture;
+and 3 with a few pixels of the red badge on Account's row of notices or of
+the corners of a stand-in picture on the hub — a run's own: taken three
+times more on each build, the badge came out each way on each, and the hub's
+picture the same on both every time. None is the step's own. What the pages
+said, read, wrote and opened was the same on both builds in all 798 cases
+logged. The presses on the two other tabs were left out of the «Чансаа»
+tab's pictures: they led to V1 before, and are the app's own now. Lines of
+the rule changed on purpose — 203 of them — each made a test fail but two,
+which give the same answers; and of 324 in the app's model, each did but
+five, which give the same answers too. And the rule and the model were
+handed the tournaments and the member's record with one place after another
+replaced by what it should not hold — a word, a number, a list, nothing, a
+record of the wrong kind, a name every object answers to, a word of a
+million letters — from five beginnings, a summer with a tournament being
+played, the winter after with all of it over, thirteen seasons of one small
+tournament each, one tournament nobody has entered with nobody signed in,
+and a field of three hundred with a draw of sixty-four, and then each of the
+rule's and the model's functions by itself: 257,886 readings in the last
+pass, none stopped, none ran without an end, and nothing was found to set
+right. The script that does this was held to account too: of 52 faults
+planted in the rule and the model, one at a time, it noticed 51, and the
+other is answered by the app's reading before the rule is handed anything.
+Three things came to light on the way and were set right: a tournament's
+day, which is read again every time tournaments are put in order, is held to
+a short word now; the count over the champions and the one on «Цааш үзэх»
+stood without their thousands apart — each of the two with a test; and a
+tournament's page let go of its first tab the first time the member left it,
+seen in a browser on the build before and on the final one. Still to be seen
+on a phone, first: the strip of seasons and the row of tabs under a finger,
+and with the phone's type set larger; a course's table on a narrow phone;
+how long the tournaments take to arrive on a phone's own connection; whether
+a screen reader says which tab is the one chosen, which the browser's build
+does not pass on; and the phone's back button and back gesture from a
+tournament's page opened here.
 
 ## Account (22)
 
@@ -6575,9 +6899,14 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   It was driven in a browser with the data layer replaced — a stand-in
   that keeps the moment of an upload and its rows, and answers, refuses
   or keeps silent as it is told; what it was tried on, and what a phone
-  still has to show first, is listed at the end of «The ranking». Its
-  two other tabs, «Eagle · Birdie» and «Статистик», open V1's page
-  until the app has its own (18b). The club's real ranking was not read
+  still has to show first, is listed at the end of «The ranking». The
+  club's real ranking was not read from here.
+- **A season's two tabs have read no real tournament, and were not tried
+  on a phone.** They were driven in a browser with the data layer
+  replaced — stand-in lists of tournaments, told to the screen as the
+  database would tell them; what they were tried on, and what a phone
+  still has to show first, is listed at the end of «A season's eagles and
+  birdies, and its figures». The club's real tournaments were not read
   from here.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,
   for scoring with no signal. The JS SDK is what runs in Expo Go with no

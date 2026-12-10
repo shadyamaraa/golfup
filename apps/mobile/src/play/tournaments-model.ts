@@ -143,7 +143,8 @@ export function rowLine(tn: Tournament, state: State, t: T, lang: Lang = 'mn'): 
 
 type Entry = { name?: unknown; total?: unknown; thru?: unknown; posLabel?: unknown; rank?: number; memberIds?: unknown };
 type Side = { name: unknown; points: number };
-type Result =
+/** What a tournament's row is about, as the shared rule reads it (tournament-list.js: tnResult). */
+export type Result =
   | { kind: 'cup'; a: Side; b: Side; ahead: 'a' | 'b' | null }
   | { kind: 'board'; points: boolean; segments: { division: string | null; won: Entry[]; total: unknown }[] };
 
@@ -157,7 +158,16 @@ type Result =
  * playoff settled says who took it, for its points stay level.
  */
 export function rowResults(tn: Tournament, state: State, viewer: Viewer, t: T, keys: string[] = userNameKeys(viewer)): (BoardLine | CupLine)[] {
-  const r = tnResult(tn, state) as Result | null;
+  return resultLines(tnResult(tn, state) as Result | null, state, viewer, t, keys);
+}
+
+/**
+ * The same lines from a reading that is already made: a tournament's row
+ * (rowResults), and a season's champions, which the statistics read once for
+ * a whole season (src/ranking/season-model.ts). `keys`: the spellings of the
+ * member's name a line with no id is matched by.
+ */
+export function resultLines(r: Result | null, state: State, viewer: { id: string } | null | undefined, t: T, keys: string[]): (BoardLine | CupLine)[] {
   if (!r) return [];
   const lead = t(state === 'final' ? 'tnWinner' : 'tnLeading');
   if (r.kind === 'cup') {

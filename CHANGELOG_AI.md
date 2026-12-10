@@ -1,5 +1,118 @@
 # CHANGELOG_AI.md
 
+## 2026-12-10 (V2: a season's eagles and birdies and its figures, 18b)
+
+The two other tabs of the ranking's screen (`/club/ranking`, under the
+«Клуб» tab) are the V2 app's own now. «Eagle · Birdie»: how many of each
+were made in a season, the hole with the most, and a table for every
+course they fell on, hole by hole. «Статистик»: a season's tournaments,
+its people, its rounds and matches, its lowest round, its formats and its
+champions, twenty at a time. One season is chosen over both, in a strip of
+years. Until now a press on either tab opened V1's statistics page over
+the app. **The two tabs only read** — the tournaments, and nothing else —
+and the figures follow the play while a tab is looked at. The club's real
+tournaments were not read while they were built.
+
+- **`packages/core/src/club-seasons.js`, new** — what V1's model of its
+  statistics page does (`src/club-stats.js`: `seasonYears`,
+  `defaultSeasonYear`, `seasonStats`, `championsWall`, `holeStats`, which
+  `src/public-home.js` draws), apart from any screen: the seasons there
+  are (`seasons`), the one a page opens on (`seasonNow`), the season a
+  tournament belongs to (`seasonOf`), one season in numbers with its
+  champions (`season`), and where its eagles and birdies fell
+  (`seasonHoles`). It works nothing out of a tournament a second time —
+  who won is the tournaments' list's reading, the lowest round a results
+  page's, a card the score entry's — and adds up. **V1's page is not
+  rewired** and behaves as before.
+- **`scripts/test-club-seasons.mjs`, new**, 30 tests, in `test:mp`: it
+  runs V1's model beside the shared file, over seasons made of every kind
+  of tournament the app knows, and shows each place where the file parts
+  from V1.
+- **Where the shared rule parts from V1's model, on purpose** (the head of
+  the file names the nine): a season is the year of a tournament's first
+  day as the tournaments' list reads a day, and a first day that is no day
+  puts a tournament in no season; of a tournament still to come, itself,
+  its format and the people entered are counted and nothing else; which
+  results a tournament has is the list's choice, so a champion's row names
+  what the tournament's own row names; a person is counted once; of rounds
+  level on the lowest the earliest is named; eagles and birdies are
+  counted in one place, over every card with a hole in; a course is the
+  registry's own record, and one nobody has a card on is left out; the
+  totals over the courses and the best hole of them all are the rule's;
+  and what stands level is ordered by the letters' own numbers, the same
+  on every phone.
+- **`packages/core/src/tournament-record.js`** (V2's reading of a
+  tournament; V1 does not go through it): a tournament's first day and its
+  last are held to a short word, sixty-four letters at most where a day is
+  ten — a day is read again every time tournaments are put in order or a
+  season is counted — and the member a line was saved for, on a board from
+  before scores were kept in the app, is held to a key.
+  `scripts/test-tournament-record.mjs` says both, and hands each of its
+  records with one place wrong to the season's rule besides.
+- **In the app** (`apps/mobile`): `src/ranking/season-model.ts`, new —
+  which season is shown, the two pages' figures, rows, tables and tints,
+  and what a screen reader is told, worked out from the tournaments, the
+  viewer and the clock alone; 24 tests. `season-views.tsx` and
+  `season-parts.tsx`, new — the two tabs, and the strip of years, the
+  figures, the lowest round, the champions' rows and the courses' tables
+  that they are drawn from. `ranking-screen.tsx`: three tabs of one
+  screen, each drawn when it is first opened and then kept as the member
+  left it; the tournaments are watched only while one of the season's two
+  is the tab chosen and the screen is in front. `use-ranking.ts`: the
+  ranking is read while «Чансаа» is the tab chosen, where it was read
+  whenever the screen was in front. `ranking-model.ts`,
+  `ranking-parts.tsx`: every tab is a tab (`STATS_PAGE` is gone).
+  `src/play/tournaments-model.ts`, `tournament-list.tsx`: the lines that
+  say who leads or who won (`resultLines`, `ResultLine`) are handed out,
+  so a champion's row says it as the tournament's own row does; the list
+  itself is as it was. `src/i18n/index.ts`: the two tabs' words, in
+  Mongolian and English — five of V1's keys with V1's words, and nine of
+  the app's own.
+- **`src/play/tournament-screen.tsx`, set right on the way**: a
+  tournament's page let go of its first tab the first time the member
+  left it, and drew it anew when they came back, while every tab they had
+  chosen was kept as it was left. The first is kept like the rest now.
+- **Checked**: `npm run test:mp` (1537 tests) and the app's `npm test`
+  (910), `tsc`, lint, V1's build and the Android bundle. Lines of the rule
+  changed on purpose, one at a time: the tests caught 201 of 203, and the
+  other two give the same answers; of the app's model, 319 of 324, the other
+  five the same. Driven in a browser with stand-in data only, never against
+  the club's tournaments: thirteen sets of tournaments as seven viewers, at
+  three clocks; 468 states at 390, 360 and 320 points wide, in Mongolian and
+  English, 996 pictures, the three widths agreeing state by state on every
+  word of the two tabs, every address and every read, and the two languages
+  on all but the words. Before and after, 1,614 pairs of pictures of the
+  screens around them — the «Чансаа» tab of the same screen, a tournament's
+  page tab by tab, the tournaments' lists, the Match Center and a match's
+  page, the scorecard, the flights and the results, the hub in each set of
+  orders and as four other members, a game's page, the two wizards, the step
+  before joining, Account with its two sheets, the notices, the lists and
+  the home screen: 1,582 the same; 29 with the bottom bar a shade off; and 3
+  with a few pixels of the red badge on Account's row of notices or of a
+  stand-in picture's corners, which are a run's own — taken three times more
+  on each build, the badge came out each way on each, and the hub's picture
+  the same on both every time. None is the step's own, and what the pages
+  said, read, wrote and opened was the same on both builds in all 798 cases
+  logged. And the rule and the model went through the tournaments and the
+  member's record with one place wrong — from five beginnings, then function
+  by function — 257,886 readings in the last pass: none stopped, none ran
+  without an end, and nothing was found to set right; of 52 faults planted
+  in the rule and the model, the script that does this noticed 51, and the
+  other is answered by the app's reading before the rule is handed anything.
+  Three things that came to light on the way were set right: a tournament's
+  day is held to a short word, and a count has its thousands apart, each
+  with a test; and a tournament's page keeps its first tab, seen in a
+  browser on the build before and on the final one.
+- **A count set right**: the ranking's entry below, and the README with it,
+  said that step's pages were the same on both builds in 636 cases logged.
+  There were 624 — nine of the count held nothing, and three were a run's
+  own lines, not a page's.
+- **Not done**: seen on a phone; a real tournament read; the season's
+  eagles and birdies on the home screen, which V1's has; the questions in
+  `TASKS.md` — among them whether a team's round should stand beside a
+  single player's as the lowest of a season, and what a season before
+  scores were kept should say where it cannot know.
+
 ## 2026-12-10 (V2: the ranking, 18)
 
 The hub's «Чансаа ба статистик» row opens the V2 app's own screen now
@@ -77,7 +190,7 @@ The club's real ranking was not read while it was built.
   of another length, which is a run's own — taken again, each build gave
   each length, and two pictures of one length were the same picture. None is
   the step's own, and what the pages said, read, wrote and opened was the
-  same on both builds in all 636 cases logged. And the rule and the model
+  same on both builds in all 624 cases logged. And the rule and the model
   went through the ranking and the member's record with one place wrong —
   from five beginnings, then function by function — 875,464 readings in the
   last pass: none stopped, none ran without an end, and nothing was found to
@@ -88,7 +201,8 @@ The club's real ranking was not read while it was built.
   they stood, where a row's are read as far as they are words; and a word of
   any length was read to its end before it was turned away.
 - **Not done**: seen on a phone; a real ranking read; the «Eagle ·
-  Birdie» and «Статистик» tabs (18b); an upload that names the member, so
+  Birdie» and «Статистик» tabs (18b: the entry above); an upload that
+  names the member, so
   that a row is a member's and not a name's; the first ten of the ranking
   on the home screen, which V1's has; a pull to read the ranking again.
 

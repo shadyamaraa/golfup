@@ -23,19 +23,15 @@ import type { T } from '../play/list-model.ts';
 export type RankTab = 'ranking' | 'holes' | 'stats';
 
 /**
- * The screen's tabs in their order (design canvas, 18). `own`: the app has
- * the tab's page. The two that are not its own yet — the eagles and birdies
- * hole by hole, the season's figures — are one page in V1 (STATS_PAGE),
- * which a press on either opens.
+ * The screen's tabs in their order (design canvas, 18): the club's ranking,
+ * and the two that are told of a season — where its eagles and birdies
+ * fell, and its figures and champions (src/ranking/season-model.ts).
  */
-export const RANK_TABS: { key: RankTab; label: Key; own: boolean }[] = [
-  { key: 'ranking', label: 'rankingTitle', own: true },
-  { key: 'holes', label: 'pubHoles', own: false },
-  { key: 'stats', label: 'statsTab', own: false },
+export const RANK_TABS: { key: RankTab; label: Key }[] = [
+  { key: 'ranking', label: 'rankingTitle' },
+  { key: 'holes', label: 'pubHoles' },
+  { key: 'stats', label: 'statsTab' },
 ];
-
-/** V1's page for the tabs the app does not have its own of yet. */
-export const STATS_PAGE = '/stats';
 
 // ---- The ranking ----
 

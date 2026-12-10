@@ -932,6 +932,23 @@ const mn = {
   pubHoles: 'Eagle · Birdie',
   rkName: 'Нэр',
   rkNew: 'Шинэ',
+  // The season's two tabs of the ranking's screen (18): «Eagle · Birdie» and «Статистик». The first five are V1's keys
+  // and words; the rest are the app's own. (V1 says «Дууссан тэмцээн алга» where a season has no champion; here a tile
+  // over that line counts the tournaments that are over, champion or none.)
+  pubSeasonStats: 'Улирлын тоо баримт',
+  pubChampions: 'Аваргууд',
+  pubNoSeason: 'Энэ улиралд тэмцээн болоогүй байна',
+  statParticipants: 'Оролцогч',
+  pubHoleNone: 'Энэ улиралд eagle, birdie бүртгэгдээгүй байна',
+  statNoChampions: 'Энэ улиралд аварга тодроогүй байна',
+  statSeason: 'Улирал',
+  statCardsN: '{n} карт',
+  statCardOne: '1 карт',
+  statLiveN: '{n} явагдаж байна',
+  statFinishedN: '{n} дууссан',
+  statTiedRoundOne: 'өөр 1 тойрог тэнцсэн',
+  statTiedRoundsN: 'өөр {n} тойрог тэнцсэн',
+  statTeamEvents: 'Багийн тэмцээн',
   loading: 'Ачаалж байна…',
 };
 
@@ -1830,6 +1847,20 @@ const en: Dict = {
   pubHoles: 'Eagle · Birdie',
   rkName: 'Name',
   rkNew: 'New',
+  pubSeasonStats: 'Season in numbers',
+  pubChampions: 'Champions',
+  pubNoSeason: 'No tournaments this season yet',
+  statParticipants: 'Players',
+  pubHoleNone: 'No eagles or birdies recorded this season yet',
+  statNoChampions: 'No champions this season yet',
+  statSeason: 'Season',
+  statCardsN: '{n} cards',
+  statCardOne: '1 card',
+  statLiveN: '{n} live',
+  statFinishedN: '{n} finished',
+  statTiedRoundOne: '1 more round tied',
+  statTiedRoundsN: '{n} more rounds tied',
+  statTeamEvents: 'Team events',
   loading: 'Loading…',
 };
 

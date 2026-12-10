@@ -1,8 +1,9 @@
 // The pieces the ranking's screen (18 · Чансаа ба статистик) is drawn from,
-// sized as the design canvas draws them: the row of tabs, the line that
-// says when the ranking was uploaded, the member's own place on the yellow
-// band, and the list — a place, a name, points, and how the row moved since
-// the ranking before.
+// sized as the design canvas draws them: the row of tabs, and for the
+// «Чансаа» tab the line that says when the ranking was uploaded, the
+// member's own place on the yellow band, and the list — a place, a name,
+// points, and how the row moved since the ranking before. The two other
+// tabs' pieces are src/ranking/season-parts.tsx.
 import { memo, useCallback, useEffect, useRef, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -33,8 +34,6 @@ const pointsWidthOf = (letters: number) => Math.max(POINTS_WIDTH, letters * 9 + 
  * While their names fit they share the row's width, as the design draws
  * them; where they do not — large type on a narrow phone — no name is cut
  * short: the row slides sideways, and brings the chosen one into sight.
- * A tab the app has no page of its own for yet leads out to V1's, and says
- * so to a screen reader.
  */
 export function RankTabs({ tab, onChoose }: { tab: RankTab; onChoose: (tab: RankTab) => void }) {
   const still = useStill();
@@ -59,10 +58,9 @@ export function RankTabs({ tab, onChoose }: { tab: RankTab; onChoose: (tab: Rank
         onLayout={(e) => { size.current.row = e.nativeEvent.layout.width; show(tab, false); }}
         onContentSizeChange={(all) => { size.current.all = all; show(tab, false); }}
       >
-        {RANK_TABS.map(({ key, label, own }) => (
+        {RANK_TABS.map(({ key, label }) => (
           <Pressable
-            key={key} onPress={() => onChoose(key)} style={s.tab}
-            {...(own ? { accessibilityRole: 'tab' as const, accessibilityState: { selected: tab === key } } : { accessibilityRole: 'link' as const })}
+            key={key} onPress={() => onChoose(key)} style={s.tab} accessibilityRole="tab" accessibilityState={{ selected: tab === key }}
             onLayout={(e) => { spots.current[key] = { x: e.nativeEvent.layout.x, width: e.nativeEvent.layout.width }; }}
           >
             <Text style={[s.tabText, tab === key && { color: color.ink }]} numberOfLines={1}>{t(label).toUpperCase()}</Text>

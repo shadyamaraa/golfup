@@ -206,16 +206,17 @@ Everything is in `docs/course-map.md`.
   (`/book-lesson/[coach]/[slot]`, `/move-lesson/[coach]/[slot]`), a
   program's own page (`/club/coaching/p/[coach]/[id]`) and the step that
   asks to join it (`/join-program/[coach]/[id]`), the members' list
-  (`/club/members`), the club's ranking (`/club/ranking`, read only),
-  Account and the member's notices
+  (`/club/members`), the club's ranking, with a season's eagles and
+  birdies and its figures on the same screen's two other tabs
+  (`/club/ranking`, read only), Account and the member's notices
   (`/account/notices`). The other formats' score entry and cards, the
   printable cards, what a tournament's page leads to (a flight's sheet to
   print, the results as a sheet to print and a picture), what coaching
   leads on to (a coach's desk, with the form that makes a program), and
   everything the hub and Account lead to but the menu, the member's
-  orders, coaching, the members' list, the ranking and the notices (the
-  statistics, which the ranking's two other tabs lead to, the profile and
-  its form, the admin console) still open V1's page — the table is in
+  orders, coaching, the members' list, the ranking with its statistics
+  and the notices (the profile and its form, the admin console) still
+  open V1's page — the table is in
   `apps/mobile/README.md`.
 - Who is in a game is one set of rules, `packages/core/src/game-roster.js`:
   a joiner takes the first flight with room, else the end of the waiting
@@ -685,8 +686,35 @@ Everything is in `docs/course-map.md`.
   own row is found, by name — a name is not a member, and an upload that
   names the member is asked for in `TASKS.md`. The screen only reads, at
   each visit; the club's real ranking was not read while it was built.
-  Its two other tabs, «Eagle · Birdie» and «Статистик», open V1's
-  statistics page until the app has its own (18b).
+  Its two other tabs, «Eagle · Birdie» and «Статистик», are the next
+  entry's.
+- A season of the club in numbers goes, in V2, by
+  `packages/core/src/club-seasons.js`: which years the club has played
+  tournaments in and which of them a page opens on; one season's
+  tournaments, the people in them, the rounds finished and the matches
+  decided, its lowest round, its formats and who won what in it; and
+  where its eagles and birdies fell, course by course and hole by hole —
+  V1's model of its statistics page (`src/club-stats.js`: `seasonYears`,
+  `defaultSeasonYear`, `seasonStats`, `championsWall`, `holeStats`, which
+  `src/public-home.js` draws), written out apart from any screen. V1's
+  page still runs on its own model: change one, change the other —
+  `scripts/test-club-seasons.mjs` runs V1's model beside the file. The
+  file works nothing out of a tournament a second time: who won is the
+  tournaments' list's reading, the lowest round a results page's, a card
+  the score entry's; it adds up. V2 parts from V1 on purpose in nine
+  places, which the head of the file names (`apps/mobile/README.md`, «A
+  season's eagles and birdies, and its figures», has them with the
+  screens' own): among them, a season is the year of a tournament's
+  first day as the list reads a day; of a tournament still to come only
+  itself, its format and its people are counted; a person is counted
+  once; of rounds level on the lowest the earliest is named; eagles and
+  birdies are counted in one place, over every card with a hole in; and
+  what stands level is ordered the same on every phone. The two tabs of
+  the ranking's screen that show it only read, and are told of every
+  change while one of them is looked at; the club's real tournaments
+  were not read while they were built. With this step V2's reading of a
+  tournament holds its first day and its last to a short word, and the
+  member a saved line names to a key (`tournament-record.js`).
 - A member's food orders in V2 go by
   `packages/core/src/member-orders.js`: whose an order is and the order
   they come in, an order as far as it can be read, where it stands and

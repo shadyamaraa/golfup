@@ -133,7 +133,7 @@ function Row({ row, first = false, onOpen }: { row: TournamentRow; first?: boole
         <View style={s.mark}><Tag label={t(mark.key)} tone={mark.tone} /></View>
       </View>
       {row.line ? <Text style={s.line} numberOfLines={2}>{row.line}</Text> : null}
-      {row.results.map((line, i) => (line.kind === 'cup' ? <Cup key={i} line={line} /> : <Board key={i} line={line} />))}
+      {row.results.map((line, i) => <ResultLine key={i} line={line} />)}
       {row.mine && <Mine line={row.mine} />}
     </Pressable>
   );
@@ -142,6 +142,11 @@ function Row({ row, first = false, onOpen }: { row: TournamentRow; first?: boole
 /** «ТА»: the mark on the member's own name — here, and on a tournament's board (06). */
 export function You() {
   return <View style={s.you}><Text style={s.youText}>{t('you').toUpperCase()}</Text></View>;
+}
+
+/** Who leads or who won, as a tournament's row says it — here, and among a season's champions (18). */
+export function ResultLine({ line }: { line: BoardLine | CupLine }) {
+  return line.kind === 'cup' ? <Cup line={line} /> : <Board line={line} />;
 }
 
 // A result is its caption and what the caption is about, on one line where
