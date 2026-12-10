@@ -29,17 +29,21 @@ export function TopBar({ title, onBack, backOff = false }: { title: string; onBa
   );
 }
 
-/** «Хоол хайх…»: what is typed looks through every dish, whatever category is open. */
-export function SearchField({ value, onChange, onFocus, onBlur }: {
-  value: string; onChange: (text: string) => void; onFocus: () => void; onBlur: () => void;
+/**
+ * «Хоол хайх…»: what is typed looks through every dish, whatever category is
+ * open. Another list gives the field its own words: what stands in it while
+ * it is empty (`placeholder`), and what a screen reader calls it (`label`).
+ */
+export function SearchField({ value, onChange, onFocus, onBlur, placeholder, label }: {
+  value: string; onChange: (text: string) => void; onFocus?: () => void; onBlur?: () => void; placeholder?: string; label?: string;
 }) {
-  const words = t('foodSearch');
+  const words = placeholder ?? t('foodSearch');
   return (
     <View style={s.search}>
       <SearchIcon color={color.muted} />
       <TextInput
         style={s.searchInput} value={value} onChangeText={onChange} onFocus={onFocus} onBlur={onBlur}
-        placeholder={words} placeholderTextColor={color.muted} accessibilityLabel={words.replace(/…$/, '')}
+        placeholder={words} placeholderTextColor={color.muted} accessibilityLabel={label ?? words.replace(/…$/, '')}
         autoCorrect={false} autoCapitalize="none" returnKeyType="search" maxLength={60}
       />
       {value ? <IconButton label={t('clear')} onPress={() => onChange('')}><CloseIcon size={16} color={color.muted} /></IconButton> : null}

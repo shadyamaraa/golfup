@@ -1,5 +1,122 @@
 # CHANGELOG_AI.md
 
+## 2026-12-10 (V2: the members' list, 17)
+
+The hub's «Гишүүд» row opens the V2 app's own list now (`/club/members`,
+under the «Клуб» tab): everyone in the club by name, a tab for each
+circle with how many it holds, a search over every member, the star that
+follows a member, and a panel for one member — who they are, and their
+bank details with «Хуулах». Until now the row opened V1's page over the
+app. **One press writes, and it is real**: the star follows a member, or
+stops, in the database V1 uses. No real member was read, followed or
+unfollowed while it was built.
+
+- **`packages/core/src/member-list.js`, new** — what V1's page and its two
+  dialogs do (`src/app.js`: `renderUsersList`, `showUserDetailsModal`,
+  `showBankDetailsModal`, `MN_BANKS`, `bankLabel`, `communityLabel`,
+  `followBtn`; `src/store.js`: `loadAllUsers`, `followUser`,
+  `unfollowUser`), apart from any screen: who is listed (`soundMembers`),
+  the circles (`soundCircles`, `circleTabs`, `membersIn`, `circleNames`),
+  a member's Handicap Index® as GHIN® gave it (`memberIndexes`), a bank's
+  name and a member's bank details as they are shown and copied (`BANKS`,
+  `bankLabel`, `soundBank`, `noBank`, `bothText`), and what a follow
+  writes (`followWrites`). **V1's page and store are not rewired** and
+  behave as before.
+- **`scripts/test-member-list.mjs`, new**, 24 tests, in `test:mp`: it
+  keeps V1's own lines as they stood on 2026-12-10 and holds the shared
+  file to them — who is listed, the circles a viewer is shown and their
+  counts, a circle's name, the banks' names in both languages, what is
+  copied, and the two places a follow writes — and then shows each place
+  where the file parts from V1. Its first test reads V1's two files and
+  fails when one of those lines is no longer in them.
+- **Where the shared rule parts from V1's page, on purpose** (the head of
+  the file names the nine): a record is read as far as it can be, each
+  name on one line of sixty letters at most and never cut in the middle
+  of a letter; a member is listed under the key the record is kept at; a
+  record with no name is nobody to list; five thousand members at most; a
+  circle is read as far as it can be; an account number and an IBAN are
+  shown whole or not at all, and not where one holds a sign that is not
+  seen, a letter of a script written from the right or a letter written
+  in two halves; what is copied is what is shown; following is one write
+  to both places; and a Handicap Index® is read only as GHIN® writes one,
+  none beyond fifty-four.
+- **In the app** (`apps/mobile`): `src/members/members-model.ts`, new —
+  the list's rows, their order, the tabs, what a search finds and a
+  member's panel, worked out from what was read and the viewer alone; 21
+  tests. `use-members.ts`, new — what the list reads and when.
+  `members-screen.tsx` and `members-parts.tsx`, new — the screen, and the
+  tabs, the head of the columns, a member's row and the panel that it is
+  drawn from. One route: `src/app/(tabs)/club/members.tsx`.
+  `src/data/members.ts`: the public list as the database hands it over,
+  kept ten minutes (`loadDirectoryRaw`; the picker's `loadDirectory` is
+  the same read), one member's bank details, three places read by
+  themselves and nothing kept (`loadBank`), and a follow as one write to
+  both places (`follow`, `unfollow` — **the game page's star writes that
+  way too now**). `src/data/ghin.ts`: every member's index, for a viewer
+  who is shown GHIN® (`loadGhinIndexes`). `src/data/clipboard.ts`, new —
+  a line of text put into the phone's clipboard, never read from it.
+  `src/club/club-model.ts` and the hub: «Гишүүд» is the app's
+  (`CLUB_PAGES.members` is gone). `src/i18n/index.ts`: the list's words,
+  in Mongolian and English — V1's keys with V1's words, and the app's
+  own.
+- **Shared parts changed with it.** `src/ui/sheet.tsx`: a sheet says how
+  many lines its title may take (`titleLines`; every sheet there was
+  keeps its one). `src/food/food-parts.tsx`: the search field takes its
+  own words (`placeholder`, `label`; the menu's are as they were).
+  `src/ui/icons.tsx`: a card. `src/i18n/marks.ts`, `formatHandicapIndex`
+  — **the index on the home screen and on Account goes by it too**: an
+  index the Handicap Committee has set is shown, with the letter GHIN®
+  writes after it («12.3M»; it was «—» on both until now);
+  only a word or a number is read, and a word as a number only where it
+  is written as one — a blank word was «0.0» and is none now, as are
+  «0x10», «1e1» and «.5»; and nought has no sign however it comes to be
+  written.
+- **A new module: `expo-clipboard`** (~58.0.4, the version Expo SDK 58
+  names for it in `bundledNativeModules.json`), added with npm since
+  `npx expo install` cannot run where this was built. Without it nothing
+  can be copied on a phone.
+- **Checked**: `npm run test:mp` (1488 tests) and the app's `npm test`
+  (873), `tsc`, lint, V1's build and the Android bundle. Lines of the rule
+  changed on purpose, one at a time: the tests caught 345 of 346, and the
+  other gives the same answers; of the app's model and the index's
+  formatter, 251 of 254, the other three the same. Driven in a browser
+  with stand-in data only, never against the club's: eight lists of
+  members and reads that fail, never answer or answer late; 145 states at
+  390, 360 and 320 points wide, in Mongolian and English, 1,848 pictures,
+  the three widths agreeing state by state on every word, every address,
+  every read, every write and every copy; each copy read back from the
+  browser's own clipboard. The data modules' reads and their one write,
+  which no picture runs, were run against a stand-in for the database's
+  module. Before and after, 3,424 pictures of the screens around it — the
+  hub, a game's page, the two wizards with their clock sheet, the step
+  before joining, Account with its two sheets, the notices, the lists, the
+  home screen and Account with each kind of index GHIN® can give, the food
+  menu with its search field, the checkout, the member's orders, and every
+  state of coaching's first page, of a coach's page with the steps that
+  book a lesson and move one, and of a program's page with the step that
+  asks to join it: 3,129 the same; 279 with the bottom bar a shade off — a
+  faint band at the foot of a whole-page picture, or a few pixels at one
+  of its icons — a spinner at another point of its turn, or a few pixels
+  of a picture or of the red badge on Account's row of notices: each a
+  run's own, which the build before this step shows as well; and 16 the
+  home screen and Account with an index the Handicap Committee has set,
+  which is shown now, with its letter («12.3M» and «+54.0M», where there
+  was «—»). And the rule and the model went through the list, a member's
+  record, the circles, who follows whom, GHIN®'s records and a member's
+  bank details with one place wrong — from three beginnings, then function
+  by function — 385,356 readings in the last pass: none stopped, none ran
+  without an end, and nothing was found to set right. Three faults that
+  came to light on the way were set right, each with a test: a long name
+  could be cut in the middle of a letter written in two halves; a blank
+  word was read as the index «0.0», on the home screen and on Account too;
+  and the signs no account number is shown with did not take in every sign
+  that is not seen.
+- **Not done**: seen on a phone; a real member followed or unfollowed, a
+  real account copied; a member's phone number, which V1's panel shows
+  and the app's does not until it is decided who may see one; the way
+  from the panel to a member's GHIN® scores; a member's picture; the
+  count on the hub's row.
+
 ## 2026-12-10 (V2: a program's page, joining and leaving, 16c)
 
 A program's row on coaching's first page and on a coach's page opens the

@@ -1,12 +1,18 @@
 // Other members, as far as a screen needs them: the public half of a few
-// records by id (never the whole list — the plan's «өгөгдөл унших арга»),
-// and who follows whom, kept the way V1 keeps it:
+// records by id, and who follows whom, kept the way V1 keeps it:
 //   follows/{me}/{them}: true   and   followers/{them}/{me}: true
-// Two things here read from the private half too, each for one purpose:
-// loadBookingPeople, for the club's booking, and loadCoachPhone, the one
-// number a member is shown: their coach's, when a lesson is too late to
-// cancel in the app, and when they have asked to join a program.
-import { get, onValue, ref, remove, set } from 'firebase/database';
+// The public list is read whole in two places only, and kept ten minutes:
+// to find a member by name (the picker), and for the members' list (17),
+// which is that list (the plan's «өгөгдөл унших арга»: the database has no
+// index to read it in parts by).
+// Three things here read from the private half too, each for one purpose:
+// loadBookingPeople, for the club's booking; loadCoachPhone, the one number
+// a member is shown: their coach's, when a lesson is too late to cancel in
+// the app, and when they have asked to join a program; and loadBank, the
+// bank details of the one member whose account the viewer asked to see.
+import { get, onValue, ref, update } from 'firebase/database';
+import { isAddress } from '@ubgolf/core/member-coaching';
+import { followWrites } from '@ubgolf/core/member-list';
 import { mergeMember } from '@ubgolf/core/member-record';
 import { db } from './firebase';
 import { within } from './within';
@@ -123,19 +129,21 @@ export function onFollowers(memberId: string, cb: (followers: Record<string, boo
   return onValue(ref(db, `followers/${memberId}`), snap => cb((snap.val() as Record<string, boolean>) || {}));
 }
 
-export async function follow(memberId: string, otherId: string) {
-  await Promise.all([
-    set(ref(db, `follows/${memberId}/${otherId}`), true),
-    set(ref(db, `followers/${otherId}/${memberId}`), true),
-  ]);
+/**
+ * Follow a member, or stop following them: both places in one write, both
+ * or neither (@ubgolf/core/member-list: followWrites; V1 writes the two side
+ * by side). It is REAL the moment it is sent — the other member's followers
+ * change with it — so it is not to be tried against a real member. Refused
+ * here, with nothing sent, for oneself and for an id that cannot stand in an
+ * address.
+ */
+function setFollowing(memberId: string, otherId: string, on: boolean): Promise<void> {
+  const writes = followWrites(memberId, otherId, on) as Record<string, true | null> | null;
+  return writes ? update(ref(db), writes) : Promise.reject(new Error('nobody to follow'));
 }
 
-export async function unfollow(memberId: string, otherId: string) {
-  await Promise.all([
-    remove(ref(db, `follows/${memberId}/${otherId}`)),
-    remove(ref(db, `followers/${otherId}/${memberId}`)),
-  ]);
-}
+export const follow = (memberId: string, otherId: string) => setFollowing(memberId, otherId, true);
+export const unfollow = (memberId: string, otherId: string) => setFollowing(memberId, otherId, false);
 
 /** Who follows this member, read once (V1: store.getFollowerIds). */
 export async function loadFollowerIds(memberId: string): Promise<string[]> {
@@ -143,18 +151,48 @@ export async function loadFollowerIds(memberId: string): Promise<string[]> {
   return snap.exists() ? Object.keys(snap.val() as object) : [];
 }
 
-// Finding a member by name, to invite them. The database has no index to
-// search names by, so the public list is read whole — but only when a name
-// is first searched, and then kept ten minutes (V1 reads it on every visit
-// to its create page). With an index — a change to the database rules —
-// this can ask for the matching few alone.
-let directory: { at: number; promise: Promise<PublicMember[]> } | null = null;
+// Finding a member by name, to invite them, and the members' list. The
+// database has no index to search names by, so the public list is read whole
+// — but only when a name is first searched or the list is opened, and then
+// kept ten minutes (V1 reads it on every visit to either page). With an
+// index — a change to the database rules — this can ask for the matching few
+// alone.
+let directory: { at: number; promise: Promise<unknown> } | null = null;
 
-export function loadDirectory(now = Date.now()): Promise<PublicMember[]> {
+/**
+ * users/ as the database hands it over: for the members' list, which reads
+ * it soundly itself (@ubgolf/core/member-list: soundMembers).
+ */
+export function loadDirectoryRaw(now = Date.now()): Promise<unknown> {
   if (directory && now - directory.at < KEEP_MS) return directory.promise;
-  const promise = get(ref(db, 'users'))
-    .then(snap => Object.entries((snap.val() as Record<string, object>) || {}).map(([id, m]) => ({ ...m, id }) as PublicMember))
-    .catch((err) => { directory = null; throw err; });
+  const promise: Promise<unknown> = get(ref(db, 'users'))
+    .then(snap => (snap.exists() ? snap.val() as unknown : null))
+    // A read that failed is not kept: the next asking reads again. A later read that is already on its way stays.
+    .catch((err) => { if (directory?.promise === promise) directory = null; throw err; });
   directory = { at: now, promise };
   return promise;
+}
+
+export function loadDirectory(now = Date.now()): Promise<PublicMember[]> {
+  return loadDirectoryRaw(now).then(raw => Object.entries((raw as Record<string, object>) || {}).map(([id, m]) => ({ ...m, id }) as PublicMember));
+}
+
+/** What is kept of a member's bank: only the places that hold something. */
+export type BankKept = { bankName?: unknown; bankAccount?: unknown; bankIban?: unknown };
+const BANK_PLACES = ['bankName', 'bankAccount', 'bankIban'] as const;
+
+/**
+ * A member's bank details as they are kept — the bank's name, the account
+ * number and the IBAN, each read by itself and nothing else of the private
+ * half — for the one member whose account the viewer asked to see on the
+ * members' list (17). V1 reads every member's whole private half for its
+ * list; the app reads these three places of one member, at the press.
+ * Nothing is kept: every asking reads again, so an account just corrected
+ * is the one shown. A read that cannot be made fails, and is not waited for
+ * longer than half a minute.
+ */
+export function loadBank(memberId: string): Promise<BankKept> {
+  if (!isAddress(memberId)) return Promise.reject(new Error('no such member'));
+  return within(SURE_WAIT_MS, Promise.all(BANK_PLACES.map(place => get(ref(db, `userPrivate/${memberId}/${place}`)))))
+    .then(snaps => Object.fromEntries(BANK_PLACES.flatMap((place, i) => (snaps[i].exists() ? [[place, snaps[i].val() as unknown]] : []))) as BankKept);
 }

@@ -4,9 +4,10 @@
 // services the club does not offer through the app yet.
 //
 // The hub itself is the app's own, and so are the menu it opens (14), the
-// member's orders (15) and coaching (16), screens of this tab. What else it
-// leads to — the members, the ranking — is still V1's page, opened over the
-// app, until each is rebuilt (src/club/club-model.ts, CLUB_PAGES).
+// member's orders (15), coaching (16) and the members' list (17), screens
+// of this tab. What else it leads to — the ranking — is still V1's page,
+// opened over the app, until it is rebuilt (src/club/club-model.ts,
+// CLUB_PAGES).
 import { useCallback, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -93,7 +94,7 @@ export default function Club() {
 
         <Tile style={s.rows}>
           <NavRow first icon={<CoachIcon color={color.navy} />} title={t('svCoach')} sub={t('svCoachDesc')} onPress={() => router.push('/club/coaching')} />
-          <NavRow icon={<MembersIcon color={color.navy} />} title={t('clubMembers')} sub={t('clubMembersDesc')} onPress={() => openV1(CLUB_PAGES.members)} />
+          <NavRow icon={<MembersIcon color={color.navy} />} title={t('clubMembers')} sub={t('clubMembersDesc')} onPress={() => router.push('/club/members')} />
           <NavRow icon={<ChartIcon color={color.navy} />} title={t('clubRanking')} sub={t('clubRankingDesc')} onPress={() => openV1(CLUB_PAGES.ranking)} />
         </Tile>
 

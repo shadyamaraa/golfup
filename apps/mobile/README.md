@@ -19,8 +19,8 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), and `join-program/[coach]/[id]` (the step that asks to join a program). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it. And so is «Клуб» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`) and a program's (`coaching/p/[coach]/[id]`) |
-| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts` |
+| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), and `join-program/[coach]/[id]` (the step that asks to join a program). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it. And so is «Клуб» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`) and a program's (`coaching/p/[coach]/[id]`), and the members' list (`members`) |
+| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts` |
 | `src/home/` | The home screen's rules, as plain functions with tests |
 | `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets; a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`) |
@@ -29,6 +29,7 @@ No developer account is needed to run it in Expo Go or a simulator.
 | `src/club/` | The club hub's rules (`club-model.ts`, with tests): the member's food order that is on its way, the news, and V1's page for each part not rebuilt yet; the member's orders and an order's own page — what they show (`orders-model.ts`, with tests), their screens (`orders-screen.tsx`, `order-screen.tsx`) and the parts both are drawn from (`order-parts.tsx`) |
 | `src/coaching/` | Coaching's first page: what it has to read and what it shows (`coaching-model.ts`, with tests), what it reads and when (`use-coaching.ts`), its screen (`coaching-screen.tsx`) and the parts it is drawn from (`coaching-parts.tsx`); a coach's own page, the step that books a time and the step that moves a lesson — what each shows (`coach-model.ts`, `book-model.ts`, `move-model.ts`, all with tests), what the three read and when (`use-coach.ts`), their screens (`coach-screen.tsx`, `book-screen.tsx`, `move-screen.tsx`), the parts they share (`coach-parts.tsx`), and the word the booking step leaves for the first page, that a lesson was just booked (`lesson-booked.ts`); a program's own page and the step that asks to join it — what each shows (`program-model.ts`, `join-program-model.ts`, both with tests), what the two read and when (`use-program.ts`), their screens (`program-screen.tsx`, `join-program-screen.tsx`), the parts they are drawn from (`program-parts.tsx`), and the word the step leaves for the page, that a request was just made (`program-joined.ts`) |
 | `src/food/` | Ordering food: what the menu and the checkout show (`food-model.ts`, with tests), the cart the two screens share (`cart-store.ts`, with tests, and `use-cart.ts`), the screens (`menu-screen.tsx`, `checkout-screen.tsx`), their parts and their sheets |
+| `src/members/` | The members' list: what the list, its tabs, a search and a member's panel show (`members-model.ts`, with tests), what it reads and when (`use-members.ts`), its screen (`members-screen.tsx`) and the parts it is drawn from (`members-parts.tsx`) |
 | `src/account/` | The Account screen's rules (`account-model.ts`, with tests): the member's card, their Handicap Index®, who sees the admin row, how a count is written on a badge |
 | `src/notices/` | The notices: what the screen shows and what has had its time (`notices-model.ts`), what a row says (`notice-words.ts`), the games behind the invitations (`game-watch.ts`) — all with tests — and `use-notices.tsx`, which reads the member's notices once for every tab that shows them |
 | `src/sign-in/` | The sign-in's rules: when a code runs out, the SMS link |
@@ -54,16 +55,19 @@ strokes and a match's holes are entered, when a phone stands in the
 club's list of devices, how food is ordered from the restaurant, which
 food orders are a member's own and where each of them stands, what a
 member is shown of coaching and may change there, what a coach's own
-page shows and how a lesson is booked and moved, and what a program's own
-page shows and how a member asks to join it and takes that back)
+page shows and how a lesson is booked and moved, what a program's own
+page shows and how a member asks to join it and takes that back, and who
+is listed among the club's members, in which circles, and how a member's
+index and bank details are shown)
 comes from `packages/core` as `@ubgolf/core/<module>`. V1 runs on the same
-files, but for twenty-four the app alone uses so far: `qr.js`;
+files, but for twenty-five the app alone uses so far: `qr.js`;
 `game-create.js`, `game-join.js`, `game-manage.js`, `game-edit.js`,
 `booking-money.js`, `tournament-list.js`, `tournament-page.js`,
 `tournament-flights.js`, `tournament-card.js`, `tournament-match.js`,
 `tournament-results.js`, `tournament-score.js`, `match-score.js`,
 `device-access.js`, `food-order.js`, `member-orders.js`,
-`member-coaching.js`, `lesson-booking.js` and `program-joining.js`, which hold
+`member-coaching.js`, `lesson-booking.js`, `program-joining.js` and
+`member-list.js`, which hold
 what V1's own pages and its store still do in their own lines — each with a test that checks
 it against those lines; and `sound-copy.js`,
 `record-kinds.js`, `tournament-record.js` and `match-record.js`, through
@@ -234,6 +238,12 @@ a tournament is read»).
   there. **A request and taking it back are each real, and each sends
   the coach a notice** — see «A program's page, joining and leaving»
   below.
+- 17 · Гишүүд (`/club/members`, under the «Клуб» tab): everyone in the
+  club by name, a tab for each of the viewer's circles with how many it
+  holds, a search over every member, a member's Handicap Index® for a
+  viewer who is shown GHIN®, and a panel for one member — who they are,
+  and their bank details with «Хуулах». **The star is real: it follows a
+  member, or stops following them** — see «The members' list» below.
 - 22 · Account: the member's card (with their Handicap Index® when GHIN®
   gives one), the way to the notices with how many are unread — which the
   tab itself carries in the bottom bar — the profile, the settings, the
@@ -274,7 +284,7 @@ and the notices, until each part is rebuilt:
 | A card in a tournament: the link a shared card carries | `#/spcard/{id}/{player}`, for whoever opens it |
 | A tournament's results: «Вебээр нээх», and the link shared results carry | `#/tnresult/{id}`, for whoever opens it |
 | A tournament's page: a partner's plaque | the partner's own address |
-| Клуб: «Гишүүд», «Чансаа ба статистик» | `#/users`, `#/stats` |
+| Клуб: «Чансаа ба статистик» | `#/stats` |
 | Дасгалжуулагч, a coach's page of their own and a program of their own: «Миний хуваарь» (a coach) | `#/coaching/me` |
 | A program of the coach's own: «Засах» | `#/coaching/edit/{program}` |
 | Клуб: a piece of news with a link | the link itself |
@@ -1960,8 +1970,10 @@ sent nothing.
 **The list the club is sent** (`bookingPlayersFor`): the players in the
 game's flights, one seat each, named and phoned from their own records,
 which are read then and there (`loadBookingPeople` in
-`src/data/members.ts` — the one place the app reads another member's
-private half, as V1's page does, and nothing read there is shown or kept).
+`src/data/members.ts`, as V1's page does; nothing read there is shown or
+kept. It is one of three places the app reads from another member's
+private half, each for one purpose — the others are a coach's number
+(16) and the bank details of the one member whose panel is opened (17)).
 The club knows a seat by its phone number; a member's price and a payment
 already made hang on it. So if one of those records cannot be read, nothing
 is sent at all. Once the list is sent the game is read again, and if
@@ -3546,10 +3558,10 @@ Where it parts from V1's printed card:
 Where it parts from the design (12):
 
 - **«Хуваалцах» stands where the design has «Линк хуулах».** Copying needs
-  a clipboard module, which the app does not have, and a new module is
-  added with `npx expo install` — which the place this was built in could
-  not run (see «Lint»). With `npx expo install expo-clipboard` run on your
-  own machine, the design's button is a small change.
+  a clipboard module, which the app did not have when the card was built.
+  It has one since the members' list (17: `src/data/clipboard.ts`, over
+  `expo-clipboard`), so the design's button is a small change now; it is
+  not made yet.
 - **The flight chips** are not in the design, which draws one flight. A
   game has several, and the others' cards have to be reachable.
 - **The reports cover the whole game**, as V1's printed reports do. The
@@ -3568,10 +3580,11 @@ Where it parts from the design (12):
 
 The «Клуб» tab. The hub is drawn by the app. «Хоолны цэс» opens the app's
 own menu (see «The food menu and the checkout»), «Миний захиалга» the
-member's orders (see «The member's orders») and «Дасгалжуулагч» coaching
-(see «Coaching»); the two other rows lead to a page of V1 for now
-(`CLUB_PAGES` in `src/club/club-model.ts`), and each becomes a screen of
-the app when that part is rebuilt. Nothing on the hub writes.
+member's orders (see «The member's orders»), «Дасгалжуулагч» coaching
+(see «Coaching») and «Гишүүд» the members' list (see «The members'
+list»); the one other row leads to a page of V1 for now (`CLUB_PAGES` in
+`src/club/club-model.ts`), and becomes a screen of the app when that part
+is rebuilt. Nothing on the hub writes.
 
 From the top:
 
@@ -3588,8 +3601,9 @@ From the top:
   plain by itself.
 - **«Дасгалжуулагч»**: coaching's first page, in the app (16), from
   which a coach's own page opens (16b).
-- **«Гишүүд», «Чансаа ба статистик»**: V1's members and statistics pages
-  (the statistics page leads on to the ranking).
+- **«Гишүүд»**: the members' list, in the app (17).
+- **«Чансаа ба статистик»**: V1's statistics page, which leads on to the
+  ranking.
 - **«Мэдээ»**: the club's news (`news/`), newest first — a picture, a title
   on two lines at most, and the «leaves the app» arrow on a piece that has a
   link, which opens in the in-app browser. With no news it shows V1's own
@@ -5476,6 +5490,416 @@ set larger; «Залгах» starting a call; a real request made and taken back
 with the coach told first; and a slow and a lost connection as they really
 are.
 
+## The members' list (17)
+
+One screen, under the «Клуб» tab with the bottom bar, at `/club/members`:
+the hub's «Гишүүд» row opens it. Until this step that row opened V1's
+page over the app.
+
+**One press is real.** There is no test system behind the app. The star on
+a member's row follows that member, or stops following them: the moment
+it is pressed, the two places V1 keeps a follow at are written in the
+database V1 uses, and the other member's followers change with it.
+Nothing else on the screen writes: the list, the circles, the indexes and
+a member's bank details are only read. The screen was tried with the data
+layer replaced, never against the club's own members.
+
+The rules are those of V1's page and its two dialogs (`src/app.js`:
+`renderUsersList`, `showUserDetailsModal`, `showBankDetailsModal`, with
+`MN_BANKS`, `bankLabel`, `communityLabel` and `followBtn`) and of what
+they call in V1's store (`src/store.js`: `loadAllUsers`, `followUser`,
+`unfollowUser`), written out once in `packages/core/src/member-list.js`,
+apart from any screen. V1's page is not rewired to it.
+`scripts/test-member-list.mjs` keeps V1's own lines as they stood on
+2026-12-10 and holds the shared file to them; its first test reads V1's
+two files and fails when one of those lines is no longer there:
+
+- **Who is listed**: everyone with a record but the system's own, a
+  member on hold too.
+- **The circles the list is cut by**: the viewer's own where they are in
+  any, and every circle where they are in none — one nobody is in too —
+  each with how many of the listed members it holds.
+- **A member's own circles by name**; one nobody knows reads as its id.
+- **A bank's name**: in English for a viewer who reads English, where it
+  is one of the thirteen V1's form offers; any other as it is kept.
+- **What «Данс + IBAN хуулах» copies**: the IBAN without its «MN» and the
+  account number after it; offered only where both are there.
+- **What a follow writes, and an unfollow**: `true` under
+  `follows/{me}/{them}` and under `followers/{them}/{me}`, and both
+  places removed.
+- **A member's Handicap Index®** as GHIN® gave it for the number the
+  member has now: the records V1's admin page reads.
+
+What the screen shows is worked out in `src/members/members-model.ts`,
+with tests.
+
+What is read, each where V1 keeps it (`src/data/members.ts`,
+`circles.ts`, `ghin.ts`) — by one hook (`use-members.ts`), and by the
+screen for the one member whose panel is open:
+
+| What | Where | When |
+|---|---|---|
+| The public half of every member's record, whole | `users` | when the list is opened; kept ten minutes, and the read the wizard's picker makes too |
+| The circles an admin added | `circles` | once for each start of the app |
+| Whom the member follows and who follows them, live | `follows/{member}`, `followers/{member}` | while the list is looked at |
+| Every member's index, whole — for a viewer who is shown GHIN®, and for nobody else | `ghin` | when the list is opened; kept ten minutes, for the member who read it |
+| One member's bank: its name, the account number and the IBAN, each by itself, and nothing else of the private half | `userPrivate/{member}/bankName`, `…/bankAccount`, `…/bankIban` | when that member's panel is opened, and again at every opening; nothing of it is kept |
+
+V1 reads the list, and with it every member's bank details, at each visit
+to its page.
+
+### The list
+
+From the top (`members-screen.tsx`, `members-parts.tsx`):
+
+- **The top bar**, «Гишүүд», with the arrow back to the hub.
+- **The search field**, «Нэрээр хайх…». A name typed is looked for among
+  every member, whatever circle is open: in any part of a member's names
+  — the given name, the family name, the two in either order, the
+  nickname, the old name and the whole name as the record keeps it — in
+  small letters or large, a space more or less. Those whose own name
+  begins with what was typed come first, then those it only turns up in,
+  each in the list's order. While a name is typed the tab drawn as chosen
+  is «Бүх тоглогч», and a press on a tab lets go of the search. Where
+  nobody answers: «Олдсонгүй».
+- **The tabs**: «Бүх тоглогч», which the list opens on, then the circles
+  (the rule above), each with its count. The row slides sideways where
+  the names do not fit and brings the chosen one into sight; a name
+  longer than the narrowest phone shows with its count is cut with «…».
+  A circle nobody is in says «Гишүүн байхгүй».
+- **The head of the columns**: «ГИШҮҮН · А–Я», «H.I.™» where the viewer
+  is shown it, «ДАНС», «ДАГАХ».
+- **A row a member**, sixty points high or more: the initials in a
+  square; the name as everywhere in the app, «Б. Тэмүүлэн» — for a member
+  with no given name the nickname, else the name the record has — on two
+  lines before it is cut; «ТА» on the viewer's own row, which is on
+  yellow, or «ДАГАГЧ» on a member who follows the viewer; under the name,
+  where it says more, the nickname, or the whole name for a member with
+  no nickname; the index, for a viewer who is shown it; the card, which
+  opens the member's panel as the row itself does; and the star, filled
+  for a member the viewer follows. The viewer's own row has no star.
+- **The order**: by given name — for a member with none by the nickname,
+  then the old name, the whole name kept, the family name — as the
+  phone's language orders letters, and two of one name by their keys.
+- **«H.I.™»**, for a viewer who is shown GHIN® — an admin, while the
+  trial switch (`GHIN_STAGE`) stands where it does: the index as the
+  guide writes it — «8.7», «+1.2», «NH», and «12.3M» where the Handicap
+  Committee has set it, the letter as GHIN® writes it — and «–» for a
+  member GHIN® gave none. The column is empty until the indexes are read.
+  Where they cannot be read a line over the list says «Handicap Index®
+  уншигдсангүй», and the column stays empty for that visit. Where an
+  index on the list as it is drawn comes from GHIN®'s trial copy,
+  «Туршилтын өгөгдөл: өнөөдрийн тоо биш» stands over the list, as on the
+  home screen. The column is as wide as its head and wider where a figure
+  needs it — a figure is never cut, the name gives the room. The app
+  works out no index of its own (`docs/handicap-terms.md`).
+- **While the list is read** the page says «Ачаалж байна…», after a
+  while «Сүлжээ удаан байна. Түр хүлээнэ үү…», and where it is not read
+  within half a minute «Гишүүдийн жагсаалтыг уншиж чадсангүй.» with
+  «Дахин оролдох». A list once read stays while a newer one is on its
+  way, and where a newer one cannot be read.
+
+### A member's panel
+
+A sheet from the bottom edge, which the row and the card both open
+(`MemberPanel`). Its title is the member's name, whole however long it
+is. Under it, as far as the title does not say it already: «Овог нэр» —
+the given name and the family name after it, as V1 writes a whole name —
+«Username», and «Тойрог», the member's circles by name. Then the bank
+details, read when the panel opens:
+
+- while they are read, «Ачаалж байна…», and after a while the line for a
+  slow network;
+- not read within half a minute, or refused: «Дансны мэдээллийг уншиж
+  чадсангүй.» with «Дахин оролдох», which reads again;
+- none kept: «Данс бүртгээгүй байна.», and on the viewer's own panel «Та
+  дансаа бүртгээгүй байна. Тохиргоо хэсэгт нэмнэ үү.»;
+- read: «Банк», «Данс» and «IBAN», each on a line of its own, «–» where
+  one is missing, and «Хуулах» at the end of the account number and of
+  the IBAN. Neither is ever cut: a long one goes on to a second line.
+  Under them «Данс + IBAN хуулах», where both are there.
+
+«Хуулах» puts the very letters shown into the phone's clipboard
+(`src/data/clipboard.ts`, over `expo-clipboard`), and «Хуулагдлаа» — for
+the two together «IBAN + Данс хуулагдлаа» — stands under the lines for
+two and a half seconds; where the phone or the browser does not take it,
+«Хуулж чадсангүй», in red. The app never reads the clipboard. The cross,
+«Хаах», a press beside the sheet and Escape close the panel, and what was
+read of the bank is let go of.
+
+### The one change
+
+The star (`follow`, `unfollow` in `src/data/members.ts`). Both places are
+written in one write — both or neither — and the game page's star, which
+uses the same two functions, writes that way too since this step. The
+database's client shows the change at once and sends it when it can; the
+list's star is filled, or emptied, by what the client then reports. A
+write the database refuses is told above the list, «Хадгалж чадсангүй.
+Дахин оролдоно уу.», where the member is looking however far down the
+row was, and the star goes back. Nothing is written for the viewer's own
+row, or for a member kept under a key that cannot stand in an address.
+
+### Where it parts from V1's page
+
+The first nine are the shared rule's own (the head of
+`packages/core/src/member-list.js`), each with a test:
+
+- **A member's record is read as far as it can be**: the names that are
+  words, each on one line and cut to sixty letters, never in the middle
+  of a letter; the circles that are words, forty at most; a GHIN® number
+  that is one. V1 prints whatever is there.
+- **A member is listed under the key the record is kept at**, where that
+  key can stand in an address: a member is followed, and their bank
+  details are read, at that key. V1 goes by the id the record names.
+- **A record with no name at all is nobody to list.** V1 lists it as «-».
+- **Five thousand members are listed at most**, the first by key.
+- **A circle is read as far as it can be**: an id and a name that are
+  words, the name on one line and cut to forty letters. Among a member's
+  own circles «all» is no circle, as it is none on a game; V1 writes
+  «Бүх тойрог» for it.
+- **A bank's name is a word**, cut to sixty letters. **An account number
+  and an IBAN are shown whole or not at all**: one line of sixty-four
+  letters at most, or a whole number above nought written out — a part of
+  an account number is another account number. Neither is shown where it
+  holds a sign that is not seen (among those, the signs that turn the
+  letters beside them around), a letter of a script written from the
+  right, which does the same to the figures beside it, or a letter
+  written in two halves: with one of them a number could read one way and
+  be copied another. V1 prints and copies whatever is there.
+- **What is copied is what is shown**: no space before or after it. V1
+  copies what is kept.
+- **Following is one write to both places.** V1 writes the two side by
+  side, and one can fail alone.
+- **A Handicap Index® is read only as GHIN® writes one**: a number, or
+  figures with at most one after the point, a sign before them and one
+  letter after («12.3», «+1.2», «12.3M»), or two letters alone («NH»,
+  «WD»); and none is beyond fifty-four either way, since no Handicap
+  Index® is larger. V1's list has no such column: its admin page reads
+  the same records and prints whatever word is there.
+
+The screen's own:
+
+- **The list is drawn from the public half of the records alone**, and a
+  member's bank details are read when their panel is opened: three
+  places of that one member. So what stands under a name is never the
+  bank's name, as it is in V1 for a member whose two names are the same;
+  and the card stands on every row, since the list does not know who has
+  an account — V1 draws it only for a member with one.
+- **No phone number is shown.** V1's panel has a line for it.
+- **One panel**, which the row and the card both open. V1 has a dialog
+  for each, and the bank's lines in both.
+- **«Бүх тоглогч» comes first and is what the list opens on**, with the
+  circles as tabs beside it. V1 lists each circle folded, and everyone
+  after them.
+- **A member is named as everywhere in the app**, «Б. Тэмүүлэн», with
+  the nickname under the name. V1's row is the nickname, with the whole
+  name under it.
+- **The list runs by given name**, as the wizard's picker does. V1's
+  runs by nickname.
+- **A name is looked for as the picker looks for one**, and in the whole
+  name the record keeps besides; those whose own name begins with it come
+  first. V1 looks in the nickname and the whole name, in the page's order.
+- **The «H.I.™» column**, for a viewer who is shown GHIN®. An index the
+  committee has set is shown with its letter — on the home screen and on
+  Account too, which showed «—» for one until this step; one that is
+  withdrawn («WD») is shown as none.
+- **A follow the database refuses is told**, and the star goes back. V1
+  says nothing.
+- **«Хуулагдлаа» stands in the panel**, under the lines, and a copy that
+  was not taken is told. V1 shows a toast, and nothing for a copy that
+  failed.
+- **A name, a circle's name and a bank's name stand on one line each**:
+  a line break, a tab or a run of spaces in them is one space, as a web
+  page shows it.
+- **In English the two buttons' columns are «BANK» and «FOLLOW»**, and
+  the member's own card is «View my account»: words V1's page does not
+  have.
+
+Kept from V1 as it is: who is listed, a member on hold among them; the
+circles a viewer is shown and their counts; that «ДАГАГЧ» marks a member
+who follows the viewer; the banks' names in English; what «Данс + IBAN
+хуулах» copies — the IBAN first, without its «MN», then the account
+number — and V1's own words for the panel's lines, «Овог нэр»,
+«Username», «Данс + IBAN хуулах» and «IBAN + Данс хуулагдлаа»; that a
+record not yet moved keeps its bank in the public half, and the private
+half wins where it has the place; and the trial switch that decides who
+is shown GHIN®.
+
+Known, and left as it is for now:
+
+- **The star's write waits for a connection**, as every write of the
+  database's client does, and is lost if the app is closed before one
+  comes. The star shows the change meanwhile.
+- **A read of the list that never answers** is given up on after half a
+  minute, but the read itself stays the one the data module holds for
+  ten minutes: «Дахин оролдох» within that time waits on the same read.
+- **What stands under a name is cut with «…»** on one line, and a name
+  past its second line too. The panel says both whole.
+- **An index that is withdrawn («WD») is shown as none**, on the list,
+  on the home screen and on Account: the guide has no way of writing one.
+- **The home screen and Account show an index beyond fifty-four as it is
+  kept**; the list shows none. Their own reading of a record is owed the
+  pass the list has had.
+- **A GHIN® number kept as a number that is not whole** reads as other
+  digits than were meant; such a member gets no index, since GHIN®'s
+  record is about another number.
+- **V1's panel leads on to a member's GHIN® scores**, for a viewer who is
+  shown GHIN®. The app's panel does not yet.
+- **A member's picture is not drawn**: the row has the initials, as the
+  design draws it.
+
+### Where it parts from the design (17)
+
+- **Under the name the design's sample has the bank's name.** The app has
+  the nickname, or the whole name: the list does not read the bank
+  (above).
+- **The card on every row**, for the same reason; the design draws it on
+  each row too, and V1 only where there is an account.
+- **«H.I.™» only for a viewer who is shown GHIN®.** The design draws the
+  column for everyone; while GHIN® is on trial, V1 shows an index to
+  admins alone, and the app works out none of its own.
+- **A member's panel is not drawn at all** on the canvas. It is put
+  together from the app's own pieces: the sheet, a label and its value on
+  a line, the link word «Хуулах», the outlined button.
+- **The counts are the club's own**, not the canvas's 148, 42 and 18, and
+  the circles are the viewer's.
+- **On a phone narrower than the design** a name takes a second line
+  before it is cut, «ДАГАГЧ» goes under the name where the two do not
+  fit side by side, and the two columns over the buttons are a little
+  wider than the buttons, so that «FOLLOW» is not cut.
+- **A name is whole in the panel's title**, on as many lines as it needs:
+  the shared sheet (`src/ui/sheet.tsx`) takes the number of lines its
+  title may have, and every other sheet keeps its one line.
+
+Checked in a browser only, with stand-in data: eight stand-in lists of
+members — the canvas's nine among 148, with 42 of them in Club and 18 in
+Eagle as the canvas counts them, a member on hold and the system's own
+record among them; the viewer alone; no list, a list of nobody and a list
+that is a word; 5,200 members; the longest names and nicknames, with a
+space to break at and with none; and records that say odd things: a member
+that is a word, a number, a list or an empty record, names that are
+numbers, lists or spaces alone, names a web page would take for its own
+marks, a name with a line break, one with an emoji and one of five
+thousand letters, a record that names another member's id, circles that
+are a word, a map, a list with other things in it and a hundred of them, a
+GHIN® number that is no number, two members of one name, members with one
+name of the five alone, keys in Cyrillic, with a space, and such as every
+object answers to, and bank details left in the public half of a record —
+with each member's bank details beside them: as V1's form saves them, an
+account number kept as a number, one written with spaces, an IBAN alone, a
+bank alone and none at all, and for the odd records what a web page would
+take for marks, a line break in each, an account of sixty-four digits and
+an IBAN of sixty-five letters, numbers, lists and records where words
+should be, nought, a number below nought and one too large to write out,
+an account with a sign that turns its figures around and one with a sign
+that is not seen; the circles as they are built in, with two an admin
+added, with 250 more, and with odd ones; whom the member follows and who
+follows them as the canvas has it, as the game page's stand-in has it,
+nobody, and what is no list of follows; GHIN®'s records as they are, with
+two from its trial copy, refused, late, none, a word, odd ones and indexes
+with a letter after them; seven viewers — a member of two circles, the
+same as an admin, an admin in no circle, a member in none, one with a
+GHIN® number of their own, a marshal, and a member the first one follows;
+and reads that fail, fail once, never answer or answer late, the list's,
+the indexes' and the bank details' each by itself. 145 states a width — 34
+of the page, 28 of the tabs and the search, 14 of the star, 59 of a
+member's panel and 10 of the ways in and out — at 390, 360 and 320 points
+in both languages, 1,848 pictures; the three widths agree, state by state,
+on every word, every address, on what was read, on what was written and on
+what was copied, and the two languages on all of it but the words — but
+that a picture of the hub's stand-in news that is not there was asked for
+twice in two of the six runs and once in the others, as the browser
+pleases (it does so on the build before this step too). Among them: the
+list as each of the seven is shown it, with the indexes read, from the
+trial copy, refused, late, missing, a word, odd and with letters, and with
+no column at all; one member, nobody, and 5,200, of whom five thousand are
+counted and listed, the rows drawn a part at a time as the list is moved
+up; each circle chosen, one nobody is in, a circle's name too long for its
+tab, and the last tab brought into sight and left again; a name looked for
+by the given name, the family name, the nickname, the two names in either
+order with spaces between, the whole name, in capitals and in Latin
+letters, one nobody has, spaces alone, seventy-six letters typed into a
+field that takes sixty, a search in a circle, a circle chosen during a
+search, and the field cleared; the star pressed to follow and to stop,
+twice on one member, on three members in a row, in a search, in a circle
+and by an admin, refused, refused and then let through, refused and a
+circle chosen, shown and then taken back, and answered late; the viewer's
+own row, which has none; the panel opened by the row and by the card, the
+viewer's own with a bank and with none, a member on hold, members with
+every kind of bank details above — each line copied, and the two together
+— and every odd record; the bank details read late, never, refused,
+refused once and read again, refused for one member and read for the next;
+a copy taken, not taken, not taken and then taken, «Хуулагдлаа» standing
+its two and a half seconds and starting them over at a second copy, and a
+copy that answers after its panel was closed and another opened, which
+says nothing there; the panel closed by the cross, by «Хаах», by a press
+beside it and by Escape, and opened again; the list read again after ten
+minutes with a member renamed and one gone, a later read that fails — the
+list stays while the page is still there, and a page opened anew says so
+and reads again when asked — and the same list within the ten minutes, for
+which nothing is read; every way in and out — the hub's row, the arrow,
+the address alone, another tab and back, with the live reads stopped and
+started again — and the order the Tab key goes in. Nothing was written but
+by the star's own runs, nothing was copied but by a press of «Хуулах», and
+no page of V1 was opened. With the browser's own clipboard in place of the
+stand-in, the three copies were read back from it, in both languages: the
+account number, the IBAN, and the IBAN without its «MN» followed by the
+account number, as V1 copies the two. What no picture runs — the data
+modules' own lines, a stand-in standing in their place — was run by itself
+against a stand-in for the database's module, outside the repository: the
+list read once and kept ten minutes, a read that failed not kept and not
+undoing a later one, the three places of one member's bank details and
+nothing else of that member's private half, every member's index kept for
+the member who read it and handed to no other, and a follow or an unfollow
+as one write to both places, with none sent for oneself or for an id that
+cannot stand in an address. Before and after, 3,424 pictures of the
+screens around it — the hub, a game's page, the two wizards with their
+clock sheet, the step before joining, Account with its two sheets, the
+notices, the lists, the home screen and Account with each kind of index
+GHIN® can give, the food menu with its search field, the checkout, the
+member's orders, and every state of coaching's first page, of a coach's
+page with the steps that book a lesson and move one, and of a program's
+page with the step that asks to join it: 3,129 the same; 279 with the
+bottom bar a shade off — a faint band at the foot of a whole-page picture,
+or a few pixels at one of its icons — a spinner at another point of its
+turn, or a few pixels of a picture or of the red badge on Account's row of
+notices: each a run's own, which the build before this step shows as well;
+and 16 the home screen and Account with an index the Handicap Committee
+has set, which is shown now, with its letter («12.3M» and «+54.0M», where
+there was «—»). What the food menu, the checkout, the member's orders and
+coaching's three steps read, wrote and opened was held side by side too,
+state by state — 1,388 of them, each width and language counted by itself:
+the same in all but three, and those a run's own — in one, three reads
+sent side by side were answered in another order, once, and not again in
+four more runs of that state on either build; in two, the coach's number
+was read a time more or a time less, as both builds do from one run to the
+next. Lines of the rule changed on purpose — 346 of them — each made a
+test fail but one, which gives the same answers; and of 254 in the app's
+model and the index's formatter, each did but three, which give the same
+answers too. And the rule and the model were handed the list, a member's
+record, the circles, who follows whom, GHIN®'s records and a member's bank
+details with one place after another replaced by what it should not hold —
+a word, a number, a list, nothing, a record of the wrong kind, a name
+every object answers to — from three beginnings, a club as it might be
+kept, a bare one and one whose records are odd already, and then each of
+the rule's functions by itself: 385,356 readings in the last pass, none
+stopped, none ran without an end, and nothing was found to set right. The
+script that does this was held to account too: of 81 faults planted in the
+rule and the model, one at a time, it noticed 79, and the other two change
+no answer. Three faults came to light on the way and were set right, each
+with a test: a long name could be cut in the middle of a letter written in
+two halves, where its reading stops; a blank word was read as the index
+«0.0», on the home screen and on Account too; and the signs no account
+number is shown with did not take in every sign that is not seen. Still to
+be seen on a phone, first: the list under a finger with a whole club's
+members in it, and how long it takes to arrive on a phone's own
+connection; the row of tabs slid by hand; the keyboard over the search
+field; the panel rising over the bar, with a name of two lines in its
+title, and the phone's back button and back gesture over it; a copy, and
+what a bank's app is then given to paste; the star on a real connection, a
+slow one and a lost one; and the page on a narrow phone and with the
+phone's type set larger.
+
 ## Account (22)
 
 The «Account» tab. Like the hub, the screen is the app's own. Its first row
@@ -5865,6 +6289,15 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   listed at the end of «A program's page, joining and leaving». The
   club's real coaching was neither read nor written from here, and no
   coach was sent a notice.
+- **The members' list has read no real member, followed and unfollowed
+  none, and was not tried on a phone.** It was driven in a browser with
+  the data layer replaced — a stand-in that keeps the members, the
+  circles, GHIN®'s records, who follows whom and each member's bank
+  details, and takes a follow as the database's client does or refuses
+  it; what it was tried on, and what a phone still has to show first, is
+  listed at the end of «The members' list». The club's real members,
+  their bank details and their follows were neither read nor written
+  from here.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,
   for scoring with no signal. The JS SDK is what runs in Expo Go with no
   developer account, and it holds unsent strokes only while the app is open

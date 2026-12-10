@@ -21,8 +21,8 @@ const read = (...orders: [string, Raw][]) => Object.fromEntries(orders);
 
 // ---- The pages that are still V1's ----
 
-test('the hub\'s rows that are still V1\'s pages: the members, the ranking — the orders and coaching are the app\'s own', () => {
-  assert.deepEqual(CLUB_PAGES, { members: '/users', ranking: '/stats' });
+test('the hub\'s row that is still V1\'s page: the ranking — the orders, coaching and the members are the app\'s own', () => {
+  assert.deepEqual(CLUB_PAGES, { ranking: '/stats' });
 });
 
 // ---- The member's order ----

@@ -113,6 +113,10 @@ export const MembersIcon = ({ size = 20, color }: P) => (
 export const ChartIcon = ({ size = 20, color }: P) => (
   <Svg {...base(size)} aria-hidden><Path d="M3 20h18" {...line(color, 1.75)} /><Path d="M6 20v-8" {...line(color, 1.75)} /><Path d="M12 20V5" {...line(color, 1.75)} /><Path d="M18 20V9" {...line(color, 1.75)} /></Svg>
 );
+// The members' list (17): a member's bank account.
+export const CardIcon = ({ size = 20, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Rect x={3} y={6} width={18} height={13} rx={2} {...line(color, 1.75)} /><Path d="M3 10.5h18M7 15h4" {...line(color, 1.75)} /></Svg>
+);
 export const ExternalIcon = ({ size = 18, color }: P) => (
   <Svg {...base(size)} aria-hidden><Path d="M14 5h5v5" {...line(color, 1.75)} /><Path d="M19 5l-8 8" {...line(color, 1.75)} /><Path d="M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" {...line(color, 1.75)} /></Svg>
 );

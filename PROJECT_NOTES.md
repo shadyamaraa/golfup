@@ -205,15 +205,16 @@ Everything is in `docs/course-map.md`.
   (`/club/coaching/c/[id]`) and the steps that book a lesson and move one
   (`/book-lesson/[coach]/[slot]`, `/move-lesson/[coach]/[slot]`), a
   program's own page (`/club/coaching/p/[coach]/[id]`) and the step that
-  asks to join it (`/join-program/[coach]/[id]`),
+  asks to join it (`/join-program/[coach]/[id]`), the members' list
+  (`/club/members`),
   Account and the member's notices
   (`/account/notices`). The other formats' score entry and cards, the
   printable cards, what a tournament's page leads to (a flight's sheet to
   print, the results as a sheet to print and a picture), what coaching
   leads on to (a coach's desk, with the form that makes a program), and
   everything the hub and Account lead to but the menu, the member's
-  orders, coaching and the notices (the members, the statistics, the
-  profile and its form, the admin console) still open V1's page — the
+  orders, coaching, the members' list and the notices (the statistics,
+  the profile and its form, the admin console) still open V1's page — the
   table is in `apps/mobile/README.md`.
 - Who is in a game is one set of rules, `packages/core/src/game-roster.js`:
   a joiner takes the first flight with room, else the end of the waiting
@@ -612,6 +613,9 @@ Everything is in `docs/course-map.md`.
   booked, why is said only as far as the database says when it is asked
   again; and what the member was shown is what is sent — a move that has
   become too late is told so, and is not turned into a request unasked.
+  **The three changes are real**, each sends a coach a notice, and the
+  club's real coaching was neither read nor written while they were
+  built.
 - A program's own page, a request to join it and that request taken back
   go, in V2, by `packages/core/src/program-joining.js`: who is shown a
   program, its prices each by the place it is kept at, who can ask to
@@ -635,9 +639,29 @@ Everything is in `docs/course-map.md`.
   the coach a notice — and the club's real coaching was neither read nor
   written while the screens were built. A coach's desk, with the form
   that makes a program, is not in the app yet.
-  **The three changes are real**, each sends a coach a notice, and the
-  club's real coaching was neither read nor written while they were
-  built.
+- The club's members as a list shows them go, in V2, by
+  `packages/core/src/member-list.js`: who is listed, the circles the list
+  is cut by and how many members each holds, a member's own circles by
+  name, a member's Handicap Index® as GHIN® gave it, a member's bank
+  details as they are shown and copied, and the write that follows a
+  member or stops following — V1's page and its two dialogs
+  (`src/app.js`: `renderUsersList`, `showUserDetailsModal`,
+  `showBankDetailsModal`) and the lines of V1's store they call
+  (`src/store.js`: `loadAllUsers`, `followUser`, `unfollowUser`), written
+  out apart from any screen. V1's page still runs on its own lines:
+  change one, change the other — `scripts/test-member-list.mjs` keeps
+  V1's lines beside the file, and fails when V1's two files no longer
+  have them. V2 parts from V1 on purpose in nine places, which the head
+  of the file names (`apps/mobile/README.md`, «The members' list», has
+  them with the screen's own): among them, a record is read as far as it
+  can be; a member is listed under the key the record is kept at; an
+  account number and an IBAN are shown whole or not at all, and what is
+  copied is what is shown; following is one write to both places; and a
+  Handicap Index® is read only as GHIN® writes one. **The star is
+  real** — it writes whom the member follows — and the club's real
+  members were neither read nor written while the screen was built. The
+  app has one more module for it, `expo-clipboard`, through which a
+  number is copied.
 - A member's food orders in V2 go by
   `packages/core/src/member-orders.js`: whose an order is and the order
   they come in, an order as far as it can be read, where it stands and

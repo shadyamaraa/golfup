@@ -49,7 +49,10 @@ never types a mark by hand.
    or «Tournament Index», and never shown with a WHS mark (see «The app's
    own handicap number» below).
 6. **Numbers**: Handicap Index® to one decimal, «+» when better than
-   scratch (`+1.2`); Course Handicap™ and Playing Handicap™ whole numbers,
+   scratch (`+1.2`) — and where GHIN® writes a letter after one, for an
+   index the Handicap Committee has set (`12.3M`), the letter stays where
+   GHIN® put it; a word that is no index, a blank one among them, is
+   shown as none; Course Handicap™ and Playing Handicap™ whole numbers,
    «+» when better than zero; Course Rating™ to one decimal; Slope Rating™
    a whole number, 55–155; holes written «9-hole» / «18-hole».
 7. **Tees are not named by gender.** A tee is named by its colour or name,

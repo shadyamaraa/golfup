@@ -32,16 +32,27 @@ export const TERM = {
   ghin: 'GHIN',
 } as const;
 
-/** A Handicap Index as the guide writes it: one decimal place, '+' when better than scratch. */
+/**
+ * A Handicap Index as the guide writes it: one decimal place, '+' when better than scratch.
+ * An index the Handicap Committee has set is written by GHIN with a letter after it («12.3M»):
+ * the letter stays where GHIN put it.
+ */
 export function formatHandicapIndex(value: unknown): string {
-  if (value == null || value === '') return '—';
+  // A word or a number: anything else is none.
+  if (typeof value !== 'string' && typeof value !== 'number') return '—';
   const s = String(value).trim();
   if (/^nh$/i.test(s)) return 'NH';
-  const n = Number(s.replace(/^\+/, ''));
+  // «12.3M»: the figures as any index is written, and the one letter after them.
+  const lettered = /^([+-]?\d{1,2}(?:\.\d)?)([A-Za-z])$/.exec(s);
+  if (lettered) return `${formatHandicapIndex(lettered[1])}${lettered[2].toUpperCase()}`;
+  // A word is a number only where it is written as one: a blank word is none, and so are «0x10», «1e1» and «.5».
+  const n = typeof value === 'number' ? value : /^[+-]?\d+(?:\.\d+)?$/.test(s) ? Number(s.replace(/^\+/, '')) : NaN;
   if (!Number.isFinite(n)) return '—';
   // GHIN writes a plus index as '+1.2' (or as a negative number): either way, '+1.2'.
   const plus = s.startsWith('+') || n < 0;
-  return `${plus && n !== 0 ? '+' : ''}${Math.abs(n).toFixed(1)}`;
+  // Nought has no sign, however it comes to be written «0.0».
+  const figures = Math.abs(n).toFixed(1);
+  return `${plus && figures !== '0.0' ? '+' : ''}${figures}`;
 }
 
 /** A Course Handicap™ or Playing Handicap™: a whole number, '+' when better than zero. */

@@ -98,9 +98,11 @@
 - [ ] V2, the club hub and Account — for the owner to decide (2026-12-07;
       see `apps/mobile/README.md`, «The club hub», «Account», «The
       language»):
-      - **The rows open V1's pages for now**: the members, the
-        statistics, the profile and its form. Each becomes a screen of
-        the app when it is rebuilt.
+      - **The rows open V1's pages for now**: the statistics, the
+        profile and its form. Each becomes a screen of the app when it
+        is rebuilt.
+      - «Гишүүд» opens the app's own list (17) since 2026-12-10: see
+        the entry «V2, the members' list» below.
       - «Дасгалжуулагч» opens the app's own coaching (16) since
         2026-12-10: see the entries «V2, coaching's first page» and «V2,
         a coach's page, booking a lesson and moving one» below.
@@ -1190,6 +1192,87 @@
         button and the swipe on the step, and each of the two presses
         with the coach told first. What to look at first is listed at
         the end of the README's section.
+- [ ] V2, the members' list — for the owner to decide (2026-12-10; see
+      `apps/mobile/README.md`, «The members' list»). One screen under
+      the «Клуб» tab, which the hub's «Гишүүд» row opens, with a panel
+      for one member. **One press is real**: the star follows a member,
+      or stops following them, in the database V1 uses.
+      - **The name of the page**: «Гишүүд», as the hub's row and V1 say
+        it, with «Бүх тоглогч» for everyone, V1's words too. Or
+        «Тоглогчид»? (The plan asks the same.)
+      - **Who is shown a member's bank details**: every member, as in
+        V1 — the row's card opens them. With sign-up open, is that
+        still right, or only for members one has played with, or
+        follows? (The plan asks the same.)
+      - **No phone number is shown.** V1's panel has a line for it. The
+        app's does not, until the owner says who may see one.
+      - **Under a name stands the nickname** — or the whole name, for a
+        member with no nickname — and not the bank's name, which the
+        design's sample has there: the list is drawn from the public
+        half of the records, and a member's bank details are read when
+        their panel is opened, one member's at a time. For the same
+        reason the card stands on every row, with «Данс бүртгээгүй
+        байна.» in the panel of a member who has none. As it should be?
+      - **«H.I.™» is shown to admins alone**, while GHIN® is on trial —
+        V1's own switch. Everyone else has no such column, and the
+        design draws it for all. The app works out no index of its own:
+        once GHIN® is granted the column opens for every member. As it
+        should be?
+      - **An index the Handicap Committee has set is shown with its
+        letter**, «12.3M», as GHIN® writes it — on the home screen and
+        on Account too since this step, which showed «—» for one until
+        now. One that is withdrawn («WD») is shown as none, «–»: the
+        guide has no way of writing one. Should «WD» be said?
+        (The two letters, read on 2026-12-10:
+        https://scga.org/scga-blog2/view/the-handicap-alphabet-soup)
+      - **A word that is no index is none**: until this step the home
+        screen and Account read a blank word as «0.0». They show «—»
+        now, as for a member GHIN® gave nothing.
+      - **The list runs by given name**, as the wizard's picker does,
+        with the family name's first letter before it («Б. Тэмүүлэн»);
+        V1's runs by nickname. As it should be?
+      - **A member on hold is listed**, as in V1, with nothing to say
+        so. Should such a member be left out, or marked?
+      - **An account number or an IBAN is shown whole or not at all**,
+        and not at all where it holds a sign that is not seen, a letter
+        of a script written from the right or an emoji: «–» stands
+        there. V1's forms save an account number as its digits alone,
+        so none of theirs is such a one; an IBAN is saved as typed.
+      - **«Данс + IBAN хуулах» copies the IBAN first**, without its
+        «MN», and the account number after it, and then says «IBAN +
+        Данс хуулагдлаа»: V1's own order and words. Is that the order
+        the banks' apps want pasted?
+      - **Following is one write now**, to both places or neither — on
+        a game's page too, whose star uses the same function. V1 writes
+        the two side by side.
+      - **A new module, `expo-clipboard`** (~58.0.4, the version Expo
+        SDK 58 names for it): without it nothing can be copied on a
+        phone. It was added with npm, since `npx expo install` cannot
+        run where this was built; run `npx expo install --check` on
+        your own machine. With it the scorecard's «Линк хуулах» can be
+        made as the design draws it. Wanted?
+      - **The list is kept ten minutes**: a member who signs up, or
+        changes their name, shows in it up to ten minutes later. A pull
+        to read it again is not built. Wanted?
+      - **Five thousand members are listed at most**, the first by
+        key. The club is far from it; past it the list needs to be
+        read in parts, which needs an index in the database's rules.
+      - **V1's panel leads on to a member's GHIN® scores**, for an
+        admin. The app's does not yet: with the profile (19)?
+      - **Words that are the app's own**, to be read once: «Гишүүн
+        хайх» (what a screen reader calls the field), «Гишүүн · А–Я»,
+        «Данс» and «Дагах» over the columns, «Дагагч», «Данс харах»,
+        «Миний данс харах», «Гишүүн байхгүй», «Олдсонгүй», «Хадгалж
+        чадсангүй. Дахин оролдоно уу.», «Тойрог», «Банк», «Хуулах»,
+        «Хуулагдлаа», «Хуулж чадсангүй», «Дансны мэдээллийг уншиж
+        чадсангүй.», «Данс бүртгээгүй байна.», «Та дансаа бүртгээгүй
+        байна. Тохиргоо хэсэгт нэмнэ үү.» and «Handicap Index®
+        уншигдсангүй». In English the columns are «BANK» and «FOLLOW».
+      - On a real phone, still to try: all of it — the list under the
+        bar with a hundred and more members, the keyboard over it, the
+        tabs sliding, the panel, a copy pasted into a bank's app, and
+        the star with the other member told first. What to look at
+        first is listed at the end of the README's section.
 - [ ] V2: the pages on games and the notices still take a record as they
       find it (2026-12-08). A tournament is read soundly where the app
       takes it in (`apps/mobile/README.md`, «How a tournament is read»):
@@ -1627,6 +1710,32 @@
         else as one.
       - Back from a program's page leads to coaching's first page,
         wherever the page was opened from.
+- [ ] V1 members page, found while V2's was built (2026-12-10; V1 left as
+      it is). Decide whether V1 follows V2
+      (`scripts/test-member-list.mjs` keeps V1's own lines):
+      - A follow is two writes side by side (`followUser`,
+        `unfollowUser`): one can go through and the other not, and then
+        a member follows someone who does not have them among their
+        followers, or the other way about. V2 writes both places in one
+        write.
+      - A follow that fails says nothing, and the star stays as it was.
+        A copy the browser does not take says nothing either. V2 says
+        each.
+      - A record with no name at all is listed as «-». V2 leaves it
+        out.
+      - Under a nickname the row says the bank's name — or «Банк
+        тодорхойгүй» — for a member whose whole name is the nickname,
+        and the whole name for everyone else.
+      - «Данс + IBAN хуулах» copies the IBAN first and the account
+        number after it, as its own toast says («IBAN + Данс
+        хуулагдлаа»). One of the two orders is meant.
+      - «Данс + IBAN хуулах», the bank dialog's «Хуулах» and the toasts
+        «Хуулагдлаа» and «IBAN + Данс хуулагдлаа» are written into the
+        page: a member who reads English or Korean gets them in
+        Mongolian.
+      - «all» among a member's own circles is written «Бүх тойрог» in
+        the member's dialog. V2 takes it for no circle, as it is none
+        on a game.
 - [ ] V1 food orders, found while V2's were built (2026-12-09; V1 left as
       it is). Decide whether V1 follows V2
       (`scripts/test-member-orders.mjs` keeps V1's own lines):

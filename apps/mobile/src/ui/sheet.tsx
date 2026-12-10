@@ -30,10 +30,12 @@ export function Overlay({ onClose, children }: { onClose: () => void; children: 
  * A panel from the bottom edge. `tall` takes nearly the whole screen, for a
  * list with a search field: the field stays in view above the keyboard.
  * `top` is what does not scroll, under the title; `footer` what stays under
- * the list.
+ * the list. The title has one line and is cut short past it, unless the
+ * panel says how many it may take (`titleLines`; 0: as many as it needs —
+ * for a title that is said nowhere else, a member's name).
  */
-export function Sheet({ title, hint, top, footer, tall = false, onClose, children }: {
-  title: string; hint?: string; top?: ReactNode; footer?: ReactNode; tall?: boolean; onClose: () => void; children?: ReactNode;
+export function Sheet({ title, hint, top, footer, tall = false, titleLines = 1, onClose, children }: {
+  title: string; hint?: string; top?: ReactNode; footer?: ReactNode; tall?: boolean; titleLines?: number; onClose: () => void; children?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
   return (
@@ -42,7 +44,7 @@ export function Sheet({ title, hint, top, footer, tall = false, onClose, childre
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} importantForAccessibility="no" />
       <View style={[s.panel, tall ? s.tall : s.short, { paddingBottom: Math.max(insets.bottom, 12) }]} accessibilityViewIsModal>
         <View style={s.head}>
-          <Text style={s.title} accessibilityRole="header" numberOfLines={1}>{title}</Text>
+          <Text style={[s.title, titleLines !== 1 && s.titleLong]} accessibilityRole="header" numberOfLines={titleLines}>{title}</Text>
           <IconButton label={t('close')} onPress={onClose}><CloseIcon color={color.ink} /></IconButton>
         </View>
         {hint ? <Text style={s.hint}>{hint}</Text> : null}
@@ -81,6 +83,8 @@ const s = StyleSheet.create({
   tall: { height: '92%' },
   head: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingLeft: 16, paddingRight: 4 },
   title: { flexShrink: 1, minWidth: 0, fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
+  // A title of several lines keeps the room over and under it that one line has in the head's 48.
+  titleLong: { paddingVertical: 13 },
   hint: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, paddingHorizontal: 16, paddingBottom: 10 },
   body: { paddingHorizontal: 16, paddingBottom: 12, gap: 10 },
   foot: { paddingHorizontal: 16, paddingTop: 10, gap: 8, borderTopWidth: 1, borderTopColor: color.line },
