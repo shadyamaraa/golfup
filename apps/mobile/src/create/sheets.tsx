@@ -155,14 +155,18 @@ function SlotChip({ slot, on, onPress }: { slot: TeeSlot; on: boolean; onPress: 
  * minute of its that the lists do not have — «10:08» off the club's sheet —
  * is offered too, so opening the clock and closing it changes nothing (V1's
  * edit form does the same).
+ *
+ * `among` is for a clock that is not a game's (a lesson asked for at
+ * another time, 16b): the hours it offers, in rows of `per`. With no time
+ * yet (`time` ''), it opens on the third of its hours, as a game's does.
  */
-export function ClockSheet({ time, hint, own = false, onPick, onClose }: {
-  time: string; hint?: string; own?: boolean; onPick: (time: string) => void; onClose: () => void;
+export function ClockSheet({ time, hint, own = false, among = CREATE_HOURS, per = 5, onPick, onClose }: {
+  time: string; hint?: string; own?: boolean; among?: string[]; per?: number; onPick: (time: string) => void; onClose: () => void;
 }) {
   const [h0, m0] = time.split(':');
-  const hours = clockChoices(CREATE_HOURS, own ? h0 : undefined, 23);
+  const hours = clockChoices(among, own ? h0 : undefined, 23);
   const minutes = clockChoices(CREATE_MINUTES, own ? m0 : undefined, 59);
-  const [hour, setHour] = useState(hours.includes(h0) ? h0 : CREATE_HOURS[2]);
+  const [hour, setHour] = useState(hours.includes(h0) ? h0 : among[2]);
   const [minute, setMinute] = useState(minutes.includes(m0) ? m0 : CREATE_MINUTES[0]);
   return (
     <Sheet
@@ -170,7 +174,7 @@ export function ClockSheet({ time, hint, own = false, onPick, onClose }: {
       footer={<MainButton label={`${t('done')} · ${hour}:${minute}`} onPress={() => onPick(`${hour}:${minute}`)} />}
     >
       <Named label={t('hour')}>
-        <Grid label={t('hour')} per={5}>
+        <Grid label={t('hour')} per={per}>
           {hours.map(h => <Choice key={h} label={h} big on={h === hour} onPress={() => setHour(h)} />)}
         </Grid>
       </Named>

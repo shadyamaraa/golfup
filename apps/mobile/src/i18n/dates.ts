@@ -126,6 +126,16 @@ export function plainDay(ms: unknown, now: Date, lang: Lang = 'mn'): string {
 }
 
 /**
+ * The day of a moment said whole, with its weekday: «5-р сарын 18 · Даваа»,
+ * and the year with it when that is another one («2027 оны 1-р сарын 4 ·
+ * Даваа»; "May 18 · Monday"). '' for what is no moment.
+ */
+export function wholeDay(ms: unknown, now: Date, lang: Lang = 'mn'): string {
+  const d = momentOf(ms);
+  return d ? `${plainDay(ms, now, lang)} · ${weekday(d, lang)}` : '';
+}
+
+/**
  * A moment said whole, for words that are read on another day than they
  * were written (a notice): «5-р сарын 18 · Даваа 10:00», and the year with
  * it when that is another one («2027 оны 1-р сарын 4 · Даваа 10:00»;
@@ -135,7 +145,7 @@ export function dayAndHour(ms: unknown, now: Date, lang: Lang = 'mn'): string {
   const d = momentOf(ms);
   if (!d) return '';
   const two = (n: number) => String(n).padStart(2, '0');
-  return `${plainDay(ms, now, lang)} · ${weekday(d, lang)} ${two(d.getHours())}:${two(d.getMinutes())}`;
+  return `${wholeDay(ms, now, lang)} ${two(d.getHours())}:${two(d.getMinutes())}`;
 }
 
 /** Further off than this, a day is said with its year: the same date of another year lies nearer. */

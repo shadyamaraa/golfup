@@ -47,9 +47,9 @@ function LessonButton({ label, tone = 'plain', busy = false, off = false, hint, 
 
 /**
  * A lesson to come: with whom, how long and for how much, when — and under
- * it what the member can do about it. One that stands can be moved (until
- * the app has its own way, on V1's page) or, where a request to move it
- * waits, that request taken back; and cancelled, until it is too late —
+ * it what the member can do about it. One that stands can be moved (the
+ * step of its own, 16b) or, where a request to move it waits, that request
+ * taken back; and cancelled, until it is too late —
  * from then on the line says so, with the coach's number where there is
  * one. One whose time the coach withdrew can only be taken off the list.
  *
@@ -90,7 +90,7 @@ export function LessonCard({ row, first, busy, off, slow, trouble, onMove, onUna
           <View style={s.buttons}>
             {row.pending
               ? <LessonButton label={t(busy === 'unask' ? 'coUnasking' : 'coMoveUnask')} busy={busy === 'unask'} off={off} onPress={() => onUnask(row)} />
-              : <LessonButton tone="navy" label={t('coMove')} hint={t('opensInBrowser')} off={off} onPress={() => onMove(row)} />}
+              : <LessonButton tone="navy" label={t('coMove')} off={off} onPress={() => onMove(row)} />}
             {row.mayCancel
               ? <LessonButton label={t(busy === 'cancel' ? 'coCancelling' : 'coCancelLesson')} busy={busy === 'cancel'} off={off} onPress={() => onCancel(row)} />
               : null}

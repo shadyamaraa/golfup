@@ -102,7 +102,8 @@
         statistics, the profile and its form. Each becomes a screen of
         the app when it is rebuilt.
       - «Дасгалжуулагч» opens the app's own coaching (16) since
-        2026-12-10: see the entry «V2, coaching's first page» below.
+        2026-12-10: see the entries «V2, coaching's first page» and «V2,
+        a coach's page, booking a lesson and moving one» below.
       - «Хоолны цэс» opens the app's own menu (14) since 2026-12-09: see
         the entry «V2, the food menu and the checkout» below.
       - «Миний захиалга» opens the app's own orders (15) since
@@ -971,11 +972,11 @@
       to move one taken back, a lesson taken off the list.
       - **Three steps.** This is the first: the page that opens from the
         hub. A coach's own page with the times to book and «Цаг солих»
-        are the second (16b), a program's page with joining and leaving
-        the third (16c). Until then a coach's row, a program's row,
-        «Цаг солих» and a coach's «Миний хуваарь» open V1's pages in the
-        in-app browser, where the member signs in once more. As it
-        should be, or the three together before anything else?
+        are the second (16b, built 2026-12-10: the next entry), a
+        program's page with joining and leaving the third (16c). Until
+        then a program's row and a coach's «Миний хуваарь» open V1's
+        pages in the in-app browser, where the member signs in once
+        more. As it should be?
       - **A coach's desk** («Миний хуваарь») is not in the app's plan:
         in the app as well, or in the web console only? (Asked in the
         plan too.)
@@ -1036,6 +1037,81 @@
       - On a real phone, still to try: all of it — no real lesson has
         been read or cancelled by the app. What to look at first is
         listed at the end of the README's section.
+- [ ] V2, a coach's page, booking a lesson and moving one — for the owner
+      to decide (2026-12-10; see `apps/mobile/README.md`, «A coach's
+      page, booking a lesson and moving one»). A coach's own page under
+      the «Клуб» tab, and two steps over the tabs. **Three presses are
+      real**: «Захиалах» books a coach's time, «Солих» moves a lesson,
+      «Хүсэлт илгээх» leaves the coach a request — and each sends the
+      coach a notice.
+      - **The design draws none of the three.** They are put together
+        from the app's own pieces, in the first page's language, and
+        hold what V1's page holds. Go on from what is built, or draw
+        them first?
+      - **None of the three has been pressed against a real coach's
+        times.** The first real one sends a real coach a notice: tell
+        that coach first.
+      - **What was booked is read back on the step** — «Хичээл
+        захиалагдлаа», every week that was booked and every week that
+        was not — and «Хаах» leads to coaching's first page, drawn from
+        its top, where the lesson stands. V1 says it in a line that goes
+        by itself. The read-back does not repeat the member's note to
+        the coach. Should it?
+      - **A series is listed before it is booked**: every week with
+        «сул» or «боломжгүй», and a week's own price where it is another
+        («сул · 90,000₮»). Only the weeks with a time are booked, each
+        with a write of its own, as in V1: a week another member takes
+        meanwhile is read back as not booked, and so are the weeks not
+        yet sent when the connection is lost. As it should be, or all
+        the weeks or none?
+      - **A request's time is picked** on the app's calendar and clock:
+        the hours from 06 to 23, the minutes in tens. V1 takes any
+        minute typed. Enough?
+      - **A request may name a moment at which the coach has another
+        lesson**, and a day and an hour that happen to be those of an
+        open time are still a request, not a move (both as V1). Leave
+        them so?
+      - **Nearer than twelve hours**, an open time chosen is a request
+        too (V1), and the step says so before the press. The line
+        «Хичээлээс 12 цагийн өмнө хүртэл өөрөө цуцалж болно.» stands
+        under a booking of a time nearer than that as well (V1). Say
+        something else there?
+      - **A move that became too late while the step was open** is not
+        made and not turned into a request by itself: the step says
+        «Өөрөө солих хугацаа өнгөрсөн. Дасгалжуулагчид хүсэлт илгээж
+        болно.», and then offers the request. As it should be?
+      - **A coach who was switched off since** takes no new booking,
+        but a lesson a member has with them can still be moved onto
+        their open times (V1). As it should be?
+      - **All the taken times say «Захиалагдсан»**, the member's own
+        among them (V1). Mark the member's own?
+      - **A coach looking at their own page** sees it as a member does,
+        with no time to press, and «Миний хуваарь», which opens V1's
+        desk. Enough until the desk's place is decided?
+      - **The notices are V1's**, with the day said whole: «Шинэ
+        хичээлийн захиалга» opens coaching's first page, «Хичээлийн цаг
+        солигдлоо» and «Цаг солих хүсэлт» the coach's desk — V1's page,
+        in the in-app browser.
+      - **A change that is slow can be left after eight seconds.** It
+        is then made — or refused — with nobody told on the step, as
+        with a food order (14b); the first page shows the lesson as it
+        then is. Enough for now?
+      - **A request that the database refuses** says «Сольж чадсангүй.
+        Дахин оролдоно уу», V1's words for a move. A line of its own?
+      - **In English, how many were booked** reads "Booked: 3. Not
+        available: 9.", so that it is right for one lesson too; V1's
+        English says "1 lessons booked." The Mongolian is V1's.
+      - **Where words do not fit**, on a narrow phone: under 350 points
+        a row holds two times, not three, and a step's two buttons
+        stand one over the other; a moment too long for its line goes
+        on between its day and its hour. Nothing that is a fact is cut
+        short.
+      - On a real phone, still to try: all of it — the keyboard over
+        the note's field and the buttons held at the bottom edge, the
+        phone's back button and the swipe on a step, a coach's page of
+        many times under a finger, and each of the three presses with
+        the coach told first. What to look at first is listed at the
+        end of the README's section.
 - [ ] V2: the pages on games and the notices still take a record as they
       find it (2026-12-08). A tournament is read soundly where the app
       takes it in (`apps/mobile/README.md`, «How a tournament is read»):
@@ -1430,6 +1506,27 @@
         in whatever order the database hands them over; and a program
         the member's list names twice is listed twice. V2 sets each
         order, and lists the program once.
+      - Found with a coach's page, booking and moving (16b;
+        `scripts/test-lesson-booking.mjs` keeps V1's own lines). The
+        booking dialog and the move dialog show the coach's times as
+        they were when the page was drawn: a time taken meanwhile is
+        told only after the press, and «Энэ цагийг дөнгөж сая өөр хүн
+        авчихлаа» is said for every booking that was not made, whatever
+        the reason. V2 reads the times live, and says a time is taken
+        or gone only where the database says so.
+      - The first week of a series is looked up by the minute, so a
+        time that does not begin on a whole minute is told as taken in
+        its own series. A note is cut at three hundred wherever that
+        falls, also inside a letter written in two halves.
+      - Whether a lesson moves at once is decided when the dialog
+        opens, by the phone's clock: a dialog left open past the twelve
+        hours still says «Солих», and the press is refused with «Сольж
+        чадсангүй. Дахин оролдоно уу». V2 counts on the database's
+        clock at the press, says that it is too late, and offers the
+        request.
+      - The English of the line after a series says "1 lessons booked."
+        where one week of it was booked. V2's English reads "Booked:
+        1."
       - The question before a cancel is the browser's own box, and says
         neither which lesson nor what cancelling does.
 - [ ] V1 food orders, found while V2's were built (2026-12-09; V1 left as

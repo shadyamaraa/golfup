@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { briefDay, briefMoment, clockOrDay, dayAndHour, dayRange, daysAway, dayHeading, dayLine, nthDay, pastDayLine, plainDay, shortDay } from '../src/i18n/dates.ts';
+import { briefDay, briefMoment, clockOrDay, dayAndHour, dayRange, daysAway, dayHeading, dayLine, nthDay, pastDayLine, plainDay, shortDay, wholeDay } from '../src/i18n/dates.ts';
 
 const words = { today: 'Өнөөдөр', tomorrow: 'Маргааш' };
 const now = new Date('2026-05-15T08:00:00');   // a Friday
@@ -169,6 +169,28 @@ test('a moment said whole: the day, its weekday and the hour — the year with i
   assert.equal(dayAndHour(at('2026-05-18T10:00:00'), now, 'en'), 'May 18 · Monday 10:00');
   assert.equal(dayAndHour(at('2027-01-04T09:30:00'), now, 'en'), 'Jan 4, 2027 · Monday 09:30');
   for (const no of [undefined, null, '', '2026-05-18', 0, -1, NaN, Infinity, 9e15, {}, []]) assert.equal(dayAndHour(no, now), '', String(no));
+});
+
+test('the day of a moment said whole, with its weekday: a moment said whole is that day and its hour', () => {
+  const at = (s: string) => new Date(s).getTime();
+  assert.equal(wholeDay(at('2026-05-18T10:00:00'), now), '5-р сарын 18 · Даваа');
+  // Today and tomorrow are days like any other here: a list that names them does so itself.
+  assert.equal(wholeDay(at('2026-05-15T18:05:00'), now), '5-р сарын 15 · Баасан');
+  assert.equal(wholeDay(at('2026-05-16T00:00:00'), now), '5-р сарын 16 · Бямба');
+  assert.equal(wholeDay(at('2026-05-16T23:59:59'), now), '5-р сарын 16 · Бямба');
+  assert.equal(wholeDay(at('2027-01-04T09:30:00'), now), '2027 оны 1-р сарын 4 · Даваа');
+  assert.equal(wholeDay(at('2025-12-31T23:59:00'), now), '2025 оны 12-р сарын 31 · Лхагва');
+  assert.equal(wholeDay(at('2026-05-18T10:00:00'), now, 'en'), 'May 18 · Monday');
+  assert.equal(wholeDay(at('2027-01-04T09:30:00'), now, 'en'), 'Jan 4, 2027 · Monday');
+  // The hour is put after the day, and nothing else is.
+  for (const day of ['2026-05-18T10:00:00', '2026-05-15T00:00:00', '2027-01-04T09:30:00', '2025-12-31T23:59:00']) {
+    for (const lang of ['mn', 'en'] as const) {
+      const d = new Date(day);
+      const hour = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      assert.equal(dayAndHour(at(day), now, lang), `${wholeDay(at(day), now, lang)} ${hour}`, `${day} ${lang}`);
+    }
+  }
+  for (const no of [undefined, null, '', '2026-05-18', 0, -1, NaN, Infinity, 9e15, {}, []]) assert.equal(wholeDay(no, now), '', String(no));
 });
 
 test('the day of a moment in the fewest letters, with its year when it is more than half a year off', () => {

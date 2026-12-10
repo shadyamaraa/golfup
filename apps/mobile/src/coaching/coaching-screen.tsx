@@ -11,10 +11,11 @@
 // here, each for real: a lesson cancelled — asked about first; the time
 // opens again and the coach is sent a notice — a request to move a lesson
 // taken back, and a lesson whose time the coach withdrew taken off the list.
-// Moving a lesson, a coach's own page with the times to book, a program's
-// page and a coach's desk are still V1's pages, opened over the app
-// (coaching-model.ts: COACHING_PAGES).
-import { useCallback, useEffect, useRef, useState } from 'react';
+// A coach's row opens that coach's own page, with the times to book, and
+// «Цаг солих» the step that moves the lesson (16b: coach-screen.tsx,
+// move-screen.tsx). A program's page and a coach's desk are still V1's
+// pages, opened over the app (coaching-model.ts: COACHING_PAGES).
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { MainButton, SideButton, Trouble } from '../create/parts';
@@ -30,8 +31,9 @@ import { NavRow } from '../ui/rows';
 import { Dialog, Overlay } from '../ui/sheet';
 import { UNDER_BAR } from '../ui/tab-bar-model';
 import { useSlow } from '../ui/use-slow';
-import { COACHING_PAGES, cancelAskText, cancelNotice, troubleOf, type Act, type LessonRow } from './coaching-model';
+import { COACHING_PAGES, COACHING_ROUTES, cancelAskText, cancelNotice, troubleOf, type Act, type LessonRow } from './coaching-model';
 import { CoachLine, LessonCard, ProgramLine } from './coaching-parts';
+import { takeLessonBooked } from './lesson-booked';
 import { useCoaching } from './use-coaching';
 
 export default function CoachingScreen() {
@@ -55,6 +57,9 @@ export default function CoachingScreen() {
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useFocusEffect(useCallback(() => () => setCancelled(false), []));
+  // Back from a lesson just booked (book-screen.tsx): the page begins at its top, where the member's lessons are.
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  useFocusEffect(useCallback(() => { if (takeLessonBooked()) scroll.current?.scrollTo({ y: 0, animated: false }); }, []));
 
   const { page, failed, slow, again, ahead } = useCoaching(memberId, busy !== null);
 
@@ -92,7 +97,11 @@ export default function CoachingScreen() {
   const closeAsk = () => setAsking(null);
   const web = t('opensInBrowser');
   // What a lesson's buttons do, each handed the lesson it was pressed on.
-  const move = () => { openV1(COACHING_PAGES.move); };
+  // Only a lesson whose time stands is offered the move, and that one names its coach and its time.
+  const move = (row: LessonRow) => {
+    const { coachId, slotId } = row.lesson;
+    if (coachId && slotId) router.push(COACHING_ROUTES.move(coachId, slotId));
+  };
   const unask = (row: LessonRow) => { change('unask', row); };
   const ask = (row: LessonRow) => { setTrouble(null); setAsking(row.key); };
   const remove = (row: LessonRow) => { change('drop', row); };
@@ -119,7 +128,7 @@ export default function CoachingScreen() {
           </Tile>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR }}>
+        <ScrollView ref={scroll} contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR }}>
           {cancelled ? (
             <Tile><T kind="muted" accessibilityRole="alert" accessibilityLiveRegion="polite">{t('coLessonCancelled')}</T></Tile>
           ) : null}
@@ -173,7 +182,7 @@ export default function CoachingScreen() {
             <Tile title={t('coCoaches')} style={{ paddingBottom: 0, gap: 8 }}>
               <View>
                 {page.coaches.map(row => (
-                  <CoachLine key={row.id} row={row} hint={web} onPress={() => openV1(COACHING_PAGES.coach(row.id))} />
+                  <CoachLine key={row.id} row={row} onPress={() => router.push(COACHING_ROUTES.coach(row.id))} />
                 ))}
               </View>
             </Tile>

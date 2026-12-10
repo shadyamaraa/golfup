@@ -1,14 +1,21 @@
-// The three changes a member makes on the coaching page (16): cancelling a
-// lesson, taking back a request to move one, and taking a lesson whose time
-// the coach withdrew off the list — each in V1's order of things
-// (@ubgolf/core/member-coaching), sent through coaching.ts.
+// The changes a member makes in coaching. On the coaching page (16):
+// cancelling a lesson, taking back a request to move one, and taking a
+// lesson whose time the coach withdrew off the list — each in V1's order of
+// things (@ubgolf/core/member-coaching). From a coach's page (16b): booking
+// a lesson, once or week after week; and from a lesson, moving it to
+// another of the coach's open times or asking the coach to move it
+// (@ubgolf/core/lesson-booking). All of it is sent through coaching.ts.
 //
-// A cancel is REAL the moment it is written: the booking is gone, the time
-// is open to every member again, and the coach is sent a notice the server
-// passes on to their phone. The app has no test database: none of this is to
-// be tried against a lesson somebody has booked.
+// Each of them is REAL the moment it is written. A cancel: the booking is
+// gone, the time is open to every member again. A booking: the time is
+// taken, and no other member can have it. A move: the lesson's time opens
+// and another is taken. And after each of them, and after a request, the
+// coach is sent a notice the server passes on to their phone. The app has
+// no test database: none of this is to be tried against a real coach's
+// times or a lesson somebody has booked.
+import { bookLessons, moveLesson } from '@ubgolf/core/lesson-booking';
 import { cancelLesson, dropLesson, takeBackRequest } from '@ubgolf/core/member-coaching';
-import { writeCoaching } from './coaching';
+import { loadCoachSlot, writeCoaching } from './coaching';
 import { connectedWithin } from './connection';
 import { sendNotice } from './notifications';
 
@@ -19,6 +26,8 @@ export type NotNow = { ok: false; why: 'offline' | 'busy' };
 export type Cancelled = Awaited<ReturnType<typeof cancelLesson>> | NotNow;
 export type TakenBack = Awaited<ReturnType<typeof takeBackRequest>> | NotNow;
 export type Dropped = Awaited<ReturnType<typeof dropLesson>> | NotNow;
+export type Booked = Awaited<ReturnType<typeof bookLessons>> | NotNow;
+export type Moved = Awaited<ReturnType<typeof moveLesson>> | NotNow;
 
 // One change at a time from this phone. A second press while the first is on
 // its way is not a second change; the first will be made, however long the
@@ -57,4 +66,58 @@ export function takeBack(input: { lesson: Lesson; memberId: string }): Promise<T
 /** Take a lesson whose time the coach withdrew off the member's own list. Nobody is told. */
 export function drop(input: { lesson: Lesson; memberId: string }): Promise<Dropped> {
   return oneAtATime(() => dropLesson({ io, ...input }));
+}
+
+// ---- From a coach's page, and from a lesson (16b) ----
+
+/** A time as a coach's page lists it. */
+type Time = { id: string; start: number; minutes: number; price: number };
+type Notice = { title: string; body: string };
+
+/**
+ * How the weeks of a series are written, one after the other. Before every
+ * week but the first — which follows the asking every change begins with —
+ * the connection is asked after again: a week written with none would wait
+ * and be booked whenever the connection is back, unseen. Once there is
+ * none, the weeks still to come are not tried: each is told as one that was
+ * not booked.
+ */
+function weekByWeek() {
+  let first = true;
+  let down = false;
+  return async (writes: Record<string, unknown>) => {
+    if (!first && !down && !(await connectedWithin())) down = true;
+    first = false;
+    if (down) throw new Error('offline');
+    await writeCoaching(writes);
+  };
+}
+
+/**
+ * Book one of a coach's times, once or for `weeks` weeks running; the coach
+ * is told once, of what was booked (`notice` makes the heading and the line
+ * from it). `coach`, `hasMember` and `slots` are that coach's record,
+ * whether they have a member's record, and their times, as the step reads
+ * them at the press; `now` is the moment by the database's clock.
+ */
+export function book(input: {
+  coach: unknown; hasMember: boolean; coachId: string; memberId: string; slots: unknown; slotId: string; weeks: number; note: string; now: number;
+  notice: (booked: Time[]) => Notice | null;
+}): Promise<Booked> {
+  return oneAtATime(() => bookLessons({ io: { write: weekByWeek(), sendNotice, readSlot: loadCoachSlot }, ...input }));
+}
+
+/**
+ * Move a lesson to the open time `to` names (`as` 'move'), or leave the
+ * coach a request to move it — to that open time, or to the moment `to`
+ * gives (`as` 'ask'). `as` is what the member was shown the press would do.
+ * The coach is told either way (`notice`). `slots` are the coach's times as
+ * the step reads them at the press; `now` is the moment by the database's
+ * clock, on which the twelve hours are counted.
+ */
+export function move(input: {
+  lesson: Lesson; memberId: string; slots: unknown; to: { slotId: string } | { start: number }; as: 'move' | 'ask'; note: string; now: number;
+  notice: (did: 'moved' | 'asked', start: number) => Notice | null;
+}): Promise<Moved> {
+  return oneAtATime(() => moveLesson({ io: { write: writeCoaching, sendNotice, readSlot: loadCoachSlot }, ...input }));
 }

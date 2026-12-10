@@ -1,5 +1,136 @@
 # CHANGELOG_AI.md
 
+## 2026-12-10 (V2: a coach's page, booking a lesson and moving one, 16b)
+
+A coach's row on coaching's first page opens that coach's own page in the
+V2 app now (`/club/coaching/c/{coach}`, under the «Клуб» tab): who they
+are, what they say of themselves, their programs and their times to come
+day by day. A time on it opens the step that books it
+(`/book-lesson/{coach}/{time}`), once or for the same hour week after
+week, and «Цаг солих» on a lesson opens the step that moves it
+(`/move-lesson/{coach}/{time}`): onto one of the coach's open times at
+once, or to a day and an hour the member asks the coach for. Until now
+all three were V1's page. **Three presses write, and each is real**:
+«Захиалах» books the time, «Солих» moves the lesson, «Хүсэлт илгээх»
+leaves the coach a request — and each sends the coach a notice. No real
+time was read, booked or moved while they were built. It is the second of
+coaching's three steps: a program's page and a coach's desk still open
+V1's pages.
+
+- **`packages/core/src/lesson-booking.js`, new** — what V1's page of a
+  coach and its two dialogs do around the arithmetic of `coaching.js` and
+  `coaching-programs.js` (`src/coaching-page.js`: `renderCoach`,
+  `bookDialog`, `changeDialog`; `src/store.js`: `bookCoachSlot`,
+  `bookCoachSlots`, `moveCoachBooking`, `askCoachChange`; `src/app.js`:
+  `coachNotify`), apart from any screen: a coach's page (`coachPage`),
+  what booking a time offers and the weeks of a series (`bookingOffer`),
+  a note as it is sent (`lessonNote`), the lesson a move is about
+  (`lessonToMove`), what moving it offers (`moveOffer`), why a time that
+  was chosen can no longer be taken (`lostTime`), and the two changes
+  (`bookLessons`, `moveLesson`). **V1's pages and store are not rewired**
+  and behave as before. `member-coaching.js` hands it four of its own
+  helpers (`wordOf`, `byKey`, `programRow`, `standing`); nothing else in
+  it changed.
+- **`scripts/test-lesson-booking.mjs`, new**, 38 tests, in `test:mp`: it
+  keeps V1's own lines as they stood on 2026-12-10 and holds the shared
+  file to them — which coach has a page, which times are shown and which
+  can be taken, the weeks of a series and what is sent for them, what a
+  refusal is told as, when a lesson moves at once and when the coach is
+  asked, and the notices — and then shows each place where the file parts
+  from V1. Its first test reads V1's three files and fails when one of
+  those lines is no longer in them.
+- **Where the shared rule parts from V1's page, on purpose** (the head of
+  the file names the ten): a coach's record, times and programs are read
+  as the first page reads them; an order V1 leaves to the database is
+  set; a booking is checked before it is sent, against the coach and the
+  times as they are read at the press and by the clock handed in; a
+  lesson is repeated only for one of V1's own choices of weeks; the first
+  week of a series is the time that was pressed, whenever it begins; a
+  note is cut between two letters; the moment a booking or a request
+  carries is the clock's that was handed in; when nothing was booked, why
+  is told only as far as the database says when it is asked again; a
+  lesson is moved only where the first page offers it; and what the
+  member was shown is what is sent — a move that has become too late is
+  told so, and is not turned into a request unasked.
+- **In the app** (`apps/mobile`): `src/coaching/coach-model.ts`,
+  `book-model.ts` and `move-model.ts`, new — each screen's rows and
+  words, the notices' lines and what is read back, worked out from what
+  was read, the member and the clock alone; 64 tests. `use-coach.ts`, new
+  — what the three read, live and only while they are looked at, with
+  the times asked for only once the database's clock is known.
+  `coach-screen.tsx`, `book-screen.tsx`, `move-screen.tsx` and
+  `coach-parts.tsx`, new — the screens, and the head of a person, a day's
+  times as cells and a week of a series that they are drawn from.
+  `lesson-booked.ts`, new — the word a booking leaves for the first page,
+  which is then drawn from its top. `src/data/coaching.ts`: one coach's
+  record and programs (`onCoach`, `onProgramsOf`) and one time asked
+  after by itself (`loadCoachSlot`); `src/data/coaching-changes.ts`: a
+  booking and a move (`book`, `move`), one at a time and none with no
+  connection, a series asking after the connection again before every
+  week but its first. `src/coaching/coaching-model.ts`: the app's own
+  addresses of coaching (`COACHING_ROUTES`), and the words the new
+  screens share with the first page (`clock`, `lengthAndPrice`,
+  `programLine`, `wholeName`). `src/i18n/dates.ts`: a day said whole
+  (`wholeDay`). `src/create/sheets.tsx`: the clock sheet can offer other
+  hours than a game's (`among`, `per`). Three routes:
+  `src/app/(tabs)/club/coaching/c/[id].tsx`,
+  `src/app/book-lesson/[coach]/[slot].tsx`,
+  `src/app/move-lesson/[coach]/[slot].tsx`. Fifty-one new words in both
+  languages: thirty-nine of V1's under V1's keys, twelve the app's own.
+- **The ways to them**: a coach's row and «Цаг солих» on coaching's first
+  page (`coaching-screen.tsx`; `COACHING_PAGES` in `coaching-model.ts` no
+  longer names V1's page of a coach nor V1's page for a move).
+- **The app's own choices** (each is in `apps/mobile/README.md`, «A
+  coach's page, booking a lesson and moving one (16b)», with the rest):
+  what was booked or moved is read back on the step, and after a booking
+  the first page is drawn from its top; the steps read the coach's times
+  live, and a time taken or withdrawn meanwhile says so before anything
+  is pressed; a series lists every week before it is booked, a later
+  week with its own price where that is another; a request's day and
+  hour are picked on the app's calendar and clock, the hours from 06 to
+  23 and the minutes in tens; a change that is slow can be left after
+  eight seconds, and takes nothing back; a series is stopped by a lost
+  connection; the notices say the day whole; in English, how many were
+  booked reads "Booked: 3. Not available: 9.", which is right for one
+  lesson too; and on a narrow phone nothing that is a fact is cut short — a moment too long for its line
+  goes on between its day and its hour, and under 350 points a row holds
+  two times and a step's two buttons stand one over the other.
+- **Not in it**: a program's page with joining and leaving (16c), a
+  coach's desk — V1's pages still. The design canvas draws none of the
+  three screens: they are put together from the app's own pieces. The
+  questions for the owner are in `TASKS.md` («V2, a coach's page,
+  booking a lesson and moving one»), and what was found in V1's page on
+  the way under «V1 coaching, found while V2's first page was built».
+- **Checked**: `npm run test:mp` (1439 tests) and the app's `npm test`
+  (805), `tsc`, lint, V1's build and the Android bundle. Lines of the rule
+  changed on purpose, one at a time: the tests caught 189 of 199, and the
+  other ten give the same answers; of the app's three models, with the
+  first page's model where the new screens share it, the date helper and
+  the word a booking leaves, 240 of 242, the other two the same. Driven in
+  a browser with stand-in data only: the first page's sets of coaching and
+  reads that fail, never answer or answer late; 230 states at 390, 360 and
+  320 points wide, in Mongolian and English, 3,036 pictures, the three
+  widths agreeing state by state on every word, every address, every read,
+  every write and every notice. Before and after, 1,557 pictures of the
+  screens around them — the hub, a game's page, the two wizards with their
+  clock sheet, the step before joining, Account, the notices, the lists,
+  the food menu, the checkout, the member's orders and every state of
+  coaching's first page: 1,429 the same; 116 with the bottom bar a shade
+  off at the foot of a whole-page picture, a spinner at another point of
+  its turn or a few pixels of a picture; and twelve a coach's row and «Цаг
+  солих», which open the app's own screens now. And the rule and the three
+  models went through a coach's record, their times and programs, a
+  member's lessons and the requests kept for them with one place wrong —
+  three stand-in clubs, then the three presses against a stand-in —
+  521,353 readings: none stopped, none ran without an end. That pass found
+  three things in the new rule, each set right and held by a test since: a
+  series from a time on the calendar's last day listed weeks that have no
+  day; a request for an open time kept with half a millisecond was
+  answered with another moment than it wrote; and an open time at the
+  lesson's own moment, kept under another key, could be moved to where V1
+  refuses it. **Not seen on a phone; no real time was read, and no lesson
+  booked or moved.**
+
 ## 2026-12-10 (V2: coaching's first page, 16)
 
 «Дасгалжуулагч» on the club hub, and a lesson's notice, open coaching in

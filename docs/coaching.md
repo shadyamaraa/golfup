@@ -289,6 +289,7 @@ the app uses.
 | `src/coaching.js` | The shapes and the arithmetic — pure, tested by `scripts/test-coaching.mjs` |
 | `src/coaching-page.js` | The three pages |
 | `packages/core/src/member-coaching.js` | What the first page shows a member and lets them change, apart from any screen. The V2 app runs it (`apps/mobile/README.md`, «Coaching»); `src/coaching-page.js` keeps its own lines, and `scripts/test-member-coaching.mjs` holds the two together |
+| `packages/core/src/lesson-booking.js` | What a coach's own page shows, what booking one of their times and moving a lesson offer, and the three changes — a time booked, a lesson moved, a request left for the coach — apart from any screen. The V2 app runs it (`apps/mobile/README.md`, «A coach's page, booking a lesson and moving one»); `src/coaching-page.js` and `src/store.js` keep their own lines, and `scripts/test-lesson-booking.mjs` holds them together |
 | `src/coaching-programs.js` | Programs: the shapes and the writes — pure, tested by `scripts/test-coaching-programs.mjs` |
 | `src/coaching-program-page.js` | The program page, the four steps, the programs block of the desk |
 | `src/store.js` («Coaching») | Reads and writes; local mode keeps the same tree in `localStorage` |

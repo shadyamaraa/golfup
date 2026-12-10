@@ -201,13 +201,14 @@ Everything is in `docs/course-map.md`.
   the club hub (the «Клуб» tab), the restaurant's menu and the step that
   sends an order (`/menu`, `/checkout`), the member's food orders and an
   order's own page (`/club/orders`, `/club/orders/[id]`, read only),
-  coaching's first page (`/club/coaching`),
+  coaching's first page (`/club/coaching`), a coach's own page
+  (`/club/coaching/c/[id]`) and the steps that book a lesson and move one
+  (`/book-lesson/[coach]/[slot]`, `/move-lesson/[coach]/[slot]`),
   Account and the member's notices
   (`/account/notices`). The other formats' score entry and cards, the
   printable cards, what a tournament's page leads to (a flight's sheet to
-  print, the results as a sheet to print and a picture), what coaching's
-  first page leads on to (a coach's page with the times to book, a lesson
-  moved to another time, a program's page, a coach's desk), and
+  print, the results as a sheet to print and a picture), what coaching
+  leads on to (a program's page, a coach's desk), and
   everything the hub and Account lead to but the menu, the member's
   orders, coaching and the notices (the members, the statistics, the
   profile and its form, the admin console) still open V1's page — the
@@ -587,8 +588,31 @@ Everything is in `docs/course-map.md`.
   hours have come by the database's clock. **The three changes are real**
   — a cancel opens the time again and sends the coach a notice — and the
   club's real coaching was neither read nor written while the page was
-  built. A coach's own page, booking, «Цаг солих» and a program's page
-  are not in the app yet.
+  built. A program's page and a coach's desk are not in the app yet.
+- A coach's own page, a lesson booked from it and a lesson moved to
+  another time go, in V2, by `packages/core/src/lesson-booking.js`: which
+  coach has a page, which of their times it shows and which can be taken,
+  the weeks of a lesson that is repeated, when a lesson moves at once and
+  when the coach is asked, and the three changes — a time booked, a
+  lesson moved, a request left for the coach — with the notice each
+  sends: V1's page of a coach and its two dialogs (`src/coaching-page.js`:
+  `renderCoach`, `bookDialog`, `changeDialog`), the coaching writes of
+  V1's store that they call and its notice to a coach, written out apart
+  from any screen over the arithmetic both run, beside
+  `member-coaching.js`. V1's page still runs on its own lines: change
+  one, change the other — `scripts/test-lesson-booking.mjs` keeps V1's
+  lines beside the file, and fails when V1's three files no longer have
+  them. V2 parts from V1 on purpose in ten places, which the head of the
+  file names (`apps/mobile/README.md`, «A coach's page, booking a lesson
+  and moving one», has them with the screens' own): among them, a booking
+  is checked before it is sent, against the coach and the times as they
+  are read at the press and by the database's clock; when nothing was
+  booked, why is said only as far as the database says when it is asked
+  again; and what the member was shown is what is sent — a move that has
+  become too late is told so, and is not turned into a request unasked.
+  **The three changes are real**, each sends a coach a notice, and the
+  club's real coaching was neither read nor written while they were
+  built.
 - A member's food orders in V2 go by
   `packages/core/src/member-orders.js`: whose an order is and the order
   they come in, an order as far as it can be read, where it stands and

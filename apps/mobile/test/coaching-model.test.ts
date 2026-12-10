@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { lessonKey, slotId } from '@ubgolf/core/coaching';
 import { enrollKey } from '@ubgolf/core/coaching-programs';
 import {
-  COACHING_PAGES, LISTS, NOTHING_READ, cancelAskText, cancelNotice, coachingState, phoneOf, prune, troubleOf,
+  COACHING_PAGES, COACHING_ROUTES, LISTS, NOTHING_READ, cancelAskText, cancelNotice, coachingState, phoneOf, prune, troubleOf,
   type Act, type LessonRow, type Page, type Read, type Why,
 } from '../src/coaching/coaching-model.ts';
 import { setLang, t } from '../src/i18n/index.ts';
@@ -583,13 +584,23 @@ test('why a change was not made, as the line beside its button says it', () => {
   });
 });
 
-// ---- What is still V1's ----
+// ---- Where the rows lead ----
+
+test('the app\'s own screens of coaching, each by its address: a coach\'s page, and the two steps over the tabs', () => {
+  assert.deepEqual(COACHING_ROUTES.coach(BAYAR), { pathname: '/club/coaching/c/[id]', params: { id: BAYAR } });
+  assert.deepEqual(COACHING_ROUTES.book(BAYAR, slotId(at(16, 10))), { pathname: '/book-lesson/[coach]/[slot]', params: { coach: BAYAR, slot: slotId(at(16, 10)) } });
+  assert.deepEqual(COACHING_ROUTES.move(ALTAN, slotId(at(18, 9))), { pathname: '/move-lesson/[coach]/[slot]', params: { coach: ALTAN, slot: slotId(at(18, 9)) } });
+  // Each of them is a file under src/app: an address that names none would open nothing.
+  const file = (pathname: string) => new URL(`../src/app${pathname.startsWith('/club/') ? '/(tabs)' : ''}${pathname}.tsx`, import.meta.url);
+  for (const route of [COACHING_ROUTES.coach(BAYAR), COACHING_ROUTES.book(BAYAR, 's1'), COACHING_ROUTES.move(BAYAR, 's1')]) {
+    assert.ok(existsSync(file(route.pathname)), route.pathname);
+  }
+});
 
 test('V1\'s pages for what the app has not rebuilt: an id is put into an address as one part of it', () => {
-  assert.equal(COACHING_PAGES.move, '/coaching');
+  // A coach's own page and the moving of a lesson are the app's now (16b): V1's are opened for neither.
+  assert.deepEqual(Object.keys(COACHING_PAGES).sort(), ['desk', 'program']);
   assert.equal(COACHING_PAGES.desk, '/coaching/me');
-  assert.equal(COACHING_PAGES.coach(BAYAR), `/coaching/c/${BAYAR}`);
   assert.equal(COACHING_PAGES.program(ALTAN, 'p_short'), `/coaching/p/${ALTAN}/p_short`);
-  assert.equal(COACHING_PAGES.coach('a/b?c#d'), '/coaching/c/a%2Fb%3Fc%23d');
   assert.equal(COACHING_PAGES.program('a/b', '../me'), '/coaching/p/a%2Fb/..%2Fme');
 });
