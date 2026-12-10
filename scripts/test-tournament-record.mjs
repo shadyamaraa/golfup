@@ -18,6 +18,7 @@ import * as flights from '../packages/core/src/tournament-flights.js';
 import * as cards from '../packages/core/src/tournament-card.js';
 import * as match from '../packages/core/src/tournament-match.js';
 import * as results from '../packages/core/src/tournament-results.js';
+import * as seasons from '../packages/core/src/club-seasons.js';
 import {
   SP_HOLES, spActive, spEntries, spFieldComplete, spFlightCards, spGroupList, spLiveStandings, spPlayerCard,
   spPlayerStats, teamMemberIds,
@@ -138,6 +139,8 @@ function asked(tn, viewer, now = NOW) {
         return [r, r.kind === 'board' ? r.boards.map(b => b.entries.map(e => results.lineMembers(tn, e))) : null];
       }),
     ],
+    // The season it is in, as the club's statistics add it up — the one a page opens on, where it is in none.
+    season: [seasons.seasonOf(tn), seasons.seasons([tn]), seasons.season([tn], { now }), seasons.seasonHoles([tn], { now })],
   };
 }
 /** The same, written out: two records the rules say the same of give the same words. */
@@ -258,11 +261,19 @@ test('the numbers a rule goes round by have an end: rounds and the cut are small
 });
 
 test('a place read as a word holds a word, and a number the record says of itself is one it can be — or is not there', () => {
-  const WORDS = ['id', 'name', 'format', 'status', 'startDate', 'endDate', 'venue', 'city', 'course', 'tee', 'womenTee',
+  const WORDS = ['id', 'name', 'format', 'status', 'venue', 'city', 'course', 'tee', 'womenTee',
     'spScoring', 'spDivisions', 'spTeamRank', 'description', 'logo', 'hashtag'];
   for (const key of WORDS) {
     for (const v of ['', 'x', 'x'.repeat(5000)]) assert.equal(kept(RICH, (tn) => { tn[key] = v; }, tn => tn[key]), v, key);
     for (const v of [0, 5, true, false, ['x'], { mn: 'x' }, NO_WORD()]) assert.equal(kept(RICH, (tn) => { tn[key] = v; }, tn => key in tn), false, `${key}: ${JSON.stringify(v)}`);
+  }
+  // A day is a short word: ten letters as the form writes one, and read again every time tournaments are put in order.
+  assert.equal(MOST_LETTERS, 64);
+  for (const key of ['startDate', 'endDate']) {
+    for (const v of ['', 'x', '2026-08-21', 'x'.repeat(MOST_LETTERS)]) assert.equal(kept(RICH, (tn) => { tn[key] = v; }, tn => tn[key]), v, key);
+    for (const v of ['x'.repeat(MOST_LETTERS + 1), 'x'.repeat(5000), `2026-08-21${' '.repeat(MOST_LETTERS)}`, 0, 5, true, false, ['x'], { mn: 'x' }, NO_WORD()]) {
+      assert.equal(kept(RICH, (tn) => { tn[key] = v; }, tn => key in tn), false, `${key}: ${JSON.stringify(v).slice(0, 80)}`);
+    }
   }
   const table = (key, yes, no) => {
     for (const v of yes) assert.equal(kept(RICH, (tn) => { tn[key] = v; }, tn => tn[key]), v, `${key}: ${JSON.stringify(v)}`);
@@ -474,6 +485,11 @@ test('the lines of a record from before scores were kept in the app: a list of r
   }
   for (const key of ['name', 'status', 'division']) {
     for (const v of [5, true, ['x'], { mn: 'x' }]) assert.equal(key in one(key, v), false, `${key}: ${JSON.stringify(v)}`);
+  }
+  // The member a line was saved for: a key, or the line says none.
+  for (const v of ['u_gan', 'k'.repeat(MOST_KEY_LETTERS)]) assert.equal(one('userId', v).userId, v);
+  for (const v of ['', 'constructor', '__proto__', 'toString', 'k'.repeat(MOST_KEY_LETTERS + 1), 5, true, ['u_gan'], {}, NO_WORD()]) {
+    assert.equal('userId' in one('userId', v), false, JSON.stringify(v));
   }
 });
 

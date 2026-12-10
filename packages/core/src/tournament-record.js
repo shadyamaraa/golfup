@@ -179,6 +179,9 @@ function soundEntries(entries) {
   entries.forEach((e) => {
     if (!isMap(e)) return;
     keep(e, 'name', isWord);
+    // The member a line was saved for, where it says one: the list tells a member's own line by it, and a season
+    // counts its people by it.
+    keep(e, 'userId', isKey);
     keep(e, 'status', isWord);
     keep(e, 'division', isWord);
     keep(e, 'thru', isLabel);
@@ -193,8 +196,14 @@ function soundEntries(entries) {
   return out;
 }
 
-const WORDS = ['id', 'name', 'format', 'status', 'startDate', 'endDate', 'venue', 'city', 'course', 'tee', 'womenTee',
+const WORDS = ['id', 'name', 'format', 'status', 'venue', 'city', 'course', 'tee', 'womenTee',
   'spScoring', 'spDivisions', 'spTeamRank', 'description', 'logo', 'hashtag'];
+/**
+ * The first day and the last. A day is ten letters as V1's form writes one, and it is read again every time
+ * tournaments are put in order or a season is counted, so it is held to a short word: reading it costs what
+ * reading a day costs, whatever the record holds there.
+ */
+const DAYS = ['startDate', 'endDate'];
 /** What a course says of itself in numbers. */
 const RATINGS = ['par', 'rating', 'slope', 'womenRating', 'womenSlope'];
 
@@ -219,6 +228,7 @@ export function soundTournament(tn) {
   const out = soundCopy({ ...tn, sp: unlogged(own(tn, 'sp')), mp: unlogged(own(tn, 'mp')) });
 
   WORDS.forEach(key => keep(out, key, isWord));
+  DAYS.forEach(key => keep(out, key, isShort));
   RATINGS.forEach(key => keep(out, key, isUpTo(MOST_RATING)));
   keep(out, 'maxPlayers', isCount(MOST_FIELD));
   keep(out, 'spTeamSize', isCount(MOST_A_SIDE));
