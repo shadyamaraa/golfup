@@ -96,9 +96,11 @@ const amountOf = (v) => {
 /** A lesson is thirty minutes or sixty: what says neither is sixty, as V1 reads what says nothing. */
 const minutesOf = (v) => (SLOT_MINUTES.includes(numberOf(v)) ? numberOf(v) : 60);
 
-// Words as they are shown: no space around them, and no longer than `most`
-// letters. What is not a word is none.
-const wordOf = (v, most) => {
+/**
+ * Words as they are shown: no space around them, and no longer than `most`
+ * letters. What is not a word is none.
+ */
+export const wordOf = (v, most) => {
   if (typeof v !== 'string') return '';
   // Twice the letters is room enough for any that are written in two halves,
   // counted from the first that is no space: so a letter is never cut in two,
@@ -106,7 +108,8 @@ const wordOf = (v, most) => {
   return Array.from(v.trimStart().slice(0, most * 2)).slice(0, most).join('').trim();
 };
 
-const byKey = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+/** The order of two keys, as the database keeps them. */
+export const byKey = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 // ---- The coaches ----
 
@@ -283,7 +286,8 @@ export function programPrice(program) {
   return { kind: optionList(program).length > 1 ? 'from' : 'one', amount };
 }
 
-const programRow = (coachId, id, p) => ({ coachId, id, title: p.title, level: p.level, thumb: p.thumb, price: programPrice(p) });
+/** A program as a row lists it (soundPrograms' record, under its coach and its key). */
+export const programRow = (coachId, id, p) => ({ coachId, id, title: p.title, level: p.level, thumb: p.thumb, price: programPrice(p) });
 
 /**
  * The programs the member asked to join (playerPrograms/{playerId}) that
@@ -437,8 +441,8 @@ export const coachNotice = (title, body, link = '#/coaching') => ({
  * @property {(memberId: string, notice: object) => unknown} sendNotice  The record under that member's notifications.
  */
 
-// A lesson the page listed with its time still there, and a member to act for it.
-const standing = (lesson, memberId) => !!lesson && lesson.gone === false
+/** Whether this is a lesson the page listed with its time still there, and a member to act for it. */
+export const standing = (lesson, memberId) => !!lesson && lesson.gone === false
   && isAddress(lesson.coachId) && isAddress(lesson.slotId) && isAddress(memberId);
 
 /**
