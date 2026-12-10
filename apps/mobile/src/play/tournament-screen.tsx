@@ -165,10 +165,6 @@ export default function TournamentScreen() {
 
   // Opened from the list or from a notice, that is underneath; opened by its address alone, the «Тоглох» tab is.
   const back = () => (router.canGoBack() ? router.back() : router.replace('/play'));
-  const choose = (next: Tab) => {
-    setTab(next);
-    setOpened(o => (o[next] ? o : { ...o, [next]: true }));
-  };
 
   if (!tn || !head) {
     const none = id === null || tn === null;
@@ -189,6 +185,11 @@ export default function TournamentScreen() {
   // taken away, the page's first is. (Every tournament has «Хуваарь» and «Мэдээлэл», so there is always a first.)
   const tab: Tab = chosen && head.tabs.includes(chosen) ? chosen : head.tabs[0];
   const has = (k: Tab) => head.tabs.includes(k) && (tab === k || !!opened[k]);
+  const choose = (next: Tab) => {
+    setTab(next);
+    // The tab that is left is kept too — the page's first one, which nobody chose, like the rest.
+    setOpened(o => (o[next] && o[tab] ? o : { ...o, [tab]: true, [next]: true }));
+  };
   const match = head.kind !== 'board';
   const shared = { tn, state: head.state, viewer: member, now, lang, width, focused };
   return (
