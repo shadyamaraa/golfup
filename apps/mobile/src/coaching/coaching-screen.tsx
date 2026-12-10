@@ -13,8 +13,9 @@
 // taken back, and a lesson whose time the coach withdrew taken off the list.
 // A coach's row opens that coach's own page, with the times to book, and
 // «Цаг солих» the step that moves the lesson (16b: coach-screen.tsx,
-// move-screen.tsx). A program's page and a coach's desk are still V1's
-// pages, opened over the app (coaching-model.ts: COACHING_PAGES).
+// move-screen.tsx); a program's row opens the program's own page (16c:
+// program-screen.tsx). A coach's desk is still V1's page, opened over the
+// app (coaching-model.ts: COACHING_PAGES).
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -162,7 +163,7 @@ export default function CoachingScreen() {
             <Tile title={t('cpMyPrograms')} style={{ paddingBottom: 0, gap: 8 }}>
               <View>
                 {page.joined.map(row => (
-                  <ProgramLine key={row.key} row={row} hint={web} onPress={() => openV1(COACHING_PAGES.program(row.coachId, row.id))} />
+                  <ProgramLine key={row.key} row={row} onPress={() => router.push(COACHING_ROUTES.program(row.coachId, row.id))} />
                 ))}
               </View>
             </Tile>
@@ -172,7 +173,7 @@ export default function CoachingScreen() {
             <Tile title={t('cpPrograms')} style={{ paddingBottom: 0, gap: 8 }}>
               <View>
                 {page.programs.map(row => (
-                  <ProgramLine key={row.key} row={row} hint={web} onPress={() => openV1(COACHING_PAGES.program(row.coachId, row.id))} />
+                  <ProgramLine key={row.key} row={row} onPress={() => router.push(COACHING_ROUTES.program(row.coachId, row.id))} />
                 ))}
               </View>
             </Tile>

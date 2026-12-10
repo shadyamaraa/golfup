@@ -24,7 +24,7 @@ export type HubLesson = {
   /** Whether the member may still cancel it themselves. */
   mayCancel: boolean;
 };
-type Level = 'all' | 'beginner' | 'intermediate' | 'advanced';
+export type Level = 'all' | 'beginner' | 'intermediate' | 'advanced';
 /** A program as the shared rules list it, on this page and on a coach's own (coach-model.ts). */
 export type HubProgram = {
   coachId: string; id: string; title: string; level: Level; thumb: string | null;
@@ -153,6 +153,8 @@ const when = (ms: number, now: number, lang: Lang) => `${briefMoment(ms, now, la
 export const lengthAndPrice = (minutes: number, price: number, t: T) => `${minutes} ${t('coMin')}${price ? ` · ${money(price)}` : ''}`;
 
 const LEVEL_KEY = { beginner: 'cpLevelBeginner', intermediate: 'cpLevelIntermediate', advanced: 'cpLevelAdvanced' } as const;
+/** For whom a program is: «Анхан шат», «Дунд шат», «Ахисан шат» — and nothing for one that is for every level. */
+export const levelWord = (level: Level, t: T) => (level !== 'all' ? t(LEVEL_KEY[level]) : '');
 
 /**
  * A phone number as it is dialled — figures, with a plus before them where
@@ -190,7 +192,7 @@ function lessonRow(l: HubLesson, read: Read, { now, lang, t }: Ctx): LessonRow {
  * program is — '' on that coach's own page, which says it once, at its top.
  */
 export function programLine(p: HubProgram, whose: string, t: T): ProgramRow {
-  const sub = [whose, p.level !== 'all' ? t(LEVEL_KEY[p.level]) : ''].filter(Boolean).join(' · ');
+  const sub = [whose, levelWord(p.level, t)].filter(Boolean).join(' · ');
   const price = p.price.kind === 'from' ? t('cpFrom', { p: money(p.price.amount) }) : p.price.kind === 'one' ? money(p.price.amount) : t('coPriceAsk');
   return {
     key: `${p.coachId}/${p.id}`, coachId: p.coachId, id: p.id, title: p.title, sub, price, thumb: drawable(p.thumb),
@@ -328,21 +330,24 @@ export function troubleOf(act: Act, why: Why, t: T): string {
 // ---- Where the rows lead ----
 
 /**
- * The app's own screens of coaching, each by its address: a coach's page,
- * under the Club tab; and, over the tabs, the step that books one of that
- * coach's times and the step that moves a lesson (16b).
+ * The app's own screens of coaching, each by its address: under the Club
+ * tab, a coach's page (16b) and a program's (16c); and, over the tabs, the
+ * step that books one of a coach's times, the step that moves a lesson
+ * (16b) and the step that asks to join a program (16c).
  */
 export const COACHING_ROUTES = {
   coach: (id: string) => ({ pathname: '/club/coaching/c/[id]', params: { id } }) as const,
   book: (coachId: string, slotId: string) => ({ pathname: '/book-lesson/[coach]/[slot]', params: { coach: coachId, slot: slotId } }) as const,
   move: (coachId: string, slotId: string) => ({ pathname: '/move-lesson/[coach]/[slot]', params: { coach: coachId, slot: slotId } }) as const,
+  program: (coachId: string, id: string) => ({ pathname: '/club/coaching/p/[coach]/[id]', params: { coach: coachId, id } }) as const,
+  join: (coachId: string, id: string) => ({ pathname: '/join-program/[coach]/[id]', params: { coach: coachId, id } }) as const,
 } as const;
 
 /**
- * V1's page for each part of coaching the app has not rebuilt yet: a
- * program's page, and a coach's own desk.
+ * V1's page for each part of coaching the app has not rebuilt: a coach's
+ * own desk, and the form a coach changes one of their programs with.
  */
 export const COACHING_PAGES = {
   desk: '/coaching/me',
-  program: (coachId: string, id: string) => `/coaching/p/${encodeURIComponent(coachId)}/${encodeURIComponent(id)}`,
+  edit: (id: string) => `/coaching/edit/${encodeURIComponent(id)}`,
 } as const;

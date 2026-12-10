@@ -19,15 +19,15 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), and `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it. And so is «Клуб» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`) and a coach's own page over it (`coaching/c/[id]`) |
-| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved — `coaching-changes.ts` |
+| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), and `join-program/[coach]/[id]` (the step that asks to join a program). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and their notices over it. And so is «Клуб» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`) and a program's (`coaching/p/[coach]/[id]`) |
+| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts` |
 | `src/home/` | The home screen's rules, as plain functions with tests |
 | `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets; a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`) |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/edit/` | Editing a game and deleting it: the draft the three steps edit, which of its fields the organiser changed, what the save will change and what a delete takes with it (`edit-model.ts`, with tests), and the steps, drawn with the wizard's parts |
 | `src/club/` | The club hub's rules (`club-model.ts`, with tests): the member's food order that is on its way, the news, and V1's page for each part not rebuilt yet; the member's orders and an order's own page — what they show (`orders-model.ts`, with tests), their screens (`orders-screen.tsx`, `order-screen.tsx`) and the parts both are drawn from (`order-parts.tsx`) |
-| `src/coaching/` | Coaching's first page: what it has to read and what it shows (`coaching-model.ts`, with tests), what it reads and when (`use-coaching.ts`), its screen (`coaching-screen.tsx`) and the parts it is drawn from (`coaching-parts.tsx`); a coach's own page, the step that books a time and the step that moves a lesson — what each shows (`coach-model.ts`, `book-model.ts`, `move-model.ts`, all with tests), what the three read and when (`use-coach.ts`), their screens (`coach-screen.tsx`, `book-screen.tsx`, `move-screen.tsx`), the parts they share (`coach-parts.tsx`), and the word the booking step leaves for the first page, that a lesson was just booked (`lesson-booked.ts`) |
+| `src/coaching/` | Coaching's first page: what it has to read and what it shows (`coaching-model.ts`, with tests), what it reads and when (`use-coaching.ts`), its screen (`coaching-screen.tsx`) and the parts it is drawn from (`coaching-parts.tsx`); a coach's own page, the step that books a time and the step that moves a lesson — what each shows (`coach-model.ts`, `book-model.ts`, `move-model.ts`, all with tests), what the three read and when (`use-coach.ts`), their screens (`coach-screen.tsx`, `book-screen.tsx`, `move-screen.tsx`), the parts they share (`coach-parts.tsx`), and the word the booking step leaves for the first page, that a lesson was just booked (`lesson-booked.ts`); a program's own page and the step that asks to join it — what each shows (`program-model.ts`, `join-program-model.ts`, both with tests), what the two read and when (`use-program.ts`), their screens (`program-screen.tsx`, `join-program-screen.tsx`), the parts they are drawn from (`program-parts.tsx`), and the word the step leaves for the page, that a request was just made (`program-joined.ts`) |
 | `src/food/` | Ordering food: what the menu and the checkout show (`food-model.ts`, with tests), the cart the two screens share (`cart-store.ts`, with tests, and `use-cart.ts`), the screens (`menu-screen.tsx`, `checkout-screen.tsx`), their parts and their sheets |
 | `src/account/` | The Account screen's rules (`account-model.ts`, with tests): the member's card, their Handicap Index®, who sees the admin row, how a count is written on a badge |
 | `src/notices/` | The notices: what the screen shows and what has had its time (`notices-model.ts`), what a row says (`notice-words.ts`), the games behind the invitations (`game-watch.ts`) — all with tests — and `use-notices.tsx`, which reads the member's notices once for every tab that shows them |
@@ -53,16 +53,17 @@ Center lays out, what a tournament's results are, how a tournament's
 strokes and a match's holes are entered, when a phone stands in the
 club's list of devices, how food is ordered from the restaurant, which
 food orders are a member's own and where each of them stands, what a
-member is shown of coaching and may change there, and what a coach's own
-page shows and how a lesson is booked and moved)
+member is shown of coaching and may change there, what a coach's own
+page shows and how a lesson is booked and moved, and what a program's own
+page shows and how a member asks to join it and takes that back)
 comes from `packages/core` as `@ubgolf/core/<module>`. V1 runs on the same
-files, but for twenty-three the app alone uses so far: `qr.js`;
+files, but for twenty-four the app alone uses so far: `qr.js`;
 `game-create.js`, `game-join.js`, `game-manage.js`, `game-edit.js`,
 `booking-money.js`, `tournament-list.js`, `tournament-page.js`,
 `tournament-flights.js`, `tournament-card.js`, `tournament-match.js`,
 `tournament-results.js`, `tournament-score.js`, `match-score.js`,
 `device-access.js`, `food-order.js`, `member-orders.js`,
-`member-coaching.js` and `lesson-booking.js`, which hold
+`member-coaching.js`, `lesson-booking.js` and `program-joining.js`, which hold
 what V1's own pages and its store still do in their own lines — each with a test that checks
 it against those lines; and `sound-copy.js`,
 `record-kinds.js`, `tournament-record.js` and `match-record.js`, through
@@ -211,7 +212,7 @@ a tournament is read»).
   from it, a request to move one taken back, and a lesson whose time the
   coach withdrew taken off the list. **Each of the three is real, and a
   cancel opens the time again and sends the coach a notice** — see
-  «Coaching» below. A program's page and a coach's desk are still V1's.
+  «Coaching» below. A coach's desk is still V1's.
 - 16b · Дасгалжуулагчийн хуудас, Хичээл захиалах, Хичээлийн цаг солих
   (`/club/coaching/c/{coach}` under the «Клуб» tab, and over the tabs
   `/book-lesson/{coach}/{time}` and `/move-lesson/{coach}/{time}`): a
@@ -223,6 +224,16 @@ a tournament is read»).
   time the member asks the coach for. **A booking, a move and a request
   are each real, and each sends the coach a notice** — see «A coach's
   page, booking a lesson and moving one» below.
+- 16c · Сургалт, Сургалтад бүртгүүлэх (`/club/coaching/p/{coach}/{program}`
+  under the «Клуб» tab, and over the tabs
+  `/join-program/{coach}/{program}`): a program's own page, read live —
+  its poster, what it is and for whom, whose it is, what it says of
+  itself and its prices — and the step that asks to join it at one of
+  those prices, with a note for the coach. A member who has asked is told
+  so on the page, with the coach's number, and takes the request back
+  there. **A request and taking it back are each real, and each sends
+  the coach a notice** — see «A program's page, joining and leaving»
+  below.
 - 22 · Account: the member's card (with their Handicap Index® when GHIN®
   gives one), the way to the notices with how many are unread — which the
   tab itself carries in the bottom bar — the profile, the settings, the
@@ -264,10 +275,10 @@ and the notices, until each part is rebuilt:
 | A tournament's results: «Вебээр нээх», and the link shared results carry | `#/tnresult/{id}`, for whoever opens it |
 | A tournament's page: a partner's plaque | the partner's own address |
 | Клуб: «Гишүүд», «Чансаа ба статистик» | `#/users`, `#/stats` |
-| Дасгалжуулагч, and a coach's own page: a program's row | `#/coaching/p/{coach}/{program}` |
-| Дасгалжуулагч, and a coach's page of their own: «Миний хуваарь» (a coach) | `#/coaching/me` |
+| Дасгалжуулагч, a coach's page of their own and a program of their own: «Миний хуваарь» (a coach) | `#/coaching/me` |
+| A program of the coach's own: «Засах» | `#/coaching/edit/{program}` |
 | Клуб: a piece of news with a link | the link itself |
-| Мэдэгдэл: a lesson's notice that names a page under coaching's first | that page (`#/coaching/me`) |
+| Мэдэгдэл: a lesson's notice or a program's that names a page under coaching's first | that page (`#/coaching/me`) |
 | Account: «Профайл ба гандикап», «Тохиргоо» | `#/profile`, `#/profile/edit` |
 | Account: «Удирдлага» (admins) | `#/admin`, in the phone's own browser |
 
@@ -1801,10 +1812,10 @@ From the top:
   unread. Pressing it marks it read — every notice about that game, on
   whatever day it came — and opens what it is about: the game's page or
   the tournament's, in the app (a match's result opens the tournament's
-  Match Center); for a lesson's notice, coaching's first page in the app
-  (16) where the notice names that page, and V1's page where it names
-  one under it. A cancelled game's row leads nowhere. Read, a row stays
-  where it is and says what it said.
+  Match Center); for a lesson's notice or a program's, coaching's first
+  page in the app (16) where the notice names that page, and V1's page
+  where it names one under it. A cancelled game's row leads nowhere.
+  Read, a row stays where it is and says what it said.
 - **«Бүгдийг уншсан»** marks everything on the screen read.
 - **The line at the foot** says when a notice goes by itself.
 
@@ -4259,8 +4270,9 @@ hub and from a lesson's notice; until this step both led to V1's page. It
 is the first of three steps. A coach's own page with the times to book,
 and the step that moves a lesson to another time, are the second, and the
 app's too (see «A coach's page, booking a lesson and moving one» below);
-a program's page and a coach's own desk are still V1's, opened over the
-app.
+a program's own page, with asking to join it and taking that back, is the
+third (see «A program's page, joining and leaving»). A coach's own desk
+is still V1's, opened over the app.
 
 **Three things on it are real.** There is no test system behind the app.
 A lesson cancelled here is cancelled: its booking is gone from the
@@ -4353,9 +4365,10 @@ From the top:
   бүртгэгдээгүй байна».
 
 A part with nothing in it is not drawn, but for the coaches', as on V1's
-page. A coach's row opens that coach's own page, in the app (16b). A
-program's row and «Миний хуваарь» open V1's pages in the in-app browser,
-and a screen reader is told so («Хөтөч дээр нээгдэнэ»).
+page. A coach's row opens that coach's own page (16b), and a program's
+row the program's (16c), both in the app. «Миний хуваарь» opens V1's page
+in the in-app browser, and a screen reader is told so («Хөтөч дээр
+нээгдэнэ»).
 
 Coaching that cannot be read says so («Дасгалжуулагчийн мэдээлэл
 уншигдсангүй. Холболтоо шалгаад дахин оролдоно уу.») with «Дахин
@@ -4623,8 +4636,9 @@ opens it. And two steps over the whole phone, with no bottom bar:
 `/book-lesson/{coach}/{time}`, which one of the times on a coach's page
 opens, and `/move-lesson/{coach}/{time}`, which «Цаг солих» on a lesson
 opens. Until this step each was V1's page, opened over the app. It is the
-second of coaching's three steps: a program's page, with joining a program
-and leaving it, and a coach's own desk are still V1's.
+second of coaching's three steps. A program's page, with joining a
+program and leaving it, is the third, and the app's too (see «A program's
+page, joining and leaving» below); a coach's own desk is still V1's.
 
 **Three presses are real.** There is no test system behind the app.
 «Захиалах» books the time: it is the member's in the database V1 uses, no
@@ -4706,7 +4720,7 @@ From the top:
 - **«Миний хуваарь»**, on a coach's page of their own alone: the way to
   their desk, which is V1's page.
 - **«Сургалтууд»**: the coach's published programs, the newest first, in
-  the first page's rows. A row opens V1's page of the program. With no
+  the first page's rows. A row opens the program's own page (16c). With no
   program the part is not drawn.
 - **«Цагийн хуваарь»**: the coach's times still to come, a day at a
   time. A day is titled «Өнөөдөр · Баасан», «Маргааш · Бямба», and from
@@ -5053,6 +5067,414 @@ finger; a long page of a coach's times; a row, a moment and a button whose
 words do not fit — on a narrow phone, and with the phone's type set larger;
 a real lesson booked, moved and asked to be moved, with the coach told
 first; and a slow and a lost connection as they really are.
+
+## A program's page, joining and leaving (16c)
+
+Two screens. A program's own page, under the «Клуб» tab with the bottom
+bar, at `/club/coaching/p/{coach}/{program}`: a program's row on
+coaching's first page and on a coach's page opens it. And a step over the
+whole phone, with no bottom bar: `/join-program/{coach}/{program}`, which
+«Бүртгүүлэх» on the page opens. Until this step both were V1's page and
+its dialog, opened over the app. It is the third of coaching's three
+steps: what is still V1's is a coach's own desk, with the form that makes
+a program and changes it.
+
+**Two presses are real.** There is no test system behind the app.
+«Бүртгүүлэх» on the step asks to join: the request is kept for the coach
+under the member's name, at the price chosen, in the database V1 uses,
+the program is on the member's own list, and the coach is sent a notice
+their phone shows. «Бүртгэлээ цуцлах» on the page takes the request back,
+and the coach is told that too. The screens were tried with the data
+layer replaced, never against a coach's own programs.
+
+The rules are those of V1's page of a program and of its dialog
+(`src/coaching-program-page.js`: `renderProgramPage`, `joinDialog`), of
+the two writes in V1's store that they call (`src/store.js`:
+`enrollInProgram`, `leaveProgram`) and of the notice a coach is sent
+(`src/app.js`: `coachNotify`), written out once in
+`packages/core/src/program-joining.js`, apart from any screen, over the
+shapes V1 runs too (`coaching-programs.js`) and beside the first page's
+rule (`member-coaching.js`). V1's pages are not rewired to it.
+`scripts/test-program-joining.mjs` keeps V1's own lines as they stood on
+2026-12-10 and holds the shared file to them; its first test reads V1's
+files and fails when one of those lines is no longer there:
+
+- **Who is shown a program**: anyone, while it is published and its coach
+  takes bookings; and, whatever has become of it since, its coach, an
+  admin, and a member who asked to join it. One with no title, or of a
+  coach with no member's record, is nobody's to see: «Ийм сургалт
+  олдсонгүй».
+- **Its prices**, up to six, each known by the place it is kept at, with
+  «Тохирно» where no amount is set.
+- **Who can ask to join**: anyone but its coach, while it is on offer,
+  who has not asked already — where it has a price a request can name.
+- **What a request writes**, and **what taking it back writes**, place by
+  place, and **the notice a coach is sent** after each.
+
+What each screen shows is worked out in `src/coaching/program-model.ts`
+and `join-program-model.ts`, each with tests.
+
+What is read, each where V1 keeps it (`src/data/coaching.ts`,
+`src/data/members.ts`), by one hook for the two (`use-program.ts`), and
+only while the screen is looked at:
+
+| What | Where | Read by |
+|---|---|---|
+| The coach's public record as a member, once | `users/{coach}` | both |
+| The coach's profile, live | `coaches/{coach}` | both |
+| The program, live | `coachPrograms/{coach}/{program}` | both |
+| The member's own request to join it, live | `coachEnrollments/{coach}/{program}/{member}` | both |
+| The program on the member's own list, live | `playerPrograms/{member}/{coach}_{program}` | the page |
+| The poster, once, where the program says it has one | `coachPosters/{coach}/{program}` | the page |
+| The coach's phone number, once each time a request of the member's comes to stand | `userPrivate/{coach}/phone` | the page |
+
+And, for the step, the database's clock (`src/data/clock.ts`), by which a
+request's moment is told: nothing is drawn, and nothing can be asked,
+before the app has heard from it. A coach whose member's record cannot be
+read fails the screen; a poster that cannot be read is none, and neither
+it nor the coach's number is waited for. An address that names no program
+— or names something that cannot be a key — is told so at once, and
+nothing is asked about it.
+
+### A program's page
+
+«Сургалт». From the top:
+
+- **For a member who has asked to join**, first: what they asked for («Та
+  бүртгүүлсэн: 4 хичээл · 480,000₮» — the name alone where no amount is
+  set, «—» for a request that names nothing), «Дасгалжуулагч тантай
+  холбогдоно.», the coach's number where they have one («Залгах:
+  88110001», which opens the phone's own dialler; the app calls nobody)
+  and «Бүртгэлээ цуцлах».
+- **The poster**, for a program that has one, in a box as wide as the
+  tile's words — no wider than 420 points, as V1 draws it — and of the
+  picture's own shape, the picture whole inside it: no lower than 120
+  points, and no taller than one and a quarter times its width, so that
+  a tall poster does not push the page away. Until the poster has been
+  read and drawn, the small picture a program's row has stands in its
+  place, softened while the poster is on its way; a poster that cannot
+  be read or drawn leaves the small picture there, and a program with
+  neither has no box. Pressing the poster shows it over the whole phone,
+  as large as the phone shows it whole; a press anywhere, the cross in
+  the corner and the phone's back button close it.
+- **The program's name**, and under it for whom it is («Анхан шат», «Дунд
+  шат», «Ахисан шат»; nothing for every level) and «Нуусан» where it is
+  not on offer — which its coach, an admin and a member who asked still
+  see.
+- **Whose it is**: the square of initials and the coach's name as the
+  app's lists name a member, a row that opens the coach's own page; for a
+  coach who takes no bookings it is the name alone.
+- **«Танилцуулга»**: what the program says of itself, line by line as it
+  was written. A program that says nothing has no such part.
+- **«Үнэ»**: each price a line, its name and what it costs («10 хичээл»,
+  «1,200,000₮»; «Тохирно» where no amount is set). Where no price is
+  listed, or none that a request can name, «Үнийг дасгалжуулагчаас
+  асууна». For a program several learn on one fee, «Нэг төлбөрөөр 2
+  хүртэл хүн хамт суралцана.» Then «Төлбөрийг дасгалжуулагчид шууд төлнө
+  — аппаар төлөхгүй.», and **«Бүртгүүлэх»** where the member can ask.
+- **For the program's own coach**: «Энэ бол таны сургалт.», and two rows
+  that open V1's pages in the in-app browser — «Засах», V1's form for the
+  program, and «Миний хуваарь», V1's desk. Nobody asks to join their own.
+
+The page is live while it is looked at: a program published or hidden,
+its name, words and prices changed, its coach switched on or off, and a
+request made on another phone of the member's or taken off the list by
+the coach, each show by themselves. For a member who has not asked, a
+program that is hidden while they look becomes «Ийм сургалт олдсонгүй».
+The poster is read again when the program's small picture is another,
+which a new poster brings with it. A page that cannot be read says so
+(«Дасгалжуулагчийн мэдээлэл уншигдсангүй. Холболтоо шалгаад дахин
+оролдоно уу.») with «Дахин оролдох»; a read that takes long says that the
+network is slow. Back leads to where the page was opened from; where it
+was opened by its address alone, to the hub, which the «Клуб» tab then
+has under it, as under an order's page.
+
+A screen reader is told the head as one line — the name, for whom, and
+that it is hidden — a price as its name and its amount, and the poster as
+«Зурагт хуудас» with what pressing it does; the small picture, which says
+nothing the name does not, is passed by.
+
+### Asking to join
+
+«Сургалтад бүртгүүлэх». From the top: which program and whose;
+**«Үнэ»**, the program's prices to choose one of — the first there is to
+ask for is chosen to begin with, and a price no request can name is on
+grey and cannot be chosen; «Нэг төлбөрөөр … хамт суралцана.» where it
+applies; **the note** («Дасгалжуулагчид үлдээх үг (заавал биш)», up to
+three hundred letters, sent on one line as V1's field has it); and how
+the request is answered and how the coach is paid («Дасгалжуулагч таны
+хүсэлтийг хараад тантай холбогдоно. Төлбөрийг дасгалжуулагчид шууд төлнө
+— аппаар төлөхгүй.»). Held at the bottom edge: «Болих» and
+**«Бүртгүүлэх»**.
+
+After the press the step reads back what was asked: «Бүртгүүллээ», on
+yellow with the same two sentences — the rest waits on the member, to
+hear from the coach and to pay them — and under it the program, the price
+(«4 хичээл · 480,000₮») and the coach. «Хаах» leads back to the program's
+page, which begins at its top, where the request is said.
+
+The step is live too. A price that is changed, renamed or removed while
+the member looks changes in the list; where it is the one that was
+chosen, none is chosen any more, the step says «Сонгосон үнэ өөрчлөгдсөн
+байна. Дахин сонгоно уу.» and «Бүртгүүлэх» waits for a choice. A program
+that is hidden, or whose coach is switched off, while the step is open
+says «Энэ сургалтын бүртгэл хаагдсан байна.»; one that was never on
+offer, «Ийм сургалт олдсонгүй». A member whose request already stands is
+told what they asked for, and the program's own coach «Өөрийнхөө
+сургалтад бүртгүүлэх боломжгүй.» A program with no price a request can
+name says «Үнийг дасгалжуулагчаас асууна», and its «Бүртгүүлэх» cannot be
+pressed.
+
+### The two changes
+
+Each is V1's write, place by place (`enrollWrites` and `unenrollWrites` in
+`packages/core/src/coaching-programs.js`), sent as one write that is made
+whole or not at all:
+
+| Pressed | Written |
+|---|---|
+| «Бүртгүүлэх» | The request — the place the price is kept at, its name and its amount as they are kept there, the moment, and the note where there is one (`coachEnrollments/{coach}/{program}/{member}`) — and the program on the member's own list (`playerPrograms/{member}/{coach}_{program}`). Then the coach is sent a notice (`notifications/{coach}`) |
+| «Бүртгэлээ цуцлах» | The request is removed, and the program taken off the member's own list where it stands there. Then the coach is sent a notice |
+
+- **A request is checked before it is sent** (the shared rule), against
+  the coach, the program and the member's own request as they are read at
+  the press. Nothing is written for a program that is no longer on offer,
+  for one's own, where a request already stands, or for a price that no
+  longer reads as the member was shown it.
+- **What the member was shown is what is sent**: the price by its place,
+  under the name and at the amount the step showed. Where the database
+  holds another by then, nothing is asked and the member chooses again.
+- **Taking a request back is asked about first**: «Энэ сургалтын
+  бүртгэлээ цуцлах уу?», with the program and what was asked for under it
+  («Богино тоглолтын сургалт · 3 сар · 900,000₮. Дасгалжуулагчид мэдэгдэл
+  очно.»), «Бүртгэлээ цуцлах» and «Болих». Once it is taken back the page
+  says «Бүртгэл цуцлагдлаа» until it is left, and offers «Бүртгүүлэх»
+  again while the program is on offer. A press that is turned down
+  because the request was gone already — the coach took it off the list a
+  moment before — is told the same way: the request no longer stands,
+  which is what the member asked for.
+- **One change at a time** from a phone, and **none with no connection**
+  (`src/data/coaching-changes.ts`), as on the first page.
+- **A slow change can be left.** While a request is on its way «Болих»
+  reads «Хаах», on grey. After eight seconds the step says that the
+  network is slow and that leaving takes nothing back («Хаасан ч хүсэлт
+  цуцлагдахгүй.»), and «Хаах» can be pressed; until then neither it nor
+  the header's arrow nor the phone's back button leaves the step, and
+  the swipe back is off for as long as the request is on its way. On
+  the page the button says «Цуцалж байна…», and after eight seconds the
+  slow network is said under it; the page can be left at any time, and a
+  request that is taken back, or not, after the member left is told to
+  nobody: the page shows it as it then is.
+- **Why nothing was changed is said** over the step's buttons, and under
+  the page's: the program closed, a request there already («Та энэ
+  сургалтад бүртгүүлсэн байна.»), the price changed, no connection, or
+  that it did not go through («Бүртгүүлж чадсангүй. Дахин оролдоно уу»,
+  «Бүртгэлээ цуцалж чадсангүй. Дахин оролдоно уу.»).
+- **The notices** are V1's records under V1's headings, in the language
+  the member's app speaks, each naming the member by their whole name:
+  «Сургалтад бүртгүүллээ» («Тэмүүлэн Бат · Анхан шатны багц сургалт · 10
+  хичээл») and «Сургалтын бүртгэлээ цуцаллаа» («Тэмүүлэн Бат · Анхан
+  шатны багц сургалт»). Both open the coach's desk, V1's page. A notice
+  is started and not waited for, and one that cannot be written undoes
+  nothing, as in V1.
+
+### Where they part from V1's pages
+
+The first eight are the shared rule's own (the head of
+`packages/core/src/program-joining.js`), each with a test:
+
+- **A program is read as the first page reads one**: as far as it can
+  be. What it says of itself is shown to its thousand letters; how many
+  learn on one fee is a whole number from two to ten, and anything else
+  is one; and of a request, the price's name and amount are read as a
+  program's are.
+- **A price is known by the place it is kept at**, and a request names
+  that place. V1 counts the prices it lists.
+- **A price can be asked for only where a request for it can be kept as
+  the member is shown it**: at one of the six places, under a name of at
+  most forty letters, with an amount that is the whole number the page
+  says. Any other is listed, as V1 lists it, and is none to choose.
+- **A request is checked before it is sent**, as above. V1 sends what its
+  page showed when it was drawn.
+- **A note is cut between two letters**, as a lesson's is.
+- **A request's moment is the database's clock's**, not the phone's.
+- **A request is taken back by removing what is there of it**: the
+  request, and the program on the member's list where it stands there.
+  V1 always removes both.
+- **When nothing was asked, why is told**, as above. V1 has one line for
+  all.
+
+And the screens' own:
+
+- **Both are live.** V1's page is drawn once, and again after a press.
+- **The price is chosen on the step.** V1's page has the choice, and its
+  dialog names the price that was chosen; the app's page lists the prices
+  and the step asks for one. Both begin with the first — the app with the
+  first there is to ask for.
+- **What was asked is read back** on the step until «Хаах». V1 says
+  «Бүртгүүллээ» for a moment over its page.
+- **A member who has asked is told so first on the page**, with the
+  coach's number on a line of its own and the way to take the request
+  back. V1 says it under the prices.
+- **The question about taking a request back names the program and what
+  was asked**, and says that the coach is told. V1 asks the question
+  alone.
+- **«Бүртгэл цуцлагдлаа» stays on the page** until it is left, and is
+  said as well where the request was gone already. V1 says it for a
+  moment over its page.
+- **Taking a request back that could not be made says so in its own
+  words**; V1 uses a lesson's line.
+- **The poster's box has the picture's own shape**, within the bounds
+  above.
+- **The coach's row leads to the coach's page only where there is one**:
+  a coach who takes no bookings has none, in V1 either, where the link
+  leads to «Ийм дасгалжуулагч олдсонгүй».
+- **The coach's number is asked for by itself**, and only once a request
+  of the member's stands; a number is one where the first page would show
+  it as one.
+- **The note has room for several lines** while it is written, and is
+  sent on one, as V1's.
+- **A member nobody can name is «—»** in a notice; V1 writes the member's
+  id.
+- **Back leads to where the page was opened from**; V1's to coaching's
+  first page.
+- **One change at a time, none with no connection, and a slow one can be
+  left**, as above.
+
+Kept from V1 as it is: who is shown a program and who can ask to join it;
+the words of the page, of the dialog and of the notices; that a program's
+own coach is shown the ways to change it and to their desk; that the
+prices are listed to one who cannot ask, and «Нуусан» said to one who
+still sees a program that is not on offer; and that the poster comes by
+itself after the page, the small picture standing in for it.
+
+Known, and left as it is for now:
+
+- **The poster cannot be made larger than the phone shows it whole**:
+  there is no pinching it wider. V1 has no way of its own either, but a
+  phone's browser lets its page be pinched wider, and an app is not
+  pinched.
+- **A program on a member's own list with no request of theirs behind
+  it** — which neither V1's writes nor the app's leave — is still listed
+  under «Миний бүртгүүлсэн сургалт» on coaching's first page, and its
+  page offers «Бүртгүүлэх», which, pressed, sets both right again.
+- **«Миний бүртгүүлсэн сургалт» does not say what was asked for**; the
+  program's page does.
+- **A page opened by its address alone** has the hub under it, not
+  coaching's first page.
+
+### Where they part from the design (16c)
+
+The design canvas draws coaching's first page and neither of these two.
+They are put together from the app's own pieces in that page's language
+(`program-parts.tsx`): the poster in its box, the poster over the whole
+phone, the coach as a row, a price as a line and as a choice, and the
+wizard's field and buttons for the step. What V1's page and dialog hold is
+what they hold.
+
+- **On a narrow phone** nothing that is a fact is cut short. A price's
+  name goes on to as many lines as it needs beside its amount, which
+  stays whole; under 350 points the step's two buttons stand one over the
+  other, the main one first. Only the coach's name ends in «…», and only
+  past its second line.
+
+Checked in a browser only, with stand-in data: four sets of stand-in
+programs — a coach's as a club might keep them (one with a tall poster,
+three prices and every word a program can say, one that is a name and a
+price to agree, one with a wide poster, a hidden one, one with no price,
+one that says it has a poster and has none, one with a poster and no small
+picture), another coach's that the member has asked for, one of them
+hidden since, a switched-off coach's, and one of a coach with no member's
+record; a member who is a coach, with a program on offer and a hidden one;
+the longest names, words, amounts and notes the database holds, with
+posters of the two shapes the box is not made for; and records that say
+odd things: prices at places a request cannot name, amounts that are no
+whole number and names that are no word, a poster that is no picture a
+phone draws, requests that are not what a request is, a program on the
+member's list with no request behind it and a request with no entry on the
+list — and with them a program and a coach there are none of, and an
+address that names nobody; reads that fail, fail once, never answer or
+answer late, each of the page's reads by itself; a poster that comes late,
+fails, never comes and is not there; the coach's number late, odd, missing
+and never heard; the database's clock an hour ahead of the phone's and
+never heard from. 244 states a width — 119 of the page, 32 of taking a
+request back, 93 of the step — at 390, 360 and 320 points in both
+languages, 3,186 pictures; the three widths agree, state by state, on
+every word, every address, on what was read and when each read stopped, on
+what was written and on the notice that was sent — but that at 320 points
+the step's two buttons stand one over the other, the main one first — and
+the two languages on all of it but the words. Among them: a request made
+at the first price, at the second, at one that costs nothing and at a
+price to agree, with a note and with one cut to its three hundred letters,
+by another member, by an admin and by a member who is a coach, with the
+database's clock an hour ahead of the phone's, and with a notice that
+cannot be written; a request made slowly, left while it is slow, refused,
+refused twice, refused once and then let through, refused after a wait,
+never answered, pressed twice in one moment, and pressed with no
+connection; the programs nobody can ask to join, each opened by its
+address — a hidden one, a switched-off coach's, one of a coach with no
+member's record, the member's own, one asked for already, one with no
+price a request can name and one there is none of; a price changed,
+renamed, taken off and added while the step is looked at, the program
+hidden, taken away and asked for from another phone meanwhile, and the
+press that comes a moment after such a change; a request taken back —
+made, made slowly, left while it is slow, refused, refused twice, refused
+once and then let through, refused after a wait, never answered and
+pressed with no connection — from a program on offer, a hidden one, one
+that costs nothing, a switched-off coach's and the one with the longest
+words, with a notice that cannot be written, with no entry on the member's
+list behind it, and where the request is not what a request is; the
+question left by «Болих», by Escape and by a press beside it, and standing
+while the request is taken off or the program hidden; the poster tall,
+wide, square and of the two shapes its box is not made for, shown over the
+whole phone and closed by «Хаах», by a press on it or beside it and by
+Escape, and taken away while it is looked at; «Залгах» pressed; a program
+hidden, shown again, taken away, its coach switched off, its prices and
+its words changed and its poster taken off while the page is looked at,
+and a request made and taken off from another phone meanwhile; every way
+in and out — a program's row on coaching's first page, on the member's own
+list and on a coach's page, the coach's row, «Бүртгүүлэх», the arrow,
+«Хаах», «Болих», the phone's own way back, another tab and back, the
+address alone — and where each leaves the member; the rows that still open
+V1's pages; and the order the Tab key goes in. Nothing was written but by
+the two presses' own runs, and no page of V1 was opened but from those
+rows. Before and after, 2,341 pictures of the screens around them — the
+hub, a game's page, the two wizards with their clock sheet, the step
+before joining, Account, the notices, the lists, the food menu, the
+checkout, the member's orders, every state of coaching's first page and of
+a coach's page, and the steps that book a lesson and move one: 2,164 the
+same; 159 with the bottom bar a shade off at the foot of a whole-page
+picture, a spinner at another point of its turn or a few pixels of a
+picture; and 18 a program's row pressed, which opens the app's own page
+now. What the food menu, the checkout, the member's orders, coaching's
+first page, a coach's page and the steps that book a lesson and move one
+read, wrote and opened was held side by side too, state by state — 886 of
+them, each width and language counted by itself: the same in all but the
+nine where a program's row is pressed (and but that one state began two of
+its reads in the other order once, on the build before; run three times
+more on each build, they began alike). Lines of the rule changed on
+purpose — 195 of them — each made a test fail but four, which give the
+same answers; and of 278 in the app's two models, the first page's model
+where the new screens share it and the word a request leaves, each did but
+two, which give the same answers too. And the rule and the two models were
+handed a program, its coach's record and member's record, its poster, the
+coach's number, the member's own request and the program on their own list
+with one place after another replaced by what it should not hold — a word,
+a number, a list, nothing, a record of the wrong kind, a name every object
+answers to — from three beginnings, a program on offer, one asked for and
+hidden since, and one whose records are odd already, and then the two
+presses against a stand-in: 203,502 readings, none stopped, none ran
+without an end, and nothing was found to set right. Still to be seen on a
+phone, first: the two screens under the bar and over it, and the bar's
+«Клуб» from each; the poster in its box — a tall one, a wide one, one that
+comes late — and over the whole phone, with the phone's back button over
+it; the phone's back gesture on the page, on the step, while a request is
+on its way and after it; the keyboard over the note, and the two buttons
+above it; a price's name of several lines beside its amount, and the
+buttons one over the other — on a narrow phone, and with the phone's type
+set larger; «Залгах» starting a call; a real request made and taken back,
+with the coach told first; and a slow and a lost connection as they really
+are.
 
 ## Account (22)
 
@@ -5434,6 +5856,15 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   first, is listed at the end of «A coach's page, booking a lesson and
   moving one». The club's real coaching was neither read nor written from
   here, and no coach was sent a notice.
+- **A program's page and the step that asks to join it have read no real
+  program, asked to join none and taken no request back, and were not
+  tried on a phone.** They were driven in a browser with the data layer
+  replaced — the same stand-in, which takes a request and its taking back
+  as the database's client does and refuses what the club's rules would;
+  what they were tried on, and what a phone still has to show first, is
+  listed at the end of «A program's page, joining and leaving». The
+  club's real coaching was neither read nor written from here, and no
+  coach was sent a notice.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,
   for scoring with no signal. The JS SDK is what runs in Expo Go with no
   developer account, and it holds unsent strokes only while the app is open

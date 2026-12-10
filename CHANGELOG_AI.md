@@ -1,5 +1,104 @@
 # CHANGELOG_AI.md
 
+## 2026-12-10 (V2: a program's page, joining and leaving, 16c)
+
+A program's row on coaching's first page and on a coach's page opens the
+program's own page in the V2 app now (`/club/coaching/p/{coach}/{program}`,
+under the «Клуб» tab): its poster, what it is and for whom, whose it is,
+what it says of itself and its prices. «Бүртгүүлэх» on it opens the step
+that asks to join at one of those prices (`/join-program/{coach}/{program}`),
+with a note for the coach, and a member who has asked is told so on the
+page, with the coach's number, and takes the request back there. Until
+now both were V1's page and its dialog. **Two presses write, and each is
+real**: «Бүртгүүлэх» on the step leaves the coach a request, «Бүртгэлээ
+цуцлах» on the page takes it back — and each sends the coach a notice. No
+real program was read, asked for or left while they were built. It is the
+third of coaching's three steps: a coach's desk, with the form that makes
+a program, still opens V1's pages.
+
+- **`packages/core/src/program-joining.js`, new** — what V1's page of a
+  program and its dialog do around the shapes of `coaching-programs.js`
+  (`src/coaching-program-page.js`: `renderProgramPage`, `joinDialog`;
+  `src/store.js`: `enrollInProgram`, `leaveProgram`; `src/app.js`:
+  `coachNotify`), apart from any screen: a program's page
+  (`programPage`), a poster as it is kept (`soundPoster`), and the two
+  changes (`joinProgram`, `leaveProgram`). **V1's pages and store are not
+  rewired** and behave as before. `member-coaching.js` hands it one more
+  of its own helpers (`amountOf`); nothing else in it changed.
+- **`scripts/test-program-joining.mjs`, new**, 25 tests, in `test:mp`: it
+  keeps V1's own lines as they stood on 2026-12-10 and holds the shared
+  file to them — who is shown a program and what the page offers each,
+  the prices, what a request writes for every price of every program
+  V1's form makes, what taking it back writes, and the notices — and then
+  shows each place where the file parts from V1. Its first test reads
+  V1's three files and fails when one of those lines is no longer in
+  them.
+- **Where the shared rule parts from V1's page, on purpose** (the head of
+  the file names the eight): a program is read as the first page reads
+  one, as far as it can be; a price is known by the place it is kept at,
+  and a request names that place; a price can be asked for only where a
+  request for it can be kept as the member is shown it; a request is
+  checked before it is sent, against the coach, the program and the
+  member's own request as they are read at the press; a note is cut
+  between two letters; a request's moment is the clock's that was handed
+  in; a request is taken back by removing what is there of it; and when
+  nothing was asked, why is told.
+- **In the app** (`apps/mobile`): `src/coaching/program-model.ts` and
+  `join-program-model.ts`, new — the page's and the step's rows and
+  words, the notices' lines, the poster's box and what is read back,
+  worked out from what was read and the member alone; 46 tests.
+  `use-program.ts`, new — what the two read, live and only while they are
+  looked at, the poster once and by itself, the coach's number only once
+  a request stands. `program-screen.tsx`, `join-program-screen.tsx` and
+  `program-parts.tsx`, new — the screens, and the poster in its box and
+  over the whole phone, the coach as a row, and a price as a line and as
+  a choice that they are drawn from. `program-joined.ts`, new — the word
+  a request leaves for the page, which is then drawn from its top.
+  `src/data/coaching.ts`: one program, the member's request to join it,
+  the program on their own list and its poster (`onProgram`,
+  `onProgramRequest`, `onListedProgram`, `loadPoster`);
+  `src/data/coaching-changes.ts`: a request and its taking back (`join`,
+  `leave`), one at a time and none with no connection.
+  `src/coaching/coaching-model.ts`: the two new addresses
+  (`COACHING_ROUTES.program`, `.join`), V1's form for a program among the
+  pages still V1's (`COACHING_PAGES.edit`, in place of the program's
+  page), and for whom a program is, as a word the page shares with the
+  rows (`levelWord`). `coaching-screen.tsx` and `coach-screen.tsx`: a
+  program's row opens the app's page. Two routes:
+  `src/app/(tabs)/club/coaching/p/[coach]/[id].tsx` and
+  `src/app/join-program/[coach]/[id].tsx`. `src/i18n/index.ts`: the
+  page's and the step's words, in Mongolian and English — V1's keys with
+  V1's words, and twelve of the app's own.
+- **Checked**: `npm run test:mp` (1464 tests) and the app's `npm test`
+  (851), `tsc`, lint, V1's build and the Android bundle. Lines of the rule
+  changed on purpose, one at a time: the tests caught 191 of 195, and the
+  other four give the same answers; of the app's two models, with the
+  first page's model where the new screens share it and the word a request
+  leaves, 276 of 278, the other two the same. Driven in a browser with
+  stand-in data only, never against the club's: four sets of stand-in
+  programs and reads that fail, never answer or answer late; 244 states at
+  390, 360 and 320 points wide, in Mongolian and English, 3,186 pictures,
+  the three widths agreeing state by state on every word, every address,
+  every read, every write and every notice, but that the step's two
+  buttons stand one over the other at 320. Before and after, 2,341
+  pictures of the screens around them — the hub, a game's page, the two
+  wizards with their clock sheet, the step before joining, Account, the
+  notices, the lists, the food menu, the checkout, the member's orders,
+  every state of coaching's first page and of a coach's page, and the
+  steps that book a lesson and move one: 2,164 the same; 159 with the
+  bottom bar a shade off at the foot of a whole-page picture, a spinner at
+  another point of its turn or a few pixels of a picture; and 18 a
+  program's row pressed, which opens the app's own page now. And the rule
+  and the two models went through a program, its coach's record and
+  member's record, its poster, the coach's number, the member's own
+  request and the program on their own list with one place wrong — from
+  three beginnings, then the two presses against a stand-in — 203,502
+  readings: none stopped, none ran without an end, and nothing was found
+  to set right.
+- **Not done**: seen on a phone; a real request made or taken back; a
+  coach's desk and the form that makes a program, which stay V1's; the
+  poster made larger than the phone shows it whole.
+
 ## 2026-12-10 (V2: a coach's page, booking a lesson and moving one, 16b)
 
 A coach's row on coaching's first page opens that coach's own page in the

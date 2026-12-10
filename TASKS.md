@@ -973,10 +973,11 @@
       - **Three steps.** This is the first: the page that opens from the
         hub. A coach's own page with the times to book and «Цаг солих»
         are the second (16b, built 2026-12-10: the next entry), a
-        program's page with joining and leaving the third (16c). Until
-        then a program's row and a coach's «Миний хуваарь» open V1's
-        pages in the in-app browser, where the member signs in once
-        more. As it should be?
+        program's page with joining and leaving the third (16c, built
+        2026-12-10: the entry after it). A coach's «Миний хуваарь», and
+        «Засах» on a program of their own, still open V1's pages in the
+        in-app browser, where the member signs in once more. As it
+        should be?
       - **A coach's desk** («Миний хуваарь») is not in the app's plan:
         in the app as well, or in the web console only? (Asked in the
         plan too.)
@@ -1112,6 +1113,83 @@
         many times under a finger, and each of the three presses with
         the coach told first. What to look at first is listed at the
         end of the README's section.
+- [ ] V2, a program's page, joining and leaving — for the owner to decide
+      (2026-12-10; see `apps/mobile/README.md`, «A program's page,
+      joining and leaving»). A program's own page under the «Клуб» tab,
+      and a step over the tabs. **Two presses are real**: «Бүртгүүлэх»
+      on the step leaves the coach a request to join at the price
+      chosen, «Бүртгэлээ цуцлах» on the page takes it back — and each
+      sends the coach a notice.
+      - **The design draws neither of the two.** They are put together
+        from the app's own pieces, in the first page's language, and
+        hold what V1's page and its dialog hold. Go on from what is
+        built, or draw them first?
+      - **Neither has been pressed against a real coach's program.**
+        The first real one sends a real coach a notice: tell that coach
+        first.
+      - **The price is chosen on the step.** V1's page has the choice
+        and its dialog names it; the app's page lists the prices, and
+        the step asks for one, the first there is to ask for chosen to
+        begin with. As it should be?
+      - **What was asked is read back on the step** — «Бүртгүүллээ»,
+        the program, the price and the coach — and «Хаах» leads back to
+        the program's page, drawn from its top, where the request
+        stands. V1 says it in a line that goes by itself. The read-back
+        does not repeat the member's note to the coach. Should it?
+      - **A member who has asked is told so first on the page**, over
+        the poster: what they asked for, «Дасгалжуулагч тантай
+        холбогдоно.», the coach's number to call and «Бүртгэлээ
+        цуцлах». V1 says it under the prices. As it should be?
+      - **Taking a request back is asked about** with the program and
+        what was asked under the question, and that the coach is told;
+        afterwards the page says «Бүртгэл цуцлагдлаа» until it is left.
+        Enough?
+      - **The poster** stands in a box of its own shape, no taller than
+        one and a quarter times its width, and a press shows it over
+        the whole phone, as large as the phone shows it whole. It
+        cannot be pinched wider there, as V1's page can be in a
+        phone's browser. Wanted, for a poster with small print?
+      - **Only a price a request can name can be chosen**: one of the
+        six places, a name of at most forty letters, a whole amount.
+        Any other is listed on grey, and a program with none says
+        «Үнийг дасгалжуулагчаас асууна» with no way to ask. V1's own
+        form makes no such price. As it should be?
+      - **A program hidden while the step is open** says «Энэ сургалтын
+        бүртгэл хаагдсан байна.», and a price changed while it was
+        chosen «Сонгосон үнэ өөрчлөгдсөн байна. Дахин сонгоно уу.»,
+        with nothing sent. As it should be?
+      - **Words that are the app's own**, to be read once: «Сургалт»
+        (the page's title), «Зурагт хуудас» and «Томруулж харах» (what a
+        screen reader is told of the poster), «Бүртгүүлж байна…»,
+        «Цуцалж байна…» (a lesson's word, on the button that takes a
+        request back), «Өөрийнхөө сургалтад бүртгүүлэх боломжгүй.», «Та
+        энэ сургалтад бүртгүүлсэн байна.», «Энэ сургалтын бүртгэл
+        хаагдсан байна.», «Сонгосон үнэ өөрчлөгдсөн байна. Дахин сонгоно
+        уу.», «… Дасгалжуулагчид мэдэгдэл очно.», «Бүртгэлээ цуцалж
+        чадсангүй. Дахин оролдоно уу.» and, under «Засах», «Нэр,
+        тайлбар, үнэ, зурагт хуудас». The others are V1's.
+      - **A coach looking at their own program** is shown «Засах» and
+        «Миний хуваарь», which open V1's form and desk in the in-app
+        browser. Enough until the desk's place is decided?
+      - **«Миний бүртгүүлсэн сургалт» on coaching's first page does not
+        say what was asked for**; the program's page does. In the row
+        too?
+      - **The notices are V1's** — «Сургалтад бүртгүүллээ» and
+        «Сургалтын бүртгэлээ цуцаллаа» — and both open the coach's
+        desk, V1's page, in the in-app browser.
+      - **A request that is slow can be left after eight seconds.** It
+        is then made — or refused — with nobody told on the step; the
+        program's page shows it as it then is. Enough for now?
+      - **Where words do not fit**, on a narrow phone: a price's name
+        goes on to as many lines as it needs beside its amount, and
+        under 350 points the step's two buttons stand one over the
+        other. Nothing that is a fact is cut short.
+      - On a real phone, still to try: all of it — the poster in its
+        box and over the whole phone, the keyboard over the note's
+        field and the buttons held at the bottom edge, the phone's back
+        button and the swipe on the step, and each of the two presses
+        with the coach told first. What to look at first is listed at
+        the end of the README's section.
 - [ ] V2: the pages on games and the notices still take a record as they
       find it (2026-12-08). A tournament is read soundly where the app
       takes it in (`apps/mobile/README.md`, «How a tournament is read»):
@@ -1529,6 +1607,26 @@
         1."
       - The question before a cancel is the browser's own box, and says
         neither which lesson nor what cancelling does.
+      - Found with a program's page, joining and leaving (16c;
+        `scripts/test-program-joining.mjs` keeps V1's own lines). The
+        page of a program is drawn once, and again after a press: a
+        program hidden or a price changed meanwhile is told only by the
+        press, with «Бүртгүүлж чадсангүй. Дахин оролдоно уу» whatever
+        the reason. V2 reads the program live, and says why nothing was
+        asked.
+      - A price is named by its number among those the page lists. V2
+        names the place it is kept at.
+      - Taking a request back that fails says a lesson's line («Цуцалж
+        чадсангүй. Дасгалжуулагчтайгаа холбогдоно уу»), and the question
+        before it says neither which program nor what was asked for.
+      - The row of a coach who takes no bookings is a link all the
+        same, to «Ийм дасгалжуулагч олдсонгүй». V2 writes the name
+        alone.
+      - How many learn on one fee is shown as whatever figure is
+        written. V2 reads a whole number from two to ten, and anything
+        else as one.
+      - Back from a program's page leads to coaching's first page,
+        wherever the page was opened from.
 - [ ] V1 food orders, found while V2's were built (2026-12-09; V1 left as
       it is). Decide whether V1 follows V2
       (`scripts/test-member-orders.mjs` keeps V1's own lines):

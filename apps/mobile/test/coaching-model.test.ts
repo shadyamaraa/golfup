@@ -586,21 +586,28 @@ test('why a change was not made, as the line beside its button says it', () => {
 
 // ---- Where the rows lead ----
 
-test('the app\'s own screens of coaching, each by its address: a coach\'s page, and the two steps over the tabs', () => {
+test('the app\'s own screens of coaching, each by its address: a coach\'s page and a program\'s, and the three steps over the tabs', () => {
   assert.deepEqual(COACHING_ROUTES.coach(BAYAR), { pathname: '/club/coaching/c/[id]', params: { id: BAYAR } });
   assert.deepEqual(COACHING_ROUTES.book(BAYAR, slotId(at(16, 10))), { pathname: '/book-lesson/[coach]/[slot]', params: { coach: BAYAR, slot: slotId(at(16, 10)) } });
   assert.deepEqual(COACHING_ROUTES.move(ALTAN, slotId(at(18, 9))), { pathname: '/move-lesson/[coach]/[slot]', params: { coach: ALTAN, slot: slotId(at(18, 9)) } });
+  assert.deepEqual(COACHING_ROUTES.program(ALTAN, 'p_short'), { pathname: '/club/coaching/p/[coach]/[id]', params: { coach: ALTAN, id: 'p_short' } });
+  assert.deepEqual(COACHING_ROUTES.join(ALTAN, 'p_short'), { pathname: '/join-program/[coach]/[id]', params: { coach: ALTAN, id: 'p_short' } });
   // Each of them is a file under src/app: an address that names none would open nothing.
   const file = (pathname: string) => new URL(`../src/app${pathname.startsWith('/club/') ? '/(tabs)' : ''}${pathname}.tsx`, import.meta.url);
-  for (const route of [COACHING_ROUTES.coach(BAYAR), COACHING_ROUTES.book(BAYAR, 's1'), COACHING_ROUTES.move(BAYAR, 's1')]) {
+  const routes = [
+    COACHING_ROUTES.coach(BAYAR), COACHING_ROUTES.book(BAYAR, 's1'), COACHING_ROUTES.move(BAYAR, 's1'),
+    COACHING_ROUTES.program(BAYAR, 'p1'), COACHING_ROUTES.join(BAYAR, 'p1'),
+  ];
+  assert.equal(routes.length, Object.keys(COACHING_ROUTES).length);
+  for (const route of routes) {
     assert.ok(existsSync(file(route.pathname)), route.pathname);
   }
 });
 
 test('V1\'s pages for what the app has not rebuilt: an id is put into an address as one part of it', () => {
-  // A coach's own page and the moving of a lesson are the app's now (16b): V1's are opened for neither.
-  assert.deepEqual(Object.keys(COACHING_PAGES).sort(), ['desk', 'program']);
+  // A coach's own page and the moving of a lesson (16b), and a program's page (16c), are the app's now: V1's are opened for none of them.
+  assert.deepEqual(Object.keys(COACHING_PAGES).sort(), ['desk', 'edit']);
   assert.equal(COACHING_PAGES.desk, '/coaching/me');
-  assert.equal(COACHING_PAGES.program(ALTAN, 'p_short'), `/coaching/p/${ALTAN}/p_short`);
-  assert.equal(COACHING_PAGES.program('a/b', '../me'), '/coaching/p/a%2Fb/..%2Fme');
+  assert.equal(COACHING_PAGES.edit('p_short'), '/coaching/edit/p_short');
+  assert.equal(COACHING_PAGES.edit('../me'), '/coaching/edit/..%2Fme');
 });

@@ -1,8 +1,10 @@
-// Coaching as a member meets it (16, 16b), where V1 keeps it: the coaches,
-// their times, the member's lessons and the request to move one, the
-// programs and those the member asked to join — each read live — one coach's
-// own record and programs for that coach's page, and the one way the app
-// writes there. What a member changes with it is in coaching-changes.ts.
+// Coaching as a member meets it (16, 16b, 16c), where V1 keeps it: the
+// coaches, their times, the member's lessons and the request to move one,
+// the programs and those the member asked to join — each read live — one
+// coach's own record and programs for that coach's page; one program, the
+// member's request to join it and its poster for that program's page; and
+// the one way the app writes there. What a member changes with it is in
+// coaching-changes.ts.
 //
 // What is read is handed over as the database gives it, and the rule reads
 // it soundly (@ubgolf/core/member-coaching). A coach's times are read from
@@ -88,6 +90,47 @@ export function onProgramsOf(coachId: string, cb: Told, failed: () => void) {
 /** The programs the member asked to join, live. `failed` as for the coaches. */
 export function onJoinedPrograms(memberId: string, cb: Told, failed: () => void) {
   return onValue(ref(db, `playerPrograms/${memberId}`), snap => cb(snap.val()), () => failed());
+}
+
+/**
+ * One program, live — hidden or not: its own page is drawn from it, and a
+ * program hidden or changed while it is looked at is seen to be. `failed`
+ * as for the coaches; both keys must be keys and nothing more.
+ */
+export function onProgram(coachId: string, programId: string, cb: Told, failed: () => void) {
+  return onValue(ref(db, `coachPrograms/${coachId}/${programId}`), snap => cb(snap.val()), () => failed());
+}
+
+/**
+ * The member's own request to join one program, live; nothing where there
+ * is none. The database lets a member read their own request and nobody
+ * else's. `failed` as for the coaches.
+ */
+export function onProgramRequest(coachId: string, programId: string, memberId: string, cb: Told, failed: () => void) {
+  return onValue(ref(db, `coachEnrollments/${coachId}/${programId}/${memberId}`), snap => cb(snap.val()), () => failed());
+}
+
+/**
+ * One program on the member's own list, live, under the key the list keeps
+ * it at (@ubgolf/core/coaching-programs: enrollKey); nothing where it is
+ * not there. `failed` as for the coaches.
+ */
+export function onListedProgram(memberId: string, key: string, cb: Told, failed: () => void) {
+  return onValue(ref(db, `playerPrograms/${memberId}/${key}`), snap => cb(snap.val()), () => failed());
+}
+
+// How long a program's poster is asked after before the asking is given up.
+const POSTER_WAIT_MS = 30 * 1000;
+
+/**
+ * A program's poster as it is kept — a picture written out, up to some six
+ * hundred thousand letters of it — read once, by itself and only for that
+ * program's own page (V1 reads it there too): the lists carry a small
+ * picture in its place. Null where there is none. It rejects when the
+ * poster cannot be read, or has not answered in POSTER_WAIT_MS.
+ */
+export function loadPoster(coachId: string, programId: string): Promise<unknown> {
+  return within(POSTER_WAIT_MS, get(ref(db, `coachPosters/${coachId}/${programId}`)).then(snap => snap.val() as unknown));
 }
 
 /**

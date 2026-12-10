@@ -4,7 +4,8 @@
 //   follows/{me}/{them}: true   and   followers/{them}/{me}: true
 // Two things here read from the private half too, each for one purpose:
 // loadBookingPeople, for the club's booking, and loadCoachPhone, the one
-// number a member is shown when a lesson is too late to cancel in the app.
+// number a member is shown: their coach's, when a lesson is too late to
+// cancel in the app, and when they have asked to join a program.
 import { get, onValue, ref, remove, set } from 'firebase/database';
 import { mergeMember } from '@ubgolf/core/member-record';
 import { db } from './firebase';
@@ -72,9 +73,10 @@ const phones = new Map<string, { at: number; phone: unknown }>();
 /**
  * A coach's phone number as it is kept, or '' where there is none — the one
  * thing of another member's private half that a member is shown: under a
- * lesson that is too late to cancel in the app, so that they can reach the
- * coach (V1's page shows it there too). It is read by itself, only when such
- * a lesson is on the page, and kept ten minutes. One that cannot be read
+ * lesson that is too late to cancel in the app, and beside a program they
+ * have asked to join, so that they can reach the coach (V1's pages show it
+ * there too). It is read by itself, only when such a lesson or such a
+ * request is on the page, and kept ten minutes. One that cannot be read
  * just now is none: the line stands without a number.
  */
 export async function loadCoachPhone(coachId: string, now = Date.now()): Promise<unknown> {

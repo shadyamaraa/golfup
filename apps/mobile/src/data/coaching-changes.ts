@@ -4,17 +4,22 @@
 // things (@ubgolf/core/member-coaching). From a coach's page (16b): booking
 // a lesson, once or week after week; and from a lesson, moving it to
 // another of the coach's open times or asking the coach to move it
-// (@ubgolf/core/lesson-booking). All of it is sent through coaching.ts.
+// (@ubgolf/core/lesson-booking). From a program's page (16c): asking to
+// join it at one of its prices, and taking that request back
+// (@ubgolf/core/program-joining). All of it is sent through coaching.ts.
 //
 // Each of them is REAL the moment it is written. A cancel: the booking is
 // gone, the time is open to every member again. A booking: the time is
 // taken, and no other member can have it. A move: the lesson's time opens
-// and another is taken. And after each of them, and after a request, the
-// coach is sent a notice the server passes on to their phone. The app has
-// no test database: none of this is to be tried against a real coach's
-// times or a lesson somebody has booked.
+// and another is taken. A request to join a program: the coach has it on
+// their desk, and the program is on the member's own list. And after each
+// of them, and after a request, the coach is sent a notice the server
+// passes on to their phone. The app has no test database: none of this is
+// to be tried against a real coach's times, a lesson somebody has booked,
+// or a real coach's program.
 import { bookLessons, moveLesson } from '@ubgolf/core/lesson-booking';
 import { cancelLesson, dropLesson, takeBackRequest } from '@ubgolf/core/member-coaching';
+import { joinProgram, leaveProgram } from '@ubgolf/core/program-joining';
 import { loadCoachSlot, writeCoaching } from './coaching';
 import { connectedWithin } from './connection';
 import { sendNotice } from './notifications';
@@ -28,6 +33,8 @@ export type TakenBack = Awaited<ReturnType<typeof takeBackRequest>> | NotNow;
 export type Dropped = Awaited<ReturnType<typeof dropLesson>> | NotNow;
 export type Booked = Awaited<ReturnType<typeof bookLessons>> | NotNow;
 export type Moved = Awaited<ReturnType<typeof moveLesson>> | NotNow;
+export type Joined = Awaited<ReturnType<typeof joinProgram>> | NotNow;
+export type Left = Awaited<ReturnType<typeof leaveProgram>> | NotNow;
 
 // One change at a time from this phone. A second press while the first is on
 // its way is not a second change; the first will be made, however long the
@@ -120,4 +127,30 @@ export function move(input: {
   notice: (did: 'moved' | 'asked', start: number) => Notice | null;
 }): Promise<Moved> {
   return oneAtATime(() => moveLesson({ io: { write: writeCoaching, sendNotice, readSlot: loadCoachSlot }, ...input }));
+}
+
+// ---- From a program's page (16c) ----
+
+/**
+ * Ask to join a program at the price `shown` names — the place it is kept
+ * at, its name and its amount, as the step listed it; the coach is told
+ * (`notice`). `coach`, `hasMember`, `program` and `request` are the
+ * program's coach, whether they have a member's record, the program and
+ * the member's own request to join it, as the step reads them at the
+ * press; `now` is the moment by the database's clock.
+ */
+export function join(input: {
+  coach: unknown; hasMember: boolean; program: unknown; request: unknown; coachId: string; programId: string; memberId: string;
+  shown: { key: string; label: string; price: number }; note: string; now: number; notice: Notice;
+}): Promise<Joined> {
+  return oneAtATime(() => joinProgram({ io, ...input }));
+}
+
+/**
+ * Take a request to join a program back; the coach is told (`notice`).
+ * `request` is the member's own request and `entry` the program on their
+ * own list, as the page reads them at the press.
+ */
+export function leave(input: { request: unknown; entry: unknown; coachId: string; programId: string; memberId: string; notice: Notice }): Promise<Left> {
+  return oneAtATime(() => leaveProgram({ io, ...input }));
 }

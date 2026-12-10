@@ -203,12 +203,14 @@ Everything is in `docs/course-map.md`.
   order's own page (`/club/orders`, `/club/orders/[id]`, read only),
   coaching's first page (`/club/coaching`), a coach's own page
   (`/club/coaching/c/[id]`) and the steps that book a lesson and move one
-  (`/book-lesson/[coach]/[slot]`, `/move-lesson/[coach]/[slot]`),
+  (`/book-lesson/[coach]/[slot]`, `/move-lesson/[coach]/[slot]`), a
+  program's own page (`/club/coaching/p/[coach]/[id]`) and the step that
+  asks to join it (`/join-program/[coach]/[id]`),
   Account and the member's notices
   (`/account/notices`). The other formats' score entry and cards, the
   printable cards, what a tournament's page leads to (a flight's sheet to
   print, the results as a sheet to print and a picture), what coaching
-  leads on to (a program's page, a coach's desk), and
+  leads on to (a coach's desk, with the form that makes a program), and
   everything the hub and Account lead to but the menu, the member's
   orders, coaching and the notices (the members, the statistics, the
   profile and its form, the admin console) still open V1's page — the
@@ -588,7 +590,7 @@ Everything is in `docs/course-map.md`.
   hours have come by the database's clock. **The three changes are real**
   — a cancel opens the time again and sends the coach a notice — and the
   club's real coaching was neither read nor written while the page was
-  built. A program's page and a coach's desk are not in the app yet.
+  built.
 - A coach's own page, a lesson booked from it and a lesson moved to
   another time go, in V2, by `packages/core/src/lesson-booking.js`: which
   coach has a page, which of their times it shows and which can be taken,
@@ -610,6 +612,29 @@ Everything is in `docs/course-map.md`.
   booked, why is said only as far as the database says when it is asked
   again; and what the member was shown is what is sent — a move that has
   become too late is told so, and is not turned into a request unasked.
+- A program's own page, a request to join it and that request taken back
+  go, in V2, by `packages/core/src/program-joining.js`: who is shown a
+  program, its prices each by the place it is kept at, who can ask to
+  join, and the two changes — a request left for the coach at one of the
+  prices, and that request taken back — with the notice each sends: V1's
+  page of a program and its dialog (`src/coaching-program-page.js`:
+  `renderProgramPage`, `joinDialog`), the two writes of V1's store that
+  they call and its notice to a coach, written out apart from any screen
+  over the shapes both run (`coaching-programs.js`), beside
+  `member-coaching.js`. V1's page still runs on its own lines: change
+  one, change the other — `scripts/test-program-joining.mjs` keeps V1's
+  lines beside the file, and fails when V1's three files no longer have
+  them. V2 parts from V1 on purpose in eight places, which the head of
+  the file names (`apps/mobile/README.md`, «A program's page, joining and
+  leaving», has them with the screens' own): among them, a price is known
+  by the place it is kept at, and can be asked for only where a request
+  for it can be kept as the member is shown it; a request is checked
+  before it is sent, against the coach, the program and the member's own
+  request as they are read at the press; and a request is taken back by
+  removing what is there of it. **The two changes are real** — each sends
+  the coach a notice — and the club's real coaching was neither read nor
+  written while the screens were built. A coach's desk, with the form
+  that makes a program, is not in the app yet.
   **The three changes are real**, each sends a coach a notice, and the
   club's real coaching was neither read nor written while they were
   built.

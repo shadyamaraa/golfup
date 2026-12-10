@@ -9,8 +9,9 @@
 // follow (@ubgolf/core/lesson-booking). Nothing is written here: the
 // coach's record, their member's record, their times and their programs
 // are only read, and only while the page is looked at. Pressing a time
-// opens the step that books it (book-screen.tsx); a program's page and a
-// coach's own desk are still V1's pages, opened over the app.
+// opens the step that books it (book-screen.tsx), and a program's row the
+// program's own page (16c: program-screen.tsx); a coach's own desk is still
+// V1's page, opened over the app.
 import { memo, useCallback, useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -131,7 +132,7 @@ export default function CoachScreen() {
                 <Tile title={t('cpPrograms')} style={{ paddingBottom: 0, gap: 8 }}>
                   <View>
                     {state.page.programs.map(row => (
-                      <ProgramLine key={row.key} row={row} hint={web} onPress={() => openV1(COACHING_PAGES.program(row.coachId, row.id))} />
+                      <ProgramLine key={row.key} row={row} onPress={() => router.push(COACHING_ROUTES.program(row.coachId, row.id))} />
                     ))}
                   </View>
                 </Tile>
