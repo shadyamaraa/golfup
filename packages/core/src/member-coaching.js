@@ -88,7 +88,7 @@ const momentOf = (v) => {
 };
 
 /** An amount above nought, whole; 0 for anything else. */
-const amountOf = (v) => {
+export const amountOf = (v) => {
   const n = Math.round(numberOf(v));
   return Number.isFinite(n) && n > 0 ? Math.min(n, MOST_AMOUNT) : 0;
 };
