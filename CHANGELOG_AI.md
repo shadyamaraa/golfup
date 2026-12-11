@@ -1,5 +1,17 @@
 # CHANGELOG_AI.md
 
+## 2026-12-11 (V2: a tournament's names read as names)
+
+- **`packages/core/src/record-kinds.js`** — `MOST_NAME_LETTERS` (200) and
+  `isName`.
+- **`packages/core/src/tournament-record.js`** — the tournament's name, a
+  player's or a team's, a saved line's, a match-play roster entry's and a
+  partner's are read as names: a longer word is read as no name, as one
+  that is no word already is. `match-record.js`, which V1's pages read by
+  too, is not changed.
+- Docs: `apps/mobile/README.md` «How a tournament is read».
+- Tests: `scripts/test-tournament-record.mjs`.
+
 ## 2026-12-11 (V2: the notices read soundly)
 
 The V2 app reads the member's notices the way it reads tournaments and

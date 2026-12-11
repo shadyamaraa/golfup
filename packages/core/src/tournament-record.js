@@ -31,7 +31,7 @@ import { soundCopy } from './sound-copy.js';
 import { soundMp, MOST_A_SIDE } from './match-record.js';
 import { SP_HOLES } from './strokeplay.js';
 import {
-  MOST_HCP, MOST_NUMBER, isMap, isWord, isShort, isCount, isWithin, isUpTo, isHcp, isLabel, keep,
+  MOST_HCP, MOST_NUMBER, isMap, isWord, isShort, isName, isCount, isWithin, isUpTo, isHcp, isLabel, keep,
 } from './record-kinds.js';
 
 export { MOST_HCP, MOST_NUMBER };
@@ -115,7 +115,7 @@ function part(out, key, read) {
 
 /** A roster entry: a player, or a team with its members. */
 function soundPlayer(p) {
-  keep(p, 'name', isWord);
+  keep(p, 'name', isName);
   keep(p, 'hcp', isHcp);
   keep(p, 'status', isWord);
   keep(p, 'kind', isWord);
@@ -178,7 +178,7 @@ function soundEntries(entries) {
   const out = [];
   entries.forEach((e) => {
     if (!isMap(e)) return;
-    keep(e, 'name', isWord);
+    keep(e, 'name', isName);
     // The member a line was saved for, where it says one: the list tells a member's own line by it, and a season
     // counts its people by it.
     keep(e, 'userId', isKey);
@@ -196,7 +196,7 @@ function soundEntries(entries) {
   return out;
 }
 
-const WORDS = ['id', 'name', 'format', 'status', 'venue', 'city', 'course', 'tee', 'womenTee',
+const WORDS = ['id', 'format', 'status', 'venue', 'city', 'course', 'tee', 'womenTee',
   'spScoring', 'spDivisions', 'spTeamRank', 'description', 'logo', 'hashtag'];
 /**
  * The first day and the last. A day is ten letters as V1's form writes one, and it is read again every time
@@ -228,6 +228,8 @@ export function soundTournament(tn) {
   const out = soundCopy({ ...tn, sp: unlogged(own(tn, 'sp')), mp: unlogged(own(tn, 'mp')) });
 
   WORDS.forEach(key => keep(out, key, isWord));
+  // Its name, and every name in it, a name's length at most (record-kinds.js: isName).
+  keep(out, 'name', isName);
   DAYS.forEach(key => keep(out, key, isShort));
   RATINGS.forEach(key => keep(out, key, isUpTo(MOST_RATING)));
   keep(out, 'maxPlayers', isCount(MOST_FIELD));
@@ -246,6 +248,8 @@ export function soundTournament(tn) {
   if (out.mp !== undefined) {
     const mp = soundMp(out.mp);
     if (mp) out.mp = mp; else delete out.mp;
+    // The roster's names as the stroke roster's (match-record.js, which V1's pages read by too, holds them to words).
+    if (mp && isMap(mp.roster)) for (const entry of Object.values(mp.roster)) keep(entry, 'name', isName);
   }
   if (out.entries !== undefined) {
     const entries = soundEntries(out.entries);
@@ -258,7 +262,7 @@ export function soundTournament(tn) {
     for (const key of Object.keys(sponsors)) {
       const s = sponsors[key];
       if (!isMap(s)) { delete sponsors[key]; continue; }
-      keep(s, 'name', isWord);
+      keep(s, 'name', isName);
       keep(s, 'logo', isWord);
       keep(s, 'link', isWord);
     }

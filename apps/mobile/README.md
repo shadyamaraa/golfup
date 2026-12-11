@@ -398,7 +398,12 @@ each place the rules read is held to its kind
 handicap are is in `record-kinds.js`), and a place that holds something else
 is read as though it were not there:
 
-- a word where a word is read: a name, a format, a tee;
+- a word where a word is read: a format, a tee, a course;
+- a name — the tournament's, a player's or a team's, a saved line's, a
+  match-play roster entry's, a partner's — as a word of two hundred letters
+  at most (`isName`), more than any name a club writes: a name is matched
+  and counted wherever a member looks for their own line or a season counts
+  its people;
 - a tournament's first day and its last as a short word, sixty-four
   letters at most where a day is ten: a day is read again every time
   tournaments are put in order or a season is counted (18b);

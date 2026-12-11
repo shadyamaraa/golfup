@@ -12,6 +12,7 @@ import {
   soundTournament, MOST_ROUNDS, MOST_STROKES, MOST_HCP, MOST_FIELD, MOST_RATING, MOST_NUMBER, MOST_KEY_LETTERS, LAST_MOMENT,
 } from '../packages/core/src/tournament-record.js';
 import { soundMp, MOST_LETTERS, MOST_A_SIDE } from '../packages/core/src/match-record.js';
+import { MOST_NAME_LETTERS } from '../packages/core/src/record-kinds.js';
 import * as list from '../packages/core/src/tournament-list.js';
 import * as page from '../packages/core/src/tournament-page.js';
 import * as flights from '../packages/core/src/tournament-flights.js';
@@ -261,11 +262,17 @@ test('the numbers a rule goes round by have an end: rounds and the cut are small
 });
 
 test('a place read as a word holds a word, and a number the record says of itself is one it can be — or is not there', () => {
-  const WORDS = ['id', 'name', 'format', 'status', 'venue', 'city', 'course', 'tee', 'womenTee',
+  const WORDS = ['id', 'format', 'status', 'venue', 'city', 'course', 'tee', 'womenTee',
     'spScoring', 'spDivisions', 'spTeamRank', 'description', 'logo', 'hashtag'];
   for (const key of WORDS) {
     for (const v of ['', 'x', 'x'.repeat(5000)]) assert.equal(kept(RICH, (tn) => { tn[key] = v; }, tn => tn[key]), v, key);
     for (const v of [0, 5, true, false, ['x'], { mn: 'x' }, NO_WORD()]) assert.equal(kept(RICH, (tn) => { tn[key] = v; }, tn => key in tn), false, `${key}: ${JSON.stringify(v)}`);
+  }
+  // Its name is a name: MOST_NAME_LETTERS letters at most.
+  assert.equal(MOST_NAME_LETTERS, 200);
+  for (const v of ['', 'x', 'x'.repeat(MOST_NAME_LETTERS)]) assert.equal(kept(RICH, (tn) => { tn.name = v; }, tn => tn.name), v, 'name');
+  for (const v of ['x'.repeat(MOST_NAME_LETTERS + 1), 'x'.repeat(5000), 0, true, ['x'], { mn: 'x' }, NO_WORD()]) {
+    assert.equal(kept(RICH, (tn) => { tn.name = v; }, tn => 'name' in tn), false, `name: ${JSON.stringify(v).slice(0, 40)}`);
   }
   // A day is a short word: ten letters as the form writes one, and read again every time tournaments are put in order.
   assert.equal(MOST_LETTERS, 64);
@@ -399,7 +406,7 @@ test('the roster: an entry that is no record is nobody, and each thing an entry 
 });
 
 test('a name that is no word is no name: the line is called by its key, as one with no name is', () => {
-  for (const wrong of [5, true, ['Ганболд'], { mn: 'Ганболд' }, NO_WORD()]) {
+  for (const wrong of [5, true, ['Ганболд'], { mn: 'Ганболд' }, NO_WORD(), 'Г'.repeat(MOST_NAME_LETTERS + 1)]) {
     const bad = PLAIN();
     const mended = PLAIN();
     bad.sp.players.u_gan.name = wrong;
@@ -528,6 +535,36 @@ test('the partners and the guide: records with words in them', () => {
   assert.deepEqual(soundTournament(RICH({ guide: { text: 5, image: ['x'], more: 1 } })).guide, { more: 1 });
   for (const v of ['x', 5, true, ['x']]) assert.equal('guide' in soundTournament(RICH({ guide: v })), false, JSON.stringify(v));
   assert.equal(page.tnGuide(soundTournament(RICH({ guide: { text: NO_WORD(), image: NO_WORD() } }))), null);
+  // A partner's name is a name; its picture and its address are as long as they are.
+  const long = 'x'.repeat(MOST_NAME_LETTERS + 1);
+  assert.deepEqual(sponsors([{ name: long, logo: PNG }, { name: 'x'.repeat(MOST_NAME_LETTERS) }]), [{ logo: PNG }, { name: 'x'.repeat(MOST_NAME_LETTERS) }]);
+});
+
+test('every name in a record is a name: a line, a saved line, a match-play roster entry', () => {
+  const long = 'Г'.repeat(MOST_NAME_LETTERS + 1);
+  const most = 'Г'.repeat(MOST_NAME_LETTERS);
+  const tn = PLAIN();
+  tn.sp.players.u_gan.name = long;
+  assert.equal('name' in soundTournament(tn).sp.players.u_gan, false);
+  tn.sp.players.u_gan.name = most;
+  assert.equal(soundTournament(tn).sp.players.u_gan.name, most);
+  const lines = (name) => soundTournament(RICH({ entries: [{ name, rounds: [72] }] })).entries[0];
+  assert.equal('name' in lines(long), false);
+  assert.equal(lines(most).name, most);
+  for (const make of [CUP_LIVE, DRAW]) {
+    const cup = make();
+    const [first, second] = Object.keys(cup.mp.roster);
+    cup.mp.roster[first].name = long;
+    cup.mp.roster[second].name = most;
+    const read = soundTournament(cup).mp.roster;
+    assert.equal('name' in read[first], false);
+    assert.equal(read[second].name, most);
+    // The Match Center reads it as one with no name, which its rules already do.
+    const mended = make();
+    delete mended.mp.roster[first].name;
+    mended.mp.roster[second].name = most;
+    assert.deepEqual(soundTournament(cup).mp, soundTournament(mended).mp);
+  }
 });
 
 test('match play in a record is read as the Match Center’s rules read it', () => {

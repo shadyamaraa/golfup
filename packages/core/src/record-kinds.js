@@ -27,6 +27,14 @@ export const plainNumber = (v) => (v === 0 ? 0 : v);
 export const isWord = (v) => typeof v === 'string';
 /** A word no longer than a key is: a tee time, a format, a flight's letter. */
 export const isShort = (v) => typeof v === 'string' && v.length <= MOST_LETTERS;
+/**
+ * The longest a name is read: a player's, a team's, a line's, a partner's, a tournament's own. Two hundred
+ * letters is more than any name a club writes; a longer one is read as no name, so that a name costs what a
+ * name costs wherever it is matched, counted or shown.
+ */
+export const MOST_NAME_LETTERS = 200;
+/** A name: a word, MOST_NAME_LETTERS letters at most. */
+export const isName = (v) => typeof v === 'string' && v.length <= MOST_NAME_LETTERS;
 
 /** A number, or one written out in figures: «12», «-3», «4.5». NaN for anything else. */
 export const numberOf = (v) => (typeof v === 'number' ? v
