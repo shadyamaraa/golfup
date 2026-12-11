@@ -794,6 +794,13 @@ Everything is in `docs/course-map.md`.
   member with no username or no name has filled V1's form in
   (`needsProfileCompletion`); the app has no such step (`TASKS.md`, «V2,
   the welcome»).
+- The tournaments on V2's home (01) go by V1's own rule, shared:
+  `packages/core/src/tournament-list.js` `tnFeatured` is V1's
+  `tnFeaturedList` (`src/app.js`), and `scripts/test-tournament-list.mjs`
+  holds the two against each other word for word — change one, change the
+  other. V1's page is not rewired to it. The admin's `homeHidden` keeps a
+  tournament off the home in both, and nowhere else. A band is the
+  tournaments list's row (03b) drawn on navy.
 - A member's food orders in V2 go by
   `packages/core/src/member-orders.js`: whose an order is and the order
   they come in, an order as far as it can be read, where it stands and

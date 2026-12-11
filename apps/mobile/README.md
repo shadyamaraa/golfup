@@ -21,7 +21,7 @@ No developer account is needed to run it in Expo Go or a simulator.
 |---|---|
 | `src/app/` | Routes only (Expo Router): `sign-in`, `welcome` (the screen a phone shows once, after the sign-in and before the tabs), the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), and `join-program/[coach]/[id]` (the step that asks to join a program). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and over it their notices, their own page (`profile`) and the form for their own details (`settings`). And so is «Клуб» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`) and a program's (`coaching/p/[coach]/[id]`), the members' list (`members`) and the ranking (`ranking`) |
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again and the one that has it look a number up, is in `ghin.ts`, and the member's own record read afresh in `members.ts`; what the form for a member's own details reads and sends — both halves of their record, everybody's public record at a save that changes a username, the one write of the changed places, and the server setting the member's password — is `settings.ts`; and the member the session holds is read, kept as the phone's identity changes and read again when a screen asks by `session-watch.ts`, apart from React and from Firebase, with tests, which `session.ts` and `use-session.tsx` hand to the screens; and the phone's own mark that the welcome was shown is read and kept by `welcome.ts` |
-| `src/home/` | The home screen's rules, as plain functions with tests |
+| `src/home/` | The home screen's rules, as plain functions with tests; the tournaments it shows as rows (`home-tournaments.ts`, with tests) and their bands (`home-tournaments-view.tsx`) |
 | `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets; a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`) |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
@@ -92,7 +92,9 @@ a tournament is read»).
   moment the server has the SMS, and a code that has run out says not to
   send it — every SMS to the short code is charged to the member.
 - 01 · Нүүр: greeting, next game (or «Оноо руу» while it is played),
-  invitations, upcoming games, Handicap Index® with the last 20 scores.
+  invitations, the tournaments being played, near or just over (the
+  design's «ШУУД» block: see «The home's tournaments» below), upcoming
+  games, Handicap Index® with the last 20 scores.
 - 02 · Мэдэгдэл (`/account/notices`, the first row of Account): the
   invitations still waiting for an answer, then everything the member was
   told, a day at a time, one row a game; what is unread, «Бүгдийг уншсан»,
@@ -449,6 +451,106 @@ tournament pages handed some four thousand records with one place wrong),
 (the same through the screens' own models, a card's among them).
 
 Games and notices are not read this way yet (`TASKS.md`).
+
+## The home's tournaments (01)
+
+On the home, under the invitations and over «Удахгүй болох»: a navy band
+for each tournament that is being played, begins within two weeks or ended
+in the last three days — the block the design draws as «ШУУД», and V1's
+strip over its home page. Nothing in it writes. A band opens the
+tournament's own page (06, or 06b for match play) in the «Тоглох» tab, over
+that tab's list, as a game on the home opens its page.
+
+| File | What it is |
+|---|---|
+| `packages/core/src/tournament-list.js` | `tnFeatured`: which tournaments, in what order, how many — V1's rule (`src/app.js`: `tnFeaturedList`), shared. With tests that hold it against V1's, word for word, for every record of the zoo, alone and all together, at every moment that matters (`scripts/test-tournament-list.mjs`). |
+| `src/home/home-tournaments.ts` | The bands as rows: each is the row the tournaments list (03b) draws for the same tournament (`tournamentRow`). With tests. |
+| `src/home/home-tournaments-view.tsx` | The bands. |
+| `src/app/(tabs)/index.tsx` | The home: it reads the list while it is in front, and lays the bands where the design has them. |
+
+Which tournaments, as V1 has it: the ones being played, the one that began
+first on top; then the ones that begin within 14 days, the soonest first;
+then the ones that ended within 3 days, the latest first. Three at most.
+Two that begin on the same day stand the newer made first: when it was
+made is the record's `createdAt`, else the moment in its id, else none. A
+tournament the admin keeps off the home (V1's `homeHidden`) is left out
+here, and only here: the list and its page show it as before.
+
+What a band shows is the list's row, drawn on navy: the mark — «ШУУД» red,
+«БҮРТГЭЛ НЭЭЛТТЭЙ» white, «УДАХГҮЙ» an outline, «АЛБАН ЁСНЫ ДҮН» on a
+lighter navy — and the name; the line under it of round or day, course and
+field; who leads, or who won, with their score; for a cup its two teams
+and their points in two cells, the side behind in grey, as the design draws
+«ALTAI 3.5 2.5 WELLCOM»; and, while a board is played, the member's own
+place on the yellow line the list has («ТА T5 Б. Тэмүүлэн −1 THRU 12»).
+
+The list is read while the home is in front (`watchTournaments`, the same
+reading as the list's: every tournament, soundly, `How a tournament is
+read`). With another tab in front the home stops watching, and is told
+again when it comes back. Until the list has come, and when none is near,
+there is no block: the home does not wait for it.
+
+The sound reading of a tournament now keeps when it was made
+(`createdAt`): a moment, a number no later than the last one the app takes
+(`LAST_MOMENT`). Anything else there is read as no moment.
+
+### Where it parts from V1's strip
+
+1. **Who leads, and the member's own place, as the list has them.** V1's
+   strip lays out the first five of a board as chips with their pictures,
+   the member's own chip first when they are not among them. A band names
+   who leads (or the ones level in front) with the score, and the member's
+   place on a line of its own, as the tournaments list does, so a
+   tournament reads the same on the home and in the list.
+2. **No round chip or date chip in the head.** The line under the name
+   says the round, or the day of a cup, and the days of one to come.
+3. **What is no record is passed over.** V1's rule stops on it.
+4. **A `createdAt` that is no moment is no moment.** V1 orders by it as it
+   stands.
+
+Kept as V1 has them: which tournaments, their order and how many; the
+admin's `homeHidden`, read for its truth alone (whatever is not empty keeps
+a tournament off the home); the strip kept live while the home is in front.
+
+### Where it parts from the design (01)
+
+- **A band for each tournament**, up to three; the design draws one.
+- **The name and the line on two lines.** The design puts «M CUP 2026 · 1-р
+  өдөр» and «5 матч явагдаж байна» on one; a long name has no room there,
+  and the line is the list's, «1 дэх өдөр · 5 матч явагдаж байна · 24
+  тоглогч».
+- **A board's band** is not drawn in the design; it is the list's row on
+  navy.
+- **A score under par is not red on navy**, where red does not read; on
+  the yellow line it is.
+
+### What it was tried on (01)
+
+In a browser, with the club's data replaced by stand-ins: 21 states at
+390, 360 and 320 points wide in Mongolian and at 390 and 320 in English —
+the design's two tournaments, a cup alone, a board as the member and as
+another, one to come, one open for registering and one just over, four
+near at once, one kept off the home, none near, a list that never comes,
+the ones level in front, long names, three cups, an odd id, the zoo's
+records, the taps on a band, a list that changes, the home with another tab
+in front, and the clock past midnight. No state failed, and no word ran
+past the page.
+
+The two rules were changed on purpose 42 times, and each change but one
+made a test fail; the one left answers the same. Every record of the zoo,
+with each of its places replaced by an odd value or taken away, was read
+as the app reads tournaments/ and handed to the home beside two sound ones,
+at the moments that matter: 973,760 readings, nothing thrown, nothing slow,
+nothing that is no word where a word is wanted, the choice V1's every
+time.
+
+The screens around it — the home, a tournament's page tab by tab, the
+lists, the Match Center, the results, the season's tabs, the hub and the
+rest of the app's screens — were pictured on the build before the step and
+on this one: 1,488 pairs of pictures, of which 1,352 are the same, 84 differ
+by what differs from run to run (the bar's band, a few pixels), and 52 are
+the home with its new block. The pages' own words, reads and writes: 740
+cases, 709 the same, 29 the home's new block, 2 a run's own moment.
 
 ## The tournaments list (03b)
 

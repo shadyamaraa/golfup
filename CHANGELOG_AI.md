@@ -1,5 +1,40 @@
 # CHANGELOG_AI.md
 
+## 2026-12-11 (V2: the home's tournaments, 01)
+
+The home screen of the V2 app shows the tournaments, as V1's home page
+does: under the invitations, a navy band for each one being played, each
+one that begins within two weeks and each one that ended in the last three
+days, three at most — the block the design draws as «ШУУД». Nothing in it
+writes. Which tournaments, in what order and how many is V1's own rule,
+now shared; V1's page is as it was.
+
+- **`packages/core/src/tournament-list.js`** — `tnFeatured`, V1's
+  `tnFeaturedList` (`src/app.js`) taken into the shared code, with the
+  moment it is asked about handed in: what is being played, the one that
+  began first on top; then what begins within 14 days, the soonest first;
+  then what ended within 3 days, the latest first; two that begin on the
+  same day the newer made first; three at most; none the admin keeps off
+  the home (`homeHidden`). `scripts/test-tournament-list.mjs` holds it
+  against V1's, word for word, for every record of the zoo alone and all
+  together, at every moment that matters, a millisecond either side of
+  each edge (5 tests).
+- **`packages/core/src/tournament-record.js`** — the sound reading of a
+  tournament keeps when it was made (`createdAt`), a moment no later than
+  the last the app takes, and nothing else there
+  (`scripts/test-tournament-record.mjs`).
+- **`apps/mobile/src/home/`** — `home-tournaments.ts`: the bands as rows,
+  each the row the tournaments list (03b) draws for the same tournament,
+  with 5 tests; `home-tournaments-view.tsx`: the bands. The home
+  (`src/app/(tabs)/index.tsx`) reads the list while it is in front, and
+  a band opens the tournament's page in the «Тоглох» tab.
+- **Where it parts from V1's strip**, on purpose (`apps/mobile/README.md`,
+  «The home's tournaments (01)», has the four): who leads and the member's
+  own place stand as the list has them, where V1 lays the first five out
+  as chips with their pictures; the line under the name says the round or
+  the day, where V1 has a chip; what is no record is passed over, where
+  V1's rule stops; a `createdAt` that is no moment is no moment.
+
 ## 2026-12-11 (V2: the welcome, 21b)
 
 «Танилцуулга» (`/welcome`) is in the V2 app: the screen a phone shows once,

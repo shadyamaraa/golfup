@@ -1,18 +1,22 @@
 // 01 · Нүүр — the member's home. Blocks, in order (screen decisions):
 // navy greeting; the main card (next game, or «Оноо руу» while it is being
-// played); invitations waiting for an answer; the next games; the
+// played); invitations waiting for an answer; the tournaments being played,
+// near or just over (the design's «ШУУД» block, V1's strip); the next games; the
 // Handicap Index® with the scores it is worked out from — GHIN®'s, for a
 // member who has a GHIN® number: the app works out no handicap of its own.
 // Moved off the home to other tabs: notifications (Account), eagles and
 // birdies and the ranking (Club), the last round (Play).
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { onGames, type Game } from '../../data/games';
 import { loadGhinFor } from '../../data/ghin';
+import { watchTournaments, type Tournament } from '../../data/tournaments';
 import { useSession } from '../../data/use-session';
 import { openV1 } from '../../data/web';
+import { homeTournaments } from '../../home/home-tournaments';
+import { HomeTournaments } from '../../home/home-tournaments-view';
 import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, scoreTarget, seesHandicapIndex, upcoming } from '../../home/home-model';
 import { getLang, t } from '../../i18n';
 import { MARK } from '../../i18n/marks';
@@ -21,6 +25,7 @@ import { useNotices } from '../../notices/use-notices';
 import { color, font } from '../../theme/tokens';
 import { Button, T, Tile } from '../../ui/kit';
 import { CloseIcon, PeopleIcon } from '../../ui/icons';
+import { tournamentId, type TournamentRow } from '../../play/tournaments-model';
 import { UNDER_BAR } from '../../ui/tab-bar-model';
 
 export default function Home() {
@@ -33,6 +38,13 @@ export default function Home() {
   const [ghin, setGhin] = useState<{ of: string; hi: unknown; scores: unknown } | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const id = member?.id || '';
+  // The tournaments, kept up with while the home is in front (V1's strip is
+  // kept live the same way). The list is every tournament there has been, so
+  // it is asked for once and the app goes on being told (data/tournaments.ts);
+  // with another tab in front it is no longer made over at every stroke.
+  const focused = useIsFocused();
+  const [tournaments, setTournaments] = useState<Tournament[] | null>(null);
+  useEffect(() => (focused ? watchTournaments(setTournaments) : undefined), [focused]);
 
   useEffect(() => onGames(setGames), []);
   // GHIN® is read only for a member who is shown it (the trial switch, a
@@ -53,11 +65,17 @@ export default function Home() {
 
   const card = useMemo(() => mainCard(games, id, now), [games, id, now]);
   const next = useMemo(() => upcoming(games, id, now).slice(0, 2), [games, id, now]);
+  const lang = getLang();
+  const featured = useMemo(() => homeTournaments(tournaments, { viewer: member, now, t, lang }), [tournaments, member, now, lang]);
   const hcp = ghin && ghin.of === ghinOf ? handicapBlock(ghin.hi, ghin.scores) : null;
   const words = { today: t('today'), tomorrow: t('tomorrow') };
-  const lang = getLang();
   const firstName = member?.firstName || member?.username || member?.name || '';
   // A game's page lives in the «Тоглох» tab: it opens there, over the list, so «back» leads to the list.
+  // A tournament's page lives in the «Тоглох» tab too, over its list.
+  const openTournament = (row: TournamentRow) => {
+    const tnId = tournamentId(row.id);
+    if (tnId) router.push({ pathname: '/play/tournament/[id]', params: { id: tnId } }, { withAnchor: true });
+  };
   const openGame = (gameId: string) => router.push({ pathname: '/play/[id]', params: { id: gameId } }, { withAnchor: true });
   // «Нэгдэх» on an invitation joins nothing by itself, as in V1: it leads to
   // where the game is joined — its page, or for a game with a tee time booked
@@ -124,6 +142,8 @@ export default function Home() {
           </View>
         </Tile>
       ))}
+
+      <HomeTournaments rows={featured} onOpen={openTournament} />
 
       {next.length > 0 && (
         <Tile title={t('upcoming')} aside={<Button kind="link" label={t('viewAllShort')} onPress={() => router.navigate('/play')} />}>

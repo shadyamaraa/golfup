@@ -1648,6 +1648,34 @@
         the phone's back on the welcome; the mark kept by the phone's
         real store over a restart of the app; a short phone and large
         type.
+- [ ] V2, the home's tournaments — for the owner to decide (2026-12-11;
+      see `apps/mobile/README.md`, «The home's tournaments (01)»). Under
+      the invitations, a navy band for each tournament being played,
+      beginning within two weeks or ended in the last three days, three at
+      most: V1's rule. Nothing in it writes.
+      - **Who leads, and the member's own place, as the list has them.**
+        V1's strip lays out the first five of a board as chips with their
+        pictures; the app names who leads, with the score, and puts the
+        member's place on a yellow line, as its tournaments list does. Or
+        the first five, as V1?
+      - **Up to three bands**, as V1's strip has up to three cards; the
+        design draws one. Fewer on the home, and the rest in the list?
+      - **The name and the line on two lines.** The design puts the name
+        and the day on one («M CUP 2026 · 1-р өдөр») and «5 матч
+        явагдаж байна» at its right; the app has the list's line under
+        the name. As it should be?
+      - **The home reads every tournament** while it is in front, as the
+        list does (the club keeps them in one place, with their
+        pictures), to show three. A short list kept for the home by the
+        server would be lighter. Wanted?
+      - **A band opens the tournament's page in the «Тоглох» tab**, over
+        that tab's list, as a game on the home opens its page. As it
+        should be?
+      - **Keeping a tournament off the home** (V1's `homeHidden`) is set
+        only on V1's admin page. As before.
+      - **On a real phone, still to see: everything.** First: the bands
+        on a short phone, a long name, a cup's two cells with long team
+        names, the tap.
 - [ ] V2: the pages on games and the notices still take a record as they
       find it (2026-12-08). A tournament is read soundly where the app
       takes it in (`apps/mobile/README.md`, «How a tournament is read»):
