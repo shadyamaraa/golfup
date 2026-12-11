@@ -9,7 +9,6 @@ import { gameSeats } from '@ubgolf/core/game-list';
 import { GHIN_STAGE, ghinDigits, ghinDiffText, ghinScoreRows, ghinVisibleTo } from '@ubgolf/core/ghin';
 import { WEEKDAY_SHORT } from '../i18n/dates.ts';
 import { formatHandicapIndex } from '../i18n/marks.ts';
-import { scoreEntryIn, scoreEntryPath } from '../score/score-model.ts';
 
 type AnyGame = { id: string; date?: string; time?: string; location?: string; groupSize?: number; [k: string]: any };
 
@@ -50,15 +49,13 @@ export function mainCard(games: AnyGame[], memberId: string, now = Date.now()): 
 }
 
 /**
- * Where «Оноо руу» goes: the scores of the member's own flight — on the
- * app's own screen (09) for stroke play, on V1's page for any other format.
- * null for a member who is in no flight (the organiser of a game they do not
- * play in, someone on the waiting list).
+ * Where «Оноо руу» goes: the scores of the member's own flight (09), the
+ * flight's number from 1. null for a member who is in no flight (the
+ * organiser of a game they do not play in, someone on the waiting list).
  */
-export function scoreTarget(game: AnyGame, memberId: string): { in: 'app'; flight: number } | { in: 'web'; path: string } | null {
+export function scoreTarget(game: AnyGame, memberId: string): number | null {
   const i = (groupsOf(game) as { id?: string }[][]).findIndex(players => players.some(p => p.id === memberId));
-  if (i < 0) return null;
-  return scoreEntryIn(game) === 'app' ? { in: 'app', flight: i + 1 } : { in: 'web', path: scoreEntryPath(game.id, i + 1) };
+  return i < 0 ? null : i + 1;
 }
 
 /** Coming games after the main card's, soonest first (the home shows two). */

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { Game } from '../src/data/games.ts';
 import { setLang, t } from '../src/i18n/index.ts';
 import {
-  canSetHcp, parseGameHcp, saveState, scoreEntry, scoreEntryIn, scoreEntryPath, scoreFlight, tapScore,
+  canSetHcp, parseGameHcp, rowNames, saveState, scoreEntry, scoreFlight, tapScore, tapTeamScore,
 } from '../src/score/score-model.ts';
 
 const P = (id: string, name = id) => ({ id, name });
@@ -214,25 +214,101 @@ test('a flight is named only in a game of several', () => {
   assert.equal(entry(game({ groups: [[P('a1')], FLIGHT3] })).flightLabel, '2-р флайт');
 });
 
-test('a format of a card a player is entered in the app; one ball a team on the web', () => {
-  assert.equal(scoreEntryIn(game()), 'app');
-  assert.equal(scoreEntryIn(game({ format: 'stroke' })), 'app');
-  assert.equal(scoreEntryIn(game({ format: 'something new' })), 'app', 'an unknown format reads as stroke play, as in V1');
-  for (const format of ['match', 'skins', 'stableford', 'fourball']) {
-    assert.equal(scoreEntryIn(game({ format })), 'app', format);
+test('every format is entered in the app; a format of a card a player on the same rows as stroke play', () => {
+  for (const format of ['match', 'skins', 'stableford', 'fourball', 'something new']) {
     const e = entry(game({ format }));
     assert.equal(e.refusal, null, format);
     // The same strokes, on the same rows: the format reads them its own way, under them.
-    assert.deepEqual(e.rows.map(r => r.strokes), entry(game()).rows.map(r => r.strokes), format);
-    assert.equal(e.board, null, `${format}: its standing is its own, not places by strokes`);
+    assert.deepEqual(e.rows.map(r => [r.kind, r.strokes]), entry(game()).rows.map(r => ['player', r.strokes]), format);
+    assert.deepEqual(e.board, format === 'something new' ? entry(game()).board : null, `${format}: its standing is its own, not places by strokes`);
     assert.deepEqual(tapScore(game({ format }), me, 'me', 8, 1), { strokes: 3, prev: null }, format);
   }
+});
+
+// Scramble and foursome: one ball a team, kept under the team's key (its two ids, sorted, joined by «+»).
+const BALLS = { 'gan+me': holes(5, 4, 4, 3, 5, 4, 5), 'bil+nom': holes(6, 5, 4, 4, 6, 5, 4) };
+const oneBall = (format: string, over: Partial<Game> = {}) => game({ format, scores: {}, teamScores: BALLS, ...over });
+
+test('scramble and foursome: a row a team, its ball, its average handicap and its two players', () => {
   for (const format of ['scramble', 'foursome']) {
-    assert.equal(scoreEntryIn(game({ format })), 'web', format);
-    assert.equal(entry(game({ format })).refusal, 'format', format);
-    assert.equal(tapScore(game({ format }), me, 'me', 8, 1), null, format);
+    const e = entry(oneBall(format), { hole: 7 });
+    assert.equal(e.refusal, null, format);
+    assert.equal(e.board, null, format);
+    assert.deepEqual(e.rows.map(r => [r.kind, r.id, r.name, r.hcpLabel, r.totals, r.strokes, r.mark, r.running?.kind, r.running?.text]), [
+      // The first team plays off the lower average and receives nothing: its figure is gross.
+      ['team', 'gan+me', 'Тэмүүлэн + Ганзориг', 'HCP 11.5', '30 (+1)', 5, 'bogey', 'gross', '+1'],
+      // The second receives the rounded difference, 8, over the card: net.
+      ['team', 'bil+nom', 'Номин + Билгүүн', 'HCP 19.5', '34 (+5)', 4, 'par', 'net', '−3'],
+    ], format);
+    assert.deepEqual(e.rows.map(r => r.you), [true, false]);
+    assert.ok(e.rows.every(r => r.editable && r.canMinus && r.canPlus), 'a flight marks its own teams');
+    assert.deepEqual(e.rows[0].partners, [
+      { id: 'me', name: 'Тэмүүлэн', hcp: 14, hcpLabel: 'HCP 14' },
+      { id: 'gan', name: 'Ганзориг', hcp: 9, hcpLabel: 'HCP 9' },
+    ]);
+    // A hole is done when every team's ball is in; the flight opens on the first that is not.
+    assert.deepEqual(e.strip.filter(c => c.done).map(c => c.n), [1, 2, 3, 4, 5, 6, 7]);
+    assert.equal(entry(oneBall(format)).hole, 8);
+    // The players' own cards are not read: a team's strokes are its ball.
+    assert.equal(entry(oneBall(format, { scores: CARDS }), { hole: 7 }).rows[0].totals, '30 (+1)');
   }
-  assert.equal(scoreEntryPath('g1', 3), '/gscore/g1/2', 'V1 counts flights from 0');
+});
+
+test('a one-ball team without both handicaps plays gross; the split follows the flight\'s pairing', () => {
+  const e = entry(oneBall('scramble', { hcp: { me: 14, nom: 22, bil: 17 } }), { hole: 7 });
+  assert.deepEqual(e.rows.map(r => [r.hcp, r.hcpLabel, r.running?.kind, r.running?.text]), [
+    [null, 'HCP —', 'gross', '+1'],
+    // Half an allowance is no fairer than none: the match is gross, so the other team receives nothing either.
+    [19.5, 'HCP 19.5', 'gross', '+5'],
+  ]);
+  const swapped = entry(oneBall('scramble', { pairing: { 2: ['me', 'nom', 'gan', 'bil'] } }), { hole: 7 });
+  assert.deepEqual(swapped.rows.map(r => [r.id, r.name, r.strokes, r.totals]), [
+    ['me+nom', 'Тэмүүлэн + Номин', null, null],
+    ['bil+gan', 'Ганзориг + Билгүүн', null, null],
+  ]);
+});
+
+test('a player with no team in a one-ball flight keeps a card of their own', () => {
+  const g = oneBall('foursome', { groups: [[P('a1'), P('a2')], [P('b1')], [P('me'), P('gan'), P('nom')]], scores: { nom: holes(7, 5) } });
+  const e = entry(g, { hole: 2 });
+  assert.deepEqual(e.rows.map(r => [r.kind, r.id, r.strokes]), [['team', 'gan+me', 4], ['player', 'nom', 5]]);
+  assert.deepEqual(e.rows[1].partners, []);
+  // The format's tile names the players as their rows do, a team's two by its row.
+  assert.deepEqual([...rowNames(e.rows)], [['me', 'Тэмүүлэн'], ['gan', 'Ганзориг'], ['nom', 'Номин']]);
+  assert.deepEqual([...rowNames(entry(game()).rows)].map(([id]) => id), ['me', 'gan', 'nom', 'bil']);
+  assert.deepEqual(e.strip.filter(c => c.done).map(c => c.n), [1, 2]);
+  assert.deepEqual(tapScore(g, me, 'nom', 3, 1), { strokes: 4, prev: null }, 'the player alone is marked as in stroke play');
+  assert.equal(tapScore(g, me, 'me', 3, 1), null, 'a player in a team has no strokes of their own');
+  assert.equal(tapScore(g, me, 'gan', 3, 1), null);
+  // A player is read by an id that can be a key: a list holding only «me» is not «me» in another flight.
+  const listed = oneBall('scramble', { groups: [[{ id: ['me'] as unknown as string, name: 'x' }, P('b')], FLIGHT3] });
+  assert.equal(tapScore(listed, me, 'me', 8, 1), null);
+  assert.deepEqual(entry(listed, { flight: 1 }).rows.map(r => r.id), ['b']);
+  // A handicap that is not a finite number is none.
+  assert.equal(entry(game({ hcp: { me: Number.NaN } }), { hole: 7 }).rows[0].hcpLabel, 'HCP —');
+});
+
+test('a tap on a team: its ball, as a player\'s card; only a team of this flight that the member may mark all of', () => {
+  const g = oneBall('scramble');
+  // The 8th is a par 3; the 7th held 5.
+  assert.deepEqual(tapTeamScore(g, me, 3, 'gan+me', 8, 1), { strokes: 3, prev: null });
+  assert.deepEqual(tapTeamScore(g, me, 3, 'gan+me', 7, -1), { strokes: 4, prev: 5 });
+  assert.deepEqual(tapTeamScore(g, me, 3, 'bil+nom', 7, 1), { strokes: 5, prev: 4 });
+  assert.equal(tapTeamScore(g, me, 3, 'gan+me', 0, 1), null);
+  assert.equal(tapTeamScore(g, me, 3, 'gan+me', 19, 1), null);
+  assert.equal(tapTeamScore(g, me, 3, 'me+nom', 8, 1), null, 'not a team of the flight as it is split');
+  assert.equal(tapTeamScore(g, me, 1, 'a1+a2', 8, 1), null, 'another flight\'s team is not this member\'s to mark');
+  assert.equal(tapTeamScore(g, { id: 'zz', role: 'member' }, 3, 'gan+me', 8, 1), null);
+  assert.equal(tapTeamScore(game(), me, 3, 'gan+me', 8, 1), null, 'stroke play has no team ball');
+  assert.equal(tapTeamScore(game({ format: 'fourball' }), me, 3, 'gan+me', 8, 1), null, 'Four-Ball\'s strokes are the players\'');
+  // A team at the most strokes a hole may hold, and one emptied by «−» from one.
+  assert.equal(tapTeamScore(oneBall('scramble', { teamScores: { 'gan+me': holes(15) } }), me, 3, 'gan+me', 1, 1), null);
+  assert.deepEqual(entry(oneBall('scramble', { teamScores: { 'gan+me': holes(15) } }), { hole: 1 }).rows.map(r => [r.canMinus, r.canPlus]), [[true, false], [false, true]]);
+  assert.deepEqual(tapTeamScore(oneBall('scramble', { teamScores: { 'gan+me': holes(1) } }), me, 3, 'gan+me', 1, -1), { strokes: null, prev: 1 });
+  // A key the database would read as a path is never written.
+  const odd = oneBall('scramble', { groups: [[P('x.y'), P('z')]] });
+  assert.deepEqual(entry(odd, { flight: 1, viewer: { id: 'x.y', role: 'member' } }).rows.map(r => r.id), ['x.y+z']);
+  assert.equal(tapTeamScore(odd, { id: 'x.y', role: 'member' }, 1, 'x.y+z', 1, 1), null);
 });
 
 test('a tap: «+» starts at the hole\'s par and adds one, «−» takes one and empties at one', () => {

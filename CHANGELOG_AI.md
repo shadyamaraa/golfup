@@ -1,5 +1,36 @@
 # CHANGELOG_AI.md
 
+## 2026-12-11 (V2: scramble and foursome score entry, 09c)
+
+Score entry in the V2 app takes the last two formats, scramble and
+foursome, where a team plays one ball: a row a team, its strokes written
+where V1's scorer writes them. Every format's scores are now entered in
+the app, and nothing in it opens V1's scorer any more.
+
+- **`apps/mobile/src/score/score-model.ts`** — in a format of one ball a
+  team, the flight's rows are its teams (the two names, the average
+  handicap, the ball's strokes and figure, its two players) and every
+  player in none; a hole is done when every team's ball and every lone
+  card is in; `tapTeamScore` says what a tap on a team writes, and
+  `tapScore` refuses a player who is in a team. A player is read by an id
+  that can be a key, and a handicap only when it is a finite number.
+  `scoreEntryIn` and `scoreEntryPath` are gone, with the game page's and
+  the home's way to V1's scorer.
+- **`apps/mobile/src/score/format-model.ts`** — the panel for scramble and
+  foursome (the teams' match, each team's ball under its names) and
+  `oneBallTeams`, the flight's teams and what each receives.
+- **`apps/mobile/src/data/scores.ts`** — `saveTeamScoreHole`
+  (`games/{id}/teamScores/{team key}/holes/{n}`, and an audit line
+  `kind: 'team'`), where V1's store writes it. **It is real.**
+- **The screen** (`apps/mobile/src/app/score/[id].tsx`, `score/sheets.tsx`)
+  — a team's row; pressing its name opens its two players, each to set
+  their handicap; the tile names the players as their rows do.
+- **Where it parts from V1's scorer** (`apps/mobile/README.md`,
+  «Scramble and foursome score entry (09c)»): the handicap is only the
+  game's own; a team's players' handicaps are in a sheet, not chips.
+- Tests: app 1040; the format tests now hold every format to the app's
+  own screen.
+
 ## 2026-12-11 (V2: other formats' score entry, 09b)
 
 Score entry in the V2 app takes match play, Skins, Stableford and Four-Ball

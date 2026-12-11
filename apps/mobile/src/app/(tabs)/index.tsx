@@ -14,7 +14,6 @@ import { onGames, type Game } from '../../data/games';
 import { loadGhinFor } from '../../data/ghin';
 import { watchTournaments, type Tournament } from '../../data/tournaments';
 import { useSession } from '../../data/use-session';
-import { openV1 } from '../../data/web';
 import { homeTournaments } from '../../home/home-tournaments';
 import { HomeTournaments } from '../../home/home-tournaments-view';
 import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, scoreTarget, seesHandicapIndex, upcoming } from '../../home/home-model';
@@ -87,14 +86,12 @@ export default function Home() {
     else openGame(invite.gameId);
   };
   // While it is being played the card leads to the scores of the member's
-  // own flight: score entry (09) for stroke play, V1's page for any other
-  // format. Any other time, to the game's page.
+  // own flight, score entry (09). Any other time, to the game's page.
   const openCard = () => {
     if (!card) return;
-    const to = card.live ? scoreTarget(card.game, id) : null;
-    if (!to) openGame(card.game.id);
-    else if (to.in === 'app') router.push({ pathname: '/score/[id]', params: { id: card.game.id, flight: String(to.flight) } });
-    else openV1(to.path);
+    const flight = card.live ? scoreTarget(card.game, id) : null;
+    if (flight === null) openGame(card.game.id);
+    else router.push({ pathname: '/score/[id]', params: { id: card.game.id, flight: String(flight) } });
   };
 
   return (

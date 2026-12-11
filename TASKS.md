@@ -1673,6 +1673,21 @@
         should be?
       - **Keeping a tournament off the home** (V1's `homeHidden`) is set
         only on V1's admin page. As before.
+- [ ] V2, scramble and foursome score entry — for the owner to decide
+      (2026-12-11; see `apps/mobile/README.md`, «Scramble and foursome
+      score entry (09c)»). A team plays one ball: a row a team, its ball
+      written where V1's scorer writes it. Every format is now entered in
+      the app.
+      - **A team's two handicaps are in a sheet** under the team's name,
+        not two chips as in V1: a chip is too small for a finger. As it
+        should be?
+      - **The figure beside a team** is V1's: net once its match gives it
+        strokes, else gross, so the team on the lower average reads gross.
+        As it should be, or net for both?
+      - **A team's name on two lines** where it needs them. There is no
+        design for a team's row.
+      - **On a real phone, still to see**: a team's row and its stepper,
+        the sheet of its two players.
 - [ ] V2, other formats' score entry — for the owner to decide (2026-12-11;
       see `apps/mobile/README.md`, «Other formats' score entry (09b)»).
       Match play, Skins, Stableford and Four-Ball are entered in the app,
@@ -1688,8 +1703,8 @@
         none plays gross, and a match or skins with one such player is
         gross for all, by V1's own rule. V1 falls back to the member's
         index. As it should be?
-      - **Scramble and foursome** (one ball a team, `teamScores`) are
-        next, then the cards of every format.
+      - **Scramble and foursome** (one ball a team, `teamScores`): built
+        in 09c, below. Next: the cards of every format (12b).
       - **On a real phone, still to see**: a hole pressed on a match's
         strip, the sheet over the screen, the swap.
       - **On a real phone, still to see: everything.** First: the bands

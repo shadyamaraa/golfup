@@ -1,6 +1,7 @@
-// A hole's strokes, a player's handicap for one game, the game's end, a
-// match's hole set by hand and a flight's split into matches, written where
-// V1's store writes them (src/store.js: saveGameScoreHole, saveGamePlayerHcp,
+// A hole's strokes, a team's ball's strokes, a player's handicap for one
+// game, the game's end, a match's hole set by hand and a flight's split into
+// matches, written where V1's store writes them (src/store.js:
+// saveGameScoreHole, saveGameTeamScoreHole, saveGamePlayerHcp,
 // saveGameFinished, saveGameHoleOverride, saveGamePairing) — so a stroke
 // entered here is on V1's scorer and boards at once, and one entered there
 // is here.
@@ -46,6 +47,25 @@ export function saveScoreHole({ gameId, playerId, hole, strokes, prev, by }: Hol
   const done = strokes === null ? remove(holeRef) : set(holeRef, strokes);
   done
     .then(() => push(ref(db, `games/${gameId}/scoreAudit`), { at: Date.now(), by: by || null, playerId, hole, value: strokes, prev }))
+    .catch(() => {});
+  return unsent.track(done);
+}
+
+export type TeamHoleWrite = Omit<HoleWrite, 'playerId'> & {
+  /** The team's key (score-model's EntryRow.id): its two players' ids, sorted, joined by «+». */
+  teamKey: string;
+};
+
+/**
+ * One hole of a team's ball, in scramble and foursome — a team plays one
+ * ball and no player has a card of their own. The audit line is V1's,
+ * marked kind 'team'.
+ */
+export function saveTeamScoreHole({ gameId, teamKey, hole, strokes, prev, by }: TeamHoleWrite): Promise<void> {
+  const holeRef = ref(db, `games/${gameId}/teamScores/${teamKey}/holes/${hole}`);
+  const done = strokes === null ? remove(holeRef) : set(holeRef, strokes);
+  done
+    .then(() => push(ref(db, `games/${gameId}/scoreAudit`), { at: Date.now(), by: by || null, kind: 'team', teamKey, hole, value: strokes, prev }))
     .catch(() => {});
   return unsent.track(done);
 }

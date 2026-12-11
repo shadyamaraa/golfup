@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { Game } from '../src/data/games.ts';
 import { setLang, t } from '../src/i18n/index.ts';
 import {
-  formatPanel, handSetOn, handSetWrite, hasFormatPanel, swapWrite, type MatchPanel, type SkinsPanel, type StablefordPanel,
+  formatPanel, handSetOn, handSetWrite, hasFormatPanel, oneBallTeams, swapWrite, type MatchPanel, type SkinsPanel, type StablefordPanel,
 } from '../src/score/format-model.ts';
 
 const P = (id: string) => ({ id, name: id });
@@ -23,10 +23,10 @@ const game = (over: Partial<Game> = {}): Game => ({
 const panel = (g: Game, viewer: typeof ann = ann, flight = 1) => formatPanel(g, { viewer, flight, nameOf, t });
 const match = (g: Game, viewer: typeof ann = ann) => panel(g, viewer) as MatchPanel & { edge: string | null };
 
-test('which formats have a panel: those entered a card a player, but stroke play', () => {
+test('which formats have a panel: every one but stroke play', () => {
   setLang('mn');
-  for (const format of ['match', 'skins', 'stableford', 'fourball']) assert.equal(hasFormatPanel(game({ format })), true, format);
-  for (const format of ['stroke', undefined, 'something new', 'scramble', 'foursome']) {
+  for (const format of ['match', 'skins', 'stableford', 'fourball', 'scramble', 'foursome']) assert.equal(hasFormatPanel(game({ format })), true, format);
+  for (const format of ['stroke', undefined, 'something new']) {
     assert.equal(hasFormatPanel(game({ format })), false, String(format));
     assert.equal(panel(game({ format })), null, String(format));
   }
@@ -180,7 +180,9 @@ test('a flight of four is two matches, split three ways in turn', () => {
   const two = game({ groups: [[P('x1'), P('x2')], [P('ann'), P('bob'), P('cat'), P('dan')]], pairing: { 1: ['ann', 'cat', 'bob', 'dan'] } });
   assert.deepEqual((panel(two, ann, 2) as MatchPanel).cards.map(c => c.key), ['ann+cat', 'bob+dan']);
   assert.deepEqual(swapWrite(two, ann, 2), ['ann', 'dan', 'bob', 'cat']);
-  for (const format of ['skins', 'stableford', 'stroke', 'scramble']) assert.equal(swapWrite(game({ ...g, format }), ann, 1), null, format);
+  for (const format of ['skins', 'stableford', 'stroke']) assert.equal(swapWrite(game({ ...g, format }), ann, 1), null, format);
+  // A one-ball team is a pair too: the swap splits the flight into other teams, each with its own ball.
+  assert.deepEqual(swapWrite(game({ ...g, format: 'scramble' }), ann, 1), ['ann', 'cat', 'bob', 'dan']);
 });
 
 test('an odd player out has no match, and a flight of three splits one way only', () => {
@@ -338,4 +340,36 @@ test('a player whose id cannot be a key has no card to read', () => {
   }
   const four = game({ groups: [[P('ann'), P('bob'), P('cat'), { id: 7 } as unknown as { id: string }]] });
   assert.equal(swapWrite(four, ann, 1), null, 'three that can be read split one way');
+});
+
+test('scramble and foursome: the teams\' match, each team\'s ball under its names, by its average handicap', () => {
+  setLang('mn');
+  for (const format of ['scramble', 'foursome']) {
+    const g = game({
+      format, groups: [[P('ann'), P('bob'), P('cat'), P('dan')]], hcp: { ann: 10, bob: 13, cat: 20, dan: 24 },
+      teamScores: { 'ann+bob': card({ 1: 5, 2: 4, 3: 4 }), 'cat+dan': card({ 1: 5, 2: 4 }) },
+      // The players' own cards are not what a one-ball match reads.
+      scores: { ann: card({ 1: 1, 2: 1, 3: 1 }), cat: card({ 1: 9, 2: 9 }) },
+    });
+    const p = match(g);
+    assert.equal(p.title, 'Багууд', format);
+    const [c] = p.cards;
+    assert.deepEqual([c.key, c.a, c.b, c.status, c.sub], ['ann+bob+cat+dan', 'Анар + Бат', 'Сараа + Дорж', 'Сараа + Дорж 2 UP', 'Thru 2'], format);
+    // Averages 11.5 and 22: the second team receives the rounded difference, 11.
+    assert.equal(c.allowance, 'Сараа + Дорж +11 цох.', format);
+    assert.deepEqual(c.lines, { a: 'Нийт 13 (E)', b: 'Нийт 9 (E) · Нет −11' }, format);
+    assert.equal(p.edge, 'Сараа + Дорж 2 UP', format);
+    assert.deepEqual(oneBallTeams(g, 1), {
+      teams: [{ id: 'ann+bob', players: [P('ann'), P('bob')] }, { id: 'cat+dan', players: [P('cat'), P('dan')] }],
+      given: { 'ann+bob': 0, 'cat+dan': 11 },
+    }, format);
+  }
+  // A team with one handicap missing: the match is gross, and nobody receives anything.
+  const gross = game({ format: 'scramble', groups: [[P('ann'), P('bob'), P('cat'), P('dan')]], hcp: { ann: 10, cat: 20, dan: 24 }, teamScores: { 'cat+dan': card({ 1: 5 }) } });
+  assert.deepEqual([match(gross).cards[0].allowance, match(gross).cards[0].lines], ['Гросс', { a: '—', b: 'Нийт 5 (E)' }]);
+  assert.deepEqual(oneBallTeams(gross, 1).given, { 'ann+bob': 0, 'cat+dan': 0 });
+  // Only the formats of one ball a team have teams whose ball is kept.
+  for (const format of ['match', 'fourball', 'stroke']) assert.deepEqual(oneBallTeams(game({ format, groups: [[P('ann'), P('bob'), P('cat'), P('dan')]] }), 1), { teams: [], given: {} }, format);
+  // Other formats show no team ball: their strokes are on the players' rows.
+  for (const format of ['match', 'fourball']) assert.equal(match(game({ format, groups: [[P('ann'), P('bob'), P('cat'), P('dan')]] })).cards[0].lines, null, format);
 });

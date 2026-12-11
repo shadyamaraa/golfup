@@ -36,6 +36,8 @@ export type Game = {
   // Match play and the team formats: a flight's order of play (V1: pairing), and a match's holes set by hand, under the pair's key.
   pairing?: Record<string, string[] | Record<string, string>>;
   holeOverrides?: Record<string, Record<string, string>>;
+  // Scramble and foursome: a team's one ball, under the team's key (its two players' ids, sorted, joined by «+»).
+  teamScores?: Record<string, { holes?: Record<string, number> }>;
   bookingId?: string | number;
   bookingCode?: string | number;                          // what the clubhouse asks the organiser for
   bookingCancelled?: boolean;

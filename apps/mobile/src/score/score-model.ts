@@ -5,11 +5,12 @@
 // who may end the round, and the figure beside a name — net with a handicap,
 // taken off up front, as the club reads a round.
 //
-// Every format a player keeps their own card in is entered here: stroke
-// play, and match play, Skins, Stableford and Four-Ball, which only read the
-// same strokes their own way (the panel under the rows: format-model). The
-// formats that play one ball a team, scramble and foursome, are still V1's
-// page (#/gscore/{id}/{flight}), which the buttons open instead.
+// Every format is entered here. In stroke play, match play, Skins,
+// Stableford and Four-Ball each player keeps their own card, and the format
+// only reads the strokes its own way (the panel under the rows:
+// format-model). Scramble and foursome play one ball a team: a team has one
+// row, its ball's strokes (games/{id}/teamScores), and a player with no team
+// in the flight keeps a card of their own — as V1's scorer has it.
 //
 // The handicap a player plays a game off is ONLY the one entered by hand for
 // that game (game.hcp[playerId]) — entered on this screen: V2 works out no
@@ -25,24 +26,36 @@ import {
   GAME_HCP_MAX, MAX_STROKES, canFinishGame, canScoreGamePlayer, firstOpenHole, fmtToPar, gameScoreLine, groupsOf, isCompMode,
   runningFigure, splitHcp, stepStrokes,
 } from '@ubgolf/core/game-card';
-import { isOneBallFormat, isStrokeFormat } from '@ubgolf/core/game-formats';
+import { isOneBallFormat, isStrokeFormat, teamBallLine, teamHcp, teamStrokesOf } from '@ubgolf/core/game-formats';
 import { isGameFinished } from '@ubgolf/core/game-time';
+import { isKey } from '@ubgolf/core/matchplay';
 import { holeResult } from '@ubgolf/core/scorecard';
 import { gameHoleCount } from '@ubgolf/core/strokes';
 import type { Game, Player } from '../data/games.ts';
 import type { T, Viewer } from '../play/list-model.ts';
 import { columnNames, type Named } from '../play/names.ts';
 import type { Mark } from '../play/scorecard-model.ts';
+import { fitsPath, oneBallTeams } from './format-model.ts';
 
 /** The figure a player is walking on: net to par, gross to par, or the strokes alone where the course has no card. */
 export type Running = { kind: 'net' | 'gross' | 'total'; text: string; under: boolean };
+/** One of a team's two players: the handicap they play the game off, set one at a time. */
+export type Partner = { id: string; name: string; hcp: number | null; hcpLabel: string };
 export type EntryRow = {
+  /**
+   * A player's row, or a team's in a format of one ball a team (scramble,
+   * foursome): its strokes are the team's ball, and its id the team's key.
+   */
+  kind: 'player' | 'team';
   id: string; name: string; you: boolean;
-  /** The member may mark this player, and set the handicap they play the game off. */
+  /** The member may mark this player — or every player in the team — and set the handicaps they play the game off. */
   editable: boolean;
+  /** A team's: the average of its two players', null unless both have one. */
   hcp: number | null;
-  /** «HCP 14»; «HCP 14 (7/7)» in Competition 9/9; «HCP —» with none entered. */
+  /** «HCP 14»; «HCP 14 (7/7)» in Competition 9/9; «HCP —» with none entered; a team's «HCP 11.5». */
   hcpLabel: string;
+  /** A team's two players; none on a player's row. */
+  partners: Partner[];
   /** «32 (+3)»: the strokes so far and how they stand to par. null before the first hole. */
   totals: string | null;
   /** The hole on the screen. */
@@ -56,11 +69,8 @@ export type EntryRow = {
 export type HoleCell = { n: number; label: number; done: boolean; on: boolean };
 export type Board = { by: 'net' | 'gross'; text: string };
 export type ScoreEntry = {
-  /**
-   * Why there is nothing to enter here: the format's page is still V1's, the
-   * flight has no players, or the member may mark nobody in it.
-   */
-  refusal: 'format' | 'empty' | 'noAccess' | null;
+  /** Why there is nothing to enter here: the flight has no players, or the member may mark nobody in it. */
+  refusal: 'empty' | 'noAccess' | null;
   course: string;
   /** The flight on the screen, from 1; its name only in a game of several with players. */
   flight: number;
@@ -97,13 +107,9 @@ type Ctx = {
   t: T;
 };
 
-/** Where a game's scores are entered: a format of a card a player on the app's own screen, one ball a team still on V1's page. */
-export const scoreEntryIn = (game: Game): 'app' | 'web' => (isOneBallFormat(game) ? 'web' : 'app');
-
-/** A flight's scorer in V1, which counts flights from 0. */
-export const scoreEntryPath = (gameId: string, flight: number) => `/gscore/${gameId}/${flight - 1}`;
-
-const playersOf = (game: Game) => (groupsOf(game) as Player[][]).map(players => players.filter(p => p?.id).map(p => ({ id: String(p.id), name: p.name })));
+// A player is read by an id that can be a key: one of another kind has no card here — and read as text, could stand
+// for another player's (a list holding only «me» reads as «me»).
+const playersOf = (game: Game) => (groupsOf(game) as Player[][]).map(players => players.filter(p => isKey(p?.id)).map(p => ({ id: p.id as string, name: p.name })));
 
 /** A player's strokes on a hole of the game's card, or null when the hole is not entered. */
 function strokesOn(game: Game, playerId: string, hole: number): number | null {
@@ -111,7 +117,24 @@ function strokesOn(game: Game, playerId: string, hole: number): number | null {
   return Number.isFinite(s) && s > 0 ? s : null;
 }
 
-const hcpOf = (game: Game, playerId: string): number | null => (typeof game.hcp?.[playerId] === 'number' ? game.hcp[playerId] : null);
+const hcpOf = (game: Game, playerId: string): number | null => {
+  const h = game.hcp?.[playerId];
+  return typeof h === 'number' && Number.isFinite(h) ? h : null;
+};
+
+/** A team's ball's strokes on a hole, or null when the hole is not entered. */
+const ballOn = (game: Game, teamKey: string, hole: number): number | null => teamStrokesOf(game, teamKey, hole) as number | null;
+
+/**
+ * What the rows of a flight are: in a format of one ball a team, its teams
+ * and every player in none; else its players. Empty teams in any other format.
+ */
+function unitsOf(game: Game, flight: number, players: { id: string; name?: string }[]) {
+  if (!isOneBallFormat(game)) return { teams: [], given: {} as Record<string, number>, alone: players };
+  const { teams, given } = oneBallTeams(game, flight);
+  const teamed = new Set(teams.flatMap(tm => tm.players.map(p => p.id)));
+  return { teams, given, alone: players.filter(p => !teamed.has(p.id)) };
+}
 
 /**
  * The flight a member enters when none is named: their own; for an organiser
@@ -141,7 +164,9 @@ export function scoreEntry(game: Game, { viewer, members = {}, flight = null, ho
   const nameOf = (id: string) => names.get(id) ?? '—';
 
   // The hole: where the member stepped to, else the first one the flight has not finished.
-  const complete = (n: number) => players.length > 0 && players.every(p => strokesOn(game, p.id, n) !== null);
+  const { teams, given, alone } = unitsOf(game, shown, players);
+  const complete = (n: number) => players.length > 0
+    && teams.every(tm => ballOn(game, tm.id, n) !== null) && alone.every(p => strokesOn(game, p.id, n) !== null);
   const follow = firstOpenHole(holeCount, complete);
   const at = Number.isInteger(hole) ? Math.min(Math.max(1, hole!), holeCount) : follow;
 
@@ -149,37 +174,73 @@ export function scoreEntry(game: Game, { viewer, members = {}, flight = null, ho
   const si = holeSI(game, at) as number | null;
   const comp = isCompMode(game);
 
-  const rows: EntryRow[] = players.map((p) => {
+  const hcpLabel = (hcp: number | null) => {
+    if (hcp === null) return t('hcpN', { n: '—' });
+    const halves = comp ? splitHcp(hcp) : null;
+    return halves ? `${t('hcpN', { n: hcp })} (${halves.front}/${halves.back})` : t('hcpN', { n: hcp });
+  };
+  const totalsOf = (line: { thru: number; total: number; toPar: number | null }) =>
+    (!line.thru ? null : line.toPar === null ? String(line.total) : `${line.total} (${fmtToPar(line.toPar)})`);
+  const runningOf = (fig: Figure): Running | null => (!fig ? null : fig.kind === 'total'
+    ? { kind: 'total', text: String(fig.total), under: false }
+    : { kind: fig.kind, text: fmtToPar(fig.toPar), under: fig.toPar < 0 });
+
+  // A team's row: its ball, the figure it walks on — net once it receives strokes in its match, as in V1 — and its two players' handicaps.
+  const teamRows: EntryRow[] = teams.map((tm) => {
+    const line = teamBallLine(game, tm.id, given[tm.id] ?? 0) as TeamLine;
+    const strokes = ballOn(game, tm.id, at);
+    const editable = tm.players.every(p => canScoreGamePlayer(viewer, game, p.id));
+    const partners = tm.players.map(p => ({ id: p.id, name: nameOf(p.id), hcp: hcpOf(game, p.id), hcpLabel: hcpLabel(hcpOf(game, p.id)) }));
+    const avg = teamHcp(Object.fromEntries(partners.map(p => [p.id, p.hcp])), tm) as number | null;
+    return {
+      kind: 'team',
+      id: tm.id,
+      name: partners.map(p => p.name).join(' + '),
+      you: partners.some(p => p.id === me),
+      editable,
+      hcp: avg,
+      hcpLabel: t('hcpN', { n: avg === null ? '—' : avg }),
+      partners,
+      totals: totalsOf(line),
+      strokes,
+      mark: holeResult(strokes, par) as Mark | null,
+      running: runningOf(runningFigure(line, line.given > 0) as Figure),
+      canMinus: editable && strokes !== null,
+      canPlus: editable && (strokes === null || strokes < MAX_STROKES),
+    };
+  });
+
+  const playerRows: EntryRow[] = alone.map((p) => {
     const hcp = hcpOf(game, p.id);
     const line = gameScoreLine(game, p.id, hcp);
-    const fig = runningFigure(line, hcp !== null) as { kind: 'net' | 'gross'; toPar: number } | { kind: 'total'; total: number } | null;
+    const fig = runningFigure(line, hcp !== null) as Figure;
     const strokes = strokesOn(game, p.id, at);
     const editable = canScoreGamePlayer(viewer, game, p.id);
-    const halves = comp && hcp !== null ? splitHcp(hcp) : null;
     return {
+      kind: 'player',
       id: p.id,
       name: nameOf(p.id),
       you: p.id === me,
       editable,
       hcp,
-      hcpLabel: hcp === null ? t('hcpN', { n: '—' }) : halves ? `${t('hcpN', { n: hcp })} (${halves.front}/${halves.back})` : t('hcpN', { n: hcp }),
-      totals: !line.thru ? null : line.toPar === null ? String(line.total) : `${line.total} (${fmtToPar(line.toPar)})`,
+      hcpLabel: hcpLabel(hcp),
+      partners: [],
+      totals: totalsOf(line),
       strokes,
       mark: holeResult(strokes, par) as Mark | null,
-      running: !fig ? null : fig.kind === 'total'
-        ? { kind: 'total', text: String(fig.total), under: false }
-        : { kind: fig.kind, text: fmtToPar(fig.toPar), under: fig.toPar < 0 },
+      running: runningOf(fig),
       canMinus: editable && strokes !== null,
       canPlus: editable && (strokes === null || strokes < MAX_STROKES),
     };
   });
+  const rows = [...teamRows, ...playerRows];
 
   const stage = courseMapVisibleTo(COURSE_MAP_STAGE, viewer);
   const flat = stage ? courseMapUrl(game, at, '2d') as string | null : null;
   const terrain = stage ? courseMapUrl(game, at, '3d') as string | null : null;
 
   return {
-    refusal: isOneBallFormat(game) ? 'format' : players.length === 0 ? 'empty' : rows.some(r => r.editable) ? null : 'noAccess',
+    refusal: players.length === 0 ? 'empty' : rows.some(r => r.editable) ? null : 'noAccess',
     course: String(game.location || '—'),
     flight: shown,
     flightLabel: flights.filter(f => f.length > 0).length > 1 ? t('flightN', { n: shown }) : null,
@@ -199,6 +260,10 @@ export function scoreEntry(game: Game, { viewer, members = {}, flight = null, ho
     board: isStrokeFormat(game) ? board(game, everyone, me, nameOf, t) : null,
   };
 }
+
+/** Every player on the rows by the name the screen gives them: a team's two among them. */
+export const rowNames = (rows: EntryRow[]): Map<string, string> =>
+  new Map(rows.flatMap(r => (r.kind === 'team' ? r.partners : [r])).map(p => [p.id, p.name]));
 
 /**
  * The game's standing in one line: «1 Номин −13 · 2 Билгүүн −12 · 3 Та −11».
@@ -229,17 +294,40 @@ function board(game: Game, everyone: { id: string }[], me: string | undefined, n
 const BOARD_PLACES = 3;
 /** A player's line as @ubgolf/core/game-card reads it. */
 type ScoreLine = { total: number; thru: number; toPar: number | null; net: number | null; netToPar: number | null };
+/** A team's ball's line, the same shape, with the strokes it receives over the card. */
+type TeamLine = ScoreLine & { given: number };
+type Figure = { kind: 'net' | 'gross'; toPar: number } | { kind: 'total'; total: number } | null;
 
 /**
  * What a tap on a player's stepper writes: the hole's new strokes (null: the
  * hole is emptied) and what it held before. null: the tap changes nothing,
- * or the player is not the member's to mark.
+ * or the player is not the member's to mark, or plays in a team that has
+ * one ball (their strokes are the team's).
  */
 export function tapScore(game: Game, viewer: Viewer, playerId: string, hole: number, dir: 1 | -1): { strokes: number | null; prev: number | null } | null {
-  if (isOneBallFormat(game) || !Number.isInteger(hole) || hole < 1 || hole > gameHoleCount(game)) return null;
-  if (!playersOf(game).some(players => players.some(p => p.id === playerId))) return null;
+  if (!Number.isInteger(hole) || hole < 1 || hole > gameHoleCount(game)) return null;
+  const flights = playersOf(game);
+  const at = flights.findIndex(players => players.some(p => p.id === playerId));
+  if (at < 0) return null;
+  if (!unitsOf(game, at + 1, flights[at]).alone.some(p => p.id === playerId)) return null;
   if (!canScoreGamePlayer(viewer, game, playerId)) return null;
   const prev = strokesOn(game, playerId, hole);
+  const strokes = stepStrokes(prev, holePar(game, hole), dir) as number | null;
+  return strokes === prev ? null : { strokes, prev };
+}
+
+/**
+ * What a tap on a team's stepper writes, in scramble and foursome: the
+ * hole's new strokes for the team's ball (null: the hole is emptied) and what
+ * it held before. null: the tap changes nothing, the flight has no such team,
+ * or the member may not mark every player in it.
+ */
+export function tapTeamScore(game: Game, viewer: Viewer, flight: number, teamKey: string, hole: number, dir: 1 | -1):
+  { strokes: number | null; prev: number | null } | null {
+  if (!isOneBallFormat(game) || !Number.isInteger(hole) || hole < 1 || hole > gameHoleCount(game) || !fitsPath(teamKey)) return null;
+  const team = oneBallTeams(game, flight).teams.find(tm => tm.id === teamKey);
+  if (!team || !team.players.every(p => canScoreGamePlayer(viewer, game, p.id))) return null;
+  const prev = ballOn(game, teamKey, hole);
   const strokes = stepStrokes(prev, holePar(game, hole), dir) as number | null;
   return strokes === prev ? null : { strokes, prev };
 }

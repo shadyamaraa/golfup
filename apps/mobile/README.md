@@ -23,7 +23,7 @@ No developer account is needed to run it in Expo Go or a simulator.
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again and the one that has it look a number up, is in `ghin.ts`, and the member's own record read afresh in `members.ts`; what the form for a member's own details reads and sends — both halves of their record, everybody's public record at a save that changes a username, the one write of the changed places, and the server setting the member's password — is `settings.ts`; and the member the session holds is read, kept as the phone's identity changes and read again when a screen asks by `session-watch.ts`, apart from React and from Firebase, with tests, which `session.ts` and `use-session.tsx` hand to the screens; and the phone's own mark that the welcome was shown is read and kept by `welcome.ts` |
 | `src/home/` | The home screen's rules, as plain functions with tests; the tournaments it shows as rows (`home-tournaments.ts`, with tests) and their bands (`home-tournaments-view.tsx`) |
 | `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
-| `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets, and the four other formats' reading of the strokes under the rows with what its two presses write (`format-model.ts`, with tests) and the tile and sheet that draw it (`format-panels.tsx`); a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`) |
+| `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets, and the six other formats' reading of the strokes under the rows with what its two presses write and a flight's teams of one ball (`format-model.ts`, with tests) and the tile and sheet that draw it (`format-panels.tsx`); a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`) |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/edit/` | Editing a game and deleting it: the draft the three steps edit, which of its fields the organiser changed, what the save will change and what a delete takes with it (`edit-model.ts`, with tests), and the steps, drawn with the wizard's parts |
 | `src/club/` | The club hub's rules (`club-model.ts`, with tests): the member's food order that is on its way, and the news; the member's orders and an order's own page — what they show (`orders-model.ts`, with tests), their screens (`orders-screen.tsx`, `order-screen.tsx`) and the parts both are drawn from (`order-parts.tsx`) |
@@ -174,10 +174,11 @@ a tournament is read»).
   format, who sees the game, the tee and the notes there — and **deletes
   the game**. **What it changes is real, and a delete cancels the tee time
   booked at the club** — see «Editing a game and deleting it» below.
-- 09 · Оноо оруулах (`/score/[id]`): a flight's strokes in a stroke-play,
-  match-play, Skins, Stableford or Four-Ball game, a hole at a time — «−», the strokes, «+» for each player, the
+- 09 · Оноо оруулах (`/score/[id]`): a flight's strokes in a game of any
+  format, a hole at a time — «−», the strokes, «+» for each player (in a
+  scramble or a foursome, for each team's one ball), the
   handicap each plays the game off, the strip of holes, the hole's map, the
-  game's standing, and ending the round; in the four other formats their
+  game's standing, and ending the round; in the six other formats their
   own reading of the strokes under the rows, a match's hole set by hand
   and the flight's split into matches changed. **What it writes is real**
   — see «Score entry» and «Other formats' score entry» below.
@@ -307,17 +308,15 @@ scorecard, a tournament's page — one ranked on a board with its flights,
 their cards and each player's own, a match-play one with its matches hole
 by hole — a tournament's results and the member's notices are read in the app, a game is made in it, edited in it
 and deleted in it, a member joins one and leaves it in it, its organiser
-adds, removes and invites players in it, a game's scores in every format
-but the two of one ball a team,
+adds, removes and invites players in it, a game's scores in every format,
 a stroke-play tournament's and a match's holes are entered in it, food
 is ordered from the restaurant's menu in it, the member's food orders
 are read in it, and so are coaching's first page, where a lesson is
 cancelled, a coach's own, from where a lesson is booked and moved, a
 program's, which a member asks to join there, the members' list, the
 club's ranking and a season's figures, the member's own page with
-their handicap, and the form a member sets their own details on. A
-scramble's and a foursome's score entry, every format's card but stroke
-play's, and the printable cards still open
+their handicap, and the form a member sets their own details on. Every
+format's card but stroke play's, and the printable cards, still open
 V1's page in the in-app browser. So do what a tournament's page, a
 flight's, a card's, a match's and the results still lead to outside the
 app, what coaching's first page leads on to,
@@ -326,7 +325,6 @@ Account screen leads an admin to, until each part is rebuilt:
 
 | On the screen | Opens in V1 |
 |---|---|
-| «Оноо оруулах» and the home card's «Оноо руу», when the game is a scramble or a foursome | `#/gscore/{id}/{flight}` |
 | «2D» and «3D» on score entry | the hole on the course's map (`course.ubgolf.club`) |
 | «Scorecard» and a played game's row with a score, when the game is not stroke play; «Хэвлэх / PDF» on any card | `#/scorecard/{id}` |
 | A tournament's page: «Вебээр нээх», on «Мэдээлэл» | `#/tournament/{id}` |
@@ -2899,9 +2897,8 @@ The rules are V1's scorer's, written out once in
 What the screen shows and what a tap writes is worked out in
 `src/score/score-model.ts`, with tests. **Stroke play is entered here**,
 and so are match play, Skins, Stableford and Four-Ball (see «Other
-formats' score entry» below). A scramble's and a foursome's page is still
-V1's: the buttons open it there, and the screen itself, reached by its
-address, says so and offers «Вебээр нээх».
+formats' score entry» below), and a scramble and a foursome, a row a team
+(see «Scramble and foursome score entry» below).
 
 What is written, each where V1 writes it (`src/data/scores.ts`):
 
@@ -3015,7 +3012,7 @@ same stepper, the same strokes written in the same place. Each format only
 reads those strokes its own way, and that reading stands in a tile under
 the strip of holes, with its one-line standing along the bottom edge in
 the place of stroke play's leaders. A scramble and a foursome play one
-ball a team and are still V1's page. There is no design screen for these
+ball a team: see 09c below. There is no design screen for these
 formats: the tile is drawn from 09's own pieces and 11's holes.
 
 The rules are V1's, written out once in `packages/core/src/game-formats.js`
@@ -3078,6 +3075,50 @@ Where it parts from V1's scorer:
 - **The standing along the bottom edge** is the format's own: the matches,
   the skins, or the points with places (level on points, level in place).
   Stroke play's places by strokes would say something else.
+
+## Scramble and foursome score entry (09c)
+
+**It is real**, as score entry is (above): a team's strokes, and the two
+writes of 09b, go to the database V1 uses, for everyone in the game.
+
+A scramble and a foursome play one ball a team, so a team has one row and
+one stepper, as in V1's scorer (`teamRowHTML`): the two names joined
+(«Тэмүүлэн + Ганзориг», on two lines where they need them), the team's
+handicap — the average of its two players', «HCP 11.5», and «HCP —» unless
+both have one — its strokes so far and the figure it walks on. A player
+with no team in the flight (the odd one of three) keeps a card of their
+own on a row of their own, as in stroke play. The flight's order makes the
+teams, (1st + 2nd), (3rd + 4th), and «⇄ Хос солих» makes other teams; a
+team's ball is kept under its two players' pair key, so a split cycled
+away and back finds its ball again. The teams' match stands in the tile
+under the strip, as Four-Ball's does, with each team's ball under its
+names («Нийт 30 (+1) · Нет −3»).
+
+The rules are V1's, from `packages/core/src/game-formats.js`: the teams,
+the average, the allowance (the higher team receives the difference,
+rounded), the ball's line and the match. What the rows show and what a tap
+writes is worked out in `src/score/score-model.ts` (`tapTeamScore`), the
+teams in `src/score/format-model.ts` (`oneBallTeams`), with tests.
+
+| What | Where |
+|---|---|
+| A hole of a team's ball | `games/{id}/teamScores/{team key}/holes/{n}`, and a line `kind: 'team'` in `games/{id}/scoreAudit` |
+
+Whoever may mark both players of a team may mark its ball and set either
+player's handicap. Pressing the team's name opens its two players, each
+with their handicap, and pressing one opens it as on a player's row. A
+team whose key the database could not keep is not written, as in 09b.
+
+Where it parts from V1's scorer:
+
+- **The handicap is only the one entered for the game**, here too: with
+  none, V1 falls back to the member's index; here the team has no average
+  and its match is gross.
+- **A team's players' handicaps are a press away**, in a sheet, not two
+  chips under the team's name: a chip is too small for a finger.
+- **The figure beside a team** is V1's: net once its match gives it
+  strokes, else gross. The team that plays off the lower average receives
+  none and reads gross.
 
 ## A tournament's score entry (10)
 

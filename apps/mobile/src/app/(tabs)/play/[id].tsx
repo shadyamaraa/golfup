@@ -34,8 +34,8 @@
 //
 // The pencil opens the game in the wizard's three steps, to be edited or
 // deleted (/edit-game/[id]). «Хоол захиалах» opens the restaurant's menu
-// with this game named as the one the food is for (14, /menu). Score entry
-// of the formats other than stroke play still happens on V1's page.
+// with this game named as the one the food is for (14, /menu). «Оноо
+// оруулах» opens a flight's score entry (09), in every format.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -61,7 +61,6 @@ import { shortName } from '../../../play/names';
 import { scorecardPath } from '../../../play/scorecard-model';
 import { useBookingMoney } from '../../../play/use-booking-money';
 import { wantsWeather, weatherBlock, type WeatherBlock } from '../../../play/weather-model';
-import { scoreEntryPath } from '../../../score/score-model';
 import { color, font, touch } from '../../../theme/tokens';
 import { BackIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, DropIcon, EditIcon, FoodIcon, LockIcon, MoreIcon, PlusIcon, ShareIcon, SkyIcon, StarIcon, WindIcon } from '../../../ui/icons';
 import { Button, IconButton, Initials, T, Tag, Tile } from '../../../ui/kit';
@@ -460,9 +459,7 @@ export default function GameScreen() {
                 </Pressable>
                 {f.canScore && (
                   <ScoreButton
-                    onPress={() => (page.scoreIn === 'app'
-                      ? router.push({ pathname: '/score/[id]', params: { id: game.id, flight: String(f.n) } })
-                      : openV1(scoreEntryPath(game.id, f.n)))}
+                    onPress={() => router.push({ pathname: '/score/[id]', params: { id: game.id, flight: String(f.n) } })}
                   />
                 )}
               </View>
@@ -590,8 +587,6 @@ export default function GameScreen() {
             {slow && busy === 'leave' ? <Text style={s.slow} accessibilityLiveRegion="polite">{t('slowNetwork')}</Text> : null}
           </Tile>
         )}
-
-        {page.scoreIn !== 'app' && <Text style={s.foot}>{t('webScore')}</Text>}
       </ScrollView>
 
       <Overlay onClose={closePanel}>
@@ -848,5 +843,4 @@ const s = StyleSheet.create({
   wxSource: { alignSelf: 'flex-start', paddingVertical: 8 },
   wxSourceText: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, textDecorationLine: 'underline' },
   slow: { fontFamily: font.textMedium, fontSize: 12, lineHeight: 16, color: color.muted },
-  foot: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, paddingHorizontal: 16, paddingTop: 4 },
 });

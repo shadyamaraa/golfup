@@ -1,14 +1,15 @@
 // What comes up over score entry (09): the handicap a player plays this game
-// off, typed in, and the holes to step to. Each is a panel in the screen's
-// one overlay (ui/sheet).
+// off, typed in — a team's two players to choose from first — and the holes
+// to step to. Each is a panel in the screen's one overlay (ui/sheet).
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MainButton, SideButton, Trouble } from '../create/parts';
 import { t } from '../i18n';
 import { color, font, radius, touch } from '../theme/tokens';
+import { ChevronRightIcon } from '../ui/icons';
 import { Sheet } from '../ui/sheet';
 import { HoleStrip } from './parts';
-import { parseGameHcp, type HoleCell } from './score-model';
+import { parseGameHcp, type HoleCell, type Partner } from './score-model';
 
 /**
  * A player's handicap for this game: a whole number from 0 to 54, typed.
@@ -44,6 +45,30 @@ export function HcpSheet({ name, hcp, onSave, onClose }: { name: string; hcp: nu
   );
 }
 
+/**
+ * A team's two players in scramble and foursome, each with the handicap they
+ * play the game off: the team plays off their average, and only with both.
+ * Choosing one opens their handicap.
+ */
+export function TeamHcpSheet({ name, partners, onPick, onClose }: { name: string; partners: Partner[]; onPick: (id: string) => void; onClose: () => void }) {
+  return (
+    <Sheet title={name} titleLines={2} hint={t('teamHcpHint')} onClose={onClose}>
+      <View style={{ gap: 8 }}>
+        {partners.map(p => (
+          <Pressable
+            key={p.id} accessibilityRole="button" accessibilityLabel={`${p.name}, ${p.hcpLabel}: ${t('hcpEdit')}`} onPress={() => onPick(p.id)}
+            style={({ pressed }) => [s.partner, pressed && { opacity: 0.7 }]}
+          >
+            <Text style={s.partnerName} numberOfLines={2}>{p.name}</Text>
+            <Text style={s.partnerHcp}>{p.hcpLabel}</Text>
+            <ChevronRightIcon color={color.muted} />
+          </Pressable>
+        ))}
+      </View>
+    </Sheet>
+  );
+}
+
 /** The holes of the round, nine to a row, to step to any of them: finished ones filled, the one on the screen outlined. */
 export function HolesSheet({ cells, onPick, onClose }: { cells: HoleCell[]; onPick: (n: number) => void; onClose: () => void }) {
   const rows = [cells.slice(0, 9), cells.slice(9)].filter(row => row.length > 0);
@@ -60,5 +85,8 @@ export function HolesSheet({ cells, onPick, onClose }: { cells: HoleCell[]; onPi
 const s = StyleSheet.create({
   buttons: { gap: 8 },
   input: { height: touch + 8, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 12, paddingVertical: 0, fontFamily: font.display, fontSize: 24, color: color.ink, fontVariant: ['tabular-nums'] },
+  partner: { minHeight: 52, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  partnerName: { flex: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 15, color: color.ink },
+  partnerHcp: { fontFamily: font.textBold, fontSize: 13, color: color.muted, fontVariant: ['tabular-nums'] },
   legend: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },
 });

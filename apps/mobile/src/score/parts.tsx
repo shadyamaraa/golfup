@@ -43,7 +43,7 @@ export function PlayerRow({ row, fit = DESIGN, onStep, onHcp }: { row: EntryRow;
   const { tight, compact } = fit;
   const who = (
     <>
-      <Text style={s.name} numberOfLines={1}>{row.name}</Text>
+      <Text style={s.name} numberOfLines={row.kind === 'team' ? 2 : 1}>{row.name}</Text>
       <View style={s.under}>
         <View style={s.chip}><Text style={s.chipText} numberOfLines={1}>{row.hcpLabel}</Text></View>
         {row.totals ? <Text style={s.totals} numberOfLines={1}>{row.totals}</Text> : null}

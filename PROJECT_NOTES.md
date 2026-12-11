@@ -212,8 +212,8 @@ Everything is in `docs/course-map.md`.
   (`/account/notices`), the member's own page with their handicap
   (`/account/profile`), the form for the member's own details
   (`/account/settings`), and the welcome a phone shows once, between the
-  sign-in and the tabs (`/welcome`). The other formats' score entry and
-  cards, the printable cards, what a tournament's page leads to (a
+  sign-in and the tabs (`/welcome`). The other formats' cards, the
+  printable cards, what a tournament's page leads to (a
   flight's sheet to print, the results as a sheet to print and a
   picture), what coaching leads on to (a coach's desk, with the form that
   makes a program), and the admin console that Account leads an admin to
@@ -809,7 +809,11 @@ Everything is in `docs/course-map.md`.
   and `games/{id}/pairing/{flight − 1}`. A pair key is two sides' ids
   sorted and joined by «+» (a Four-Ball team's id is itself such a key),
   so a key the database cannot hold is never written. Scramble and
-  foursome (`teamScores`) are still V1's page.
+  foursome play one ball a team: a team has a row, its ball written to
+  `games/{id}/teamScores/{team key}/holes/{n}` with an audit line
+  `kind: 'team'`, V1's place; a team's key is its two players' pair key,
+  a player with no team keeps a card of their own, and a player in a team
+  takes no strokes of their own.
 - A member's food orders in V2 go by
   `packages/core/src/member-orders.js`: whose an order is and the order
   they come in, an order as far as it can be read, where it stands and

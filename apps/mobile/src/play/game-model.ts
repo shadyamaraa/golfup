@@ -27,7 +27,6 @@ import type { Game, Player } from '../data/games.ts';
 import type { MoneyAsk } from '../data/money-asks.ts';
 import type { Key } from '../i18n/index.ts';
 import { money } from '../i18n/money.ts';
-import { scoreEntryIn } from '../score/score-model.ts';
 import { audienceLabel, type Circle, type T, type Viewer } from './list-model.ts';
 import { initials, shortName, type Named } from './names.ts';
 import { scorecardIn } from './scorecard-model.ts';
@@ -103,8 +102,6 @@ export type GamePage = {
   syncFailed: boolean;
   /** The game's card, once it has teed off or has a score: on the app's own screen, or still V1's page. */
   scorecard: 'app' | 'web' | null;
-  /** Where a flight's scores are entered: the app's own screen (stroke play), or still V1's page. */
-  scoreIn: 'app' | 'web';
   /**
    * The member's own seat on a booked tee time, as the club last told it:
    * what they owe and whether it is paid. A seat taken since the club's
@@ -289,7 +286,6 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
     booked,
     syncFailed: !!failed && !!me && (isCreator || isAdmin || failed.by.includes(me)),
     scorecard: gameHasAnyScore(game) || teedOff ? scorecardIn(game) : null,
-    scoreIn: scoreEntryIn(game),
     mySeat: joined && game.bookingId && !game.bookingCancelled && due > 0
       ? { amount: due, paid: !!quote?.paid?.[me!] }
       : seatUnasked ? unsaid : null,

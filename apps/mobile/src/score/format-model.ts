@@ -1,9 +1,10 @@
-// What score entry (09) shows under a flight's rows in a game played as match
-// play, Skins, Stableford or Four-Ball, and what the two taps on it write —
-// worked out from the data alone. Those four formats are entered as stroke
-// play is, every player's strokes on their own card; the format only reads
-// them (V1: src/game-score.js, the format panels). The rules are V1's own,
-// shared through @ubgolf/core/game-formats: the matches a flight's order
+// What score entry (09) shows under a flight's rows in a game played in any
+// format but stroke play, and what the two taps on it write — worked out from
+// the data alone. Match play, Skins, Stableford and Four-Ball are entered as
+// stroke play is, every player's strokes on their own card; scramble and
+// foursome, one ball a team, on a row a team (score-model). The panel only
+// reads them (V1: src/game-score.js, the format panels). The rules are V1's
+// own, shared through @ubgolf/core/game-formats: the matches a flight's order
 // makes and how each is settled, skins and its carry, Stableford's points.
 //
 // The handicap a player plays off is only the one entered for the game
@@ -15,7 +16,7 @@
 // flight's next split into matches (games/{id}/pairing). V1's scorer writes
 // both in the same places.
 import { physicalHole } from '@ubgolf/core/courses';
-import { canScoreGamePlayer, groupsOf } from '@ubgolf/core/game-card';
+import { canScoreGamePlayer, fmtToPar, groupsOf } from '@ubgolf/core/game-card';
 import {
   allowanceTotal, gameFormat, groupMatches, groupTeamMatches, isOneBallFormat, isTeamFormat, nextPairing,
   pairingOptions, skinsResult, stablefordResult,
@@ -26,7 +27,8 @@ import type { Game } from '../data/games.ts';
 import type { T, Viewer } from '../play/list-model.ts';
 
 type Player = { id: string; name?: string };
-type Side = Player | { id: string; players: Player[] };
+type Team = { id: string; players: Player[] };
+type Side = Player | Team;
 /** A match's hole: won by the side named first ('a'), by the other ('b'), halved ('h'), or not yet. */
 export type HoleMark = 'a' | 'b' | 'h' | null;
 
@@ -56,6 +58,8 @@ export type MatchCard = {
   editable: boolean;
   /** «A = Бат · B = Дорж · – = Тэнцсэн». */
   legend: string;
+  /** Scramble and foursome: each team's own ball, «Нийт 32 (+3) · Нет −1»; null in the other formats, whose strokes are on the players' rows. */
+  lines: { a: string; b: string } | null;
 };
 export type MatchPanel = {
   kind: 'match';
@@ -100,11 +104,11 @@ export type FormatPanel = (MatchPanel | SkinsPanel | StablefordPanel) & {
   edge: string | null;
 };
 
-/** The four formats entered player by player that read the strokes their own way. */
-export const hasFormatPanel = (game: Game) => gameFormat(game) !== 'stroke' && !isOneBallFormat(game);
+/** Every format but stroke play reads the strokes its own way, under the rows. */
+export const hasFormatPanel = (game: Game) => gameFormat(game) !== 'stroke';
 
 /** A flight's players, each by an id that can be a key: a record with another kind of id has no card to read. */
-const playersOf = (game: Game, flight: number): Player[] =>
+export const flightPlayers = (game: Game, flight: number): Player[] =>
   ((groupsOf(game) as Player[][])[flight - 1] ?? []).filter(p => isKey(p?.id)).map(p => ({ id: p.id, name: p.name }));
 
 /**
@@ -124,13 +128,10 @@ const canScoreSide = (viewer: Viewer, game: Game, side: Side) =>
 
 type Ctx = { viewer: Viewer; flight: number; nameOf: (id: string) => string; t: T };
 
-/**
- * The panel under a flight's rows, or null: stroke play has none (its rows
- * are the whole screen), and the one-ball formats are not entered here yet.
- */
+/** The panel under a flight's rows, or null: stroke play has none (its rows are the whole screen). */
 export function formatPanel(game: Game, ctx: Ctx): FormatPanel | null {
   if (!hasFormatPanel(game)) return null;
-  const players = playersOf(game, ctx.flight);
+  const players = flightPlayers(game, ctx.flight);
   const format = gameFormat(game);
   const panel = format === 'skins' ? skinsPanel(game, players, ctx)
     : format === 'stableford' ? stablefordPanel(game, players, ctx)
@@ -155,6 +156,16 @@ function edgeOf(panel: MatchPanel | SkinsPanel | StablefordPanel): string | null
 
 const sideName = (side: Side, nameOf: (id: string) => string) => sidePlayers(side).map(p => nameOf(p.id)).join(' + ');
 
+/** A team's own ball, as a line under its name in V1 (teamLineText): «Нийт 32 (+3) · Нет −1»; «—» before its first hole. */
+export type BallLine = { total: number; thru: number; toPar: number | null; given: number; net: number | null; netToPar: number | null };
+function ballLine(line: BallLine, t: T): string {
+  if (!line.thru) return '—';
+  let out = `${t('gsTotal')} ${line.total}`;
+  if (line.toPar !== null) out += ` (${fmtToPar(line.toPar)})`;
+  if (line.given) out += ` · ${t('gsNet')} ${line.netToPar !== null ? fmtToPar(line.netToPar) : line.net}`;
+  return out;
+}
+
 type Settled = { finished: boolean; winner: 'a' | 'b' | null; leader: 'a' | 'b' | null; dormie: boolean; thru: number };
 type Settlement = {
   pair: { key: string; a: Side; b: Side };
@@ -163,13 +174,14 @@ type Settlement = {
   allowance: { net: boolean; base: number | null; a?: number; b?: number; strokes?: Record<string, number> };
   settled: Settled;
   status: string; thru: number; totalHoles: number; gapHole: number | null;
+  lines?: { a: BallLine; b: BallLine } | null;
 };
 
 function settlements(game: Game, players: Player[], flight: number) {
   const hcps = hcpsOf(game, players);
   const groupIdx = flight - 1;
   return isTeamFormat(game)
-    ? groupTeamMatches(game, groupIdx, players, hcps, game.holeOverrides) as unknown as { matches: Settlement[]; unpaired: Player[]; spareTeams: Side[] }
+    ? groupTeamMatches(game, groupIdx, players, hcps, game.holeOverrides) as unknown as { matches: Settlement[]; unpaired: Player[]; spareTeams: Side[]; teams: Team[] }
     : { spareTeams: [] as Side[], ...(groupMatches(game, groupIdx, players, hcps, game.holeOverrides) as unknown as { matches: Settlement[]; unpaired: Player[] }) };
 }
 
@@ -203,6 +215,7 @@ function matchPanel(game: Game, players: Player[], { viewer, flight, nameOf, t }
       gapHint: m.gapHole && editable ? t('gsGapHint', { n: physicalHole(game, m.gapHole) as number }) : null,
       cells, editable,
       legend: `A = ${a} · B = ${b} · – = ${t('mpHalved')}`,
+      lines: m.lines ? { a: ballLine(m.lines.a, t), b: ballLine(m.lines.b, t) } : null,
     };
   });
   const options = pairingOptions(players).length;
@@ -267,11 +280,29 @@ function stablefordPanel(game: Game, players: Player[], { nameOf, t }: Ctx): Sta
   };
 }
 
+/**
+ * A flight's teams in a format of one ball a team (scramble, foursome), as
+ * its order makes them — a team's id is its two players' pair key, where its
+ * ball is kept — and the strokes each team receives in its match: what its
+ * row reads its net by. The teams' players are flightPlayers', by the
+ * handicaps entered for the game; a player in none keeps a card of their own.
+ */
+export function oneBallTeams(game: Game, flight: number): { teams: Team[]; given: Record<string, number> } {
+  if (!isOneBallFormat(game)) return { teams: [], given: {} };
+  const { teams, matches } = settlements(game, flightPlayers(game, flight), flight) as { teams: Team[]; matches: Settlement[] };
+  const given: Record<string, number> = {};
+  for (const m of matches) {
+    given[m.pair.a.id] = m.allowance.a ?? 0;
+    given[m.pair.b.id] = m.allowance.b ?? 0;
+  }
+  return { teams, given };
+}
+
 // A pair's key is part of the path a hand-set hole is written under: one with
 // a letter the database refuses in a key, or a «/» that would write it deeper
 // down, is not written at all.
 const PATH_UNSAFE = /[.#$[\]/\x00-\x1f\x7f]/;
-const fitsPath = (key: string) => isKey(key) && !PATH_UNSAFE.test(key);
+export const fitsPath = (key: string) => isKey(key) && !PATH_UNSAFE.test(key);
 
 /** What can be set on a match's hole by hand: won by either side, halved, or back to what the strokes say. */
 export type HandChoice = 'a' | 'b' | 'h' | 'auto';
@@ -287,7 +318,7 @@ export function handSetWrite(game: Game, viewer: Viewer, flight: number, key: st
   { value: string | null; prev: string | null } | null {
   if (!hasFormatPanel(game) || gameFormat(game) === 'skins' || gameFormat(game) === 'stableford') return null;
   if (!Number.isInteger(hole) || hole < 1 || hole > gameHoleCount(game) || !fitsPath(key)) return null;
-  const players = playersOf(game, flight);
+  const players = flightPlayers(game, flight);
   const m = settlements(game, players, flight).matches.find(x => x.pair.key === key);
   if (!m || !canScoreSide(viewer, game, m.pair.a) || !canScoreSide(viewer, game, m.pair.b)) return null;
   const was = game.holeOverrides?.[key]?.[hole];
@@ -309,7 +340,7 @@ export function handSetOn(card: MatchCard, hole: number): HandChoice {
  */
 export function swapWrite(game: Game, viewer: Viewer, flight: number): string[] | null {
   if (!hasFormatPanel(game) || gameFormat(game) === 'skins' || gameFormat(game) === 'stableford') return null;
-  const players = playersOf(game, flight);
+  const players = flightPlayers(game, flight);
   if (pairingOptions(players).length < 2 || !players.some(p => canScoreGamePlayer(viewer, game, p.id))) return null;
   return (nextPairing(game, flight - 1, players) as string[]).map(String);
 }

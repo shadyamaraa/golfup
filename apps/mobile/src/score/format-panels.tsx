@@ -71,9 +71,9 @@ function Matches({ panel, size, onHole, onSwap }: { panel: MatchPanel; size: num
 function Match({ card, size, onHole }: { card: MatchCard; size: number; onHole: (hole: number) => void }) {
   return (
     <View style={s.card}>
-      {/* A side a line, its mark beside it as on the holes: a Four-Ball's two names a side do not fit one line with the other's. */}
-      <View style={s.side}><SideMark k="a" /><Text style={s.names}>{card.a}</Text></View>
-      <View style={s.side}><SideMark k="b" /><Text style={s.names}>{card.b}</Text></View>
+      {/* A side a line, its mark beside it as on the holes: a team's two names a side do not fit one line with the other's. */}
+      <Side k="a" names={card.a} line={card.lines?.a ?? null} />
+      <Side k="b" names={card.b} line={card.lines?.b ?? null} />
       <Text style={s.status}>{card.status}</Text>
       <Text style={s.small}>{`${card.sub} · ${card.allowance}`}</Text>
       <View style={s.strip}>
@@ -85,6 +85,19 @@ function Match({ card, size, onHole }: { card: MatchCard; size: number; onHole: 
       </View>
       {card.gapHint ? <Text style={s.gap}>{card.gapHint}</Text> : null}
       <Text style={s.legend}>{card.legend}</Text>
+    </View>
+  );
+}
+
+/** A side of a match: its mark, its names, and in scramble and foursome the team's own ball under them. */
+function Side({ k, names, line }: { k: 'a' | 'b'; names: string; line: string | null }) {
+  return (
+    <View style={s.side}>
+      <SideMark k={k} />
+      <View style={s.sideText}>
+        <Text style={s.names}>{names}</Text>
+        {line ? <Text style={s.small}>{line}</Text> : null}
+      </View>
     </View>
   );
 }
@@ -227,7 +240,8 @@ const s = StyleSheet.create({
   gap: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.red },
   card: { borderWidth: 1, borderColor: color.line, borderRadius: radius.button, padding: 10, gap: 6 },
   side: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  names: { flex: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 15, lineHeight: 20, color: color.ink },
+  sideText: { flex: 1, minWidth: 0 },
+  names: { fontFamily: font.textSemi, fontSize: 15, lineHeight: 20, color: color.ink },
   status: { fontFamily: font.display, fontSize: 20, lineHeight: 24, color: color.navy, ...numbers },
   strip: { gap: 2 },
   stripRow: { flexDirection: 'row', gap: 2 },

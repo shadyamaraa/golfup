@@ -9,42 +9,48 @@
 //
 // What is entered here is real: a tap writes that hole to the game at once,
 // where V1's scorer and boards read it (src/data/scores), by the rules V1's
-// scorer follows (src/score/score-model). Every format a player keeps their
-// own card in is entered here: stroke play, and match play, Skins,
-// Stableford and Four-Ball, whose own reading of the strokes stands under the
-// rows (src/score/format-model), with a match's hole set by hand and the
-// flight's split into matches changed there. Scramble and foursome, one ball
-// a team, are still V1's page, which the screen sends to.
+// scorer follows (src/score/score-model). Every format is entered here:
+// stroke play, and match play, Skins, Stableford and Four-Ball, a row a
+// player; scramble and foursome, one ball a team, a row a team. Every format
+// but stroke play has its own reading of the strokes under the rows
+// (src/score/format-model), with a match's hole set by hand and the flight's
+// split into matches changed there.
 //
-// The app writes the strokes, a player's handicap for the game, the game's
-// end, a match's hole set by hand and the flight's pairing — and nothing else. V1 also turns a finished card of a member
+// The app writes the strokes — a player's, or a team's ball — a player's
+// handicap for the game, the game's end, a match's hole set by hand and the
+// flight's pairing, and nothing else. V1 also turns a finished card of a member
 // with a GHIN® number into a round for its own index; V2 works out no
 // handicap of its own (docs/handicap-terms.md) and leaves that alone.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FORMAT_LABEL_KEY, gameFormat } from '@ubgolf/core/game-formats';
 import { MainButton, SideButton } from '../../create/parts';
 import { onGame, type Game } from '../../data/games';
 import { loadMembers, type PublicMember } from '../../data/members';
-import { onConnected, onUnsentScores, saveGameFinished, saveGameHcp, saveGamePairing, saveHoleOverride, saveScoreHole } from '../../data/scores';
+import {
+  onConnected, onUnsentScores, saveGameFinished, saveGameHcp, saveGamePairing, saveHoleOverride, saveScoreHole, saveTeamScoreHole,
+} from '../../data/scores';
 import { useSession } from '../../data/use-session';
-import { openV1, openWeb } from '../../data/web';
-import { t, type Key } from '../../i18n';
+import { openWeb } from '../../data/web';
+import { t } from '../../i18n';
 import { cardMemberIds } from '../../play/scorecard-model';
 import { formatPanel, handSetWrite, swapWrite, type HandChoice } from '../../score/format-model';
 import { FormatPanelView, HandSheet } from '../../score/format-panels';
 import { BoardStrip, EdgeStrip, HoleStrip, PlayerRow, SaveLine, SaveNote, rowFit } from '../../score/parts';
-import { canSetHcp, saveState, scoreEntry, scoreEntryPath, tapScore } from '../../score/score-model';
-import { HcpSheet, HolesSheet } from '../../score/sheets';
+import { canSetHcp, rowNames, saveState, scoreEntry, tapScore, tapTeamScore } from '../../score/score-model';
+import { HcpSheet, HolesSheet, TeamHcpSheet } from '../../score/sheets';
 import { color, font, radius, touch } from '../../theme/tokens';
 import { ArrowRightIcon, BackIcon, ChevronRightIcon, MapIcon, PennantIcon } from '../../ui/icons';
 import { Button, IconButton, T, Tag, Tile } from '../../ui/kit';
 import { Dialog, Overlay } from '../../ui/sheet';
 
-/** What is up over the screen: a player's handicap, the holes to step to, the question before the round is ended, or a match's hole to set by hand. */
-type Over = { kind: 'hcp'; playerId: string } | { kind: 'holes' } | { kind: 'finish' } | { kind: 'hand'; key: string; hole: number };
+/**
+ * What is up over the screen: a player's handicap, a team's two players to
+ * choose whose, the holes to step to, the question before the round is
+ * ended, or a match's hole to set by hand.
+ */
+type Over = { kind: 'hcp'; playerId: string } | { kind: 'team'; teamId: string } | { kind: 'holes' } | { kind: 'finish' } | { kind: 'hand'; key: string; hole: number };
 // A connection that is only being made, or gone for a moment, is not worth a warning.
 const OFFLINE_AFTER_MS = 2500;
 
@@ -98,10 +104,10 @@ export default function ScoreScreen() {
     [game, member, members, asked, viewHole],
   );
 
-  // The format's own reading of the strokes, under the rows: the flight's players by the names on their rows.
+  // The format's own reading of the strokes, under the rows: the flight's players by the names on their rows, or in their team's.
   const panel = useMemo(() => {
     if (!game || !entry || !member || entry.refusal) return null;
-    const names = new Map(entry.rows.map(r => [r.id, r.name]));
+    const names = rowNames(entry.rows);
     return formatPanel(game, { viewer: member, flight: entry.flight, nameOf: id => names.get(id) ?? '—', t });
   }, [game, entry, member]);
 
@@ -144,16 +150,13 @@ export default function ScoreScreen() {
   };
 
   if (entry.refusal) {
-    const format = t(FORMAT_LABEL_KEY[gameFormat(game) as keyof typeof FORMAT_LABEL_KEY] as Key);
     return (
       <View style={s.screen}>
         {plainHeader}
         <View style={{ paddingTop: 8 }}>
           <Tile>
-            <T kind="muted">{entry.refusal === 'format' ? t('scoreOnWeb', { format }) : t(entry.refusal === 'empty' ? 'scoreEmptyFlight' : 'scoreNoAccess')}</T>
-            {entry.refusal === 'format'
-              ? <Button label={t('openInWeb')} onPress={() => { openV1(scoreEntryPath(game.id, entry.flight)).catch(() => {}); }} />
-              : <Button kind="outline" label={t('scorecard')} onPress={() => openCard()} />}
+            <T kind="muted">{t(entry.refusal === 'empty' ? 'scoreEmptyFlight' : 'scoreNoAccess')}</T>
+            <Button kind="outline" label={t('scorecard')} onPress={() => openCard()} />
           </Tile>
         </View>
       </View>
@@ -174,6 +177,14 @@ export default function ScoreScreen() {
     const hole = entry.hole;
     const write = tapScore(now, member, playerId, hole, dir);
     if (write) track(saveScoreHole({ gameId: now.id, playerId, hole, by: member.id, ...write }));
+  };
+  // A team's ball, in scramble and foursome.
+  const stepTeam = (teamKey: string, dir: 1 | -1) => {
+    const now = live.current;
+    if (!now) return;
+    const hole = entry.hole;
+    const write = tapTeamScore(now, member, entry.flight, teamKey, hole, dir);
+    if (write) track(saveTeamScoreHole({ gameId: now.id, teamKey, hole, by: member.id, ...write }));
   };
 
   const setHcp = (playerId: string, hcp: number | null) => {
@@ -215,7 +226,11 @@ export default function ScoreScreen() {
   const titleSize = Math.min(60, Math.floor((width - 140) / 3.9));
   const fit = rowFit(width);
   const compact = fit.compact;
-  const hcpRow = over?.kind === 'hcp' ? entry.rows.find(r => r.id === over.playerId && r.editable) : undefined;
+  // A player's handicap is set from their row, or from their team's: either way, only by whoever may mark the row.
+  const hcpRow = over?.kind === 'hcp'
+    ? entry.rows.filter(r => r.editable).flatMap(r => (r.kind === 'team' ? r.partners : [r])).find(p => p.id === over.playerId)
+    : undefined;
+  const teamRow = over?.kind === 'team' ? entry.rows.find(r => r.kind === 'team' && r.id === over.teamId && r.editable) : undefined;
   const handCard = over?.kind === 'hand' && panel?.kind === 'match' ? panel.cards.find(c => c.key === over.key && c.editable) : undefined;
   const map = entry.map;
 
@@ -259,9 +274,11 @@ export default function ScoreScreen() {
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 8 }}>
-        {entry.rows.map(row => (
+        {entry.rows.map(row => (row.kind === 'team' ? (
+          <PlayerRow key={row.id} row={row} fit={fit} onStep={dir => stepTeam(row.id, dir)} onHcp={() => setOver({ kind: 'team', teamId: row.id })} />
+        ) : (
           <PlayerRow key={row.id} row={row} fit={fit} onStep={dir => step(row.id, dir)} onHcp={() => setOver({ kind: 'hcp', playerId: row.id })} />
-        ))}
+        )))}
 
         <View style={s.holes}>
           <Pressable
@@ -322,6 +339,8 @@ export default function ScoreScreen() {
       <Overlay onClose={() => setOver(null)}>
         {hcpRow ? (
           <HcpSheet name={hcpRow.name} hcp={hcpRow.hcp} onSave={hcp => setHcp(hcpRow.id, hcp)} onClose={() => setOver(null)} />
+        ) : teamRow ? (
+          <TeamHcpSheet name={teamRow.name} partners={teamRow.partners} onPick={id => setOver({ kind: 'hcp', playerId: id })} onClose={() => setOver(null)} />
         ) : over?.kind === 'holes' ? (
           <HolesSheet cells={entry.strip} onPick={(n) => { setViewHole(n); setOver(null); }} onClose={() => setOver(null)} />
         ) : handCard && over?.kind === 'hand' ? (
