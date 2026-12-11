@@ -5,7 +5,7 @@ import { isFirebaseConfigured, firebaseConfig } from './config.js';
 import { samePhone, withoutPassword } from './phone-auth.js';
 import {
   splitMember, mergeMember, carriesPrivate, baselineOf, memberWrites,
-  SESSION_VERSION, sessionAction,
+  SESSION_VERSION, sessionAction, memberName,
 } from './member-record.js';
 import {
   cleanProfile, slotWrites, bookingWrites, cancelWrites, applyWrites,
@@ -116,14 +116,9 @@ function setDeviceUid(uid) {
 
 export function isUsingFirebase() { return useFirebase; }
 
-// The one way a member is named on screen: first name first. Stored fullName
-// strings predate that order (they were saved as "Овог Нэр"), so whenever the
-// split fields exist they win, and fullName is only the legacy fallback.
-export function memberName(u) {
-  if (!u) return '';
-  return [u.firstName, u.lastName].filter(Boolean).join(' ')
-    || u.fullName || u.name || u.username || u.id || '';
-}
+// The one way a member is named on screen: first name first. The rule is
+// shared with the mobile app (packages/core/src/member-record.js).
+export { memberName };
 
 // ---- User Management ----
 export function getUser() {

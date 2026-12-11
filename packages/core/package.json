@@ -1,0 +1,10 @@
+{
+  "name": "@ubgolf/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UB Golf logic shared by the V1 web app and the V2 mobile app: handicap, formats, scoring, tournaments, sign-in helpers. No DOM, no Firebase.",
+  "exports": {
+    "./*": "./src/*.js"
+  }
+}

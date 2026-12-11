@@ -3,7 +3,11 @@ import { APP_CONFIG, VAPID_KEY, MTBOGD_CONFIG } from './config.js';
 import * as store from './store.js';
 import * as mtbogd from './booking.js';
 import { mnLocal, leftText, verifyErrorKey, passwordErrorKey } from './phone-auth.js';
-import { ghinVisibleTo, ghinDigits, ghinFor, ghinHiText, ghinStale, ghinHistoryDue, ghinErrorKey, ghinRoster, ghinLinkWhyKey } from './ghin.js';
+import { GHIN_STAGE, ghinVisibleTo, ghinDigits, ghinFor, ghinHiText, ghinStale, ghinHistoryDue, ghinErrorKey, ghinRoster, ghinLinkWhyKey } from './ghin.js';
+import { ARCHIVE_AFTER_MS, gameStartMs, isGameFinished, isGamePast, isGameLive, ensureArray, ensureGroups, countAllPlayers, isPlayerInGame, isMyGame as isMyGameOf } from '../packages/core/src/game-time.js';
+import { seatPlayer, unseatPlayer } from '../packages/core/src/game-roster.js';
+import { BUILTIN_COMMUNITIES, communityOptions, userCommunityIds, gameCommunityIds, canSeeGame, gameBuckets, isFollowersOnly, AUDIENCE_FOLLOWERS } from '../packages/core/src/game-list.js';
+import { activeNoticeCount, noticeExpired, noticeGroups, noticeHasOwnWords, noticePage } from '../packages/core/src/notices.js';
 import { ghinScoresHTML, wireGhinScores, ghinHomeStripHTML, ghinHomeBoardHTML } from './ghin-scores.js';
 import { mountGhinHistory } from './ghin-history.js';
 import { courseHandicapsHTML } from './course-handicaps.js';
@@ -78,12 +82,10 @@ const TEE_QPAY_ENABLED = false;
 // not work for (a foreign number, no SMS to spend). `false` puts the
 // password back as the default and leaves the SMS flow at #/login-sms only.
 const PHONE_LOGIN_DEFAULT = true;
-// GHIN — the official Handicap Index, read through the server from GHIN's
-// staging environment (docs/ghin.md). A trial: 'admin' shows it to admins
-// only, until it has been tried against real numbers; 'all' to every member;
-// 'off' to no one. It is shown beside the app's own index and does not feed
-// a playing handicap yet — staging holds a copy of the real data, not today's.
-const GHIN_STAGE = 'admin';
+// GHIN — the official Handicap Index, on trial: who sees it is GHIN_STAGE,
+// one switch for this app and the mobile app (packages/core/src/ghin.js).
+// It is shown beside the app's own index and does not feed a playing
+// handicap yet — staging holds a copy of the real data, not today's.
 // The two addresses of the sign-in page.
 const isLoginHash = (h) => h === '#/login' || h === '#/login-sms';
 
@@ -178,35 +180,6 @@ let pendingAuthRedirect = null;
 // store.settleSession). When it had to be ended, the sign-in page says why.
 let sessionSettled = false;
 let sessionEndedNotice = false;
-
-// Past games stay in History for this many days, then move to Archive.
-const ARCHIVE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
-// A round ends when someone presses 🏁 on the scorer, not when the clock says
-// so. Four hours after the tee time a slow group is often still on the back
-// nine, so the game stays in the active feed until it is actually finished.
-//
-// The clock is only a safety net: a game nobody ever finishes would otherwise
-// sit in the active feed for ever, so it drops out a day after its tee time.
-const ABANDON_AFTER_MS = 24 * 60 * 60 * 1000;
-function gameStartMs(g) {
-  return new Date(`${g.date}T${(g.time || '00:00').padStart(5, '0')}`).getTime();
-}
-// Finished = the scorer pressed 🏁 (store.saveGameFinished stamps finishedAt).
-function isGameFinished(g) { return !!g?.finishedAt; }
-// Where a game belongs: History/Archive, or still in the active feed. Finishing
-// moves it at once; otherwise only the abandon net does. A date that will not
-// parse counts as past, the way it always has.
-function isGamePast(g, now = Date.now()) {
-  if (isGameFinished(g)) return true;
-  const ms = gameStartMs(g);
-  if (isNaN(ms)) return true;
-  return now >= ms + ABANDON_AFTER_MS;
-}
-// Being played right now: teed off, not finished, not abandoned.
-function isGameLive(g, now = Date.now()) {
-  const ms = gameStartMs(g);
-  return !isNaN(ms) && now >= ms && !isGamePast(g, now);
-}
 
 const main = () => document.getElementById('main-content');
 
@@ -316,47 +289,22 @@ function bankLabel(mnName) {
   return lang === 'en' ? b.en : lang === 'kr' ? b.kr : b.mn;
 }
 
-const BUILTIN_COMMUNITIES = [
-  { id: 'club', label: 'Club', type: 'club' },
-  { id: 'eagle', label: 'Eagle', type: 'club' },
-  { id: 'jci', label: 'JCI', type: 'club' },
-  { id: 'khan_bogd', label: 'Khan Bogd', type: 'club' },
-  { id: 'soyombo', label: 'Soyombo', type: 'club' },
-  { id: 'star', label: 'Star', type: 'club' },
-  { id: 'vista', label: 'Vista', type: 'club' },
-  { id: 'zaan_terelj', label: 'Zaan Terelj', type: 'club' },
-  { id: 'samraajid', label: 'Самраажид', type: 'circle' },
-  { id: 'bulaa', label: 'Булаа', type: 'interest' },
-  { id: 'petit_bulaa', label: 'Petit Bulaa', type: 'interest' },
-  { id: 'senior', label: 'Сениор', type: 'interest' },
-  { id: 'women', label: 'Эмэгтэйчүүд', type: 'interest' }
-];
+// The circles, who sees a game and the feed's filters are shared with the V2
+// mobile app: packages/core/src/game-list.js. What is left here is the part
+// that knows who is signed in.
 // Built-in circles + admin-added ones from RTDB. Rebuilt by refreshCommunities().
 let COMMUNITY_OPTIONS = [...BUILTIN_COMMUNITIES];
 const BUILTIN_COMMUNITY_IDS = new Set(BUILTIN_COMMUNITIES.map(c => c.id));
 
 async function refreshCommunities() {
   try {
-    const custom = await store.loadCircles();
-    const seen = new Set(BUILTIN_COMMUNITY_IDS);
-    const extra = custom.filter(c => c && c.id && c.label && !seen.has(c.id));
-    COMMUNITY_OPTIONS = [...BUILTIN_COMMUNITIES, ...extra];
+    COMMUNITY_OPTIONS = communityOptions(await store.loadCircles());
   } catch (_) { /* keep built-ins on failure */ }
-}
-
-function userCommunityIds(user) {
-  return Array.isArray(user?.communities) ? user.communities : [];
 }
 
 function communityLabel(id) {
   if (!id || id === 'all') return t('communityAll');
   return COMMUNITY_OPTIONS.find(c => c.id === id)?.label || id;
-}
-
-function gameCommunityIds(game) {
-  if (Array.isArray(game?.targetCommunities)) return game.targetCommunities.filter(id => id && id !== 'all');
-  if (game?.targetCommunity && game.targetCommunity !== 'all') return [game.targetCommunity];
-  return [];
 }
 
 function communityLabels(ids) {
@@ -418,36 +366,7 @@ function selectedCommunities(name) {
 }
 
 function canSeeGameByCommunity(game) {
-  if (!game || !currentUser) return false;
-  if (currentUser.role === 'admin' || currentUser.role === 'marshal') return true;
-  if (game.createdBy === currentUser.id || isPlayerInGame(game, currentUser.id)) return true;
-  if (Array.isArray(game.invitedIds) && game.invitedIds.includes(currentUser.id)) return true;
-  if (game.isPrivate) return false;
-  const gameCommunities = gameCommunityIds(game);
-  if (gameCommunities.length === 0) return true;
-  const userCommunities = userCommunityIds(currentUser);
-  return gameCommunities.some(id => userCommunities.includes(id));
-}
-
-function recommendationScore(game) {
-  if (!game || !currentUser) return 0;
-  let score = 0;
-  const userCommunities = userCommunityIds(currentUser);
-  if (gameCommunityIds(game).some(id => userCommunities.includes(id))) score += 40;
-  if (currentUserFollows[game.createdBy]) score += 25;
-  if (game.createdBy === currentUser.id || isPlayerInGame(game, currentUser.id)) score += 15;
-  if (game.location && userCommunities.some(id => game.location.toLowerCase().includes(id.toLowerCase()))) score += 10;
-  return score;
-}
-
-function matchesHomeFilter(game) {
-  if (!canSeeGameByCommunity(game)) return false;
-  if (homeFilter === 'mine') return game.createdBy === currentUser?.id || isPlayerInGame(game, currentUser?.id);
-  if (homeFilter === 'community') return gameCommunityIds(game).some(id => userCommunityIds(currentUser).includes(id));
-  if (homeFilter === 'recommended') return recommendationScore(game) > 0;
-  if (homeFilter === 'joined') return game.createdBy !== currentUser?.id && isPlayerInGame(game, currentUser?.id);
-  if (homeFilter === 'following') return !!currentUserFollows[game.createdBy];
-  return true;
+  return canSeeGame(game, currentUser, currentUserFollows);
 }
 
 // The gender control, in the shape bankSelectHTML gives every other pick list:
@@ -3355,13 +3274,6 @@ async function renderServices() {
   });
 }
 
-// The page of this app a notification opens, when it names one. The
-// notifications node is written by browsers, so only a plain route is taken.
-function notifPage(n) {
-  const link = String(n?.link || '');
-  return /^#\/[a-z][\w/-]*$/i.test(link) ? link : '';
-}
-
 // A coaching notice — a lesson booked, a lesson cancelled. It rides the
 // tournament notices' type because the push function sends those with their
 // own text (functions/index.js sendPushOnNotification).
@@ -3372,15 +3284,10 @@ function coachNotify(memberId, title, body, link = '#/coaching') {
 }
 
 // Count notifications that haven't expired (game start passed), grouped per
-// game so the bell badge matches the grouped list.
+// game so the bell badge matches the grouped list. The count is the mobile
+// app's too (its Account tab), so the rule lives in packages/core (notices.js).
 function activeNotifCount(notifs) {
-  if (!notifs) return 0;
-  const now = Date.now();
-  const fresh = notifs.filter(n => {
-    if (!n.gameDate || !n.gameTime) return true;
-    return new Date(`${n.gameDate}T${n.gameTime.padStart(5, '0')}`).getTime() >= now;
-  });
-  return new Set(fresh.map(n => n.gameId || n.id)).size;
+  return activeNoticeCount(notifs);
 }
 
 // Unread badge on the header bell (shown on every page).
@@ -3401,10 +3308,7 @@ function renderNotifications(notifs) {
 
   // Auto-remove expired notifications (game date+time has passed)
   const now = Date.now();
-  const expired = notifs.filter(n => {
-    if (!n.gameDate || !n.gameTime) return false;
-    return new Date(`${n.gameDate}T${n.gameTime.padStart(5, '0')}`).getTime() < now;
-  });
+  const expired = notifs.filter(n => noticeExpired(n, now));
   expired.forEach(n => store.deleteNotification(currentUser.id, n.id));
   let active = notifs.filter(n => !expired.includes(n));
   if (active.length === 0) { container.innerHTML = ''; return; }
@@ -3412,18 +3316,9 @@ function renderNotifications(notifs) {
   // Group per game: one row per gameId (invite wins over new_game, otherwise the
   // newest event). Extra events on the same game collapse into a "+N" chip, and
   // Dismiss clears the whole group — kills follower+circle duplicates and the
-  // joined/left/updated flood.
-  const byGame = new Map();
-  for (const n of active) {
-    const key = n.gameId || n.id;
-    if (!byGame.has(key)) byGame.set(key, []);
-    byGame.get(key).push(n);
-  }
-  const typeRank = { invite: 0, new_game: 1, game_deleted: 2, game_updated: 3, player_joined: 4, player_left: 5 };
-  active = [...byGame.values()].map(group => {
-    group.sort((a, b) => ((typeRank[a.type] ?? 9) - (typeRank[b.type] ?? 9)) || ((b.createdAt || 0) - (a.createdAt || 0)));
-    return { ...group[0], groupIds: group.map(n => n.id), extraCount: group.length - 1 };
-  }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  // joined/left/updated flood. The mobile app's notices screen folds its rows by
+  // the same order, so the rule lives in packages/core (notices.js).
+  active = noticeGroups(active);
 
   // Collapsed by default — the bell badge shows the count; tap to expand.
   const isOpen = container.dataset.open === 'true';
@@ -3440,13 +3335,13 @@ function renderNotifications(notifs) {
             // time, a published draw — carry their own text and point at a
             // tournament, not a game; everything below this branch is
             // game-shaped.
-            if (['mcup', 'tn_tee', 'tn_sched'].includes(n.type)) {
+            if (noticeHasOwnWords(n)) {
               // A result is read, not accepted or declined: one action —
               // opening the tournament — and that is what clears the row
               // (the whole group, so a "+2" goes with it).
               // A coaching notice is the same shape with a page of the
               // app's own to open instead of a tournament.
-              const page = notifPage(n);
+              const page = noticePage(n);
               const open = !!n.tnId || !!page;
               return `
               <div class="notif-item glass-card${open ? ' notif-open' : ''}"${open
@@ -3535,11 +3430,7 @@ function renderNotifications(notifs) {
 }
 
 function isMyGame(g) {
-  if (!currentUser) return false;
-  if (g.createdBy === currentUser.id) return true;
-  const inGroups = ensureGroups(g.groups).flatMap(grp => ensureArray(grp)).some(p => p?.id === currentUser.id);
-  if (inGroups) return true;
-  return ensureArray(g.waitingList).some(p => p?.id === currentUser.id);
+  return !!currentUser && isMyGameOf(g, currentUser.id);
 }
 
 // ---- Weather (Open-Meteo, see src/weather.js) ----
@@ -3590,13 +3481,7 @@ async function renderGameWeather(game) {
   const host = document.getElementById('game-weather');
   if (!host) return;
   try {
-    if (!game?.date || !game?.time) { host.innerHTML = ''; return; }
-    const ms = gameStartMs(game);
-    const now = Date.now();
-    if (isNaN(ms) || ms < now || ms - now > weather.FORECAST_DAYS * 24 * 60 * 60 * 1000) {
-      host.innerHTML = '';
-      return;
-    }
+    if (!weather.inForecastRange(game, Date.now())) { host.innerHTML = ''; return; }
     const data = await weather.getForecast(game.location);
     const live = document.getElementById('game-weather');
     if (!live) return;
@@ -3604,10 +3489,13 @@ async function renderGameWeather(game) {
     if (!hr) { live.innerHTML = ''; return; }
     const day = weather.pickDay(data, game.date);
     const info = weather.wmoInfo(hr.code);
-    const warns = [];
-    if (hr.windMs >= 8) warns.push(`<span class="wx-warn">${icon('wx-wind', { size: 11, stroke: 2.2 })} ${t('wxWarnWind')}</span>`);
-    if ((hr.rainPct ?? 0) >= 60) warns.push(`<span class="wx-warn rain">${icon('wx-drop', { size: 11, stroke: 2.2 })} ${t('wxWarnRain')}</span>`);
-    if (hr.temp <= 0) warns.push(`<span class="wx-warn rain">${icon('wx-snow', { size: 11, stroke: 2.2 })} ${t('wxWarnCold')}</span>`);
+    // Which warnings an hour earns is the shared rule (packages/core weather.js).
+    const warnChip = {
+      wind: `<span class="wx-warn">${icon('wx-wind', { size: 11, stroke: 2.2 })} ${t('wxWarnWind')}</span>`,
+      rain: `<span class="wx-warn rain">${icon('wx-drop', { size: 11, stroke: 2.2 })} ${t('wxWarnRain')}</span>`,
+      cold: `<span class="wx-warn rain">${icon('wx-snow', { size: 11, stroke: 2.2 })} ${t('wxWarnCold')}</span>`,
+    };
+    const warns = weather.weatherWarnings(hr).map(k => warnChip[k]);
     live.innerHTML = `
       <div class="wx-game">
         <span class="wg-label">${icon('wx-cloud', { size: 12, stroke: 2 })} ${t('weatherLabel')} · ${game.time}</span>
@@ -3889,54 +3777,15 @@ function renderGamesHome(games) {
   if (games) homeGamesCache = games;
   const allGames = homeGamesCache;
 
-  const now = new Date().getTime();
-  const activeGames = [];
-  const pastGames = [];
-  const archivedGames = [];
-
-  allGames.forEach(g => {
-    if (!matchesHomeFilter(g)) return;
-    const gDate = gameStartMs(g);
-    // Future games, and started games nobody has finished yet, stay active.
-    if (!isGamePast(g, now)) activeGames.push(g);
-    else if (now - gDate <= ARCHIVE_AFTER_MS) pastGames.push(g);
-    else archivedGames.push(g);
+  // The three shelves — still to play by day, the last 7 days, the archive —
+  // and their order come from the rules V2 shares (game-list.js, gameBuckets).
+  const { days, past: pastGames, archive: archivedGames } = gameBuckets(allGames, {
+    filter: homeFilter, viewer: currentUser, follows: currentUserFollows, now: new Date().getTime()
   });
 
   const emptyMsg = homeFilter === 'all' ? t('noGames') : t('noGamesInFilter');
 
-  // Sort active games by date+time ascending (nearest first)
-  activeGames.sort((a, b) => {
-    if (homeFilter === 'recommended') {
-      const scoreDiff = recommendationScore(b) - recommendationScore(a);
-      if (scoreDiff !== 0) return scoreDiff;
-    }
-    const aMs = new Date(`${a.date}T${a.time.padStart(5, '0')}`).getTime();
-    const bMs = new Date(`${b.date}T${b.time.padStart(5, '0')}`).getTime();
-    return aMs - bMs;
-  });
-  const sortNewestFirst = (a, b) => {
-    if (homeFilter === 'recommended') {
-      const scoreDiff = recommendationScore(b) - recommendationScore(a);
-      if (scoreDiff !== 0) return scoreDiff;
-    }
-    const aMs = new Date(`${a.date}T${a.time.padStart(5, '0')}`).getTime();
-    const bMs = new Date(`${b.date}T${b.time.padStart(5, '0')}`).getTime();
-    return bMs - aMs;
-  };
-  pastGames.sort(sortNewestFirst);
-  archivedGames.sort(sortNewestFirst);
-
-  if (activeGames.length > 0) {
-    // Group by date
-    const grouped = {};
-    activeGames.forEach(g => {
-      if (!grouped[g.date]) grouped[g.date] = [];
-      grouped[g.date].push(g);
-    });
-    const days = Object.entries(grouped).sort(([a], [b]) => a.localeCompare(b));
-    days.forEach(([, dayGames]) => dayGames.sort((a, b) => a.time.localeCompare(b.time)));
-
+  if (days.length > 0) {
     activeContainer.innerHTML = days.map(([date, dayGames]) => `
       <div class="day-group">
         <div class="day-group-header">${formatDate(date)} ${dayGames.length > 1 ? `<span style="font-weight:400;font-size:0.8rem;color:var(--text-secondary);">(${dayGames.length})</span>` : ''}</div>
@@ -5728,24 +5577,11 @@ async function handleJoin(game, paymentMethod = null) {
   }
 
   const player = { id: currentUser.id, name: displayFullName(currentUser), joinedAt: Date.now(), ...(paymentMethod && { paymentMethod }) };
-  const groups = game.groups || [[]];
-  const waitingList = game.waitingList || [];
-
-  // Try to add to the last group that has space
-  let added = false;
-  for (let i = 0; i < groups.length; i++) {
-    if (groups[i].length < game.groupSize) {
-      groups[i].push(player);
-      added = true;
-      break;
-    }
-  }
-  if (!added) {
-    waitingList.push(player);
-  }
-
-  game.groups = groups;
-  game.waitingList = waitingList;
+  // The first flight with room, else the end of the waiting list — the rule
+  // the mobile app seats by too (packages/core/src/game-roster.js).
+  const seat = seatPlayer(game, player);
+  game.groups = seat.groups;
+  game.waitingList = seat.waitingList;
 
   await store.saveGame(game);
 
@@ -5776,31 +5612,12 @@ async function handleJoin(game, paymentMethod = null) {
 async function handleLeave(game) {
   if (!currentUser) return;
 
-  const groups = game.groups || [];
-  const waitingList = game.waitingList || [];
-
-  // Remove from groups
-  let removed = false;
-  for (let i = 0; i < groups.length; i++) {
-    const idx = groups[i].findIndex(p => p.id === currentUser.id);
-    if (idx !== -1) {
-      groups[i].splice(idx, 1);
-      removed = true;
-      break;
-    }
-  }
-  // Remove from waiting list
-  if (!removed) {
-    const wIdx = waitingList.findIndex(p => p.id === currentUser.id);
-    if (wIdx !== -1) waitingList.splice(wIdx, 1);
-  }
-
-  game.groups = groups;
-  game.waitingList = waitingList;
-
-  // Reorganize: fill empty spots from waiting list, collapse empty groups
-  fillFromWaitingList(game);
-  cleanEmptyGroups(game);
+  // Out of their flight, or off the waiting list; a free seat then goes to
+  // whoever has waited longest and an empty flight is dropped — the rule the
+  // mobile app leaves by too (packages/core/src/game-roster.js).
+  const left = unseatPlayer(game, currentUser.id);
+  game.groups = left.groups;
+  game.waitingList = left.waitingList;
 
   await store.saveGame(game);
 
@@ -5894,22 +5711,6 @@ function fillFromWaitingList(game) {
     }
   }
   game.waitingList = waitingList;
-}
-
-function cleanEmptyGroups(game) {
-  // Keep at least one group; remove empty trailing groups
-  // If a non-first group becomes too small, merge its players back
-  if (game.groups.length <= 1) return;
-
-  for (let i = game.groups.length - 1; i >= 1; i--) {
-    if (game.groups[i].length === 0) {
-      game.groups.splice(i, 1);
-    } else if (game.groups[i].length < APP_CONFIG.waitingListThreshold && game.groups[i].length > 0) {
-      // Move remaining players from this group to waiting list of previous group
-      // Actually, let's keep small groups but give option to merge
-      // For now, keep groups as-is unless completely empty
-    }
-  }
 }
 
 // ---- Sharing ----
@@ -7280,9 +7081,14 @@ async function renderEditGame(gameId) {
   const waitingList = ensureArray(game.waitingList);
   const myCommunities = userCommunityIds(currentUser);
   const savedTargetCommunities = Array.isArray(game.targetCommunities) ? game.targetCommunities : [];
+  // A game made in the V2 app for its organiser's followers only: the form
+  // says so and keeps it so. This page does not offer that choice for any
+  // other game — it only stays truthful about one that already has it.
+  const followersOnly = isFollowersOnly(game);
   const currentVisibility = game.isPrivate ? 'private'
     : savedTargetCommunities.length > 0 && savedTargetCommunities.length === myCommunities.length && savedTargetCommunities.every(id => myCommunities.includes(id)) ? 'my-circles'
     : savedTargetCommunities.length > 0 ? 'selected-circles'
+    : followersOnly ? 'followers'
     : 'public';
 
   main().innerHTML = `
@@ -7376,6 +7182,9 @@ async function renderEditGame(gameId) {
               <label style="display:flex; align-items:center; gap:6px; cursor:pointer; background:var(--bg-card-hover); padding:10px 16px; border-radius:8px; flex:1; min-width:120px; border:2px solid transparent;" id="edit-vis-private-label">
                 <input type="radio" name="edit-visibility" value="private" ${currentVisibility === 'private' ? 'checked' : ''} style="width:16px; height:16px;"> 🔒 ${t('gamePrivate')}
               </label>
+              ${followersOnly ? `<label style="display:flex; align-items:center; gap:6px; cursor:pointer; background:var(--bg-card-hover); padding:10px 16px; border-radius:8px; flex:1; min-width:120px; border:2px solid transparent;" id="edit-vis-followers-label">
+                <input type="radio" name="edit-visibility" value="followers" ${currentVisibility === 'followers' ? 'checked' : ''} style="width:16px; height:16px;"> ★ ${t('gameFollowers')}
+              </label>` : ''}
             </div>
           </div>
           <div class="input-group" id="edit-communities-wrap" style="display:${currentVisibility === 'selected-circles' ? 'block' : 'none'};">
@@ -7452,7 +7261,7 @@ async function renderEditGame(gameId) {
   });
 
   // Highlight selected visibility and toggle circles panel
-  const editVisLabels = { public: 'edit-vis-public-label', 'my-circles': 'edit-vis-my-circles-label', 'selected-circles': 'edit-vis-selected-circles-label', private: 'edit-vis-private-label' };
+  const editVisLabels = { public: 'edit-vis-public-label', 'my-circles': 'edit-vis-my-circles-label', 'selected-circles': 'edit-vis-selected-circles-label', private: 'edit-vis-private-label', followers: 'edit-vis-followers-label' };
   function updateEditVisHighlight() {
     const v = document.querySelector('input[name="edit-visibility"]:checked')?.value || 'public';
     Object.entries(editVisLabels).forEach(([val, id]) => {
@@ -7484,6 +7293,7 @@ async function renderEditGame(gameId) {
     const oldGroupSize = game.groupSize;
     const oldDescription = game.description;
     const oldIsPrivate = game.isPrivate;
+    const oldAudience = game.audience || null;
 
     const editVisibility = document.querySelector('input[name="edit-visibility"]:checked')?.value || 'public';
     const editIsPrivate = editVisibility === 'private';
@@ -7502,6 +7312,9 @@ async function renderEditGame(gameId) {
     game.groupSize = groupSize;
     game.isPrivate = editIsPrivate;
     game.targetCommunities = editTargetCommunities;
+    // Only a followers' game is touched, and only when the organiser moves it
+    // to another choice. null, not delete: RTDB clears a key only on null.
+    if (followersOnly) game.audience = editVisibility === 'followers' ? AUDIENCE_FOLLOWERS : null;
     reflowGroupsBySize(game);
     fillFromWaitingList(game);
     game.description = document.getElementById('edit-desc').value.trim();
@@ -7528,7 +7341,7 @@ async function renderEditGame(gameId) {
     if (oldLocation !== game.location) changes.push(`Байршил: ${oldLocation} → ${game.location}`);
     if (oldGroupSize !== game.groupSize) changes.push(`Тоглогч: ${oldGroupSize} → ${game.groupSize}`);
     if (oldDescription !== game.description) changes.push('Тайлбар өөрчлөгдлөө');
-    if (oldIsPrivate !== game.isPrivate) changes.push(`Харагдах хүрээ өөрчлөгдлөө`);
+    if (oldIsPrivate !== game.isPrivate || oldAudience !== (game.audience || null)) changes.push(`Харагдах хүрээ өөрчлөгдлөө`);
 
     const bookingAffected = game.bookingCode && (oldDate !== game.date || oldTime !== game.time || oldLocation !== game.location);
     if (bookingAffected && !confirm(t('editBookingWarning'))) return;
@@ -7604,15 +7417,10 @@ async function handleAddPlayer(game, onSaved = null) {
       return;
     }
     const player = { id: selectedUser.id, name: displayFullName(selectedUser), joinedAt: Date.now() };
-    const groups = game.groups || [[]];
-    const waitingList = game.waitingList || [];
-    let added = false;
-    for (let i = 0; i < groups.length; i++) {
-      if (groups[i].length < game.groupSize) { groups[i].push(player); added = true; break; }
-    }
-    if (!added) waitingList.push(player);
-    game.groups = groups;
-    game.waitingList = waitingList;
+    const seat = seatPlayer(game, player);
+    const added = seat.seated;
+    game.groups = seat.groups;
+    game.waitingList = seat.waitingList;
     await store.saveGame(game);
     if (added) removeFromConflictingWaitlists(selectedUser.id, game);
     if (added) {
@@ -8003,27 +7811,9 @@ async function handleAddToGroup(game, groupIndex, onSaved = null) {
 async function handleRemovePlayer(game, playerId, onSaved = null) {
   if (!confirm("Remove this player?")) return;
 
-  const groups = game.groups || [];
-  const waitingList = game.waitingList || [];
-  let removed = false;
-
-  for (let i = 0; i < groups.length; i++) {
-    const idx = groups[i].findIndex(p => p.id === playerId);
-    if (idx !== -1) {
-      groups[i].splice(idx, 1);
-      removed = true;
-      break;
-    }
-  }
-  if (!removed) {
-    const wIdx = waitingList.findIndex(p => p.id === playerId);
-    if (wIdx !== -1) waitingList.splice(wIdx, 1);
-  }
-
-  game.groups = groups;
-  game.waitingList = waitingList;
-  fillFromWaitingList(game);
-  cleanEmptyGroups(game);
+  const left = unseatPlayer(game, playerId);
+  game.groups = left.groups;
+  game.waitingList = left.waitingList;
 
   await store.saveGame(game);
 
@@ -8137,15 +7927,6 @@ async function syncBookingPlayers(game) {
   }
 }
 
-function ensureArray(val) {
-  if (!val) return [];
-  return Array.isArray(val) ? val : Object.values(val);
-}
-
-function ensureGroups(val) {
-  if (!val) return [[]];
-  return Array.isArray(val) ? val : Object.values(val);
-}
 
 function reflowGroupsBySize(game) {
   const groupSize = Number(game.groupSize) || APP_CONFIG.defaultGroupSize;
@@ -8158,16 +7939,6 @@ function reflowGroupsBySize(game) {
   game.waitingList = ensureArray(game.waitingList);
 }
 
-function isPlayerInGame(game, userId) {
-  if (!game || !userId) return false;
-  const groups = ensureGroups(game.groups);
-  for (const grp of groups) {
-    const players = Array.isArray(grp) ? grp : Object.values(grp || {});
-    if (players.some(p => p && p.id === userId)) return true;
-  }
-  const wl = ensureArray(game.waitingList);
-  return wl.some(p => p && p.id === userId);
-}
 
 function isPlayerInGroup(game, userId) {
   if (!game || !userId) return false;
@@ -8179,12 +7950,6 @@ function isPlayerInGroup(game, userId) {
   return false;
 }
 
-function countAllPlayers(game) {
-  let count = 0;
-  ensureGroups(game.groups).forEach(g => { if (Array.isArray(g)) count += g.length; });
-  count += ensureArray(game.waitingList).length;
-  return count;
-}
 
 function formatDate(dateStr) {
   if (!dateStr) return '';

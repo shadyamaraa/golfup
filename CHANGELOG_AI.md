@@ -1,5 +1,2072 @@
 # CHANGELOG_AI.md
 
+## 2026-12-11 (V2: a tournament's names read as names)
+
+- **`packages/core/src/record-kinds.js`** — `MOST_NAME_LETTERS` (200) and
+  `isName`.
+- **`packages/core/src/tournament-record.js`** — the tournament's name, a
+  player's or a team's, a saved line's, a match-play roster entry's and a
+  partner's are read as names: a longer word is read as no name, as one
+  that is no word already is. `match-record.js`, which V1's pages read by
+  too, is not changed.
+- Docs: `apps/mobile/README.md` «How a tournament is read».
+- Tests: `scripts/test-tournament-record.mjs`.
+
+## 2026-12-11 (V2: the notices read soundly)
+
+The V2 app reads the member's notices the way it reads tournaments and
+games: a copy in which each place the notices' rules read holds what it
+should, or is not there.
+
+- **`packages/core/src/notice-record.js`** (`soundNotice`, `soundNotices`)
+  — the copy (`sound-copy.js`) with a notice's words, type, moments and
+  game held to their kind; the game's day and time read as the rules read
+  them, so that what the app removes from the database is never more than
+  the rules would remove from the records as they stand.
+- **`apps/mobile/src/data/notifications.ts`** — `onNotices` reads through
+  it. Marking read and removing are as they were.
+- Docs: `apps/mobile/README.md` «How the notices are read»;
+  `PROJECT_NOTES.md`; `TASKS.md` (one choice for the owner).
+- Tests: `scripts/test-notice-record.mjs` (root), `test/notice-read.test.ts`
+  (app).
+
+## 2026-12-11 (V2: a game read soundly)
+
+The V2 app reads every game the way it reads a tournament: a copy in which
+each place the rules of a game read holds what it should, or is not there.
+
+- **`packages/core/src/game-record.js`** (`soundGame`) — the copy
+  (`sound-copy.js`) with a game's places held to their kind: the cards and
+  the team balls (a stroke in figures read as its number), the flights and
+  the waiting list, the order of play and the holes set by hand, the
+  handicaps, the tee, and what the club says of the booking. The log of
+  who entered what is left out.
+- **`apps/mobile/src/data/game-read.ts`** (`gameOf`, `gamesOf`) — a game
+  known by its key; no own id, or deleted, is no game. **`games.ts`** reads
+  through it everywhere, and a change (joining, leaving, the organiser's
+  hand, the invited, an edit, a delete) is worked out on the sound reading
+  and hands back the game as saved, read the same way.
+- Docs: `apps/mobile/README.md` «How a game is read»; `PROJECT_NOTES.md`;
+  `TASKS.md` (the notices' pass still owed; two choices for the owner).
+- Tests: `scripts/test-game-record.mjs` (root, 1633 in all), `test/game-read.test.ts`
+  (app, 1056 in all).
+
+## 2026-12-11 (V2: other formats' cards, 12b)
+
+The V2 app's Scorecard draws a game of every format now, as V1's printed
+card does; only «Хэвлэх / PDF» still opens V1's page.
+
+- **`apps/mobile/src/play/scorecard-model.ts`** — the card in every
+  format: in scramble and foursome a row a team (its ball, its two names a
+  line each) and a row for a player in none; in place of the stroke
+  contests, the format's own reading of the flight shown (09b's panel,
+  read by nobody who may mark it); the member's own figures by format
+  (`MyStat`); `roundOf`, a member's round as the game keeps it (a team's
+  ball in scramble and foursome). `scorecardIn` is gone.
+- **The games list and a game's page** (`list-model.ts`, `game-model.ts`,
+  their screens) open the card in the app in every format; a played row
+  shows the member's team's ball in scramble and foursome.
+- **The screen** (`scorecard-screen.tsx`, `card-grid.tsx`,
+  `format-panels.tsx`) — the member's figures as the format gives them, a
+  team's row with a name a line, the reading under the card.
+- Docs: `apps/mobile/README.md` «Other formats' cards (12b)»; `TASKS.md`
+  «V2, other formats' cards».
+- Tests: app 1048.
+
+## 2026-12-11 (V2: scramble and foursome score entry, 09c)
+
+Score entry in the V2 app takes the last two formats, scramble and
+foursome, where a team plays one ball: a row a team, its strokes written
+where V1's scorer writes them. Every format's scores are now entered in
+the app, and nothing in it opens V1's scorer any more.
+
+- **`apps/mobile/src/score/score-model.ts`** — in a format of one ball a
+  team, the flight's rows are its teams (the two names, the average
+  handicap, the ball's strokes and figure, its two players) and every
+  player in none; a hole is done when every team's ball and every lone
+  card is in; `tapTeamScore` says what a tap on a team writes, and
+  `tapScore` refuses a player who is in a team. A player is read by an id
+  that can be a key, and a handicap only when it is a finite number.
+  `scoreEntryIn` and `scoreEntryPath` are gone, with the game page's and
+  the home's way to V1's scorer.
+- **`apps/mobile/src/score/format-model.ts`** — the panel for scramble and
+  foursome (the teams' match, each team's ball under its names) and
+  `oneBallTeams`, the flight's teams and what each receives.
+- **`apps/mobile/src/data/scores.ts`** — `saveTeamScoreHole`
+  (`games/{id}/teamScores/{team key}/holes/{n}`, and an audit line
+  `kind: 'team'`), where V1's store writes it. **It is real.**
+- **The screen** (`apps/mobile/src/app/score/[id].tsx`, `score/sheets.tsx`)
+  — a team's row; pressing its name opens its two players, each to set
+  their handicap; the tile names the players as their rows do.
+- **Where it parts from V1's scorer** (`apps/mobile/README.md`,
+  «Scramble and foursome score entry (09c)»): the handicap is only the
+  game's own; a team's players' handicaps are in a sheet, not chips.
+- Tests: app 1040; the format tests now hold every format to the app's
+  own screen.
+
+## 2026-12-11 (V2: other formats' score entry, 09b)
+
+Score entry in the V2 app takes match play, Skins, Stableford and Four-Ball
+as well as stroke play. They are entered as stroke play is, a card a
+player, on the same rows; under them a tile reads the strokes the format's
+way, by V1's own rules, and two presses there write what V1's scorer
+writes. A scramble and a foursome, one ball a team, are still V1's page.
+
+- **`apps/mobile/src/score/format-model.ts`** — what the tile shows, worked
+  out from the game alone with the calls V1's scorer makes
+  (`@ubgolf/core/game-formats`): the matches a flight's order makes, each
+  with how it stands, how far it has gone, its allowance and its holes,
+  the one it waits on and a hole set by hand; Four-Ball's teams; the
+  skins, what each hole took and what carries; Stableford's points and
+  the leader's card; and a line of the standing for the bottom edge. And
+  what its two presses write: a match's hole set by hand
+  (`handSetWrite`) and the flight's next split (`swapWrite`). 16 tests.
+- **`apps/mobile/src/score/format-panels.tsx`** — the tile and the sheet a
+  hole is set by hand with.
+- **`apps/mobile/src/data/scores.ts`** — `saveHoleOverride`
+  (`games/{id}/holeOverrides/{pair key}/{n}`, and an audit line
+  `kind: 'override'`) and `saveGamePairing` (`games/{id}/pairing/{flight −
+  1}`), where V1's store writes them. **Both are real.**
+- **`apps/mobile/src/score/score-model.ts`** — the four formats are entered
+  in the app (`scoreEntryIn`), a stroke may be tapped in them, and the
+  leaders along the bottom edge are stroke play's alone; the game's page
+  and the home's «Оноо руу» follow.
+- **Where it parts from V1's scorer**, on purpose (`apps/mobile/README.md`,
+  «Other formats' score entry (09b)», has the five): the handicap is only
+  the one entered for the game; a hole by its number on the course; the
+  chooser is a sheet; the flight's card and the report are on the card,
+  not in the tile; the bottom edge has the format's own standing.
+
+## 2026-12-11 (V2: the home's tournaments, 01)
+
+The home screen of the V2 app shows the tournaments, as V1's home page
+does: under the invitations, a navy band for each one being played, each
+one that begins within two weeks and each one that ended in the last three
+days, three at most — the block the design draws as «ШУУД». Nothing in it
+writes. Which tournaments, in what order and how many is V1's own rule,
+now shared; V1's page is as it was.
+
+- **`packages/core/src/tournament-list.js`** — `tnFeatured`, V1's
+  `tnFeaturedList` (`src/app.js`) taken into the shared code, with the
+  moment it is asked about handed in: what is being played, the one that
+  began first on top; then what begins within 14 days, the soonest first;
+  then what ended within 3 days, the latest first; two that begin on the
+  same day the newer made first; three at most; none the admin keeps off
+  the home (`homeHidden`). `scripts/test-tournament-list.mjs` holds it
+  against V1's, word for word, for every record of the zoo alone and all
+  together, at every moment that matters, a millisecond either side of
+  each edge (5 tests).
+- **`packages/core/src/tournament-record.js`** — the sound reading of a
+  tournament keeps when it was made (`createdAt`), a moment no later than
+  the last the app takes, and nothing else there
+  (`scripts/test-tournament-record.mjs`).
+- **`apps/mobile/src/home/`** — `home-tournaments.ts`: the bands as rows,
+  each the row the tournaments list (03b) draws for the same tournament,
+  with 5 tests; `home-tournaments-view.tsx`: the bands. The home
+  (`src/app/(tabs)/index.tsx`) reads the list while it is in front, and
+  a band opens the tournament's page in the «Тоглох» tab.
+- **Where it parts from V1's strip**, on purpose (`apps/mobile/README.md`,
+  «The home's tournaments (01)», has the four): who leads and the member's
+  own place stand as the list has them, where V1 lays the first five out
+  as chips with their pictures; the line under the name says the round or
+  the day, where V1 has a chip; what is no record is passed over, where
+  V1's rule stops; a `createdAt` that is no moment is no moment.
+
+## 2026-12-11 (V2: the welcome, 21b)
+
+«Танилцуулга» (`/welcome`) is in the V2 app: the screen a phone shows once,
+between the sign-in and the tabs — «Тавтай морил!», three numbered lines on
+what the app is for, and «Эхлэх». The words are V1's own, those of the card
+V1 lays over its home page at a first sign-in. It reads nothing of the
+club's and writes nothing to it: the one thing it keeps is a mark in the
+phone's own store. No shared rule came with it, and V1 is as it was.
+
+- **`apps/mobile/src/welcome/`, new** — `welcome-model.ts`: what the phone's
+  kept mark says (`seenOf`), which of the app's doors is open (`doorOf`),
+  the three lines (`WELCOME_POINTS`), and the keeping of the mark for one
+  run of the app (`makeWelcome`), with 19 tests; `use-welcome.ts`: the one
+  keeping, tied to the phone's store, and what the root and the screen read
+  it through; `welcome-screen.tsx`: the screen. `src/data/welcome.ts`, new —
+  the phone's store: the mark read, and kept. `src/app/welcome.tsx`, the
+  route. `src/app/_layout.tsx`: three doors where there were two. Eight
+  words in each language, V1's.
+- **The three doors**: the root opens the sign-in to a phone nobody is
+  signed in on, the welcome to a member on a phone that has not shown it,
+  and the app — the tabs and every screen over them — to a member on a
+  phone that has. Each is a guard of its own, so nothing of the app is
+  drawn or read behind the welcome. The phone is asked for its mark once,
+  as the app starts; the sign-in does not wait for it. «Эхлэх» opens the
+  app at once and the mark is kept behind it, once. The mark is the
+  phone's, not the member's.
+- **Where it parts from V1's card**, on purpose (`apps/mobile/README.md`,
+  «The welcome (21b)», has the five): it is a screen of its own before the
+  tabs, where V1's card lies over a home page already read; one screen and
+  one button, with no «Алгасах»; a phone that cannot say whether it has
+  shown the welcome — its store cannot be read, or does not answer in two
+  seconds — is taken as one that has; a mark that cannot be kept is warned
+  of in the log and nothing else; and it waits for nothing.
+- **Not built**: V1's step that makes a member with no username or no name
+  fill their details in before anything else — asked in `TASKS.md` and in
+  the plan, with whether the welcome is the phone's or the member's and
+  whether the words are to be written anew for the app's menu.
+- **Set right on the way**: «Эхлэх» pressed twice at once told the phone to
+  keep the mark twice; it is kept once now, with a test — seen in what the
+  pages said they kept.
+- **Checked**: `npm run test:mp` (1618 tests) and the app's `npm test`
+  (1015), `tsc`, lint, V1's build and the Android bundle. Lines of the
+  model, the store, the two hooks, the screen, the route, the root's doors
+  and the words changed on purpose, one at a time, 88 changes: the tests
+  caught every one. The model handed whatever a phone's store may hand over,
+  4,669 readings: none stopped and none left the app waiting; of 53 faults
+  planted in the model for that run it saw 24, and the tests catch the other
+  29. Driven in a browser with the phone's store replaced, and nothing of
+  the club's read: 31 states a width at 390, 360 and 320 points in Mongolian
+  and at 390 and 320 in English, 155 states, 315 pictures, the widths
+  agreeing state by state on every word, every address and on what the phone
+  was asked and told to keep, and the two languages on all but the words;
+  and the session's own part — the provider the app runs, over a stand-in of
+  the one module that reads the phone's identity and the record — in 13
+  states of its own. Before and after, 3,379 pairs of pictures of the
+  screens around it — Account with its two sheets, the hub, a game's page,
+  the two wizards, the step before joining, the notices, the lists, the home
+  screen and score entry, Account as an admin with each kind of index, every
+  screen that draws the shared top bar, and the member's own page and the
+  form for their details in every state of their own: 3,102 the same; none
+  the step's own; and 277 a run's own — 157 with a faint band of the bottom
+  bar at the foot of a whole-page picture, 47 with the Account tab's mark in
+  the bar in the other of its two drawings, 39 with a few pixels at a
+  rounded corner one level off, 14 with a few pixels of the red badge, 14
+  with the turning mark at another angle and 6 with the members' long list
+  at another length — each kind seen either way on either build when 27 of
+  the states were taken three times more on each. Of the 1,582 cases logged,
+  1,580 are the same; in one, three askings sent together were logged in
+  another order, and in one the stand-in's clock stood a fraction of
+  a second further on. The sign-in screen and the home screen, as the app's
+  own session draws them, are pixel for pixel what the build before draws.
+  Not tried on a phone.
+
+## 2026-12-11 (V2: the member's own details, 20)
+
+«Тохиргоо» (`/account/settings`, under the Account tab) is the V2 app's own
+now: the form a member sets their own details on — their names and gender, a
+new password, the bank account the others pay them by, the club's code,
+their GHIN® number, which a member who is shown GHIN® can look up before
+they save it, and two switches for notices. Account's row opens it, and so
+does the pencil of the member's own page (19); until now both opened V1's
+form over the app. **«Хадгалах» is REAL**: it writes the member's record —
+`users/{id}` and `userPrivate/{id}` — and with a new password the server
+sets the one the member signs in with; the button that looks a GHIN® number
+up, and a save that gives the member another number, reach the real GHIN®
+service through the real server. The form was built with the data layer
+replaced: no record was written, no password set, and nothing asked of the
+server or of GHIN®. With this step the member every screen is handed is read
+soundly at the one place the app takes them in.
+
+- **`packages/core/src/member-session.js`, new** — the member a phone is
+  signed in as, as far as the app reads them (`soundMember`): each place a
+  screen reads is held to the kind of thing it should hold, a place that
+  holds anything else is as though it were empty, and a place no screen
+  reads is not carried at all; the one the session holds, of the two halves
+  of their record (`sessionMember`), whose id is the key the record is kept
+  at and never what the record says of itself; and whether two readings are
+  the same member (`sameMember`).
+- **`packages/core/src/member-settings.js`, new** — the form's rules, apart
+  from any screen: the record as the form reads it (`soundSettings`), the
+  form as it opens (`settingsForm`), what was typed as it would be kept
+  (`typedSettings`), what stands in the way of a save (`settingsProblem`),
+  what a save changes and the one write that makes it (`settingsChanges`,
+  `settingsWrites`), whether a username is somebody else's
+  (`usernameTaken`), whether GHIN® is asked afterwards (`ghinAskedAfter`),
+  and the steps of saving, in V1's order (`saveSettings`): the connection,
+  the usernames where the member takes another, the server for a new
+  password, the write, then the session's reading of the member again and
+  the server's reading of GHIN®. The head of the file names the twelve rules
+  that are not V1's.
+- **`packages/core/src/ghin-record.js`, `member-list.js`** — what the
+  server answers when it is asked who GHIN® has under a number, as far as a
+  page shows it (`soundGolfer`); a number or a code that is kept whole or
+  not at all (`wholeOf`); and two rules of the members' list are tighter: a
+  line read again is the same line — half a letter is taken off only where
+  the reading itself stopped in the middle of one — and a word of more than
+  sixty-four letters is no GHIN® number, and is not read to find that out.
+- **Tests, in `test:mp`**: `scripts/test-member-session.mjs` (11) and
+  `scripts/test-member-settings.mjs` (24), new, and
+  `scripts/test-ghin-record.mjs` (21), `scripts/test-member-list.mjs` (27):
+  each runs V1's own lines beside the file, and says wherever it parts from
+  V1 on purpose, how. **V1 is not rewired** to either new file and behaves
+  as before.
+- **In the app** (`apps/mobile`): `src/settings/settings-model.ts`, new —
+  what the page shows, what a field takes as it is typed, what the page says
+  where a save did not go ahead, and what came of looking a GHIN® number up,
+  worked out from the data alone; 25 tests. `use-settings.ts`, new — what is
+  read and sent, and when: both halves of the record once, when the form
+  opens; a save by the shared steps; who GHIN® has under the number in the
+  field, when the member asks. `settings-parts.tsx` and
+  `settings-screen.tsx`, new — the fields, the switches, the word in the
+  header that saves, the band under it, the question on leaving, and the
+  screen they stand on. `src/app/(tabs)/account/settings.tsx`, the route.
+  `src/data/settings.ts`, new — the reading of the two halves, of
+  everybody's public record at a save, the one write, and the server setting
+  the member's own password. `src/data/session-watch.ts`, new — the
+  session's work apart from React and from Firebase, with 20 tests: the
+  member read soundly, kept as the phone's identity changes, and read again
+  when a screen asks (`refresh`); `session.ts` and `use-session.tsx` hand it
+  to the screens. `data/ghin.ts`: `askGhinGolfer`; `data/members.ts`:
+  `forgetOwnRecord`; `data/web.ts`: `openV1Form` is gone;
+  `i18n/marks.ts`: the marks of one page (`marksOf`), which the member's own
+  page shares; 47 words in each language.
+- **The session**: every screen is handed the same kind of thing whatever
+  the record holds; a member on hold is not let in, as in V1; where every
+  place reads as it did the screens keep the member they have, and none is
+  drawn again; a reading that fails leaves them the member they have; and
+  the private half is asked for once more, half a second later, where the
+  database refuses it right after a sign-in, as V1 does.
+- **Where the form parts from V1's**, on purpose (`apps/mobile/README.md`,
+  «The member's own details (20)», has the eighteen): the record is read as
+  far as it can be; a save writes the places the member changed and no
+  others, both halves at once; a name is kept as it is shown; a username is
+  somebody else's where it reads the same as theirs, capitals aside, and is
+  held against the others' only where the member changed it; a bank V1's
+  form does not list stays the member's bank; an IBAN and a club's code are
+  kept only where they would be read back whole; a password is refused on
+  the phone where the server would refuse it for its length; where the
+  password was set and the record then could not be written, the member is
+  told so; nothing is sent from a phone that does not reach the database;
+  the server is asked to read GHIN® after a save only where the save changed
+  the member's number; the page stays after a save, and a form with
+  something unsaved asks before it is left.
+- **Not built, of the design**: «Зураг оруулах», «Харагдац» (light or
+  dark) and «Бүртгэл устгах» — asked in `TASKS.md` and in the plan.
+- **Set right on the way**: a line of the members' list read a second time
+  is the same line, a word of more than sixty-four letters is no GHIN®
+  number, an initial is one letter («ß» in capitals is «SS», and an avatar's
+  square held three), and the session asks for the private half once more
+  where the database refuses it right after a sign-in — each with a test; a
+  switch that is on has a white knob in a browser too — seen in the
+  pictures; and, from what the pages said they held: a GHIN® number pasted
+  with a space in it lost its last figure to the field's own limit, and is
+  taken whole now, and a new password longer than the server takes was cut
+  to one it takes and would have been set, and is refused in words now —
+  each a rule of the model's, with a test.
+- **Checked**: `npm run test:mp` (1618 tests) and the app's `npm test`
+  (996), `tsc`, lint, V1's build and the Android bundle. Lines of the four
+  shared files changed on purpose, one at a time: the tests caught 396 of
+  399, and the other three give the same answers; of the app's own rules —
+  the form's model, the session's part and the lines of three other files
+  this step changed — 326 of 328, the other two the same; of the app's data
+  modules, run by themselves against a stand-in database, 89 of 91, the
+  other two the same. Driven in a browser with stand-in data only, never
+  against the club's database or the server, with no record written, no
+  password set and nothing asked of GHIN®: as thirteen viewers, through the
+  record in each way it may come, every answer and refusal of the server
+  about a number and about a password, the usernames, the write and the
+  reading of the member again in each way they may go; 978 states at 390,
+  360 and 320 points wide, in Mongolian and English, 2,334 pictures, the
+  three widths agreeing state by state on every word, every address and on
+  what was read, written and asked — but for the months under the chart of
+  the member's own page (19), fewer at 320 points by V1's rule — and the two
+  languages on all but the words; and the session's own part — the provider
+  the app runs, over a stand-in of the one module that reads the phone's
+  identity and the record — in 23 states of its own. Before and after, 2,969
+  pairs of pictures of the screens around it — Account with its two sheets,
+  the hub in each set of orders and as four other members, a game's page,
+  the two wizards, the step before joining, the notices, the lists, the home
+  screen and score entry, Account as an admin with each kind of index, every
+  screen that draws the top bar this form shares, and the member's own page
+  in every state of its own: 2,652 the same; 30 the step's own — the pencil
+  of the member's own page, which opens this form where it opened V1's; and
+  287 a run's own — 164 with a faint band of the bottom bar at the foot of a
+  whole-page picture, 54 with the Account tab's mark in the bar in the other
+  of its two drawings, 29 with a few pixels at a rounded corner one level
+  off, 10 with a few pixels of the red badge, 11 with the turning mark at
+  another angle and 19 with the members' long list at another length — each
+  kind seen either way on either build when 33 of the states were taken
+  three times more on each. Of the 1,412 cases logged, 1,396 are the same,
+  15 the pencil's, and in one three askings sent together were logged in
+  another order, once, on the build before. And the rules and the model went
+  through the two halves of the member's record, everybody's public record,
+  the club's circles and the server's answers about a number with one place
+  wrong — from five beginnings, then function by function — 151,984 readings
+  in the last pass: none stopped, none ran without an end, and nothing was
+  found to set right; of 216 faults planted in the rules and the model, the
+  script that does this noticed 183 in the samples it was run on, and of the
+  33 it let by — a wrong word or figure at the most — 32 make a test fail
+  and the other one changes no answer.
+- **Not done**: seen on a phone; a real record written, a real password
+  set, or the real server asked; the three parts of the design named above;
+  the questions in `TASKS.md` («V2, the member's own details») — among them
+  whether an account is to be deleted from the app, what the two switches
+  are to do once the app is sent notices of its own, and whether the page
+  should go back after a save, as V1's does.
+
+## 2026-12-11 (V2: the member's own page, 19)
+
+«Профайл ба гандикап» (`/account/profile`, under the Account tab) is the V2
+app's own now: the member's card; for a member who is shown GHIN® the
+Handicap Index® card, the Course Handicap™ from each tee of the club's
+courses, the scores the index is worked out from, and how the index moved
+over a year; and six figures of the member's time in the club. Until now
+Account's row opened V1's profile over the app. **The page writes nothing.**
+It reads the database, and where what the server keeps of the member at
+GHIN® is a day old or not there it asks the server to read GHIN® again, as
+V1's page does — which reaches the real GHIN® service through the real
+server, and makes the server store what it said. The page was built with the
+data layer replaced: the club's database was not read, and nothing was asked
+of the server or of GHIN®.
+
+- **`packages/core/src/ghin-record.js`, new** — the two records the server
+  keeps of what GHIN® said of a member, the golfer with their index
+  (`soundGhin`) and the scoring record (`soundGhinScores`), copied for a
+  page to read: every place a page reads is held to the kind of thing it
+  should hold — a day is a day of the calendar, a score a whole number of
+  strokes, a name words on one line — and to the length the server keeps it
+  at; a place that holds anything else is as though it were not there. The
+  rules of `ghin.js` read the copy as they read the record, and a record
+  made of what GHIN® ordinarily says comes back, in those places, as it was.
+- **`packages/core/src/index-history.js`, new** — the chart of the index
+  over a year, apart from any screen: V1's own places, to the tenth of a
+  pixel (`src/ghin-history.js`: `ghinHistoryLayout`, `ghinHistoryNearest`) —
+  the points, the lowest, the highest and the index now, the layout at a
+  width, and the change nearest to a finger. It parts from V1 in two places,
+  which the head of the file names: the history is read from a record read
+  soundly, and the day the record was read counts only where it is a day a
+  record can be of.
+- **`packages/core/src/member-profile.js`, new** — who the member is as the
+  page reads them (`soundViewer`) and the six figures the page counts
+  (`profileCounts`), which V1's page carries inline (`src/app.js`:
+  `renderProfile`). Five partings, named in the head of the file: the
+  member's record is read as far as it can be; 'all' is no circle of a
+  member's own; a game's invited members are a list, or the map a database
+  makes of one; who follows whom is counted as the members' list reads it;
+  and nothing but a list or a map is gone through, no further than a
+  thousand places.
+- **`packages/core/src/member-list.js`, `record-kinds.js`** — what the three
+  share with the members' list is the list's own (a line of words, an index
+  as GHIN® writes one, a GHIN® number, a member's circles); and a number
+  nought is kept with no sign (`plainNumber`), so that an index which
+  reaches a page as «-0» is nought there and on the members' list.
+- **Tests, in `test:mp`**: `scripts/test-ghin-record.mjs` (17),
+  `scripts/test-index-history.mjs` (9) and `scripts/test-member-profile.mjs`
+  (13), new, and `scripts/test-member-list.mjs` (25): each runs V1's own
+  lines beside the file, over records of every kind the server keeps, and
+  says wherever the file parts from V1 on purpose, how. **V1 is not
+  rewired** to any of the three and behaves as before.
+- **In the app** (`apps/mobile`): `src/profile/profile-model.ts`, new — who
+  is shown GHIN®, which of two readings of a record the page goes by, what
+  the server is to be asked for and how soon it may be asked again, and
+  every word, figure, row and mark of the page and its chart, worked out
+  from the records, the member and the clock alone; 39 tests.
+  `use-profile.ts`, new — what is read and when: the member's own record at
+  every visit, the two stored records once it has answered, the server once
+  for each record on a visit and again only ten minutes on, the games and
+  the two lists of followers for as long as the page is in front.
+  `profile-parts.tsx` and `profile-screen.tsx`, new — the card, the index
+  card, the tees, the scores, the chart and the figures, and the screen they
+  stand on. `src/app/(tabs)/account/profile.tsx`, the route; the Account
+  tab's stack holds the member's screen, the notices and this page.
+  `src/data/ghin.ts`: `loadGhinRecords`, `askGhinIndex`, `askGhinScores`;
+  `data/members.ts`: `loadOwnRecord`; `data/web.ts`: `openV1Form`;
+  `data/functions.ts`: `callAsMember`, and a refusal's code, message and
+  wait are taken only where they are a word, a word and a number. The top
+  bar shared with the food, coaching, members' and ranking screens can carry
+  a button at its right (`TopBar`: `aside`); `i18n/dates.ts` names a month
+  in brief (`briefMonth`); `i18n/marks.ts` has «Low H.I.™»; 44 words in each
+  language.
+- **Account's row «Профайл ба гандикап» opens the app's own page.** The
+  pencil on that page opens V1's form for the member's own details over the
+  app until the app has its own (20); what was changed there is on the page
+  when the member is back.
+- **Where the page parts from V1's**, on purpose (`apps/mobile/README.md`,
+  «The member's own page (19)», has the fifteen): the layout is the
+  design's; the index card is always there for a member who is shown GHIN®,
+  and says what is going on where there is no index; each record is read as
+  far as it can be; the member's record is read afresh; the server is asked
+  once for each record on a visit; a tee is named by its colour; a Course
+  Rating™ is written to one decimal place; eight scores before «Бүгдийг
+  харах»; a figure that is not known is «—» and never nought; a Score
+  Differential™ below nought is written with a minus sign and never a
+  hyphen; each mark carries its symbol where the page first names it; a day
+  is written «2026.05.10».
+- **Set right on the way**: a refusal's code, message and wait are taken
+  only where they are a word, a word and a number, and an index that reaches
+  a page as «-0» is nought, here and on the members' list — each with a
+  test; the chart's side figures stand on one line each, and the head of the
+  scores' first column has its room on the English page — both seen in the
+  pictures; on a page come back to, the records of GHIN® are read once the
+  member's own record has answered, where they were read before it; and a
+  page left open asks the server again when ten minutes have passed, where
+  it never did — a rule of the model's, with a test. The last two came from
+  reading what the pages said they had read and asked.
+- **Checked**: `npm run test:mp` (1577 tests) and the app's `npm test`
+  (950), `tsc`, lint, V1's build and the Android bundle. Lines of the three
+  shared files changed on purpose, one at a time: the tests caught 477 of
+  481, and the other four give the same answers; of the app's model, 477 of
+  479, the other two the same; of the new lines of the app's data modules,
+  run by themselves against a stand-in database, all 63. Driven in a browser
+  with stand-in data only, never against the club's database or the server,
+  and nothing asked of GHIN®: twenty-two records of what the server keeps of
+  a member and every answer and refusal of the server, as ten viewers; 570
+  states at 390, 360 and 320 points wide, in Mongolian and English, 1,218
+  pictures, the three widths agreeing state by state on every word, every
+  address and on what was read and asked — but for the months under the
+  chart, fewer at 320 points by V1's rule, and the change a finger falls on
+  among a hundred and fifty — and the two languages on all but the words.
+  Before and after, 2,360 pairs of pictures of the screens around it —
+  Account with its two sheets, the hub in each set of orders and as four
+  other members, a game's page, the two wizards, the step before joining,
+  the notices, the lists, the home screen and score entry, Account as an
+  admin with each kind of index, and every screen that draws the top bar
+  this page shares: the menu and the checkout, the member's orders,
+  coaching's first page, a coach's page and a program's page, the members'
+  list, the ranking and a season's figures: 2,193 the same; 18 the step's
+  own — Account's row to this page, whose second line for a member who is
+  not shown GHIN® says «Статистик» now; and 149 a run's own — 41 with the
+  bottom bar a shade off, 61 with the Account tab's mark in the bar in the
+  other of its two drawings, 26 with a few pixels at the rounded corners of
+  a stand-in picture or a card, 10 with a few pixels of the red badge on
+  Account's row of notices, 5 with the turning mark of a write on its way at
+  another angle and 6 with the members' long list at another length:
+  twenty-five such states, some of each kind, were taken three times more on
+  each build, and each kind came out either way on either. What the pages
+  said, read, wrote and opened was the same on both builds in 1,113 of the
+  1,127 cases logged, and differed by that line alone in the other 14. And
+  the rules and the model went through the two records of GHIN®, the
+  member's own record, the games, who follows whom and the server's answers
+  with one place wrong — from ten beginnings, then function by function —
+  684,791 readings in the last pass: none stopped, none ran without an end,
+  and nothing was found to set right; of 250 faults planted in the rules and
+  the model, the script that does this noticed 172 in the samples it was run
+  on, and of the 78 it let by — a wrong word or figure at the most — 74 make
+  a test fail and the other four change no answer.
+- **Not done**: seen on a phone; a real record of GHIN® read, or the real
+  server asked; the app's own form for the member's details (20), which the
+  pencil stands in for with V1's; the questions in `TASKS.md` («V2, the
+  member's own page») — among them that a member who is not shown GHIN® sees
+  no handicap at all until the switch is opened to members, both sets of
+  tees for a member whose record says neither a man nor a woman, and whether
+  the home screen's index block should lead here.
+
+## 2026-12-10 (V2: a season's eagles and birdies and its figures, 18b)
+
+The two other tabs of the ranking's screen (`/club/ranking`, under the
+«Клуб» tab) are the V2 app's own now. «Eagle · Birdie»: how many of each
+were made in a season, the hole with the most, and a table for every
+course they fell on, hole by hole. «Статистик»: a season's tournaments,
+its people, its rounds and matches, its lowest round, its formats and its
+champions, twenty at a time. One season is chosen over both, in a strip of
+years. Until now a press on either tab opened V1's statistics page over
+the app. **The two tabs only read** — the tournaments, and nothing else —
+and the figures follow the play while a tab is looked at. The club's real
+tournaments were not read while they were built.
+
+- **`packages/core/src/club-seasons.js`, new** — what V1's model of its
+  statistics page does (`src/club-stats.js`: `seasonYears`,
+  `defaultSeasonYear`, `seasonStats`, `championsWall`, `holeStats`, which
+  `src/public-home.js` draws), apart from any screen: the seasons there
+  are (`seasons`), the one a page opens on (`seasonNow`), the season a
+  tournament belongs to (`seasonOf`), one season in numbers with its
+  champions (`season`), and where its eagles and birdies fell
+  (`seasonHoles`). It works nothing out of a tournament a second time —
+  who won is the tournaments' list's reading, the lowest round a results
+  page's, a card the score entry's — and adds up. **V1's page is not
+  rewired** and behaves as before.
+- **`scripts/test-club-seasons.mjs`, new**, 30 tests, in `test:mp`: it
+  runs V1's model beside the shared file, over seasons made of every kind
+  of tournament the app knows, and shows each place where the file parts
+  from V1.
+- **Where the shared rule parts from V1's model, on purpose** (the head of
+  the file names the nine): a season is the year of a tournament's first
+  day as the tournaments' list reads a day, and a first day that is no day
+  puts a tournament in no season; of a tournament still to come, itself,
+  its format and the people entered are counted and nothing else; which
+  results a tournament has is the list's choice, so a champion's row names
+  what the tournament's own row names; a person is counted once; of rounds
+  level on the lowest the earliest is named; eagles and birdies are
+  counted in one place, over every card with a hole in; a course is the
+  registry's own record, and one nobody has a card on is left out; the
+  totals over the courses and the best hole of them all are the rule's;
+  and what stands level is ordered by the letters' own numbers, the same
+  on every phone.
+- **`packages/core/src/tournament-record.js`** (V2's reading of a
+  tournament; V1 does not go through it): a tournament's first day and its
+  last are held to a short word, sixty-four letters at most where a day is
+  ten — a day is read again every time tournaments are put in order or a
+  season is counted — and the member a line was saved for, on a board from
+  before scores were kept in the app, is held to a key.
+  `scripts/test-tournament-record.mjs` says both, and hands each of its
+  records with one place wrong to the season's rule besides.
+- **In the app** (`apps/mobile`): `src/ranking/season-model.ts`, new —
+  which season is shown, the two pages' figures, rows, tables and tints,
+  and what a screen reader is told, worked out from the tournaments, the
+  viewer and the clock alone; 24 tests. `season-views.tsx` and
+  `season-parts.tsx`, new — the two tabs, and the strip of years, the
+  figures, the lowest round, the champions' rows and the courses' tables
+  that they are drawn from. `ranking-screen.tsx`: three tabs of one
+  screen, each drawn when it is first opened and then kept as the member
+  left it; the tournaments are watched only while one of the season's two
+  is the tab chosen and the screen is in front. `use-ranking.ts`: the
+  ranking is read while «Чансаа» is the tab chosen, where it was read
+  whenever the screen was in front. `ranking-model.ts`,
+  `ranking-parts.tsx`: every tab is a tab (`STATS_PAGE` is gone).
+  `src/play/tournaments-model.ts`, `tournament-list.tsx`: the lines that
+  say who leads or who won (`resultLines`, `ResultLine`) are handed out,
+  so a champion's row says it as the tournament's own row does; the list
+  itself is as it was. `src/i18n/index.ts`: the two tabs' words, in
+  Mongolian and English — five of V1's keys with V1's words, and nine of
+  the app's own.
+- **`src/play/tournament-screen.tsx`, set right on the way**: a
+  tournament's page let go of its first tab the first time the member
+  left it, and drew it anew when they came back, while every tab they had
+  chosen was kept as it was left. The first is kept like the rest now.
+- **Checked**: `npm run test:mp` (1537 tests) and the app's `npm test`
+  (910), `tsc`, lint, V1's build and the Android bundle. Lines of the rule
+  changed on purpose, one at a time: the tests caught 201 of 203, and the
+  other two give the same answers; of the app's model, 319 of 324, the other
+  five the same. Driven in a browser with stand-in data only, never against
+  the club's tournaments: thirteen sets of tournaments as seven viewers, at
+  three clocks; 468 states at 390, 360 and 320 points wide, in Mongolian and
+  English, 996 pictures, the three widths agreeing state by state on every
+  word of the two tabs, every address and every read, and the two languages
+  on all but the words. Before and after, 1,614 pairs of pictures of the
+  screens around them — the «Чансаа» tab of the same screen, a tournament's
+  page tab by tab, the tournaments' lists, the Match Center and a match's
+  page, the scorecard, the flights and the results, the hub in each set of
+  orders and as four other members, a game's page, the two wizards, the step
+  before joining, Account with its two sheets, the notices, the lists and
+  the home screen: 1,582 the same; 29 with the bottom bar a shade off; and 3
+  with a few pixels of the red badge on Account's row of notices or of a
+  stand-in picture's corners, which are a run's own — taken three times more
+  on each build, the badge came out each way on each, and the hub's picture
+  the same on both every time. None is the step's own, and what the pages
+  said, read, wrote and opened was the same on both builds in all 798 cases
+  logged. And the rule and the model went through the tournaments and the
+  member's record with one place wrong — from five beginnings, then function
+  by function — 257,886 readings in the last pass: none stopped, none ran
+  without an end, and nothing was found to set right; of 52 faults planted
+  in the rule and the model, the script that does this noticed 51, and the
+  other is answered by the app's reading before the rule is handed anything.
+  Three things that came to light on the way were set right: a tournament's
+  day is held to a short word, and a count has its thousands apart, each
+  with a test; and a tournament's page keeps its first tab, seen in a
+  browser on the build before and on the final one.
+- **A count set right**: the ranking's entry below, and the README with it,
+  said that step's pages were the same on both builds in 636 cases logged.
+  There were 624 — nine of the count held nothing, and three were a run's
+  own lines, not a page's.
+- **Not done**: seen on a phone; a real tournament read; the season's
+  eagles and birdies on the home screen, which V1's has; the questions in
+  `TASKS.md` — among them whether a team's round should stand beside a
+  single player's as the lowest of a season, and what a season before
+  scores were kept should say where it cannot know.
+
+## 2026-12-10 (V2: the ranking, 18)
+
+The hub's «Чансаа ба статистик» row opens the V2 app's own screen now
+(`/club/ranking`, under the «Клуб» tab): the club's ranking — each row's
+place, name and points, and how it moved since the ranking before — twenty
+rows at a time, with the member's own place over the list where the list
+names them. Until now the row opened V1's statistics page over the app.
+**The screen only reads**: a ranking is still uploaded on V1's admin page.
+It is the first of two steps — the screen's two other tabs, «Eagle ·
+Birdie» and «Статистик», open V1's statistics page until the next (18b).
+The club's real ranking was not read while it was built.
+
+- **`packages/core/src/club-ranking.js`, new** — what V1's page and the
+  panel on its home page do (`src/app.js`: `renderRankingPage`,
+  `renderHomeRanking`, `rankingRowHTML`, `rankingDeltaHTML`,
+  `formatRankingPoints`), apart from any screen: the ranking as far as it
+  can be read (`soundRanking`), points as they are shown (`pointsText`),
+  the words of a name (`nameWords`) and which row is a member's own
+  (`rankingMine`). **V1's pages are not rewired** and behave as before;
+  how an upload becomes a ranking (`packages/core/src/ranking.js`) is not
+  touched.
+- **`scripts/test-club-ranking.mjs`, new**, 19 tests, in `test:mp`: it
+  keeps V1's own lines as they stood on 2026-12-10 and holds the shared
+  file to them, row for row, over rankings made the way V1 makes one — an
+  upload, and another after it — and then shows each place where the file
+  parts from V1. Its first test reads V1's two files and fails when one of
+  those lines is no longer in them.
+- **Where the shared rule parts from V1's page, on purpose** (the head of
+  the file names the five): the record is read as far as it can be — a
+  thousand rows at most, a place of the list that holds no record or no
+  name is no row, a name is words on one line of sixty letters at most; a
+  place is a whole number from 1 to 9,999, and anything else is none;
+  points take one figure after the point only where they are a number
+  written plainly, a comma with three figures after it is left as it
+  stands, and any other word is shown as it stands where it has twelve
+  letters at most; a row is new only in a ranking where some row holds a
+  place from before; and the member's own row is found, by name.
+- **`packages/core/src/member-list.js`**: `lineOf` — words on one line,
+  cut to so many letters and never in the middle of one — is exported;
+  the ranking reads its names with it. Nothing else there changed.
+- **In the app** (`apps/mobile`): `src/ranking/ranking-model.ts`, new —
+  the page's rows, the member's own place, which columns the list needs
+  and how wide, the day of the upload and what a screen reader is told,
+  worked out from what was read and the viewer alone; 14 tests.
+  `use-ranking.ts`, new — what the screen reads and when.
+  `ranking-screen.tsx` and `ranking-parts.tsx`, new — the screen, and
+  the tabs, the line of the upload's day, the member's band and the list
+  that it is drawn from. One route, `src/app/(tabs)/club/ranking.tsx`.
+  `src/data/ranking.ts`, new — the moment of the upload, and the rows
+  from the first on, a thousand at most, asked for by key.
+  `src/club/club-model.ts` and the hub: «Чансаа ба статистик» is the
+  app's (`CLUB_PAGES` is gone: every row of the hub opens a screen of the
+  app). `src/i18n/index.ts`: the screen's words, in Mongolian and English
+  — V1's keys with V1's words, and three of the app's own.
+- **Checked**: `npm run test:mp` (1507 tests) and the app's `npm test`
+  (886), `tsc`, lint, V1's build and the Android bundle. Lines of the rule
+  changed on purpose, one at a time: the tests caught 255 of 265, and the
+  other ten give the same answers; of the app's model, 127 of 128, the other
+  the same. Driven in a browser with stand-in data only, never against the
+  club's ranking: twenty-four rankings as six viewers, and reads that are
+  refused, late or never answered; 363 states at 390, 360 and 320 points
+  wide, in Mongolian and English, 762 pictures, the three widths agreeing
+  state by state on every word, every address and every read, and the two
+  languages on all but the words. The data module's two reads, which no
+  picture runs, were run against a stand-in for the database's module.
+  Before and after, 1,778 pictures of the screens around it — the hub in
+  each set of orders and as four other members, a game's page, the two
+  wizards, the step before joining, Account with its two sheets, the
+  notices, the lists and the home screen, and under the «Клуб» tab the
+  member's orders, coaching's first page, a coach's page, a program's page
+  and the members' list: 1,604 the same; 58 with the bottom bar a shade off;
+  82 with a few pixels of one of the bar's icons, of the red badge on
+  Account's row of notices or of a stand-in picture; 17 a spinner at another
+  point of its turn; and 17 the members' long list in a whole-page picture
+  of another length, which is a run's own — taken again, each build gave
+  each length, and two pictures of one length were the same picture. None is
+  the step's own, and what the pages said, read, wrote and opened was the
+  same on both builds in all 624 cases logged. And the rule and the model
+  went through the ranking and the member's record with one place wrong —
+  from five beginnings, then function by function — 875,464 readings in the
+  last pass: none stopped, none ran without an end, and nothing was found to
+  set right; of 88 faults planted in the rule and the model, the script that
+  does this noticed 86, and the other two change no answer. Three faults
+  that came to light on the way were set right, each with a test: a word
+  where points stand was shown in part; the member's own names were taken as
+  they stood, where a row's are read as far as they are words; and a word of
+  any length was read to its end before it was turned away.
+- **Not done**: seen on a phone; a real ranking read; the «Eagle ·
+  Birdie» and «Статистик» tabs (18b: the entry above); an upload that
+  names the member, so
+  that a row is a member's and not a name's; the first ten of the ranking
+  on the home screen, which V1's has; a pull to read the ranking again.
+
+## 2026-12-10 (V2: the members' list, 17)
+
+The hub's «Гишүүд» row opens the V2 app's own list now (`/club/members`,
+under the «Клуб» tab): everyone in the club by name, a tab for each
+circle with how many it holds, a search over every member, the star that
+follows a member, and a panel for one member — who they are, and their
+bank details with «Хуулах». Until now the row opened V1's page over the
+app. **One press writes, and it is real**: the star follows a member, or
+stops, in the database V1 uses. No real member was read, followed or
+unfollowed while it was built.
+
+- **`packages/core/src/member-list.js`, new** — what V1's page and its two
+  dialogs do (`src/app.js`: `renderUsersList`, `showUserDetailsModal`,
+  `showBankDetailsModal`, `MN_BANKS`, `bankLabel`, `communityLabel`,
+  `followBtn`; `src/store.js`: `loadAllUsers`, `followUser`,
+  `unfollowUser`), apart from any screen: who is listed (`soundMembers`),
+  the circles (`soundCircles`, `circleTabs`, `membersIn`, `circleNames`),
+  a member's Handicap Index® as GHIN® gave it (`memberIndexes`), a bank's
+  name and a member's bank details as they are shown and copied (`BANKS`,
+  `bankLabel`, `soundBank`, `noBank`, `bothText`), and what a follow
+  writes (`followWrites`). **V1's page and store are not rewired** and
+  behave as before.
+- **`scripts/test-member-list.mjs`, new**, 24 tests, in `test:mp`: it
+  keeps V1's own lines as they stood on 2026-12-10 and holds the shared
+  file to them — who is listed, the circles a viewer is shown and their
+  counts, a circle's name, the banks' names in both languages, what is
+  copied, and the two places a follow writes — and then shows each place
+  where the file parts from V1. Its first test reads V1's two files and
+  fails when one of those lines is no longer in them.
+- **Where the shared rule parts from V1's page, on purpose** (the head of
+  the file names the nine): a record is read as far as it can be, each
+  name on one line of sixty letters at most and never cut in the middle
+  of a letter; a member is listed under the key the record is kept at; a
+  record with no name is nobody to list; five thousand members at most; a
+  circle is read as far as it can be; an account number and an IBAN are
+  shown whole or not at all, and not where one holds a sign that is not
+  seen, a letter of a script written from the right or a letter written
+  in two halves; what is copied is what is shown; following is one write
+  to both places; and a Handicap Index® is read only as GHIN® writes one,
+  none beyond fifty-four.
+- **In the app** (`apps/mobile`): `src/members/members-model.ts`, new —
+  the list's rows, their order, the tabs, what a search finds and a
+  member's panel, worked out from what was read and the viewer alone; 21
+  tests. `use-members.ts`, new — what the list reads and when.
+  `members-screen.tsx` and `members-parts.tsx`, new — the screen, and the
+  tabs, the head of the columns, a member's row and the panel that it is
+  drawn from. One route: `src/app/(tabs)/club/members.tsx`.
+  `src/data/members.ts`: the public list as the database hands it over,
+  kept ten minutes (`loadDirectoryRaw`; the picker's `loadDirectory` is
+  the same read), one member's bank details, three places read by
+  themselves and nothing kept (`loadBank`), and a follow as one write to
+  both places (`follow`, `unfollow` — **the game page's star writes that
+  way too now**). `src/data/ghin.ts`: every member's index, for a viewer
+  who is shown GHIN® (`loadGhinIndexes`). `src/data/clipboard.ts`, new —
+  a line of text put into the phone's clipboard, never read from it.
+  `src/club/club-model.ts` and the hub: «Гишүүд» is the app's
+  (`CLUB_PAGES.members` is gone). `src/i18n/index.ts`: the list's words,
+  in Mongolian and English — V1's keys with V1's words, and the app's
+  own.
+- **Shared parts changed with it.** `src/ui/sheet.tsx`: a sheet says how
+  many lines its title may take (`titleLines`; every sheet there was
+  keeps its one). `src/food/food-parts.tsx`: the search field takes its
+  own words (`placeholder`, `label`; the menu's are as they were).
+  `src/ui/icons.tsx`: a card. `src/i18n/marks.ts`, `formatHandicapIndex`
+  — **the index on the home screen and on Account goes by it too**: an
+  index the Handicap Committee has set is shown, with the letter GHIN®
+  writes after it («12.3M»; it was «—» on both until now);
+  only a word or a number is read, and a word as a number only where it
+  is written as one — a blank word was «0.0» and is none now, as are
+  «0x10», «1e1» and «.5»; and nought has no sign however it comes to be
+  written.
+- **A new module: `expo-clipboard`** (~58.0.4, the version Expo SDK 58
+  names for it in `bundledNativeModules.json`), added with npm since
+  `npx expo install` cannot run where this was built. Without it nothing
+  can be copied on a phone.
+- **Checked**: `npm run test:mp` (1488 tests) and the app's `npm test`
+  (873), `tsc`, lint, V1's build and the Android bundle. Lines of the rule
+  changed on purpose, one at a time: the tests caught 345 of 346, and the
+  other gives the same answers; of the app's model and the index's
+  formatter, 251 of 254, the other three the same. Driven in a browser
+  with stand-in data only, never against the club's: eight lists of
+  members and reads that fail, never answer or answer late; 145 states at
+  390, 360 and 320 points wide, in Mongolian and English, 1,848 pictures,
+  the three widths agreeing state by state on every word, every address,
+  every read, every write and every copy; each copy read back from the
+  browser's own clipboard. The data modules' reads and their one write,
+  which no picture runs, were run against a stand-in for the database's
+  module. Before and after, 3,424 pictures of the screens around it — the
+  hub, a game's page, the two wizards with their clock sheet, the step
+  before joining, Account with its two sheets, the notices, the lists, the
+  home screen and Account with each kind of index GHIN® can give, the food
+  menu with its search field, the checkout, the member's orders, and every
+  state of coaching's first page, of a coach's page with the steps that
+  book a lesson and move one, and of a program's page with the step that
+  asks to join it: 3,129 the same; 279 with the bottom bar a shade off — a
+  faint band at the foot of a whole-page picture, or a few pixels at one
+  of its icons — a spinner at another point of its turn, or a few pixels
+  of a picture or of the red badge on Account's row of notices: each a
+  run's own, which the build before this step shows as well; and 16 the
+  home screen and Account with an index the Handicap Committee has set,
+  which is shown now, with its letter («12.3M» and «+54.0M», where there
+  was «—»). And the rule and the model went through the list, a member's
+  record, the circles, who follows whom, GHIN®'s records and a member's
+  bank details with one place wrong — from three beginnings, then function
+  by function — 385,356 readings in the last pass: none stopped, none ran
+  without an end, and nothing was found to set right. Three faults that
+  came to light on the way were set right, each with a test: a long name
+  could be cut in the middle of a letter written in two halves; a blank
+  word was read as the index «0.0», on the home screen and on Account too;
+  and the signs no account number is shown with did not take in every sign
+  that is not seen.
+- **Not done**: seen on a phone; a real member followed or unfollowed, a
+  real account copied; a member's phone number, which V1's panel shows
+  and the app's does not until it is decided who may see one; the way
+  from the panel to a member's GHIN® scores; a member's picture; the
+  count on the hub's row.
+
+## 2026-12-10 (V2: a program's page, joining and leaving, 16c)
+
+A program's row on coaching's first page and on a coach's page opens the
+program's own page in the V2 app now (`/club/coaching/p/{coach}/{program}`,
+under the «Клуб» tab): its poster, what it is and for whom, whose it is,
+what it says of itself and its prices. «Бүртгүүлэх» on it opens the step
+that asks to join at one of those prices (`/join-program/{coach}/{program}`),
+with a note for the coach, and a member who has asked is told so on the
+page, with the coach's number, and takes the request back there. Until
+now both were V1's page and its dialog. **Two presses write, and each is
+real**: «Бүртгүүлэх» on the step leaves the coach a request, «Бүртгэлээ
+цуцлах» on the page takes it back — and each sends the coach a notice. No
+real program was read, asked for or left while they were built. It is the
+third of coaching's three steps: a coach's desk, with the form that makes
+a program, still opens V1's pages.
+
+- **`packages/core/src/program-joining.js`, new** — what V1's page of a
+  program and its dialog do around the shapes of `coaching-programs.js`
+  (`src/coaching-program-page.js`: `renderProgramPage`, `joinDialog`;
+  `src/store.js`: `enrollInProgram`, `leaveProgram`; `src/app.js`:
+  `coachNotify`), apart from any screen: a program's page
+  (`programPage`), a poster as it is kept (`soundPoster`), and the two
+  changes (`joinProgram`, `leaveProgram`). **V1's pages and store are not
+  rewired** and behave as before. `member-coaching.js` hands it one more
+  of its own helpers (`amountOf`); nothing else in it changed.
+- **`scripts/test-program-joining.mjs`, new**, 25 tests, in `test:mp`: it
+  keeps V1's own lines as they stood on 2026-12-10 and holds the shared
+  file to them — who is shown a program and what the page offers each,
+  the prices, what a request writes for every price of every program
+  V1's form makes, what taking it back writes, and the notices — and then
+  shows each place where the file parts from V1. Its first test reads
+  V1's three files and fails when one of those lines is no longer in
+  them.
+- **Where the shared rule parts from V1's page, on purpose** (the head of
+  the file names the eight): a program is read as the first page reads
+  one, as far as it can be; a price is known by the place it is kept at,
+  and a request names that place; a price can be asked for only where a
+  request for it can be kept as the member is shown it; a request is
+  checked before it is sent, against the coach, the program and the
+  member's own request as they are read at the press; a note is cut
+  between two letters; a request's moment is the clock's that was handed
+  in; a request is taken back by removing what is there of it; and when
+  nothing was asked, why is told.
+- **In the app** (`apps/mobile`): `src/coaching/program-model.ts` and
+  `join-program-model.ts`, new — the page's and the step's rows and
+  words, the notices' lines, the poster's box and what is read back,
+  worked out from what was read and the member alone; 46 tests.
+  `use-program.ts`, new — what the two read, live and only while they are
+  looked at, the poster once and by itself, the coach's number only once
+  a request stands. `program-screen.tsx`, `join-program-screen.tsx` and
+  `program-parts.tsx`, new — the screens, and the poster in its box and
+  over the whole phone, the coach as a row, and a price as a line and as
+  a choice that they are drawn from. `program-joined.ts`, new — the word
+  a request leaves for the page, which is then drawn from its top.
+  `src/data/coaching.ts`: one program, the member's request to join it,
+  the program on their own list and its poster (`onProgram`,
+  `onProgramRequest`, `onListedProgram`, `loadPoster`);
+  `src/data/coaching-changes.ts`: a request and its taking back (`join`,
+  `leave`), one at a time and none with no connection.
+  `src/coaching/coaching-model.ts`: the two new addresses
+  (`COACHING_ROUTES.program`, `.join`), V1's form for a program among the
+  pages still V1's (`COACHING_PAGES.edit`, in place of the program's
+  page), and for whom a program is, as a word the page shares with the
+  rows (`levelWord`). `coaching-screen.tsx` and `coach-screen.tsx`: a
+  program's row opens the app's page. Two routes:
+  `src/app/(tabs)/club/coaching/p/[coach]/[id].tsx` and
+  `src/app/join-program/[coach]/[id].tsx`. `src/i18n/index.ts`: the
+  page's and the step's words, in Mongolian and English — V1's keys with
+  V1's words, and twelve of the app's own.
+- **Checked**: `npm run test:mp` (1464 tests) and the app's `npm test`
+  (851), `tsc`, lint, V1's build and the Android bundle. Lines of the rule
+  changed on purpose, one at a time: the tests caught 191 of 195, and the
+  other four give the same answers; of the app's two models, with the
+  first page's model where the new screens share it and the word a request
+  leaves, 276 of 278, the other two the same. Driven in a browser with
+  stand-in data only, never against the club's: four sets of stand-in
+  programs and reads that fail, never answer or answer late; 244 states at
+  390, 360 and 320 points wide, in Mongolian and English, 3,186 pictures,
+  the three widths agreeing state by state on every word, every address,
+  every read, every write and every notice, but that the step's two
+  buttons stand one over the other at 320. Before and after, 2,341
+  pictures of the screens around them — the hub, a game's page, the two
+  wizards with their clock sheet, the step before joining, Account, the
+  notices, the lists, the food menu, the checkout, the member's orders,
+  every state of coaching's first page and of a coach's page, and the
+  steps that book a lesson and move one: 2,164 the same; 159 with the
+  bottom bar a shade off at the foot of a whole-page picture, a spinner at
+  another point of its turn or a few pixels of a picture; and 18 a
+  program's row pressed, which opens the app's own page now. And the rule
+  and the two models went through a program, its coach's record and
+  member's record, its poster, the coach's number, the member's own
+  request and the program on their own list with one place wrong — from
+  three beginnings, then the two presses against a stand-in — 203,502
+  readings: none stopped, none ran without an end, and nothing was found
+  to set right.
+- **Not done**: seen on a phone; a real request made or taken back; a
+  coach's desk and the form that makes a program, which stay V1's; the
+  poster made larger than the phone shows it whole.
+
+## 2026-12-10 (V2: a coach's page, booking a lesson and moving one, 16b)
+
+A coach's row on coaching's first page opens that coach's own page in the
+V2 app now (`/club/coaching/c/{coach}`, under the «Клуб» tab): who they
+are, what they say of themselves, their programs and their times to come
+day by day. A time on it opens the step that books it
+(`/book-lesson/{coach}/{time}`), once or for the same hour week after
+week, and «Цаг солих» on a lesson opens the step that moves it
+(`/move-lesson/{coach}/{time}`): onto one of the coach's open times at
+once, or to a day and an hour the member asks the coach for. Until now
+all three were V1's page. **Three presses write, and each is real**:
+«Захиалах» books the time, «Солих» moves the lesson, «Хүсэлт илгээх»
+leaves the coach a request — and each sends the coach a notice. No real
+time was read, booked or moved while they were built. It is the second of
+coaching's three steps: a program's page and a coach's desk still open
+V1's pages.
+
+- **`packages/core/src/lesson-booking.js`, new** — what V1's page of a
+  coach and its two dialogs do around the arithmetic of `coaching.js` and
+  `coaching-programs.js` (`src/coaching-page.js`: `renderCoach`,
+  `bookDialog`, `changeDialog`; `src/store.js`: `bookCoachSlot`,
+  `bookCoachSlots`, `moveCoachBooking`, `askCoachChange`; `src/app.js`:
+  `coachNotify`), apart from any screen: a coach's page (`coachPage`),
+  what booking a time offers and the weeks of a series (`bookingOffer`),
+  a note as it is sent (`lessonNote`), the lesson a move is about
+  (`lessonToMove`), what moving it offers (`moveOffer`), why a time that
+  was chosen can no longer be taken (`lostTime`), and the two changes
+  (`bookLessons`, `moveLesson`). **V1's pages and store are not rewired**
+  and behave as before. `member-coaching.js` hands it four of its own
+  helpers (`wordOf`, `byKey`, `programRow`, `standing`); nothing else in
+  it changed.
+- **`scripts/test-lesson-booking.mjs`, new**, 38 tests, in `test:mp`: it
+  keeps V1's own lines as they stood on 2026-12-10 and holds the shared
+  file to them — which coach has a page, which times are shown and which
+  can be taken, the weeks of a series and what is sent for them, what a
+  refusal is told as, when a lesson moves at once and when the coach is
+  asked, and the notices — and then shows each place where the file parts
+  from V1. Its first test reads V1's three files and fails when one of
+  those lines is no longer in them.
+- **Where the shared rule parts from V1's page, on purpose** (the head of
+  the file names the ten): a coach's record, times and programs are read
+  as the first page reads them; an order V1 leaves to the database is
+  set; a booking is checked before it is sent, against the coach and the
+  times as they are read at the press and by the clock handed in; a
+  lesson is repeated only for one of V1's own choices of weeks; the first
+  week of a series is the time that was pressed, whenever it begins; a
+  note is cut between two letters; the moment a booking or a request
+  carries is the clock's that was handed in; when nothing was booked, why
+  is told only as far as the database says when it is asked again; a
+  lesson is moved only where the first page offers it; and what the
+  member was shown is what is sent — a move that has become too late is
+  told so, and is not turned into a request unasked.
+- **In the app** (`apps/mobile`): `src/coaching/coach-model.ts`,
+  `book-model.ts` and `move-model.ts`, new — each screen's rows and
+  words, the notices' lines and what is read back, worked out from what
+  was read, the member and the clock alone; 64 tests. `use-coach.ts`, new
+  — what the three read, live and only while they are looked at, with
+  the times asked for only once the database's clock is known.
+  `coach-screen.tsx`, `book-screen.tsx`, `move-screen.tsx` and
+  `coach-parts.tsx`, new — the screens, and the head of a person, a day's
+  times as cells and a week of a series that they are drawn from.
+  `lesson-booked.ts`, new — the word a booking leaves for the first page,
+  which is then drawn from its top. `src/data/coaching.ts`: one coach's
+  record and programs (`onCoach`, `onProgramsOf`) and one time asked
+  after by itself (`loadCoachSlot`); `src/data/coaching-changes.ts`: a
+  booking and a move (`book`, `move`), one at a time and none with no
+  connection, a series asking after the connection again before every
+  week but its first. `src/coaching/coaching-model.ts`: the app's own
+  addresses of coaching (`COACHING_ROUTES`), and the words the new
+  screens share with the first page (`clock`, `lengthAndPrice`,
+  `programLine`, `wholeName`). `src/i18n/dates.ts`: a day said whole
+  (`wholeDay`). `src/create/sheets.tsx`: the clock sheet can offer other
+  hours than a game's (`among`, `per`). Three routes:
+  `src/app/(tabs)/club/coaching/c/[id].tsx`,
+  `src/app/book-lesson/[coach]/[slot].tsx`,
+  `src/app/move-lesson/[coach]/[slot].tsx`. Fifty-one new words in both
+  languages: thirty-nine of V1's under V1's keys, twelve the app's own.
+- **The ways to them**: a coach's row and «Цаг солих» on coaching's first
+  page (`coaching-screen.tsx`; `COACHING_PAGES` in `coaching-model.ts` no
+  longer names V1's page of a coach nor V1's page for a move).
+- **The app's own choices** (each is in `apps/mobile/README.md`, «A
+  coach's page, booking a lesson and moving one (16b)», with the rest):
+  what was booked or moved is read back on the step, and after a booking
+  the first page is drawn from its top; the steps read the coach's times
+  live, and a time taken or withdrawn meanwhile says so before anything
+  is pressed; a series lists every week before it is booked, a later
+  week with its own price where that is another; a request's day and
+  hour are picked on the app's calendar and clock, the hours from 06 to
+  23 and the minutes in tens; a change that is slow can be left after
+  eight seconds, and takes nothing back; a series is stopped by a lost
+  connection; the notices say the day whole; in English, how many were
+  booked reads "Booked: 3. Not available: 9.", which is right for one
+  lesson too; and on a narrow phone nothing that is a fact is cut short — a moment too long for its line
+  goes on between its day and its hour, and under 350 points a row holds
+  two times and a step's two buttons stand one over the other.
+- **Not in it**: a program's page with joining and leaving (16c), a
+  coach's desk — V1's pages still. The design canvas draws none of the
+  three screens: they are put together from the app's own pieces. The
+  questions for the owner are in `TASKS.md` («V2, a coach's page,
+  booking a lesson and moving one»), and what was found in V1's page on
+  the way under «V1 coaching, found while V2's first page was built».
+- **Checked**: `npm run test:mp` (1439 tests) and the app's `npm test`
+  (805), `tsc`, lint, V1's build and the Android bundle. Lines of the rule
+  changed on purpose, one at a time: the tests caught 189 of 199, and the
+  other ten give the same answers; of the app's three models, with the
+  first page's model where the new screens share it, the date helper and
+  the word a booking leaves, 240 of 242, the other two the same. Driven in
+  a browser with stand-in data only: the first page's sets of coaching and
+  reads that fail, never answer or answer late; 230 states at 390, 360 and
+  320 points wide, in Mongolian and English, 3,036 pictures, the three
+  widths agreeing state by state on every word, every address, every read,
+  every write and every notice. Before and after, 1,557 pictures of the
+  screens around them — the hub, a game's page, the two wizards with their
+  clock sheet, the step before joining, Account, the notices, the lists,
+  the food menu, the checkout, the member's orders and every state of
+  coaching's first page: 1,429 the same; 116 with the bottom bar a shade
+  off at the foot of a whole-page picture, a spinner at another point of
+  its turn or a few pixels of a picture; and twelve a coach's row and «Цаг
+  солих», which open the app's own screens now. And the rule and the three
+  models went through a coach's record, their times and programs, a
+  member's lessons and the requests kept for them with one place wrong —
+  three stand-in clubs, then the three presses against a stand-in —
+  521,353 readings: none stopped, none ran without an end. That pass found
+  three things in the new rule, each set right and held by a test since: a
+  series from a time on the calendar's last day listed weeks that have no
+  day; a request for an open time kept with half a millisecond was
+  answered with another moment than it wrote; and an open time at the
+  lesson's own moment, kept under another key, could be moved to where V1
+  refuses it. **Not seen on a phone; no real time was read, and no lesson
+  booked or moved.**
+
+## 2026-12-10 (V2: coaching's first page, 16)
+
+«Дасгалжуулагч» on the club hub, and a lesson's notice, open coaching in
+the V2 app now (`/club/coaching`, under the «Клуб» tab): the lessons the
+member has booked that are still to come, the programs they asked to
+join, the programs on offer, and the coaches with the next time each has
+open — read live, and only while the screen is looked at. Until now both
+led to V1's page. **Three things on it write, and each is real**:
+«Цуцлах» cancels a lesson — the time opens again and the coach is sent a
+notice — «Хүсэлтээ буцаах» takes back a request to move a lesson, and
+«Жагсаалтаас хасах» takes a lesson whose time the coach withdrew off the
+member's list. No real lesson was read or cancelled while it was built.
+It is the first of three steps: a coach's own page with the times to
+book, «Цаг солих» and a program's page still open V1's pages.
+
+- **`packages/core/src/member-coaching.js`, new** — what V1's page does
+  around the arithmetic of `coaching.js` and `coaching-programs.js`
+  (`src/coaching-page.js`: `renderHome`; `src/coaching-program-page.js`:
+  `programCardHTML`; `src/app.js`: `coachNotify`; the coaching writes of
+  `src/store.js`), apart from any screen: the coaches, a coach's times, a
+  member's lessons and programs as far as each can be read
+  (`soundCoaches`, `soundSlots`, `soundLessons`, `soundPrograms`,
+  `wantedStart`), what a page has to read once it has the four lists
+  (`hubNeeds`), the page itself (`coachingHub`), a program's price line
+  (`programPrice`), the key a read of a coach's times starts from
+  (`slotsFrom`), the notice a coach is sent (`coachNotice`) and the three
+  changes (`cancelLesson`, `takeBackRequest`, `dropLesson`). **V1's pages
+  and store are not rewired** and behave as before.
+- **`scripts/test-member-coaching.mjs`, new**, 36 tests, in `test:mp`: it
+  keeps V1's own lines as they stood on 2026-12-10 and holds the shared
+  file to them — which lessons a member is shown and what can be done
+  about each, the programs asked for and on offer, the coaches and the
+  order they come in, a program's price line, a coach's prices, the three
+  writes and the notice — and then shows each place where the file parts
+  from V1. Its first test reads V1's four files and fails when one of
+  those lines is no longer in them; another holds the lengths the file
+  cuts a word to against those `database.rules.json` names.
+- **Where the shared rule parts from V1's page, on purpose** (the head of
+  the file names the seven): a record is read as far as it can be, and
+  taken in only under a key that can stand in an address; a lesson that
+  names no coach or no time that can be found is shown as withdrawn, to
+  be taken off the list; so many are listed and no more — sixty coaches,
+  a hundred lessons, sixty programs in each list, two thousand times of
+  one coach; a time that began more than an hour ago is not read; every
+  order V1 leaves to the database is set; a program the member's list
+  names twice is listed once; and a change is checked before it is sent —
+  nothing is written for a lesson the page did not offer the change for,
+  and a cancel is not sent once the twelve hours have come by the clock
+  handed in.
+- **In the app** (`apps/mobile`): `src/coaching/coaching-model.ts`, new —
+  what the page still has to read, its rows and its words, the question
+  before a cancel and the notice's line, worked out from what was read,
+  the member and the clock alone; 27 tests. `use-coaching.ts`, new — the
+  four lists, then a reading of its own for each coach's times, each
+  lesson's request and each number wanted, kept while it is asked for and
+  the screen is looked at. `coaching-screen.tsx` and `coaching-parts.tsx`,
+  new — the screen, a lesson's card, a program's row and a coach's.
+  `src/data/coaching.ts`, new — the reads, and the one write;
+  `src/data/coaching-changes.ts`, new — the three changes, one at a time
+  and none with no connection. `src/data/members.ts`: the records a page
+  cannot be drawn without (`loadMembersSurely`) and a coach's number, read
+  by itself (`loadCoachPhone`). `src/data/web.ts`: the phone's own dialler
+  (`openDialler`). `src/i18n/dates.ts`: a moment said whole
+  (`dayAndHour`) and a day in the fewest letters, with its year when it
+  is more than half a year off (`briefMoment`).
+  `src/app/(tabs)/club/coaching/index.tsx`, new — the route.
+  `src/ui/kit.tsx`: the line of parts that breaks only between them
+  (`DotLine`) can stand in a row that is read out as one piece (`quiet`),
+  and sets its parts a space of their own size apart (`spaceOf`) — 3.5 px
+  at the match pages' size, as before. Thirty-seven new words in both
+  languages.
+- **The ways to it**: the hub's «Дасгалжуулагч» row
+  (`src/app/(tabs)/club/index.tsx`; `CLUB_PAGES` in
+  `src/club/club-model.ts` no longer names V1's coaching), and a notice
+  that names coaching's first page, to the letter
+  (`src/notices/notices-model.ts`: a row's target `coaching`;
+  `src/app/(tabs)/account/notices.tsx`). A notice that names a page under
+  it — a coach's desk — still opens V1's.
+- **The app's own choices** (each is in `apps/mobile/README.md`,
+  «Coaching (16)», with the rest): the page is drawn when everything it
+  needs is there, and a read that is refused is said, with a way to ask
+  again; a coach's times are read from an hour back, by the database's
+  clock; a coach is named as the app's lists name a member; a coach's
+  place has a line of its own and the price line is always there; a
+  coach's number is asked for by itself, only while a lesson of theirs is
+  too late to cancel, and pressing it opens the phone's dialler; the
+  cancel is asked about with which lesson it is and what cancelling does;
+  the twelve hours are counted on the database's clock, at the press too;
+  one change at a time, none with no connection, and the page stands
+  still while one is on its way; a refusal is said under the lesson it
+  was asked of; the notice a coach is sent says the day whole
+  («Тэмүүлэн Бат · 5-р сарын 18 · Даваа 10:00»), where V1 writes
+  «Маргааш»; and on a narrow phone no fact of a row is cut short — a
+  line of facts goes on to a next line between two of them, the next
+  open time goes under its first words with its «+5» — while a name, a
+  program's title and a coach's place end in «…» past their second line.
+- **Not in it**: booking a time, moving a lesson, a coach's own page, a
+  program's page with joining and leaving, a coach's desk — V1's pages
+  still. The questions for the owner are in `TASKS.md` («V2, coaching's
+  first page»), and what was found in V1's page on the way in «V1
+  coaching, found while V2's first page was built».
+- **Checked**: `npm run test:mp` (1401 tests) and the app's `npm test`
+  (739), `tsc`, lint, V1's build and the Android bundle. Lines of the
+  rule changed on purpose, one at a time: the tests caught 229 of 229,
+  and eleven more changes were shown to give the same answers; of the
+  app's model, with the two date functions and the notice's target, 211
+  of 211, and one more the same. Driven in a browser with stand-in data
+  only: thirteen sets of coaching and reads that fail, never answer or
+  answer late; 104 states at 390, 360 and 320 points wide, in Mongolian
+  and English, 1,392 pictures, the three widths agreeing state by state
+  on every word, every address, every read and every write. Before and
+  after, 1,097 pictures of the screens around it — the hub, a game's
+  page, the wizard, Account, the notices, the lists, the food menu, the
+  checkout and the member's orders — and of the match pages, whose lines
+  the same part draws: 981 the same; 104 with the bottom bar a shade off
+  at the foot of a whole-page picture, a spinner at another point of its
+  turn or a few pixels of a picture; and twelve the hub's row and the
+  notice, which open the app's page now. And the rule and the screen's
+  model went through coaching with one place wrong — three stand-in
+  clubs, each place of a coach, a time, a lesson, a request, a program
+  and a member replaced by what it should not hold, then the three
+  changes against a stand-in — 704,676 readings: none stopped, none ran
+  without an end. **Not seen on a phone; no real lesson was read, and
+  none cancelled.**
+
+## 2026-12-09 (V2: the member's orders, 15)
+
+«Миний захиалга» on the club hub, and on the checkout once an order is
+taken, opens the member's food orders in the V2 app now (`/club/orders`,
+under the «Клуб» tab): each order still on its way as a card on yellow —
+its four steps, when it was made, where the food is brought and when it is
+wanted, its dishes and what they come to — and the others as rows under
+«Түүх»; and «Дэлгэрэнгүй» or a row opens an order's own page
+(`/club/orders/[id]`). Until now both led to V1's pages. **Nothing is
+written by either screen**: the orders, and the restaurant's tables where
+an order names one, are only read, and only while a screen is looked at.
+No real order or table was read while it was built.
+
+- **`packages/core/src/member-orders.js`, new** — what V1's two pages do
+  (`src/app.js`: `renderMyOrders`, `orderStatusChip`, `renderOrderDetail`),
+  with the lines of V1's store they go through (`onOrdersChanged`,
+  `onOrderChanged`), apart from any screen: an order as far as it can be
+  read (`soundOrder`), the member's own among what was read and their
+  order (`memberOrders`, `memberOrder`), where an order stands and its
+  four steps (`orderStage`, `orderTrack`), how many dishes it is
+  (`orderPieces`), whether it is still on its way (`isOnWay`,
+  `splitOrders`), the moment a key and a kept time name (`keyMoment`,
+  `orderKeyFrom`, `pickupMoment`), and how far back a read reaches
+  (`ORDER_READS`, `widerRead`, `readReach`). **V1's pages and store are
+  not rewired** and behave as before.
+- **`scripts/test-member-orders.mjs`, new**, 37 tests, in `test:mp`: it
+  keeps V1's own lines as they stood on 2026-12-09 and holds the shared
+  file to them — whose an order is, the newest first, the three words for
+  where an order stands, the four steps, where the food is brought, a
+  line and the list's one line of dishes — and then shows each place
+  where the file parts from V1. Its first test reads V1's two files and
+  fails when one of those lines is no longer in them.
+- **Where the shared rule parts from V1's pages, on purpose** (the head of
+  the file names the seven): an order is known by the key it is kept
+  under; an order is read as far as it can be — a line with no name is
+  still a line, a count that is none reads as one, a total that is no
+  amount is not shown as nought; of two orders made the same moment the
+  later key comes first; a time the food was asked for is read only where
+  it is one; an order is «on its way» — with the kitchen, or waiting to be
+  paid for — for twelve hours after it was made, or after the time it was
+  asked for where that is later, and history after that; an order's page
+  is the member's own order's; and the orders are read from the newest
+  back, five hundred at first and twice as many each time earlier ones
+  are asked for, to eight thousand.
+- **In the app** (`apps/mobile`): `src/club/orders-model.ts`, new —
+  everything the two screens show, worked out from what was read, the
+  member, the tables and the clock alone; 22 tests.
+  `src/club/orders-screen.tsx`, new — the list; `order-screen.tsx`, new —
+  an order's page; `order-parts.tsx`, new — an order's card and a row of
+  the history. `src/data/orders.ts`, new — the three reads of `orders/`:
+  the newest so many, the last hours' (moved here from `data/club.ts`),
+  and one by its key. `src/app/(tabs)/club/`: the tab is a stack of its
+  own now — `_layout.tsx`, new; `index.tsx`, the hub (`club.tsx` until
+  now); `orders/index.tsx` and `orders/[id].tsx`, new. `src/i18n/dates.ts`:
+  the day of a moment in words (`plainDay`), which `clockOrDay` now goes
+  through. Twenty-one new words in both languages.
+- **The pages that lead to it**: the hub's «Миний захиалга» row and the
+  checkout's «Миний захиалга» (`src/food/checkout-screen.tsx`) open the
+  list — where the order on its way is the card on top — instead of that
+  order's page in V1 (`CLUB_PAGES` in `src/club/club-model.ts` no longer
+  names V1's orders).
+- **The hub's order row goes by the same rule** (`myOrder` in
+  `src/club/club-model.ts`, on `memberOrders` and `splitOrders`): what is
+  «on its way» is said once, for the row and the list alike. The hub now
+  reads sixty hours back, where it read twelve — as far back as an order
+  made in the app can still be on its way, since one asked for tomorrow
+  evening is on its way until the morning after — and an order asked for
+  a later time stays on the row until twelve hours after that time.
+- **The app's own choices** (each is in `apps/mobile/README.md`, «The
+  member's orders (15)», with the rest): the orders on their way stand
+  apart as cards, as the design draws them, and several are a card each;
+  a read that comes back full says from which day it shows and offers
+  «Өмнөх захиалгууд»; «Танд захиалга алга байна» is said only when every
+  order was read; the moment an order was made and the time the food is
+  wanted are said in words («Өнөөдөр · 12:40», «Маргааш · 07:30»); the
+  table is named where the restaurant's tables still have it; an order's
+  page says how it is paid for; an address that names no key, a key that
+  keeps no order and an order somebody else made all read «Захиалга
+  олдсонгүй.»; back from an order's page leads to the list, and from the
+  list to the hub.
+- **Not in it**: cancelling an order and ordering the same again (neither
+  is in V1); the game an order was made for; paying a waiting order by
+  QPay. The questions for the owner are in `TASKS.md` («V2, the member's
+  orders»), and what was found in V1's pages on the way in «V1 food
+  orders, found while V2's were built».
+- **Checked**: `npm run test:mp` (1365 tests) and the app's `npm test`
+  (709), `tsc`, lint, V1's build and the Android bundle. Lines of the rule
+  changed on purpose, one at a time: the tests caught 166 of 166, and nine
+  more changes were shown to give the same answers; of the app's model,
+  149 of 149. In a browser with stand-in data: sixteen sets of stand-in
+  orders and reads that fail, never answer or answer late, 121 states at
+  390, 360 and 320 points wide in both languages, 726 pictures; the three
+  widths agree state by state on every word, every address and every read;
+  no page of V1 was opened and nothing was written but by the checkout's
+  own runs. Before and after, 783 pictures of the food menu, the checkout
+  and the screens around them: 705 the same, 72 a spinner's turn or a few
+  pixels of a picture, and six the step's own change — the checkout's
+  «Миний захиалга», which opens the app's list now. And the rule and the
+  screens' model went through orders with one place wrong, as the member
+  and as another: 485,016 readings: none stopped, none ran without an end.
+  **Not seen on a phone; no real order was read.**
+
+## 2026-12-09 (V2: the food menu and the checkout, 14, 14b)
+
+«Хоолны цэс» on the club hub and «Хоол захиалах» on a game's page open
+the restaurant's menu in the V2 app now (`/menu`), and «Захиалах» there
+the step that sends the order (`/checkout`): the menu read live — its
+categories, a search through every dish, each dish with its picture, its
+names and its price, the cart along the bottom edge, and the game the food
+is for — and then the cart read back, who the order is for, where the food
+is brought and when, and the order as it was taken. Until now the two
+buttons led to V1's pages. **«Захиалах» writes a real order**: one record
+where V1's store saves one, paid at the clubhouse, so the kitchen's screen
+and its tray app have it at once and the day's count takes it in. Nothing
+else is written, and nothing before that press. No real menu, table or
+order was read or written while it was built.
+
+- **`packages/core/src/food-order.js`, new** — what V1's two pages do
+  (`src/app.js`: `renderFoodOrder`, `renderCheckout`), with the lines of
+  V1's store they go through (`loadMenu`, `loadTables`, `createOrder`),
+  apart from any screen: the menu and the tables as far as they can be
+  read (`soundMenu`, `soundTables`), the menu's order and its categories
+  (`menuDishes`, `menuCategories`), what a list shows and what a search
+  finds (`menuList`), a dish's words by language and whether it is served
+  today (`dishWords`, `servedOn`), the cart (`cartAdd`, `cartTake`,
+  `cartQty`, `cartLines`), the games an order can be for (`orderGames`),
+  the times that can be asked for (`pickupDays`, `pickupStamp`), who the
+  order is for and what stands in its way (`customerOf`, `orderProblem`),
+  and the order's key and its record (`newOrderId`, `newOrder`). **V1's
+  pages and store are not rewired** and behave as before.
+- **`scripts/test-food-order.mjs`, new**, 33 tests, in `test:mp`: it keeps
+  V1's own lines as they stood on 2026-12-09 and holds the shared file to
+  them — the menu's order, the categories, the search, a dish's words,
+  the cart's count and total, the checks before an order, the order's
+  record and its key — and then shows each place where the file parts
+  from V1, with what V1 does there. Its first test reads V1's two files
+  and fails when one of those lines is no longer in them.
+- **Where the shared rule parts from V1's pages, on purpose** (the head of
+  the file names the twelve): a dish and a table are known by the key
+  they are kept under; a dish with no name, or with no price that is a
+  whole number of tögrög above nought, is not on the menu; a dish's second
+  name is shown only where it says something else; what is typed into the
+  search is trimmed; one dish is ordered 99 times at most; a dish that
+  can no longer be had is left out of the order and of its total; the
+  name, the phone number and the note are kept to a length; a time is
+  asked for today or tomorrow, on a ten minutes' mark that has not gone
+  by; with no table on record a table is not offered; the member's games
+  stand in the order of their start; every dish is asked for by naming no
+  category; and a menu has sixty categories at most.
+- **In the app** (`apps/mobile`): `src/food/food-model.ts`, new —
+  everything the two screens show, worked out from the menu, the tables,
+  the cart, the form and the time alone; 29 tests. `src/food/cart-store.ts`,
+  new — the cart the two screens share, one member's, kept in the app's
+  memory; 13 tests; `use-cart.ts`, new. `src/food/menu-screen.tsx`, new —
+  the menu; `checkout-screen.tsx`, new — the step that sends the order
+  and reads it back; `food-parts.tsx`, new — the head, the row of
+  categories, a dish's row, the cart's bar and the cart read back;
+  `food-sheets.tsx`, new — the table to choose and the time to choose.
+  `src/data/food.ts`, new — the menu and the tables, read for as long as
+  a screen is open, and the order's one write. `src/app/menu.tsx`,
+  `src/app/checkout.tsx`, new — the routes, over the tabs.
+  `src/create/parts.tsx`: a choice that says words takes a second line
+  before it is cut short, and is set as words are (`Choice` with
+  `words`); the main button's sum takes a second line too (`MainButton`
+  with `sum`); and the side button can be given its width (`SideButton`
+  with `width`). Forty-four new words in both languages.
+- **The pages that lead to it**: `src/app/(tabs)/club.tsx` — «Хоолны цэс»
+  opens the app's menu (`CLUB_PAGES` in `src/club/club-model.ts` no longer
+  names V1's); `src/app/(tabs)/play/[id].tsx` — «Хоол захиалах» opens it
+  with the game named. `src/app/_layout.tsx`: the two routes.
+- **«Clubhouse-д төлөх» on two screens built earlier**: the payment
+  choice on the step before joining a booked tee time
+  (`src/app/join/[id].tsx`) and on the wizard's last step
+  (`src/create/steps.tsx`) is a choice that says words now. A choice's
+  label was set with figures of one width, which draws a hyphen as wide
+  as a figure — «Clubhouse - д»; it reads as one word now, there as on
+  the checkout. Nothing else on the two screens changed.
+- **The app's own choices** (each is in `apps/mobile/README.md`, «The
+  food menu and the checkout (14, 14b)», with the rest): the menu and the
+  tables are read for as long as the screens are open, so a dish switched
+  off goes from the list at once, and stays on its line of the cart, in
+  grey, out of the count and the total; the game the food is for is a
+  field, with the game whose page the menu was opened from chosen first;
+  a dish that names no category stands under «Бусад»; a table and a time
+  are chosen in a panel over the step; a time that went by while the step
+  stood open is asked for again; a phone with no connection sends
+  nothing, and says so; an order has one key, made at the first press and
+  kept; a slow order says that it is slow, and that leaving does not take
+  it back; the order is read back on the step itself, and «Хаах» leads to
+  where the menu was opened from; «QPay» is drawn and cannot be chosen,
+  as it is switched off in V1; the checkout says in its own words that
+  the menu and the tables could not be read; a dish's name takes up to
+  three lines, and a category's is cut short where it is longer than a
+  narrow phone shows whole; and what the cart comes to is never cut
+  short.
+- **Not in it**: paying by QPay; an order's own page and the member's
+  orders, which are still V1's (15); the Korean names, which are searched
+  and not shown. The questions for the owner are in `TASKS.md` («V2, the
+  food menu and the checkout»), and what was found in V1's pages on the
+  way in «V1 food ordering, found while V2's was built».
+- **Checked**: `npm run test:mp` (1328 tests) and the app's `npm test`
+  (683), `tsc`, lint, V1's build and the Android bundle. Lines of the rule
+  changed on purpose, one at a time: the tests caught 286 of 286; of the
+  app's model and the cart's store 194 of 194. In a browser with stand-in
+  data: the 126 dishes the repository's seed script lists (read out of it
+  as text; the script was not run) and menus made for this, ninety-five
+  states at 390, 360 and 320 points wide in both languages, 570 pictures,
+  looked at one by one; what each press wrote was read back from the
+  stand-in (one order a press; the same key after a refusal; nothing with
+  no connection; the game named when the menu was opened from a game's
+  page). The screens this step did not set out to change were pictured
+  before and after, 165 pictures: 156 the same, nine with the hyphen of
+  «Clubhouse-д төлөх» on the join step and on the wizard's last step. With
+  the step's last change in, the 570 were pictured again: 444 the same, 57
+  with a spinner caught at another turn or a few pixels of drawing, 69
+  where something was put right after the first look; and the rule and the
+  screens' model went through records with one place wrong: four stand-in
+  menus and their tables, read on a working day and on a Saturday in both
+  languages, 444,280 readings: none stopped, none ran without an end.
+  **Not seen on a phone; no real order was sent.**
+
+## 2026-12-09 (V2: a match's score entry, 11)
+
+«Оноо оруулах» on the pages of a match-play tournament opens score entry
+in the V2 app now (`/match-score/[id]`): a match's holes, entered by its
+players — which side took each, or that it was halved — with the two sides
+and how the match stands, the changes that wait for the consent of whoever
+entered a hole, the holes to step back to and correct, the last hole taken
+away, the match stopped for a while, and a cup's score along the bottom
+edge with the other matches behind it. Until now the button led to V1's
+scorer. **What the screen writes is real**: a hole's result with who
+entered it, a request and its answer, a match stopped, a line of the log
+of who entered what and — from an admin's phone — when the tournament was
+last changed, each where V1's store writes it; and the phone's entry in
+the club's list of devices. **The hole that decides a match has its result
+sent by the server to every member who asked for the tournament's
+notices.** No real tournament was read or written while it was built, and
+no real phone was listed.
+
+- **`packages/core/src/match-score.js`, new** — what V1's scorer does
+  (`src/matchplay-score.js`: `renderScorerPage`), with the lines of V1's
+  store it writes through, apart from any screen: who may come to enter a
+  match in a tournament at all (`scoresMatches`); everything the screen
+  reads (`matchScoreEntry`: who may enter the match and from when, the
+  hole it is on and the holes that may be opened, the strokes a side
+  receives, the requests that wait and what the reader may do with each);
+  what a tap on one of the three results writes (`tapHole`), what «undo»
+  takes away (`undoHole`), an answer to a request (`answerRequest`), a
+  request taken back (`withdrawRequest`), a match stopped or taken up
+  again (`pauseMatch`); and the places a step takes in the database, with
+  its line for the log (`matchWrites`). Who is up, when a match is over,
+  the wait for a tee time and whose consent a change asks stay
+  `matchplay.js`'s, which V1 reads too. **V1's page and store are not
+  rewired** and behave as before.
+- **`scripts/test-match-score.mjs`, new**, 23 tests, in `test:mp`: it runs
+  V1's page and V1's store as they are, reads back what the page drew and
+  what a tap left in the record, and holds the shared file to both — for
+  every stand-in tournament, every reader and several moments — and then
+  shows each place where the file parts from V1, with what V1 does there.
+  For that it has **`scripts/stand-in-firebase.mjs`, new** — a database
+  kept in the test's own process, answering what V1's store asks of the
+  three Firebase packages as the database and the SDK answer it (what a
+  null takes away, a list handed back as a list, the order of keys, a
+  listener told before a promise settles, what the SDK throws on) — and
+  **`scripts/stand-in-firebase-hooks.mjs`, new**, which puts it in their
+  place and lets no other part of Firebase be loaded in that process.
+  V1's store is built with the club's real settings: the test starts it
+  only once it has seen that the stand-in is what answers, and stops
+  otherwise. Nothing leaves the process.
+- **Where the shared rule parts from V1's page, on purpose** (the head of
+  the file names each): a tap names the hole it is for, and is taken only
+  while that hole is still one to enter; «undo», an answer, a taking back
+  and a stop name what they were made on in the same way; a tap that
+  would change nothing writes nothing; a hole is opened only as far as
+  the match goes; a request is approved only where its change could be
+  entered now; whoever asked for a change can take the request back; a
+  request is its member's own only where there is a member; what a record
+  should not hold is read past; only a match-play tournament's match is
+  entered; and the places of a step go in together.
+- **`packages/core/src/match-record.js`**: who entered each hole and the
+  changes that wait are read soundly too (`holeMeta`, `pending`) — an
+  entry that names nobody says nothing, and a request that asks for none
+  of the four things one can ask (`REQUESTS`) is no request.
+  `scripts/test-match-record.mjs`, 14 tests now.
+  `packages/core/src/tournament-match.js` hands on the tournament as it is
+  read (`mcRead`) and a match out of that reading (`mcMatchIn`), so that
+  score entry reads the record once.
+- **In the app** (`apps/mobile`): `src/score/match-score-model.ts`, new —
+  everything the screen shows and what a press writes, worked out from
+  the record, the member and the time alone; 25 tests.
+  `src/score/match-score-screen.tsx`, new — the screen;
+  `match-parts.tsx`, new — the band of a request, the strip of holes, the
+  three keys, «undo» and the stop; `match-sheets.tsx`, new — the hole
+  picker and the other matches; `use-rest.ts`, new — the keys' rest after
+  what they act on has changed. `src/data/match-scores.ts`, new — the
+  writes: the places of a step in one write, then the line for the log.
+  `src/app/match-score/[id].tsx`, new — the route, over the tabs.
+  `src/play/match-standing.tsx`, new — the two sides and the standing
+  between them, taken out of the match's page so that both screens draw
+  them with one piece (`Standing`, `SideMark`); the pale side's mark has a
+  line round it now, as the design draws it, on the match's page as well.
+  `src/play/match-model.ts` hands on what both screens read (`scoreOf`,
+  `MatchScore`, `lettersOf`, `sideName`, `legendOf`, `titleOf`, `MARK_KEY`,
+  `matchesN`); a match's way to score entry is the app's own route
+  (`matchScoreRoute`; `matchScorePath`, the way to V1's scorer, is gone).
+  `src/score/parts.tsx`: the band about what is not sent yet takes a
+  screen's own words (`SaveNote`). `src/ui/icons.tsx`: five marks
+  (`EvenIcon`, `UndoIcon`, `PauseIcon`, `ResumeIcon`, `WaitIcon`).
+  Twenty-seven new words in both languages.
+- **The pages that lead to it**: `src/play/match-view.tsx`,
+  `match-screen.tsx` — «Оноо оруулах» over the Match Center, on «Хуваарь»
+  and on a match's page opens the app's screen; a row of the other
+  matches can be drawn to read only (`MatchLine` with no `onOpen`).
+  `src/play/tournament-model.ts`, `tournament-screen.tsx` — opening a
+  match-play tournament's page lists the phone for whoever may come to
+  enter a match there (`mayScore`, by `scoresMatches`), as a stroke-play
+  tournament's does for its players.
+- **A match kept under any key has its «Оноо оруулах».** A match's key is
+  only compared with the keys the record has; while the button led to
+  V1's scorer, a match whose key an address of V1's could not carry had
+  none.
+- **The app's own choices** (each is in `apps/mobile/README.md`, «A
+  match's score entry (11)», with the rest): one step at a time, with no
+  connection as well; the keys rest for eight tenths of a second after
+  what they act on has changed; the head says the match's own tee time; a
+  hole with a change waiting keeps its result on the strip; the holes
+  wear the two teams' own letters; the handicaps stand under the sides'
+  names; «САМБАР» stands along the bottom edge with the other matches
+  behind it; a playoff past its own holes has no count in the head; a
+  side's long name is set a size down on its key, and the other side's
+  with it; when the tournament was last changed is asked of the database
+  from an admin's phone only; and the keys wait until the phone is known
+  to be listed.
+- **Not in it**: the hole's map; a way into a decided match, which V1 has
+  not either; V1's «Эрх хүсэх» for a phone that could not list itself.
+  The questions for the owner are in `TASKS.md` («V2, a match's score
+  entry»), and what was found in V1's scorer on the way in «V1 match
+  scorer, found while V2's was built».
+- **Checked**: `npm run test:mp` (1295 tests) and the app's `npm test`
+  (641), `tsc`, lint, V1's build and the Android bundle. Lines of the
+  rule changed on purpose, one at a time: the tests caught 193 of 193; of
+  the record's reading 27 of 27; of the app's model 189 of 192, the three
+  left changing nothing that can be seen (a request is never both the
+  reader's to answer and to take back; on an open page a hole on the
+  screen and keys to enter it are one condition; a list's key). In a
+  browser with stand-in data: thirteen tournaments, sixty states at 390,
+  360 and 320 points wide in both languages, 360 pictures; the rest and
+  the one step at a time by a script with the page's clock held still;
+  the ways in pressed on the Match Center, on «Хуваарь» and on a match's
+  page. The screens this step did not set out to change were pictured
+  before and after, 640 pictures: 568 the same, 68 with the line round the
+  pale side's mark on a match's page, four with a spinner caught at
+  another turn; what those pages said and wrote was the same but for the
+  phone's listing on a match-play tournament's page. With the step's last
+  change in, the sixty states were pictured again at 390 points (59 the
+  same, one with a spinner caught at another turn), and the rule and the
+  screen's model went through the records with one place wrong: eleven
+  stand-in tournaments, each read as a player, a member outside the field
+  and an admin, 435,765 readings: none stopped, none ran without an end.
+  **Not seen on a phone.**
+
+## 2026-12-09 (V2: a tournament's score entry, 10)
+
+«Оноо оруулах» on the pages of a stroke-play tournament opens score entry
+in the V2 app now (`/tournament-score/[id]`): a flight's cards a hole at a
+time — «−», the strokes, «+» for each, with the card's live place on the
+board — or one card's, in a round that is not drawn for it; a Four-Ball's
+pairs, two teams read as a match, the strip of holes in the order the
+flight plays them, the leaders along the bottom edge with the whole board
+behind them, and the round's summary once every card is in. Until now the
+button led to V1's page. **What the screen writes is real**: a hole's
+strokes, a line of the log of who entered what and — from an admin's phone
+— when the tournament was last changed, each where V1's store writes it;
+and the phone's entry in the club's list of devices, which V1's site
+writes for a browser. No real tournament was read or written while it was
+built, and no real phone was listed.
+
+- **`packages/core/src/tournament-score.js`, new** — what V1's two pages
+  do (`src/strokeplay-score.js`: `renderSpGroupScorer`, `renderSpScorer`),
+  apart from any screen: where an ask for score entry leads — a flight, or
+  a card on its own (`tnScoreTarget`); everything the screen reads
+  (`tnScoreEntry`: who may mark which card, the holes in the order the
+  flight plays them and the hole it is on, each card's strokes, its live
+  place and the board's total, a Four-Ball pair's better ball, two teams
+  read as a match, the leaders and the whole board); what «+» and «−» make
+  of a hole (`tapStroke`); how long a flight has been out (`paceClock`);
+  and which places moved between two readings (`placeMoves`). Who may
+  mark a card, a flight's cards, the board and the match stay
+  `strokeplay.js`'s, and the stepper `game-card.js`'s, which V1 reads too.
+  `scripts/test-tournament-score.mjs`, new, 23 tests, runs V1's two pages
+  beside the file and holds the two to the same answer but for the
+  partings; it is in `test:mp`. **V1's pages are not rewired** and behave
+  as before.
+- **Where the shared rule parts from V1's pages, on purpose** (the head of
+  the file names each): a hole is stepped, never typed — on a card on its
+  own as well — and nothing past 15 is entered; the holes are stepped
+  through in the order the flight plays them, 18 leading on to 1; a flight
+  does not wait for a player who has left the tournament; strokes are
+  entered only on a card that is somebody's — a player's own ball, or a
+  team's one ball; a team's members are the ones the roster holds; only a
+  flight the «Флайтууд» tab shows is entered, in a round the tournament
+  has; and a flight no card stands in has nothing to enter.
+- **`packages/core/src/device-access.js`, new** — when a device's entry in
+  the club's list stands and what is written where it does not, the role
+  a member's device is listed with, and how a write the database refused
+  is told from one that only failed: the rule of V1's store
+  (`src/store.js`: `deviceRoleFor`, `ensureDeviceAccess`,
+  `isPermissionDenied`), which is not rewired to it.
+  `scripts/test-device-register.mjs`, new, 7 tests, holds the file to V1's
+  lines; it is in `test:mp`. It parts from them in one place: a role the
+  ladder does not have ranks under every one it has.
+  `packages/core/src/tournament-card.js` hands on a team's members
+  (`membersOf`, as it was).
+- **In the app** (`apps/mobile`): `src/score/tournament-score-model.ts`,
+  new — everything the screen shows and what a tap writes, worked out
+  from the record, the member, the time and the screen's width alone; 22
+  tests. `src/score/tournament-score-screen.tsx`, new — the screen;
+  `tournament-parts.tsx` and `tournament-sheets.tsx`, new — the band with
+  the tee time, a card's row with its place, the pairs, the match, what is
+  said of the phone's listing, and the sheets for the whole board and the
+  round's summary (the strip of holes, the hole picker, the lines about
+  saving and the strip along the edge are a game's score entry's:
+  `parts.tsx` hands the strip on as `EdgeStrip`); `use-place-moves.ts`,
+  new — for how long a place that moved says so; `use-device.ts`, new —
+  whether the phone is known to be listed.
+  `src/data/tournament-scores.ts`, new — the writes;
+  `src/data/listed-device.ts`, new — the steps that get a phone into the
+  list, apart from the database and the phone's storage, with 18 tests,
+  and `src/data/device.ts`, new, which gives them both.
+  `src/app/tournament-score/[id].tsx`, new — the route, over the tabs, and
+  with it `tournament-flight/[id].tsx` and `tournament-card/[id].tsx`: a
+  flight's page and a card as score entry opens them, so that «back» leads
+  to the hole being entered. `src/play/use-tournament.ts` gives a page
+  that writes the record as the database last gave it
+  (`useLiveTournament`), so that a tap is counted on from a stroke another
+  phone entered a moment ago.
+- **The pages that lead to it**: `src/play/tournament-model.ts` — the
+  member's «Оноо оруулах» and a flight's on «Хуваарь» carry the way to the
+  app's screen (`scoreRoute`, `scoreAsk`; `flightPath` and `scorePath`,
+  the ways to V1's two pages, are gone), and `mayScore` says for whom
+  opening the page lists the phone; `flights-model.ts`,
+  `player-card-model.ts` — a flight's button and a card's lead there too,
+  and a flight's page has «Хэвлэх / PDF» now, V1's sheet to print;
+  `tournament-screen.tsx`, `flights-view.tsx`,
+  `flight-screen.tsx`, `player-card-screen.tsx` — the buttons, and the two
+  pages drawn over the tabs as well; `match-model.ts`, `match-view.tsx` —
+  a match's way to V1's scorer keeps its own type (`MatchDoor`).
+  `src/play/results-model.ts`: a line of parts keeps the dot with the part
+  before it (`unbroken`), so no line begins with the dot — the results'
+  lines, and the strip under a game's score entry (`src/score/parts.tsx`),
+  which goes by the same rule now. `src/play/flight-card.tsx`: the row at
+  a flight card's foot that leads to score entry is a row of the app's,
+  with a chevron (`FlightLink`); it was drawn as a link that leaves the
+  app. Fourteen new words in both languages.
+- **A card kept under any key can be entered.** A flight's key and a
+  card's are only compared with the keys the record has, so a card kept
+  under a key an address of V1's cannot carry has «Оноо оруулах» now; it
+  had none while the button led to V1's page.
+- **The whole board comes a hundred lines of a table at a time**
+  (`BOARD_LINES`), with «Цааш үзэх (n)» for the rest: V1's sheet draws
+  every line of the field at once.
+- **A flight's card is read from its own flight**
+  (`packages/core/src/tournament-flights.js`: `tnFlight`, `flightCard`).
+  It was looked for among the cards of every flight of every round each
+  time it was asked for. A flight's page could afford that; «Хуваарь»
+  could not once each flight on it asks for its way in: for an admin or a
+  marshal, on a field of 130, the tab took some 60 ms to work out on a
+  desktop where there is one round and 180 where there are three, at
+  every stroke that came in. It takes 5 now, and score entry's own
+  reading 1 ms where it took 2.7 (1.4 where it took 6.4, over three
+  rounds). The card is the same card — the tests
+  that hold it to the tab's and to V1's stand as they were — and three
+  new ones hold the reading to the flight asked for (`test-tournament-
+  flights.mjs`, 21 tests now; `test-tournament-score.mjs`; the app's
+  `tournament-model.test.ts`: twice the flights, twice the reading).
+- **The app's own choices** (each is in `apps/mobile/README.md`, «A
+  tournament's score entry (10)», with the rest): the screen never steps
+  on by itself; the row's figure is the round so far and the place carries
+  the board's total; a cup marks the place that heads the board; the
+  leaders stand along the bottom edge; «Тойргийн дүн» stands where V1 has
+  «✓ Дуусгах»; when the tournament was last changed is asked of the
+  database from an admin's phone only; the steppers wait until the phone
+  is known to be listed; a member of a team that plays one ball has no
+  «Оноо оруулах» before the round is drawn; a name takes a second line
+  before it is cut; and the phone is listed when a stroke-play
+  tournament's page is opened by a member who plays in it, an admin or a
+  marshal, and when score entry opens — V1 lists every signed-in browser
+  on every page.
+- **Not in it**: a match's score entry (11), which is still V1's page; the
+  hole's map; a typed figure; locking a card or a marker's confirmation;
+  the sheet to print. **A round entered here does not move V1's handicap
+  index**: V1's scorer turns a finished card into a record of the
+  member's rounds and works its index out again, and the app does neither
+  — the owner's decision of 2026-12-07 for a game's round, put to the
+  owner again for a tournament's. The questions for the owner are in
+  `TASKS.md` («V2, a tournament's score entry», «V1 tournament score
+  entry, found while V2's was built»).
+- **The tests held to account**: each rule and model was changed a line
+  at a time and the tests run against the change. The shared rule: 160
+  changes, every one caught. The device's rule: 35, every one caught. The
+  screen's model: 185, every one caught. The steps that list a phone: 48
+  of 49 caught, the doors on the tournament's pages 52 of 54, a flight's
+  own card 5 of 7 — the five left change nothing that can be seen.
+- **Checked**: `npm run test:mp` (1270 pass) and `npm run build` at the
+  root; in `apps/mobile` `npm test` (616 pass), `npx tsc --noEmit`, the
+  lint and the Android bundle. Driven in a browser with stand-in data
+  only, the database's part played by a stand-in that keeps what is
+  written to it: fifteen tournaments, 38 states at 390, 360 and 320
+  points wide in both languages, 228 pictures, beside the design; and the
+  screens this step did not set out to change pictured before and after,
+  602 pictures: 515 the same, 87 the rows this step changed but for one
+  with a few pixels of a letter's edge. With the step's last change in,
+  score entry was pictured again, 229 pictures — the same, but for a
+  spinner caught at another turn in 11 — and so were 406 of the screens
+  around it, the same. The rule and the screen's model then went through
+  the records with one place wrong as the rest do — eleven stand-in
+  tournaments, each read as a player, a member outside the field and an
+  admin, 424,215 readings: none stopped, none ran without an end. That
+  pass is what found an official's «Хуваарь» reading the whole draw again
+  for every flight, mended in this step. Not tried on a phone, and nothing
+  real was read or written: what a phone has to show first is at the end
+  of the README's section.
+- V1's pages are not touched; `package.json` gains the two new tests in
+  `test:mp`.
+
+## 2026-12-08 (V2: a tournament's results, 08)
+
+«Үр дүн» on a tournament's page opens the results in the V2 app now
+(`/play/results/[id]`): who won, or who leads while it is played; a
+board's tables with each round, the total and the strokes; the field's
+statistics; a cup's two teams and every session with its matches; a draw
+of singles' standings; the partners; and a button that shares the result
+in words. Until now the row led to V1's page, which the app's page still
+links to for the sheet to print, its QR code and the picture. The page
+only reads — the tournament's one record, which its page reads already.
+The club's real tournaments were not read while it was built.
+
+- **`packages/core/src/tournament-results.js`, new** — what V1's model
+  works out (`src/tournament-results.js`: `tnResultModel`), apart from any
+  screen: what kind of results a tournament has (`resultsKind`); a team
+  line's members (`lineMembers`); and the results themselves
+  (`tnResults`) — a board's lines in the order a table of results stands
+  in (those with a place, those who missed the cut, those who are out,
+  those with nothing in), who leads it or won it, and the field's
+  numbers; a cup's two teams, when it is over and who took it, and every
+  session with its matches; a draw's standings and who heads them. The
+  ranking stays the tournaments list's (`tnBoards`), a match the Match
+  Center's card, the points `matchplay.js`'s, which V1 reads too.
+  `scripts/test-tournament-results.mjs`, new, 29 tests, runs V1's model
+  beside the file and holds the two to the same answer but for the
+  partings; it is in `test:mp`. **V1's sheet is not rewired** and behaves
+  as before.
+- **Where the shared rule parts from V1's model, on purpose** (the head
+  of the file names each): which results a tournament has is the
+  tournaments list's choice, so match play with nothing drawn has the
+  board its record holds; a tournament still to come has no results; a
+  cup has a winner once it is over — the tournament closed, or every
+  point in — and until then a side is ahead; every point is in on the
+  cup's last day, with every ordinary match decided and no session
+  waiting for its draw, or once a playoff is drawn; the playoff's session
+  has no score; a session nobody is drawn in is left out; and a record is
+  read past what it should not hold.
+- **`packages/core/src/tournament-match.js`**: `mcCards`, every match as
+  the Match Center's card, for the results to lay out session by session;
+  one more test in `scripts/test-tournament-match.mjs` (36).
+  `scripts/test-tournament-record.mjs` hands the results' rules the
+  records with one place wrong that the other rules of the tournament
+  pages are handed.
+- **In the app** (`apps/mobile`): `src/play/results-model.ts`, new —
+  everything the page shows, worked out from the record, the member and
+  the screen's width alone: the header and the head, who won, each table
+  with its columns and how wide they are, the statistics, a cup's teams
+  and sessions, a draw's standings, what a page with nothing yet says,
+  and the words the results are shared by; 22 tests.
+  `src/play/results-screen.tsx`, new — the page;
+  `src/app/(tabs)/play/results/[id].tsx`, new — its route.
+  `src/play/tournament-model.ts`: the «Үр дүн» row carries the way to
+  the app's page (`resultsRoute`), says how far the results have got
+  (`resultsStage`: «2-р тойргийн байдлаар», and «Явагдаж байна» where
+  there is no round to count) and that they can be shared, where it said
+  «зураг болгож хуваалцах»; the sponsors are worked out by themselves
+  (`sponsorsOf`), for both pages; one more test.
+  `src/play/match-model.ts` hands the results a match's row and a
+  player's record (`rowOf`, `recordLine`, as they were).
+  `src/play/tournament-screen.tsx`, `src/play/match-view.tsx`: the row
+  opens the app's page, and no longer carries the mark of a link that
+  leaves the app. `src/ui/icons.tsx`: the cup beside who won.
+  `test/tournament-read.test.ts` hands the results' model the records
+  with one place wrong that it hands the other screens' models. Thirteen
+  new words in both languages.
+- **The app's own choices** (each is in `apps/mobile/README.md`, «The
+  results (08)», with the rest). The design's doing: the head without the
+  city; a table of the place, the name, the rounds, the total and the
+  strokes, with no handicap beside a name, no net column and no column
+  for the holes played; a dash for a line with no place, and «WD» or «DQ»
+  where its total would be; the statistics as four figures and a line for
+  each round finished. The screen's own: the rounds have columns while a
+  name keeps a hundred points beside them, and stand under the name
+  otherwise; only the rounds the field has got to are shown; how far
+  round a line is stands under its name; the strokes under a leader's
+  total wait until the leader is home; two level in first place are each
+  named with their own members; a board in points is headed
+  «Stableford»; a cup's and a draw of singles' results, which the design
+  does not draw, are laid out the same way; a cup with every point in
+  reads «Дууссан» before anybody closes the tournament; a table is shown
+  twenty lines at a time; the results are shared as a few lines and a
+  link, where V1 shares a picture.
+- **Not in it**: the results as a picture, the sheet to print and its QR
+  code, which are V1's page behind «Вебээр нээх»; a net reading of the
+  board; special prizes, which no record holds. The questions for the
+  owner are in `TASKS.md` («V2, a tournament's results», «V1 results
+  page, found while V2's was built» — V1's sheet names a cup's winner
+  from its first point, and calls a cup complete between two sessions).
+- **The tests held to account**: the shared rule was changed on purpose
+  in 133 places, one at a time, and a test failed for 132; the one left
+  looks for eagles and birdies on a course with no pars, where no hole is
+  marked as either. Of 213 such changes to the page's model every one made
+  a test fail, and of 29 to the changed parts of the tournament's model 28
+  — the one left cannot be told apart, a draw of singles having its row
+  only once it is over.
+- **Checked**: V1's suite (1239 tests) and build; the app's tests (571),
+  type check, lint from a scratch copy, the Android bundle; and the page
+  driven in a browser with the data layer replaced, beside the design, at
+  390, 360 and 320 points wide in Mongolian and at 390 and 320 in English,
+  as a member in the field, members who are not and an admin, on
+  forty-seven stand-in tournaments — twenty-nine ranked on a board,
+  fourteen cups, four draws of singles (`apps/mobile/README.md`, «The
+  results (08)», names them and what was pressed). The screens this step
+  left alone — the tournaments list, a board's page, the flights, a
+  flight's page, the Match Center, a match's page, the Scorecard — were
+  shot from the commit before and from this one, 328 pictures of each: the
+  same, but for the «Үр дүн» row (92 pictures: its second line, its mark,
+  and at 320 points what stands under it, twelve points higher where the
+  line no longer turns). The player's card, 96 pictures of each: the same.
+  (The bottom bar's edge comes out some ninety pixels different from one
+  shot to the next of the same build, and was not counted.) The results'
+  rules and the page's model went through the records with one place
+  wrong as the rest do, 141,405 of them: none stopped, none ran without an
+  end. Not tried on a phone.
+- V1's pages are not touched; `package.json` gains the new test in
+  `test:mp`.
+
+## 2026-12-08 (V2: a player's card in a tournament, 07)
+
+A line of a tournament's board, and a line of the totals on a flight's
+page, open a card in the V2 app now (`/play/card/[id]`): whose it is and
+where it stands, the round hole by hole as two tables of nine with the
+score running under them, the rounds to choose between, the card's
+statistics, and a button that shares it. Until now both lines led to V1's
+page. The card only reads — the tournament's one record, which its page
+reads already. The club's real tournaments were not read while it was
+built.
+
+- **`packages/core/src/tournament-card.js`, new** — what V1's page works
+  out in its own lines (`src/strokeplay-card.js`: `renderSpPlayerCard`,
+  `headerHTML`), apart from any screen: what kind of card a key of the
+  roster opens (`cardKind`); the card — the round it opens on, the line
+  the board gives it, the round hole by hole, the flight it stands in and
+  who may go on to enter its strokes (`tnCard`); and what its «Статистик»
+  tab counts (`tnCardStats`). What a card holds hole by hole and what its
+  numbers come to stays `strokeplay.js`'s (`spPlayerCard`,
+  `spPlayerStats`, `fourballRound`), which V1's card reads too.
+  `scripts/test-tournament-card.mjs`, new, 13 tests, runs V1's own lines
+  beside the file and holds the two to the same answer; it is in
+  `test:mp`. **V1's page is not rewired** and behaves as before.
+- **Where the shared rule parts from V1's lines, on purpose** (the head of
+  the file names each): a card is somebody's the roster itself holds; a
+  tournament that is not stroke play has no cards; a Four-Ball pair has a
+  card — its better ball hole by hole, with its two members, on whose own
+  cards the strokes are — where V1 opens an empty one under the pair's
+  place; a member of a team that plays one ball has none, the card being
+  the team's; a card has been played in a round once the round holds a
+  stroke; the flight a card leads on to is one the round's draw has; and
+  a round asked for that the tournament does not have is not asked for.
+- **`packages/core/src/tournament-page.js`**: `tnHashtags`, the hashtags a
+  shared result carries — V1's rule (`tnHashtag`, and `hashtagOf` on the
+  page of results), held to V1's line by one more test in
+  `scripts/test-tournament-page.mjs` (55). `scripts/test-tournament-record.mjs`
+  hands the card's rules and the hashtags the records with one place wrong
+  that the other rules of the tournament pages are handed.
+- **In the app** (`apps/mobile`): `src/play/player-card-model.ts`, new —
+  everything the card shows, worked out from the record and the member
+  alone: the head, the strip, the two nines, the sums, the members, the
+  rows that lead on, the statistics and the words it is shared by; 26
+  tests. `src/play/player-card-screen.tsx`, new — the page;
+  `src/app/(tabs)/play/card/[id].tsx`, new — its route.
+  `src/play/tournament-model.ts`: a line of the board carries the way to
+  its card, in the reading the board is in (`cardRoute`, `cardAsk`,
+  `cardPath`; `sheetPath` for the sheet to print); the row of «Мэдээлэл»
+  that leads to the website no longer names the players' cards — it names
+  a format's rules («Форматын дүрэм») where V1's page has them: a cup,
+  match play, a Scramble, a Four-Ball, a Foursome — and nothing for a
+  tournament of players each on their own ball, where V1's page holds no
+  more than the app's; three more tests.
+  `src/play/flights-model.ts`: a line of a flight's totals carries the
+  way to its card on the flight's round, a pair's better ball too.
+  `src/play/tournament-screen.tsx`, `src/play/flight-screen.tsx`: the
+  lines open the app's page. `src/play/card-grid.tsx`: a hole's mark is
+  handed on for the card's own tables. `test/tournament-read.test.ts`
+  hands the card's model the records with one place wrong that it hands
+  the other screens' models, and fails on a screen that says «null» as
+  well. Twenty new words in both languages; one that is no longer said
+  is gone.
+- **The app's own choices** (each is in `apps/mobile/README.md`, «The
+  player's card (07)», with the rest): the design's strip — the place, the
+  total, the round, the holes — with «NET» over a total read net, and no
+  cell for the round where a one-round tournament read gross would say the
+  total twice; two initials, a word's first letter or figure each; the
+  stroke indexes under the pars; «Оноо оруулах» under the card, which
+  opens V1's page until screen 10; the flight as a row that leads to the
+  flight's own page; «Миний үр дүн» on the member's own card and their
+  team's, «Хуваалцах» on anybody else's; a card shared as a few lines and
+  a link, where V1 shares a picture; the statistics' «Net» said only
+  where every round counted is finished; the statistics tab V1's, block
+  for block; «4-р флайт» where the design says «4-р групп». Kept from V1:
+  one who is out has their status where the place would be.
+- **Not in it**: entering strokes (10), the sheet to print and the results
+  (08), which are still V1's pages; the picture V1 shares; the hole's map.
+  The questions for the owner are in `TASKS.md` («V2, a player's card»,
+  «V1 player card, found while V2's was built» — its statistics' «Net»
+  counts the strokes of an unfinished round with the finished ones).
+- **`TASKS.md`**, also: what the web build tells a screen reader of a
+  control's state («V2 in a browser»). A phone is told through
+  `accessibilityState`; the web build carries `aria-selected` and the
+  like only, which a phone reads as well. The card's two tabs say it that
+  way; the earlier screens are as they were.
+- **The tests held to account**: the card's rule was changed on purpose in
+  105 places and the hashtags' in 12, one at a time, and a test failed
+  each time. Of 233 such changes to the card's model 232 made a test
+  fail; the one left shows the row of stroke indexes wherever a course has
+  pars, and each course the app holds has both. Ten more to the rule of
+  that row of «Мэдээлэл»: each made a test fail.
+- **Checked**: V1's suite (1209 tests) and build; the app's tests (548),
+  type check, lint from a scratch copy, the Android bundle; and the card
+  driven in a browser with the data layer replaced, beside the design, at
+  390, 360 and 320 points wide in Mongolian and at 390 and 320 in English,
+  as the member whose card it is, a member who is not in the field and an
+  admin, on three stand-in tournaments made for it and ten of the earlier
+  ones (`apps/mobile/README.md`, «The player's card (07)», names what was
+  pressed). The screens this step left alone — the tournaments list, a
+  board's page, the flights, a flight's page, the Match Center, a match's
+  page, the Scorecard — were shot from the commit before and from this
+  one, 328 pictures of each: the same, but for that row of «Мэдээлэл» (26
+  pictures). (The bottom bar's edge comes out some ninety pixels
+  different from one shot to the next of the same build, and was not
+  counted.) The card's rules and its model went through the records with
+  one place wrong as the rest do: none stopped, none ran without an end.
+  Not tried on a phone.
+- V1's pages are not touched; `package.json` gains the new test in
+  `test:mp`.
+
+## 2026-12-08 (V2 branch: Horizon Hills on main, carried into packages/core)
+
+`main` added a course the same day (the entry «Courses: Horizon Hills Golf
+& Country Club» below). On the V2 branch the course list lives in
+`packages/core/src/courses.js` and where a course is in
+`packages/core/src/weather.js`; `src/courses.js` and `src/weather.js` hand
+them on. So the course, its three spellings and its coordinates were
+carried over line for line when `main` was merged in: where that entry says
+`src/courses.js` or `src/weather.js`, read the file in `packages/core`.
+
+- The V2 app's forms offer what the list holds, so the course is on the
+  list when a game is made or edited there too, with its five tees; its
+  start time is agreed with the course, as Chinggis Khaan's is.
+  `apps/mobile/test/wizard-model.test.ts` and `test/edit-model.test.ts`
+  name the three courses.
+- `PROJECT_NOTES.md`: a course is added in `packages/core/src/`.
+- Checks: `npm run test:mp` 1195 pass; `npm run build` passes; in
+  `apps/mobile` `npm test` 519 pass, `tsc --noEmit` clean; the first and
+  the last step of making a game and the first of editing one looked at in
+  the browser with the three courses, at 320 and 390 wide.
+
+## 2026-12-08 (V2: a tournament is read soundly where the app takes it in)
+
+V2's rules for a tournament took its record as they found it. The app now
+reads every tournament in one place before any of its screens or rules sees
+it: a copy that holds only what a record is made of, with each place a rule
+reads held to its kind, and a place that holds something else read as
+though it were not there. A record that holds what it should comes back
+equal to what went in, but for the log of who entered what (`sp.audit`,
+`mp.audit`), which no screen reads and which is left out. V1 is not
+touched.
+
+- `packages/core/src/sound-copy.js` (new): `soundCopy(v)` — maps, lists,
+  words, finite numbers, yes-or-no and blanks; of a map its own entries
+  only, none under a name every object answers to; nothing nested deeper
+  than `MOST_DEEP` (40).
+- `packages/core/src/record-kinds.js` (new): what a number, a count, a
+  handicap and a label are (`numberOf`, `isCount`, `isWithin`, `isUpTo`,
+  `isHcp`, `isLabel`, `keep`), for the two readers below.
+- `packages/core/src/tournament-record.js` (new): `soundTournament(tn)` —
+  the copy, then the places the rules read: words as words; rounds, the
+  current round and the cut's round as counts up to `MOST_ROUNDS` (9); the
+  cut and the field up to `MOST_FIELD` (9,999); a par, a rating and a slope
+  above nought up to `MOST_RATING` (199); a card as strokes 1 …
+  `MOST_STROKES` (99) under the holes 1 … 18 of the rounds 1 … 9, as a map
+  or as the list the database makes of one; the roster, a round's flights,
+  a flight's players and a team's members (four at most) by key; a handicap
+  within `MOST_HCP` (99) of nought; a flight's number and a saved board's
+  totals within `MOST_NUMBER` (9,999); a saved line's rounds as a list, or
+  as the map of its places the database hands back when its only score is
+  in a late round; the partners and the guide as records of words; match
+  play through `soundMp`.
+- `packages/core/src/match-record.js`: takes its kinds from
+  `record-kinds.js`, and also holds a roster's handicap (within 99 of
+  nought), a session's day (a count up to `MOST_DAYS`, 366), a match's
+  number (a label) and a list of holes (each one of the eighteen) to their
+  kinds.
+- `apps/mobile/src/data/tournament-read.ts` (new): `tournamentOf(key,
+  record)` and `tournamentsOf(data)`; `src/data/tournaments.ts` reads the
+  list and a page through them. A tournament is known by the key it is kept
+  under. One that says no id of its own, or is deleted, is no tournament —
+  on its page too now, which showed a record with no id before.
+- `apps/mobile/src/play/tournament-model.ts`: how far round a saved line
+  is, is a word on the page whether the sheet says it with a word or with a
+  number.
+- Where this parts from V1's reading, none of which shows on a record V1's
+  own pages wrote: a hole kept under what is no hole of a course is not
+  counted; a stroke count that is no whole number from 1 to 99 is a hole
+  not played; a handicap, a par or a count that is no number, or further
+  than such a thing can be, is one the record does not say; the list knows
+  a tournament by its key. (`apps/mobile/README.md`, «How a tournament is
+  read».)
+- Tests: `scripts/test-sound-copy.mjs` (10), `scripts/test-tournament-record.mjs`
+  (20: place by place, a sound record equal to itself, and every rule of
+  the tournament pages handed some four thousand records with one place
+  wrong), `scripts/test-match-record.mjs` (12, the new kinds in it), all in
+  `npm run test:mp`; `apps/mobile/test/tournament-read.test.ts` (7, the
+  same through the screens' own models) and one more in
+  `test/tournament-model.test.ts`. Each line of the three core files was
+  changed in turn to see a test fail (212 changes).
+- `TASKS.md`: the owed pass now names the pages on games and the notices
+  only; a V1 item — a board saved from a sheet is not worked out when the
+  only score of one of its lines stands in the third round or later.
+- `apps/mobile/README.md` («How a tournament is read»), `PROJECT_NOTES.md`:
+  a new place a rule reads is added to `tournament-record.js` with its
+  kind, and to its test.
+- Checks: `npm run test:mp` 1195 pass; `npm run build` passes; in
+  `apps/mobile` `npm test` 519 pass, `tsc --noEmit` clean, lint clean, the
+  Android bundle builds; every screen of the tournaments list, a
+  tournament's page, the flights and the Match Center pictured before and
+  after in the browser with stand-in data (256 pictures), none changed.
+
 ## 2026-12-08 (Courses: Horizon Hills Golf & Country Club)
 
 The owner asked for Horizon Hills (Johor, Malaysia) on the course list, as
@@ -25,6 +2092,28 @@ Chinggis Khaan was added.
   held against GHIN and may name no tee-set id.
 - No change to `database.rules.json`, `functions/` or any stored data.
 
+## 2026-12-08 (V2 branch: the match-play change on main, carried into packages/core)
+
+`main` changed the match-play scoring the same day (the entry below). On
+the V2 branch that file lives in `packages/core/src/matchplay.js`, and
+`src/matchplay.js` only hands it on, so the change was carried over line
+for line when `main` was merged in: where the entry below says
+`src/matchplay.js`, read `packages/core/src/matchplay.js`.
+
+- `packages/core/src/match-record.js` (V2's reader of a match-play record)
+  no longer states the caps a second time: `MOST_HOLES`, `MOST_A_SIDE`,
+  `MOST_LETTERS` and what makes a key are the scoring's own, taken from
+  `matchplay.js` and handed on under the same names. Nothing reads
+  differently.
+- `scripts/test-tournament-match.mjs`: a playoff halved on every hole is
+  thirty-six rows on a match's page, not thirty-seven — the scoring no
+  longer waits for a hole past the last one it reads.
+- `apps/mobile/README.md`, `PROJECT_NOTES.md`: say that the scoring reads a
+  side, a number of holes and a session's key soundly itself now, and that
+  a change to the scoring is made in `packages/core`.
+- Checks: `npm run test:mp` 1165 pass; `npm run build` passes; in
+  `apps/mobile` `npm test` 511 pass, `tsc --noEmit` clean.
+
 ## 2026-12-08 (Match play: the engine reads past what a record should not hold)
 
 The match-play engine took a match's record as it found it. It now reads a
@@ -45,6 +2134,1243 @@ that is as it should be reads exactly as it did.
 - No change to `database.rules.json`, `functions/` or any stored data.
 - Tests: `scripts/test-matchplay.mjs` (+7), `scripts/test-matchplay-render.mjs`
   (+1). `npm run test:mp`: 747 pass. `npm run build` passes.
+
+## 2026-12-08 (V2: the Match Center — a match-play tournament's page, and a match's own)
+
+A match-play tournament — the club's M CUP, or a draw of singles — has its
+page in the V2 app: the two teams and their points in the head; the «Match
+Center» tab with the member's own record, the matches by what they are
+doing, each session's score, the players' records and the cups that are
+over; the «Хуваарь» tab with the draw, session by session; and behind each
+match its own page (`/play/match/[id]`), hole by hole. Until now a row of
+the tournaments list opened V1's page for such a tournament, and the app's
+page was its head with «Вебээр нээх». Everything on it only reads, but for
+«Мэдэгдэл авах», the switch a board's page has. No hole is entered: that is
+still V1's scorer. The club's real tournaments were not read while it was
+built.
+
+- **`packages/core/src/tournament-match.js`, new** — what V1's page works
+  out in its own lines (`src/matchplay-view.js`, `src/matchplay-score.js`,
+  the «Хуваарь» tab in `src/app.js`), apart from any screen: the two teams'
+  score and what settles a level cup (`mcScoreboard`), the member's own
+  record (`mcRecord`), the matches sorted by what they are doing and laid
+  out session by session (`mcShelves`), one match hole by hole (`mcMatch`),
+  the member's way to their next match's holes (`mcDoor`), who may enter a
+  match's holes (`isFielded`, `canScoreMatch`), each session's score
+  (`mcSummary`), every player's and every pair's record (`mcStats`,
+  `mcStandings`), the draw (`mcSchedule`) and the cups that are over
+  (`mcHistory`). `scripts/test-tournament-match.mjs`, new, 35 tests, runs
+  V1's own page beside the file — the module as it is today, drawing into a
+  stand-in — and holds the two to the same answer; it is in `test:mp` (V1's
+  suite: 1157). **V1's page is not rewired** and behaves as before, and
+  `packages/core/src/matchplay.js`, the scoring that V1 and the new file
+  both stand on, is not changed.
+- **`packages/core/src/match-record.js`, new** — a match-play tournament's
+  record as far as it can be read (`soundMp`). The scoring trusts what it is
+  handed, because V1's own pages write a record that way; a record mended by
+  hand is held to nothing. So the app's rules read a record through this
+  file first: what is not what it should be — a side that is no list of
+  players, a match that is no record, a number of holes that is none, a name
+  or a tee time that is no word — is read as though it were not there, and
+  the rest reads as before. Nothing is read without an end: a match over
+  thirty-six holes at most, a playoff's sudden death with them; a side over
+  four players; a match's own words up to sixty-four letters; and a key is
+  never a name every object answers to. A record that holds what it should
+  comes back equal to what went in. `scripts/test-match-record.mjs`, new, 12
+  tests, in `test:mp`. `packages/core/src/tournament-list.js` reads a cup
+  through it as well — the tournaments list's row took a record as it was —
+  and a team's name that is no word is no name (`teamName`, `teamShort`);
+  its test has one more for it.
+- **Where the shared rule parts from V1's lines, on purpose**: a match is
+  known by the key it is kept under, where V1 reads the `id` written inside
+  it; only a cup has a scoreboard, where V1 puts «Team A — Team B» over a
+  draw of singles with nothing drawn; a cup that a playoff settled names
+  its winner among the cups that are over, where V1 compares the points
+  alone and names nobody; and a side reads the same wherever it stands —
+  the names of those who have one — where V1's «Хуваарь» prints the key of
+  a player who has none; and what a record holds that it should not is read
+  past, where V1's lines take a record as it is.
+- **In the app** (`apps/mobile`): `src/play/match-model.ts`, new — what the
+  two tabs and a match's page show, worked out from the record, the member
+  and the clock alone, with 27 tests (the app's tests: 511).
+  `src/play/match-view.tsx`, new — the «Match Center» tab and a match-play
+  tournament's «Хуваарь». `src/play/match-screen.tsx`, new — a match's
+  page; `src/app/(tabs)/play/match/[id].tsx`, new — its route.
+  `src/play/tournament-under.tsx`, new — the partners and the «Мэдэгдэл
+  авах» switch, moved out of the tournament's screen so that a board and
+  the matches have the same ones under them. `src/ui/use-minute.ts`, new —
+  the time to the minute while a page is looked at, moved out of the same
+  screen for a match's page to use too. `src/ui/kit.tsx`: `DotLine`, a line
+  of parts with dots between them that breaks only between its parts.
+  `src/play/tournament-model.ts`: the head of every kind of tournament — a
+  cup's two teams and their points, the session to be looking at, what
+  settles a level cup — and the sizes the scoreboard's type is set in
+  (`boardType`); the tabs are V1's rule for match play too (`tnTabs`).
+  `src/play/tournament-screen.tsx`: the scoreboard in the head, the «Match
+  Center» tab, the draw by session; the line that sent a cup to the web is
+  gone. `src/play/tournaments-model.ts`, `src/play/tournament-list.tsx`:
+  every row of the tournaments list opens the app's page.
+  `src/data/tournaments.ts`: `tournamentsHeld`, whether the app holds the
+  list of every tournament already. New words in both languages; on a
+  match-play tournament's «Мэдээлэл», «Вебээр нээх» names what V1's page
+  still has that the app's does not: each format's rules.
+- **The app's own choices** (each is in `apps/mobile/README.md`, «The
+  Match Center», with the rest): a match is a row, and its card a page; the
+  member's own match leads its group; of a session's matches still to tee
+  off two are shown, with a row that opens «Хуваарь» for the others; the
+  way to enter holes stands once, over the matches, for the member's own
+  next match, and on a match's page for whoever else may; a decided session
+  is folded only while something else is on the tab; every player's record
+  unfolds where it stands; the cups that are over stand under a cup only,
+  and are asked for where the app does not hold the list of every
+  tournament; a hole is marked with the two teams' own letters, on the two
+  tones screen 11 draws and not on the teams' colours; the scoreboard's
+  type comes down by steps where a half has no room; and on a narrow phone
+  a line breaks between whole parts — «ТА» under a name, a session's line
+  under a shelf's count, «9-р нүх» never in two.
+- **Kept as V1 has them**: a player waits for their match's tee time before
+  the way to its holes opens, also when the match already has holes in,
+  and the button says the hour alone; a match that names a session which is
+  no longer there stands in no block of «Хуваарь» and in no session's line;
+  the playoff counts in a player's won, lost and halved and pays no point.
+- **Not in it**: entering a match's holes (11) and the results (08), which
+  are still V1's pages; sharing a player's result as a picture; each
+  format's rules; registering. The questions for the owner are in
+  `TASKS.md` («V2, the Match Center», «V1 Match Center, found while V2's
+  was built»).
+- **Checked**: V1's suite (1157 tests) and build; the app's tests (511),
+  type check, lint from a scratch copy, the Android bundle; and the tabs and
+  a match's page driven in a browser with the data layer replaced, at 390,
+  360 and 320 points wide, in both languages, on fifteen stand-in
+  tournaments made for match play, as a member who plays, a guest and an
+  admin (`apps/mobile/README.md`, «The Match Center»). The screens this step
+  leaves alone — a board tournament's tabs, its flights, the tournaments
+  list, the games list and the home — were pictured from the commit before
+  and from this one, 146 pictures at 390 and 320 points wide: the same. The
+  rules and the pages' models were also handed a record with one place
+  after another replaced by something it should not hold — some 164,000
+  records, by a script that is not kept here: nothing stopped, nothing ran
+  on, and nowhere was a page handed an object where it shows a word. What
+  the same script met in the pages built before this one is a step of its
+  own (`TASKS.md`, «V2: the pages built before the Match Center…»). **Not
+  seen on a phone**, and no real tournament was read.
+
+## 2026-12-08 (V2: a tournament's «Флайтууд» tab and a flight's page)
+
+A tournament's page in the V2 app has its fourth tab, «Флайтууд», once a
+round is drawn: the flights on the course, those still to tee off and those
+that are in, each a card that says how its players stand. A card opens the
+flight's own page (`/play/flight/[id]`): its card hole by hole, as two
+tables of nine. Until now «Вебээр нээх» led to V1's tab for them. Both only
+read — the tournament's one record, which its page reads already. The
+club's real tournaments were not read while they were built.
+
+- **`packages/core/src/tournament-flights.js`, new** — what V1's tab
+  works out in its own lines (`src/strokeplay-flights.js`:
+  `renderSpFlights`, `detailHTML`, `viewerPid`, `canEnter`), apart from any
+  screen: the flights sorted by what they are doing, the rounds in order
+  with the member's own flight first, which rounds are folded away, and
+  who may go on to enter a flight's strokes (`tnFlights`); and one
+  flight's card to read (`tnFlight`). `scripts/test-tournament-flights.mjs`,
+  new, 20 tests, runs V1's own module beside the file and holds the two to
+  the same answer; it is in `test:mp` (V1's suite: 1109). **V1's tab is
+  not rewired** and behaves as before.
+- **Where the shared rule parts from V1's lines, on purpose**: a flight
+  does not wait for a player who has left the tournament — withdrawn,
+  disqualified and the like. It is finished once every card still being
+  played is in, and the hole it is on is the first one such a card has
+  empty. V1's tab waits for every card, so there a flight one player
+  walked off never finishes, though V1's own reading of the whole field
+  (`spFieldComplete`) leaves such players out. Also: a tournament that is
+  not stroke play has no flights, and a flight is read only in a round
+  the tournament has.
+- **In the app** (`apps/mobile`): `src/play/flights-model.ts`, new — what
+  the tab and a flight's page show, worked out from the record and the
+  member alone, with 36 tests (the app's tests: 477).
+  `src/play/flights-view.tsx`, new — the tab. `src/play/flight-screen.tsx`,
+  new — the flight's page; `src/app/(tabs)/play/flight/[id].tsx`, new — its
+  route. `src/play/card-grid.tsx`, new — the table of a card's holes and
+  the legend of its marks, moved out of the Scorecard's screen so that the
+  Scorecard (12) and a flight's page draw the one grid.
+  `src/play/flight-card.tsx`, new — the frame, the head and the foot of a
+  flight's card, which «Хуваарь» and «Флайтууд» share.
+  `src/play/use-tournament.ts`, new — the one record, live, moved out of
+  the tournament's screen for the flight's page to use too.
+  `src/play/tournament-model.ts`: which tabs a tournament has is V1's
+  rule (`tnTabs`), «Флайтууд» among them. `src/play/tournament-screen.tsx`:
+  the fourth tab; a row of tabs that slides sideways where the names do
+  not fit, so that none is cut; and the round «Хуваарь» shows kept by the
+  page, so that «Флайтууд» can open it at a round. New words in both
+  languages; «Вебээр нээх» on «Мэдээлэл» no longer names the flights'
+  scores.
+- **The app's own choices** (each is in `apps/mobile/README.md`, «The
+  tournament's flights», with the rest): of a round's flights still to tee
+  off three are shown, the member's own first, with a row that opens
+  «Хуваарь» for the others; a round that is in is folded only while
+  something else is on the tab; a row says how far its own card has got
+  («11 нүх») and the flight has no line for it; one who left says «WD» or
+  «DQ» after their score; a course with no par for each hole shows
+  strokes; «Оноо оруулах» on a card does not wait for the tee time, as
+  V1's link on this tab does not; on a flight's page the totals stand over
+  the holes, each line leading to that player's card, and the hole the
+  flight is on is underlined while it is on the course.
+- **Not in it**: entering a flight's strokes (10) and a player's card
+  (07), which are still V1's pages; the flight matches of a two-team
+  Scramble; the Match Center (06b). The questions for the owner are in
+  `TASKS.md` («V2, a tournament's flights», «V1 flights tab, found while
+  V2's was built»).
+- **Checked**: V1's suite (1109 tests) and build; the app's tests (477),
+  type check, lint from a scratch copy, the Android bundle; and the tab
+  and the page driven in a browser with the data layer replaced, at 390
+  and 320 points wide, in both languages, on ten stand-in tournaments
+  made for the flights and six of the earlier ones
+  (`apps/mobile/README.md`, «The tournament's flights»). The Scorecard and
+  the «Хуваарь» tab were shot from the commit before and from this one,
+  52 pictures of each: the Scorecard is the same, and «Хуваарь» but for
+  the row of tabs. (Some ninety pixels on the bottom bar's edge come out
+  differently from one shot to the next of the same build, and were not
+  counted.) Not tried on a phone.
+- V1's pages are not touched; `package.json` gains the new test in
+  `test:mp`.
+
+## 2026-12-08 (V2: the bottom bar's cup and the rolling ball)
+
+The V2 app's bottom bar is now the design's: a round cup in the bar's top
+edge under the place the member is in, a golf ball in the cup with that
+place's drawing on it, and — when another place is chosen — the cup
+flowing there with the ball rolling in it, behind the «+», the count of
+unread notices riding up onto the ball at Account. Until now the app had a
+plain navy bar. The shape and the motion are the prototype's own numbers.
+The bar reads nothing and writes nothing.
+
+- **`apps/mobile/src/ui/tab-bar-model.ts`, new** — the cup's shape and a
+  move as numbers. `flight` works a whole move out, sixty frames to the
+  second, with the prototype's spring, stretch, turn and slosh; `partWay`
+  says where the cup is when another place is chosen on the way, and the
+  next move starts from there at the speed it has; `tracks` turns a move
+  into what the screen plays. `test/tab-bar-model.test.ts`, new, 19
+  tests, holds a move to what the prototype's own lines give for it,
+  frame for frame (the app's tests: 440).
+- **`apps/mobile/src/ui/tab-bar.tsx`, new** — the bar itself, given to
+  the tabs in `(tabs)/_layout.tsx` in place of the plain one. It is cut
+  into pieces that only slide, stretch, turn or fade, and a move is
+  handed whole to the phone's animation thread (React Native's
+  `Animated` on the native driver; no new dependency), so that a tab that
+  is slow to open cannot make the ball stutter. With «Reduce Motion» on,
+  or a screen reader, the cup is in its new place at once.
+- **Every screen under the tabs** — Нүүр, the two lists of «Тоглох», a
+  game's page, its scorecard, a tournament's page, Клуб, Account, the
+  notices — now runs 24 points under the bar, so that the page shows
+  through the cup, and leaves that much more room at its foot
+  (`UNDER_BAR`).
+- **What changes for the member besides the motion**: the «+» is white in
+  a navy ring, as the design draws it (it was red). Pressing a place does
+  what it did.
+- `src/ui/icons.tsx`: the three icons that only the plain bar used are
+  gone.
+- Checked in a browser only, beside the prototype's bar a frame at a
+  time; not seen on a phone yet. `apps/mobile/README.md` («The bottom
+  bar») says what was looked at and what a phone still has to show;
+  `TASKS.md` has the points for the owner.
+- V1 is not touched.
+
+## 2026-12-08 (V2: a tournament's page is the app's own)
+
+A tournament's own page (06) in the V2 app — `/play/tournament/[id]`, over
+the «Тоглох» tab's list — is now drawn by the app for a tournament that is
+ranked on a board: stroke play with a field of players or of Scramble
+teams, Stableford, divisions, and a record whose board was typed in. Until
+now a row of the «Тэмцээн» list and a tournament's notice opened V1's
+page. It has the head, three tabs («Тэргүүлэгчид», «Хуваарь»,
+«Мэдээлэл»), the member's own place with the way to their card, the board
+read GROSS or NET with each line's movement and the cut, the organiser's
+partners, the way to the results, and «Мэдэгдэл авах». **One thing on it
+is real**: that switch writes the member's wish on the database V1 uses
+(`tnSubs/`), and the server sends a notice to whoever is listed there when
+a round's draw is published. Everything else only reads. The club's real
+tournaments were not read, and no real wish was written, while it was
+built. Match play is not in it yet: for a cup or a draw of singles the
+page says so and leads to V1's.
+
+- **`packages/core/src/tournament-page.js`, new** — what V1's page works
+  out (`src/app.js`: `tnTabsFor`, `paintTournamentPage`, `tnForBoard`,
+  `tnBoards`, `tnWithDeltas`, `tnThruText`, `renderTnBoard`,
+  `renderTnList`, `tnInfoHTML`, `tnResultsCardHTML`;
+  `src/tournament-media.js`: `tnLogo`, `tnSponsors`, `tnGuide`;
+  `src/media.js`: `validImageData`, `safeLink`), apart from any screen:
+  the tabs a tournament has, the board with each line's movement since
+  the round before, where the cut falls, the member's way to their card,
+  the draw of a round, the facts of «Мэдээлэл», and the pictures and the
+  address a record may carry. `scripts/test-tournament-page.mjs`, new, 54
+  tests, keeps V1's own lines as they stood today and checks the file
+  against them. `scripts/tournament-zoo.mjs`, new: the stand-in
+  tournaments the list's test was written with, moved to a file both
+  tests read (`scripts/test-tournament-list.mjs` takes them from there;
+  its 28 tests are as they were). **V1's pages are not rewired** and
+  behave as before.
+- **Where the shared rule parts from V1's lines, on purpose**: a format,
+  a number of rounds or a handicap that is no such thing is left out,
+  where V1 prints it as it came («NaN нүх», empty brackets); a cut size
+  that is no count draws no line, where V1's list stops on one below
+  zero; the field is counted in people, as on the list; an address a
+  partner carries is read by its letters, without the browser's own
+  parser, which a phone does not have whole, and one that is not plainly
+  a site is refused (V1 takes «mailto:a@b.mn» for a site called b.mn).
+- **In the app** (`apps/mobile`): `src/data/tournaments.ts` —
+  `watchTournament` (the one record, for as long as its page is open),
+  `watchSubscribed` and `setSubscribed` (the member's wish: nothing is
+  tried with no connection; a write that is not answered in ten seconds
+  is reported as slow, and its answer too if that comes after all).
+  `src/play/tournament-model.ts`, new — everything the page shows,
+  worked out from the record, the member and the clock alone, with 58
+  tests. `src/play/tournament-screen.tsx`, new — the screen;
+  `src/app/(tabs)/play/tournament/[id].tsx`, new — its route.
+  `src/ui/use-still.ts`, new — whether the phone asks for less motion or a
+  screen reader is on; what slides on a timer asks it first.
+  `src/play/tournaments-model.ts`, `tournament-list.tsx`: a row opens the
+  app's page for a tournament ranked on a board, V1's for match play.
+  `src/notices/notices-model.ts`, `src/app/(tabs)/account/notices.tsx`: a
+  tournament's notice opens the app's page. `src/i18n/dates.ts`:
+  `clockOrDay` (the hour of a change made today, the day of an older one,
+  the year when it is another). New words in both languages; those V1 has
+  too keep V1's key and text.
+- **Nothing in a record is taken on trust**: an address that cannot be a
+  tournament's key asks the database nothing; a player's or a flight's key
+  goes into one of V1's addresses under the same rule; a picture is drawn
+  only when it is an image written out in the record; names and texts are
+  plain text.
+- **The app's own choices on the page** (each is in
+  `apps/mobile/README.md`, «The tournament's page», with the rest): three
+  tabs until «Флайтууд» is built; a line that is out has «–» for its place
+  and «CUT», «WD» or «DQ» where its holes would be; no round column while
+  the first round is played, and two rounds under the name on a narrow
+  phone; the handicap under a name only where the total was worked out
+  with it; each flight of the draw said in words on a card of its own; a
+  name looked for in the whole field; «Сүүлд шинэчилсэн» as a time of day,
+  where V1 and the design say how long ago; the head, the member's place
+  and the filter row staying in place over the board, with the member's
+  place giving its room to what is found while a name is typed; a name of
+  more than 26 letters set smaller in the head and given whole on
+  «Мэдээлэл»; the partners keeping still under a screen reader as well as
+  under Reduce Motion. «Оноо оруулах» waits for the flight's tee time, as
+  V1's does, and opens on the minute with no reload.
+- **Not in it**: the «Флайтууд» tab, the flight matches of a two-team
+  Scramble, the Match Center (06b), the player's card (07), the results
+  (08) and a tournament's score entry (10) as the app's own, the formats'
+  rulebooks, printing the draw, registering (06c to 06g), and the bottom
+  bar's rolling ball, which is the next step. The questions for the owner
+  are in `TASKS.md` («V2, a tournament's page», «V1 tournament page, found
+  while V2's was built»).
+- **Checked**: V1's suite (1089 tests) and build; the app's tests (421),
+  type check, lint from a scratch copy, the Android bundle; and the screen
+  driven in a browser with the data layer replaced, at 390 and 320 points
+  wide, in both languages, on seventeen stand-in tournaments
+  (`apps/mobile/README.md`, «Not yet»). Not tried on a phone.
+
+## 2026-12-07 (V2: the tournaments list is the app's own)
+
+The «Тэмцээн» half of the V2 app's «Тоглох» tab (03b) is now a list the
+app draws itself — until now it opened V1's page. It shows the
+tournaments being played (who leads, a cup's score, the member's own
+place), the ones to come, and the ones that are over with who won, folded
+by year. It only reads: nothing here writes anywhere, and a row opens the
+tournament's page, which is still V1's. The club's real tournaments were
+not read while it was built.
+
+- **`packages/core/src/tournament-list.js`, new** — what V1's list and
+  home strip work out (`src/app.js`: `tnStatus`, `tnBrowseBuckets`,
+  `tnBrowseEntries`, `tnBrowseBoards`, `tnBrowseResultHTML`, `tnIsMe`,
+  `tnScoreText`, `tnScoreClass`; `src/matchplay-view.js`: `stripSummary`,
+  `currentSession`), apart from any screen: which tournaments are being
+  played, still to come and over, the boards a list ranks, who leads and
+  who won, a cup's points and the session being played, the member's own
+  line, how a total is written. `scripts/test-tournament-list.mjs`, new,
+  28 tests, keeps V1's own lines as they stood today and checks the file
+  against them over 37 kinds of record. **V1's pages are not rewired** and
+  behave as before.
+- **Where the shared rule parts from V1's lines, on purpose** (three
+  places): a member's line is told by their id, and by their name only on
+  an entry that carries no id — V1 goes on to the name whenever the ids
+  did not match, so two members with names made of the same words see
+  each other's line as their own; a cup settled by a playoff names the
+  playoff's winner — V1's row reads it as level; a team event's field is
+  counted in people — V1 counts the teams with their members.
+- **In the app** (`apps/mobile`): `src/data/tournaments.ts`, new — reads
+  `tournaments/` whole, as V1's home does, the first time the list is
+  opened; goes on listening while the app runs; makes a list of what it
+  is told only while a screen is watching. `src/play/tournaments-model.ts`,
+  new (a tournament turned into the row the screen draws, the three
+  shelves, the past folded by year, a folded year counted and not worked
+  out; with tests). `src/play/tournament-list.tsx`, new — the screen.
+  `src/app/(tabs)/play/index.tsx`: «Тоглолт» and «Тэмцээн» are two real
+  halves now; each stays as it was left while the other is looked at.
+  `src/i18n/dates.ts`: `dayRange` («5-р сарын 8–9», «5-р сарын 30 – 6-р
+  сарын 1») and `nthDay` («1 дэх өдөр», «2 дахь өдөр»). New words in both
+  languages; those V1 has too keep V1's key and text.
+- **The app's own choices on the row**: Stableford totals carry «оноо»;
+  more than two level are counted, teams as teams; a cup with nobody
+  ahead says «Тэнцүү», and one a playoff settled says who took it; the
+  member's own name in front has «ТА» before it, and their own line stands
+  only on a board being played; a name and the line under it may take two
+  lines; a result that does not fit beside its caption goes under it.
+- **Not in it**: the admin's «+ Тэмцээн», registering for a tournament,
+  a tournament's own page. The questions for the owner are in `TASKS.md`
+  («V2, the tournaments list», «V1 tournaments, found while V2's list was
+  built»).
+- **Checked**: V1's suite (1035 tests) and build; the app's tests (358),
+  type check, lint from a scratch copy, the Android bundle; and the screen
+  driven in a browser with the data layer replaced, at 390 and 320 points
+  wide, in both languages (`apps/mobile/README.md`, «Not yet»). Not tried
+  on a phone.
+
+## 2026-12-07 (V2: a game is edited and deleted in the app)
+
+The pencil on the V2 app's game page (04) now opens the game in the
+wizard's three steps (`/edit-game/[id]`), where its organiser or an admin
+changes it and deletes it — until now the pencil opened V1's page. **It is
+real**: a save changes the game in the database V1 uses and puts a notice
+on the phones of those in it; a delete asks the club to cancel the game's
+tee-time booking, which cannot be taken back, marks the game deleted and
+tells everyone in it. Nothing here was tried against a real game or the
+club's system.
+
+- **`packages/core/src/game-edit.js`, new** — what V1's edit page and game
+  page do between the button and the database (`src/app.js`:
+  `renderEditGame`'s submit, `reflowGroupsBySize`, `fillFromWaitingList`,
+  `handleDelete`, and who `renderGameView` shows the two buttons to),
+  apart from any screen: who may edit and delete and until when, what a
+  change writes, the lines the players are sent, the flights dealt again,
+  the cancel and what is written down of it. `scripts/test-game-edit.mjs`,
+  new, 49 tests, keeps V1's own lines as they stood today and checks the
+  file against them. **V1's pages are not rewired** and behave as before.
+- **Where the app parts from V1's pages, on purpose.** Only what the
+  organiser changed is written, on the database's own copy of the game,
+  and what changed is worked out against that copy; V1 writes back the
+  whole game as its page read it, and tells the players of «changes» to
+  fields an old record never held. The flights are dealt again only when
+  the flight size changes. When an edit seats a waiting member on a booked
+  tee time, the club is sent the game's players. A game moved to another
+  course does not keep the first one's tee. Who sees the game is set to
+  one of two things — everyone, or the organiser's followers — and setting
+  it clears V1's circles and «invited only»; left alone, they stay. An
+  hour after the tee time the game is closed to an admin as well. A delete
+  reads the game again first, asks the club to cancel only a booking it
+  still holds, and marks only a game that is there; a cancel the club did
+  not make can be asked again, and a delete that could not be written is
+  tried again without a second cancel.
+- **Left as V1 has it**: an edit never books a tee time, moves one or
+  cancels one — the organiser of a booked game is asked whether they know
+  that, before its day, time or course changes; a game is not saved with
+  its tee time gone; the round is not changed; the players are told of a
+  new day, time, course, flight size, notes and audience, and of nothing
+  else; a booking the club would not cancel does not keep the game, which
+  is deleted and put on the admin's list; a deleted game's record stays.
+- **In the app** (`apps/mobile`): `src/data/edit-game.ts`, new (`saveEdit`,
+  `removeGame`, `cancelAgain`: one change to a game at a time from a
+  phone, and nothing with no connection); `src/data/games.ts` `changeGame`
+  and `markDeleted` (transactions), `markBookingCancelled`,
+  `saveBookingState`; `src/data/booking.ts` `cancelTeeTime` (waited on for
+  70 seconds at most); `src/edit/edit-model.ts`, new (the draft, which of
+  its fields the organiser changed, the live game brought under an open
+  draft, and in words what the save will change and what a delete takes
+  with it; with tests); `src/edit/steps.tsx`, new; the screen,
+  `src/app/edit-game/[id].tsx`, new. The steps are drawn with the create
+  wizard's parts (`create/steps.tsx` now gives out `ReviewGroups` and
+  `MoreSettings`; in `create/sheets.tsx` the clock can take a game's own
+  minute and the format picker a hint of the caller's), and the create
+  wizard looks and behaves as it did.
+- **On the game's page**: the pencil is shown by the rule an edit itself
+  goes by; the foot line no longer names editing; and a booking cancelled
+  at the club is said to be, under its code, to the organiser — V1's page
+  shows the code as though it stood. Fifty-three words are new in both
+  languages, and the two that sent an organiser to the web to edit are
+  gone.
+- **Not in this change**: changing the round; a flight of more than four
+  on a game that does not have one; a check of the players' other games
+  when a game is moved; a notice of a new format, scoring or tee.
+- **For the owner** (`TASKS.md`, «V2, editing a game and deleting it» and
+  «V1 edit and delete»): whether the round can be changed; flights of more
+  than four; a notice for a new format, scoring or tee; the players' other
+  games when a game is moved; what may be edited in the hour after the tee
+  time; where an admin removes an old game nobody scored; whether an admin
+  sees the booking code; whether the players are told when the club
+  cancels a booking; a booking known by its code alone; an organiser who
+  does not play in their own game; the colour of the confirming button;
+  and twelve places where V1 could follow the app.
+- **Checked**: `tsc`, ESLint with Expo's config (from a scratch copy, as
+  before), the app's 328 tests (22 new), V1's 1007 (49 new) and its build,
+  an Android bundle. The shared rule and the wizard's model were also
+  broken on purpose, one small fault at a time (341 of them), to see that
+  a test notices: all but one were caught, and that one no record the apps
+  write can tell apart. The wizard was driven in a browser with the data
+  layer replaced — a stand-in database, club and notices — at 390 and 320
+  points wide, in both languages, through every case the README lists.
+  **Not tried on a phone; no real game was edited or deleted, the club was
+  not called and nobody was sent a notice.**
+
+## 2026-12-07 (V2: the organiser adds, removes and invites on a game's page)
+
+On the V2 app's game page (04) the game's organiser now puts a member into
+a flight («Нэмэх»), takes a player out (the row's «⋯», «Тоглолтоос хасах»)
+and invites members («Урих») — until now each of these opened V1's page.
+**It is real**: the roster is changed in the database V1 uses, a booked tee
+time's players are sent to the club's booking system, and an invitation is
+a notice on a member's phone. Nothing here was tried against a real game
+or the club's system.
+
+- **`packages/core/src/game-manage.js`, new** — what V1's page does between
+  the button and the database (`src/app.js`: `handleAddToGroup`,
+  `handleRemovePlayer`, `handleInvite`, and who `renderGroupCard` and
+  `renderGameView` show the buttons to), apart from any screen: who may
+  and until when (the organiser or an admin, until the tee time and while
+  the game is played; inviting, the organiser alone, until an hour after
+  it), the members to choose from, the three changes.
+  `scripts/test-game-manage.mjs`, new, 37 tests, keeps V1's own lines as
+  they stood today and checks the file against them. **V1's page is not
+  rewired** and behaves as before. `game-join.js` lends it `syncBooking`
+  and `quietly`, unchanged.
+- **Where the app parts from V1's page, on purpose.** The roster and the
+  list of the invited are changed on the database's own copy of the game,
+  at the moment of writing; V1 writes back the whole game as its page last
+  saw it. A member who plays another game within two hours is not added
+  (V1's «+ Нэмэх» does not ask). The flight is the one that was pressed,
+  found again by who sits in it. The organiser is not on the list to add,
+  and a member's own row has no «⋯»: they join and leave as members do,
+  which tells the others. The club is sent the players as after a join —
+  from the members' own records, and not at all when no seat changed
+  hands. An invitation goes only to a member the write newly put on the
+  list.
+- **Left as V1 has it**: nobody is told when the organiser adds or removes
+  a player, and an invitation cannot be taken back. The app says the first
+  before either is done.
+- **In the app** (`apps/mobile`): `src/data/roster.ts` `addToFlight`,
+  `removeFromGame`, `invite` (one change to a game at a time from a phone,
+  let go once the game is written: the club is told after that);
+  `src/data/games.ts` `changeInvited` (a transaction; only the list is
+  written); `src/play/game-model.ts` (which rows and flights carry the
+  buttons, `removal`); `src/play/manage-model.ts`, new (why a change did
+  not happen, and the question before a removal, in words; with tests);
+  `src/create/sheets.tsx` (the wizard's member picker takes a title, a
+  hint, its own list, one choice or several — the wizard's use is as it
+  was); `src/ui/kit.tsx` (a button can be `off` while something else is on
+  its way); the page, `src/app/(tabs)/play/[id].tsx`.
+- **On the page**: «Нэмэх» on each flight with a free seat opens the
+  picker for one member, and nothing is written until «Нэмэх · О. Анар»
+  under it is pressed. «⋯» opens the player's menu, and «Тоглолтоос хасах»
+  asks first, saying what is given up and who moves up. «Урих» opens the
+  picker for several («Урих · 2 хүн»). While a change is written its
+  button turns and the others wait; then the organiser goes on, and «Клубт
+  мэдэгдэж байна…» stays over the flights until the club has answered.
+  Twenty-two words are new in both languages. The page's foot line now
+  names only what still opens on the web — editing a game, the other
+  formats' score entry — and the picker's hint under the followed members
+  reads «…хайж олно», not «…хайж урина», now that it also adds.
+- **Not in this change**: editing a game and deleting it (the pencil still
+  opens V1); a notice to an added or removed player.
+- **For the owner** (`TASKS.md`, «V2, the organiser's adding, removing and
+  inviting» and «V1 add, remove and invite»): whether an added or removed
+  player is sent a notice; several members at one press; taking an
+  invitation back; what an admin may do, and whether an admin is invited
+  as a member is; whether V1 follows the app on the two-hour rule, the
+  write and its own-row «✕».
+- **Checked**: `tsc`, ESLint with Expo's config (from a scratch copy, as
+  before), the app's 306 tests (8 new), V1's 958 (37 new) and its build,
+  an Android bundle. The page was driven in a browser with the data layer
+  replaced — a stand-in database, club and notices — at 390 and 320 points
+  wide, in both languages, through every case the README lists. **Not
+  tried on a phone; no real game was changed, the club was not called and
+  nobody was sent a notice.**
+
+## 2026-12-07 (V2: the booking's money on a game's page)
+
+On a game with a tee time booked, the V2 app's game page (04) now asks the
+club itself what the booking costs and who has paid, and keeps the answer
+on the game — what V1's page does. So «Таны green fee» stands on the page
+after a seat is taken in the app; until now it appeared only once somebody
+had opened the game in V1. **It is real**: the questions go to the club's
+booking system, and the answer is written on the game in the database V1
+uses (`bookingQuote`, and `bookingPaid` with `paidAt` and `paidAmount`
+when the club's «all paid» changes). Nothing here was tried against the
+club's system or a real game.
+
+- **`packages/core/src/booking-money.js`, new** — the rule of V1's page
+  (`src/app.js`: `refreshBookingMoney`, `bookingPriceDue`, the condition in
+  front of it, `bookingMoneyHTML`), apart from any screen: who asks (the
+  organiser, a player seated or waiting, an admin; until the roster
+  closes, and after that only while there is no price), when, what an
+  answer changes on the game, and the organiser's line.
+  `scripts/test-booking-money.mjs`, new, 28 tests, keeps V1's own lines as
+  they stood today and checks the file against them, over every answer the
+  club can give. **V1's page is not rewired** and behaves as before.
+- **Where the app parts from V1's page, on purpose.** A change of players
+  asks the club when the booking log says the list has arrived
+  (`players_sync_ok`), not two and a half seconds after the count changed.
+  What is written is decided on the database's copy of the game when the
+  answer is in, in one write, and not at all for a game that is gone or a
+  booking cancelled or replaced meanwhile. The seats are told apart by the
+  members' own records, read then, or nothing is written. A newer question
+  takes over from one still waiting.
+- **In the app** (`apps/mobile`): `src/data/booking.ts` `loadBookingMoney`
+  (the two reads V1 makes), `src/data/games.ts` `saveBookingMoney` (the
+  four fields, one write), `src/data/money-asks.ts` (this phone's
+  questions, kept apart from any screen: once in half a minute a game, and
+  at once when the club has just been given the players; with tests),
+  `src/data/booking-money.ts` (the rule bound to the club and the
+  database), `src/play/use-booking-money.ts` (the page asks while it is
+  looked at: opened, come back to, changed under it, the app brought back
+  to the front — not from under another screen).
+- **On the page**: «Таны green fee» says «Үнийг клубээс асууж байна…» until
+  the club's seats have been read since the member got theirs, and «Үнийг
+  клубээс уншиж чадсангүй. Clubhouse дээр лавлана уу.» when the club could
+  not say; then the amount with «Төлсөн» or «Төлөгдөөгүй · clubhouse дээр
+  төлнө». Under the booking code the organiser has V1's line: «Нийт дүн»,
+  the total, and in small «2 × 180,000₮ · төлсөн 1/2» (or «3 суудал ·
+  төлсөн 0/3», «Зочны үнэ · төлсөн 0/1»). Four words for it are new in
+  both languages (V1's keys and words).
+- **Not in this change**: paying a seat by QPay (off in V1 too); showing
+  the organiser whose seats are paid, which waits for the owner.
+- **For the owner** (`TASKS.md`, «V2, the booking's money on a game's
+  page» and «V1 booking money»): whether the organiser sees «Төлсөн»
+  beside each player; «Нийт дүн» or V1's «MTBogd-ийн бодит үнэ»; the
+  function the club is read through (`/api/mtbogd`) answers anyone, and a
+  booking's payment status lists names and phone numbers; whether V1
+  follows the app on when it asks and how it writes.
+- **Checked**: `tsc`, ESLint with Expo's config (from a scratch copy, as
+  before), the app's 298 tests (18 new), V1's 921 (28 new) and its build,
+  an Android bundle. The page was driven in a browser with the data layer
+  replaced — a stand-in club holding each booking's players and payments —
+  at 390 and 320 points wide, in both languages, through every case the
+  README lists. **Not tried on a phone; the club was not asked and no real
+  game was written to.**
+
+## 2026-12-07 (V2: joining a game and leaving it)
+
+In the V2 app a member joins a game and leaves it on the game's own page
+(04), and a game with a tee time booked at the club is joined through the
+step that shows what the seat costs first (04b · Нэгдэх ба төлбөр). Until
+now both opened V1's pages. **What they change is real**: the roster of a
+game every member sees, a notification to each of the others in it, and —
+on a booked tee time — the list of players the club holds for the booking,
+which the list sent replaces. Nothing here was tried against a real game or
+the club's system.
+
+- **`packages/core/src/game-roster.js`, new** — who sits where: a joiner
+  takes the first flight with room, else the end of the waiting list; when
+  a player leaves, each free seat goes to whoever has waited longest and a
+  flight left empty is dropped; the roster closes an hour after the tee
+  time. **V1's page is rewired to the two moves** (`src/app.js`:
+  `handleJoin`, `handleLeave`, `handleAddPlayer`, `handleRemovePlayer`;
+  `cleanEmptyGroups` is gone) **and seats as it seated**, with three
+  differences, each for a roster V1 rarely meets: a roster the database
+  hands back with a gap in it (a flight emptied while a later one has
+  players) is read whole, where the old lines put a joiner on the waiting
+  list of a game with free seats or stopped with an error; a game that
+  names no flight size counts four, where the old lines found it full; and
+  a member a roster names twice leaves it altogether, not one place of the
+  two. `scripts/test-game-roster.mjs`, new, 23 tests, runs V1's old lines
+  beside the new ones over every roster V1 can make.
+- **`packages/core/src/game-join.js`, new** — joining and leaving as V1
+  does them, apart from any screen: the member's other games are checked
+  (one within two hours refuses), the roster is changed, the others are
+  told (`player_joined`, `player_left`), a member who gets a seat comes off
+  other games' waiting lists at that time, and a seat taken or given up on
+  a booked tee time sends the club the game's players, with the outcome on
+  the game's booking log. `scripts/test-game-join.mjs`, new, 30 tests,
+  keeps V1's own lines and checks the file against them. V1's page keeps
+  its own lines for this order and is not rewired to it.
+- **Stricter than V1's page, on purpose.** The roster is changed on the
+  database's own copy, in a transaction (`changeRoster` in
+  `apps/mobile/src/data/games.ts`): two members joining at once are both
+  seated. The club is sent names and phone numbers read from the members'
+  own records at that moment, or nothing at all if one cannot be read. The
+  list is sent again when the roster moved while it was on its way. Nothing
+  is sent for a booking the club cancelled, or after leaving a waiting
+  list. Nothing is written with no connection: the app checks first and
+  says so (`src/data/connection.ts`).
+- **On a game's page**: «Нэгдэх» — «Хүлээлгийн жагсаалтад орох» when no seat
+  is free — and «Тоглолтоос гарах», which asks first and says what is given
+  up. While a change is on its way the button says so, and says «Клубт
+  мэдэгдэж байна…» while only the club is waited for.
+- **04b · Нэгдэх ба төлбөр** (`apps/mobile/src/app/join/[id].tsx`, rules in
+  `src/play/join-model.ts`): the game in three lines with who is in it; on
+  yellow, what a seat costs as the club says it now — and a club member's
+  price, a flat total, «being asked» or «not known»; how it is paid
+  («Clubhouse-д төлөх»; «QPay» drawn as «Удахгүй», as in V1); «Болих» and
+  «Нэгдэх». An invitation's «Нэгдэх», on the home screen and among the
+  notices, opens this step for a booked tee time and the game's page for
+  any other.
+- **When the club could not be told**, the join or the leave stands and
+  the game's page says so on yellow, with «Дахин илгээх», to the organiser,
+  an admin and the member whose change it was — read from the game's
+  booking log, where V1 writes the same lines, until a list arrives.
+- **Small things with it**: a button can show that it is waiting
+  (`Button`, `busy`); when a wait is called slow is one hook
+  (`src/ui/use-slow.ts`); whether the phone reaches the database is asked
+  in one place (`src/data/connection.ts`, with `connected-soon.ts` tested
+  apart).
+- **Not in this change**: «Таны green fee» on the game's page still comes
+  from what V1's page asked the club, so after a join made in the app it
+  shows once somebody has opened the game in V1 — the app asking the club
+  itself is next. Inviting, adding, removing and moving a player, editing
+  and deleting a game are still V1's pages.
+- **For the owner** (`TASKS.md`, «V2, joining a game and leaving it» and
+  «V1 join and leave»): pay first or the seat first once QPay is on; what
+  becomes of a booking when its last player or its organiser leaves; a
+  notice of their own for a member who moves up from the waiting list; the
+  function that sends the club its players passes on any list from anyone;
+  V1's unused agreement dialog; whether V1 follows the app on the points
+  above.
+- **Checked**: `tsc`, ESLint with Expo's config (from a scratch copy, as
+  before), the app's 280 tests (24 new), V1's 893 (53 new) and its build,
+  an Android bundle. The page, the step and the invitations were driven in
+  a browser with the data layer replaced, at 390, 360 and 320 points wide,
+  in both languages, through every refusal and failure the code names.
+  **Not tried on a phone; no real game was joined or left, and the club's
+  booking system was not called**: the README lists what that leaves open.
+
+## 2026-12-07 (V2: the notices)
+
+The V2 app shows a member's notices itself (screen 02): the invitations
+still waiting for an answer, then everything they were told, a day at a
+time. Account's «Мэдэгдэл» row opens it; before, the row opened V1's home.
+**What it writes is real**: reading a notice writes `readAt` on the
+member's own record in the database V1 uses, and a notice that has had its
+time is removed from it.
+
+- **`packages/core/src/notices.js`** gains the rest of V1's list:
+  `noticeGroups` and `leadOrder` (one row a game, led by the notice that
+  matters most), `noticeStartMs`, `noticeHasOwnWords`, `noticePage`.
+  **V1's list is rewired to them and shows what it showed**
+  (`src/app.js`, `renderNotifications`): the grouping, the kinds that carry
+  their own words, the link a notice may open. One difference, for a notice
+  nobody writes: a kind named like a word every object answers to
+  («constructor») now ranks last, where the old table read it as a
+  function. `scripts/test-notices.mjs` goes from 8 tests to 16 and holds
+  the grouping and the link to V1's old lines.
+- **02 · Мэдэгдэл** (`apps/mobile/src/app/(tabs)/account/notices.tsx`):
+  «Хариу хүлээж буй» on yellow, with the game as it stands now, «Нэгдэх»
+  and «Татгалзах»; then the days, the newest first, one row a game with
+  «+2» for what is folded under it; a red dot on what is unread;
+  «Бүгдийг уншсан»; the line that says when a notice goes. A row opens its
+  game in the app, or — a tournament's notice, a lesson's — V1's page.
+  Its rules are in `src/notices/` (`notices-model.ts`, `notice-words.ts`,
+  `game-watch.ts`; 45 tests).
+- **A notice that was read stays**, which V1 has none of: `readAt`, the
+  moment by the database's clock. It is written by a transaction that only
+  writes onto a notice that is still there (`src/data/notifications.ts`),
+  so that marking one V1 has just removed never makes a new record — the
+  server sends a phone notification for every record made.
+- **What has had its time is removed from the database** by the app, by
+  the database's clock (`src/data/clock.ts`) and only once it has been
+  heard from: a notice whose game started more than a day ago, a read
+  notice with no start after seven days, an invitation with nothing left to
+  answer. Nothing unread is removed before its game has started. V1's own
+  removing is unchanged.
+- **The number on the Account tab is the unread now** (before: V1's count
+  of all that stand). The notices are read once for every tab
+  (`src/notices/use-notices.tsx`); `src/account/use-notice-count.ts` is
+  gone, and Account is a stack of its own (`(tabs)/account/`).
+- **The home screen's invitations are the notices' cards**: one stays
+  until its game starts (before: until a day after), and turning it down
+  removes every invitation to that game (before: the one notice).
+- **Nothing in a record is taken on trust**: anyone can write under
+  `notifications/`. A notice is known by its key; names, headings and lines
+  are plain text; an id or a link is used only when it can be one; a kind
+  the app does not know is not guessed at. `t()` now puts a name in as it
+  is, whatever signs it holds («$&»).
+- **«Нэгдэх» still opens V1's page**, as everywhere in the app; a
+  tournament's notices read as the server words them, in Mongolian. Both,
+  and how long a notice is kept, are for the owner (`TASKS.md`, «V2, the
+  notices»).
+- **Decided by the owner today, recorded here**: a round entered in V2
+  does not move V1's own index, and that stays (`TASKS.md`,
+  `PROJECT_NOTES.md`, `apps/mobile/README.md`). No code changed for it.
+- **Checked**: `tsc`, ESLint with Expo's config (from a scratch copy, as
+  before), the app's 256 tests, V1's 840 and its build, an Android bundle.
+  The screen was driven in a browser with the data layer replaced, at 430,
+  390, 360 and 320 points wide, in both languages. **Not tried on a phone,
+  and no real notice was marked or removed**: the README lists what that
+  leaves open.
+
+## 2026-12-07 (V2: the club hub and Account)
+
+The V2 app's «Клуб» and «Account» tabs are its own screens now (13 and 22)
+and no longer a line that says «not yet». Both lead on to V1's pages for
+what is not rebuilt: nothing in this change writes anything but the
+language chosen, which is kept on the phone.
+
+- **`packages/core/src/notices.js`, new** — how a member's notices are
+  counted (`activeNoticeCount`) and which have passed (`noticeExpired`).
+  **V1's bell is rewired to it and counts what it counted**
+  (`src/app.js`: `activeNotifCount`, `renderNotifications`).
+  `scripts/test-notices.mjs`, new, 8 tests, in `npm run test:mp`, holds the
+  two to V1's old lines.
+- **13 · Клубын төв** (`apps/mobile/src/app/(tabs)/club.tsx`): food
+  ordering with the member's own order while it is on its way — when it was
+  made, how many dishes, how much, and «Бэлдэж байна» or «Хүлээгдэж байна»;
+  the ways to coaching, the members and the statistics; the club's news;
+  and the four services under «Тун удахгүй». Its rules are in
+  `src/club/club-model.ts` (20 tests).
+- **The member's order is read by key**, from twelve hours back, and only
+  while the hub is looked at (`src/data/club.ts`): V1's «Миний захиалга»
+  reads every order there has ever been. No index is added; one member's
+  orders alone would need one (`TASKS.md`).
+- **A news link is opened only if it is a web address** (`webAddress`):
+  `javascript:`, `data:`, `tel:` and the like are dropped, and an address
+  with no scheme is read against V1's site, as V1's page reads it.
+- **22 · Account** (`src/app/(tabs)/account.tsx`): the member's card with
+  «2026 оноос гишүүн» and — only as GHIN® gives it — their Handicap Index®;
+  the notices with their count; the profile; the settings; the language;
+  for an admin, V1's console in the phone's own browser; the way out, which
+  asks first; the app's version and the trademark notice. Its rules are in
+  `src/account/account-model.ts` (13 tests).
+- **The Account tab carries the count of notices** in the bottom bar: V1's
+  bell, moved. It drops by itself when a game starts
+  (`src/account/use-notice-count.ts`).
+- **The language can be changed**: Монгол or English, on the Account
+  screen, kept on the phone (`src/data/lang.ts`) and read before the first
+  screen is drawn. The root layout draws every screen again in the new
+  language and the member stays where they were
+  (`src/app/_layout.tsx`; `test/lang.test.ts`, 5 tests).
+- **Shared parts**: `TabHeader` in `src/ui/kit.tsx` (the games list uses it
+  too, and looks as it did), the rows of a list that leads somewhere in
+  `src/ui/rows.tsx`, five icons. `src/ui/not-yet.tsx` is gone.
+- **Where the screens part from the designs**, all in
+  `apps/mobile/README.md` («The club hub», «Account»): no «148 гишүүн» (it
+  would mean reading the whole members list); «Монгол · English» without
+  Korean; the profile row says what V1's page really holds for that member;
+  the version is the app's real one; the bottom bar has no rolling ball
+  yet.
+- **Checked**: `tsc`, ESLint with Expo's config (from a scratch copy, as
+  before), the app's 212 tests, V1's 832 and its build. Both screens were
+  driven in a browser with the data layer replaced, at 430, 390 and 320
+  points wide, in both languages. **Not tried on a phone**: the README
+  lists what that leaves open.
+
+## 2026-12-07 (V2: score entry)
+
+The V2 app enters a stroke-play game's scores itself (screen 09): a flight
+a hole at a time, with «−» and «+» for each player, the handicap each plays
+the game off, the strip of holes, the hole's map, the game's standing, and
+ending the round. **What it writes is real**: a tap puts the stroke where
+V1's scorer puts it, on a real game. Any other format's score entry is
+still V1's page.
+
+- **`packages/core/src/game-card.js`** gains the rules of entering a card:
+  `stepStrokes` (what «+» and «−» make of a hole), `firstOpenHole` (the
+  hole a group opens on), `canFinishGame`, `runningFigure` (the figure
+  beside a name), `MAX_STROKES`, `DEFAULT_STROKES`, `GAME_HCP_MAX`.
+- **V1's scorer is rewired to them and does what it did**
+  (`src/game-score.js`): the two steppers, the hole it follows, who may
+  end the round, the running figure, the HCP range.
+  `scripts/test-game-entry.mjs`, new, 13 tests, in `npm run test:mp`: the
+  stepper held to V1's old lines for every stroke count and par.
+- **`packages/core/src/course-map.js`, new** — which courses have a map,
+  who is shown its buttons and the address a hole opens at, moved out of
+  `src/course-map.js`, which keeps its exports and its localhost override.
+  `scripts/test-course-map.mjs` gains a test that the two give the same
+  addresses. `docs/course-map.md` says where each part is now.
+- **`apps/mobile`, the screen** — `src/app/score/[id].tsx` (`/score/[id]`,
+  an optional `flight`), over the tabs with no bottom bar. What it shows
+  and what a tap writes is worked out in `src/score/score-model.ts` (28
+  tests); its parts and sheets are in `src/score/`. «Оноо оруулах» on a
+  game's page and the home card's «Оноо руу» open it for a stroke-play
+  game, and V1's page for any other format (`scoreEntryIn`).
+- **`apps/mobile/src/data/scores.ts`, new** — a hole, a player's handicap
+  for the game and the round's end, each written where V1's store writes
+  it, with V1's audit line for every changed hole. `src/data/open-writes.ts`
+  (3 tests) counts the writes the database has not answered, so the screen
+  can say «on their way» and «not sent yet», and still says it when it is
+  opened again.
+- **The scorecard's screen has a second address**, `/scorecard/[id]`, over
+  the whole phone: score entry opens that one, so «back» leads to the hole
+  being entered. The screen moved to `src/play/scorecard-screen.tsx`; both
+  routes show it.
+- **It writes no `rounds/` record.** V1's scorer turns a full card of a
+  member with a GHIN® number into one and works its own index out again;
+  V2 works out no handicap, so a round entered in V2 does not move V1's
+  index. Asked of the owner on a decision card, and in `TASKS.md`;
+  `apps/mobile/test/no-own-handicap.test.ts` now fails if a source there
+  names those records.
+- **With no connection** strokes can be entered and are sent when it
+  returns, for as long as the app stays open: the Firebase JS SDK holds
+  them in memory only. The screen says so and does not let the round be
+  ended meanwhile; holding them through a closed app needs the native SDK.
+- **Where the screen parts from V1's scorer**, all in
+  `apps/mobile/README.md` («Score entry»): it never changes the hole by
+  itself; a back nine's holes are called 10 to 18; the handicap is only
+  the one entered for the game; ending the round is asked about first; a
+  handicap is typed as digits only; the standing orders gross scores by
+  how they stand to par.
+- **Where it parts from the design**: the course's full name; a label on
+  the figure in every case; a handicap sheet, a hole picker and a question
+  before the round is ended, none of which the design draws; tighter rows
+  on a phone narrower than the design. The larger buttons proposed on the
+  canvas are not built.
+- **For the owner** (`TASKS.md`): V1's index and rounds entered in V2; the
+  native SDK for unsent strokes; `npx expo install react-native-webview`
+  for the map as a page of the app; the larger buttons; and four things
+  found in V1's scorer and board and left alone.
+- Checks: `npm run test:mp` 824 pass; `npm run build` passes. In
+  `apps/mobile`: `tsc --noEmit` clean; `npm test` 174 pass; ESLint with
+  `eslint-config-expo` clean (from a scratch copy, as before). The screen
+  was driven in a headless browser with the data layer replaced by
+  stand-ins — no real stroke was written: beside the design; taps and
+  what each writes; a second phone entering the same hole; a slow write, a
+  refused one, no connection and its return, also after leaving the screen
+  and opening it again; the handicap sheet with a number out of range;
+  the hole picker; ending a round and opening one again; the card and
+  back; a back nine; a course with no card; Competition 9/9 on the last
+  hole; a match-play game; a game the member may not mark; a game that is
+  not there; an admin who is not playing; the links from a game's page and
+  from the home card; 430, 390, 375, 360 and 320 points wide; in English.
+  Not tried on a phone.
+
+## 2026-12-07 (V2: the scorecard)
+
+The V2 app draws a stroke-play game's score card itself (screen 12): the
+card as two tables a phone is wide enough for, the game's three net
+reports in one table, the member's own round at a glance, and sharing, a
+QR code and V1's printable page. It reads and never writes. Any other
+format's card is still V1's page.
+
+- **`packages/core/src/scorecard.js`, new** — how a stretch of holes is
+  summed, what a hole's strokes are called against par, and how a contest
+  is ranked (`segSum`, `holeResult`, `reportEntry`, `rankReport`,
+  `strokeReports`). Moved out of V1's printed card, so the two cards read a
+  round alike; which handicap a player plays off is not in it — each app
+  passes its own.
+- **V1's printed card is rewired to it and prints what it printed**
+  (`src/scorecard.js`, `src/scorecard-grid.js`). `scripts/test-scorecard.mjs`,
+  new, 10 tests: the printed reports of an 18-hole game, a nine-hole game
+  and a game with no card held to what the page printed before the move,
+  and the shared ranking held to V1's old code over 400 games made at
+  random.
+- **`packages/core/src/qr.js`, new** — a QR code with no package: byte
+  mode, error-correction level M, versions 1 to 10 (213 bytes at most),
+  the mask chosen by the standard's rules; `qrCode(text)` gives the modules
+  and `qrPath(code)` one SVG path. `scripts/test-qr.mjs`, new, 9 tests:
+  the same modules as the `qrcode` package V1 prints with, for every
+  length from 1 to 213 bytes, each of the eight masks at every version,
+  and UTF-8 texts. V1 does not use it.
+- **`apps/mobile`, the screen** — `src/app/(tabs)/play/scorecard/[id].tsx`
+  (`/play/scorecard/[id]`, an optional `flight`), and everything it shows
+  worked out in `src/play/scorecard-model.ts` (28 tests). «Scorecard» on a
+  game's page and a played game's row open it for a stroke-play game, and
+  V1's page for any other format (`scorecardIn`). `src/play/names.ts`
+  gains the name for a narrow column: the given name, with the father's
+  initial where two players share it. The words are in both dictionaries.
+- **A handicap is only the one entered by hand for that game.** V1's card
+  works one out from the member's index where none is entered; V2 works
+  out none (the owner, 2026-12-07), so such a player has no net here and
+  stands after the nets, by gross — the two cards can order such a game
+  differently, and a line under V2's report says when it applies.
+- **Where the screen parts from the design**, all in
+  `apps/mobile/README.md` («The scorecard»): «Хуваалцах» where the design
+  has «Линк хуулах» (no clipboard module, and none could be installed
+  here); a row of flight chips; the reports cover the whole game, as V1's
+  do, where the design lists one flight; a card still being played has no
+  place number.
+- **For the owner** (`TASKS.md`): whether the reports follow the flight
+  chosen; `npx expo install expo-clipboard` for «Линк хуулах»; and one
+  thing found in V1 and left alone — it numbers a card that is still being
+  played.
+- Checks: `npm run test:mp` 810 pass; `npm run build` passes. In
+  `apps/mobile`: `tsc --noEmit` clean; `npm test` 140 pass; ESLint with
+  `eslint-config-expo` clean (from a scratch copy, as before). The screen
+  was driven in a headless browser with the data layer replaced by
+  stand-ins: beside the design at twice its size; a round with an eagle,
+  birdies and a card still being played; three flights; a back nine being
+  played; a course with no card; a match-play game; a game with no score;
+  a game that is not there; the links from a game's page and from the
+  played rows; 390, 360 and 320 points wide; in English. The QR code on
+  the screen was read back from its pixels and is the code the `qrcode`
+  package makes for the same link. Not tried on a real phone: the share
+  sheet, printing from the in-app browser, and a camera reading the code.
+
+## 2026-12-07 (V2: making a game — the three-step wizard)
+
+The V2 app's «+» now opens a wizard in place of V1's page, as the owner
+asked («creation pages are wizards», 2026-12-07): where and when, the
+format and who plays, everything read back. **What it makes is real.** The
+app has no test system behind it: a game made in it is saved for every
+member, the invited and the followers are notified, and a tee time picked
+in it is booked at the club in the member's name.
+
+- **`packages/core/src/game-create.js`, new** — what making a game means,
+  apart from any screen: the checks (not in the past; not within two hours
+  of another game the member plays in), the tee-time hold and confirmation
+  for one seat, the record that is saved, who is told, and what a failure
+  leaves behind (`createGame`). Written from V1's create page and checked
+  against four records V1 saved: `scripts/test-game-create.mjs`, 27 tests.
+  V1's page is not rewired to it — V1 is frozen for bug fixes — and still
+  carries the same rules inline.
+- **A game for the organiser's followers** — `audience: 'followers'` on a
+  game, the second of V2's two audiences (the owner, 2026-11-29).
+  `canSeeGame(game, viewer, follows)` in `packages/core/src/game-list.js`
+  hides it from a member who does not follow the organiser; a game without
+  the field is shown as it always was. V1's feed passes the member's
+  follows, and V1's edit page shows the choice on a game that has it and
+  keeps or clears it (it is offered on no other game). 2 new tests in
+  `scripts/test-game-list.mjs`.
+- **V1, otherwise unchanged for a member.** `memberName` moved to
+  `packages/core/src/member-record.js` (`src/store.js` exports it as
+  before). `packages/core/src/booking.js` takes the functions' addresses
+  from `setBookingApi` for an app not served from the site; V1 sets
+  nothing and calls what it called. Compared in a headless browser on this
+  branch and on `main`: V1's create page made the same booking calls and
+  saved the same record in four cases, and a feed of games made before
+  today is the same.
+- **`apps/mobile`, the wizard** — `src/app/new-game.tsx`, a screen over the
+  tabs that the tab bar's «+» opens; `src/create/` (the draft and
+  everything the steps show in `wizard-model.ts`, the three steps, six
+  pickers: the day, the club's tee sheet, a clock, the format, the
+  course's tees, the members to invite); `src/ui/sheet.tsx` (one panel or
+  question at a time over the screen); `src/data/` (`booking.ts`,
+  `create-game.ts`, `within.ts`, and what `games.ts`, `members.ts` and
+  `notifications.ts` needed to save a game and tell people). The words
+  are in both dictionaries.
+- **Where a booking can go wrong**, the wizard is stricter than V1's page:
+  a request is waited on for 70 seconds at most; with no answer or a 5xx
+  at the confirmation — when nobody knows whether the club booked — the
+  tee time comes off the form, so a second press cannot book it twice,
+  and the member is told to ask the club first; a tee time booked for a
+  game that could not be saved is saved again with no second booking. All
+  of it is in `apps/mobile/README.md` («Making a game»), with where the
+  screens part from the design (QPay drawn but off, as in V1; no Course
+  Handicap™ promised; no «1-р нүхнээс эхэлнэ»).
+- **The games list and a game's page** say «Дагагчдад» on a followers'
+  game, and read the name a game carries as text again (`storedName`): V1
+  saves a name made safe for a web page, so one with «'» or «&» in it read
+  «&#39;» in the app.
+- **For the owner** (`TASKS.md`): tee-time QPay; a database index for
+  finding members and games (a rules change); the starting hole; whether
+  a tee must be chosen; and two things found in V1 and left alone — its
+  create page can book twice after a failed confirmation, and it prints a
+  game's organiser escaped twice.
+- Checks: `npm run test:mp` 791 pass; `npm run build` passes. In
+  `apps/mobile`: `tsc --noEmit` clean; `npm test` 107 pass; ESLint with
+  `eslint-config-expo` clean (from a scratch copy, as before). The wizard
+  was driven in a headless browser with the data layer replaced by
+  stand-ins — the tee sheet, the booking, the saves, the notifications —
+  beside the three design screens, in English, and through twenty cases:
+  a booked game, another course, no booking, the club refusing the hold
+  and the confirmation, no answer at each, a save refused after booking
+  and saved again, 18 ↔ 9 with a tee time picked, a clash with another
+  game, a slow club and a slow save, an empty and an unread tee sheet, an
+  unread members list. The club's booking system was not called. Not
+  tried on a real phone.
+
+## 2026-12-07 (V2: dates and format names as the designs now write them)
+
+The owner's wording pass («12-р НҮХ») went over every design; the V2 code
+says the same words. Nothing in V1 changes.
+
+- **Dates** — a day's heading in the games list is «5-р сарын 19 · Лхагва»
+  (was «5-р сар 19»); the opened weather block starts «Ня 5/16 · 09:20»
+  with the two-letter weekday the home screen already uses (`briefDay`,
+  one `WEEKDAY_SHORT` list in `src/i18n/dates.ts` for both).
+- **Format names** — Stroke play, Four-Ball, Foursomes, and «Scramble» in
+  Mongolian too (were Strokeplay, Fourball, Foursome, «Скрэмбл»). Only the
+  words: the keys and the stored `format` values are V1's.
+- A game's page: the folded flight's label column is 74 wide, as drawn.
+  The design's «1-р нүхнээс эхэлнэ» is not shown: a game does not record
+  its starting hole (noted in `apps/mobile/README.md`).
+- Checks, `apps/mobile`: `tsc --noEmit` clean; `npm test` 81 pass; ESLint
+  with `eslint-config-expo` clean (from a scratch copy, as before).
+
+## 2026-12-07 (V2: the weather on a game's page; «3-р флайт»)
+
+A game's page in the V2 app now has the weather the design draws: one
+folded line under the flights that opens into the hours of the round. The
+owner also asked for Mongolian wording with the number first.
+
+- **`packages/core/src/weather.js`, new** — how a forecast is read, moved
+  out of `src/weather.js` and `src/app.js` so both apps share it: where a
+  course is (`geoForLocation`), the request (`forecastUrl`), which games
+  get a forecast (`inForecastRange`: not once the tee time has passed, not
+  beyond 16 days), the tee-time hour and the day (`pickHour`, `pickDay`),
+  what earns a warning (`weatherWarnings`: wind from 8 m/s, rain from 60 %,
+  0° or colder) and the sky's icon and name (`wmoInfo`). New beside them:
+  `pickHours` (the hours of a round) and `WEATHER_SOURCE` (the credit).
+  `scripts/test-weather.mjs`, 9 tests.
+- **V1 is unchanged for a member.** `src/weather.js` keeps its fetch and
+  its cache and imports the rest back; `renderGameWeather` asks the shared
+  rules which games and which warnings. Compared in a headless browser on
+  this branch and on `main`, same games, same clock, same forecast: ten
+  game pages (calm, each warning exactly on its line and just under it, a
+  night tee time, the forecast's last day and past it, teeing off now,
+  started, yesterday) and the home strip gave the same HTML, byte for byte.
+- **`apps/mobile`** — `src/data/weather.ts` (the forecast, kept the way V1
+  keeps it: an hour fresh, six hours when the network fails, `null` rather
+  than an error), `src/play/weather-model.ts` (the block's words, 6 tests)
+  and the block itself on `(tabs)/play/[id].tsx`. Folded: the sky, the
+  temperature at tee time and the wind, or the first warning in the wind's
+  place, in red. Opened: the hour in full, the warnings, six hours from
+  the tee-time hour, and the source's name as a link.
+- **The source, for the owner** (`apps/mobile/README.md`, «Weather»;
+  `TASKS.md`): Open-Meteo's free service is for non-commercial use, and its
+  data is CC BY 4.0 and asks for a link beside it. V2 shows the link; V1
+  shows none yet. Nothing was changed in V1 for this.
+- **Wording**: «{n}-р флайт» where the app said «Флайт {n}» (a game's page
+  and the list's rows), after the owner's «12-р НҮХ» on 2026-12-07. English
+  keeps "Flight 3".
+- Checks: `npm run test:mp` 762 pass; `npm run build` passes. In
+  `apps/mobile`: `tsc --noEmit` clean; `npm test` 80 pass; ESLint with
+  `eslint-config-expo` clean (from a scratch copy, as before); the page
+  driven in a headless browser with the forecast request answered by the
+  test — a calm morning against the design, a storm with all three
+  warnings, a failed request (no block, no error), a live and a played
+  game (no request at all), the second course, the credit link.
+
+## 2026-12-07 (V2: the games list and a game's page)
+
+The «Тоглох» tab of the V2 app is no longer a link to V1: the games list
+(03) and a game's page (04) are built from the agreed design. The owner
+also decided that creation pages are step-by-step wizards in V2; the game
+wizard (05) is next, the tournament wizard is drawn in its own thread.
+
+- **`packages/core`, three new modules** — V1 imports them, so its feed and
+  cards run the same code as before:
+  - `game-list.js`: the feed's rules, moved out of `src/app.js` — circles,
+    who sees a game (`canSeeGame`), the six filters, the three shelves
+    (`gameBuckets`: by day, the last 7 days, the archive), the suggestion
+    score. New beside them: `gameSeats` (seats taken of all there are) and
+    `followedInGame`. `scripts/test-game-list.mjs`, 9 tests.
+  - `game-card.js`: a game's card read without a screen, moved out of
+    `src/game-score.js` — `groupsOf`, `canScoreGamePlayer`, `gameScoreLine`,
+    `fmtToPar`, `isCompMode`, `splitHcp`. Which handicap a player plays off
+    stays out of it (`gamePlayingHcp` is V1's).
+  - `strokes.js`: `courseHandicap`, `strokesReceived`, `gameHoleCount`,
+    split from `handicap.js`, so the format modules no longer import the
+    file that works a handicap out. `handicap.js` re-exports them.
+- **V1 is unchanged for a member.** `src/app.js` calls the shared rules
+  (`renderGamesHome` → `gameBuckets`); the feed was compared in a headless
+  browser on this branch and on `main`, same data, same clock: six
+  filters, three shelves, the home page and three game pages gave the same
+  text, byte for byte.
+- **`apps/mobile`, the screens** (`src/app/(tabs)/play/`): «Тоглох» is a
+  stack inside the tab, so a game's page keeps the bottom bar; the list is
+  its anchor, so a game opened from the home screen goes back to the list.
+  - 03: two sections (Тэмцээн still opens V1), six filter chips, a tile
+    per day, the history shelf with the member's own score on a played
+    game, the archive folded and drawn 30 rows at a time.
+  - 04: header with share and edit; the member's place on the waiting
+    list; their green fee and, for the organiser, the booking code; the
+    flights — the member's own first and opened — with each player's
+    hand-entered HCP, card so far and a follow star; waiting list; notes;
+    the organiser's invitations; links to the scorecard and the food order.
+  - What changes a game (join, leave, invite, add a player, edit, score
+    entry) opens V1's page: in V1 each writes the roster, the tee-time
+    booking and notifications together. Following a player is written by
+    the app (`follows/`, `followers/`, as V1 does).
+  - The home screen's game links open the V2 page; «Оноо руу» goes straight
+    to the member's own flight's card; the seat count on the main card is
+    the list's (`gameSeats`).
+- **Where V2 parts from V1 on purpose** (`apps/mobile/README.md`): a game
+  is «Дүүрсэн» when no seat is left in any flight (V1: when the first
+  flight is full, and it counts the waiting list into «6 / 4»); a played
+  game says «Дууссан» or shows the score (V1: «Нээлттэй»).
+- **Handicaps** (`docs/handicap-terms.md`): the order a game's HCP is taken
+  in for a player with no GHIN® number, as agreed with the owner — entered
+  by hand for the game, else the admin's HCP, else gross only. The page
+  shows the first; the admin's field is not built (it needs a database
+  rule, which waits for the owner's go-ahead). The guard test now follows
+  imports: nothing the app loads reaches `handicap.js`, through any shared
+  module.
+- Nothing in `functions/`, `database.rules.json`, `firebase.json` or the
+  workflows changed. No new dependency.
+- Checks: `npm run test:mp` 753 pass; `npm run build` passes; no undefined
+  name in `src/` or `packages/core/src/` (ESLint `no-undef` on a copy). In
+  `apps/mobile`: `tsc --noEmit` clean; `npm test` 74 pass; ESLint with
+  `eslint-config-expo` clean, run from a scratch copy because `npx expo
+  lint` could not reach Expo's servers to set itself up here; `expo export`
+  for web and Android; both screens driven in a headless browser on sample
+  data — the list with its filters and archive, eight states of a game's
+  page, follow and unfollow, the flights opening and folding, the way in
+  from the home screen and back. Still not tried on a phone.
+
+## 2026-12-07 (V2: no handicap of its own; the sign-in screen after review)
+
+The owner decided that V2 drops the app's own handicap number: a member
+with no GHIN® number gets an «HCP» that an admin enters. The review of the
+V2 pull request found the SMS countdown reading the server's date as a
+number.
+
+- **No calculation in V2** (`docs/handicap-terms.md`, «The app's own
+  handicap number»): `apps/mobile` imports none of V1's `handicapIndex`,
+  `scoreDifferential`, `roundFromGame`, `roundFromTournament` and never
+  touches `users/{id}/hcpIndex`; `apps/mobile/test/no-own-handicap.test.ts`
+  fails if it does. The admin's «HCP» field and its database rule come with
+  the admin console — nothing is stored yet. V1 still works out and shows
+  its «HCP индекс».
+- **Sign-in by SMS** (`apps/mobile/src/app/sign-in.tsx`,
+  `src/sign-in/model.ts`): `expiresAt` is the ISO date the server writes —
+  read with `Date.parse` for the countdown and for «run out», and sent back
+  untouched, because the ticket signs that text. The rest now follows V1's
+  `showSmsSend`: the server's own `smsUri`; a check at once when the app
+  comes back to the front; the SMS button and the text go the moment the
+  server has the SMS, and when the code runs out (one last check first, so
+  an SMS sent in its final seconds is still collected); a verified number
+  with no token ends the wait with its own message (`svErrNoIdentity`)
+  instead of asking until the code runs out.
+- **The session** (`src/data/use-session.tsx`): a member's record that
+  cannot be read just now is read again every 5 seconds with the identity
+  kept; an identity whose member is gone or on hold is signed out.
+- **GHIN®'s trial switch is one for both apps**: `GHIN_STAGE` moved from
+  `src/app.js` to `packages/core/src/ghin.js` (still `'admin'`; V1 imports
+  it). The V2 home shows the Handicap Index® block to whoever V1 shows GHIN®
+  to, and marks data from GHIN®'s staging copy «Туршилтын өгөгдөл» — before
+  this it showed the block to every member with a GHIN® number.
+- **Trademark notice** in the guide's words: «owned or licensed by the
+  USGA® and/or The R&A; all rights reserved», with Low Handicap Index™
+  among the marks named.
+- Design canvas and both prototypes: the create-game hint, the scorecard's
+  «counted for handicap» line, the members list and the settings hint were
+  brought in line with the decision (the table is in the doc).
+- Checks: `npm run test:mp` 744 pass; `npm run build` passes; V1 opened in
+  a headless browser in local mode on this branch and on `main` — ten
+  routes, the same text on each, no errors. In `apps/mobile`: `tsc
+  --noEmit` clean; `npm test` 18 pass, one of them against the real
+  `functions/phone-verify.js`; `expo export` for web and Android; the
+  sign-in screen driven in a headless browser with the two functions
+  answered locally (countdown, run out, new code, arrived, no token, bad
+  ticket, back to the app) — 23 checks pass. Still not tried on a phone.
+
+## 2026-12-07 (V2 step 1: monorepo, shared core, the Expo app's first screens)
+
+The owner said to start V2 on Expo, and shared the USGA's terminology and
+marks guide to be followed from the start.
+
+- **`packages/core`** (`@ubgolf/core`): 21 modules with no DOM and no
+  Firebase moved out of `src/` — handicap, game formats, match play, stroke
+  play, stableford, GHIN, courses, coaching, sign-in helpers, the member
+  record, config. `src/<name>.js` is now a one-line re-export, so no V1 view
+  or test import changed. New `game-time.js` holds the game-time rules that
+  were inside `src/app.js` (start, live, past, whose game), with
+  `scripts/test-game-time.mjs`.
+- **`apps/mobile`**: Expo SDK 58, React Native 0.88, TypeScript, Expo Router.
+  Not an npm workspace — it has its own `package.json` and lockfile, links
+  the core as a `file:` dependency, and the root `npm ci` / `npm run build`
+  (and both deploy workflows) do not touch it.
+  - Sign-in the V1 way: `phoneVerifyStart` / `phoneVerifyCheck` (SMS to
+    144773) and `passwordLogin`; the custom token's `memberId` claim is the
+    session, kept in AsyncStorage.
+  - 01 · Нүүр from the agreed design (B · Tour): next game, invitations,
+    upcoming, Handicap Index® with the last 20 scores. The other four tabs
+    open the V1 page.
+  - Data only through `src/data/*`; tokens in `src/theme/tokens.ts`.
+- **Handicap terms**: `docs/handicap-terms.md` and
+  `apps/mobile/src/i18n/marks.ts` — the marks with their symbols, never
+  translated or suffixed; a Handicap Index® to one decimal with «+»; the
+  trademark notice on Account. The design canvas and both prototypes were
+  brought in line (the table is in the doc).
+- Nothing in `functions/`, `database.rules.json`, `firebase.json` or the
+  workflows changed. V1's own wording is unchanged.
+- Checks: `npm run test:mp` 744 pass; `npm run build` passes; in
+  `apps/mobile` `tsc --noEmit` clean, `npm test` 9 pass, `expo export` for
+  web and Android bundles; the sign-in screen and the home (with sample
+  data) seen in a headless browser at 390 px.
 
 ## 2026-12-04 (Course map: the green slope is a switch too)
 

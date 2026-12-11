@@ -20,8 +20,8 @@ reloaded.
   has one.
 
 Every member who is scoring sees the buttons (`COURSE_MAP_STAGE = 'all'` in
-`src/course-map.js`, since 2026-11-30 on the owner's word; it was the
-admins' trial before). `'admin'` shows them to admins only, `'off'` to no
+`packages/core/src/course-map.js`, since 2026-11-30 on the owner's word; it
+was the admins' trial before). `'admin'` shows them to admins only, `'off'` to no
 one — either is a one-word change back. What was listed to do first and is
 not done is under «Open to everyone — what is still open».
 
@@ -30,7 +30,7 @@ not done is under «Open to everyone — what is still open».
 | | The app (this repository) | The map |
 |---|---|---|
 | What | the buttons and the full-screen frame | the map page itself and its data |
-| Code | `src/course-map.js`, a few lines in `src/game-score.js` | its own repository (the club's map working folder: `index.html`, `tv.js`, build scripts) |
+| Code | `packages/core/src/course-map.js` (which courses, who, the address), `src/course-map.js`, a few lines in `src/game-score.js`; in the V2 app, score entry | its own repository (the club's map working folder: `index.html`, `tv.js`, build scripts) |
 | Served from | `ubgolf.club` (Hosting site `golfup-app`) | `https://course.ubgolf.club/` — a **second Hosting site** in the same Firebase project |
 | Deployed by | GitHub Actions, on a merge to `main` with `[deploy]` | `publish.bat` on the PC that holds the survey data |
 
@@ -54,15 +54,22 @@ publishing, rolling back.
 
 ## In the code
 
-`src/course-map.js`:
+`packages/core/src/course-map.js` — what V1 and the V2 mobile app both ask
+(since 2026-12-07; it was in `src/course-map.js`, which still exports the
+same names):
 
 - `COURSE_MAP_STAGE` and `courseMapVisibleTo(stage, user)` — the trial
   switch, the shape GHIN's has.
-- `COURSE_MAPS` — course key (`src/courses.js`) → the address of its map.
-  Adding a course's map is one line here.
+- `COURSE_MAPS` — course key (`courses.js`) → the address of its map.
+  Adding a course's map is one line here, and both apps have it.
 - `courseMapUrl(game, hole, view)` — the address for one hole, or `null`
   (no map for the course, a hole outside 1–18). `view` is forced to `2d` or
   `3d`; nothing else reaches the address.
+
+`src/course-map.js` — V1's page around it:
+
+- `courseMapUrl(game, hole, view)` — the same address, from a developer's
+  own map on localhost (see «Trying both sides on one PC»).
 - `courseMapButtonsHTML(game, user)` — the two buttons, or `''`.
 - `openCourseMap(url, title)` — the overlay: a bar with the title and the
   close button over an `<iframe allow="geolocation">`.
@@ -71,6 +78,11 @@ publishing, rolling back.
 `data-gs="map"` in `wire()`, reading the hole at click time like every other
 button there. Only the casual game scorer has them; the tournament scorers
 can use the same three functions when wanted.
+
+The V2 mobile app's score entry (`apps/mobile/src/app/score/[id].tsx`) has
+the same two buttons for the same members and opens the same address in the
+phone's in-app browser: it has no frame of its own yet, and V1's overlay
+below is not in it.
 
 How the overlay behaves, and why:
 
@@ -180,8 +192,10 @@ repository:
 `scripts/test-course-map.mjs` (in `npm run test:mp`): who sees the buttons,
 which courses have a map, the address for a hole — the back nine, bad holes,
 a bad view — and that the localhost override is ignored by a published
-build; the switches' defaults, that only booleans under the three known keys
-count, the record a flip writes, and the admin tab's rows.
+build; that the shared half (`packages/core/src/course-map.js`) gives the
+same addresses with no page around it; the switches' defaults, that only
+booleans under the three known keys count, the record a flip writes, and
+the admin tab's rows.
 
 `scripts/test-rules.mjs` (`npm run test:rules`, the database emulator):
 `settings/courseMap` is read by anyone, written by an admin only, and only
