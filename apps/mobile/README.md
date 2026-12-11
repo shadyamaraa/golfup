@@ -20,7 +20,7 @@ No developer account is needed to run it in Expo Go or a simulator.
 | Folder | What is in it |
 |---|---|
 | `src/app/` | Routes only (Expo Router): `sign-in`, `welcome` (the screen a phone shows once, after the sign-in and before the tabs), the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), and `join-program/[coach]/[id]` (the step that asks to join a program). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and over it their notices, their own page (`profile`) and the form for their own details (`settings`). And so is «Клуб» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`) and a program's (`coaching/p/[coach]/[id]`), the members' list (`members`) and the ranking (`ranking`) |
-| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»), and so is a game (`game-read.ts`, with tests; see «How a game is read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again and the one that has it look a number up, is in `ghin.ts`, and the member's own record read afresh in `members.ts`; what the form for a member's own details reads and sends — both halves of their record, everybody's public record at a save that changes a username, the one write of the changed places, and the server setting the member's password — is `settings.ts`; and the member the session holds is read, kept as the phone's identity changes and read again when a screen asks by `session-watch.ts`, apart from React and from Firebase, with tests, which `session.ts` and `use-session.tsx` hand to the screens; and the phone's own mark that the welcome was shown is read and kept by `welcome.ts` |
+| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»), and so is a game (`game-read.ts`, with tests; see «How a game is read»), and the member's notices (`notifications.ts`; see «How the notices are read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again and the one that has it look a number up, is in `ghin.ts`, and the member's own record read afresh in `members.ts`; what the form for a member's own details reads and sends — both halves of their record, everybody's public record at a save that changes a username, the one write of the changed places, and the server setting the member's password — is `settings.ts`; and the member the session holds is read, kept as the phone's identity changes and read again when a screen asks by `session-watch.ts`, apart from React and from Firebase, with tests, which `session.ts` and `use-session.tsx` hand to the screens; and the phone's own mark that the welcome was shown is read and kept by `welcome.ts` |
 | `src/home/` | The home screen's rules, as plain functions with tests; the tournaments it shows as rows (`home-tournaments.ts`, with tests) and their bands (`home-tournaments-view.tsx`) |
 | `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets, and the six other formats' reading of the strokes under the rows with what its two presses write and a flight's teams of one ball (`format-model.ts`, with tests) and the tile and sheet that draw it (`format-panels.tsx`); a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`) |
@@ -454,7 +454,7 @@ tournament pages handed some four thousand records with one place wrong),
 `scripts/test-match-record.mjs`, and `test/tournament-read.test.ts` here
 (the same through the screens' own models, a card's among them).
 
-Games are read the same way (below); the notices are not yet (`TASKS.md`).
+Games are read the same way, and so are the member's notices (below).
 
 ## How a game is read
 
@@ -511,6 +511,48 @@ place wrong), and `test/game-read.test.ts` here (the same through every
 screen's model that shows a game: the list, the home, the page, joining,
 the edit form, score entry, the format's reading and the card, over four
 formats and 3,726 records).
+
+## How the notices are read
+
+The member's notices are read the same way, where `src/data/notifications.ts`
+takes them from the database (`onNotices`), through
+`@ubgolf/core/notice-record` (`soundNotices`): the same copy, then each
+place the notices' rules read held to its kind, and a place that holds
+something else read as though it were not there:
+
+- the words a notice shows (who, the game's place, what changed, a
+  tournament's or a lesson's own title and line, the page it names) as
+  words, and its type as a short word;
+- the moment it was made and the moment it was read as numbers a date can
+  say;
+- the game it is about as a word, or a number, as the rules have always
+  read one;
+- the day and the time its game starts as the rules read them, as words: a
+  number or a list is the word it would be written as, and what no rule
+  can read as a day is no start at all.
+
+That last is on purpose. The app removes from the database the notices
+that have had their time (`noticesToClear`), so a reading that moved a
+start could remove a notice the rules would keep. None does: wherever the
+rules can read the records as they stand, what they clear from the sound
+reading is among what they would clear from the records.
+
+A notice is known by the key it is kept under. What is no record, and a
+record kept under a name every object answers to, is left out. Marking a
+notice read and removing one still write by key alone, onto the record as
+the database holds it.
+
+Where this parts from V1's reading, on purpose (none of it shows on a
+notice V1 or the server wrote): a word that is no word (a number where a
+name should be) is not shown, and a moment that is no number is none. V1
+takes each as the record has it.
+
+The tests: `scripts/test-notice-record.mjs` (place by place, the start read
+as the rules read it, and the rules handed every odd value), and
+`test/notice-read.test.ts` here (the notices screen, the home's invitations
+and the Account tab's number handed a member's notices with one place after
+another wrong, about 1,400 cases; and what is removed never more than the
+rules would remove).
 
 ## The home's tournaments (01)
 

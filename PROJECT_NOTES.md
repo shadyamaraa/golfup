@@ -534,8 +534,8 @@ Everything is in `docs/course-map.md`.
   that holds what it should comes back equal, but for the log of who
   entered what, which no screen reads. A new place a rule comes to read is
   added there with its kind, and to `scripts/test-tournament-record.mjs`.
-  V1's pages read the record as it is; the notices in V2 still do too
-  (`TASKS.md`). `apps/mobile/README.md`, «How a tournament is read».
+  V1's pages read the record as it is. `apps/mobile/README.md`, «How a
+  tournament is read».
 - V2 reads a game's record the same way, where the app takes it from the
   database (`apps/mobile/src/data/game-read.ts`, used by every read in
   `games.ts`, and handed to each change a transaction works out):
@@ -544,6 +544,13 @@ Everything is in `docs/course-map.md`.
   number. A new place a game's rule comes to read is added there with its
   kind, and to `scripts/test-game-record.mjs`. `apps/mobile/README.md`,
   «How a game is read».
+- V2 reads a member's notices the same way, where `onNotices` takes them
+  (`apps/mobile/src/data/notifications.ts`): `packages/core/src/notice-record.js`
+  (`soundNotices`). A game's day and time are read as the rules read them,
+  so the notices the app removes are never more than the rules would
+  remove from the records as they stand. A new place a notice's rule comes
+  to read is added there, and to `scripts/test-notice-record.mjs`.
+  `apps/mobile/README.md`, «How the notices are read».
 - A member's notices go by one set of rules,
   `packages/core/src/notices.js`: a notice about a game is over when the
   game starts; several about one game are one row, led by the one that

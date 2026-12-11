@@ -3,6 +3,7 @@
 // member read it here. V1 does not know the field and is not troubled by it.
 import { onValue, ref, runTransaction, serverTimestamp, set, update } from 'firebase/database';
 import { noticeRecord } from '@ubgolf/core/game-create';
+import { soundNotices } from '@ubgolf/core/notice-record';
 import { db } from './firebase';
 
 export type Notice = {
@@ -17,17 +18,16 @@ export type Notice = {
 };
 
 /**
- * The member's notices, live, newest first. A notice is known by the key it
- * is kept under, whatever the record says of itself: anyone can write there,
- * and the key is the one name the database vouches for. A record that is not
- * a record at all is left out.
+ * The member's notices, live, newest first, each read soundly
+ * (@ubgolf/core/notice-record). A notice is known by the key it is kept
+ * under, whatever the record says of itself: anyone can write there, and the
+ * key is the one name the database vouches for. A record that is not a
+ * record at all is left out, and so is one kept under a name every object
+ * answers to.
  */
 export function onNotices(memberId: string, cb: (items: Notice[]) => void) {
   return onValue(ref(db, `notifications/${memberId}`), (snap) => {
-    const data = (snap.val() || {}) as Record<string, unknown>;
-    const items = Object.entries(data)
-      .filter(([, v]) => !!v && typeof v === 'object')
-      .map(([id, v]) => ({ ...(v as object), id }) as Notice);
+    const items = soundNotices(snap.val()) as Notice[];
     cb(items.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)));
   });
 }

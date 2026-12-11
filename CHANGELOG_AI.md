@@ -1,5 +1,23 @@
 # CHANGELOG_AI.md
 
+## 2026-12-11 (V2: the notices read soundly)
+
+The V2 app reads the member's notices the way it reads tournaments and
+games: a copy in which each place the notices' rules read holds what it
+should, or is not there.
+
+- **`packages/core/src/notice-record.js`** (`soundNotice`, `soundNotices`)
+  — the copy (`sound-copy.js`) with a notice's words, type, moments and
+  game held to their kind; the game's day and time read as the rules read
+  them, so that what the app removes from the database is never more than
+  the rules would remove from the records as they stand.
+- **`apps/mobile/src/data/notifications.ts`** — `onNotices` reads through
+  it. Marking read and removing are as they were.
+- Docs: `apps/mobile/README.md` «How the notices are read»;
+  `PROJECT_NOTES.md`; `TASKS.md` (one choice for the owner).
+- Tests: `scripts/test-notice-record.mjs` (root), `test/notice-read.test.ts`
+  (app).
+
 ## 2026-12-11 (V2: a game read soundly)
 
 The V2 app reads every game the way it reads a tournament: a copy in which

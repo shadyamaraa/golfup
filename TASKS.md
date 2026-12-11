@@ -1727,18 +1727,14 @@
         reading below). As it should be?
       - **On a real phone, still to see**: a team's two names in the
         card's narrow column, the reading under the card.
-- [ ] V2: the notices still take a record as they find it (2026-12-08).
-      A tournament is read soundly where the app takes it in
-      (`apps/mobile/README.md`, «How a tournament is read»), and since
-      2026-12-11 a game too («How a game is read»): the screens are handed
-      a copy in which each place holds what it should, or is not there,
-      and nothing is read without an end. The notices stand on V1's rules
-      as those are, and those trust the record, as V1's own pages do: a
-      record mended by hand can stop the page. The same pass is owed to
-      them: the copy where the data module takes the record in, a tidy of
-      the places its rules read, a test for it, and the rules handed
-      records with one place after another replaced by something it should
-      not hold. Whether V1's pages get the same is the owner's to decide.
+- [ ] V2, how the notices are read — for the owner to decide (2026-12-11;
+      see `apps/mobile/README.md`, «How the notices are read»). The
+      notices are read soundly now, as tournaments and games are. One
+      choice of mine:
+      - **A word that is no word is not shown**: a notice whose sender is
+        written as a number (42), not a name, shows no sender. V1 takes it
+        as the record has it. Keep?
+      Whether V1's pages get the same reading is the owner's to decide.
 - [ ] V2, how a game is read — for the owner to decide (2026-12-11; see
       `apps/mobile/README.md`, «How a game is read»). Two choices of mine:
       - **A stroke in figures** («5») is read as the number 5, where V1
