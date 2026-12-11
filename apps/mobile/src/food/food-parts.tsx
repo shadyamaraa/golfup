@@ -3,7 +3,7 @@
 // band with the way back, the search field, the row of categories, a dish
 // with its picture and its «−  1  +», the bar that leads to the checkout,
 // and the cart read back with what it comes to.
-import { memo, useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinkWord } from '../create/parts';
@@ -14,8 +14,8 @@ import { IconButton } from '../ui/kit';
 import { useStill } from '../ui/use-still';
 import { OUT_KEY, type DishRow, type MenuTab, type SummaryLine } from './food-model';
 
-/** The navy band of a screen that stands over the tabs: the way back, and the screen's name. */
-export function TopBar({ title, onBack, backOff = false }: { title: string; onBack: () => void; backOff?: boolean }) {
+/** The navy band of a screen that stands over the tabs: the way back, the screen's name and, at its end, what the screen puts there (`aside`: a button). */
+export function TopBar({ title, onBack, backOff = false, aside }: { title: string; onBack: () => void; backOff?: boolean; aside?: ReactNode }) {
   const top = useSafeAreaInsets().top;
   return (
     <View style={[s.header, { paddingTop: top }]}>
@@ -24,6 +24,7 @@ export function TopBar({ title, onBack, backOff = false }: { title: string; onBa
           <BackIcon color={color.white} />
         </IconButton>
         <Text style={s.title} numberOfLines={1} accessibilityRole="header">{title}</Text>
+        {aside}
       </View>
     </View>
   );

@@ -5,6 +5,8 @@
 // to find a member by name (the picker), and for the members' list (17),
 // which is that list (the plan's «өгөгдөл унших арга»: the database has no
 // index to read it in parts by).
+// The member's own page (19) reads the member's own public record afresh
+// (loadOwnRecord): what they changed a moment ago is to show there.
 // Three things here read from the private half too, each for one purpose:
 // loadBookingPeople, for the club's booking; loadCoachPhone, the one number
 // a member is shown: their coach's, when a lesson is too late to cancel in
@@ -72,6 +74,20 @@ export function loadMembersSurely(ids: string[], now = Date.now()): Promise<Reco
       if (!hit) throw err;
     }
   }))).then(() => Object.fromEntries(want.map(id => [id, cache.get(id)?.member ?? null])));
+}
+
+/**
+ * A member's own public record as the database holds it now — not the copy
+ * the session took when the app was opened, and not one kept here: for
+ * their own page (19), where a name, a gender or a GHIN® number changed a
+ * moment ago on V1's form is to show. null for a member who has no record.
+ * The page reads it soundly itself (@ubgolf/core/member-profile). A read
+ * that cannot be made fails, and is not waited for longer than half a
+ * minute.
+ */
+export function loadOwnRecord(memberId: string): Promise<unknown> {
+  if (!isAddress(memberId)) return Promise.reject(new Error('no such member'));
+  return within(SURE_WAIT_MS, get(ref(db, `users/${memberId}`))).then(snap => (snap.exists() ? snap.val() as unknown : null));
 }
 
 const phones = new Map<string, { at: number; phone: unknown }>();

@@ -9,6 +9,18 @@ export function openV1(hashPath = '/') {
   return WebBrowser.openBrowserAsync(`${V1_URL}/#${hashPath}`);
 }
 
+/**
+ * A page of V1 where the member changes something of theirs (the form for
+ * their own details), over the app. Resolves true where the phone tells
+ * when the page was closed again — the screen behind it then reads again
+ * what may have changed — and false where it tells only that the page
+ * opened: there the screen reads again when the app comes back in front.
+ */
+export async function openV1Form(hashPath: string): Promise<boolean> {
+  const result = await openV1(hashPath);
+  return result.type !== WebBrowser.WebBrowserResultType.OPENED;
+}
+
 /** A page that is not ours (a data source's own site), in the in-app browser. */
 export function openWeb(url: string) {
   return WebBrowser.openBrowserAsync(url);

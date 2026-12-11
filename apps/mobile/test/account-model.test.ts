@@ -101,6 +101,6 @@ test('the badge: nothing for none, the number, «99+» past ninety-nine', () => 
 // ---- Where the rows lead, for now ----
 
 test('the rows lead to V1\'s pages until the app has its own', () => {
-  // The notices are not among them: they are a screen of the app (02).
-  assert.deepEqual(ACCOUNT_PAGES, { profile: '/profile', settings: '/profile/edit', admin: '/admin' });
+  // The notices and the member's own page are not among them: each is a screen of the app (02, 19).
+  assert.deepEqual(ACCOUNT_PAGES, { settings: '/profile/edit', admin: '/admin' });
 });

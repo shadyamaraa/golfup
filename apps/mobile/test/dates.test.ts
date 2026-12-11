@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { briefDay, briefMoment, clockOrDay, dayAndHour, dayRange, daysAway, dayHeading, dayLine, nthDay, pastDayLine, plainDay, shortDay, wholeDay } from '../src/i18n/dates.ts';
+import { briefDay, briefMoment, briefMonth, clockOrDay, dayAndHour, dayRange, daysAway, dayHeading, dayLine, nthDay, pastDayLine, plainDay, shortDay, wholeDay } from '../src/i18n/dates.ts';
 
 const words = { today: 'Өнөөдөр', tomorrow: 'Маргааш' };
 const now = new Date('2026-05-15T08:00:00');   // a Friday
@@ -212,6 +212,15 @@ test('the day of a moment in the fewest letters, with its year when it is more t
   // A day of next January seen from December is near, and needs no year.
   assert.equal(briefMoment(at('2027-01-04T09:30:00'), at('2026-12-20T09:30:00')), 'Да 1/4');
   for (const no of [undefined, null, '', '2026-05-18', 0, -1, NaN, Infinity, 9e15, {}, []]) assert.equal(briefMoment(no, from), '', String(no));
+});
+
+test('a month in a few letters, for under a chart: the number first, and nothing for what is no month', () => {
+  assert.deepEqual([1, 7, 12].map(m => briefMonth(m)), ['1 сар', '7 сар', '12 сар']);
+  assert.deepEqual([1, 5, 7, 12].map(m => briefMonth(m, 'en')), ['Jan', 'May', 'Jul', 'Dec']);
+  for (const no of [0, 13, -1, 7.5, NaN, Infinity, '7', null, undefined, {}, []]) {
+    assert.equal(briefMonth(no), '', String(no));
+    assert.equal(briefMonth(no, 'en'), '', String(no));
+  }
 });
 
 test('a moment is said by the phone\'s own clock', () => {

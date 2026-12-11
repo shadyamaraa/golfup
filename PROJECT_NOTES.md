@@ -208,15 +208,16 @@ Everything is in `docs/course-map.md`.
   asks to join it (`/join-program/[coach]/[id]`), the members' list
   (`/club/members`), the club's ranking, with a season's eagles and
   birdies and its figures on the same screen's two other tabs
-  (`/club/ranking`, read only), Account and the member's notices
-  (`/account/notices`). The other formats' score entry and cards, the
+  (`/club/ranking`, read only), Account, the member's notices
+  (`/account/notices`) and the member's own page with their handicap
+  (`/account/profile`). The other formats' score entry and cards, the
   printable cards, what a tournament's page leads to (a flight's sheet to
   print, the results as a sheet to print and a picture), what coaching
   leads on to (a coach's desk, with the form that makes a program), and
   everything the hub and Account lead to but the menu, the member's
-  orders, coaching, the members' list, the ranking with its statistics
-  and the notices (the profile and its form, the admin console) still
-  open V1's page — the table is in
+  orders, coaching, the members' list, the ranking with its statistics,
+  the notices and the member's own page (the form for the member's own
+  details, the admin console) still open V1's page — the table is in
   `apps/mobile/README.md`.
 - Who is in a game is one set of rules, `packages/core/src/game-roster.js`:
   a joiner takes the first flight with room, else the end of the waiting
@@ -715,6 +716,36 @@ Everything is in `docs/course-map.md`.
   were not read while they were built. With this step V2's reading of a
   tournament holds its first day and its last to a short word, and the
   member a saved line names to a key (`tournament-record.js`).
+- A member's own page goes, in V2, by three files of
+  `packages/core/src`, each apart from any screen. `ghin-record.js`: the
+  two records the server keeps of what GHIN® said of a member — the
+  golfer with their index, and the scoring record — copied for a page to
+  read, every place held to the kind of thing it should hold and to the
+  length the server keeps it at; the rules of `ghin.js` read the copy as
+  they read the record. `index-history.js`: the chart of the index over a
+  year, V1's own places to the tenth of a pixel (`src/ghin-history.js`).
+  `member-profile.js`: who the member is as the page reads them, and the
+  six figures it counts — the games they are in, the ones they made and
+  the ones they were invited to, who follows them, whom they follow, the
+  circles they are in — which V1's page carries inline (`src/app.js`:
+  `renderProfile`, `mountGhinScores`). V1's page still runs on its own
+  lines: change one, change the other — `scripts/test-ghin-record.mjs`,
+  `scripts/test-index-history.mjs` and `scripts/test-member-profile.mjs`
+  run V1's lines beside each file. V2 parts from V1 on purpose where the
+  heads of the files say (`apps/mobile/README.md`, «The member's own page
+  (19)», has them with the screen's own): each record is read as far as
+  it can be; the day a record was read counts for the chart only where it
+  is a day a record can be of; 'all' is no circle of a member's own; a
+  game's invited members are a list, or the map a database makes of one;
+  who follows whom is counted as the members' list reads it; and a number
+  nought is kept with no sign (`record-kinds.js`: `plainNumber`), on the
+  members' list too. The page shows a handicap only as GHIN® gave it, to
+  a member who is shown GHIN® (`ghin.js`: `GHIN_STAGE`): the app works
+  out no index of its own. **The page writes nothing**; where what the
+  server keeps is a day old or not there it asks the server to read GHIN®
+  again, as V1's page does — the one thing on it that reaches the real
+  GHIN® service — and neither the club's database nor the server was
+  touched while it was built.
 - A member's food orders in V2 go by
   `packages/core/src/member-orders.js`: whose an order is and the order
   they come in, an order as far as it can be read, where it stands and

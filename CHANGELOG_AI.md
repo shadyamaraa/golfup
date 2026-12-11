@@ -1,5 +1,152 @@
 # CHANGELOG_AI.md
 
+## 2026-12-11 (V2: the member's own page, 19)
+
+«Профайл ба гандикап» (`/account/profile`, under the Account tab) is the V2
+app's own now: the member's card; for a member who is shown GHIN® the
+Handicap Index® card, the Course Handicap™ from each tee of the club's
+courses, the scores the index is worked out from, and how the index moved
+over a year; and six figures of the member's time in the club. Until now
+Account's row opened V1's profile over the app. **The page writes nothing.**
+It reads the database, and where what the server keeps of the member at
+GHIN® is a day old or not there it asks the server to read GHIN® again, as
+V1's page does — which reaches the real GHIN® service through the real
+server, and makes the server store what it said. The page was built with the
+data layer replaced: the club's database was not read, and nothing was asked
+of the server or of GHIN®.
+
+- **`packages/core/src/ghin-record.js`, new** — the two records the server
+  keeps of what GHIN® said of a member, the golfer with their index
+  (`soundGhin`) and the scoring record (`soundGhinScores`), copied for a
+  page to read: every place a page reads is held to the kind of thing it
+  should hold — a day is a day of the calendar, a score a whole number of
+  strokes, a name words on one line — and to the length the server keeps it
+  at; a place that holds anything else is as though it were not there. The
+  rules of `ghin.js` read the copy as they read the record, and a record
+  made of what GHIN® ordinarily says comes back, in those places, as it was.
+- **`packages/core/src/index-history.js`, new** — the chart of the index
+  over a year, apart from any screen: V1's own places, to the tenth of a
+  pixel (`src/ghin-history.js`: `ghinHistoryLayout`, `ghinHistoryNearest`) —
+  the points, the lowest, the highest and the index now, the layout at a
+  width, and the change nearest to a finger. It parts from V1 in two places,
+  which the head of the file names: the history is read from a record read
+  soundly, and the day the record was read counts only where it is a day a
+  record can be of.
+- **`packages/core/src/member-profile.js`, new** — who the member is as the
+  page reads them (`soundViewer`) and the six figures the page counts
+  (`profileCounts`), which V1's page carries inline (`src/app.js`:
+  `renderProfile`). Five partings, named in the head of the file: the
+  member's record is read as far as it can be; 'all' is no circle of a
+  member's own; a game's invited members are a list, or the map a database
+  makes of one; who follows whom is counted as the members' list reads it;
+  and nothing but a list or a map is gone through, no further than a
+  thousand places.
+- **`packages/core/src/member-list.js`, `record-kinds.js`** — what the three
+  share with the members' list is the list's own (a line of words, an index
+  as GHIN® writes one, a GHIN® number, a member's circles); and a number
+  nought is kept with no sign (`plainNumber`), so that an index which
+  reaches a page as «-0» is nought there and on the members' list.
+- **Tests, in `test:mp`**: `scripts/test-ghin-record.mjs` (17),
+  `scripts/test-index-history.mjs` (9) and `scripts/test-member-profile.mjs`
+  (13), new, and `scripts/test-member-list.mjs` (25): each runs V1's own
+  lines beside the file, over records of every kind the server keeps, and
+  says wherever the file parts from V1 on purpose, how. **V1 is not
+  rewired** to any of the three and behaves as before.
+- **In the app** (`apps/mobile`): `src/profile/profile-model.ts`, new — who
+  is shown GHIN®, which of two readings of a record the page goes by, what
+  the server is to be asked for and how soon it may be asked again, and
+  every word, figure, row and mark of the page and its chart, worked out
+  from the records, the member and the clock alone; 39 tests.
+  `use-profile.ts`, new — what is read and when: the member's own record at
+  every visit, the two stored records once it has answered, the server once
+  for each record on a visit and again only ten minutes on, the games and
+  the two lists of followers for as long as the page is in front.
+  `profile-parts.tsx` and `profile-screen.tsx`, new — the card, the index
+  card, the tees, the scores, the chart and the figures, and the screen they
+  stand on. `src/app/(tabs)/account/profile.tsx`, the route; the Account
+  tab's stack holds the member's screen, the notices and this page.
+  `src/data/ghin.ts`: `loadGhinRecords`, `askGhinIndex`, `askGhinScores`;
+  `data/members.ts`: `loadOwnRecord`; `data/web.ts`: `openV1Form`;
+  `data/functions.ts`: `callAsMember`, and a refusal's code, message and
+  wait are taken only where they are a word, a word and a number. The top
+  bar shared with the food, coaching, members' and ranking screens can carry
+  a button at its right (`TopBar`: `aside`); `i18n/dates.ts` names a month
+  in brief (`briefMonth`); `i18n/marks.ts` has «Low H.I.™»; 44 words in each
+  language.
+- **Account's row «Профайл ба гандикап» opens the app's own page.** The
+  pencil on that page opens V1's form for the member's own details over the
+  app until the app has its own (20); what was changed there is on the page
+  when the member is back.
+- **Where the page parts from V1's**, on purpose (`apps/mobile/README.md`,
+  «The member's own page (19)», has the fifteen): the layout is the
+  design's; the index card is always there for a member who is shown GHIN®,
+  and says what is going on where there is no index; each record is read as
+  far as it can be; the member's record is read afresh; the server is asked
+  once for each record on a visit; a tee is named by its colour; a Course
+  Rating™ is written to one decimal place; eight scores before «Бүгдийг
+  харах»; a figure that is not known is «—» and never nought; a Score
+  Differential™ below nought is written with a minus sign and never a
+  hyphen; each mark carries its symbol where the page first names it; a day
+  is written «2026.05.10».
+- **Set right on the way**: a refusal's code, message and wait are taken
+  only where they are a word, a word and a number, and an index that reaches
+  a page as «-0» is nought, here and on the members' list — each with a
+  test; the chart's side figures stand on one line each, and the head of the
+  scores' first column has its room on the English page — both seen in the
+  pictures; on a page come back to, the records of GHIN® are read once the
+  member's own record has answered, where they were read before it; and a
+  page left open asks the server again when ten minutes have passed, where
+  it never did — a rule of the model's, with a test. The last two came from
+  reading what the pages said they had read and asked.
+- **Checked**: `npm run test:mp` (1577 tests) and the app's `npm test`
+  (950), `tsc`, lint, V1's build and the Android bundle. Lines of the three
+  shared files changed on purpose, one at a time: the tests caught 477 of
+  481, and the other four give the same answers; of the app's model, 477 of
+  479, the other two the same; of the new lines of the app's data modules,
+  run by themselves against a stand-in database, all 63. Driven in a browser
+  with stand-in data only, never against the club's database or the server,
+  and nothing asked of GHIN®: twenty-two records of what the server keeps of
+  a member and every answer and refusal of the server, as ten viewers; 570
+  states at 390, 360 and 320 points wide, in Mongolian and English, 1,218
+  pictures, the three widths agreeing state by state on every word, every
+  address and on what was read and asked — but for the months under the
+  chart, fewer at 320 points by V1's rule, and the change a finger falls on
+  among a hundred and fifty — and the two languages on all but the words.
+  Before and after, 2,360 pairs of pictures of the screens around it —
+  Account with its two sheets, the hub in each set of orders and as four
+  other members, a game's page, the two wizards, the step before joining,
+  the notices, the lists, the home screen and score entry, Account as an
+  admin with each kind of index, and every screen that draws the top bar
+  this page shares: the menu and the checkout, the member's orders,
+  coaching's first page, a coach's page and a program's page, the members'
+  list, the ranking and a season's figures: 2,193 the same; 18 the step's
+  own — Account's row to this page, whose second line for a member who is
+  not shown GHIN® says «Статистик» now; and 149 a run's own — 41 with the
+  bottom bar a shade off, 61 with the Account tab's mark in the bar in the
+  other of its two drawings, 26 with a few pixels at the rounded corners of
+  a stand-in picture or a card, 10 with a few pixels of the red badge on
+  Account's row of notices, 5 with the turning mark of a write on its way at
+  another angle and 6 with the members' long list at another length:
+  twenty-five such states, some of each kind, were taken three times more on
+  each build, and each kind came out either way on either. What the pages
+  said, read, wrote and opened was the same on both builds in 1,113 of the
+  1,127 cases logged, and differed by that line alone in the other 14. And
+  the rules and the model went through the two records of GHIN®, the
+  member's own record, the games, who follows whom and the server's answers
+  with one place wrong — from ten beginnings, then function by function —
+  684,791 readings in the last pass: none stopped, none ran without an end,
+  and nothing was found to set right; of 250 faults planted in the rules and
+  the model, the script that does this noticed 172 in the samples it was run
+  on, and of the 78 it let by — a wrong word or figure at the most — 74 make
+  a test fail and the other four change no answer.
+- **Not done**: seen on a phone; a real record of GHIN® read, or the real
+  server asked; the app's own form for the member's details (20), which the
+  pencil stands in for with V1's; the questions in `TASKS.md` («V2, the
+  member's own page») — among them that a member who is not shown GHIN® sees
+  no handicap at all until the switch is opened to members, both sets of
+  tees for a member whose record says neither a man nor a woman, and whether
+  the home screen's index block should lead here.
+
 ## 2026-12-10 (V2: a season's eagles and birdies and its figures, 18b)
 
 The two other tabs of the ranking's screen (`/club/ranking`, under the

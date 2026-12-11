@@ -2,10 +2,15 @@
 // (the scores it is worked out from). The server writes both every night;
 // the rules let a signed-in member read their own. The members' list (17)
 // reads every member's index for a viewer who is shown GHIN® (the trial
-// switch): loadGhinIndexes.
+// switch): loadGhinIndexes. The member's own page (19) reads the two
+// records as they are kept (loadGhinRecords) and, where they are a day old
+// or not there, asks the server to read GHIN® again (askGhinIndex,
+// askGhinScores) — the one thing here that reaches the real GHIN® service.
 import { get, ref } from 'firebase/database';
 import { ghinFor } from '@ubgolf/core/ghin';
+import { isAddress } from '@ubgolf/core/member-coaching';
 import { db } from './firebase';
+import { callAsMember } from './functions';
 import type { Member } from './session';
 
 export async function loadGhinFor(member: Member) {
@@ -18,6 +23,44 @@ export async function loadGhinFor(member: Member) {
 export async function loadGhinIndexFor(member: Member) {
   const hi = await get(ref(db, `ghin/${member.id}`)).then(s => (s.exists() ? s.val() : null)).catch(() => null);
   return ghinFor(member, hi);
+}
+
+/**
+ * ghin/{id} and ghinScores/{id} as the database holds them, null where
+ * there is none: for the member's own page (19), which reads them soundly
+ * itself (@ubgolf/core/ghin-record) and checks whose number each is about.
+ * Unlike loadGhinFor, a record that cannot be read is a failure: the page
+ * says so and can ask again, where the home's block simply stands empty.
+ */
+export function loadGhinRecords(memberId: string): Promise<{ index: unknown; scores: unknown }> {
+  if (!isAddress(memberId)) return Promise.reject(new Error('no such member'));
+  const read = (path: string) => get(ref(db, path)).then(s => (s.exists() ? s.val() as unknown : null));
+  return Promise.all([read(`ghin/${memberId}`), read(`ghinScores/${memberId}`)]).then(([index, scores]) => ({ index, scores }));
+}
+
+/**
+ * Ask the server to read the member's own Handicap Index® from GHIN® now
+ * (V1's store.js: ghinSync): it reads GHIN®, keeps what it said under
+ * ghin/{id} and answers with it — null where it answered with nothing. The
+ * member is the one the phone is signed in as; nobody else can be named.
+ * This asks the REAL GHIN® service through the real server and writes the
+ * real database: it is never to be called from a test or a dev container.
+ */
+export async function askGhinIndex(): Promise<unknown> {
+  const out = await callAsMember<{ ghin?: unknown }>('ghinSync');
+  return out.ghin ?? null;
+}
+
+/**
+ * The same for the member's own scoring record (V1's store.js:
+ * ghinScoresSync): the scores their index is worked out from, the ones
+ * posted since, and how the index moved over the last year. The server
+ * keeps it under ghinScores/{id} and answers with it. As real as
+ * askGhinIndex, and as little to be tried.
+ */
+export async function askGhinScores(): Promise<unknown> {
+  const out = await callAsMember<{ scores?: unknown }>('ghinScores');
+  return out.scores ?? null;
 }
 
 // How long every member's index is kept once read: GHIN's own figures change once a night.

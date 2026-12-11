@@ -163,6 +163,16 @@ export function briefMoment(ms: unknown, now: number, lang: Lang = 'mn'): string
   return Math.abs(d.getTime() - now) > HALF_YEAR_MS ? `${d.getFullYear()} · ${day}` : day;
 }
 
+/**
+ * A month where there is room for a few letters only — under a chart:
+ * «7 сар», "Jul". `month` counts from 1; what is no month of the year is
+ * not written at all.
+ */
+export function briefMonth(month: unknown, lang: Lang = 'mn'): string {
+  if (typeof month !== 'number' || !Number.isInteger(month) || month < 1 || month > 12) return '';
+  return lang === 'en' ? MONTH_EN[month - 1] : `${month} сар`;
+}
+
 /** A moment as a day of the calendar, or null for what is none. */
 function momentOf(ms: unknown): Date | null {
   if (typeof ms !== 'number' || !Number.isFinite(ms) || ms <= 0) return null;

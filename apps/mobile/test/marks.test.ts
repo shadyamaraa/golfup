@@ -49,6 +49,7 @@ test('Course and Playing Handicap: whole numbers, plus when better than zero', (
 test('marks carry their symbols', () => {
   assert.equal(MARK.handicapIndex, 'Handicap Index®');
   assert.equal(MARK.hiShort, 'H.I.™');
+  assert.equal(MARK.lowHiShort, 'Low H.I.™');
   assert.equal(MARK.diffShort, 'Diff.™');
 });
 

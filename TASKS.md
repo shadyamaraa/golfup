@@ -1443,6 +1443,78 @@
         back, and the figures moving while a tournament is being
         played. What to look at first is listed at the end of the
         README's section.
+- [ ] V2, the member's own page — for the owner to decide (2026-12-11; see
+      `apps/mobile/README.md`, «The member's own page (19)»).
+      «Профайл ба гандикап», under the Account tab, which opened V1's
+      profile until this step. It writes nothing; where what the server
+      keeps of the member at GHIN® is a day old it asks the server to
+      read GHIN® again, as V1's page does.
+      - **A member who is not shown GHIN® sees no handicap at all** —
+        the card and the six figures, and that is the page. Today that
+        is every member who is not an admin: GHIN® is on trial behind
+        one switch for V1 and the app (`packages/core/src/ghin.js`:
+        `GHIN_STAGE`). V1's page shows such a member the index V1 works
+        out itself; the app works out none (decided 2026-12-07). The
+        page fills when the switch is opened to members. As it should
+        be until then?
+      - **Followers, following and circles are on the page**, among the
+        six figures of «Статистик», as the design draws them. Asked in
+        the plan before the screen was built: do they stay?
+      - **V1's list of the member's games is not on the page**: the
+        design has none, and the games are the «Тоглох» tab's. The
+        figure «Тоглолт» says how many there are, and leads nowhere.
+        Should it open that tab?
+      - **Eight scores stand before «Бүгдийг харах (20)»** (V1: five).
+        As it should be?
+      - **A member whose record says neither a man nor a woman is shown
+        both sets of tees**, each under whose ratings they are. V1
+        shows one list, the women's tees marked «(L)». Or should the
+        page ask them to say which, on the form?
+      - **A tee is named by its colour alone** («Blue», «White»), and a
+        Course Rating™ is written to one decimal place («67.0/121»), as
+        the guide to the handicap terms asks. The design draws «67/121».
+      - **A day is written «2026.05.10»** in the scores and under the
+        chart's list, the same in both languages, where the rest of the
+        app writes «5-р сарын 10». There are twenty of them on the page
+        and little room. As it should be?
+      - **Under the chart a year is named where one begins** («2026»),
+        as V1 has it; the design draws «1 сар». As it should be?
+      - **The index card is always there** for a member who is shown
+        GHIN®: it says that GHIN® is being read, that it knows no golfer
+        under the number, or why the reading was refused, with «Дахин
+        оролдох». V1 hides its tile until there is an index. As it
+        should be?
+      - **An index GHIN® has withdrawn** is written «—», as on the
+        members' list: the app writes an index only where it is a
+        number, a number with a letter, or «NH». Should «WD» be shown
+        as GHIN® writes it?
+      - **An admin is shown the scores of a record GHIN® keeps for the
+        golfer's club alone**, as in V1: the server answers an admin in
+        full. When the switch is opened to members, a member whose
+        number is not proven theirs will be told that the scores are
+        open to their club alone. Nothing to decide now; it comes with
+        the switch.
+      - **Home's Handicap Index® block does not lead here.** Should a
+        press on it open this page?
+      - **The pencil opens V1's form** for the member's own details,
+        and so does Account's «Тохиргоо» row, until the app has its own
+        form (20, the next screen). What was changed there shows on the
+        page when the member is back — at once where the phone tells
+        that the form was closed, else when the app comes back in
+        front.
+      - **The app's own words, to read through**: what the index card
+        says while GHIN® is read and when it could not be («GHIN® ·
+        уншиж байна…», the four refusals), the line over the scores
+        («Сүүлийн 20 онооны шилдэг 8 нь тооцогдсон.», and its forms for
+        scores still waiting for a revision), «Шинэ», «Тооцогдсон»,
+        «Тохируулсан −1.0, анх 17.4», «Жагсаалтаар харах · 9», the six
+        captions of «Статистик», and what a screen reader is told of
+        the chart and of a score's row.
+      - **On a real phone, still to see: everything.** First: a finger
+        on the chart; V1's form opened and closed, and the page read
+        again after it, on both kinds of phone; the page on a narrow
+        phone and with large type; the page for a member who is not an
+        admin.
 - [ ] V2: the pages on games and the notices still take a record as they
       find it (2026-12-08). A tournament is read soundly where the app
       takes it in (`apps/mobile/README.md`, «How a tournament is read»):

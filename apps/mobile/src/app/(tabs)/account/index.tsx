@@ -5,9 +5,10 @@
 // console; and the way out, the app's version and the trademark notice the
 // USGA guide asks for wherever its marks are used.
 //
-// The screen and the notices behind its first row (02, ./notices) are the
-// app's own. The profile and the settings are still V1's pages, opened over
-// the app, until each is rebuilt (src/account/account-model.ts, ACCOUNT_PAGES).
+// The screen, the notices behind its first row (02, ./notices) and the
+// member's own page behind its second (19, ./profile) are the app's own.
+// The settings are still V1's page, opened over the app, until it is
+// rebuilt (src/account/account-model.ts, ACCOUNT_PAGES).
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Constants from 'expo-constants';
@@ -115,7 +116,7 @@ export default function Account() {
           <NavRow
             title={t('profileHandicap')}
             sub={seesHi ? t('profileHandicapDesc', { courseHandicap: MARK.courseHandicap }) : t('profilePlainDesc')}
-            onPress={() => openV1(ACCOUNT_PAGES.profile)}
+            onPress={() => router.push('/account/profile')}
           />
           <NavRow title={t('settings')} sub={t('settingsDesc', { ghin: MARK.ghin })} onPress={() => openV1(ACCOUNT_PAGES.settings)} />
           <NavRow

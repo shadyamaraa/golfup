@@ -9,6 +9,7 @@ export const MARK = {
   handicapIndex: 'Handicap Index®',
   hiShort: 'H.I.™',
   lowHandicapIndex: 'Low Handicap Index™',
+  lowHiShort: 'Low H.I.™',
   scoreDifferential: 'Score Differential™',
   diffShort: 'Diff.™',
   courseHandicap: 'Course Handicap™',
