@@ -108,7 +108,16 @@ function PlayerRow({ row, sum, markScale }: { row: CardRow; sum: string; markSca
   const said = `${row.name}: ${row.cells.map(c => c.strokes ?? '–').join(' ')}${row.total === null ? '' : ` · ${sum} ${row.total}`}`;
   return (
     <View style={[s.gridRow, s.playerRow, row.you && s.mine]} accessible accessibilityLabel={said}>
-      <Text style={[s.playerName, s.nameCol, row.you && { fontFamily: font.textBold }, row.quiet && s.quietName]} numberOfLines={1}>{row.name}</Text>
+      {row.team ? (
+        // A team's two names do not fit one line of the column: a line each.
+        <View style={s.nameCol}>
+          {row.team.map((name, i) => (
+            <Text key={i} style={[s.playerName, s.teamName, row.you && { fontFamily: font.textBold }]} numberOfLines={1}>{name}</Text>
+          ))}
+        </View>
+      ) : (
+        <Text style={[s.playerName, s.nameCol, row.you && { fontFamily: font.textBold }, row.quiet && s.quietName]} numberOfLines={1}>{row.name}</Text>
+      )}
       {row.cells.map((cell, i) => (
         <View key={i} style={s.markCell}><Mark cell={cell} scale={markScale} /></View>
       ))}
@@ -152,6 +161,7 @@ const s = StyleSheet.create({
   parNo: { fontFamily: font.displaySemi, fontSize: 13, lineHeight: 16, color: color.ink, ...numbers },
   siNo: { fontFamily: font.displaySemi, fontSize: 12, lineHeight: 16, color: color.muted, ...numbers },
   playerName: { fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.ink, paddingRight: 4 },
+  teamName: { fontSize: 11, lineHeight: 14 },
   // A row that is nobody's own card: a pair's better ball.
   quietName: { fontFamily: font.textMedium, color: color.muted },
   markCell: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center' },

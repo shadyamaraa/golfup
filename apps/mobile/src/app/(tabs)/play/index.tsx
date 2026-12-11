@@ -12,11 +12,9 @@ import { BUILTIN_CIRCLES, loadCircles, type Circle } from '../../../data/circles
 import { onGames, type Game } from '../../../data/games';
 import { onFollows } from '../../../data/members';
 import { useSession } from '../../../data/use-session';
-import { openV1 } from '../../../data/web';
 import { getLang, t } from '../../../i18n';
 import { dayHeading, shortDay } from '../../../i18n/dates';
 import { FILTERS, feed, type Filter, type GameRow, type PastRow, type Tag as RowTag } from '../../../play/list-model';
-import { scorecardPath } from '../../../play/scorecard-model';
 import { TournamentList } from '../../../play/tournament-list';
 import { color, font } from '../../../theme/tokens';
 import { ArchiveIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, LockIcon } from '../../../ui/icons';
@@ -73,11 +71,9 @@ export default function Play() {
   const words = { today: t('today'), tomorrow: t('tomorrow') };
   const openGame = (id: string) => router.push({ pathname: '/play/[id]', params: { id } });
   // A played game with the member's score on it opens the scorecard (12), the
-  // round's history: stroke play on the app's own screen, any other format
-  // still on V1's page.
+  // round's history, in every format.
   const openPast = (row: PastRow) => {
-    if (row.card === 'app') router.push({ pathname: '/play/scorecard/[id]', params: { id: row.id } });
-    else if (row.card === 'web') openV1(scorecardPath(row.id));
+    if (row.card) router.push({ pathname: '/play/scorecard/[id]', params: { id: row.id } });
     else openGame(row.id);
   };
 

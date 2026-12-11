@@ -199,13 +199,16 @@ a tournament is read»).
   **What it writes is real, and the hole that decides a match sends its
   result to the members who follow the tournament** — see «A match's score
   entry» below.
-- 12 · Scorecard (`/play/scorecard/[id]`), read live and never written: a
-  stroke-play game's card as two tables a phone is wide enough for (holes
-  1–9 and 10–18), one flight at a time, each hole marked against its par;
-  the game's net reports — the 18, the front nine, the back nine — switched
-  in one table; the member's own round at a glance; sharing, a QR code
-  drawn in the app, and V1's printable page. It opens from a game's page
-  and from a played game's row — see «The scorecard» below.
+- 12, 12b · Scorecard (`/play/scorecard/[id]`), read live and never
+  written: a game's card in any format as two tables a phone is wide
+  enough for (holes 1–9 and 10–18), one flight at a time, each hole marked
+  against its par — in a scramble or a foursome a row a team; in stroke
+  play the game's net reports — the 18, the front nine, the back nine —
+  switched in one table, in any other format its own reading of the flight
+  (matches, skins, points); the member's own round at a glance; sharing, a
+  QR code drawn in the app, and V1's printable page. It opens from a game's
+  page and from a played game's row — see «The scorecard» and «Other
+  formats' cards» below.
 - 13 · Клубын төв (the «Клуб» tab): food ordering with the member's own
   order while it is on its way, the ways to coaching, the members and the
   ranking, the club's news, and the four services that are not offered yet.
@@ -303,8 +306,8 @@ a tournament is read»).
 
 ## What a V2 screen still hands to V1
 
-The games list, the tournaments list, a game's page, a stroke-play game's
-scorecard, a tournament's page — one ranked on a board with its flights,
+The games list, the tournaments list, a game's page, a game's scorecard in
+every format, a tournament's page — one ranked on a board with its flights,
 their cards and each player's own, a match-play one with its matches hole
 by hole — a tournament's results and the member's notices are read in the app, a game is made in it, edited in it
 and deleted in it, a member joins one and leaves it in it, its organiser
@@ -315,9 +318,8 @@ are read in it, and so are coaching's first page, where a lesson is
 cancelled, a coach's own, from where a lesson is booked and moved, a
 program's, which a member asks to join there, the members' list, the
 club's ranking and a season's figures, the member's own page with
-their handicap, and the form a member sets their own details on. Every
-format's card but stroke play's, and the printable cards, still open
-V1's page in the in-app browser. So do what a tournament's page, a
+their handicap, and the form a member sets their own details on. The
+printable cards still open V1's page in the in-app browser. So do what a tournament's page, a
 flight's, a card's, a match's and the results still lead to outside the
 app, what coaching's first page leads on to,
 a piece of the hub's news that has a link, and the admin console the
@@ -326,7 +328,7 @@ Account screen leads an admin to, until each part is rebuilt:
 | On the screen | Opens in V1 |
 |---|---|
 | «2D» and «3D» on score entry | the hole on the course's map (`course.ubgolf.club`) |
-| «Scorecard» and a played game's row with a score, when the game is not stroke play; «Хэвлэх / PDF» on any card | `#/scorecard/{id}` |
+| «Хэвлэх / PDF» on a game's card | `#/scorecard/{id}` |
 | A tournament's page: «Вебээр нээх», on «Мэдээлэл» | `#/tournament/{id}` |
 | A flight's page and a card in a tournament: «Хэвлэх / PDF» | `#/spsheet/{id}/{round}/{flight}` |
 | A card in a tournament: the link a shared card carries | `#/spcard/{id}/{player}`, for whoever opens it |
@@ -3768,10 +3770,9 @@ with tests. The card's two tables and the legend of their marks are drawn
 by `src/play/card-grid.tsx`, which the page of a tournament's flight draws
 its card with too.
 
-**Stroke play is drawn here.** The card of any other format — match play,
-Skins, Stableford, the team formats — is still V1's page: «Scorecard» on
-such a game's page and its played row open it there, and the screen itself,
-reached by its address, says so and offers «Вебээр нээх».
+**Every format is drawn here** (12b, «Other formats' cards» below); what
+follows is stroke play's card, which the others share but for the reports
+and the member's own round.
 
 From the top:
 
@@ -3852,6 +3853,47 @@ Where it parts from the design (12):
   number columns close up and the tabs tighten, so a name keeps its room;
   under 350 the three buttons' words are set smaller.
 
+## Other formats' cards (12b)
+
+Nothing here writes either. The Scorecard (12) draws a game of any format
+now, as V1's printed card (`src/scorecard.js`) does; nothing opens V1's
+page for it but «Хэвлэх / PDF».
+
+- **The card.** Match play, Skins, Stableford and Four-Ball are entered on
+  each player's own card, so theirs is stroke play's: a row a player. A
+  scramble and a foursome play one ball a team: a row a team, its two
+  names a line each, its ball's strokes and marks; a player in no team
+  (the odd one of three) keeps a row of their own. The teams are the ones
+  score entry makes (`oneBallTeams`).
+- **The format's own reading** of the flight shown stands where stroke
+  play's reports are: its matches hole by hole (a team's ball under its
+  names in scramble and foursome), its skins and what carries, or its
+  points. It is score entry's tile (`src/score/format-panels.tsx`) read by
+  nobody who may mark it, so nothing on it can be pressed: no hole is set
+  by hand, no pairing changed, here.
+- **The member's own round**, from their own flight: gross and against par
+  — in scramble and foursome their team's ball — then Skins' skins and
+  place in the flight, Stableford's points and place (level values share
+  the better place), or in the match formats the net, once the round is
+  finished, off the handicap entered for the game (a team's ball: what it
+  receives in its match, once both its players have one). The match itself
+  is in the reading below.
+- **A played game's row** in the games list shows the member's team's ball
+  in scramble and foursome, and opens the card in every format.
+
+Worked out in `src/play/scorecard-model.ts` (`roundOf`, the rows, the
+member's figures), with tests; the readings are 09b's
+(`src/score/format-model.ts`).
+
+Where it parts from V1's printed card:
+
+- **One flight at a time**, chosen by the chips, as the card is. V1 prints
+  every group's reading, one under the other.
+- **Stableford's holes** are the leader's, as in score entry's tile: V1
+  prints every player's points hole by hole. Each player's strokes are on
+  the card above.
+- **No stroke contests in the other formats**, as V1: the 18 net and the
+  nines are stroke play's.
 ## The club hub (13)
 
 The «Клуб» tab. The hub is drawn by the app. «Хоолны цэс» opens the app's

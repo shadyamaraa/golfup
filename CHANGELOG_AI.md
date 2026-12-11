@@ -1,5 +1,27 @@
 # CHANGELOG_AI.md
 
+## 2026-12-11 (V2: other formats' cards, 12b)
+
+The V2 app's Scorecard draws a game of every format now, as V1's printed
+card does; only «Хэвлэх / PDF» still opens V1's page.
+
+- **`apps/mobile/src/play/scorecard-model.ts`** — the card in every
+  format: in scramble and foursome a row a team (its ball, its two names a
+  line each) and a row for a player in none; in place of the stroke
+  contests, the format's own reading of the flight shown (09b's panel,
+  read by nobody who may mark it); the member's own figures by format
+  (`MyStat`); `roundOf`, a member's round as the game keeps it (a team's
+  ball in scramble and foursome). `scorecardIn` is gone.
+- **The games list and a game's page** (`list-model.ts`, `game-model.ts`,
+  their screens) open the card in the app in every format; a played row
+  shows the member's team's ball in scramble and foursome.
+- **The screen** (`scorecard-screen.tsx`, `card-grid.tsx`,
+  `format-panels.tsx`) — the member's figures as the format gives them, a
+  team's row with a name a line, the reading under the card.
+- Docs: `apps/mobile/README.md` «Other formats' cards (12b)»; `TASKS.md`
+  «V2, other formats' cards».
+- Tests: app 1048.
+
 ## 2026-12-11 (V2: scramble and foursome score entry, 09c)
 
 Score entry in the V2 app takes the last two formats, scramble and

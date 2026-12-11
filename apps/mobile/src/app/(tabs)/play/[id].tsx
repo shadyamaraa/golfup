@@ -50,7 +50,7 @@ import { follow, loadMembers, onFollowers, onFollows, unfollow, type PublicMembe
 import { addToFlight, invite, join, leave, removeFromGame, resendPlayers } from '../../../data/roster';
 import { useSession } from '../../../data/use-session';
 import { getForecast, type Forecast } from '../../../data/weather';
-import { V1_URL, openV1, openWeb } from '../../../data/web';
+import { V1_URL, openWeb } from '../../../data/web';
 import { getLang, t } from '../../../i18n';
 import { dayHeading, dayLine } from '../../../i18n/dates';
 import { money } from '../../../i18n/money';
@@ -58,7 +58,6 @@ import { gamePage, memberIdsOf, removal, shareText, type Flight, type PlayerRow 
 import { refusalText } from '../../../play/join-model';
 import { manageRefusalText, removeAskText, type ManageRefusal } from '../../../play/manage-model';
 import { shortName } from '../../../play/names';
-import { scorecardPath } from '../../../play/scorecard-model';
 import { useBookingMoney } from '../../../play/use-booking-money';
 import { wantsWeather, weatherBlock, type WeatherBlock } from '../../../play/weather-model';
 import { color, font, touch } from '../../../theme/tokens';
@@ -564,9 +563,7 @@ export default function GameScreen() {
           {page.scorecard && (
             <LinkRow
               label={t('scorecard')} first
-              onPress={() => (page.scorecard === 'app'
-                ? router.push({ pathname: '/play/scorecard/[id]', params: { id: game.id } })
-                : openV1(scorecardPath(game.id)))}
+              onPress={() => router.push({ pathname: '/play/scorecard/[id]', params: { id: game.id } })}
             />
           )}
           <LinkRow

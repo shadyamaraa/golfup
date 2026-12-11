@@ -575,7 +575,6 @@ const mn = {
   scByGrossSome: 'HCP оруулаагүй тоглогч нет дүнтэй тоглогчдын ард, gross-оороо эрэмбэлэгдэнэ.',
   scByGrossAll: 'HCP оруулаагүй тул gross-оор эрэмбэлэв.',
   scHcpWhere: 'HCP-г оноо оруулах хуудаснаас оруулна.',
-  scOnWeb: '{format} тоглолтын scorecard одоохондоо вебээр нээгдэнэ.',
   // Score entry (09). Words V1's scorer also has keep V1's key and text.
   holeN: '{n}-р нүх',
   cmTitle: 'Нүхний зураг',
@@ -1629,7 +1628,6 @@ const en: Dict = {
   scByGrossSome: 'Players with no HCP entered come after the nets, in gross order.',
   scByGrossAll: 'No HCP is entered, so the order is by gross.',
   scHcpWhere: 'An HCP is entered on the score entry page.',
-  scOnWeb: 'A {format} scorecard opens on the web for now.',
   holeN: 'Hole {n}',
   cmTitle: 'Hole map',
   prevHole: 'Previous hole',

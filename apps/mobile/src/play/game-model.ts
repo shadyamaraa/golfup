@@ -29,7 +29,6 @@ import type { Key } from '../i18n/index.ts';
 import { money } from '../i18n/money.ts';
 import { audienceLabel, type Circle, type T, type Viewer } from './list-model.ts';
 import { initials, shortName, type Named } from './names.ts';
-import { scorecardIn } from './scorecard-model.ts';
 
 export const LOCK_AFTER_MS = ROSTER_LOCK_AFTER_MS;   // a game locks an hour after its tee time, as in V1
 
@@ -100,8 +99,8 @@ export type GamePage = {
    * not reached the club — still in the game or not.
    */
   syncFailed: boolean;
-  /** The game's card, once it has teed off or has a score: on the app's own screen, or still V1's page. */
-  scorecard: 'app' | 'web' | null;
+  /** The game's card is offered once it has teed off or has a score. */
+  scorecard: boolean;
   /**
    * The member's own seat on a booked tee time, as the club last told it:
    * what they owe and whether it is paid. A seat taken since the club's
@@ -285,7 +284,7 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
     leave: canLeave ? (inGroup.has(me!) ? { from: 'seat', next: waitingList.length > 0 } : { from: 'waiting', next: false }) : null,
     booked,
     syncFailed: !!failed && !!me && (isCreator || isAdmin || failed.by.includes(me)),
-    scorecard: gameHasAnyScore(game) || teedOff ? scorecardIn(game) : null,
+    scorecard: gameHasAnyScore(game) || teedOff,
     mySeat: joined && game.bookingId && !game.bookingCancelled && due > 0
       ? { amount: due, paid: !!quote?.paid?.[me!] }
       : seatUnasked ? unsaid : null,

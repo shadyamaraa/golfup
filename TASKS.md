@@ -1697,19 +1697,36 @@
         and 11's holes. Is it what the formats should look like, or is a
         design wanted first?
       - **The flight's whole card and the report** (V1 draws both under
-        the panel) are one press away, on the card, which for these
-        formats is still V1's page until their cards are built (12b).
+        the panel) are one press away, on the card, drawn in the app
+        since 12b.
       - **The handicap is only the game's own** (as in 09): a player with
         none plays gross, and a match or skins with one such player is
         gross for all, by V1's own rule. V1 falls back to the member's
         index. As it should be?
       - **Scramble and foursome** (one ball a team, `teamScores`): built
-        in 09c, below. Next: the cards of every format (12b).
+        in 09c, below. The cards of every format: 12b, below.
       - **On a real phone, still to see**: a hole pressed on a match's
         strip, the sheet over the screen, the swap.
       - **On a real phone, still to see: everything.** First: the bands
         on a short phone, a long name, a cup's two cells with long team
         names, the tap.
+- [ ] V2, other formats' cards — for the owner to decide (2026-12-11;
+      see `apps/mobile/README.md`, «Other formats' cards (12b)»). The
+      Scorecard draws every format now: the card (a row a team in
+      scramble and foursome), and in place of stroke play's reports the
+      format's own reading of the flight, read-only. Nothing writes.
+      - **No design for it**: the reading is score entry's tile. As it
+        should be, or a design first?
+      - **One flight's reading at a time**, as the card; V1 prints every
+        group's. Enough?
+      - **Stableford's holes are the leader's**, as in score entry; V1
+        prints every player's points hole by hole. Wanted here?
+      - **The member's own figures**: gross and to par, then skins and
+        place, points and place, or in the match formats the net once the
+        round is finished (no match status there; the match is in the
+        reading below). As it should be?
+      - **On a real phone, still to see**: a team's two names in the
+        card's narrow column, the reading under the card.
 - [ ] V2: the pages on games and the notices still take a record as they
       find it (2026-12-08). A tournament is read soundly where the app
       takes it in (`apps/mobile/README.md`, «How a tournament is read»):

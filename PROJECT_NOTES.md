@@ -212,8 +212,7 @@ Everything is in `docs/course-map.md`.
   (`/account/notices`), the member's own page with their handicap
   (`/account/profile`), the form for the member's own details
   (`/account/settings`), and the welcome a phone shows once, between the
-  sign-in and the tabs (`/welcome`). The other formats' cards, the
-  printable cards, what a tournament's page leads to (a
+  sign-in and the tabs (`/welcome`). The printable cards, what a tournament's page leads to (a
   flight's sheet to print, the results as a sheet to print and a
   picture), what coaching leads on to (a coach's desk, with the form that
   makes a program), and the admin console that Account leads an admin to
@@ -464,8 +463,8 @@ Everything is in `docs/course-map.md`.
   (`apps/mobile/src/data/tournament-scores.ts`). It keeps no round among
   a member's own and moves no handicap — V1's scorer does both for a
   finished card (`finalizeSpRoundIfComplete`), the app neither
-  (`TASKS.md`, «V2, a tournament's score entry»). The sheet to print and
-  other formats' cards are still V1's pages.
+  (`TASKS.md`, «V2, a tournament's score entry»). The sheet to print is
+  still V1's page.
 - V2's score entry of a match goes by `packages/core/src/match-score.js`:
   who may enter a match's holes and from when, the hole the match is on
   and the holes that may be opened to correct, what a tap on one of the

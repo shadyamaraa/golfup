@@ -116,7 +116,7 @@ export const flightPlayers = (game: Game, flight: number): Player[] =>
  * player without one is left out, not given null: Stableford's rule reads a
  * null as a handicap of 0, and would call a round nobody has one for net.
  */
-const hcpsOf = (game: Game, players: Player[]): Record<string, number> =>
+export const gameHcps = (game: Game, players: Player[]): Record<string, number> =>
   Object.fromEntries(players.flatMap(p => {
     const h = game.hcp?.[p.id];
     return typeof h === 'number' && Number.isFinite(h) ? [[p.id, h]] : [];
@@ -178,7 +178,7 @@ type Settlement = {
 };
 
 function settlements(game: Game, players: Player[], flight: number) {
-  const hcps = hcpsOf(game, players);
+  const hcps = gameHcps(game, players);
   const groupIdx = flight - 1;
   return isTeamFormat(game)
     ? groupTeamMatches(game, groupIdx, players, hcps, game.holeOverrides) as unknown as { matches: Settlement[]; unpaired: Player[]; spareTeams: Side[]; teams: Team[] }
@@ -234,7 +234,7 @@ function matchPanel(game: Game, players: Player[], { viewer, flight, nameOf, t }
 }
 
 function skinsPanel(game: Game, players: Player[], { nameOf, t }: Ctx): SkinsPanel | null {
-  const r = skinsResult(game, players, hcpsOf(game, players)) as null | {
+  const r = skinsResult(game, players, gameHcps(game, players)) as null | {
     perHole: { hole: number; winner: string | null; pot: number }[]; totals: Record<string, number>; carry: number; net: boolean; base: number | null;
   };
   if (!r) return null;
@@ -260,7 +260,7 @@ function skinsPanel(game: Game, players: Player[], { nameOf, t }: Ctx): SkinsPan
 }
 
 function stablefordPanel(game: Game, players: Player[], { nameOf, t }: Ctx): StablefordPanel | null {
-  const r = stablefordResult(game, players, hcpsOf(game, players)) as null | {
+  const r = stablefordResult(game, players, gameHcps(game, players)) as null | {
     perPlayer: Record<string, { points: number; thru: number; given: number; perHole: { hole: number; given: number; points: number | null }[] }>;
     order: string[]; thru: number; net: boolean; parsKnown: boolean;
   };

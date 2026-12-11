@@ -38,6 +38,8 @@ const game = (over: Partial<Game> = {}): Game => ({
 });
 type Ctx = Parameters<typeof scorecard>[1];
 const card = (g: Game, over: Partial<Ctx> = {}) => scorecard(g, { viewer: me, members: MEMBERS, now: after, t, ...over });
+/** The member's own round at a glance, by what each figure is. */
+const mine = (c: ReturnType<typeof scorecard>) => (c.me ? Object.fromEntries(c.me.map(x => [x.key, x.value])) : null);
 
 test('the head of the card: the course, the day and tee time, the format, the tee', () => {
   const c = card(game());
@@ -45,7 +47,6 @@ test('the head of the card: the course, the day and tee time, the format, the te
   assert.equal(c.status, 'finished');
   assert.equal(c.line, 'Бя 5/16 · 09:20 · Stroke play');
   assert.equal(c.tee, 'White · Course Rating™ 69.4 · Slope Rating™ 127 · пар 72');
-  assert.equal(c.inApp, true);
   assert.equal(c.anyScore, true);
   assert.equal(c.path, '/scorecard/g1');
 });
@@ -138,7 +139,7 @@ test('a course the app holds no card for: the strokes without pars, stroke index
   assert.deepEqual(c.reports[0].rows.map(r => [r.name, r.gross, r.toPar, r.net]), [
     ['Ганзориг', 76, null, 67], ['Билгүүн', 85, null, 68], ['Тэмүүлэн', 85, null, 71], ['Номин', 97, null, 75],
   ]);
-  assert.deepEqual(c.me, { gross: '85', toPar: '—', net: '71', place: '3 / 4' });
+  assert.deepEqual(mine(c), { gross: '85', toPar: '—', net: '71', place: '3 / 4' });
 });
 
 test('a back-nine game is one table of the course\'s holes 10–18', () => {
@@ -192,7 +193,7 @@ test('a nine is played off half the handicap, the bigger half on the front', () 
 });
 
 test('the member\'s own round at a glance, once they play in the game', () => {
-  assert.deepEqual(card(game()).me, { gross: '85', toPar: '+13', net: '71', place: '3 / 4' });
+  assert.deepEqual(mine(card(game())), { gross: '85', toPar: '+13', net: '71', place: '3 / 4' });
   // Someone looking at a game they are not in has no round of their own.
   assert.equal(card(game(), { viewer: { id: 'x' } }).me, null);
   assert.equal(card(game(), { viewer: null }).me, null);
@@ -202,7 +203,7 @@ test('a card still being played: the strokes so far, no net and no place yet', (
   const g = game({ finishedAt: undefined, scores: { ...CARDS, me: holes(6, 4, 5, 3, 5, 5, 4) } });
   const c = card(g, { now: tee + 2 * HOUR });
   assert.equal(c.status, 'live');
-  assert.deepEqual(c.me, { gross: '32', toPar: '+3', net: '—', place: '—' });
+  assert.deepEqual(mine(c), { gross: '32', toPar: '+3', net: '—', place: '—' });
   // Unfinished cards stand after the finished ones, and say how far they are.
   assert.deepEqual(c.reports[0].rows.map(r => [r.place, r.name, r.gross, r.net, r.thru]), [
     [1, 'Ганзориг', 76, 67, null], [2, 'Билгүүн', 85, 68, null], [3, 'Номин', 97, 75, null], [null, 'Тэмүүлэн', 32, null, '7/18'],
@@ -224,7 +225,7 @@ test('a place is a finished card\'s: cards still being played are listed after, 
   assert.deepEqual(c.reports[0].rows.map(r => [r.place, r.name, r.gross, r.thru]), [
     [null, 'Номин', 12, '2/18'], [null, 'Тэмүүлэн', 18, '4/18'], [null, 'Ганзориг', 21, '5/18'],
   ]);
-  assert.deepEqual(c.me, { gross: '18', toPar: '+2', net: '—', place: '—' });
+  assert.deepEqual(mine(c), { gross: '18', toPar: '+2', net: '—', place: '—' });
 });
 
 test('the handicap is only the one entered by hand for the game: a member\'s record is never read for it', () => {
@@ -236,7 +237,7 @@ test('the handicap is only the one entered by hand for the game: a member\'s rec
   ]);
   assert.equal(c.reports[0].byGross, 'some');
   assert.equal(c.reports[1].byGross, 'some');
-  assert.deepEqual(c.me, { gross: '85', toPar: '+13', net: '—', place: '3 / 4' });
+  assert.deepEqual(mine(c), { gross: '85', toPar: '+13', net: '—', place: '3 / 4' });
 });
 
 test('with no handicap entered at all the order is by gross, and the report says so', () => {
@@ -271,7 +272,7 @@ test('a game of several flights: the tables show one, the member\'s own first; t
   assert.deepEqual(c.tables[0].rows.map(r => r.name), ['Тэмүүлэн', 'Ганзориг']);
   // The contest ranks all three cards, whichever flight is on the screen.
   assert.deepEqual(c.reports[0].rows.map(r => [r.name, r.net]), [['Ганзориг', 67], ['Анар', 69], ['Тэмүүлэн', 71]]);
-  assert.deepEqual(c.me, { gross: '85', toPar: '+13', net: '71', place: '3 / 3' });
+  assert.deepEqual(mine(c), { gross: '85', toPar: '+13', net: '71', place: '3 / 3' });
 
   // Another flight chosen: its rows, the same contests.
   const first = card(g, { flight: 1 });
@@ -322,17 +323,120 @@ test('no score yet: the empty card, and no line in any contest', () => {
   assert.equal(c.me, null);
 });
 
-test('any other format is not drawn in the app yet: its card stays V1\'s page', () => {
+test('every format has its card: match play the players\' strokes, as stroke play', () => {
   const c = card(game({ format: 'match' }));
-  assert.equal(c.inApp, false);
   assert.equal(c.format, 'Match play');
   assert.equal(c.line, 'Бя 5/16 · 09:20 · Match play');
-  assert.deepEqual(c.tables, []);
-  assert.deepEqual(c.reports, []);
-  assert.equal(c.me, null);
+  assert.deepEqual(c.tables, card(game()).tables);
   assert.equal(c.path, '/scorecard/g1');
   // A team ball counts as a score entered, as V1's card reads it.
   assert.equal(card(game({ format: 'scramble', scores: undefined, teamScores: { 'a+b': { holes: { 1: 4 } } } })).anyScore, true);
+});
+
+test('any other format: the format\'s own reading in place of the stroke contests, read-only', () => {
+  const c = card(game({ format: 'match' }));
+  assert.deepEqual(c.reports, []);
+  assert.equal(card(game()).panel, null);
+  assert.equal(c.panel?.kind, 'match');
+  if (c.panel?.kind !== 'match') return;
+  assert.deepEqual(c.panel.cards.map(x => `${x.a}–${x.b}`), ['Тэмүүлэн–Ганзориг', 'Номин–Билгүүн']);
+  // Nothing on it can be pressed, not even by the game's organiser or an admin.
+  for (const viewer of [me, { id: 'gan' }, { id: 'x', role: 'admin' }]) {
+    const p = card(game({ format: 'match' }), { viewer }).panel;
+    assert.ok(p?.kind === 'match' && p.cards.every(x => !x.editable && x.gapHint === null) && !p.canSwap);
+  }
+  assert.ok(c.panel.edge);
+});
+
+test('match play: the member\'s gross, to par and net; the match itself is in the panel', () => {
+  assert.deepEqual(mine(card(game({ format: 'match' }))), { gross: '85', toPar: '+13', net: '71' });
+  assert.deepEqual(mine(card(game({ format: 'fourball' }))), { gross: '85', toPar: '+13', net: '71' });
+  // A net is a finished round's, off a handicap entered for the game.
+  const part = { ...CARDS, me: holes(6, 4, 5) };
+  assert.deepEqual(mine(card(game({ format: 'match', scores: part }))), { gross: '15', toPar: '+2', net: '—' });
+  assert.deepEqual(mine(card(game({ format: 'match', hcp: { gan: 9 } }))), { gross: '85', toPar: '+13', net: '—' });
+  assert.equal(card(game({ format: 'match', scores: { gan: CARDS.gan } })).me, null);
+});
+
+test('Skins: the member\'s skins and their place in the flight, level skins sharing a place', () => {
+  const c = card(game({ format: 'skins' }));
+  assert.equal(c.panel?.kind, 'skins');
+  if (c.panel?.kind !== 'skins') return;
+  const m = mine(c)!;
+  assert.deepEqual(Object.keys(m), ['gross', 'toPar', 'skins', 'place']);
+  const values = c.panel.standing.map(x => Number(x.value));
+  const own = Number(c.panel.standing.find(x => x.name === 'Тэмүүлэн')!.value);
+  assert.equal(m.skins, String(own));
+  assert.equal(m.place, `${1 + values.filter(v => v > own).length} / 4`);
+});
+
+test('Stableford: the member\'s points and place; with no card for the course, no points', () => {
+  const c = card(game({ format: 'stableford' }));
+  assert.equal(c.panel?.kind, 'stableford');
+  if (c.panel?.kind !== 'stableford') return;
+  const m = mine(c)!;
+  const own = c.panel.standing.find(x => x.name === 'Тэмүүлэн')!;
+  assert.equal(m.points, own.value);
+  assert.equal(m.place, `${1 + c.panel.standing.filter(x => Number(x.value) > Number(own.value)).length} / 4`);
+  const none = card(game({ format: 'stableford', location: 'Unknown course', course: undefined }));
+  assert.deepEqual(mine(none), { gross: '85', toPar: '—', points: '—', place: '—' });
+});
+
+test('another flight chosen: its card and its reading; the member\'s own round stays their own flight\'s', () => {
+  const g = game({
+    format: 'skins', groups: [[P('me'), P('gan'), P('nom'), P('bil')], [P('a'), P('b'), P('c')]],
+    scores: { ...CARDS, a: holes(4, 4, 4), b: holes(5, 4, 4), c: holes(5, 5, 4) },
+  });
+  const own = card(g);
+  const other = card(g, { flight: 2 });
+  assert.deepEqual(other.tables[0].rows.map(r => r.id), ['a', 'b', 'c']);
+  assert.ok(other.panel?.kind === 'skins' && other.panel.standing.map(x => x.name).join() === 'a,b,c');
+  assert.deepEqual(other.me, own.me);
+  assert.equal(mine(other)!.place.endsWith('/ 4'), true);
+});
+
+test('level skins or points share the better place', () => {
+  // Ганзориг plays the member's own card off the same handicap: level all the way.
+  const g = game({ scores: { ...CARDS, gan: CARDS.me }, hcp: { me: 14, gan: 14, nom: 22, bil: 17 } });
+  for (const format of ['skins', 'stableford']) {
+    const m = mine(card({ ...g, format }))!;
+    assert.equal(m.place, mine(card({ ...g, format }, { viewer: { id: 'gan' } }))!.place, format);
+    const values = (card({ ...g, format }).panel as { standing: { value: string }[] }).standing.map(x => Number(x.value));
+    const ownValue = Number(m[format === 'skins' ? 'skins' : 'points']);
+    assert.equal(m.place, `${1 + values.filter(v => v > ownValue).length} / 4`, format);
+    assert.ok(values.filter(v => v === ownValue).length >= 2, format);
+  }
+});
+
+test('scramble and foursome: a row a team, its one ball, and a row for a player in no team', () => {
+  const ball = holes(4, 4, 4, 3, 5, 4, 4, 3, 4, 4, 4, 5, 3, 4, 4, 4, 3, 5);          // 35 + 36 = 71
+  const theirs = holes(5, 4, 5, 3, 5, 4, 5, 4, 5, 4, 5, 5, 3, 5, 4, 5, 4, 5);        // 40 + 40 = 80
+  for (const format of ['scramble', 'foursome']) {
+    const g = game({
+      format, scores: undefined, teamScores: { 'gan+me': ball, 'bil+nom': theirs },
+      groups: [[P('me'), P('gan'), P('nom'), P('bil'), P('x', 'Хүрэлбаатар')]],
+    });
+    const c = card(g);
+    assert.deepEqual(c.tables[0].rows.map(r => [r.id, r.name, r.you, r.team ?? null, r.total]), [
+      ['gan+me', 'Тэмүүлэн + Ганзориг', true, ['Тэмүүлэн', 'Ганзориг'], 35],
+      ['bil+nom', 'Номин + Билгүүн', false, ['Номин', 'Билгүүн'], 40],
+      ['x', 'Хүрэлбаатар', false, null, null],
+    ], format);
+    assert.deepEqual(c.tables[0].rows.map(r => r.cells[0].mark), ['birdie', 'par', null]);
+    // The team with the lower average receives nothing: its net is its gross.
+    assert.deepEqual(mine(c), { gross: '71', toPar: '−1', net: '71' }, format);
+    // The other team receives the difference of the averages, 19.5 − 11.5 = 8.
+    assert.deepEqual(mine(card(g, { viewer: { id: 'nom' } })), { gross: '80', toPar: '+8', net: '72' }, format);
+    // A team is the member's whichever of its two they are.
+    assert.deepEqual(card(g, { viewer: { id: 'gan' } }).tables[0].rows.map(r => r.you), [true, false, false], format);
+    assert.deepEqual(card(g, { viewer: { id: 'bil' } }).tables[0].rows.map(r => r.you), [false, true, false], format);
+    // A team one of whose players has no handicap has no net.
+    assert.deepEqual(mine(card({ ...g, hcp: { me: 14, nom: 22, bil: 17 } })), { gross: '71', toPar: '−1', net: '—' }, format);
+    assert.equal(c.panel?.kind, 'match');
+    if (c.panel?.kind === 'match') assert.deepEqual(c.panel.cards[0].lines, { a: 'Нийт 71 (−1)', b: 'Нийт 80 (+8) · Нет E' });
+    // A player's own strokes are not a team's ball.
+    assert.equal(card({ ...g, teamScores: undefined, scores: CARDS }).me, null);
+  }
 });
 
 test('everyone whose name the card writes: the players of every flight, once', () => {

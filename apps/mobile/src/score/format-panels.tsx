@@ -22,13 +22,17 @@ const inCardSize = (width: number) => Math.floor((Math.min(width, ROW_MAX) - 2 *
 const ROW = 9;
 const rowsOf = <C,>(cells: C[]) => Array.from({ length: Math.ceil(cells.length / ROW) }, (_, i) => cells.slice(i * ROW, i * ROW + ROW));
 
-/** The panel, as a tile under the strip of holes. `onHole`: a match's hole pressed, to set it by hand; `onSwap`: «⇄ Хос солих». */
-export function FormatPanelView({ panel, width, onHole, onSwap }: {
-  panel: FormatPanel; width: number; onHole: (key: string, hole: number) => void; onSwap: () => void;
+/**
+ * The panel, as a tile under the strip of holes. `onHole`: a match's hole
+ * pressed, to set it by hand; `onSwap`: «⇄ Хос солих». `flush`: in a list
+ * that spaces its own tiles (the Scorecard, 12b), with no room of its own above.
+ */
+export function FormatPanelView({ panel, width, onHole, onSwap, flush = false }: {
+  panel: FormatPanel; width: number; onHole: (key: string, hole: number) => void; onSwap: () => void; flush?: boolean;
 }) {
   const size = cellSizeFor(width);
   return (
-    <View style={s.tile}>
+    <View style={[s.tile, flush && { marginTop: 0 }]}>
       {panel.kind === 'match' ? <Matches panel={panel} size={inCardSize(width)} onHole={onHole} onSwap={onSwap} />
         : panel.kind === 'skins' ? <Skins panel={panel} size={size} />
           : <Stableford panel={panel} size={size} />}

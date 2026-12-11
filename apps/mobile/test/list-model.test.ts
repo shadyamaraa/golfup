@@ -137,7 +137,7 @@ const played = (over: Partial<Game> = {}) => game({
 test('a played game shows the member\'s own score: gross and to par', () => {
   assert.deepEqual(pastRow(played({ scores: { me: { holes: holes(1) } } }), ctx), {
     id: 'p1', date: '2026-05-13', time: '10:00', location: 'Sky Resort Golf Club', who: 'Ганзориг', count: '2/4',
-    score: { total: 45, toPar: '+9' }, card: 'app',
+    score: { total: 45, toPar: '+9' }, card: true,
   });
   assert.deepEqual(pastRow(played({ scores: { me: { holes: holes(0) } } }), ctx).score, { total: 36, toPar: 'E' });
   assert.deepEqual(pastRow(played({ scores: { me: { holes: { 1: 4, 2: 3 } } } }), ctx).score, { total: 7, toPar: '−2' });
@@ -155,14 +155,28 @@ test('a course with no card gives the gross alone', () => {
   assert.deepEqual(row.score, { total: 45, toPar: null });
 });
 
-test('a played row leads to the member\'s card: stroke play in the app, another format on V1\'s page, none without a hole', () => {
+test('a played row leads to the member\'s card in every format, none without a hole', () => {
   const mine = { scores: { me: { holes: holes(1) } } };
-  assert.equal(pastRow(played(mine), ctx).card, 'app');
-  assert.equal(pastRow(played({ ...mine, format: 'stableford' }), ctx).card, 'web');
-  assert.equal(pastRow(played({ ...mine, format: 'match' }), ctx).card, 'web');
-  assert.equal(pastRow(played(), ctx).card, null);
-  assert.equal(pastRow(played({ scores: { org: { holes: holes(1) } } }), ctx).card, null);
-  assert.equal(pastRow(played(mine), { ...ctx, viewer: null }).card, null);
+  assert.equal(pastRow(played(mine), ctx).card, true);
+  assert.equal(pastRow(played({ ...mine, format: 'stableford' }), ctx).card, true);
+  assert.equal(pastRow(played({ ...mine, format: 'match' }), ctx).card, true);
+  assert.equal(pastRow(played(), ctx).card, false);
+  assert.equal(pastRow(played({ scores: { org: { holes: holes(1) } } }), ctx).card, false);
+  assert.equal(pastRow(played(mine), { ...ctx, viewer: null }).card, false);
+});
+
+test('scramble and foursome: the member\'s score is their team\'s one ball', () => {
+  const four = [[P('org'), P('me'), P('a'), P('b')]];
+  for (const format of ['scramble', 'foursome']) {
+    const row = pastRow(played({ format, groups: four, teamScores: { 'me+org': { holes: holes(-1) } } }), ctx);
+    assert.deepEqual([row.score, row.card], [{ total: 27, toPar: '−9' }, true], format);
+    // A player's own strokes are not the team's ball; another team's ball is not theirs.
+    assert.equal(pastRow(played({ format, groups: four, scores: { me: { holes: holes(1) } } }), ctx).card, false, format);
+    assert.equal(pastRow(played({ format, groups: four, teamScores: { 'a+b': { holes: holes(1) } } }), ctx).card, false, format);
+  }
+  // A player in no team keeps a card of their own.
+  const row = pastRow(played({ format: 'scramble', groups: [[P('org'), P('a'), P('me')]], scores: { me: { holes: holes(1) } } }), ctx);
+  assert.deepEqual(row.score, { total: 45, toPar: '+9' });
 });
 
 test('the member\'s own past game says so', () => {

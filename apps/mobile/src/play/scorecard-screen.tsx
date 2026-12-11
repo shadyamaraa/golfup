@@ -6,10 +6,12 @@
 // nine net and the back nine net — switched in one table.
 //
 // Everything on it is worked out in src/play/scorecard-model.ts, by the rules
-// V1's printed card uses (@ubgolf/core/scorecard). Stroke play is drawn here;
-// any other format's card, and the printable page, are still V1's
-// (#/scorecard/{id}), which the link and the QR code also lead to: that page
-// opens for anyone, with no app and no sign-in. The two tables and the legend
+// V1's printed card uses (@ubgolf/core/scorecard). Every format is drawn
+// here (12b): any other but stroke play has, in place of the contests, its
+// own reading of the flight — matches, skins, points — drawn by score entry's
+// panel (src/score/format-panels), read-only. The printable page is still
+// V1's (#/scorecard/{id}), which the link and the QR code also lead to: that
+// page opens for anyone, with no app and no sign-in. The two tables and the legend
 // of their marks are src/play/card-grid.tsx's, which the page of a
 // tournament's flight draws its card with too.
 //
@@ -33,6 +35,7 @@ import { BackIcon } from '../ui/icons';
 import { Button, Chip, IconButton, T, Tag, Tile } from '../ui/kit';
 import { Overlay, Sheet } from '../ui/sheet';
 import { UNDER_BAR } from '../ui/tab-bar-model';
+import { FormatPanelView } from '../score/format-panels';
 import { CardGrid, Legend, PAD_X, markScaleFor } from './card-grid';
 import {
   cardMemberIds, scorecard, scorecardPath, scorecardShare,
@@ -136,10 +139,7 @@ export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }
           </View>
           {card.me && (
             <View style={s.stats}>
-              <Stat label="GROSS" value={card.me.gross} />
-              <Stat label={t('scToPar')} value={card.me.toPar} />
-              <Stat label={t('gsNet')} value={card.me.net} />
-              <Stat label={t('scPlace')} value={card.me.place} last />
+              {card.me.map((x, i) => <Stat key={x.key} label={x.label} value={x.value} last={i === card.me!.length - 1} />)}
             </View>
           )}
         </View>
@@ -150,34 +150,30 @@ export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }
           <ActionButton label={t('scQr')} onPress={() => setQrOpen(true)} small={width < 350} />
         </View>
 
-        {!card.inApp ? (
-          <Tile>
-            <T kind="muted">{t('scOnWeb', { format: card.format })}</T>
-            <Button label={t('openInWeb')} onPress={openOnWeb} />
-          </Tile>
-        ) : (
-          <>
-            {card.flights.length > 0 && (
-              <View style={s.section}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.flights}>
-                  {card.flights.map(f => (
-                    <Chip
-                      key={f.n} on={f.on} onPress={() => setFlight(f.n)}
-                      label={f.mine ? `${t('flightN', { n: f.n })} · ${t('yours')}` : t('flightN', { n: f.n })}
-                    />
-                  ))}
-                </ScrollView>
-              </View>
-            )}
+        {card.flights.length > 0 && (
+          <View style={s.section}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.flights}>
+              {card.flights.map(f => (
+                <Chip
+                  key={f.n} on={f.on} onPress={() => setFlight(f.n)}
+                  label={f.mine ? `${t('flightN', { n: f.n })} · ${t('yours')}` : t('flightN', { n: f.n })}
+                />
+              ))}
+            </ScrollView>
+          </View>
+        )}
 
-            {card.tables.map(table => <CardGrid key={table.key} table={table} markScale={markScale} />)}
+        {card.tables.map(table => <CardGrid key={table.key} table={table} markScale={markScale} />)}
 
-            {card.marks && card.anyScore && <Legend />}
+        {card.marks && card.anyScore && <Legend />}
 
-            {report && (
-              <ReportTable report={report} reports={card.reports} onTab={setTab} tight={tight} />
-            )}
-          </>
+        {report && (
+          <ReportTable report={report} reports={card.reports} onTab={setTab} tight={tight} />
+        )}
+
+        {/* Read-only: nobody may mark anything on it here, so nothing on it can be pressed. */}
+        {card.panel && (
+          <FormatPanelView panel={card.panel} width={width} onHole={() => {}} onSwap={() => {}} flush />
         )}
       </ScrollView>
 
