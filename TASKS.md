@@ -1596,6 +1596,58 @@
         from the edge with something unsaved; what a password manager
         offers at the password field; the two switches; the page on a
         narrow phone and with large type.
+- [ ] V2, the welcome — for the owner to decide (2026-12-11; see
+      `apps/mobile/README.md`, «The welcome (21b)»). «Танилцуулга»: the
+      screen a phone shows once, between the sign-in and the tabs —
+      «Тавтай морил!», three lines on what the app is for, and «Эхлэх».
+      It reads nothing of the club's and writes nothing to it; the one
+      thing it keeps is a mark in the phone's own store.
+      - **A member with no username or no name is not made to fill their
+        details in.** V1 opens its form over everything for such a
+        member at each sign-in, and the form cannot be closed until it
+        is saved; V1's card of welcome waits behind it. The app shows
+        the welcome and then the tabs, and asks such a member for
+        nothing until they open «Тохиргоо» themselves. Should the app
+        make them fill it in at the sign-in, as V1 does — or remind them
+        with a band on the home screen?
+      - **The welcome is the phone's, not the member's**, as V1's is the
+        browser's: a second member who signs in on the same phone is
+        not shown it, and one member is shown it on each phone they sign
+        in on. Or should it be kept with the member, shown once to each
+        whatever the phone? That would be a place in the member's
+        record, written at «Эхлэх».
+      - **The words are V1's, letter for letter.** The first line says a
+        game is joined «нэг товшилтоор» from the home page («Нүүр
+        хуудаснаас идэвхтэй тоглолтуудыг хараад нэг товшилтоор
+        нэгдэнэ.»); in the app the home screen lists the member's own
+        next games and their invitations, and a game is found under
+        «Тоглох» and joined on its own page. And the three lines say
+        nothing of tournaments, coaching, the ranking or the handicap.
+        To be written anew for the app? (The plan's row 21b asks the
+        same.)
+      - **One screen or three.** The design draws one screen with three
+        numbered lines, and the app follows it; V1 has three steps, a
+        picture on each. The plan's row 21b asks which.
+      - **No «Алгасах».** With one screen there is nothing to pass over:
+        the one button is «Эхлэх». As it should be?
+      - **The band carries the app's name in letters**, as the sign-in
+        screen does; the design draws the club's logo. The logo's file
+        — white, for a navy ground — is wanted for both screens.
+      - **An address of the app opened on a phone that has not shown the
+        welcome leads to the welcome, and from there to the home
+        screen**, not on to the address. Nothing sends the app a link
+        yet; when a notice does, should the member land where it said?
+      - **A phone that cannot say whether it has shown the welcome is
+        taken as one that has** — its store cannot be read, or does not
+        answer in two seconds: the app opens rather than wait, and a
+        phone that keeps nothing is not shown the welcome at every
+        start. The other way round such a phone would be shown it each
+        time. As it should be?
+      - **On a real phone, still to see: everything.** First: the band
+        under the phone's status bar and the button over its home bar;
+        the phone's back on the welcome; the mark kept by the phone's
+        real store over a restart of the app; a short phone and large
+        type.
 - [ ] V2: the pages on games and the notices still take a record as they
       find it (2026-12-08). A tournament is read soundly where the app
       takes it in (`apps/mobile/README.md`, «How a tournament is read»):

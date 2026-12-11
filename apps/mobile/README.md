@@ -19,8 +19,8 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), and `join-program/[coach]/[id]` (the step that asks to join a program). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and over it their notices, their own page (`profile`) and the form for their own details (`settings`). And so is «Клуб» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`) and a program's (`coaching/p/[coach]/[id]`), the members' list (`members`) and the ranking (`ranking`) |
-| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again and the one that has it look a number up, is in `ghin.ts`, and the member's own record read afresh in `members.ts`; what the form for a member's own details reads and sends — both halves of their record, everybody's public record at a save that changes a username, the one write of the changed places, and the server setting the member's password — is `settings.ts`; and the member the session holds is read, kept as the phone's identity changes and read again when a screen asks by `session-watch.ts`, apart from React and from Firebase, with tests, which `session.ts` and `use-session.tsx` hand to the screens |
+| `src/app/` | Routes only (Expo Router): `sign-in`, `welcome` (the screen a phone shows once, after the sign-in and before the tabs), the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), and `join-program/[coach]/[id]` (the step that asks to join a program). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and over it their notices, their own page (`profile`) and the form for their own details (`settings`). And so is «Клуб» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`) and a program's (`coaching/p/[coach]/[id]`), the members' list (`members`) and the ranking (`ranking`) |
+| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again and the one that has it look a number up, is in `ghin.ts`, and the member's own record read afresh in `members.ts`; what the form for a member's own details reads and sends — both halves of their record, everybody's public record at a save that changes a username, the one write of the changed places, and the server setting the member's password — is `settings.ts`; and the member the session holds is read, kept as the phone's identity changes and read again when a screen asks by `session-watch.ts`, apart from React and from Firebase, with tests, which `session.ts` and `use-session.tsx` hand to the screens; and the phone's own mark that the welcome was shown is read and kept by `welcome.ts` |
 | `src/home/` | The home screen's rules, as plain functions with tests |
 | `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets; a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`) |
@@ -33,6 +33,7 @@ No developer account is needed to run it in Expo Go or a simulator.
 | `src/ranking/` | The ranking: what its page shows (`ranking-model.ts`, with tests), what it reads and when (`use-ranking.ts`), its screen (`ranking-screen.tsx`) and the parts it is drawn from (`ranking-parts.tsx`); and a season's two tabs — what they show (`season-model.ts`, with tests), the tabs (`season-views.tsx`) and their parts (`season-parts.tsx`) |
 | `src/profile/` | The member's own page: what it shows, which of two readings of a record it goes by and what the server is to be asked for (`profile-model.ts`, with tests), what it reads and when (`use-profile.ts`), its screen (`profile-screen.tsx`) and the parts it is drawn from (`profile-parts.tsx`) |
 | `src/settings/` | The form a member sets their own details on: what it shows, what a field takes, and what it says of a save and of a GHIN® number looked up (`settings-model.ts`, with tests), what it reads and sends, and when (`use-settings.ts`), its screen (`settings-screen.tsx`) and the parts it is drawn from (`settings-parts.tsx`) |
+| `src/welcome/` | The welcome: what the phone's kept mark says, which of the app's doors is open, and the keeping of the mark (`welcome-model.ts`, with tests), the one keeping the root and the screen read it through (`use-welcome.ts`), and its screen (`welcome-screen.tsx`) |
 | `src/account/` | The Account screen's rules (`account-model.ts`, with tests): the member's card, their Handicap Index®, who sees the admin row, how a count is written on a badge |
 | `src/notices/` | The notices: what the screen shows and what has had its time (`notices-model.ts`), what a row says (`notice-words.ts`), the games behind the invitations (`game-watch.ts`) — all with tests — and `use-notices.tsx`, which reads the member's notices once for every tab that shows them |
 | `src/sign-in/` | The sign-in's rules: when a code runs out, the SMS link |
@@ -280,6 +281,10 @@ a tournament is read»).
   the server. With it the member every screen is handed is read soundly
   at the one place the app takes them in. See «The member's own
   details» below.
+- 21b · Танилцуулга (`/welcome`, between the sign-in and the tabs): the
+  screen a phone shows once — «Тавтай морил!», three lines on what the app
+  is for, and «Эхлэх». It reads nothing of the club's; the one thing it
+  keeps is a mark in the phone's own store. See «The welcome» below.
 - 22 · Account: the member's card (with their Handicap Index® when GHIN®
   gives one), the way to the notices with how many are unread — which the
   tab itself carries in the bottom bar — the member's own page, the
@@ -7433,6 +7438,201 @@ larger; what a password manager offers at the new password's field; and what
 a screen reader says of the band and of the line under the GHIN® number. And
 with the real server, by the owner alone: one save of a harmless change, a
 new password, and a GHIN® number looked up.
+## The welcome (21b)
+
+«Танилцуулга» — the screen a phone shows once, between the sign-in and the
+tabs: the navy band with the app's name and «Тавтай морил!», three numbered
+lines that say what the app is for — finding a game and joining it, making
+one, ordering food — and «Эхлэх» at the foot. It is at `/welcome`, with no
+bottom bar and no way back but out of the app.
+
+It reads nothing of the club's and writes nothing to it. The one thing it
+keeps is a mark in the phone's own store (`ubgolf_welcomed`) that says the
+welcome was shown.
+
+V1 tells the same three things one at a time, in a card laid over its home
+page, the first time a member is signed in on a browser (`src/app.js`:
+`maybeShowOnboarding`, `showOnboarding`; the browser's own mark is
+`golfup_onboarded`). The design makes one screen of them. The words are
+V1's, letter for letter, in both languages: `test/welcome-model.test.ts`
+holds each against V1's dictionary (`src/i18n.js`).
+
+| File | What it is |
+|---|---|
+| `src/welcome/welcome-model.ts` | The rules, apart from any screen and from the phone: what the phone's kept mark says (`seenOf`), which of the app's doors is open (`doorOf`), the three lines (`WELCOME_POINTS`), and the keeping of the mark for one run of the app (`makeWelcome`). With tests. |
+| `src/welcome/use-welcome.ts` | The one keeping of the mark, tied to the phone's store, and what the root and the screen read it through (`useWelcomed`, `finishWelcome`). |
+| `src/welcome/welcome-screen.tsx` | The screen. |
+| `src/data/welcome.ts` | The phone's store: the mark read, and kept. |
+| `src/app/welcome.tsx` | The route. |
+
+### The three doors
+
+The root (`src/app/_layout.tsx`) opens one door at a time, and `doorOf`
+says which, from the session's state and what is known of the mark:
+
+| Door | For whom |
+|---|---|
+| the sign-in | a phone nobody is signed in on |
+| the welcome | a member signed in on a phone that has not shown it |
+| the app — the tabs and every screen over them | a member signed in on a phone that has |
+
+Each is a guard of its own in the root's stack. So no screen of the app is
+drawn behind the welcome and nothing is read for one: the games, the
+notices and the rest are first asked for when the member has gone on.
+
+The phone is asked for its mark once, as the app starts, beside the fonts
+and the language, and the splash stays until a door can be opened. The
+sign-in does not wait for the mark: whoever is signed out needs none.
+
+«Эхлэх» opens the app at once, and the mark is kept behind it — once,
+however often the button is pressed. From then on that phone goes from the
+sign-in straight to the app, whoever signs in on it: the mark is the
+phone's, not the member's. A member who signs out while the welcome is
+shown, or closes the app on it, is shown it again: nothing was kept.
+
+An address of the app opened on a phone that has not shown the welcome — a
+link to a game, to the settings — leads to the welcome, and from there to
+the home screen, not on to the address. The welcome's own address, on a
+phone that has shown it, leads to the app.
+
+### Where it parts from V1's card
+
+1. **A screen of its own, before the tabs.** V1 lays its card over a home
+   page that is already there, and already read.
+2. **One screen, one button.** V1's card has three steps, «Цааш» between
+   them and «Алгасах» on each; one screen has nothing to pass over.
+3. **A phone that cannot say whether it has shown the welcome is taken as
+   one that has** — its store cannot be read, or does not answer in two
+   seconds (`READ_WITHIN_MS`). The app opens rather than wait, and a phone
+   that keeps nothing does not show the welcome at every start. The reason
+   goes to the log.
+4. **A mark that cannot be kept is warned of in the log, and nothing
+   else.** The app is open; the welcome is shown once more at the next
+   start.
+5. **The welcome waits for nothing.** V1 holds its card back while a
+   member's own details are still to be filled in: a member with no
+   username, or with no name, is first made to fill V1's form in
+   (`src/app.js`: `needsProfileCompletion`). The app has no such step: it
+   shows the welcome to every member, and a member with no name is not
+   asked for one. Whether it should is asked of the owner (`TASKS.md`).
+
+Kept as V1 has them: the words; once for a phone — for V1 a browser —
+whoever signs in on it afterwards; anything kept under the mark says the
+welcome was shown; and the mark is kept when the member goes on, not when
+the welcome is shown.
+
+V1's mark and the app's do not know of each other: a member who saw V1's
+card is shown the app's welcome once, on each phone.
+
+### Where it parts from the design (21b)
+
+- **The band carries the app's name in letters**, as the sign-in screen
+  does, where the design draws the club's logo: the app has no logo file
+  yet.
+- **The three lines scroll under the band where they do not fit** — a short
+  phone, large letters — and the button stays at the foot. The design draws
+  one size of phone.
+- **The words are the design's, which are V1's.** The first line says a
+  game is joined «нэг товшилтоор» from the home screen; in the app the home
+  screen lists the member's own next games and their invitations, and a
+  game is found under «Тоглох» and joined on its own page. Whether the
+  words are to be written anew for the app's menu is the owner's to say
+  (`TASKS.md`; the plan's row 21b asks).
+
+### What it was tried on (21b)
+
+It was driven in a browser with the phone's store replaced by a stand-in
+that says what it is told to — that the phone keeps nothing, that it keeps
+the mark, that it cannot be read, that it throws, that it never answers,
+that it answers after a second and a half or after two and a half — and
+that takes the mark, refuses it, throws or never answers when it is told to
+keep it. The rest of the data layer was the stand-in the other screens are
+tried on: nothing of the club's was read. 31 states a width — 6 of the
+first look, 6 of going on, 6 of the ways in, 8 of a phone that cannot say
+or cannot keep, 5 of who is signed in — at 390, 360 and 320 points in
+Mongolian and at 390 and 320 in English: 155 states, 315 pictures, none
+failed. The widths agree, state by state, on every word, every address and
+on what the phone was asked and told to keep, and the two languages on all
+but the words.
+
+Among them: the first look, the design's at 390 points — the band 200
+points high, the three lines in the middle of what is left, the button at
+the foot. On a screen 568 points high, and on one of 480, the three lines
+scroll under the band — 410 points of them in 295 and in 207, and 434 at
+320 points wide, where two titles run on to a second line — and the button
+stays at the foot; on one of 932 nothing scrolls. What a reader of the
+screen is told: «Тавтай морил!» as the heading, the three titles as
+headings under it, one button, and the figures 1, 2 and 3 kept from it.
+Behind the welcome no notice was listened for and nothing was asked for
+the screens of the app; after «Эхлэх» the home screen, the mark kept once,
+and the notices listened for.
+«Эхлэх» by the keyboard, with Enter and with Space; pressed twice at once,
+the mark kept once; the page loaded again after going on, the app and not
+the welcome; the browser's back after going on, out of the app and not to
+the welcome. The welcome's own address on a phone that has shown it leads
+to the home screen. An address of the app on a phone that has not — the
+settings', «Тоглох», the hub's, the wizard's, the sign-in's — leads to the
+welcome and from there to the home screen; an address the app has not got
+is the router's own page, as it was before. A store that cannot be read,
+one that throws, one that never answers and one that answers after two and
+a half seconds: the app, and no welcome; one that answers after a second
+and a half: the welcome. A mark that cannot be kept: the app, and the
+welcome again when the page is loaded anew; a keeping that throws, and one
+that never ends: the app. As a guest, as a member with a nickname alone, as
+an admin, as a member whose record holds what it should not and as one with
+the longest of everything: the same welcome.
+
+The session's own part — the provider the app runs, over a stand-in of the
+one module that reads the phone's identity and the member's record — in 13
+states of its own, 29 pictures, none failed: a phone nobody is signed in on
+is shown the sign-in, and is asked for its mark as the app starts; a
+sign-in leads to the welcome, «Эхлэх» to the home screen, signing out to
+the sign-in, and signing in again to the home screen with no welcome;
+another member who signs in on the phone afterwards is not shown it; a
+member who is signed out while the welcome is shown comes to it again at
+the next sign-in; a member on hold, and a phone whose member has no record,
+are shown the sign-in and no welcome; an identity that is told late leaves
+the splash until it is known; a member who could not be read at first is
+shown the welcome once they are; and a phone nobody is signed in on, whose
+store never answers or cannot be read, is shown the sign-in at once and the
+app after a sign-in.
+
+Lines of the model, the store, the two hooks, the screen, the route, the
+root's doors and the words were changed on purpose, one at a time, 88
+changes: the tests caught every one. The model was handed whatever a
+phone's store may hand over — nothing, a word, an empty one, a word of four
+million letters, a number, a list, a thing that throws when it is read —
+bare, in a promise, in one that refuses, in a thing that only looks like a
+promise, and thrown; and each with a keeping that goes through, refuses and
+throws: 4,669 readings. None stopped, none left the app waiting, and a
+reading ended as «seen» only for a word that is not empty or for a store
+that could not say. Of 53 faults planted in the model for that run it saw
+24; the tests catch the other 29.
+
+Before and after, 3,379 pairs of pictures of the screens around it, taken on
+the build before the step and on this one — Account with its two sheets, the
+hub in each set of orders and as four other members, a game's page, the two
+wizards, the step before joining, the notices, the lists, the home screen
+and score entry, Account as an admin with each kind of index, every screen
+that draws the shared top bar, and the member's own page (19) and the form
+for their details (20) in every state of their own: 3,102 the same, pixel
+for pixel; none the step's own; and 277 a run's own — 157 with a faint band
+of the bottom bar at the foot of a whole-page picture, 47 with the Account
+tab's mark in the bar in the other of its two drawings, 39 with a few pixels
+at a rounded corner one level off, 14 with a few pixels of the red badge on
+Account's row of notices, 14 with the turning mark of a write on its way at
+another angle and 6 with the members' long list at another length.
+Twenty-seven such states were taken three times more on each build, and each
+kind came out either way on either. Of the 1,582 cases logged, 1,580 are the
+same on both builds; in one, three askings sent together were logged in
+another order, once, on the build before; in one, the stand-in's clock stood
+a fraction of a second further on. And the sign-in screen — on a
+phone nobody is signed in on, for a member on hold and for a phone whose
+member has no record — and the home screen, as the app's own session draws
+them, are pixel for pixel what the build before draws.
+
+Not tried on a phone.
+
 ## Account (22)
 
 The «Account» tab. Like the hub, the screen is the app's own. Its first
@@ -7867,6 +8067,11 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   first, is listed at the end of «The member's own details». Neither the
   club's database nor the server was touched from here, and nothing was
   asked of GHIN®.
+- **The welcome was not tried on a phone.** It was driven in a browser
+  with the phone's store replaced, at 390, 360 and 320 points wide and on
+  short screens, in both languages. On a phone the store is the phone's
+  own, the band stands under its status bar and the button over its home
+  bar, and its back gesture on the welcome was not tried.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,
   for scoring with no signal. The JS SDK is what runs in Expo Go with no
   developer account, and it holds unsent strokes only while the app is open

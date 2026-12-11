@@ -210,13 +210,14 @@ Everything is in `docs/course-map.md`.
   birdies and its figures on the same screen's two other tabs
   (`/club/ranking`, read only), Account, the member's notices
   (`/account/notices`), the member's own page with their handicap
-  (`/account/profile`) and the form for the member's own details
-  (`/account/settings`). The other formats' score entry and cards, the
-  printable cards, what a tournament's page leads to (a flight's sheet to
-  print, the results as a sheet to print and a picture), what coaching
-  leads on to (a coach's desk, with the form that makes a program), and
-  the admin console that Account leads an admin to still open V1's
-  page — the table is in `apps/mobile/README.md`.
+  (`/account/profile`), the form for the member's own details
+  (`/account/settings`), and the welcome a phone shows once, between the
+  sign-in and the tabs (`/welcome`). The other formats' score entry and
+  cards, the printable cards, what a tournament's page leads to (a
+  flight's sheet to print, the results as a sheet to print and a
+  picture), what coaching leads on to (a coach's desk, with the form that
+  makes a program), and the admin console that Account leads an admin to
+  still open V1's page — the table is in `apps/mobile/README.md`.
 - Who is in a game is one set of rules, `packages/core/src/game-roster.js`:
   a joiner takes the first flight with room, else the end of the waiting
   list; when a player leaves, a free seat goes to whoever has waited
@@ -779,6 +780,20 @@ Everything is in `docs/course-map.md`.
   member signs in with, and looking a GHIN® number up reaches the real
   GHIN® service through the server — neither the club's database nor the
   server was touched while it was built.
+- The welcome in V2 (`/welcome`, 21b) says V1's own words: the eight a
+  member reads there are those of V1's card (`src/i18n.js`:
+  `onboardWelcome`, `onboardStep1Title` to `onboardStep3Body`,
+  `onboardDone`; `src/app.js`: `maybeShowOnboarding`, `showOnboarding`),
+  copied into the app's dictionary, and
+  `apps/mobile/test/welcome-model.test.ts` fails when the two no longer
+  agree: change one, change the other. Nothing else is shared, and there
+  is no file of `packages/core` for it. V1's card is laid over its home
+  page and marks a browser (`golfup_onboarded`); the app's is a screen
+  between the sign-in and the tabs and marks a phone (`ubgolf_welcomed`);
+  neither knows of the other's mark. V1 holds its card back until a
+  member with no username or no name has filled V1's form in
+  (`needsProfileCompletion`); the app has no such step (`TASKS.md`, «V2,
+  the welcome»).
 - A member's food orders in V2 go by
   `packages/core/src/member-orders.js`: whose an order is and the order
   they come in, an order as far as it can be read, where it stands and

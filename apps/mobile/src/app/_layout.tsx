@@ -11,6 +11,10 @@
 // three steps of coaching — booking one of a coach's times, moving a lesson
 // to another (16b), and asking to join a program (16c).
 //
+// Between the sign-in and all of that stands the welcome (21b), on a phone
+// that has not shown it yet: which of the three is open is doorOf's to say
+// (src/welcome/welcome-model.ts).
+//
 // The language is the root's too: the one chosen on this phone is read
 // before anything is drawn, and when the member changes it (Account → «Хэл»)
 // every screen is drawn again in it, each staying where it was.
@@ -25,6 +29,8 @@ import { SessionProvider, useSession } from '../data/use-session';
 import { setLang } from '../i18n';
 import { useLang } from '../i18n/use-lang';
 import { color } from '../theme/tokens';
+import { useWelcomed } from '../welcome/use-welcome';
+import { doorOf } from '../welcome/welcome-model';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -51,7 +57,9 @@ function Gate() {
     Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold,
     RobotoCondensed_600SemiBold, RobotoCondensed_700Bold,
   });
-  const ready = fontsReady && langReady && state !== 'loading';
+  // The phone is asked for its welcome mark as the app starts, beside the fonts and the language.
+  const door = doorOf(state, useWelcomed());
+  const ready = fontsReady && langReady && door !== 'wait';
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
   if (!ready) return null;
 
@@ -60,7 +68,7 @@ function Gate() {
       <StatusBar style="light" />
       {/* A screen reads its words when it is drawn, so a new language is a new drawing of them all: the key. */}
       <Stack key={lang} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ground } }}>
-        <Stack.Protected guard={state === 'signed-in'}>
+        <Stack.Protected guard={door === 'app'}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="new-game" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="edit-game/[id]" options={{ animation: 'slide_from_bottom' }} />
@@ -77,7 +85,10 @@ function Gate() {
           <Stack.Screen name="move-lesson/[coach]/[slot]" />
           <Stack.Screen name="join-program/[coach]/[id]" />
         </Stack.Protected>
-        <Stack.Protected guard={state !== 'signed-in'}>
+        <Stack.Protected guard={door === 'welcome'}>
+          <Stack.Screen name="welcome" />
+        </Stack.Protected>
+        <Stack.Protected guard={door === 'sign-in'}>
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
       </Stack>

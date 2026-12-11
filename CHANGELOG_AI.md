@@ -1,5 +1,78 @@
 # CHANGELOG_AI.md
 
+## 2026-12-11 (V2: the welcome, 21b)
+
+«Танилцуулга» (`/welcome`) is in the V2 app: the screen a phone shows once,
+between the sign-in and the tabs — «Тавтай морил!», three numbered lines on
+what the app is for, and «Эхлэх». The words are V1's own, those of the card
+V1 lays over its home page at a first sign-in. It reads nothing of the
+club's and writes nothing to it: the one thing it keeps is a mark in the
+phone's own store. No shared rule came with it, and V1 is as it was.
+
+- **`apps/mobile/src/welcome/`, new** — `welcome-model.ts`: what the phone's
+  kept mark says (`seenOf`), which of the app's doors is open (`doorOf`),
+  the three lines (`WELCOME_POINTS`), and the keeping of the mark for one
+  run of the app (`makeWelcome`), with 19 tests; `use-welcome.ts`: the one
+  keeping, tied to the phone's store, and what the root and the screen read
+  it through; `welcome-screen.tsx`: the screen. `src/data/welcome.ts`, new —
+  the phone's store: the mark read, and kept. `src/app/welcome.tsx`, the
+  route. `src/app/_layout.tsx`: three doors where there were two. Eight
+  words in each language, V1's.
+- **The three doors**: the root opens the sign-in to a phone nobody is
+  signed in on, the welcome to a member on a phone that has not shown it,
+  and the app — the tabs and every screen over them — to a member on a
+  phone that has. Each is a guard of its own, so nothing of the app is
+  drawn or read behind the welcome. The phone is asked for its mark once,
+  as the app starts; the sign-in does not wait for it. «Эхлэх» opens the
+  app at once and the mark is kept behind it, once. The mark is the
+  phone's, not the member's.
+- **Where it parts from V1's card**, on purpose (`apps/mobile/README.md`,
+  «The welcome (21b)», has the five): it is a screen of its own before the
+  tabs, where V1's card lies over a home page already read; one screen and
+  one button, with no «Алгасах»; a phone that cannot say whether it has
+  shown the welcome — its store cannot be read, or does not answer in two
+  seconds — is taken as one that has; a mark that cannot be kept is warned
+  of in the log and nothing else; and it waits for nothing.
+- **Not built**: V1's step that makes a member with no username or no name
+  fill their details in before anything else — asked in `TASKS.md` and in
+  the plan, with whether the welcome is the phone's or the member's and
+  whether the words are to be written anew for the app's menu.
+- **Set right on the way**: «Эхлэх» pressed twice at once told the phone to
+  keep the mark twice; it is kept once now, with a test — seen in what the
+  pages said they kept.
+- **Checked**: `npm run test:mp` (1618 tests) and the app's `npm test`
+  (1015), `tsc`, lint, V1's build and the Android bundle. Lines of the
+  model, the store, the two hooks, the screen, the route, the root's doors
+  and the words changed on purpose, one at a time, 88 changes: the tests
+  caught every one. The model handed whatever a phone's store may hand over,
+  4,669 readings: none stopped and none left the app waiting; of 53 faults
+  planted in the model for that run it saw 24, and the tests catch the other
+  29. Driven in a browser with the phone's store replaced, and nothing of
+  the club's read: 31 states a width at 390, 360 and 320 points in Mongolian
+  and at 390 and 320 in English, 155 states, 315 pictures, the widths
+  agreeing state by state on every word, every address and on what the phone
+  was asked and told to keep, and the two languages on all but the words;
+  and the session's own part — the provider the app runs, over a stand-in of
+  the one module that reads the phone's identity and the record — in 13
+  states of its own. Before and after, 3,379 pairs of pictures of the
+  screens around it — Account with its two sheets, the hub, a game's page,
+  the two wizards, the step before joining, the notices, the lists, the home
+  screen and score entry, Account as an admin with each kind of index, every
+  screen that draws the shared top bar, and the member's own page and the
+  form for their details in every state of their own: 3,102 the same; none
+  the step's own; and 277 a run's own — 157 with a faint band of the bottom
+  bar at the foot of a whole-page picture, 47 with the Account tab's mark in
+  the bar in the other of its two drawings, 39 with a few pixels at a
+  rounded corner one level off, 14 with a few pixels of the red badge, 14
+  with the turning mark at another angle and 6 with the members' long list
+  at another length — each kind seen either way on either build when 27 of
+  the states were taken three times more on each. Of the 1,582 cases logged,
+  1,580 are the same; in one, three askings sent together were logged in
+  another order, and in one the stand-in's clock stood a fraction of
+  a second further on. The sign-in screen and the home screen, as the app's
+  own session draws them, are pixel for pixel what the build before draws.
+  Not tried on a phone.
+
 ## 2026-12-11 (V2: the member's own details, 20)
 
 «Тохиргоо» (`/account/settings`, under the Account tab) is the V2 app's own
