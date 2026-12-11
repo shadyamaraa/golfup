@@ -1,6 +1,7 @@
 // packages/core/src/ghin-record.js — what GHIN said of a member, as far as
-// it can be read: ghin/{memberId} (the golfer and their Handicap Index) and
-// ghinScores/{memberId} (the scoring record). The server writes both
+// it can be read: ghin/{memberId} (the golfer and their Handicap Index),
+// ghinScores/{memberId} (the scoring record), and what the server answers
+// when it is asked who GHIN has under a number. The server writes both
 // (functions/ghin.js), so the records here are made by the server's own
 // code from GHIN's example answers. The reading is held to give such a
 // record back, in the places a page reads, as it was — so that the rules
@@ -16,8 +17,8 @@ import {
   ghinAdjustText, ghinDiffText, ghinFor, ghinHiText, ghinHistoryDue, ghinScoreCounts, ghinScoreRows, ghinScoreStats, ghinStale,
 } from '../packages/core/src/ghin.js';
 import {
-  MOST_COURSE, MOST_DIFFERENTIAL, MOST_GOLFER_NAME, MOST_HISTORY, MOST_MESSAGE, MOST_PCC, MOST_RECENT, MOST_REVISION, MOST_SCORE, MOST_TEE, MOST_TYPE,
-  dayAt, dayOf, soundGhin, soundGhinScores,
+  MOST_COURSE, MOST_DIFFERENTIAL, MOST_GOLFER_CLUB, MOST_GOLFER_NAME, MOST_HISTORY, MOST_MESSAGE, MOST_PCC, MOST_RECENT, MOST_REVISION, MOST_SCORE, MOST_TEE, MOST_TYPE,
+  dayAt, dayOf, soundGhin, soundGhinScores, soundGolfer,
 } from '../packages/core/src/ghin-record.js';
 import { LARGEST_INDEX } from '../packages/core/src/member-list.js';
 
@@ -309,6 +310,126 @@ test('soundGhin: nothing is a record but a map; a place that holds anything else
   assert.deepEqual([one('syncedAt', 0), one('syncedAt', -5), one('syncedAt', String(NOW)), one('syncedAt', 5)], [undefined, undefined, undefined, 5]);
   assert.deepEqual([one('env', 'production'), one('env', 'x'.repeat(64)), one('env', 'x'.repeat(65)), one('env', 7)], ['production', 'x'.repeat(64), undefined, undefined]);
   assert.deepEqual([one('number', 'x'.repeat(65)), one('number', NaN), one('number', [NUMBER])], [undefined, undefined, undefined]);
+});
+
+// ---- A number looked up ----
+
+/**
+ * The server's lookup run against a GHIN that answers from memory: what it
+ * answers whoever asked ({ status, body }).
+ *   golfer  GHIN's row for the number, or null where it has none
+ *   ghin    the number as it was asked
+ *   env     the environment GHIN is read from
+ */
+async function lookedUp({ golfer = golferRow(), ghin = NUMBER, env = 'staging' } = {}) {
+  const secret = {};
+  const deps = {
+    client: {
+      env,
+      get: async (path) => {
+        if (path === 'golfers/search') return { golfers: golfer ? [golfer] : [] };
+        throw new Error(`not asked for here: ${path}`);
+      },
+    },
+    now: () => NOW,
+    verifyIdToken: async () => ({ memberId: 'u_a' }),
+    getSecret: async () => secret,
+    patchSecret: async (id, patch) => { Object.assign(secret, patch); },
+  };
+  return server.lookup(deps, { idToken: 't', ghin });
+}
+
+const LOOKED_UP = { number: (v) => /^\d{7,8}$/.test(v), name: (v) => v === '' || isLine(60)(v), club: (v) => v === '' || isLine(60)(v), hi: isIndex, hiValue: isWithin(54), trial: isYesNo };
+
+test('the server answers of a number looked up what this file expects it to', async () => {
+  assert.deepEqual(await lookedUp(), {
+    status: 200,
+    body: {
+      ok: true, env: 'staging',
+      golfer: {
+        number: NUMBER, name: 'Bat Bold', club: 'UB Golf Club', association: 'Mongolian Golf Association', status: 'Active',
+        hi: '12.3', hiValue: 12.3, lowHi: '10.1', revDate: '2026-11-10', withdrawn: false,
+      },
+    },
+  });
+  const none = await lookedUp({ golfer: null });
+  assert.deepEqual([none.status, none.body.error.code, 'golfer' in none.body], [404, 'NOT_FOUND', false]);
+});
+
+test('soundGolfer: who GHIN has under a number, as a page shows it', async () => {
+  const { body } = await lookedUp();
+  const golfer = soundGolfer(frozen(body), NUMBER);
+  assert.deepEqual(golfer, { number: NUMBER, name: 'Bat Bold', club: 'UB Golf Club', hi: '12.3', hiValue: 12.3, trial: true });
+  assertKinds(golfer, LOOKED_UP, 'a golfer looked up');
+  // What a page shows of the index is what it shows of a stored record's.
+  assert.equal(ghinHiText(golfer), ghinHiText((await stored()).ghin));
+  // GHIN's own environment is no trial.
+  assert.equal(soundGolfer((await lookedUp({ env: 'production' })).body, NUMBER).trial, false);
+  // The number as it was typed: its figures are the number asked.
+  assert.deepEqual([' 12-345-678 ', '12345678', 12345678].map(asked => soundGolfer(body, asked)?.number), [NUMBER, NUMBER, NUMBER]);
+  // A plus handicap, an index the committee changed, no index yet (GHIN's 999 is no number to keep), scratch.
+  const cases = [
+    [{ hi_display: '+1.2', hi_value: -1.2 }, { hi: '+1.2', hiValue: -1.2 }],
+    [{ hi_display: '12.3M', hi_value: 12.3 }, { hi: '12.3M', hiValue: 12.3 }],
+    [{ hi_display: 'NH', hi_value: 999 }, { hi: 'NH', hiValue: undefined }],
+    [{ hi_display: '0.0', hi_value: 0 }, { hi: '0.0', hiValue: 0 }],
+    // The largest index there is, and one beyond it.
+    [{ hi_display: '54.0', hi_value: 54 }, { hi: '54.0', hiValue: 54 }],
+    [{ hi_display: '54.1', hi_value: 54.1 }, { hi: undefined, hiValue: undefined }],
+    [{ hi_display: null, handicap_index: null, hi_value: 999 }, { hi: undefined, hiValue: undefined }],
+  ];
+  for (const [over, want] of cases) {
+    const got = soundGolfer((await lookedUp({ golfer: golferRow(over) })).body, NUMBER);
+    assert.deepEqual({ hi: got.hi, hiValue: got.hiValue }, want, show(over));
+    assertKinds(got, LOOKED_UP, show(over));
+  }
+  // A golfer GHIN has no name or no club for is still the golfer under that number.
+  const bare = soundGolfer((await lookedUp({ golfer: golferRow({ player_name: '', first_name: '', last_name: '', club_name: '' }) })).body, NUMBER);
+  assert.deepEqual([bare.number, bare.name, bare.club], [NUMBER, '', '']);
+  // A name and a club are each one line of sixty letters.
+  const long = soundGolfer((await lookedUp({ golfer: golferRow({ player_name: `  Bat \n\t Bold ${'x'.repeat(5000)}`, club_name: `UB  Golf\nClub ${'y'.repeat(5000)}` }) })).body, NUMBER);
+  assert.deepEqual([long.name, long.club], [`Bat Bold ${'x'.repeat(51)}`, `UB Golf Club ${'y'.repeat(47)}`]);
+  assert.deepEqual([long.name.length, long.club.length], [MOST_GOLFER_NAME, MOST_GOLFER_CLUB]);
+});
+
+test('soundGolfer: an answer that names no golfer under the number asked is no answer', async () => {
+  const { body } = await lookedUp();
+  // No golfer: the server's refusal, or nothing a golfer is.
+  assert.equal(soundGolfer((await lookedUp({ golfer: null })).body, NUMBER), null);
+  for (const none of [undefined, null, '', 'x', 0, 1, true, [], [body], () => body, { ok: true }, { golfer: null }, { golfer: 'Bat Bold' }, { golfer: [body.golfer] }, { golfer: Object.assign([], body.golfer) }]) assert.equal(soundGolfer(none, NUMBER), null, show(none));
+  // Another number than the one asked: a page would say of the number in its form what GHIN said of another.
+  assert.equal(soundGolfer(body, '87654321'), null);
+  assert.equal(soundGolfer({ ...body, golfer: { ...body.golfer, number: '87654321' } }, NUMBER), null);
+  for (const wrong of WRONG) {
+    if (wrong === '12345678') continue;
+    assert.equal(soundGolfer({ ...body, golfer: { ...body.golfer, number: wrong } }, NUMBER), null, show(wrong));
+  }
+  // A number kept as a number, or with a nought before it, is the same number.
+  assert.equal(soundGolfer({ golfer: { number: 1234567 } }, '01234567')?.number, '01234567');
+  assert.equal(soundGolfer({ golfer: { number: '01234567' } }, '1234567')?.number, '1234567');
+  // No number asked, no answer.
+  for (const asked of [undefined, null, '', '123456', '123456789', 'abc', [NUMBER], { n: NUMBER }, 'x'.repeat(70000)]) assert.equal(soundGolfer(body, asked), null, show(asked));
+});
+
+test('soundGolfer: a place that holds anything else is not there, and the rest stands', async () => {
+  const { body } = await lookedUp();
+  const whole = soundGolfer(body, NUMBER);
+  for (const place of ['name', 'club', 'hi', 'hiValue', 'lowHi', 'association', 'status', 'withdrawn']) {
+    for (const wrong of WRONG) {
+      const got = soundGolfer(frozen({ ...body, golfer: { ...body.golfer, [place]: wrong } }), NUMBER);
+      assertKinds(got, LOOKED_UP, `${place} = ${show(wrong)}`);
+      for (const other of ['number', 'name', 'club', 'hi', 'hiValue', 'trial']) if (other !== place) assert.deepEqual(got[other], whole[other], `${place} = ${show(wrong)}: ${other}`);
+      assert.equal(typeof ghinHiText(got), 'string');
+    }
+  }
+  // The environment is a trial only where the server says «staging».
+  for (const wrong of WRONG) assert.equal(soundGolfer({ ...body, env: wrong }, NUMBER).trial, false, show(wrong));
+  // A very long answer is read in the time a short one takes.
+  const long = 'x'.repeat(4_000_000);
+  const big = { golfer: { number: NUMBER, name: long, club: ` ${long}`, hi: long, hiValue: 12.3 }, env: long };
+  const started = Date.now();
+  for (let i = 0; i < 200; i += 1) soundGolfer(big, NUMBER);
+  assert.ok(Date.now() - started < 1000, `${Date.now() - started} ms`);
 });
 
 // ---- ghinScores/{memberId} ----

@@ -128,8 +128,11 @@ export function circleIdsOf(record) {
   return out;
 }
 
+// A word longer than this is no GHIN number, and is not read to find that out.
+const MOST_NUMBER_LETTERS = 64;
+
 /** A GHIN number as a record keeps it — a word or a number — in its digits; '' for anything else. */
-export const ghinNumberOf = (v) => (typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v)) ? ghinDigits(v) : '');
+export const ghinNumberOf = (v) => ((typeof v === 'string' && v.length <= MOST_NUMBER_LETTERS) || (typeof v === 'number' && Number.isFinite(v)) ? ghinDigits(v) : '');
 
 /**
  * Words as a row shows them: on one line — a line break, a tab or a run of
@@ -139,8 +142,10 @@ export const ghinNumberOf = (v) => (typeof v === 'string' || (typeof v === 'numb
 export const lineOf = (v, most) => {
   if (typeof v !== 'string') return '';
   // No more is read than eight times what is shown — room for words that stand several spaces apart — and a letter
-  // written in two halves is not left as one half where the reading stops.
-  const read = v.trimStart().slice(0, most * 8).replace(/[\ud800-\udbff]$/, '');
+  // written in two halves is not left as one half where the reading stops. Only there: half a letter the words
+  // themselves end with stands as any half among them does, so that a line read again is the same line.
+  const whole = v.trimStart();
+  const read = whole.length > most * 8 ? whole.slice(0, most * 8).replace(/[\ud800-\udbff]$/, '') : whole;
   return wordOf(read.replace(/\s+/g, ' '), most);
 };
 
@@ -288,12 +293,21 @@ export function bankLabel(name, lang) {
 // two, among which are more of both. With one of them a number would read one way and be copied another.
 const NEVER_IN_ACCOUNT = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u0590-\u08ff\u115f-\u1160\u17b4-\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u3164\ud800-\udfff\ufb1d-\ufe0f\ufe70-\ufeff\uffa0\ufff0-\ufffb]/;
 
-/** An account number or an IBAN as it is shown: the whole of it, or '' — never a part. */
-function accountOf(v) {
+/**
+ * A number or a code that is shown, copied or sent as it stands — an
+ * account number, a phone number, a club's code: the whole of it, or '' —
+ * never a part. One line of `most` letters at the most, with the space
+ * around it gone and none of the signs no such number is written with; or
+ * a whole number above nought, written out.
+ */
+export function wholeOf(v, most) {
   // Nought is none, as it is to V1: nobody's account number.
   const s = typeof v === 'number' ? (Number.isSafeInteger(v) && v > 0 ? String(v) : '') : typeof v === 'string' ? v.trim() : '';
-  return s.length <= MOST_ACCOUNT && !NEVER_IN_ACCOUNT.test(s) ? s : '';
+  return s.length <= most && !NEVER_IN_ACCOUNT.test(s) ? s : '';
 }
+
+/** An account number or an IBAN as it is shown: the whole of it, or '' — never a part. */
+export const accountOf = (v) => wholeOf(v, MOST_ACCOUNT);
 
 /**
  * A member's bank details as far as they can be read, from the record's

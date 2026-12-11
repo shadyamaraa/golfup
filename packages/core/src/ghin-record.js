@@ -21,9 +21,14 @@
 // rewired to this file. The V2 app runs it for the member's own page
 // (member-profile.js, index-history.js).
 //
+// A third thing the server says is kept nowhere: who GHIN has under a
+// number a member typed, asked before the number is saved (soundGolfer,
+// for the app's settings).
+//
 // Pure: nothing here reads a clock or a database by itself, and what it is
 // given is not changed.
-import { handicapIndexOf, lineOf, LARGEST_INDEX } from './member-list.js';
+import { ghinFor } from './ghin.js';
+import { ghinNumberOf, handicapIndexOf, lineOf, LARGEST_INDEX } from './member-list.js';
 import { isMap, plainNumber } from './record-kinds.js';
 
 // ---- What a record may hold ----
@@ -148,6 +153,39 @@ export function soundGhin(record) {
 function numberWord(v) {
   if (typeof v === 'number') return Number.isFinite(v) ? String(v) : '';
   return keyOf(v);
+}
+
+// ---- A number looked up: who GHIN has under it ----
+
+/** A golfer's club as GHIN has it is shown no longer than this. */
+export const MOST_GOLFER_CLUB = 60;
+
+/**
+ * What the server answers when it is asked who GHIN has under a number
+ * (`{ golfer, env }`; nothing is stored), as far as a page shows it — or
+ * null where it names no golfer under the number that was asked:
+ *
+ *   { number, name, club, hi?, hiValue?, trial }
+ *
+ * `number` is the number that was asked, its figures; `name` and `club` are
+ * the golfer's and their club's as GHIN has them, each on one line, '' where
+ * there is none; `hi` is an index as GHIN writes one and `hiValue` the
+ * number behind it, each there only where it is one; `trial` says the
+ * answer came from GHIN's trial environment, which holds a copy of the real
+ * data and not today's.
+ *
+ * An answer about another number than the one asked is no answer: a page
+ * would say of the number in its form what GHIN said of another.
+ */
+export function soundGolfer(answer, asked) {
+  const number = ghinNumberOf(asked);
+  const golfer = isMap(answer) && isMap(answer.golfer) ? answer.golfer : null;
+  if (!number || !golfer || !ghinFor({ ghinNumber: number }, { number: numberWord(golfer.number) })) return null;
+  const out = { number, name: lineOf(golfer.name, MOST_GOLFER_NAME), club: lineOf(golfer.club, MOST_GOLFER_CLUB), trial: answer.env === 'staging' };
+  const hi = handicapIndexOf(golfer.hi);
+  if (hi !== undefined) out.hi = hi;
+  if (isNumber(golfer.hiValue) && Math.abs(golfer.hiValue) <= LARGEST_INDEX) out.hiValue = plainNumber(golfer.hiValue);
+  return out;
 }
 
 // ---- ghinScores/{memberId}: the scoring record ----

@@ -19,7 +19,8 @@ import { BUILTIN_COMMUNITIES, communityOptions, userCommunityIds } from '../pack
 import { ghinHiText, ghinRoster } from '../packages/core/src/ghin.js';
 import {
   BANKS, LARGEST_INDEX, MOST_ACCOUNT, MOST_BANK, MOST_CIRCLES, MOST_CIRCLE_ID, MOST_CIRCLE_LIST, MOST_CIRCLE_NAME, MOST_MEMBERS, MOST_NAME, SYSTEM_MEMBER,
-  bankLabel, bothText, circleIdsOf, circleNames, circleTabs, followWrites, ghinNumberOf, handicapIndexOf, memberIndexes, membersIn, noBank, soundBank, soundCircles, soundMembers,
+  bankLabel, bothText, circleIdsOf, circleNames, circleTabs, followWrites, ghinNumberOf, handicapIndexOf, lineOf, memberIndexes, membersIn, noBank, soundBank, soundCircles, soundMembers,
+  wholeOf,
 } from '../packages/core/src/member-list.js';
 import { mergeMember } from '../packages/core/src/member-record.js';
 
@@ -255,6 +256,44 @@ test('a record is read as far as it can be', () => {
   for (const none of ['', '123', 12, null, { n: 1234567 }, [1234567], true, NaN, 1e30]) assert.equal(read({ username: 'a', ghinNumber: none }).ghinNumber, '', JSON.stringify(none));
 });
 
+test('a line read again is the same line, whatever it holds', () => {
+  const sign = (code) => String.fromCharCode(code);
+  const [FIRST, SECOND] = [sign(0xd83d), sign(0xde00)];
+  // Half a letter the words themselves end with stands as any half among them does: only the half the reading's own
+  // end would leave is not left (above).
+  assert.deepEqual(
+    [`Бат${FIRST}`, `Бат${FIRST} `, `Бат${FIRST}я`, `${FIRST} `, `a ${SECOND} ${FIRST}  `].map(words => lineOf(words, MOST_NAME)),
+    [`Бат${FIRST}`, `Бат${FIRST}`, `Бат${FIRST}я`, FIRST, `a ${SECOND} ${FIRST}`],
+  );
+  assert.equal(lineOf(`a${' '.repeat(MOST_NAME * 8 - 2)}😀`, MOST_NAME), 'a');
+  assert.equal(lineOf(`${' '.repeat(900)}a${' '.repeat(MOST_NAME * 8 - 3)}я${FIRST}`, MOST_NAME), `a я${FIRST}`);
+  // So what a form shows of a record is what the record reads as, and reading it a second time changes nothing: on
+  // words of every sort, short ones and ones far longer than is read.
+  let a = 20261211;
+  const rnd = () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const bits = ['a', 'B', 'я', ' ', '  ', '\n', '\t', sign(0xa0), sign(0x3000), '😀', FIRST, SECOND, sign(0x301), sign(0x200d), sign(0x200b), sign(0xfeff), sign(0x2028)];
+  const seen = { cut: 0, halfAtEnd: 0 };
+  for (let i = 0; i < 20000; i += 1) {
+    let words = '';
+    const n = Math.floor(rnd() * (i % 4 === 0 ? 700 : 90));
+    for (let j = 0; j < n; j += 1) words += bits[Math.floor(rnd() * bits.length)];
+    for (const most of [3, MOST_NAME]) {
+      const once = lineOf(words, most);
+      assert.equal(lineOf(once, most), once, JSON.stringify(words.slice(0, 120)));
+      assert.ok(Array.from(once).length <= most && once === once.trim() && !/\s{2}|[^\S ]/.test(once), JSON.stringify(once));
+      if (once.endsWith(FIRST)) seen.halfAtEnd += 1;
+    }
+    if (words.trimStart().length > MOST_NAME * 8) seen.cut += 1;
+  }
+  assert.ok(seen.cut > 500 && seen.halfAtEnd > 500, JSON.stringify(seen));
+});
+
 test('a member is listed under the key their record is kept at, where that can stand in an address', () => {
   // V1 goes by the id a record names; the database lets a record name only its own key.
   const data = { [GANZO]: { id: NOMIN, username: 'ganzo' } };
@@ -451,6 +490,14 @@ test('a Handicap Index by itself, a GHIN number and a record\'s circles: the thr
   // A GHIN number: seven or eight figures, as a word or a number; '' for anything else.
   assert.deepEqual(['1234567', 12345678, ' 12-345-67 ', '123456', '123456789', NaN, null, undefined, true, ['1234567'], { n: 1 }].map(ghinNumberOf),
     ['1234567', '12345678', '1234567', '', '', '', '', '', '', '', '']);
+  // A word of more than sixty-four letters is no GHIN number, the space around it counted: it is not read to find that out.
+  assert.deepEqual([ghinNumberOf(`${' '.repeat(57)}1234567`), ghinNumberOf(`${' '.repeat(58)}1234567`), ghinNumberOf(`1234567${'x'.repeat(70000)}`)], ['1234567', '', '']);
+  {
+    const long = `1234567${'x'.repeat(4_000_000)}`;
+    const started = Date.now();
+    for (let i = 0; i < 2000; i += 1) ghinNumberOf(long);
+    assert.ok(Date.now() - started < 1000, `${Date.now() - started} ms`);
+  }
   // The circles a record names: the words of its list, each once, forty at most.
   assert.deepEqual(circleIdsOf({ communities: ['men', 'all', 'men', '', 7, null, ['x'], 'x'.repeat(MOST_CIRCLE_ID), 'x'.repeat(MOST_CIRCLE_ID + 1), 'seniors'] }), ['men', 'all', 'x'.repeat(MOST_CIRCLE_ID), 'seniors']);
   assert.equal(circleIdsOf({ communities: Array.from({ length: 500 }, (_, i) => `c${i}`) }).length, MOST_CIRCLES);
@@ -498,6 +545,17 @@ test('bank details as V1\'s form saves them are shown as they are kept', () => {
   assert.equal(bothText(soundBank({ bankAccount: '77', bankIban: '12MN34' })), '12MN3477');
   assert.equal(bothText(soundBank({ bankAccount: '5012345678' })), '');
   assert.equal(bothText(soundBank({ bankIban: 'MN12000500' })), '');
+});
+
+test('wholeOf: a number or a code is the whole of what is kept, as long as it may be, or nothing', () => {
+  // An account number is one such (soundBank, below); a phone number and a club's code are held to their own lengths.
+  assert.deepEqual([wholeOf(' 99119007 ', 32), wholeOf('+976 9911-9007', 32), wholeOf(99119007, 32), wholeOf('MB-0042', 64)], ['99119007', '+976 9911-9007', '99119007', 'MB-0042']);
+  assert.deepEqual([wholeOf('12345', 5), wholeOf('123456', 5), wholeOf(123456, 5), wholeOf(' 12345 ', 5)], ['12345', '', '', '12345']);
+  for (const none of [undefined, null, '', '   ', true, {}, ['99119007'], 0, -0, 1.5, -7, NaN, Infinity, 2 ** 53]) assert.equal(wholeOf(none, 32), '', JSON.stringify(none));
+  // The rule an account number is read by is this one, at its own length.
+  for (const v of ['5012345678', ' MN12 0005 ', 5012345678, '5'.repeat(MOST_ACCOUNT), '5'.repeat(MOST_ACCOUNT + 1), '50\n12', 0, null]) {
+    assert.equal(soundBank({ bankAccount: v }).account, wholeOf(v, MOST_ACCOUNT), JSON.stringify(v));
+  }
 });
 
 test('bank details are read as far as they can be: an account number whole or not at all', () => {
