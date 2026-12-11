@@ -214,11 +214,20 @@ test('a flight is named only in a game of several', () => {
   assert.equal(entry(game({ groups: [[P('a1')], FLIGHT3] })).flightLabel, '2-р флайт');
 });
 
-test('stroke play is entered in the app; any other format on the web', () => {
+test('a format of a card a player is entered in the app; one ball a team on the web', () => {
   assert.equal(scoreEntryIn(game()), 'app');
   assert.equal(scoreEntryIn(game({ format: 'stroke' })), 'app');
   assert.equal(scoreEntryIn(game({ format: 'something new' })), 'app', 'an unknown format reads as stroke play, as in V1');
-  for (const format of ['match', 'skins', 'stableford', 'scramble', 'fourball', 'foursome']) {
+  for (const format of ['match', 'skins', 'stableford', 'fourball']) {
+    assert.equal(scoreEntryIn(game({ format })), 'app', format);
+    const e = entry(game({ format }));
+    assert.equal(e.refusal, null, format);
+    // The same strokes, on the same rows: the format reads them its own way, under them.
+    assert.deepEqual(e.rows.map(r => r.strokes), entry(game()).rows.map(r => r.strokes), format);
+    assert.equal(e.board, null, `${format}: its standing is its own, not places by strokes`);
+    assert.deepEqual(tapScore(game({ format }), me, 'me', 8, 1), { strokes: 3, prev: null }, format);
+  }
+  for (const format of ['scramble', 'foursome']) {
     assert.equal(scoreEntryIn(game({ format })), 'web', format);
     assert.equal(entry(game({ format })).refusal, 'format', format);
     assert.equal(tapScore(game({ format }), me, 'me', 8, 1), null, format);

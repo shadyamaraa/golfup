@@ -1673,6 +1673,25 @@
         should be?
       - **Keeping a tournament off the home** (V1's `homeHidden`) is set
         only on V1's admin page. As before.
+- [ ] V2, other formats' score entry — for the owner to decide (2026-12-11;
+      see `apps/mobile/README.md`, «Other formats' score entry (09b)»).
+      Match play, Skins, Stableford and Four-Ball are entered in the app,
+      their reading of the strokes in a tile under the rows. A hole set by
+      hand and «⇄ Хос солих» write real games, where V1's scorer does.
+      - **There is no design for the tile**: it is drawn from 09's pieces
+        and 11's holes. Is it what the formats should look like, or is a
+        design wanted first?
+      - **The flight's whole card and the report** (V1 draws both under
+        the panel) are one press away, on the card, which for these
+        formats is still V1's page until their cards are built (12b).
+      - **The handicap is only the game's own** (as in 09): a player with
+        none plays gross, and a match or skins with one such player is
+        gross for all, by V1's own rule. V1 falls back to the member's
+        index. As it should be?
+      - **Scramble and foursome** (one ball a team, `teamScores`) are
+        next, then the cards of every format.
+      - **On a real phone, still to see**: a hole pressed on a match's
+        strip, the sheet over the screen, the swap.
       - **On a real phone, still to see: everything.** First: the bands
         on a short phone, a long name, a cup's two cells with long team
         names, the tap.

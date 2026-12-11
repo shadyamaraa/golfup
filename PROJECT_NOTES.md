@@ -801,6 +801,15 @@ Everything is in `docs/course-map.md`.
   other. V1's page is not rewired to it. The admin's `homeHidden` keeps a
   tournament off the home in both, and nowhere else. A band is the
   tournaments list's row (03b) drawn on navy.
+- V2's score entry (09) enters match play, Skins, Stableford and Four-Ball
+  as it enters stroke play — the same strokes in the same place — and
+  reads them with the calls V1's scorer makes
+  (`packages/core/src/game-formats.js`); the two other writes are V1's own
+  places, `games/{id}/holeOverrides/{pair key}/{n}` with its audit line,
+  and `games/{id}/pairing/{flight − 1}`. A pair key is two sides' ids
+  sorted and joined by «+» (a Four-Ball team's id is itself such a key),
+  so a key the database cannot hold is never written. Scramble and
+  foursome (`teamScores`) are still V1's page.
 - A member's food orders in V2 go by
   `packages/core/src/member-orders.js`: whose an order is and the order
   they come in, an order as far as it can be read, where it stands and

@@ -1,5 +1,38 @@
 # CHANGELOG_AI.md
 
+## 2026-12-11 (V2: other formats' score entry, 09b)
+
+Score entry in the V2 app takes match play, Skins, Stableford and Four-Ball
+as well as stroke play. They are entered as stroke play is, a card a
+player, on the same rows; under them a tile reads the strokes the format's
+way, by V1's own rules, and two presses there write what V1's scorer
+writes. A scramble and a foursome, one ball a team, are still V1's page.
+
+- **`apps/mobile/src/score/format-model.ts`** — what the tile shows, worked
+  out from the game alone with the calls V1's scorer makes
+  (`@ubgolf/core/game-formats`): the matches a flight's order makes, each
+  with how it stands, how far it has gone, its allowance and its holes,
+  the one it waits on and a hole set by hand; Four-Ball's teams; the
+  skins, what each hole took and what carries; Stableford's points and
+  the leader's card; and a line of the standing for the bottom edge. And
+  what its two presses write: a match's hole set by hand
+  (`handSetWrite`) and the flight's next split (`swapWrite`). 16 tests.
+- **`apps/mobile/src/score/format-panels.tsx`** — the tile and the sheet a
+  hole is set by hand with.
+- **`apps/mobile/src/data/scores.ts`** — `saveHoleOverride`
+  (`games/{id}/holeOverrides/{pair key}/{n}`, and an audit line
+  `kind: 'override'`) and `saveGamePairing` (`games/{id}/pairing/{flight −
+  1}`), where V1's store writes them. **Both are real.**
+- **`apps/mobile/src/score/score-model.ts`** — the four formats are entered
+  in the app (`scoreEntryIn`), a stroke may be tapped in them, and the
+  leaders along the bottom edge are stroke play's alone; the game's page
+  and the home's «Оноо руу» follow.
+- **Where it parts from V1's scorer**, on purpose (`apps/mobile/README.md`,
+  «Other formats' score entry (09b)», has the five): the handicap is only
+  the one entered for the game; a hole by its number on the course; the
+  chooser is a sheet; the flight's card and the report are on the card,
+  not in the tile; the bottom edge has the format's own standing.
+
 ## 2026-12-11 (V2: the home's tournaments, 01)
 
 The home screen of the V2 app shows the tournaments, as V1's home page

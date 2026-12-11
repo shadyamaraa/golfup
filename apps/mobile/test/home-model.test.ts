@@ -35,13 +35,14 @@ test('main card is the soonest of my games, with players and places', () => {
   assert.equal(mainCard(games, 'nobody', ms), null);
 });
 
-test('«Оноо руу» leads to the member\'s own flight: in the app for stroke play, on the web for any other format', () => {
+test('«Оноо руу» leads to the member\'s own flight: in the app for a format of a card a player, on the web for one ball a team', () => {
   const g = { id: 'g1', groups: [[{ id: 'x' }], [{ id: 'y' }, { id: 'me' }]] };
   assert.deepEqual(scoreTarget(g, 'me'), { in: 'app', flight: 2 });
   assert.deepEqual(scoreTarget(g, 'x'), { in: 'app', flight: 1 });
   assert.deepEqual(scoreTarget({ ...g, format: 'stroke' }, 'me'), { in: 'app', flight: 2 });
   // V1 counts flights from 0.
-  assert.deepEqual(scoreTarget({ ...g, format: 'match' }, 'me'), { in: 'web', path: '/gscore/g1/1' });
+  assert.deepEqual(scoreTarget({ ...g, format: 'match' }, 'me'), { in: 'app', flight: 2 });
+  assert.deepEqual(scoreTarget({ ...g, format: 'foursome' }, 'me'), { in: 'web', path: '/gscore/g1/1' });
   assert.deepEqual(scoreTarget({ ...g, format: 'scramble' }, 'x'), { in: 'web', path: '/gscore/g1/0' });
   // The organiser who does not play, someone on the waiting list: no flight of their own.
   assert.equal(scoreTarget({ ...g, createdBy: 'org', waitingList: [{ id: 'w' }] }, 'org'), null);

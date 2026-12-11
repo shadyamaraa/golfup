@@ -9,11 +9,15 @@
 //
 // What is entered here is real: a tap writes that hole to the game at once,
 // where V1's scorer and boards read it (src/data/scores), by the rules V1's
-// scorer follows (src/score/score-model). Stroke play is entered here; any
-// other format's page is still V1's, which the screen sends to.
+// scorer follows (src/score/score-model). Every format a player keeps their
+// own card in is entered here: stroke play, and match play, Skins,
+// Stableford and Four-Ball, whose own reading of the strokes stands under the
+// rows (src/score/format-model), with a match's hole set by hand and the
+// flight's split into matches changed there. Scramble and foursome, one ball
+// a team, are still V1's page, which the screen sends to.
 //
-// The app writes the strokes, a player's handicap for the game and the
-// game's end — and nothing else. V1 also turns a finished card of a member
+// The app writes the strokes, a player's handicap for the game, the game's
+// end, a match's hole set by hand and the flight's pairing — and nothing else. V1 also turns a finished card of a member
 // with a GHIN® number into a round for its own index; V2 works out no
 // handicap of its own (docs/handicap-terms.md) and leaves that alone.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -24,12 +28,14 @@ import { FORMAT_LABEL_KEY, gameFormat } from '@ubgolf/core/game-formats';
 import { MainButton, SideButton } from '../../create/parts';
 import { onGame, type Game } from '../../data/games';
 import { loadMembers, type PublicMember } from '../../data/members';
-import { onConnected, onUnsentScores, saveGameFinished, saveGameHcp, saveScoreHole } from '../../data/scores';
+import { onConnected, onUnsentScores, saveGameFinished, saveGameHcp, saveGamePairing, saveHoleOverride, saveScoreHole } from '../../data/scores';
 import { useSession } from '../../data/use-session';
 import { openV1, openWeb } from '../../data/web';
 import { t, type Key } from '../../i18n';
 import { cardMemberIds } from '../../play/scorecard-model';
-import { BoardStrip, HoleStrip, PlayerRow, SaveLine, SaveNote, rowFit } from '../../score/parts';
+import { formatPanel, handSetWrite, swapWrite, type HandChoice } from '../../score/format-model';
+import { FormatPanelView, HandSheet } from '../../score/format-panels';
+import { BoardStrip, EdgeStrip, HoleStrip, PlayerRow, SaveLine, SaveNote, rowFit } from '../../score/parts';
 import { canSetHcp, saveState, scoreEntry, scoreEntryPath, tapScore } from '../../score/score-model';
 import { HcpSheet, HolesSheet } from '../../score/sheets';
 import { color, font, radius, touch } from '../../theme/tokens';
@@ -37,8 +43,8 @@ import { ArrowRightIcon, BackIcon, ChevronRightIcon, MapIcon, PennantIcon } from
 import { Button, IconButton, T, Tag, Tile } from '../../ui/kit';
 import { Dialog, Overlay } from '../../ui/sheet';
 
-/** What is up over the screen: a player's handicap, the holes to step to, or the question before the round is ended. */
-type Over = { kind: 'hcp'; playerId: string } | { kind: 'holes' } | { kind: 'finish' };
+/** What is up over the screen: a player's handicap, the holes to step to, the question before the round is ended, or a match's hole to set by hand. */
+type Over = { kind: 'hcp'; playerId: string } | { kind: 'holes' } | { kind: 'finish' } | { kind: 'hand'; key: string; hole: number };
 // A connection that is only being made, or gone for a moment, is not worth a warning.
 const OFFLINE_AFTER_MS = 2500;
 
@@ -91,6 +97,13 @@ export default function ScoreScreen() {
     () => (game && member ? scoreEntry(game, { viewer: member, members, flight: asked, hole: viewHole, t }) : null),
     [game, member, members, asked, viewHole],
   );
+
+  // The format's own reading of the strokes, under the rows: the flight's players by the names on their rows.
+  const panel = useMemo(() => {
+    if (!game || !entry || !member || entry.refusal) return null;
+    const names = new Map(entry.rows.map(r => [r.id, r.name]));
+    return formatPanel(game, { viewer: member, flight: entry.flight, nameOf: id => names.get(id) ?? '—', t });
+  }, [game, entry, member]);
 
   // The screen opens on the first hole the flight has not finished, and from
   // then on stays where the member is: it never steps on by itself. V1's
@@ -182,12 +195,28 @@ export default function ScoreScreen() {
   };
   const resume = () => { if (entry.canFinish) track(saveGameFinished(game.id, false)); };
 
+  // A match's hole set by hand, or given back to the strokes: worked out from the game as the database last gave it.
+  const setHand = (key: string, hole: number, choice: HandChoice) => {
+    setOver(null);
+    const now = live.current;
+    if (!now) return;
+    const write = handSetWrite(now, member, entry.flight, key, hole, choice);
+    if (write) track(saveHoleOverride({ gameId: now.id, key, hole, by: member.id, ...write }));
+  };
+  // «⇄ Хос солих»: the flight's next split into matches.
+  const swap = () => {
+    const now = live.current;
+    const order = now ? swapWrite(now, member, entry.flight) : null;
+    if (now && order) track(saveGamePairing(now.id, entry.flight, order));
+  };
+
   const state = saveState({ pending, failed, offline });
   // The hole's name fills the room between the arrows on a phone of the design's width, and is drawn smaller on a narrower one.
   const titleSize = Math.min(60, Math.floor((width - 140) / 3.9));
   const fit = rowFit(width);
   const compact = fit.compact;
   const hcpRow = over?.kind === 'hcp' ? entry.rows.find(r => r.id === over.playerId && r.editable) : undefined;
+  const handCard = over?.kind === 'hand' && panel?.kind === 'match' ? panel.cards.find(c => c.key === over.key && c.editable) : undefined;
   const map = entry.map;
 
   return (
@@ -260,6 +289,13 @@ export default function ScoreScreen() {
             ) : null}
           </View>
         </View>
+
+        {panel ? (
+          <FormatPanelView
+            panel={panel} width={width} onSwap={swap}
+            onHole={(key, hole) => setOver({ kind: 'hand', key, hole })}
+          />
+        ) : null}
       </ScrollView>
 
       {/* Held over the bottom bar, not in the list: seen on a phone of any height, wherever the list is scrolled to. */}
@@ -277,13 +313,19 @@ export default function ScoreScreen() {
           <NextButton label={t('scorecard')} onPress={() => openCard()} />
         )}
       </View>
-      <BoardStrip board={entry.board} bottom={insets.bottom} onPress={() => openCard()} />
+      {panel ? (
+        <EdgeStrip title={panel.title} text={panel.edge ?? t('scNoScores')} bottom={insets.bottom} onPress={() => openCard()} />
+      ) : (
+        <BoardStrip board={entry.board} bottom={insets.bottom} onPress={() => openCard()} />
+      )}
 
       <Overlay onClose={() => setOver(null)}>
         {hcpRow ? (
           <HcpSheet name={hcpRow.name} hcp={hcpRow.hcp} onSave={hcp => setHcp(hcpRow.id, hcp)} onClose={() => setOver(null)} />
         ) : over?.kind === 'holes' ? (
           <HolesSheet cells={entry.strip} onPick={(n) => { setViewHole(n); setOver(null); }} onClose={() => setOver(null)} />
+        ) : handCard && over?.kind === 'hand' ? (
+          <HandSheet card={handCard} hole={over.hole} onPick={choice => setHand(handCard.key, over.hole, choice)} onClose={() => setOver(null)} />
         ) : over?.kind === 'finish' ? (
           <Dialog title={t('finishAsk')} text={t('finishAskText')} onClose={() => setOver(null)}>
             <MainButton label={t('finishYes')} onPress={finish} />

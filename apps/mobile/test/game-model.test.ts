@@ -351,14 +351,13 @@ test('a stroke-play card opens in the app; any other format\'s card is still V1\
   assert.equal(page(game({ format: 'scramble', teamScores: { 'a+org': { holes: { 1: 4 } } } })).scorecard, 'web');
 });
 
-test('a stroke-play flight is scored in the app; any other format still on V1\'s page', () => {
+test('a flight that keeps a card a player is scored in the app; one ball a team still on V1\'s page', () => {
   assert.equal(page(game()).scoreIn, 'app');
   assert.equal(page(game({ format: 'stroke' })).scoreIn, 'app');
   // A game saved before formats existed is stroke play.
   assert.equal(page(game({ format: undefined })).scoreIn, 'app');
-  for (const format of ['match', 'skins', 'stableford', 'scramble', 'fourball', 'foursome']) {
-    assert.equal(page(game({ format })).scoreIn, 'web', format);
-  }
+  for (const format of ['match', 'skins', 'stableford', 'fourball']) assert.equal(page(game({ format })).scoreIn, 'app', format);
+  for (const format of ['scramble', 'foursome']) assert.equal(page(game({ format })).scoreIn, 'web', format);
 });
 
 test('the member\'s own green fee on a booked tee time, as MTBogd last told it', () => {

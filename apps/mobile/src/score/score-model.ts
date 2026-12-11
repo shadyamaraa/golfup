@@ -5,8 +5,11 @@
 // who may end the round, and the figure beside a name — net with a handicap,
 // taken off up front, as the club reads a round.
 //
-// Stroke play is entered here; any other format's page is still V1's
-// (#/gscore/{id}/{flight}), which the buttons open instead.
+// Every format a player keeps their own card in is entered here: stroke
+// play, and match play, Skins, Stableford and Four-Ball, which only read the
+// same strokes their own way (the panel under the rows: format-model). The
+// formats that play one ball a team, scramble and foursome, are still V1's
+// page (#/gscore/{id}/{flight}), which the buttons open instead.
 //
 // The handicap a player plays a game off is ONLY the one entered by hand for
 // that game (game.hcp[playerId]) — entered on this screen: V2 works out no
@@ -22,7 +25,7 @@ import {
   GAME_HCP_MAX, MAX_STROKES, canFinishGame, canScoreGamePlayer, firstOpenHole, fmtToPar, gameScoreLine, groupsOf, isCompMode,
   runningFigure, splitHcp, stepStrokes,
 } from '@ubgolf/core/game-card';
-import { isStrokeFormat } from '@ubgolf/core/game-formats';
+import { isOneBallFormat, isStrokeFormat } from '@ubgolf/core/game-formats';
 import { isGameFinished } from '@ubgolf/core/game-time';
 import { holeResult } from '@ubgolf/core/scorecard';
 import { gameHoleCount } from '@ubgolf/core/strokes';
@@ -94,8 +97,8 @@ type Ctx = {
   t: T;
 };
 
-/** Where a game's scores are entered: stroke play on the app's own screen, any other format still on V1's page. */
-export const scoreEntryIn = (game: Game): 'app' | 'web' => (isStrokeFormat(game) ? 'app' : 'web');
+/** Where a game's scores are entered: a format of a card a player on the app's own screen, one ball a team still on V1's page. */
+export const scoreEntryIn = (game: Game): 'app' | 'web' => (isOneBallFormat(game) ? 'web' : 'app');
 
 /** A flight's scorer in V1, which counts flights from 0. */
 export const scoreEntryPath = (gameId: string, flight: number) => `/gscore/${gameId}/${flight - 1}`;
@@ -176,7 +179,7 @@ export function scoreEntry(game: Game, { viewer, members = {}, flight = null, ho
   const terrain = stage ? courseMapUrl(game, at, '3d') as string | null : null;
 
   return {
-    refusal: !isStrokeFormat(game) ? 'format' : players.length === 0 ? 'empty' : rows.some(r => r.editable) ? null : 'noAccess',
+    refusal: isOneBallFormat(game) ? 'format' : players.length === 0 ? 'empty' : rows.some(r => r.editable) ? null : 'noAccess',
     course: String(game.location || '—'),
     flight: shown,
     flightLabel: flights.filter(f => f.length > 0).length > 1 ? t('flightN', { n: shown }) : null,
@@ -192,7 +195,8 @@ export function scoreEntry(game: Game, { viewer, members = {}, flight = null, ho
     strip: Array.from({ length: holeCount }, (_, i) => ({ n: i + 1, label: physicalHole(game, i + 1) as number, done: complete(i + 1), on: i + 1 === at })),
     finished: isGameFinished(game),
     canFinish: canFinishGame(viewer, game),
-    board: board(game, everyone, me, nameOf, t),
+    // Another format's standing is its own, under the rows: places by strokes would say something else.
+    board: isStrokeFormat(game) ? board(game, everyone, me, nameOf, t) : null,
   };
 }
 
@@ -232,7 +236,7 @@ type ScoreLine = { total: number; thru: number; toPar: number | null; net: numbe
  * or the player is not the member's to mark.
  */
 export function tapScore(game: Game, viewer: Viewer, playerId: string, hole: number, dir: 1 | -1): { strokes: number | null; prev: number | null } | null {
-  if (!isStrokeFormat(game) || !Number.isInteger(hole) || hole < 1 || hole > gameHoleCount(game)) return null;
+  if (isOneBallFormat(game) || !Number.isInteger(hole) || hole < 1 || hole > gameHoleCount(game)) return null;
   if (!playersOf(game).some(players => players.some(p => p.id === playerId))) return null;
   if (!canScoreGamePlayer(viewer, game, playerId)) return null;
   const prev = strokesOn(game, playerId, hole);

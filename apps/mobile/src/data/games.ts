@@ -33,6 +33,9 @@ export type Game = {
   // The tee the game is played from, saved whole or not at all (the wizard's third step).
   course?: { name?: string; tee?: string | null; rating?: number; slope?: number; par?: number };
   scores?: Record<string, { holes?: Record<string, number> }>;
+  // Match play and the team formats: a flight's order of play (V1: pairing), and a match's holes set by hand, under the pair's key.
+  pairing?: Record<string, string[] | Record<string, string>>;
+  holeOverrides?: Record<string, Record<string, string>>;
   bookingId?: string | number;
   bookingCode?: string | number;                          // what the clubhouse asks the organiser for
   bookingCancelled?: boolean;
