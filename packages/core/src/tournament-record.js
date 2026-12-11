@@ -233,6 +233,9 @@ export function soundTournament(tn) {
   keep(out, 'maxPlayers', isCount(MOST_FIELD));
   keep(out, 'spTeamSize', isCount(MOST_A_SIDE));
   keep(out, 'updatedAt', isUpTo(LAST_MOMENT));
+  // When it was made: the home screen stands two that begin on the same day the newer first. (Whether the
+  // admin keeps it off the home screen, homeHidden, is read for its truth alone, as V1 reads it: any kind will do.)
+  keep(out, 'createdAt', isUpTo(LAST_MOMENT));
   // The numbers a rule goes round by.
   keep(out, 'rounds', isCount(MOST_ROUNDS));
   keep(out, 'currentRound', isCount(MOST_ROUNDS));

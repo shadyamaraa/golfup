@@ -176,6 +176,29 @@ function isMatchPlay(tn) {
   return tnKind(tn) !== 'stroke';
 }
 
+// As src/app.js had it on 2026-12-11, word for word: the tournaments the
+// home page's strip shows.
+function tnFeaturedList(list) {
+  // homeHidden is the admin's per-tournament "don't show on home" toggle;
+  // the tournament stays fully reachable from its own page/links.
+  const all = (Array.isArray(list) ? list : []).filter(tn => !tn.homeHidden);
+  const now = Date.now();
+  const createdMs = (tn) => tn.createdAt || parseInt((tn.id || '').split('_')[1], 10) || 0;
+  const byStart = (a, b) =>
+    ((tnDayMs(a.startDate) || 0) - (tnDayMs(b.startDate) || 0)) || (createdMs(b) - createdMs(a));
+
+  const live = all.filter(tn => tnStatus(tn) === 'live').sort(byStart);
+  const soon = all.filter(tn => {
+    const s = tnDayMs(tn.startDate);
+    return tnStatus(tn) === 'upcoming' && s !== null && s - now < 14 * 86400000;
+  }).sort(byStart);
+  const justDone = all.filter(tn => {
+    const e = tnDayMs(tn.endDate || tn.startDate);
+    return tnStatus(tn) === 'final' && e !== null && now - e < 3 * 86400000;
+  }).sort((a, b) => (tnDayMs(b.endDate || b.startDate) || 0) - (tnDayMs(a.endDate || a.startDate) || 0));
+  return [...live, ...soon, ...justDone].slice(0, 3);
+}
+
 // ---- The stand-ins ----
 
 const realNow = Date.now;
@@ -803,4 +826,97 @@ test('a total is written and coloured as V1 writes and colours it', () => {
   // Points are the number as it is, in plain ink: a bigger one is the better one and none is «under».
   assert.deepEqual([75, 0, null].map(v => list.scoreText(v, true)), ['75', '0', '–']);
   assert.deepEqual([75, 0, null].map(v => list.scoreTone(v, true)), ['over', 'over', 'none']);
+});
+
+// ---- The home screen's tournaments ----
+
+// What a list of records is, as the position of each record the answer names: two records may be alike.
+const featuredOf = (all, ms) => list.tnFeatured(all, ms).map(tn => all.indexOf(tn));
+const v1FeaturedOf = (all, ms) => at(ms, () => tnFeaturedList(all)).map(tn => all.indexOf(tn));
+
+test('the home screen shows what V1’s strip shows, for every record alone and all of them together, at every moment', () => {
+  const everyMoment = [...new Set(ZOO.flatMap(([, tn]) => momentsOf(tn)))].sort((a, b) => a - b);
+  // Around every first day and last day, the edges of the two weeks ahead and the three days after.
+  const edges = ZOO.flatMap(([, tn]) => {
+    const first = day(tn.startDate || '2026-08-21');
+    const last = day(tn.endDate || tn.startDate || '2026-08-21');
+    return [first - 14 * DAY - 1, first - 14 * DAY, first - 14 * DAY + 1, last + 3 * DAY - 1, last + 3 * DAY, last + 3 * DAY + 1];
+  });
+  const moments = [...new Set([...everyMoment, ...edges])];
+  for (const [label, tn] of ZOO) {
+    for (const ms of moments) assert.deepEqual(featuredOf([tn], ms), v1FeaturedOf([tn], ms), `${label} @ ${stamp(ms)}`);
+  }
+  const all = ZOO.map(([, tn]) => tn);
+  for (const ms of moments) assert.deepEqual(featuredOf(all, ms), v1FeaturedOf(all, ms), `all @ ${stamp(ms)}`);
+  // And in the other order, as the database could hand them over.
+  const back = [...all].reverse();
+  for (const ms of moments) assert.deepEqual(featuredOf(back, ms), v1FeaturedOf(back, ms), `all, the other way @ ${stamp(ms)}`);
+});
+
+const tnOn = (id, startDate, endDate = startDate, extra = {}) => ({ id, name: id, startDate, endDate, ...extra });
+
+test('being played first, then the next two weeks, then the last three days; three at most', () => {
+  const noon = day('2026-08-21') + 12 * HOUR;
+  const playing = tnOn('tn_1_a', '2026-08-20', '2026-08-22');
+  const playingToo = tnOn('tn_2_b', '2026-08-21');
+  const nextWeek = tnOn('tn_3_c', '2026-08-28');
+  const farOff = tnOn('tn_4_d', '2026-09-10');
+  const yesterday = tnOn('tn_5_e', '2026-08-19', '2026-08-20');
+  const lastWeek = tnOn('tn_6_f', '2026-08-14');
+  const all = [lastWeek, yesterday, farOff, nextWeek, playingToo, playing];
+  assert.deepEqual(list.tnFeatured(all, noon).map(tn => tn.id), ['tn_1_a', 'tn_2_b', 'tn_3_c']);
+  assert.deepEqual(list.tnFeatured([lastWeek, yesterday, farOff, nextWeek], noon).map(tn => tn.id), ['tn_3_c', 'tn_5_e']);
+  assert.equal(list.FEATURED_MOST, 3);
+  // Fourteen days ahead is the edge, a moment before the first day begins.
+  const ahead = day('2026-08-28') - 14 * DAY;
+  assert.deepEqual(list.tnFeatured([nextWeek], ahead).map(tn => tn.id), []);
+  assert.deepEqual(list.tnFeatured([nextWeek], ahead + 1).map(tn => tn.id), ['tn_3_c']);
+  // Three days from the moment the last day began.
+  const gone = day('2026-08-20') + 3 * DAY;
+  assert.deepEqual(list.tnFeatured([yesterday], gone - 1).map(tn => tn.id), ['tn_5_e']);
+  assert.deepEqual(list.tnFeatured([yesterday], gone).map(tn => tn.id), []);
+  // Nothing with no first day: there is no telling when it is.
+  assert.deepEqual(list.tnFeatured([{ id: 't_tbd', name: 'Winter Indoor' }], noon), []);
+});
+
+test('the same first day: the newer made first, by the record’s moment or the one in its id', () => {
+  const noon = day('2026-08-21') + 12 * HOUR;
+  const older = tnOn('tn_100_a', '2026-08-25');
+  const newer = tnOn('tn_200_b', '2026-08-25');
+  const stamped = tnOn('tn_50_c', '2026-08-25', '2026-08-25', { createdAt: 300 });
+  for (const order of [[older, newer, stamped], [stamped, newer, older], [newer, stamped, older]]) {
+    assert.deepEqual(list.tnFeatured(order, noon).map(tn => tn.id), ['tn_50_c', 'tn_200_b', 'tn_100_a']);
+    assert.deepEqual(featuredOf(order, noon), v1FeaturedOf(order, noon));
+  }
+  // An id with no moment in it, and a record with no moment: the oldest of all.
+  const plain = tnOn('autumn', '2026-08-25');
+  assert.deepEqual(list.tnFeatured([plain, older], noon).map(tn => tn.id), ['tn_100_a', 'autumn']);
+});
+
+test('a tournament kept off the home screen is left out here, and nowhere else', () => {
+  const noon = day('2026-08-21') + 12 * HOUR;
+  const hidden = tnOn('tn_1_a', '2026-08-21', '2026-08-21', { homeHidden: true });
+  const shown = tnOn('tn_2_b', '2026-08-21', '2026-08-21', { homeHidden: false });
+  assert.deepEqual(list.tnFeatured([hidden, shown], noon).map(tn => tn.id), ['tn_2_b']);
+  assert.deepEqual(featuredOf([hidden, shown], noon), v1FeaturedOf([hidden, shown], noon));
+  assert.deepEqual(list.tnShelves([hidden, shown], noon).live.map(tn => tn.id), ['tn_1_a', 'tn_2_b']);
+  // Read for its truth alone, as V1 reads it: whatever is not empty keeps it off.
+  for (const value of [1, 'yes', 'false', {}, []]) {
+    const kept = tnOn('tn_3_c', '2026-08-21', '2026-08-21', { homeHidden: value });
+    assert.deepEqual(featuredOf([kept, shown], noon), v1FeaturedOf([kept, shown], noon));
+    assert.deepEqual(list.tnFeatured([kept, shown], noon).map(tn => tn.id), ['tn_2_b'], JSON.stringify(value));
+  }
+  for (const value of [0, '', null]) {
+    const kept = tnOn('tn_3_c', '2026-08-21', '2026-08-21', { homeHidden: value });
+    assert.deepEqual(list.tnFeatured([kept, shown], noon).map(tn => tn.id), ['tn_3_c', 'tn_2_b'], JSON.stringify(value));
+  }
+});
+
+test('what is no record is passed over (V1 stops on it)', () => {
+  const noon = day('2026-08-21') + 12 * HOUR;
+  const tn = tnOn('tn_1_a', '2026-08-21');
+  assert.deepEqual(list.tnFeatured([null, undefined, 0, 'tn', tn], noon), [tn]);
+  assert.throws(() => at(noon, () => tnFeaturedList([null, tn])));
+  assert.deepEqual(list.tnFeatured(null, noon), []);
+  assert.deepEqual(list.tnFeatured({ a: tn }, noon), []);
 });

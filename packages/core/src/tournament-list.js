@@ -1,12 +1,14 @@
 // The tournaments list, apart from any screen: which tournaments are being
 // played, which are still to come and which are over; who leads one and who
-// won it; a cup's team score; and the member's own line on a board. V1's
-// pages still carry their own lines for all of it (src/app.js: tnStatus,
-// tnBrowseBuckets, tnBrowseEntries, tnBrowseBoards, tnBrowseResultHTML,
-// tnIsMe, tnScoreText, tnScoreClass; src/matchplay-view.js: stripSummary,
-// currentSession); the V2 mobile app's «Тэмцээн» list reads it from here, and
+// won it; a cup's team score; the member's own line on a board; and which
+// tournaments the home screen shows. V1's pages still carry their own lines
+// for all of it (src/app.js: tnStatus, tnBrowseBuckets, tnBrowseEntries,
+// tnBrowseBoards, tnBrowseResultHTML, tnIsMe, tnScoreText, tnScoreClass,
+// tnFeaturedList; src/matchplay-view.js: stripSummary, currentSession); the
+// V2 mobile app's «Тэмцээн» list and its home screen read it from here, and
 // scripts/test-tournament-list.mjs checks this file against V1's lines as
-// they stood on 2026-12-07. Pure: the clock and the viewer are passed in.
+// they stood on 2026-12-07 (tnFeaturedList: on 2026-12-11). Pure: the clock
+// and the viewer are passed in.
 //
 // Where it parts from V1's lines, on purpose (each is said again where it
 // happens):
@@ -15,7 +17,9 @@
 //   - a cup settled by a playoff names the playoff's winner as ahead
 //     (tnResult);
 //   - a team event's field is counted in people, not in people and teams
-//     (tnPlayerCount).
+//     (tnPlayerCount);
+//   - what is no record in the home screen's list is passed over
+//     (tnFeatured).
 
 import { spActive, spEntries, spMetricFor, spFieldComplete, tnScoring, tnHigherWins, isTeamEntry } from './strokeplay.js';
 import { rankByDivision, winners, activeRound, userNameKeys, nameKey, nameMatches } from './tournament-sheet.js';
@@ -75,6 +79,55 @@ export function tnShelves(all, now = Date.now()) {
   shelves.upcoming.sort((a, b) => startMs(a) - startMs(b));
   shelves.past.sort((a, b) => endMs(b) - endMs(a));
   return shelves;
+}
+
+/** How many tournaments the home screen shows at most (V1: tnFeaturedList). */
+export const FEATURED_MOST = 3;
+/** A tournament to come is shown on the home screen from this long before its first day. */
+export const FEATURED_AHEAD_MS = 14 * DAY_MS;
+/** A tournament that is over stays on the home screen this long after its last day begins. */
+export const FEATURED_LINGER_MS = 3 * DAY_MS;
+
+/**
+ * The tournaments the home screen shows (V1: tnFeaturedList, the strip over
+ * its home page): what is being played, the soonest first day first; then
+ * what begins within two weeks, in the same order; then what ended in the
+ * last three days, the latest first — three at most, so the block never
+ * swallows the page. Two that begin on the same day stand the newer made
+ * first, so the latest announcement is on top; when a tournament was made is
+ * its record's own moment, or else the moment in its id
+ * ('tn_<ms>_<letters>').
+ *
+ * A tournament the admin keeps off the home screen (homeHidden) is left out
+ * here, and only here: the list of tournaments and its own page still have
+ * it.
+ *
+ * Where it parts from V1's lines, on purpose: what is no record in the list
+ * is passed over (V1 stops on it).
+ */
+export function tnFeatured(all, now = Date.now()) {
+  const shown = (Array.isArray(all) ? all : []).filter(tn => tn && typeof tn === 'object' && !tn.homeHidden);
+  const madeMs = (tn) => Number(tn.createdAt) || parseInt(String(tn.id || '').split('_')[1], 10) || 0;
+  const startMs = (tn) => tnDayMs(tn.startDate);
+  const byStart = (a, b) => ((startMs(a) || 0) - (startMs(b) || 0)) || (madeMs(b) - madeMs(a));
+  const endMs = (tn) => tnDayMs(tn.endDate || tn.startDate);
+
+  const live = [], soon = [], over = [];
+  shown.forEach((tn) => {
+    const state = tnState(tn, now);
+    if (state === 'live') live.push(tn);
+    else if (state === 'upcoming') {
+      const start = startMs(tn);
+      if (start !== null && start - now < FEATURED_AHEAD_MS) soon.push(tn);
+    } else {
+      const end = endMs(tn);
+      if (end !== null && now - end < FEATURED_LINGER_MS) over.push(tn);
+    }
+  });
+  live.sort(byStart);
+  soon.sort(byStart);
+  over.sort((a, b) => (endMs(b) || 0) - (endMs(a) || 0));
+  return [...live, ...soon, ...over].slice(0, FEATURED_MOST);
 }
 
 // ---- A board ----

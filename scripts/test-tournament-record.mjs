@@ -293,6 +293,11 @@ test('a place read as a word holds a word, and a number the record says of itsel
   assert.equal(Number.isNaN(new Date(LAST_MOMENT).getTime()), false);
   assert.equal(Number.isNaN(new Date(LAST_MOMENT + 1).getTime()), true);
   table('updatedAt', [1, 1787000000000, LAST_MOMENT, '1787000000000'], [0, -1, LAST_MOMENT + 1, 1e21, 1e308, ...NO_NUMBER]);
+  // When it was made, the same; whether it is kept off the home screen is read for its truth alone, any kind as it was.
+  table('createdAt', [1, 1787000000000, LAST_MOMENT, '1787000000000'], [0, -1, LAST_MOMENT + 1, 1e21, 1e308, ...NO_NUMBER]);
+  for (const v of [true, false, 'yes', '', 0, 1, { a: 1 }, [1]]) {
+    assert.deepEqual(kept(RICH, (tn) => { tn.homeHidden = v; }, tn => tn.homeHidden), v, `homeHidden: ${JSON.stringify(v)}`);
+  }
   // What is neither is the record's own business: left as it was.
   assert.deepEqual(kept(RICH, (tn) => { tn.somethingElse = { a: [1, 'x'] }; tn.registerOpen = 'yes'; }, tn => [tn.somethingElse, tn.registerOpen]), [{ a: [1, 'x'] }, 'yes']);
   // A first day that is no word is no first day: the tournament is one still to come.
