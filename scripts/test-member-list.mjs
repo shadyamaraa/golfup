@@ -19,7 +19,7 @@ import { BUILTIN_COMMUNITIES, communityOptions, userCommunityIds } from '../pack
 import { ghinHiText, ghinRoster } from '../packages/core/src/ghin.js';
 import {
   BANKS, LARGEST_INDEX, MOST_ACCOUNT, MOST_BANK, MOST_CIRCLES, MOST_CIRCLE_ID, MOST_CIRCLE_LIST, MOST_CIRCLE_NAME, MOST_MEMBERS, MOST_NAME, SYSTEM_MEMBER,
-  bankLabel, bothText, circleNames, circleTabs, followWrites, memberIndexes, membersIn, noBank, soundBank, soundCircles, soundMembers,
+  bankLabel, bothText, circleIdsOf, circleNames, circleTabs, followWrites, ghinNumberOf, handicapIndexOf, memberIndexes, membersIn, noBank, soundBank, soundCircles, soundMembers,
 } from '../packages/core/src/member-list.js';
 import { mergeMember } from '../packages/core/src/member-record.js';
 
@@ -436,6 +436,25 @@ test('no index for a member with no number, an earlier number, one GHIN did not 
   assert.deepEqual(one({ number: '1234567', found: true, hi: '\t+1.2 ' }), { hi: '+1.2', trial: false });
   // A name every object answers to is no member's record.
   assert.deepEqual(memberIndexes([{ id: 'toString', ghinNumber: '1234567' }], {}), {});
+});
+
+test('a Handicap Index by itself, a GHIN number and a record\'s circles: the three readings other pages share', () => {
+  // The number, or the word as GHIN writes one without the space around it; undefined for anything else.
+  assert.deepEqual([12.3, -1.2, 0, 54, '12.3', '+1.2', ' 12.3M ', 'NH', 'wd', '0'].map(handicapIndexOf), [12.3, -1.2, 0, 54, '12.3', '+1.2', '12.3M', 'NH', 'wd', '0']);
+  // Nought has no sign: one written with a minus before it is nought.
+  assert.ok(Object.is(handicapIndexOf(-0), 0) && Object.is(handicapIndexOf(0), 0) && Object.is(handicapIndexOf(-0.1), -0.1));
+  for (const none of [54.1, -54.1, NaN, Infinity, '54.1', '1e1', '12.34', 'none', '', ' ', undefined, null, true, [12.3], { hi: 12.3 }, Object.create(null)]) {
+    assert.equal(handicapIndexOf(none), undefined, JSON.stringify(none) ?? String(none));
+  }
+  // A word of more than sixteen letters is no index, the space around it counted: it is not read to find that out.
+  assert.deepEqual([handicapIndexOf(`${' '.repeat(12)}12.3`), handicapIndexOf(`${' '.repeat(13)}12.3`), handicapIndexOf(`12.3${' '.repeat(70000)}`)], ['12.3', undefined, undefined]);
+  // A GHIN number: seven or eight figures, as a word or a number; '' for anything else.
+  assert.deepEqual(['1234567', 12345678, ' 12-345-67 ', '123456', '123456789', NaN, null, undefined, true, ['1234567'], { n: 1 }].map(ghinNumberOf),
+    ['1234567', '12345678', '1234567', '', '', '', '', '', '', '', '']);
+  // The circles a record names: the words of its list, each once, forty at most.
+  assert.deepEqual(circleIdsOf({ communities: ['men', 'all', 'men', '', 7, null, ['x'], 'x'.repeat(MOST_CIRCLE_ID), 'x'.repeat(MOST_CIRCLE_ID + 1), 'seniors'] }), ['men', 'all', 'x'.repeat(MOST_CIRCLE_ID), 'seniors']);
+  assert.equal(circleIdsOf({ communities: Array.from({ length: 500 }, (_, i) => `c${i}`) }).length, MOST_CIRCLES);
+  for (const none of [undefined, null, {}, { communities: 'men' }, { communities: { 0: 'men' } }, 'x', 7]) assert.deepEqual(circleIdsOf(none), []);
 });
 
 // ---- A bank ----

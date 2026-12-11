@@ -18,6 +18,12 @@ export const MOST_HCP = 99;
 export const MOST_NUMBER = 9999;
 
 export const isMap = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+/**
+ * A number as a record is read to hold it: nought has no sign. What is
+ * written «-0» is a nought that is kept apart from nought, and that some of
+ * what writes a number out writes as «-0». Anything else as it is.
+ */
+export const plainNumber = (v) => (v === 0 ? 0 : v);
 export const isWord = (v) => typeof v === 'string';
 /** A word no longer than a key is: a tee time, a format, a flight's letter. */
 export const isShort = (v) => typeof v === 'string' && v.length <= MOST_LETTERS;

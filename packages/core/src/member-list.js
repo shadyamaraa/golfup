@@ -64,7 +64,7 @@
 import { userCommunityIds } from './game-list.js';
 import { ghinDigits, ghinFor } from './ghin.js';
 import { byKey, isAddress, wordOf } from './member-coaching.js';
-import { isMap } from './record-kinds.js';
+import { isMap, plainNumber } from './record-kinds.js';
 
 // ---- What a record may hold ----
 
@@ -93,6 +93,23 @@ export const MOST_ACCOUNT = 64;
 const INDEX_WORD = /^(?:[+-]?(\d{1,2}(?:\.\d)?)[A-Za-z]?|[A-Za-z]{2})$/;
 /** The largest a Handicap Index is (Rules of Handicapping, 5.3). */
 export const LARGEST_INDEX = 54;
+// A word longer than this is no index, and is not read to find that out.
+const MOST_INDEX_LETTERS = 16;
+
+/**
+ * A Handicap Index as GHIN gave it, where it is one: the number, or the word
+ * without the space around it. undefined for anything else, and for one
+ * beyond the largest there is either way.
+ */
+export function handicapIndexOf(v) {
+  if (typeof v === 'number') return Number.isFinite(v) && Math.abs(v) <= LARGEST_INDEX ? plainNumber(v) : undefined;
+  if (typeof v !== 'string' || v.length > MOST_INDEX_LETTERS) return undefined;
+  const hi = v.trim();
+  const written = INDEX_WORD.exec(hi);
+  // The figures of it, to hold against the largest there is; a word of letters alone («NH») has none.
+  if (!written || (written[1] !== undefined && Number(written[1]) > LARGEST_INDEX)) return undefined;
+  return hi;
+}
 
 /** The system's own record, which is nobody (V1: renderUsersList). */
 export const SYSTEM_MEMBER = 'admin_uid';
@@ -101,7 +118,7 @@ export const SYSTEM_MEMBER = 'admin_uid';
 const MOST_PLACES = 1000;
 
 /** The circles a record names: the words of its list, each once (V1: userCommunityIds — only a list counts). */
-function circleIdsOf(record) {
+export function circleIdsOf(record) {
   const list = userCommunityIds(record);
   const out = [];
   for (let i = 0; i < list.length && i < MOST_PLACES && out.length < MOST_CIRCLES; i += 1) {
@@ -112,7 +129,7 @@ function circleIdsOf(record) {
 }
 
 /** A GHIN number as a record keeps it — a word or a number — in its digits; '' for anything else. */
-const ghinNumberOf = (v) => (typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v)) ? ghinDigits(v) : '');
+export const ghinNumberOf = (v) => (typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v)) ? ghinDigits(v) : '');
 
 /**
  * Words as a row shows them: on one line — a line break, a tab or a run of
@@ -232,19 +249,8 @@ export function memberIndexes(members, raw) {
     if (!isMap(kept) || (typeof kept.number !== 'string' && typeof kept.number !== 'number')) continue;
     const record = ghinFor(m, kept);
     if (!record || record.found === false) continue;
-    let hi;
-    // The figures of it, to hold against the largest there is; a word of letters alone («NH») has none.
-    let figures = 0;
-    if (typeof record.hi === 'number' && Number.isFinite(record.hi)) {
-      hi = record.hi;
-      figures = record.hi;
-    } else if (typeof record.hi === 'string') {
-      hi = record.hi.trim();
-      const written = INDEX_WORD.exec(hi);
-      if (!written) continue;
-      if (written[1] !== undefined) figures = Number(written[1]);
-    } else continue;
-    if (Math.abs(figures) > LARGEST_INDEX) continue;
+    const hi = handicapIndexOf(record.hi);
+    if (hi === undefined) continue;
     out[m.id] = { hi, trial: record.env === 'staging' };
   }
   return out;
