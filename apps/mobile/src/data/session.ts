@@ -5,27 +5,14 @@
 // on the phone, so the member stays signed in.
 import { signInWithCustomToken, signOut, onAuthStateChanged, type User } from 'firebase/auth';
 import { get, ref } from 'firebase/database';
-import { mergeMember } from '@ubgolf/core/member-record';
+import { isAddress } from '@ubgolf/core/member-coaching';
+import { sessionMember } from '@ubgolf/core/member-session';
 import { auth, db } from './firebase';
 import { callFunction } from './functions';
+import { privateHalf, type Member } from './session-watch';
 import type { VerifySession } from '../sign-in/model';
 
-export type { VerifySession };
-
-export type Member = {
-  id: string;
-  username?: string;
-  firstName?: string;
-  lastName?: string;
-  fullName?: string;
-  name?: string;
-  role?: string;
-  status?: string;
-  phone?: string;
-  ghinNumber?: string;
-  avatar?: string;
-  [k: string]: unknown;
-};
+export type { Member, VerifySession };
 
 /** The member a Firebase identity speaks for, or null (signed out). */
 export async function memberIdOf(user: User | null): Promise<string | null> {
@@ -34,14 +21,27 @@ export async function memberIdOf(user: User | null): Promise<string | null> {
   return (claims.memberId as string) || null;
 }
 
-/** Both halves of a member's record, merged the way V1's store does. */
+const pause = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+
+/**
+ * The member kept under `id`, both halves of their record put together the
+ * way V1's store does and read as far as the app reads them
+ * (member-session.js: the same kind of thing whatever the record holds, and
+ * the member's id the key they are kept at). null where there is no record.
+ * Rejects where the public half cannot be read; the private half not read
+ * leaves the member without a phone number and a club's code.
+ */
 export async function loadMember(id: string): Promise<Member | null> {
+  // Nothing but a key goes into the address of a read.
+  if (!isAddress(id)) return null;
   const [pub, priv] = await Promise.all([
     get(ref(db, `users/${id}`)),
-    get(ref(db, `userPrivate/${id}`)).catch(() => null),
+    privateHalf(async () => {
+      const snap = await get(ref(db, `userPrivate/${id}`));
+      return snap.exists() ? snap.val() : null;
+    }, pause),
   ]);
-  if (!pub.exists()) return null;
-  return mergeMember(pub.val(), priv && priv.exists() ? priv.val() : null) as Member;
+  return sessionMember(pub.exists() ? pub.val() : null, priv, id) as Member | null;
 }
 
 export function onIdentityChanged(cb: (user: User | null) => void) {

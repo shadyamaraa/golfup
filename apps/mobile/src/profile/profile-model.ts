@@ -48,7 +48,7 @@ import { profileCounts, soundViewer } from '@ubgolf/core/member-profile';
 import { memberSinceYear } from '../account/account-model.ts';
 import { briefMonth, type Lang } from '../i18n/dates.ts';
 import type { Key } from '../i18n/index.ts';
-import { MARK, TERM, formatHandicapIndex, formatWholeHandicap } from '../i18n/marks.ts';
+import { MARK, TERM, formatHandicapIndex, formatWholeHandicap, marksOf, type Marks } from '../i18n/marks.ts';
 import type { T } from '../play/list-model.ts';
 import { initials, shortName } from '../play/names.ts';
 
@@ -327,22 +327,6 @@ const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 /** A count as it is written: «34», «1,204». */
 const many = (n: number) => n.toLocaleString('en-US');
 
-/**
- * The marks of one page: each is written in full, with its symbol, where
- * the page first names it, and bare after that (docs/handicap-terms.md,
- * rule 1). A page is put together from its top down, so the first asking
- * for a mark is its first mention.
- */
-function marksOf() {
-  const named = new Set<string>();
-  return (name: keyof typeof TERM): string => {
-    if (named.has(name)) return TERM[name];
-    named.add(name);
-    return MARK[name];
-  };
-}
-type Marks = ReturnType<typeof marksOf>;
-
 // What a refusal from the GHIN® functions is called on this page (ghin.js: ghinErrorKey names V1's words).
 const WHY: Partial<Record<string, Key>> = {
   ghinNotFound: 'pfGhinNoGolfer',
@@ -355,13 +339,24 @@ const WHY: Partial<Record<string, Key>> = {
 // Of the page's words for a refusal, the ones that name GHIN®: only they take the mark.
 const NAMES_GHIN: ReadonlySet<Key> = new Set<Key>(['pfGhinNoGolfer', 'pfGhinErrNoNumber', 'pfGhinErrNotEnabled', 'pfGhinErrUnreachable']);
 
-/** Why GHIN® could not be read, in the page's words: anything not known by name is «the connection failed». */
-function whyWords(why: unknown, mark: Marks, t: T): string {
-  // A refusal names itself by a word (data/functions.ts: FnError). One that holds anything else where its name
-  // should stand has no name, and is told by the rest of it: its status, and what kind of failure it is.
+/**
+ * A refusal as far as it names itself. It does so by a word (data/functions.ts:
+ * FnError); one that holds anything else where its name should stand has no
+ * name, and is told by the rest of it: its status, and what kind of failure
+ * it is.
+ */
+export function namedRefusal(why: unknown): unknown {
   const said = why as { code?: unknown; status?: unknown; name?: unknown } | null | undefined;
-  const refusal = said?.code == null || typeof said.code === 'string' ? why : { status: said.status, name: said.name };
-  const key = WHY[ghinErrorKey(refusal) as string] ?? 'pfGhinErrUnreachable';
+  return said?.code == null || typeof said.code === 'string' ? why : { status: said.status, name: said.name };
+}
+
+/**
+ * Why GHIN® could not be read, in the page's words: anything not known by
+ * name is «the connection failed». The form where a member sets their GHIN®
+ * number (20) says the same of a number it could not look up.
+ */
+export function whyWords(why: unknown, mark: Marks, t: T): string {
+  const key = WHY[ghinErrorKey(namedRefusal(why)) as string] ?? 'pfGhinErrUnreachable';
   return NAMES_GHIN.has(key) ? t(key, { ghin: mark('ghin') }) : t(key);
 }
 

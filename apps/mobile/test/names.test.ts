@@ -40,6 +40,19 @@ test('one letter when there is one word, a question mark when there is none', ()
   assert.equal(initials({}, '  '), '?');
 });
 
+test('an initial is one letter where a letter\'s capital is written as two or three', () => {
+  // «ß» in capitals is «SS» and «ﬃ» is «FFI»: the square holds two letters all the same, and one stands before the full stop.
+  assert.equal(initials({ firstName: 'ßeta', lastName: 'Бат' }), 'БS');
+  assert.equal(initials({ firstName: 'Тэмүүлэн', lastName: 'ßeta' }), 'SТ');
+  assert.equal(initials({ username: 'ßeta ﬃnch' }), 'SF');
+  assert.equal(initials(null, 'ßeta'), 'S');
+  // A letter whose capital carries marks of its own stands as the letter alone.
+  assert.equal(initials(null, 'ǆore ΐ'), 'ǄΙ');
+  assert.equal(shortName({ firstName: 'Тэмүүлэн', lastName: 'ßeta' }), 'S. Тэмүүлэн');
+  // Every other name is as it was: each letter's capital.
+  assert.equal(initials({ firstName: 'іван', lastName: 'өлзий' }), 'ӨІ');
+});
+
 test('a name a game carries is plain text again: V1 saves it made safe for a web page', () => {
   assert.equal(storedName('O&#39;Neil'), "O'Neil");
   assert.equal(storedName('Bat &amp; Co'), 'Bat & Co');

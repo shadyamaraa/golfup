@@ -5,9 +5,12 @@
 // switch): loadGhinIndexes. The member's own page (19) reads the two
 // records as they are kept (loadGhinRecords) and, where they are a day old
 // or not there, asks the server to read GHIN® again (askGhinIndex,
-// askGhinScores) — the one thing here that reaches the real GHIN® service.
+// askGhinScores); the form for a member's own details (20) asks the server
+// who GHIN® has under a number (askGhinGolfer) and, once a new number is
+// saved, to read it (askGhinIndex). The three askings are all that reaches
+// the real GHIN® service from here.
 import { get, ref } from 'firebase/database';
-import { ghinFor } from '@ubgolf/core/ghin';
+import { ghinDigits, ghinFor } from '@ubgolf/core/ghin';
 import { isAddress } from '@ubgolf/core/member-coaching';
 import { db } from './firebase';
 import { callAsMember } from './functions';
@@ -61,6 +64,23 @@ export async function askGhinIndex(): Promise<unknown> {
 export async function askGhinScores(): Promise<unknown> {
   const out = await callAsMember<{ scores?: unknown }>('ghinScores');
   return out.scores ?? null;
+}
+
+/**
+ * Ask the server who GHIN® has under a number (V1's store.js: ghinCheck),
+ * so that a member sees the number is theirs before they save it. The
+ * server looks it up at GHIN® and answers with the golfer — their name,
+ * their club, their Handicap Index® — and stores nothing; it answers a
+ * member so many times an hour. The form reads the answer soundly itself
+ * (@ubgolf/core/ghin-record: soundGolfer). A number that is not seven or
+ * eight figures is refused here, with nothing sent. This asks the REAL
+ * GHIN® service through the real server: it is never to be called from a
+ * test or a dev container.
+ */
+export function askGhinGolfer(number: string): Promise<unknown> {
+  const ghin = ghinDigits(number) as string;
+  if (!ghin) return Promise.reject(Object.assign(new Error('not a GHIN number'), { status: 400, code: 'BAD_GHIN' }));
+  return callAsMember('ghinGolfer', { ghin });
 }
 
 // How long every member's index is kept once read: GHIN's own figures change once a night.

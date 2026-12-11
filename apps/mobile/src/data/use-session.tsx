@@ -1,56 +1,47 @@
 // The signed-in member for every screen. `state` is 'loading' until Firebase
-// has said whether this phone carries a member's identity.
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+// has said whether this phone carries a member's identity. The work itself —
+// reading the member, keeping up with the identity, reading again — is in
+// session-watch.ts, apart from React.
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { User } from 'firebase/auth';
-import { loadMember, memberIdOf, onIdentityChanged, signOutMember, type Member } from './session';
+import { loadMember, memberIdOf, onIdentityChanged, signOutMember } from './session';
+import { watchSession, type Refreshed, type Session } from './session-watch';
 
-type Session =
-  | { state: 'loading'; member: null }
-  | { state: 'signed-out'; member: null }
-  | { state: 'signed-in'; member: Member };
+type Ctx = Session & {
+  signOut: () => Promise<void>;
+  /** Read the member again — after a save of their own details — for every screen. Never rejects. */
+  refresh: () => Promise<Refreshed>;
+};
 
-type Ctx = Session & { signOut: () => Promise<void> };
-
-const SessionContext = createContext<Ctx>({ state: 'loading', member: null, signOut: async () => {} });
+const SessionContext = createContext<Ctx>({ state: 'loading', member: null, signOut: async () => {}, refresh: async () => 'unread' });
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [s, setS] = useState<Session>({ state: 'loading', member: null });
+  const watch = useRef<ReturnType<typeof watchSession<User>> | null>(null);
 
   useEffect(() => {
-    let alive = true;
-    let current: User | null = null;
-    let again: ReturnType<typeof setTimeout> | undefined;
-
-    const read = async (user: User | null) => {
-      try {
-        const id = await memberIdOf(user);
-        const member = id ? await loadMember(id) : null;
-        if (!alive || current !== user) return;   // another identity took over while this was read
-        // A member on hold is not let in, as in V1.
-        if (member && member.status !== 'hold') { setS({ state: 'signed-in', member }); return; }
-        setS({ state: 'signed-out', member: null });
-        // An identity whose member is gone or on hold does not stay on the phone.
-        if (user) await signOutMember().catch(() => {});
-      } catch (e) {
-        if (!alive || current !== user) return;
-        console.warn('session:', (e as any)?.code || e);
-        setS({ state: 'signed-out', member: null });
-        // The record could not be read just now (no network, most likely): the
-        // identity is kept, and read again until it can be — with no new sign-in.
-        if (user) again = setTimeout(() => read(user), 5000);
-      }
+    const watching = watchSession<User>({
+      onIdentity: onIdentityChanged,
+      memberIdOf,
+      loadMember,
+      signOut: signOutMember,
+      later: (work, ms) => setTimeout(work, ms),
+      cancel: (timer) => clearTimeout(timer as ReturnType<typeof setTimeout> | undefined),
+      warn: (e) => console.warn('session:', (e as { code?: unknown } | null)?.code || e),
+    }, setS);
+    watch.current = watching;
+    return () => {
+      watch.current = null;
+      watching.stop();
     };
-
-    const off = onIdentityChanged((user) => {
-      current = user;
-      clearTimeout(again);
-      read(user);
-    });
-    return () => { alive = false; clearTimeout(again); off(); };
   }, []);
 
+  const signOut = useCallback(() => signOutMember(), []);
+  const refresh = useCallback((): Promise<Refreshed> => watch.current?.refresh() ?? Promise.resolve('unread'), []);
+  const value = useMemo<Ctx>(() => ({ ...s, signOut, refresh }), [s, signOut, refresh]);
+
   return (
-    <SessionContext.Provider value={{ ...s, signOut: () => signOutMember() }}>
+    <SessionContext.Provider value={value}>
       {children}
     </SessionContext.Provider>
   );

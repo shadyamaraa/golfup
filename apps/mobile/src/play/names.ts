@@ -5,6 +5,9 @@ export type Named = { firstName?: string; lastName?: string; username?: string; 
 
 const clean = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 const first = (v: string) => [...v][0] || '';
+// A word's first letter as a capital, and one letter still: a few capitals are written as two or three letters
+// («ß» is «SS»), and an initial is one.
+const capital = (v: string) => first(first(v).toUpperCase());
 
 /**
  * A name as a game or a notification carries it. V1 saves those made safe for
@@ -19,7 +22,7 @@ export function shortName(member: Named, fallback?: string): string {
   const given = clean(member?.firstName);
   if (given) {
     const family = clean(member?.lastName);
-    return family ? `${first(family).toUpperCase()}. ${given}` : given;
+    return family ? `${capital(family)}. ${given}` : given;
   }
   return clean(member?.username) || clean(member?.name) || storedName(fallback) || '—';
 }
@@ -49,8 +52,8 @@ export function columnNames(players: { id: string; member: Named; fallback?: str
 export function initials(member: Named, fallback?: string): string {
   const given = clean(member?.firstName);
   const family = clean(member?.lastName);
-  if (given && family) return (first(family) + first(given)).toUpperCase();
+  if (given && family) return capital(family) + capital(given);
   const words = (given || clean(member?.username) || clean(member?.name) || storedName(fallback)).split(/[\s.]+/).filter(Boolean);
   if (!words.length) return '?';
-  return words.slice(0, 2).map(first).join('').toUpperCase();
+  return words.slice(0, 2).map(capital).join('');
 }

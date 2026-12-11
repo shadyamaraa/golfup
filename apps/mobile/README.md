@@ -19,8 +19,8 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), and `join-program/[coach]/[id]` (the step that asks to join a program). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and over it their notices and their own page (`profile`). And so is «Клуб» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`) and a program's (`coaching/p/[coach]/[id]`), the members' list (`members`) and the ranking (`ranking`) |
-| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again, is in `ghin.ts`, the member's own record read afresh in `members.ts`, and V1's form opened over the app in `web.ts` |
+| `src/app/` | Routes only (Expo Router): `sign-in`, the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), and `join-program/[coach]/[id]` (the step that asks to join a program). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and over it their notices, their own page (`profile`) and the form for their own details (`settings`). And so is «Клуб» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`) and a program's (`coaching/p/[coach]/[id]`), the members' list (`members`) and the ranking (`ranking`) |
+| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again and the one that has it look a number up, is in `ghin.ts`, and the member's own record read afresh in `members.ts`; what the form for a member's own details reads and sends — both halves of their record, everybody's public record at a save that changes a username, the one write of the changed places, and the server setting the member's password — is `settings.ts`; and the member the session holds is read, kept as the phone's identity changes and read again when a screen asks by `session-watch.ts`, apart from React and from Firebase, with tests, which `session.ts` and `use-session.tsx` hand to the screens |
 | `src/home/` | The home screen's rules, as plain functions with tests |
 | `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets; a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`) |
@@ -32,6 +32,7 @@ No developer account is needed to run it in Expo Go or a simulator.
 | `src/members/` | The members' list: what the list, its tabs, a search and a member's panel show (`members-model.ts`, with tests), what it reads and when (`use-members.ts`), its screen (`members-screen.tsx`) and the parts it is drawn from (`members-parts.tsx`) |
 | `src/ranking/` | The ranking: what its page shows (`ranking-model.ts`, with tests), what it reads and when (`use-ranking.ts`), its screen (`ranking-screen.tsx`) and the parts it is drawn from (`ranking-parts.tsx`); and a season's two tabs — what they show (`season-model.ts`, with tests), the tabs (`season-views.tsx`) and their parts (`season-parts.tsx`) |
 | `src/profile/` | The member's own page: what it shows, which of two readings of a record it goes by and what the server is to be asked for (`profile-model.ts`, with tests), what it reads and when (`use-profile.ts`), its screen (`profile-screen.tsx`) and the parts it is drawn from (`profile-parts.tsx`) |
+| `src/settings/` | The form a member sets their own details on: what it shows, what a field takes, and what it says of a save and of a GHIN® number looked up (`settings-model.ts`, with tests), what it reads and sends, and when (`use-settings.ts`), its screen (`settings-screen.tsx`) and the parts it is drawn from (`settings-parts.tsx`) |
 | `src/account/` | The Account screen's rules (`account-model.ts`, with tests): the member's card, their Handicap Index®, who sees the admin row, how a count is written on a badge |
 | `src/notices/` | The notices: what the screen shows and what has had its time (`notices-model.ts`), what a row says (`notice-words.ts`), the games behind the invitations (`game-watch.ts`) — all with tests — and `use-notices.tsx`, which reads the member's notices once for every tab that shows them |
 | `src/sign-in/` | The sign-in's rules: when a code runs out, the SMS link |
@@ -63,10 +64,11 @@ is listed among the club's members, in which circles, and how a member's
 index and bank details are shown, how the club's ranking is read and
 which of its rows is a member's own, what a season of the club's
 tournaments counts, what the server keeps of a member at GHIN® as a page
-reads it, how a year of an index is drawn, and who a member is on their own
-page with the figures it counts)
+reads it, how a year of an index is drawn, who a member is on their own
+page with the figures it counts, who a phone is signed in as, and what the
+form for a member's own details takes, changes and writes)
 comes from `packages/core` as `@ubgolf/core/<module>`. V1 runs on the same
-files, but for thirty the app alone uses so far: `qr.js`;
+files, but for thirty-two the app alone uses so far: `qr.js`;
 `game-create.js`, `game-join.js`, `game-manage.js`, `game-edit.js`,
 `booking-money.js`, `tournament-list.js`, `tournament-page.js`,
 `tournament-flights.js`, `tournament-card.js`, `tournament-match.js`,
@@ -74,7 +76,8 @@ files, but for thirty the app alone uses so far: `qr.js`;
 `device-access.js`, `food-order.js`, `member-orders.js`,
 `member-coaching.js`, `lesson-booking.js`, `program-joining.js`,
 `member-list.js`, `club-ranking.js`, `club-seasons.js`, `ghin-record.js`,
-`index-history.js` and `member-profile.js`, which hold
+`index-history.js`, `member-profile.js`, `member-session.js` and
+`member-settings.js`, which hold
 what V1's own pages and its store still do in their own lines — each with a test that checks
 it against those lines; and `sound-copy.js`,
 `record-kinds.js`, `tournament-record.js` and `match-record.js`, through
@@ -268,6 +271,15 @@ a tournament is read»).
   writes nothing; where what the server keeps of the member at GHIN® is a
   day old, it asks the server to read GHIN® again. See «The member's own
   page» below.
+- 20 · Тохиргоо (`/account/settings`, under the Account tab): the form a
+  member sets their own details on — their names and gender, a new
+  password, the bank account the others pay them by, the club's code,
+  their GHIN® number, which a member who is shown GHIN® can look up
+  before they save it, and two switches for notices. **«Хадгалах» is
+  real**: it writes the member's record, and a new password is set by
+  the server. With it the member every screen is handed is read soundly
+  at the one place the app takes them in. See «The member's own
+  details» below.
 - 22 · Account: the member's card (with their Handicap Index® when GHIN®
   gives one), the way to the notices with how many are unread — which the
   tab itself carries in the bottom bar — the member's own page, the
@@ -292,15 +304,14 @@ is ordered from the restaurant's menu in it, the member's food orders
 are read in it, and so are coaching's first page, where a lesson is
 cancelled, a coach's own, from where a lesson is booked and moved, a
 program's, which a member asks to join there, the members' list, the
-club's ranking and a season's figures, and the member's own page with
-their handicap. A game's
+club's ranking and a season's figures, the member's own page with
+their handicap, and the form a member sets their own details on. A game's
 other formats' score entry and cards and the printable cards still open
 V1's page in the in-app browser. So do what a tournament's page, a
 flight's, a card's, a match's and the results still lead to outside the
 app, what coaching's first page leads on to,
-a piece of the hub's news that has a link, and everything the Account
-screen leads to but the notices and the member's own page, until each part
-is rebuilt:
+a piece of the hub's news that has a link, and the admin console the
+Account screen leads an admin to, until each part is rebuilt:
 
 | On the screen | Opens in V1 |
 |---|---|
@@ -316,7 +327,6 @@ is rebuilt:
 | A program of the coach's own: «Засах» | `#/coaching/edit/{program}` |
 | Клуб: a piece of news with a link | the link itself |
 | Мэдэгдэл: a lesson's notice or a program's that names a page under coaching's first | that page (`#/coaching/me`) |
-| Account: «Тохиргоо»; the pencil on «Профайл ба гандикап» | `#/profile/edit` |
 | Account: «Удирдлага» (admins) | `#/admin`, in the phone's own browser |
 
 ## Where the list and the page part from V1, on purpose
@@ -6533,8 +6543,8 @@ the real server, and makes the server store what it said. The page was tried
 with the data layer replaced, never against the club's database and never
 against the server: nothing was asked of GHIN® while it was built.
 
-The pencil in the top bar opens V1's form for the member's own details over
-the app (`/profile/edit`) until the app has its own (20).
+The pencil in the top bar opens the form for the member's own details (20)
+over this page — see «The member's own details» below.
 
 It shows what V1's profile shows (`src/app.js`: `renderProfile`,
 `mountGhinScores`; `src/ghin-scores.js`; `src/ghin-history.js`) by the rules
@@ -6562,13 +6572,14 @@ soon it may be asked again (`mayAskAgain`); what is read, and when, is in
 
 | What | Where | When |
 |---|---|---|
-| The member's own record | `users/{id}` | each time the page comes in front; again when V1's form is closed, where the phone tells that it was, and when the app comes back in front of the phone with the page open |
+| The member's own record | `users/{id}` | each time the page comes in front — so also when the member comes back from the form for their own details (20) — and when the app comes back in front of the phone with the page open |
 | What the server keeps of the member at GHIN® | `ghin/{id}`, `ghinScores/{id}` | each time the page comes in front, for a member who is shown GHIN®, once their own record has answered that time — so that what is read, and what the server is asked for, goes by the GHIN® number the member has now |
 | GHIN® itself, through the server | the server's functions `ghinSync` and `ghinScores`, as V1 calls them, for the member the phone is signed in as and nobody else | when a stored record is not there for the member's number or was read more than a day ago — once for each record on a visit, and again only when the member presses «Дахин оролдох», when the app comes back in front, or on a page left open when ten minutes have passed; and once in ten minutes for a scoring record that has scores and no history |
 | Every game; whom the member follows; who follows them | `games`, `follows/{id}`, `followers/{id}` | live, for as long as the page is in front |
 
 The member's record is read afresh, and not taken from the session, so that
-what the member changed on V1's form is on the page when they come back.
+what the member changed on the form for their own details, or in V1
+meanwhile, is on the page when they come back.
 Until it has answered — and where it cannot be read — the page goes by the
 copy the session holds. It is waited for thirty seconds, and so are the
 stored records after it; the server forty-five: it signs in at GHIN® and
@@ -6676,14 +6687,15 @@ the games they were invited to, and the circles they are in. Each is «—»
 until it is read, never nought. Counted by the shared rule
 (`member-profile.js`: `profileCounts`) from every game and the member's own
 two lists.
-### V1's form
 
-The pencil opens V1's form for the member's own details in the browser
-inside the app. Where the phone tells when that page was closed, the
-screen reads everything again at once; where it tells only that the page
-opened, it reads again when the app comes back in front of the phone. So
-what the member changed there — a name, a GHIN® number — is on the page
-when they are back.
+### The form for the member's own details
+
+The pencil opens the form for the member's own details (20) over this
+page. The page reads the member's record again each time it comes in
+front, so what the member changed there — a name, a GHIN® number — is on
+the page when they are back. Until that form was built the pencil opened
+V1's form in the browser inside the app, and «What it was tried on (19)»
+below speaks of that time.
 
 ### Where it parts from V1's page
 
@@ -6761,7 +6773,6 @@ were invited to among those whether they joined it or not.
   differential: the design's rows have none of them.
 - **«Туршилт»** at the head of a tile fed from GHIN®'s trial copy.
 - **The chart can be pointed at**, and its list unfolds where it stands.
-- **The pencil opens V1's form**: the app's own is the next screen (20).
 
 ### What it was tried on (19)
 
@@ -6893,19 +6904,541 @@ record had answered, and are read after it now; and a page left open never
 asked the server again, and does when ten minutes have passed — a rule of
 the model's, with a test. Still to be seen on a phone, first: the chart
 under a finger, and whether the page still scrolls when a finger comes down
-on it; the page with the phone's type set larger; the sheet V1's form opens
-in, and that the page reads the member again when it closes; how long the
-server takes to read GHIN® on a phone's own connection; and what a screen
+on it; the page with the phone's type set larger; that the page reads the
+member again when they come back from the form for their own details (20);
+how long the server takes to read GHIN® on a phone's own connection; and what a screen
 reader says of the chart and of a score's row. And with the real server, by
 the owner alone: that an admin's page reads their own record from GHIN®'s
 trial copy as V1's profile does.
 
+## The member's own details (20)
+
+«Тохиргоо» — the form a member sets their own details on, at
+`/account/settings`, under the Account tab with the bottom bar. Account's
+row of the same name opens it, and so does the pencil of the member's own
+page (19). Until this step both opened V1's form over the app.
+
+From the top: **«Профайл»** — the username, the first and the last name,
+the gender, and the circles an admin put the member in, which are theirs to
+see and not to set; **«Нэвтрэлт»** — the phone number they sign in with,
+shown and not set here, and a new password; **«Дансны мэдээлэл»** — the
+bank, the account number and the IBAN the others pay them by; **«Клубын
+гишүүнчлэл»** — the club's code for them and their GHIN® number, with a
+button that looks the number up for a member who is shown GHIN®; and
+**«Мэдэгдэл тохиргоо»**, two switches. «Хадгалах» stands in the header, and
+under the header a band says why a save did not go ahead, or that it was
+made.
+
+**«Хадгалах» is REAL.** It writes the member's record — `users/{id}` and
+`userPrivate/{id}` — for every screen and for V1, the club's booking is
+given the code it sets, and with a new password the server sets the one the
+member signs in with from then on. The button that looks a GHIN® number up,
+and a save that gives the member another number, reach the real GHIN®
+service through the real server. The form was tried with the data layer
+replaced, never against the club's database and never against the server:
+no record was written, no password set and nothing asked of GHIN® while it
+was built.
+
+It does what V1's form does (`src/app.js`: `profileFormInner`,
+`wireProfileForm`, `setPasswordFor`; `src/store.js`: `adminUpdateUser`,
+`saveUser`, `writeMember`, `setMemberPassword`, `ghinCheck`, `ghinSync`),
+by rules that part from V1's in the points listed below. Two files of
+`packages/core/src` are new for it, each apart from any screen, and V1 is
+not rewired to either:
+
+| File | What it is |
+|---|---|
+| `member-session.js` | The member a phone is signed in as, as far as the app reads them (`soundMember`); the one the session holds, of the two halves of their record (`sessionMember`); and whether two readings are the same member (`sameMember`). |
+| `member-settings.js` | The form's rules: the record as the form reads it (`soundSettings`), the form as it opens (`settingsForm`), what was typed as it would be kept (`typedSettings`), what stands in the way of a save (`settingsProblem`), what a save changes and the one write that makes it (`settingsChanges`, `settingsWrites`), whether a username is somebody else's (`usernameTaken`), whether GHIN® is asked afterwards (`ghinAskedAfter`), and the steps of saving (`saveSettings`). |
+
+`ghin-record.js` has one thing more: what the server answers when it is
+asked who GHIN® has under a number, as far as a page shows it
+(`soundGolfer`). `member-list.js` hands out what the form shares with the
+members' list — a number or a code that is kept whole or not at all
+(`wholeOf`, `accountOf`), the banks and the longest each thing is — and two
+of its rules are tighter: **a line read again is the same line** (half a
+letter is taken off only where the reading itself stopped in the middle of
+one; until now a name that ended in half a letter and a space was read
+without the half, and read again without the space), and a word of more
+than sixty-four letters is no GHIN® number, and is not read to find that
+out. `scripts/test-member-session.mjs` and `scripts/test-member-settings.mjs`
+run V1's own lines beside each new file, and say wherever one parts from V1
+on purpose, how.
+
+What the screen shows is worked out in `src/settings/settings-model.ts`,
+with tests; what is read and sent, and when, is in
+`src/settings/use-settings.ts`; the reading and the writing themselves are
+`src/data/settings.ts`.
+
+| What | Where | When |
+|---|---|---|
+| Both halves of the member's record | `users/{id}`, `userPrivate/{id}` | once, when the form opens — not the session's copy; again only where that failed and the member presses «Дахин оролдох». What the member has typed is never read over |
+| The club's circles | `circles` | as the app has them (read once for an app start), to name the member's own |
+| Whether the phone reaches the database | the database client's own word | at a save that has anything to send; waited for three seconds |
+| Every member's public record | `users` | at a save that changes the username, read then and not taken from the list the app keeps |
+| The server sets the member's own password | the server's function `setPassword`, as V1 calls it, for the member the phone is signed in as and nobody else | at a save with a new password; waited for forty-five seconds |
+| The changed places of the record | one write to `users/{id}/…` and `userPrivate/{id}/…`, both halves at once | at a save that changes a place |
+| The member, for every screen | `users/{id}`, `userPrivate/{id}`, by the session | after the write; waited for four seconds, and goes on by itself after that |
+| GHIN® itself, through the server | the server's function `ghinSync`, as V1 calls it | after a save that gave a member who is shown GHIN® another number; not waited for |
+| Who GHIN® has under a number | the server's function `ghinGolfer`, as V1 calls it; nothing is stored | at a press of the button, for a number of seven or eight figures that is not on the page already; waited for forty-five seconds |
+
+Each reading that is waited for is given up after half a minute, and the
+page then says that it could not be read, with «Дахин оролдох». A wait that
+has lasted is said («Сүлжээ удаан байна. Түр хүлээнэ үү…»).
+
+### The member the session holds
+
+Every screen is handed the member the phone is signed in as. Until this
+step that was the record as the database has it, both halves put together.
+It is now read at the one place the app takes it in
+(`src/data/session-watch.ts`, `src/data/session.ts`), by
+`member-session.js`: each place a screen reads is held to the kind of thing
+it should hold — a name is words on one line, a role a word, a phone number
+a number that is whole — a place that holds anything else is as though it
+were empty, and a place no screen reads is not carried at all. So what a
+screen is handed is the same kind of thing whatever the record holds: the
+home, Account, the games, the tournaments, the food order and the booking
+all read the member from there.
+
+- The member's id is the key the record is kept at, and never what the
+  record says of itself.
+- A phone number and a club's code are the whole of what is kept, or
+  nothing: one line, thirty-two letters at the most for a phone number and
+  sixty-four for a code, with no sign that is not seen.
+- A member on hold is not let in, as in V1: only the word «hold» is a hold.
+- The session can be asked to read the member again without a new sign-in
+  (`refresh`), which the form does after a save. Where every place reads as
+  it did, the screens keep the member they have and none is drawn again.
+  A reading that fails leaves them the member they have.
+- The private half is asked for once more, half a second later, where the
+  database refuses it: right after a sign-in the connection may still be
+  presenting the identity it had before (V1 does the same). Where it still
+  cannot be read, the member has no phone number and no club's code until
+  they are read again.
+
+The work is in `session-watch.ts`, apart from React and from Firebase, with
+tests (`test/session-watch.test.ts`); `use-session.tsx` is what hands it to
+the screens.
+
+### What a field takes
+
+A field takes no more than can be kept, as it is typed or pasted: a name
+sixty letters; an IBAN and a club's code sixty-four letters. A sign written
+in two halves — a picture sign in a name — is never left as one half where
+a field ends (the field itself counts such a sign for two, so a name made of
+them alone is thirty long). V1 cuts and strips when it saves.
+
+A new password is the one field that shows nothing of what is in it. The
+server takes one of four to a hundred and twenty-eight letters, as it counts
+them, and the field keeps twice that: a longer one pasted into it is all
+there, a save sends nothing and says how long a password is — as V1 does,
+where the server refuses it. Cut where the server stops, it would be set,
+and would not be the password the member keeps.
+
+An account number and a GHIN® number are kept in their figures alone,
+whatever is typed or pasted around them, and the field lets in twice what
+it keeps (`TYPED_MOST` beside `FIELD_MOST` in `settings-model.ts`). A number
+pasted with spaces or dashes in it, or with a space before it, is so taken
+whole: cut short by the phone's own limit first, an eight-figure number
+would lose its last figure and be left a shorter number that looks right —
+another golfer's. An account number keeps sixty-four figures. A GHIN® number
+keeps sixteen, twice the eight of the longest one, so that figures beyond a
+number — a phone number pasted there, a figure typed twice — stay in sight
+and are refused in words by the button and by a save, as V1 refuses them,
+instead of being cut to a number that looks right.
+
+The bank is chosen from the thirteen V1's form offers, each named in the
+viewer's language. A bank the list has not got stays the member's until
+they choose another, and can be chosen back until they save.
+
+### A save
+
+By V1's steps, in V1's order (`member-settings.js`: `saveSettings`):
+
+1. What stands in the way is said, and nothing is sent: no username of two
+   letters, no first or no last name; a password shorter than four or
+   longer than a hundred and twenty-eight; an account number longer than
+   any is; an IBAN or a club's code that would not be read back whole; a
+   GHIN® number that is not seven or eight figures.
+2. With nothing changed there is nothing to do: «Хадгалах» is off.
+3. A phone that does not reach the database sends nothing.
+4. A new username is held against everybody else's, read then.
+5. A new password is set by the server — the last thing that can be
+   refused before the record changes.
+6. The changed places of the record are written, both halves at once.
+7. The session reads the member again for every screen, and the server is
+   asked to read GHIN® where the member's number is another one now.
+   Neither is anything a save fails by.
+
+After a save the page stays, says «Хадгалагдлаа», and the form opens anew
+on the record as it now is — worked out from what was written, and read as
+a new reading of the record would read it — with nothing changed and no
+password in it. What the app keeps of the member's own record elsewhere is
+let go of, so that the member's own page and the members' list show the
+name they have now.
+
+Where a save did not go ahead the page says why, over the form, and the
+form stays as the member has it: what stands in the way; that there is no
+connection; that the usernames could not be read; that the username is
+somebody else's; why the server refused the password, and that nothing was
+saved — or, where the server did not answer, that it is not known whether
+the password was changed; and where the password was set and the record
+then could not be written, that the password did change and the rest did
+not. The password then leaves the form: it is the member's already, and
+the next try has only the record left to write.
+
+While a save is on its way the form takes nothing, and every way out of
+the page is held; once it has lasted, the page says so and lets go — the
+save is made or not all the same, and the member is told to open the form
+again to see.
+
+### Leaving with something unsaved
+
+Every way out — the arrow, the phone's back, a swipe from the edge, the tab
+pressed again — is held while the form holds a change, and the member is
+asked: «Үргэлжлүүлэн засах» or «Хадгалахгүй гарах».
+
+### Looking a GHIN® number up
+
+For a member who is shown GHIN® (the one switch, `GHIN_STAGE`), a button
+beside the field asks the server who GHIN® has under the number in it, so
+that they see it is theirs before they save it: the golfer's name, their
+club and their Handicap Index®, marked where it comes from GHIN®'s trial
+copy. A number that is not seven or eight figures is not sent, and the page
+says so. A number that was found is not asked about again while its answer
+stands on the page, and an answer is shown only for as long as the field
+holds the number it is about. An answer that is about another number than
+the one asked is no answer. A refusal is said in the words of the member's
+own page (19); that a number is not seven or eight figures, and that the
+member has asked too often (the server answers each member so many times an
+hour), in the form's own.
+
+A member who is not shown GHIN® can set their number all the same, as in
+V1; they have no button, and under the field it says only what a number
+looks like.
+
+Once a save has given a member who is shown GHIN® another number, the
+server is asked to read GHIN® for it, as in V1, without the page waiting
+for it. A member who then opens their own page (19) before the server has
+stored what it read is the reason for a second asking there, by that
+page's own rule: two askings for one number, a moment apart. It was left
+so: that page cannot tell that an asking is on its way.
+
+### Where it parts from V1's form
+
+1. **The record is read as far as it can be**, and the form starts from
+   that: a place that holds anything but what it should is an empty field.
+   V1 fills its form with whatever is there.
+2. **A save writes the places the member changed, and no others.** What
+   somebody else changed meanwhile — an admin, the member on another
+   phone — stays as they left it, and so does every place the form does
+   not show. V1 writes the whole public half back at every save, the
+   form's fields over the record as it reads it at that moment.
+3. **Both halves are written at once**, both or neither. V1 writes the
+   private half and then the public one, of which the second can fail
+   alone.
+4. **A name is kept as it is shown**: on one line, a run of spaces in it
+   one space, sixty letters at the most. A username has two letters at the
+   least, of what is kept.
+5. **A username is somebody else's where it reads the same as theirs** —
+   the same words on a line, capitals aside. V1 holds what was typed
+   against what is kept, space for space. And it is held against the
+   others' only where the member changed it: V1 holds it against them at
+   every save, so that a member whose username somebody else has come to
+   share can save nothing until they take another.
+6. **A bank V1's form does not list stays the member's bank** until they
+   choose another. V1's form shows no bank for it, and the next save of
+   anything clears it.
+7. **An IBAN and a club's code are kept only where they would be read back
+   whole**: one line with no sign that is not seen. V1 keeps what was
+   typed.
+8. **A password is refused on the phone where the server would refuse it
+   for its length**, before anything is sent.
+9. **With a new password and other changes**, the password goes first, as
+   in V1 — and where the record then cannot be written, the member is told
+   that the password did change. V1 says only that nothing was saved.
+10. **Nothing is sent from a phone that does not reach the database**: a
+    write made with no connection would be kept and made later, when the
+    member has long been told it failed.
+11. **The server is asked to read GHIN® after a save only where the save
+    changed the member's number to another one.** V1 asks after every save
+    of a member who has a number.
+12. **The SMS switch is on only where the record says yes.** V1 takes
+    anything that is not nothing for a yes.
+13. **The page stays after a save** and says that it was made; V1 goes
+    back to the profile.
+14. **A form with something unsaved asks before it is left.** V1's does
+    not.
+15. **A member who is not shown GHIN® is told what a GHIN® number looks
+    like**, and nothing of what it is used for: for them it is used for
+    nothing yet. V1's line under the field speaks of an index worked out
+    from rounds, which the app never does (`docs/handicap-terms.md`).
+16. **The first switch is called «Push мэдэгдэл»**, as the design has it,
+    and says under it what it is today: V1's «Веб мэдэгдэл», the notices a
+    browser shows. The app itself is sent none yet. Under the second it
+    says that no SMS notice is sent yet, which is so in V1 as well.
+17. **Each mark is written with its symbol where the page first names
+    it**, and bare after that, whatever the page happens to hold.
+18. **The picture and the sixteen emoji of V1's form are not here**: the
+    app shows a member by the letters of their name everywhere.
+
+Kept as V1 has them: the form asks for a username, a first name and a last
+name before it saves anything; the field for the username shows the name
+the member goes by where they have no username; a new username is the
+member's name as well, and the two names written together, first name
+first, their whole name; an account number is its figures; a GHIN® number
+is seven or eight figures, or none; the bank details and the club's code
+go to the private half, an empty field as an empty word; web notices are
+on unless the record says no; a password is four to a hundred and
+twenty-eight letters, and a new one is set by the server before the record
+is written; a username is held against every other record's — its
+username, or its name where it has none; the phone number and the circles
+are shown and not set; who is shown GHIN®.
+
+### Where it parts from the design (20)
+
+- **«Зураг оруулах»** is not built: the app shows no picture of a member
+  anywhere yet — a member is the letters of their name — and V1 keeps its
+  small picture inside the member's record, which is no place for one the
+  size a phone takes. Asked in the plan (Screen decisions, 20).
+- **«Харагдац»** — light or dark — is not built: the app has one set of
+  colours. Asked in the plan.
+- **«Бүртгэл устгах»** is not built: the server has nothing that deletes a
+  member, and what a deletion takes with it — games, scores, bookings — is
+  the owner's to decide. Apple asks an app in which an account can be made
+  to offer its deletion there as well (App Review Guidelines, 5.1.1(v), as
+  read in December 2026); here a member's record is made by an admin and
+  not in the app, so whether that holds for this app is a question for the
+  store submission. Asked in the plan.
+- **Under «Push мэдэгдэл»** the design says what it will carry («Урилга,
+  tee time, тэмцээний дүн, хичээл»); the app says what the switch does
+  today.
+- **The band under the header**, the question on leaving, the page while
+  the record is read and where it could not be, a button that is busy, a
+  number that was not found: the design draws the full form alone.
+- **The button under the field** on a phone narrower than 350 points,
+  where it does not fit beside it.
+- **A member who is not shown GHIN®** has no button and another line under
+  the field; the design draws the member who is.
+
+### An initial is one letter
+
+The square beside a name holds two letters, and one stands before the full
+stop in «Б. Тэмүүлэн» (`src/play/names.ts`, on every screen that names a
+member). A few letters have a capital that is written as two or three —
+«ß» is «SS» — and a name that began with one put three letters in the
+square. An initial is now the first letter of what its capital is written
+as, and every other name reads as it did. It came to light in this step,
+where the member the session holds was handed to Account's card with every
+kind of name.
+
+### What it was tried on (20)
+
+It was driven in a browser with the data layer replaced, never against the
+club's database and never against the server — no record was written, no
+password set, and nothing asked of GHIN®. The stand-in keeps both halves of
+the member's record and everybody's public record, takes the one write and a
+new password as the database and the server would, and answers for GHIN® as
+it is told. Thirteen viewers: the member the design draws; an admin and a
+member with every place of the record set, the one shown GHIN® and the other
+not; a member whose bank V1's form does not list, who goes by a name, has no
+username, and whose whole name is an old one written family name first; a
+record whose every place holds what it should not, its own word for who it
+is among them; the longest of everything a record may hold, in thirteen
+circles; and seven of the members the earlier screens were tried as — one
+with nothing but their names, one with a nickname alone, an admin with a
+GHIN® number and one with none, a woman who is an admin, a member with a
+GHIN® number, and one whose record holds no word where its family name and
+its whole name should stand. The record slow in coming, not coming, refused,
+refused once, not there, with no private half, and changed since the session
+read it. Every answer of the server about a number: a golfer; one with no
+index yet; a plus index from the trial copy; the longest names GHIN® keeps;
+a golfer with no name; nobody; that the member has asked too often, the
+eight other refusals the server has a name for, two it has none for and one
+in a word the app does not know; a connection that fails; an answer that is
+late, one that never comes, one about another number, one that holds what it
+should not, and none. Everybody's usernames read, slow in coming, not there,
+refused and never coming; the server setting the password, slow, refusing in
+each of eight ways, cut off and never answering; the write taken, slow,
+refused, and sent as the connection goes; and the session's reading of the
+member again done, failing, slow and never ending. 163 states a width — 17
+of who is shown what, 8 of the reading of the record, 16 of what a field
+takes, 33 of a number looked up, 34 of what a save does, 31 of what stands
+in its way, 13 of leaving and 11 of the ways in and out — at 390, 360 and
+320 points in both languages: 978 states, 2,334 pictures. The three widths
+agree, state by state, on every word, every address and on what was read,
+written and asked, but for the months under the chart of the member's own
+page (19) — fewer at 320 points, by V1's rule; and the two languages on
+everything but the words. Among them: the form as each of the thirteen is
+shown it — the record whose every place holds what it should not opened with
+those fields empty, and written at the key it is kept at; the longest of
+everything, each field with its whole value, the thirteen circles named —
+the same where the club's list has two circles more, and entries that hold
+what they should not — and the page's end clear of the bottom bar; a reading
+that never comes, with «Мэдээллээ уншиж чадсангүй.» after thirty seconds and
+«Дахин оролдох», which reads again; a record with no private half, opened
+with those places empty and saved; a record changed since the session read
+it, opened as the database has it, where a save writes what the member
+changed on the form and nothing else; a name of sixty letters and not one
+more, and of thirty picture signs; a password of a hundred and thirty
+letters, all of it in the field, and of three hundred, of which the field
+keeps two hundred and fifty-six; an account number typed among letters and
+dashes, in its figures alone, and one of sixty-four figures pasted with a
+space after each, whole; a GHIN® number pasted with a space before it and
+one in its middle, whole, where the phone's own limit of eight had left
+seven figures of it; one with a figure too many, kept as it is, and forty
+figures, of which sixteen stay; each answer about a number on the page, the
+longest name and club a reading keeps each run on to a second line; a number
+that was found not asked about again while its answer stands, and one that
+was not found asked about again; a number of three figures, and no number,
+not sent; each refusal in its words; an asking that never ends, given up
+after forty-five seconds; an answer about another number, shown as none; the
+number changed while the server is asked, where the answer is not shown
+under another number and is there again, with nothing asked, once the number
+is put back; the page left while the server is asked; a member who is not
+shown GHIN®, with no button and nothing asked. Each save wrote the places
+the member changed and no others — a name with the whole name; a username
+with the name the member goes by, once everybody's usernames were read; the
+bank with its account and IBAN; the club's code; the two switches; the
+gender; everything at once, in one write, after the password; two saves one
+after the other; a name with spaces run together inside it; and a change put
+back, which is nothing to save. A password alone wrote nothing, and one of a
+hundred and twenty-eight letters went to the server whole. The server was
+asked to read GHIN® once after a save that gave a member who is shown GHIN®
+another number — typed, looked up first, or pasted with spaces in it — and
+not where the number was taken out, nor for a member who is not shown GHIN®.
+The session's reading of the member again failed, was slow and never ended,
+and the page said «Хадгалагдлаа» each time. What stood in the way was said
+and nothing sent: a username somebody else has — the same but for its
+capitals, or the name another member goes by — and one saved once another
+was chosen; the usernames not read; a password of three letters and one of a
+hundred and twenty-nine; a GHIN® number of three figures, a phone number
+where the GHIN® number goes, and a number with a figure typed twice — each
+refused in words by the button and by the save; an IBAN and a club's code
+with a sign that cannot be kept; no first name, and a username of one letter
+or of spaces. Each refusal of a new password was said in its own words with
+«Юу ч хадгалагдаагүй.», and where the server did not answer, that it is not
+known whether the password was changed. Where the password was set and the
+write refused, the page said so, the password left the form, and the next
+try wrote the record alone. A write that was refused was made at the next
+try; one sent as the connection went was made when it came back; and with no
+connection nothing was sent. Leaving: with nothing changed, straight out;
+with a change, the question — at the arrow, at the browser's back and at the
+tab pressed again — where «Үргэлжлүүлэн засах», or a press beside the
+question, stays and «Хадгалахгүй гарах» leaves; a password typed, or a
+switch moved, is a change; another tab and back keeps the form as it was;
+after a save the way out is free; and while a save is on its way every way
+out is held, until after eight seconds the page says that the network is
+slow and lets go. The ways in and out: Account's row and the arrow back; the
+pencil of the member's own page (19), where a member with another name is
+back on a page that shows it, and an admin with another GHIN® number is back
+on a page that reads their record again and asks the server for the scores
+of the new number — and for its index too, where they are back before the
+save's own asking has been answered: two askings for one number, and nothing
+of the old number shown meanwhile; the address alone; the members' list, the
+home screen's greeting and Account's card with the new name after a save; a
+save after the record was put on hold, which signs the phone out; and the
+form opened a second time, which reads the record a second time. The
+session's own part — the provider the app runs, over a stand-in of the one
+module that reads the phone's identity and the two halves of the record —
+was driven the same way at 390 points, 23 states: one identity told and both
+halves read once; the form reached by its address before any other screen;
+the record whose places hold what they should not, read at its key; a phone
+that is not signed in, with nothing read; an identity told late, with the
+loading screen until then; no record, and a member on hold, each signed out
+once; a first reading that fails, with the sign-in screen and, five seconds
+on, the reading again with no new sign-in; the private half refused once,
+asked for again half a second later, and the member with their phone number
+and their club's code; refused both times, asked for twice and no more, and
+mended by the reading after the next save; refused in another way, asked for
+once; a save's reading of the member again, which brings a changed member
+for a name or the club's code and the same member for a bank account, twice
+for two saves; a save after the record was put on hold or taken away, which
+signs the phone out; a reading again that cannot read, which leaves the
+screens the member they have until the next one; and Account's «Гарах», and
+an identity changed from outside, each followed. Before and after, the
+screens around it — Account with its two sheets, the hub, a game's page, the
+wizard that makes a game and the one that edits it, the step before joining,
+the notices, the lists, the home screen and score entry, at three widths and
+five of them in English; the hub in each set of orders and as four other
+members; Account as an admin with each kind of index, at 390 and 320 points;
+every screen that draws the top bar this form shares — the menu and the
+checkout, coaching's first page and the ranking, each in both languages, the
+member's orders, a coach's page, a program's page and a season's figures,
+and the members' list at 390 and 320 points and in English; and the member's
+own page (19) in every state of its own, at 390 and 320 points and in
+English — were pictured on the build before this step and on the final one,
+2,969 pairs: 2,652 the same; 30 the step's own — the pencil of the member's
+own page, which opens this form now where it opened V1's, in its five states
+at each of those three, as shown and as a whole page; and 287 a run's own:
+164 with nothing but a faint band of the bottom bar at the foot of a
+whole-page picture; 54 with the Account tab's mark in the bar, which comes
+out as one of two drawings a shade apart; 29 with a few pixels at the
+rounded corners of a stand-in picture, a card or the bar's first mark, one
+level off; 10 with a few pixels of the red badge on Account's row of
+notices; 11 with the turning mark of a write on its way caught at another
+angle; and 19 with the members' list, a long one, at another length.
+Thirty-three of those states, some of each kind, were taken three times more
+on each build: each kind came out either way on either build, and in every
+state a picture of the one build was met pixel for pixel on the other. What
+the pages said, read, wrote and opened was the same on both builds in 1,396
+of the 1,412 cases logged; fifteen are the step's own, the pencil's five
+states again, with the form's address where V1's form was opened; and in
+one, three askings sent together were logged in another order, once, on the
+build before, and in the usual order in all six takes more. Lines of the
+four shared files changed on purpose — 399 of them — each made a test fail
+but three, which give the same answers; of 328 in the app's own rules — the
+form's model, the session's part, and the lines of three other files this
+step changed — each did but two, which give the same answers too; and of 91
+in the app's data modules, run by themselves against a stand-in database,
+each did but two, which give the same answers as well. And the rules and the
+model were handed the two halves of the member's record, everybody's public
+record, the club's circles and what the server answers about a number with
+one place after another replaced by what it should not hold — a word, a
+number, a list, nothing, a record of the wrong kind, a name every object
+answers to, a word of a million letters — from five beginnings: an admin
+with everything; a member who is not shown GHIN®, a woman with a name and no
+username, a bank the list has not got and a plus index in the answer; a
+record with nothing in it, no private half and nobody else in the club; a
+record whose private places still stand in its public half, as an older V1
+left it; and a club of five thousand in two hundred circles, the member in
+forty of them — each read as the session and the form read it, the form put
+through fifty-seven edits and a save of each followed to what is read after
+it — and then each of the rules' and the model's functions by itself:
+151,984 readings in the last pass, none stopped, none ran without an end,
+and nothing was found to set right. The script that does this was held to
+account too: of 216 faults planted in the rules and the model, one at a
+time, it noticed 183 in the samples it was run on — the functions by
+themselves and a quarter of four of the beginnings, each in its short form.
+The 33 it let by stop nothing in those samples — a wrong word or a wrong
+figure at the most: 32 of them make a test of the rules or the model fail,
+and the other one changes no answer. Seven things came to light on the way
+and were set right. Four with a test of their own: a line of the members'
+list read a second time is the same line — half a letter is taken off only
+where the reading itself stopped in the middle of one; a word of more than
+sixty-four letters is no GHIN® number, and is not read to find that out; an
+initial is one letter; and the session asks for the private half once more,
+half a second later, where the database refuses it right after a sign-in, as
+V1 does. And three from the pictures and from what the pages said they held:
+a switch that is on has a white knob in a browser too; a GHIN® number pasted
+with a space in it lost its last figure to the field's own limit, and is
+taken whole now; and a new password longer than the server takes was cut to
+one it takes, and is refused in words now — the last two each with a test of
+the model. Still to be seen on a phone, first: the keyboard over the lower
+fields, and the page scrolling under it; a paste into the GHIN® number's
+field and into the password's — whether the phone's own limit takes a pasted
+text as the browser's does; the phone's back and a swipe from the edge, held
+by the question; the bank's sheet; the page with the phone's type set
+larger; what a password manager offers at the new password's field; and what
+a screen reader says of the band and of the line under the GHIN® number. And
+with the real server, by the owner alone: one save of a harmless change, a
+new password, and a GHIN® number looked up.
 ## Account (22)
 
-The «Account» tab. Like the hub, the screen is the app's own. Its first two
-rows lead to screens of the app — the notices and the member's own page;
-the others lead to V1's pages for now (`ACCOUNT_PAGES` in
-`src/account/account-model.ts`).
+The «Account» tab. Like the hub, the screen is the app's own. Its first
+three rows lead to screens of the app — the notices, the member's own page
+and the form for their own details; the admin console alone is V1's still
+(`ACCOUNT_PAGES` in `src/account/account-model.ts`).
 
 - **The member's card**: initials, the name as the app writes it
   («Б. Тэмүүлэн»), and «2026 оноос гишүүн» — the year the member's record
@@ -6925,8 +7458,10 @@ the others lead to V1's pages for now (`ACCOUNT_PAGES` in
   member will find there: «Course Handicap™ · сүүлийн 20 оноо · статистик»
   for a member who is shown GHIN®, «Статистик» for anyone else — the page
   has no handicap for them.
-- **«Тохиргоо»** opens V1's profile form: details, password, bank account,
-  GHIN® number, notification settings.
+- **«Тохиргоо»** opens the form for the member's own details (20) over
+  this screen — see «The member's own details»: their names, a new
+  password, the bank account the others pay them by, the club's code,
+  their GHIN® number and two switches for notices.
 - **«Хэл»** — see «The language» below.
 - **«Удирдлага»**, for an admin only, under «Зөвхөн админд харагдана»: V1's
   admin console, opened in the phone's own browser and not the one inside
@@ -7317,11 +7852,21 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   the real server, and was not tried on a phone.** It was driven in a
   browser with the data layer replaced — a stand-in that keeps the
   member's own record, the two records of GHIN®, the games and who
-  follows whom, answers for the server as it is told, refuses or keeps
-  silent, and stands in for V1's form; what it was tried on, and what a
-  phone still has to show first, is listed at the end of «The member's
-  own page». Neither the club's database nor the server was touched from
-  here, and nothing was asked of GHIN®.
+  follows whom, answers for the server as it is told, and refuses or
+  keeps silent; what it was tried on, and what a phone still has to show
+  first, is listed at the end of «The member's own page». Neither the
+  club's database nor the server was touched from here, and nothing was
+  asked of GHIN®.
+- **The form for the member's own details has written no real record, set
+  no real password and asked nothing of the real server, and was not tried
+  on a phone.** It was driven in a browser with the data layer replaced — a
+  stand-in that keeps both halves of the member's record and everybody's
+  public record, takes the write and the new password as the database and
+  the server would, answers for GHIN® as it is told, and refuses, drops or
+  keeps silent; what it was tried on, and what a phone still has to show
+  first, is listed at the end of «The member's own details». Neither the
+  club's database nor the server was touched from here, and nothing was
+  asked of GHIN®.
 - **Firebase JS SDK, not the native one.** The plan names the native SDK,
   for scoring with no signal. The JS SDK is what runs in Expo Go with no
   developer account, and it holds unsent strokes only while the app is open

@@ -6,7 +6,9 @@
 // which is that list (the plan's «өгөгдөл унших арга»: the database has no
 // index to read it in parts by).
 // The member's own page (19) reads the member's own public record afresh
-// (loadOwnRecord): what they changed a moment ago is to show there.
+// (loadOwnRecord): what they changed a moment ago is to show there. And
+// once they have changed it on the app's own form (20), what is kept here
+// of it is let go of (forgetOwnRecord).
 // Three things here read from the private half too, each for one purpose:
 // loadBookingPeople, for the club's booking; loadCoachPhone, the one number
 // a member is shown: their coach's, when a lesson is too late to cancel in
@@ -88,6 +90,17 @@ export function loadMembersSurely(ids: string[], now = Date.now()): Promise<Reco
 export function loadOwnRecord(memberId: string): Promise<unknown> {
   if (!isAddress(memberId)) return Promise.reject(new Error('no such member'));
   return within(SURE_WAIT_MS, get(ref(db, `users/${memberId}`))).then(snap => (snap.exists() ? snap.val() as unknown : null));
+}
+
+/**
+ * The member has just changed their own record (20 · Тохиргоо): what is
+ * kept here of it — their public record, and the whole list it stands in —
+ * is let go of, so that the next screen that needs either reads it anew
+ * and shows the name they have now.
+ */
+export function forgetOwnRecord(memberId: string) {
+  cache.delete(memberId);
+  directory = null;
 }
 
 const phones = new Map<string, { at: number; phone: unknown }>();

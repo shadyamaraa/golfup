@@ -5,10 +5,11 @@
 // console; and the way out, the app's version and the trademark notice the
 // USGA guide asks for wherever its marks are used.
 //
-// The screen, the notices behind its first row (02, ./notices) and the
-// member's own page behind its second (19, ./profile) are the app's own.
-// The settings are still V1's page, opened over the app, until it is
-// rebuilt (src/account/account-model.ts, ACCOUNT_PAGES).
+// The screen, the notices behind its first row (02, ./notices), the
+// member's own page behind its second (19, ./profile) and the form for
+// their own details behind its third (20, ./settings) are the app's own.
+// The admin console is V1's page, opened in the phone's own browser
+// (src/account/account-model.ts, ACCOUNT_PAGES).
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Constants from 'expo-constants';
@@ -118,7 +119,7 @@ export default function Account() {
             sub={seesHi ? t('profileHandicapDesc', { courseHandicap: MARK.courseHandicap }) : t('profilePlainDesc')}
             onPress={() => router.push('/account/profile')}
           />
-          <NavRow title={t('settings')} sub={t('settingsDesc', { ghin: MARK.ghin })} onPress={() => openV1(ACCOUNT_PAGES.settings)} />
+          <NavRow title={t('settings')} sub={t('settingsDesc', { ghin: MARK.ghin })} onPress={() => router.push('/account/settings')} />
           <NavRow
             role="button" title={t('language')} sub={LANGS.map(l => l.name).join(' · ')} aside={<RowValue text={speaks.short} />}
             label={`${t('language')}: ${speaks.name}`}

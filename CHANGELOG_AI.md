@@ -1,5 +1,159 @@
 # CHANGELOG_AI.md
 
+## 2026-12-11 (V2: the member's own details, 20)
+
+«Тохиргоо» (`/account/settings`, under the Account tab) is the V2 app's own
+now: the form a member sets their own details on — their names and gender, a
+new password, the bank account the others pay them by, the club's code,
+their GHIN® number, which a member who is shown GHIN® can look up before
+they save it, and two switches for notices. Account's row opens it, and so
+does the pencil of the member's own page (19); until now both opened V1's
+form over the app. **«Хадгалах» is REAL**: it writes the member's record —
+`users/{id}` and `userPrivate/{id}` — and with a new password the server
+sets the one the member signs in with; the button that looks a GHIN® number
+up, and a save that gives the member another number, reach the real GHIN®
+service through the real server. The form was built with the data layer
+replaced: no record was written, no password set, and nothing asked of the
+server or of GHIN®. With this step the member every screen is handed is read
+soundly at the one place the app takes them in.
+
+- **`packages/core/src/member-session.js`, new** — the member a phone is
+  signed in as, as far as the app reads them (`soundMember`): each place a
+  screen reads is held to the kind of thing it should hold, a place that
+  holds anything else is as though it were empty, and a place no screen
+  reads is not carried at all; the one the session holds, of the two halves
+  of their record (`sessionMember`), whose id is the key the record is kept
+  at and never what the record says of itself; and whether two readings are
+  the same member (`sameMember`).
+- **`packages/core/src/member-settings.js`, new** — the form's rules, apart
+  from any screen: the record as the form reads it (`soundSettings`), the
+  form as it opens (`settingsForm`), what was typed as it would be kept
+  (`typedSettings`), what stands in the way of a save (`settingsProblem`),
+  what a save changes and the one write that makes it (`settingsChanges`,
+  `settingsWrites`), whether a username is somebody else's
+  (`usernameTaken`), whether GHIN® is asked afterwards (`ghinAskedAfter`),
+  and the steps of saving, in V1's order (`saveSettings`): the connection,
+  the usernames where the member takes another, the server for a new
+  password, the write, then the session's reading of the member again and
+  the server's reading of GHIN®. The head of the file names the twelve rules
+  that are not V1's.
+- **`packages/core/src/ghin-record.js`, `member-list.js`** — what the
+  server answers when it is asked who GHIN® has under a number, as far as a
+  page shows it (`soundGolfer`); a number or a code that is kept whole or
+  not at all (`wholeOf`); and two rules of the members' list are tighter: a
+  line read again is the same line — half a letter is taken off only where
+  the reading itself stopped in the middle of one — and a word of more than
+  sixty-four letters is no GHIN® number, and is not read to find that out.
+- **Tests, in `test:mp`**: `scripts/test-member-session.mjs` (11) and
+  `scripts/test-member-settings.mjs` (24), new, and
+  `scripts/test-ghin-record.mjs` (21), `scripts/test-member-list.mjs` (27):
+  each runs V1's own lines beside the file, and says wherever it parts from
+  V1 on purpose, how. **V1 is not rewired** to either new file and behaves
+  as before.
+- **In the app** (`apps/mobile`): `src/settings/settings-model.ts`, new —
+  what the page shows, what a field takes as it is typed, what the page says
+  where a save did not go ahead, and what came of looking a GHIN® number up,
+  worked out from the data alone; 25 tests. `use-settings.ts`, new — what is
+  read and sent, and when: both halves of the record once, when the form
+  opens; a save by the shared steps; who GHIN® has under the number in the
+  field, when the member asks. `settings-parts.tsx` and
+  `settings-screen.tsx`, new — the fields, the switches, the word in the
+  header that saves, the band under it, the question on leaving, and the
+  screen they stand on. `src/app/(tabs)/account/settings.tsx`, the route.
+  `src/data/settings.ts`, new — the reading of the two halves, of
+  everybody's public record at a save, the one write, and the server setting
+  the member's own password. `src/data/session-watch.ts`, new — the
+  session's work apart from React and from Firebase, with 20 tests: the
+  member read soundly, kept as the phone's identity changes, and read again
+  when a screen asks (`refresh`); `session.ts` and `use-session.tsx` hand it
+  to the screens. `data/ghin.ts`: `askGhinGolfer`; `data/members.ts`:
+  `forgetOwnRecord`; `data/web.ts`: `openV1Form` is gone;
+  `i18n/marks.ts`: the marks of one page (`marksOf`), which the member's own
+  page shares; 47 words in each language.
+- **The session**: every screen is handed the same kind of thing whatever
+  the record holds; a member on hold is not let in, as in V1; where every
+  place reads as it did the screens keep the member they have, and none is
+  drawn again; a reading that fails leaves them the member they have; and
+  the private half is asked for once more, half a second later, where the
+  database refuses it right after a sign-in, as V1 does.
+- **Where the form parts from V1's**, on purpose (`apps/mobile/README.md`,
+  «The member's own details (20)», has the eighteen): the record is read as
+  far as it can be; a save writes the places the member changed and no
+  others, both halves at once; a name is kept as it is shown; a username is
+  somebody else's where it reads the same as theirs, capitals aside, and is
+  held against the others' only where the member changed it; a bank V1's
+  form does not list stays the member's bank; an IBAN and a club's code are
+  kept only where they would be read back whole; a password is refused on
+  the phone where the server would refuse it for its length; where the
+  password was set and the record then could not be written, the member is
+  told so; nothing is sent from a phone that does not reach the database;
+  the server is asked to read GHIN® after a save only where the save changed
+  the member's number; the page stays after a save, and a form with
+  something unsaved asks before it is left.
+- **Not built, of the design**: «Зураг оруулах», «Харагдац» (light or
+  dark) and «Бүртгэл устгах» — asked in `TASKS.md` and in the plan.
+- **Set right on the way**: a line of the members' list read a second time
+  is the same line, a word of more than sixty-four letters is no GHIN®
+  number, an initial is one letter («ß» in capitals is «SS», and an avatar's
+  square held three), and the session asks for the private half once more
+  where the database refuses it right after a sign-in — each with a test; a
+  switch that is on has a white knob in a browser too — seen in the
+  pictures; and, from what the pages said they held: a GHIN® number pasted
+  with a space in it lost its last figure to the field's own limit, and is
+  taken whole now, and a new password longer than the server takes was cut
+  to one it takes and would have been set, and is refused in words now —
+  each a rule of the model's, with a test.
+- **Checked**: `npm run test:mp` (1618 tests) and the app's `npm test`
+  (996), `tsc`, lint, V1's build and the Android bundle. Lines of the four
+  shared files changed on purpose, one at a time: the tests caught 396 of
+  399, and the other three give the same answers; of the app's own rules —
+  the form's model, the session's part and the lines of three other files
+  this step changed — 326 of 328, the other two the same; of the app's data
+  modules, run by themselves against a stand-in database, 89 of 91, the
+  other two the same. Driven in a browser with stand-in data only, never
+  against the club's database or the server, with no record written, no
+  password set and nothing asked of GHIN®: as thirteen viewers, through the
+  record in each way it may come, every answer and refusal of the server
+  about a number and about a password, the usernames, the write and the
+  reading of the member again in each way they may go; 978 states at 390,
+  360 and 320 points wide, in Mongolian and English, 2,334 pictures, the
+  three widths agreeing state by state on every word, every address and on
+  what was read, written and asked — but for the months under the chart of
+  the member's own page (19), fewer at 320 points by V1's rule — and the two
+  languages on all but the words; and the session's own part — the provider
+  the app runs, over a stand-in of the one module that reads the phone's
+  identity and the record — in 23 states of its own. Before and after, 2,969
+  pairs of pictures of the screens around it — Account with its two sheets,
+  the hub in each set of orders and as four other members, a game's page,
+  the two wizards, the step before joining, the notices, the lists, the home
+  screen and score entry, Account as an admin with each kind of index, every
+  screen that draws the top bar this form shares, and the member's own page
+  in every state of its own: 2,652 the same; 30 the step's own — the pencil
+  of the member's own page, which opens this form where it opened V1's; and
+  287 a run's own — 164 with a faint band of the bottom bar at the foot of a
+  whole-page picture, 54 with the Account tab's mark in the bar in the other
+  of its two drawings, 29 with a few pixels at a rounded corner one level
+  off, 10 with a few pixels of the red badge, 11 with the turning mark at
+  another angle and 19 with the members' long list at another length — each
+  kind seen either way on either build when 33 of the states were taken
+  three times more on each. Of the 1,412 cases logged, 1,396 are the same,
+  15 the pencil's, and in one three askings sent together were logged in
+  another order, once, on the build before. And the rules and the model went
+  through the two halves of the member's record, everybody's public record,
+  the club's circles and the server's answers about a number with one place
+  wrong — from five beginnings, then function by function — 151,984 readings
+  in the last pass: none stopped, none ran without an end, and nothing was
+  found to set right; of 216 faults planted in the rules and the model, the
+  script that does this noticed 183 in the samples it was run on, and of the
+  33 it let by — a wrong word or figure at the most — 32 make a test fail
+  and the other one changes no answer.
+- **Not done**: seen on a phone; a real record written, a real password
+  set, or the real server asked; the three parts of the design named above;
+  the questions in `TASKS.md` («V2, the member's own details») — among them
+  whether an account is to be deleted from the app, what the two switches
+  are to do once the app is sent notices of its own, and whether the page
+  should go back after a save, as V1's does.
+
 ## 2026-12-11 (V2: the member's own page, 19)
 
 «Профайл ба гандикап» (`/account/profile`, under the Account tab) is the V2

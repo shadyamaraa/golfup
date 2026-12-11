@@ -209,16 +209,14 @@ Everything is in `docs/course-map.md`.
   (`/club/members`), the club's ranking, with a season's eagles and
   birdies and its figures on the same screen's two other tabs
   (`/club/ranking`, read only), Account, the member's notices
-  (`/account/notices`) and the member's own page with their handicap
-  (`/account/profile`). The other formats' score entry and cards, the
+  (`/account/notices`), the member's own page with their handicap
+  (`/account/profile`) and the form for the member's own details
+  (`/account/settings`). The other formats' score entry and cards, the
   printable cards, what a tournament's page leads to (a flight's sheet to
   print, the results as a sheet to print and a picture), what coaching
   leads on to (a coach's desk, with the form that makes a program), and
-  everything the hub and Account lead to but the menu, the member's
-  orders, coaching, the members' list, the ranking with its statistics,
-  the notices and the member's own page (the form for the member's own
-  details, the admin console) still open V1's page — the table is in
-  `apps/mobile/README.md`.
+  the admin console that Account leads an admin to still open V1's
+  page — the table is in `apps/mobile/README.md`.
 - Who is in a game is one set of rules, `packages/core/src/game-roster.js`:
   a joiner takes the first flight with room, else the end of the waiting
   list; when a player leaves, a free seat goes to whoever has waited
@@ -746,6 +744,41 @@ Everything is in `docs/course-map.md`.
   again, as V1's page does — the one thing on it that reaches the real
   GHIN® service — and neither the club's database nor the server was
   touched while it was built.
+- The member a phone is signed in as, and the form they set their own
+  details on, go in V2 by two files of `packages/core/src`, each apart
+  from any screen. `member-session.js`: the member as far as the app
+  reads them — each place a screen reads held to the kind of thing it
+  should hold, a place that holds anything else as though it were empty,
+  a place no screen reads not carried at all, and the member's id the key
+  the record is kept at, never what the record says of itself. The app
+  takes the member in at one place, its session
+  (`apps/mobile/src/data/session-watch.ts`), and reads them there by this
+  file: when the phone's identity changes, and when a screen asks
+  (`refresh`, after a save of the form) — not while the app runs, so what
+  an admin changes reaches a phone at its next sign-in or start.
+  `member-settings.js`: the form's rules — the record as the form reads
+  it, what was typed as it would be kept, what stands in the way of a
+  save, what a save changes and the one write that makes it, whether a
+  username is somebody else's, and the steps of saving in V1's order —
+  which V1's page carries inline (`src/app.js`: `profileFormInner`,
+  `wireProfileForm`, `setPasswordFor`; `src/store.js`: `adminUpdateUser`,
+  `saveUser`, `writeMember`, `setMemberPassword`). V1's form still runs
+  on its own lines, and V1 keeps the record as it stands for its session:
+  change one, change the other — `scripts/test-member-session.mjs` and
+  `scripts/test-member-settings.mjs` run V1's lines beside each file. V2
+  parts from V1 on purpose where the heads of the files say
+  (`apps/mobile/README.md`, «The member's own details (20)», has them
+  with the screen's own): a save writes the places the member changed and
+  no others, both halves of the record at once; a name is kept as it is
+  shown; a username is somebody else's where it reads the same, capitals
+  aside, and is held against the others' only where the member changed
+  it; nothing is sent from a phone that does not reach the database; and
+  the server is asked to read GHIN® after a save only where the member's
+  number is another one. **A save is REAL**: it writes `users/{id}` and
+  `userPrivate/{id}`, with a new password the server sets the one the
+  member signs in with, and looking a GHIN® number up reaches the real
+  GHIN® service through the server — neither the club's database nor the
+  server was touched while it was built.
 - A member's food orders in V2 go by
   `packages/core/src/member-orders.js`: whose an order is and the order
   they come in, an order as far as it can be read, where it stands and

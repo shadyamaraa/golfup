@@ -34,6 +34,22 @@ export const TERM = {
 } as const;
 
 /**
+ * The marks of one page: each is written in full, with its symbol, where
+ * the page first names it, and bare after that (docs/handicap-terms.md,
+ * rule 1). A page is put together from its top down, so the first asking
+ * for a mark is its first mention.
+ */
+export function marksOf() {
+  const named = new Set<string>();
+  return (name: keyof typeof TERM): string => {
+    if (named.has(name)) return TERM[name];
+    named.add(name);
+    return MARK[name];
+  };
+}
+export type Marks = ReturnType<typeof marksOf>;
+
+/**
  * A Handicap Index as the guide writes it: one decimal place, '+' when better than scratch.
  * An index the Handicap Committee has set is written by GHIN with a letter after it («12.3M»):
  * the letter stays where GHIN put it.

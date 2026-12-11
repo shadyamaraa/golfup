@@ -1,6 +1,6 @@
 // What the member's own page (19) reads, and when:
 //   · the member's own record, afresh, each time the page comes in front —
-//     and again when they come back from V1's form, where it is changed;
+//     so also when they come back from the form where it is changed (20);
 //   · for a member who is shown GHIN®: the two records the server keeps of
 //     what GHIN® said, each time the page comes in front, once the member's
 //     own record has answered; and where one is a day old or not there, the
@@ -92,8 +92,9 @@ export function useProfile(member: Member | null): {
 
   const again = useCallback(() => setRun(r => r + 1), []);
 
-  // The member's own record, each time the page comes in front; and when the app comes back in front of the phone with
-  // the page open — the member may have changed it on V1's form, which opens over the app or in the phone's browser.
+  // The member's own record, each time the page comes in front — the form for their own details (20) opens over this
+  // page, and what it changed shows when they come back; and when the app comes back in front of the phone with the
+  // page open — the member may have changed it in V1 meanwhile.
   useFocusEffect(useCallback(() => {
     if (!memberId) return undefined;
     // Every run reads it again, whatever the run before it read.

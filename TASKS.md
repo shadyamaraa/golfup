@@ -98,10 +98,12 @@
 - [ ] V2, the club hub and Account — for the owner to decide (2026-12-07;
       see `apps/mobile/README.md`, «The club hub», «Account», «The
       language»):
-      - **Account's rows open V1's pages for now**: the profile and its
-        form. Each becomes a screen of the app when it is rebuilt.
-        Every row of the hub opens a screen of the app since
-        2026-12-10.
+      - **Account's rows open the app's own screens** since
+        2026-12-11 — the member's own page (19) and the form for their
+        own details (20): see the entries «V2, the member's own page»
+        and «V2, the member's own details» below. The admin's row
+        alone still opens V1's page. Every row of the hub opens a
+        screen of the app since 2026-12-10.
       - «Чансаа ба статистик» opens the app's own ranking (18) since
         2026-12-10: see the entry «V2, the ranking» below. That
         screen's two other tabs are the app's own too since the same
@@ -1496,12 +1498,10 @@
         the switch.
       - **Home's Handicap Index® block does not lead here.** Should a
         press on it open this page?
-      - **The pencil opens V1's form** for the member's own details,
-        and so does Account's «Тохиргоо» row, until the app has its own
-        form (20, the next screen). What was changed there shows on the
-        page when the member is back — at once where the phone tells
-        that the form was closed, else when the app comes back in
-        front.
+      - **The pencil opens the form for the member's own details**,
+        the app's own since 20 (the next entry); until then it opened
+        V1's form over the app. What was changed there shows on the
+        page when the member is back on it.
       - **The app's own words, to read through**: what the index card
         says while GHIN® is read and when it could not be («GHIN® ·
         уншиж байна…», the four refusals), the line over the scores
@@ -1511,10 +1511,91 @@
         captions of «Статистик», and what a screen reader is told of
         the chart and of a score's row.
       - **On a real phone, still to see: everything.** First: a finger
-        on the chart; V1's form opened and closed, and the page read
-        again after it, on both kinds of phone; the page on a narrow
-        phone and with large type; the page for a member who is not an
-        admin.
+        on the chart; the form opened from the pencil and left, and
+        the page read again after it, on both kinds of phone; the page
+        on a narrow phone and with large type; the page for a member
+        who is not an admin.
+- [ ] V2, the member's own details — for the owner to decide (2026-12-11;
+      see `apps/mobile/README.md`, «The member's own details (20)»).
+      «Тохиргоо», under the Account tab: the form a member sets their own
+      details on, which was V1's form opened over the app until this
+      step. «Хадгалах» writes the member's real record, and with a new
+      password the server sets the one they sign in with; it was built
+      with the data layer replaced, never against the club's database or
+      the server.
+      - **«Бүртгэл устгах» is not built.** The server has nothing that
+        deletes a member, and what a deletion takes with it — the
+        member's games, scores and bookings — is to be decided first.
+        Apple asks an app in which an account can be made to offer its
+        deletion in the app as well (App Review Guidelines, 5.1.1(v):
+        https://developer.apple.com/app-store/review/guidelines/#5.1.1v,
+        as read in December 2026). Here a member's record is made by an
+        admin and not in the app, so whether that holds for this app is
+        a question for the store submission. Is it to be built, and
+        what should it delete?
+      - **«Зураг оруулах» is not built.** The app shows no picture of a
+        member anywhere yet — a member is the letters of their name —
+        and V1 keeps its small picture inside the member's record,
+        which is no place for one the size a phone takes. Is a picture
+        wanted for the first release, and where would it be kept? V1's
+        sixteen emoji are left out as well: for good?
+      - **«Харагдац» — light or dark — is not built**: the app has one
+        set of colours. Is a dark one wanted?
+      - **The first switch is called «Push мэдэгдэл»**, as the design
+        has it, and sets what V1 calls «Веб мэдэгдэл»: the notices a
+        browser shows. The app itself is sent no notice yet, and the
+        page says so under the switch. Keep the design's title until
+        the app is sent its own, or use V1's?
+      - **The «SMS мэдэгдэл» switch stays**, as in V1, and says under it
+        that no SMS notice is sent yet: nothing on the server reads the
+        choice today. Keep it, or leave it out until there is one?
+      - **The page stays after a save** and says «Хадгалагдлаа»; V1's
+        goes back to the profile. As it should be?
+      - **A form with something unsaved asks before it is left**:
+        «Үргэлжлүүлэн засах» or «Хадгалахгүй гарах». V1's does not ask.
+      - **A save writes the places the member changed, and no others**,
+        so that what an admin changed meanwhile stays as they left it.
+        V1 writes the whole public half back at every save. As it
+        should be?
+      - **What an admin changes in a member's record reaches the phone
+        at the next sign-in or start of the app**, as before this step:
+        the app reads the member when the phone's identity changes and
+        after a save of this form, and not while it runs. Should it
+        read the member again each time the app comes back in front?
+      - **A username is somebody else's where it reads the same,
+        capitals aside** — «Bat» and «bat» are one — and it is held
+        against the others' only where the member changed it. V1 holds
+        what was typed against what is kept letter for letter, and at
+        every save. As it should be?
+      - **A bank V1's list has not got stays the member's bank** until
+        they choose another; V1's form clears it at the next save of
+        anything. As it should be?
+      - **A member who is not shown GHIN® can set their number**, as in
+        V1, and is told only what a number looks like («7–8 оронтой
+        тоо.»); they have no button to look it up. Or should the field
+        wait until the switch is opened to members?
+      - **Where the database refuses a save, the page advises signing
+        out and in again by SMS**, in V1's words. Still the advice to
+        give?
+      - **A switch that is off is a light grey** (the grey of a field's
+        edge); the design draws a darker one. Which?
+      - **The app's own words, to read through**: «заавал бөглөнө»,
+        «4–128 тэмдэгт», «{ghin} дугаар шалгах», «Шалгаж байна…», the
+        lines under the GHIN® field and under the two switches, what
+        the band says where a save did not go ahead («Хэрэглэгчийн нэр
+        (2-оос доошгүй тэмдэгт), нэр, овгоо бүрэн оруулна уу.», «Энэ
+        хэрэглэгчийн нэрийг өөр гишүүн ашиглаж байна. Өөр нэр сонгоно
+        уу.», «Хэрэглэгчийн нэр давхцаж буй эсэхийг шалгаж чадсангүй.
+        Дахин оролдоно уу.», «Сервер хариу өгсөнгүй: нууц үг солигдсон
+        эсэх тодорхойгүй, бусад зүйл хадгалагдаагүй. Дахин оролдоно
+        уу.», and the rest), and the question on leaving
+        («Өөрчлөлт хадгалагдаагүй байна», «Гарвал энд хийсэн өөрчлөлт
+        хадгалагдахгүй.»).
+      - **On a real phone, still to see: everything.** First: the
+        keyboard over the lower fields; the phone's back and the swipe
+        from the edge with something unsaved; what a password manager
+        offers at the password field; the two switches; the page on a
+        narrow phone and with large type.
 - [ ] V2: the pages on games and the notices still take a record as they
       find it (2026-12-08). A tournament is read soundly where the app
       takes it in (`apps/mobile/README.md`, «How a tournament is read»):

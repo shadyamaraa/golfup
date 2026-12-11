@@ -3,16 +3,15 @@
 // Handicap Index® when GHIN® gives one.
 //
 // The notices behind the screen's first row are the app's own (02,
-// src/notices), and so is the member's own page behind its second (19,
-// src/profile). The settings — the form for the member's own details —
-// and the admin console are still V1's pages (ACCOUNT_PAGES); the form
-// becomes a screen of the app when it is rebuilt.
+// src/notices), and so are the member's own page behind its second (19,
+// src/profile) and the form for the member's own details behind its third
+// (20, src/settings). The admin console is still V1's page (ACCOUNT_PAGES):
+// it belongs in a browser.
 import { handicapBlock, seesHandicapIndex } from '../home/home-model.ts';
 import { initials, shortName } from '../play/names.ts';
 
-/** V1's page for each part that is not the app's own yet. The member's own page (19) opens `settings` from its pencil too. */
+/** V1's page for the one part that is not the app's own. */
 export const ACCOUNT_PAGES = {
-  settings: '/profile/edit',
   admin: '/admin',
 } as const;
 

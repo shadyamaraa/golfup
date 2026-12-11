@@ -9,7 +9,7 @@
 // What is shown is V1's profile (src/app.js: renderProfile) by the rules
 // both follow, laid out as the design draws it; where the page parts from
 // V1 is listed in profile-model.ts and in the README. The pencil opens
-// V1's form for the member's own details, until the app has its own (20).
+// the form for the member's own details (20, src/settings).
 //
 // Nothing here is written. The records are read from the database; where
 // what the server keeps of GHIN® is a day old or not there, the server is
@@ -17,9 +17,7 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ACCOUNT_PAGES } from '../account/account-model';
 import { useSession } from '../data/use-session';
-import { openV1Form } from '../data/web';
 import { TopBar } from '../food/food-parts';
 import { getLang, t } from '../i18n';
 import { color } from '../theme/tokens';
@@ -47,15 +45,15 @@ export default function ProfileScreen() {
   );
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/account'));
-  // V1's form, over the app. Where the phone tells when it was closed, everything is read again then; where it does
-  // not, the page reads again when the app comes back in front (use-profile.ts).
-  const edit = () => { openV1Form(ACCOUNT_PAGES.settings).then((closed) => { if (closed) again(); }, () => {}); };
+  // The form for the member's own details, over this page. What it changed is read when the member comes back: the
+  // page reads the member's record again each time it comes in front (use-profile.ts).
+  const edit = () => router.push('/account/settings');
 
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
       <TopBar
         title={t('profileHandicap')} onBack={back}
-        aside={<IconButton label={t('pfEdit')} accessibilityHint={t('opensInBrowser')} onPress={edit}><EditIcon color={color.white} /></IconButton>}
+        aside={<IconButton label={t('pfEdit')} onPress={edit}><EditIcon color={color.white} /></IconButton>}
       />
       <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR }}>
         <MemberCard card={page.card} />
