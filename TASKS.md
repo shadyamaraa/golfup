@@ -1727,20 +1727,26 @@
         reading below). As it should be?
       - **On a real phone, still to see**: a team's two names in the
         card's narrow column, the reading under the card.
-- [ ] V2: the pages on games and the notices still take a record as they
-      find it (2026-12-08). A tournament is read soundly where the app
-      takes it in (`apps/mobile/README.md`, «How a tournament is read»):
-      the tournaments list, a tournament's page, its flights and the Match
-      Center are handed a copy in which each place holds what it should, or
-      is not there, and nothing is read without an end. The pages on games
-      — the games list and a game's page, score entry and the scorecard —
-      and the notices stand on V1's rules as those are, and those trust the
-      record, as V1's own pages do: a record mended by hand can stop one of
-      them. The same pass is owed to each: the copy where its data module
-      takes the record in, a tidy of the places its rules read, a test for
-      it, and the rules handed records with one place after another
-      replaced by something it should not hold. Whether V1's pages get the
-      same is the owner's to decide.
+- [ ] V2: the notices still take a record as they find it (2026-12-08).
+      A tournament is read soundly where the app takes it in
+      (`apps/mobile/README.md`, «How a tournament is read»), and since
+      2026-12-11 a game too («How a game is read»): the screens are handed
+      a copy in which each place holds what it should, or is not there,
+      and nothing is read without an end. The notices stand on V1's rules
+      as those are, and those trust the record, as V1's own pages do: a
+      record mended by hand can stop the page. The same pass is owed to
+      them: the copy where the data module takes the record in, a tidy of
+      the places its rules read, a test for it, and the rules handed
+      records with one place after another replaced by something it should
+      not hold. Whether V1's pages get the same is the owner's to decide.
+- [ ] V2, how a game is read — for the owner to decide (2026-12-11; see
+      `apps/mobile/README.md`, «How a game is read»). Two choices of mine:
+      - **A stroke in figures** («5») is read as the number 5, where V1
+        takes it as the record has it. Keep?
+      - **A change works on the game read soundly**: joining, leaving, an
+        edit write back the flights as read, so a seat with no id in it
+        drops out of the record at the next change to the flights.
+        Keep?
 - [ ] V2, the bottom bar — for the owner to look at (2026-12-08; see
       `apps/mobile/README.md`, «The bottom bar»). Built: the design's bar
       — a cup in its top edge under the place the member is in, a golf

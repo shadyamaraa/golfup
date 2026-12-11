@@ -1,5 +1,26 @@
 # CHANGELOG_AI.md
 
+## 2026-12-11 (V2: a game read soundly)
+
+The V2 app reads every game the way it reads a tournament: a copy in which
+each place the rules of a game read holds what it should, or is not there.
+
+- **`packages/core/src/game-record.js`** (`soundGame`) — the copy
+  (`sound-copy.js`) with a game's places held to their kind: the cards and
+  the team balls (a stroke in figures read as its number), the flights and
+  the waiting list, the order of play and the holes set by hand, the
+  handicaps, the tee, and what the club says of the booking. The log of
+  who entered what is left out.
+- **`apps/mobile/src/data/game-read.ts`** (`gameOf`, `gamesOf`) — a game
+  known by its key; no own id, or deleted, is no game. **`games.ts`** reads
+  through it everywhere, and a change (joining, leaving, the organiser's
+  hand, the invited, an edit, a delete) is worked out on the sound reading
+  and hands back the game as saved, read the same way.
+- Docs: `apps/mobile/README.md` «How a game is read»; `PROJECT_NOTES.md`;
+  `TASKS.md` (the notices' pass still owed; two choices for the owner).
+- Tests: `scripts/test-game-record.mjs` (root, 1633 in all), `test/game-read.test.ts`
+  (app, 1056 in all).
+
 ## 2026-12-11 (V2: other formats' cards, 12b)
 
 The V2 app's Scorecard draws a game of every format now, as V1's printed

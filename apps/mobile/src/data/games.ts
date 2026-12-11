@@ -3,7 +3,9 @@
 // own fields and its deletion written on the database's own copy of it.
 import { get, onValue, push, ref, runTransaction, update } from 'firebase/database';
 import { ensureArray } from '@ubgolf/core/game-time';
+import { soundGame } from '@ubgolf/core/game-record';
 import { db } from './firebase';
+import { gameOf, gamesOf } from './game-read.ts';
 
 export type Player = { id?: string; name?: string; joinedAt?: number; paymentMethod?: string };
 /** Who is in a game: its flights, and those waiting for a seat. */
@@ -68,46 +70,40 @@ export type BookingQuote = {
   at?: number;                        // when the club was asked
 };
 
+/** Every game, live, each read soundly (game-read.ts): no deleted one, nothing that is no game. */
 export function onGames(cb: (games: Game[]) => void) {
-  return onValue(ref(db, 'games'), (snap) => {
-    const data = snap.val() || {};
-    cb((Object.values(data) as Game[]).filter(g => g && g.status !== 'deleted'));
-  });
+  return onValue(ref(db, 'games'), (snap) => cb(gamesOf(snap.val())));
 }
 
 /** One game, live. `null`: there is no such game, or it was deleted. */
 export function onGame(id: string, cb: (game: Game | null) => void) {
-  return onValue(ref(db, `games/${id}`), (snap) => {
-    const g = snap.val() as Game | null;
-    cb(g && g.status !== 'deleted' ? g : null);
-  });
+  return onValue(ref(db, `games/${id}`), (snap) => cb(gameOf(id, snap.val())));
 }
 
 /** Every game, read once: what a new game's time is checked against (V1: store.loadAllGames). */
 export async function loadGamesOnce(): Promise<Game[]> {
-  const snap = await get(ref(db, 'games'));
-  return snap.exists() ? (Object.values(snap.val() as object) as Game[]).filter(g => g && g.status !== 'deleted') : [];
+  return gamesOf((await get(ref(db, 'games'))).val());
 }
 
 /** One game as the database has it now. `null`: there is no such game, or it was deleted. */
 export async function loadGame(id: string): Promise<Game | null> {
-  const g = (await get(ref(db, `games/${id}`))).val() as Game | null;
-  return g && g.status !== 'deleted' ? g : null;
+  return gameOf(id, (await get(ref(db, `games/${id}`))).val());
 }
 
 /**
  * Change who is in a game — on the database's own copy of it, all or nothing.
  *
- * `change` is handed the game as the database holds it and answers with the
- * new flights and waiting list, or null to leave the game alone. The
+ * `change` is handed the game as the database holds it, read soundly
+ * (game-read.ts), and answers with the new flights and waiting list, or null
+ * to leave the game alone; a deleted game is left alone without asking. The
  * database may ask it more than once: if anything in the game changes while
  * the answer is on its way — another member joining, a stroke entered — the
  * change is worked out again on the new game, so nobody's place and nobody's
  * score is written over. V1 writes back the roster its page last saw
  * (store.saveGame), which is how two members joining at once can lose one.
  *
- * Resolves with the game as saved, or null when nothing was written: there
- * is no such game, or `change` left it alone. It rejects when the database
+ * Resolves with the game as saved, read soundly, or null when nothing was
+ * written: there is no such game, or `change` left it alone. It rejects when the database
  * refuses. With no connection it does neither: the change waits, and is made
  * when the connection is back — so the one asking checks for a connection
  * first (data/connection.ts), and nothing here gives up after a time.
@@ -120,12 +116,12 @@ export async function loadGame(id: string): Promise<Game | null> {
 export async function changeRoster(gameId: string, change: (game: Game) => Roster | null): Promise<Game | null> {
   const result = await runTransaction(ref(db, `games/${gameId}`), (cur: Game | null) => {
     if (cur === null || cur === undefined) return cur;       // not read yet, or no such game: the database says which
-    const next = change(cur);
-    if (!next) return undefined;                             // refused: nothing is written
+    const game = gameOf(gameId, cur);
+    const next = game && change(game);
+    if (!next) return undefined;                             // deleted, or refused: nothing is written
     return { ...cur, groups: next.groups, waitingList: next.waitingList };
   }, { applyLocally: false });
-  const saved = result.snapshot.val() as Game | null;
-  return result.committed && saved ? saved : null;
+  return result.committed ? gameOf(gameId, result.snapshot.val()) : null;
 }
 
 /**
@@ -140,12 +136,12 @@ export async function changeRoster(gameId: string, change: (game: Game) => Roste
 export async function changeInvited(gameId: string, change: (game: Game) => string[] | null): Promise<Game | null> {
   const result = await runTransaction(ref(db, `games/${gameId}`), (cur: Game | null) => {
     if (cur === null || cur === undefined) return cur;       // not read yet, or no such game: the database says which
-    const next = change(cur);
-    if (!next) return undefined;                             // refused, or nobody new: nothing is written
+    const game = gameOf(gameId, cur);
+    const next = game && change(game);
+    if (!next) return undefined;                             // deleted, refused, or nobody new: nothing is written
     return { ...cur, invitedIds: next };
   }, { applyLocally: false });
-  const saved = result.snapshot.val() as Game | null;
-  return result.committed && saved ? saved : null;
+  return result.committed ? gameOf(gameId, result.snapshot.val()) : null;
 }
 
 /**
@@ -163,12 +159,12 @@ export async function changeInvited(gameId: string, change: (game: Game) => stri
 export async function changeGame(gameId: string, change: (game: Game) => Record<string, unknown> | null): Promise<Game | null> {
   const result = await runTransaction(ref(db, `games/${gameId}`), (cur: Game | null) => {
     if (cur === null || cur === undefined) return cur;       // not read yet, or no such game: the database says which
-    const fields = change(cur);
-    if (!fields) return undefined;                           // refused, or nothing to change: nothing is written
+    const game = gameOf(gameId, cur);
+    const fields = game && change(game);
+    if (!fields) return undefined;                           // deleted, refused, or nothing to change: nothing is written
     return { ...cur, ...fields };
   }, { applyLocally: false });
-  const saved = result.snapshot.val() as Game | null;
-  return result.committed && saved ? saved : null;
+  return result.committed ? gameOf(gameId, result.snapshot.val()) : null;
 }
 
 /**
@@ -178,7 +174,8 @@ export async function changeGame(gameId: string, change: (game: Game) => Record<
  * there and not deleted already. V1 writes the mark whatever is there.
  * The time is when the mark is written, as in V1's store, and not when the
  * delete was asked: the club may have been waited for in between.
- * Resolves with the record as saved, or null when there was nothing to mark.
+ * Resolves with the record as saved, read soundly, or null when there was
+ * nothing to mark.
  * It rejects when the database refuses; with no connection it waits, as
  * `changeRoster` does.
  *
@@ -190,8 +187,8 @@ export async function markDeleted(gameId: string): Promise<Game | null> {
     if (cur.status === 'deleted') return undefined;          // deleted already: nothing is written
     return { ...cur, status: 'deleted', deletedAt: Date.now() };
   }, { applyLocally: false });
-  const saved = result.snapshot.val() as Game | null;
-  return result.committed && saved ? saved : null;
+  const saved = result.committed ? soundGame(result.snapshot.val()) as Game | null : null;
+  return saved ? { ...saved, id: gameId } : null;
 }
 
 /**
