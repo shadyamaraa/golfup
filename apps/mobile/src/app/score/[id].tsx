@@ -2,10 +2,11 @@
 // top to bottom (screen decisions, 09): the navy head — the course and the
 // flight, the hole with its par and stroke index between the arrows to the
 // holes either side, and the hole's map, flat and as terrain, where the
-// course has one; a row a player, with the stepper; the strip of holes, the
-// line that says the strokes are saved, and ending the round for whoever
-// may; and, held at the bottom edge, the card, the next hole and the game's
-// standing. The screen stands over the tabs, with no bottom bar.
+// course has one; a row a player, with the stepper; the flight's card, nine
+// holes a page as V1's scorer has it (src/score/flight-card); the line that
+// says the strokes are saved, and ending the round for whoever may; and,
+// held at the bottom edge, the card, the next hole and the game's standing.
+// The screen stands over the tabs, with no bottom bar.
 //
 // What is entered here is real: a tap writes that hole to the game at once,
 // where V1's scorer and boards read it (src/data/scores), by the rules V1's
@@ -33,11 +34,13 @@ import {
 } from '../../data/scores';
 import { useSession } from '../../data/use-session';
 import { openWeb } from '../../data/web';
-import { t } from '../../i18n';
-import { cardMemberIds } from '../../play/scorecard-model';
+import { getLang, t } from '../../i18n';
+import { markScaleFor } from '../../play/card-grid';
+import { cardMemberIds, scorecard } from '../../play/scorecard-model';
 import { formatPanel, handSetWrite, swapWrite, type HandChoice } from '../../score/format-model';
 import { FormatPanelView, HandSheet } from '../../score/format-panels';
-import { BoardStrip, EdgeStrip, HoleStrip, PlayerRow, SaveLine, SaveNote, rowFit } from '../../score/parts';
+import { FlightCard } from '../../score/flight-card';
+import { BoardStrip, EdgeStrip, PlayerRow, SaveLine, SaveNote, rowFit } from '../../score/parts';
 import { canSetHcp, rowNames, saveState, scoreEntry, tapScore, tapTeamScore } from '../../score/score-model';
 import { HcpSheet, HolesSheet, TeamHcpSheet } from '../../score/sheets';
 import { color, font, radius, touch } from '../../theme/tokens';
@@ -110,6 +113,13 @@ export default function ScoreScreen() {
     const names = rowNames(entry.rows);
     return formatPanel(game, { viewer: member, flight: entry.flight, nameOf: id => names.get(id) ?? '—', t });
   }, [game, entry, member]);
+
+  // The flight's card under the rows: the Scorecard's own tables, the flight on the screen.
+  const lang = getLang();
+  const card = useMemo(
+    () => (game && entry && member && !entry.refusal ? scorecard(game, { viewer: member, members, flight: entry.flight, t, lang }) : null),
+    [game, entry, member, members, lang],
+  );
 
   // The screen opens on the first hole the flight has not finished, and from
   // then on stays where the member is: it never steps on by itself. V1's
@@ -280,18 +290,18 @@ export default function ScoreScreen() {
           <PlayerRow key={row.id} row={row} fit={fit} onStep={dir => step(row.id, dir)} onHcp={() => setOver({ kind: 'hcp', playerId: row.id })} />
         )))}
 
+        {/* The flight's card, nine holes a page, as V1's scorer has it (the owner's choice, 2026.12.13). */}
+        {card ? (
+          <View style={s.cardGap}>
+            <FlightCard
+              tables={card.tables} hole={entry.hole} current={entry.strip[entry.hole - 1]?.label ?? entry.hole}
+              markScale={markScaleFor(width)} onPick={() => setOver({ kind: 'holes' })}
+            />
+          </View>
+        ) : null}
         <View style={s.holes}>
-          <Pressable
-            accessibilityRole="button" accessibilityLabel={`${t('holesTitle')}: ${t('pickHole')}`} onPress={() => setOver({ kind: 'holes' })}
-            style={({ pressed }) => [{ gap: 10 }, pressed && { opacity: 0.7 }]}
-          >
-            <View style={s.holesHead}>
-              <Text style={s.h2}>{t('holesTitle')}</Text>
-              {entry.finished ? <Tag label={t('tagFinished')} tone="navy" /> : null}
-            </View>
-            <HoleStrip cells={entry.strip} />
-          </Pressable>
           <View style={s.saveRow}>
+            {entry.finished ? <Tag label={t('tagFinished')} tone="navy" /> : null}
             <SaveLine state={state} />
             {entry.canFinish ? (
               // With no connection the round is neither ended nor opened again: everyone in the game reads that at once, or not at all.
@@ -407,9 +417,8 @@ const s = StyleSheet.create({
   mapLabel: { fontFamily: font.textSemi, fontSize: 12, letterSpacing: 0.72, color: color.onNavyMuted, marginRight: 4 },
   mapBtn: { height: touch, minWidth: 56, borderRadius: radius.button, borderWidth: 1, borderColor: color.onNavyLine, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
   mapBtnText: { fontFamily: font.textBold, fontSize: 14, letterSpacing: 0.56, color: color.white },
-  holes: { marginTop: 8, backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, gap: 10 },
-  holesHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  h2: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
+  cardGap: { marginTop: 8 },
+  holes: { backgroundColor: color.tile, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingVertical: 6 },
   saveRow: { minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: 8 },
   finish: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6 },
   finishText: { fontFamily: font.textSemi, fontSize: 13, color: color.ink },

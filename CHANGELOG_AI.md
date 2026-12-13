@@ -1,5 +1,16 @@
 # CHANGELOG_AI.md
 
+## 2026-12-13 (V2: the flight's card under score entry)
+
+- **`apps/mobile/src/score/flight-card.tsx`** (new) — the flight's card
+  under the rows of score entry (09), nine holes a page with «‹ · · ›»
+  between the nines, the hole on the screen underlined, as V1's scorer
+  lays it out; it draws the Scorecard's own table (`play/card-grid`).
+  Pressing it opens the holes to step to, as the strip did.
+- **`apps/mobile/src/app/score/[id].tsx`** — the strip of holes gives way
+  to that card (the owner's choice).
+- Docs: `apps/mobile/README.md` (09).
+
 ## 2026-12-11 (V2: a tournament's names read as names)
 
 - **`packages/core/src/record-kinds.js`** — `MOST_NAME_LETTERS` (200) and

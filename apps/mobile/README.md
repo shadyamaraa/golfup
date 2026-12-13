@@ -177,8 +177,9 @@ a tournament is read»).
 - 09 · Оноо оруулах (`/score/[id]`): a flight's strokes in a game of any
   format, a hole at a time — «−», the strokes, «+» for each player (in a
   scramble or a foursome, for each team's one ball), the
-  handicap each plays the game off, the strip of holes, the hole's map, the
-  game's standing, and ending the round; in the six other formats their
+  handicap each plays the game off, the flight's card under the rows
+  (nine holes a page, as V1's scorer has it: the owner's choice of
+  2026-12-13), the hole's map, the game's standing, and ending the round; in the six other formats their
   own reading of the strokes under the rows, a match's hole set by hand
   and the flight's split into matches changed. **What it writes is real**
   — see «Score entry» and «Other formats' score entry» below.
