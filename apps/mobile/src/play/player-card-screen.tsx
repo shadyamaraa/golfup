@@ -20,8 +20,8 @@
 // rules V1's own card stands on (@ubgolf/core/tournament-card). The same page
 // is a team's that plays one ball, and a Four-Ball pair's — its better ball.
 // «Оноо оруулах» opens score entry (10: src/score/tournament-score-screen.tsx).
-// The sheet to print is still V1's page: it opens on V1's site, in the
-// browser inside the app.
+// «Хэвлэх / PDF» prints the card's flight as the flight's own page does
+// (src/play/card-print: flightSheet); in a browser it opens V1's sheet.
 //
 // The words are the language's the app was opened in: a change of language
 // builds every screen anew (src/app/_layout.tsx).
@@ -30,17 +30,19 @@ import { Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensio
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../data/use-session';
-import { V1_URL, openV1 } from '../data/web';
-import { t } from '../i18n';
+import { V1_URL } from '../data/web';
+import { getLang, t } from '../i18n';
 import { color, font, radius, touch } from '../theme/tokens';
 import { BackIcon, ChevronRightIcon, ShareIcon } from '../ui/icons';
 import { Button, IconButton, T, Tile } from '../ui/kit';
 import { NavRow } from '../ui/rows';
+import { Overlay } from '../ui/sheet';
 import { UNDER_BAR } from '../ui/tab-bar-model';
 import { useSlow } from '../ui/use-slow';
 import { useStill } from '../ui/use-still';
 import { Legend, Mark, PAD_X, markScaleOf } from './card-grid';
-import { flightOver, type FlightRoute } from './flights-model';
+import { flightSheet } from './card-print';
+import { flightOver, flightPage, type FlightRoute } from './flights-model';
 import {
   cardShare, cardStats, playerCard,
   type CardNine, type CardStats, type MemberRow, type PlayerCard, type RoundChoice, type SumCell,
@@ -48,6 +50,7 @@ import {
 import { You } from './tournament-list';
 import { cardAsk, cardOver, type CardRoute, type ScoreRoute } from './tournament-model';
 import type { Tone } from './tournaments-model';
+import { usePaper } from './use-paper';
 import { useTournament } from './use-tournament';
 
 type Ask = NonNullable<ReturnType<typeof cardAsk>>;
@@ -65,7 +68,6 @@ const inkOf = (tone: Tone): ColorValue => (tone === 'under' ? color.red : tone =
 // A figure beside a larger one is the quieter of the two: red under par and ink over it, level par as quiet as nothing yet.
 // A bar of «Онооны тархалт» is inked the same way.
 const quietInk = (tone: Tone): ColorValue => (tone === 'under' ? color.red : tone === 'over' ? color.ink : color.muted);
-const openOnV1 = (path: string) => { openV1(path).catch(() => {}); };
 const said = (list: (number | string | null)[]) => list.map(x => x ?? '–').join(' ');
 
 /**
@@ -99,6 +101,13 @@ function CardPage({ ask, toEdge }: { ask: Ask | null; toEdge: boolean }) {
     () => (tn && ask ? playerCard(tn, { viewer: member, pid: ask.pid, choice, net: ask.net, t }) : null),
     [tn, ask, member, choice],
   );
+  // The card's flight on paper, as its own page prints it: laid out by the app on a phone, V1's sheet in a browser.
+  const lang = getLang();
+  const paper = usePaper(() => {
+    const at = card?.sheet;
+    const fp = tn && at ? flightPage(tn, { viewer: member, round: at.round, gid: at.gid, t, lang }) : null;
+    return fp ? flightSheet(fp, { t, lang, link: fp.printPath ? `${V1_URL}/#${fp.printPath}` : '' }) : null;
+  }, card?.printPath ?? null);
   // A pair's card has no «Статистик»: its members' cards have.
   const tab: TabKey = card?.stats ? chosenTab : 'card';
   const scope = choice === 'all' ? 'all' : card?.round ?? null;
@@ -197,9 +206,10 @@ function CardPage({ ask, toEdge }: { ask: Ask | null; toEdge: boolean }) {
         </ScrollView>
       ) : (
         <ScrollView key="card" contentContainerStyle={page}>
-          <CardTab card={card} width={width} enter={enter} onEnter={route => router.push(route)} onOpen={open} onFlight={openFlight} />
+          <CardTab card={card} width={width} enter={enter} onEnter={route => router.push(route)} onOpen={open} onFlight={openFlight} onPrint={paper.start} />
         </ScrollView>
       )}
+      <Overlay onClose={paper.close}>{paper.sheet}</Overlay>
     </View>
   );
 }
@@ -256,11 +266,11 @@ function Choices({ items, onChoose }: { items: Choice[]; onChoose: (id: number |
 
 // ---- «Scorecard» ----
 
-function CardTab({ card, width, enter, onEnter, onOpen, onFlight }: {
+function CardTab({ card, width, enter, onEnter, onOpen, onFlight, onPrint }: {
   card: PlayerCard; width: number;
   /** The way on to score entry (10), where the page has one. */
   enter: ScoreRoute | null; onEnter: (route: ScoreRoute) => void;
-  onOpen: (route: CardRoute) => void; onFlight: (route: FlightRoute) => void;
+  onOpen: (route: CardRoute) => void; onFlight: (route: FlightRoute) => void; onPrint: () => void;
 }) {
   const { printPath } = card;
   // A row is one that leads somewhere.
@@ -284,7 +294,7 @@ function CardTab({ card, width, enter, onEnter, onOpen, onFlight }: {
         <View style={s.rows}>
           {team && <NavRow first title={team.name} sub={team.sub} onPress={() => onOpen(team.route)} />}
           {flight && <NavRow first={!team} title={flight.title} sub={flight.sub} onPress={() => onFlight(flight.route)} />}
-          {printPath && <NavRow first={!team && !flight} leaves title={t('scPrint')} onPress={() => openOnV1(printPath)} />}
+          {printPath && <NavRow first={!team && !flight} leaves title={t('scPrint')} onPress={onPrint} />}
         </View>
       )}
     </>

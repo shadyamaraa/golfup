@@ -1,10 +1,15 @@
-// A game's card on paper: the page the Scorecard (12) prints, or saves as a
-// PDF and hands to the phone's share sheet (src/play/card-print-run). It is
-// the card the screen shows, every flight of it, worked out by the same model
+// A card on paper: the page the Scorecard (12) prints, or saves as a PDF and
+// hands to the phone's share sheet (src/play/card-print-run). It is the card
+// the screen shows, every flight of it, worked out by the same model
 // (src/play/scorecard-model), laid out for an A4 page: the game, the QR code
 // of its page on the web, a flight's two nines with the mark of every hole,
 // what the marks mean, and the game's contests — or, in any other format,
 // each flight's matches, skins or points.
+//
+// A tournament's flight is printed the same way (flightSheet), from the
+// flight's own page (src/play/flights-model): its line of totals, its two
+// nines, and a line for the marker's and the player's signatures under each
+// card, as V1's sheet (#/spsheet) has them.
 //
 // Worked out from the data alone, so it can be tested without a phone. Every
 // word that comes from a record is escaped: the page is HTML.
@@ -13,6 +18,7 @@ import type { Game } from '../data/games.ts';
 import type { Lang } from '../i18n/dates.ts';
 import type { MatchPanel, SkinsPanel, StablefordPanel, FormatPanel } from '../score/format-model.ts';
 import type { Named } from './names.ts';
+import type { FlightPage } from './flights-model.ts';
 import type { T, Viewer } from './list-model.ts';
 import { scorecard, type CardTable, type Report } from './scorecard-model.ts';
 
@@ -39,30 +45,77 @@ export function cardSheet(game: Game, { viewer, members = {}, t, lang = 'mn', no
         ${card.panel ? panelHTML(card.panel) : ''}
       </section>`;
   }).join('');
-  const code = qrCode(link);
-  const units = code ? code.size + 8 : 0;
   // The screen's line names the flight it shows; the page holds them all.
   const line = first.line.split(' · ').filter(part => !(several && part === t('flightN', { n: first.flight ?? 0 }))).join(' · ');
   return `<!DOCTYPE html>
 <html lang="${lang}"><head><meta charset="utf-8"><title>${esc(`${first.course} ${game.date ?? ''} · ${t('scorecard')}`)}</title>
 <style>${STYLE}</style></head>
 <body>
-  <header>
-    <div class="what">
-      <h1>${esc(first.course)}</h1>
-      <p class="line">${esc(line)}</p>
-      ${first.tee ? `<p class="tee">${esc(first.tee)}</p>` : ''}
-    </div>
-    ${code ? `<div class="qr">
-      <svg viewBox="0 0 ${units} ${units}" width="84" height="84"><path d="${qrPath(code)}" fill="#000"/></svg>
-      <span>${esc(link)}</span>
-    </div>` : ''}
-  </header>
+  ${headerHTML(first.course, [line], first.tee, link)}
   ${first.anyScore ? '' : `<p class="empty">${esc(t('scNoScores'))}</p>`}
   ${cards}
   ${first.marks && first.anyScore ? LEGEND : ''}
   ${first.reports.length ? reportsHTML(first.reports, t) : ''}
   <footer>${esc(game.location ?? '')} · ${esc(game.date ?? '')}</footer>
+</body></html>`;
+}
+
+/** The page's head: what is printed, its lines, and the QR code of its page on the web with the link written under it. */
+function headerHTML(title: string, lines: string[], quiet: string | null, link: string): string {
+  const code = qrCode(link);
+  const units = code ? code.size + 8 : 0;
+  return `
+  <header>
+    <div class="what">
+      <h1>${esc(title)}</h1>
+      ${lines.filter(Boolean).map(l => `<p class="line">${esc(l)}</p>`).join('')}
+      ${quiet ? `<p class="tee">${esc(quiet)}</p>` : ''}
+    </div>
+    ${code ? `<div class="qr">
+      <svg viewBox="0 0 ${units} ${units}" width="84" height="84"><path d="${qrPath(code)}" fill="#000"/></svg>
+      <span>${esc(link)}</span>
+    </div>` : ''}
+  </header>`;
+}
+
+/**
+ * A tournament's flight on paper: the tournament, the flight and its round,
+ * the QR code of V1's sheet of it (`link`), a line of totals for each card,
+ * the two nines, what the marks mean, and the marker's and the player's
+ * signatures under each card that is somebody's (a pair's better ball is
+ * worked out, nobody signs it).
+ */
+export function flightSheet(page: FlightPage, { t, lang = 'mn', link }: { t: T; lang?: Lang; link: string }): string {
+  const { columns } = page;
+  const signed = page.totals.filter(row => !row.quiet);
+  return `<!DOCTYPE html>
+<html lang="${lang}"><head><meta charset="utf-8"><title>${esc(`${page.name} · ${page.title}`)}</title>
+<style>${STYLE}</style></head>
+<body>
+  ${headerHTML(page.name, [page.title, page.line], null, link)}
+  ${page.totals.length ? `
+  <table class="report totals">
+    <thead><tr>
+      <th class="who">${esc(columns.who)}</th><th>${esc(columns.total)}</th><th>${esc(columns.thru)}</th>${columns.gross ? `<th>${esc(columns.gross)}</th>` : ''}
+    </tr></thead>
+    <tbody>
+      ${page.totals.map(row => `
+      <tr class="${row.quiet ? 'quiet' : ''}">
+        <td class="who">${esc(row.name)}</td><td class="net">${esc(row.total.text)}</td><td>${esc(row.thru)}</td>${columns.gross ? `<td>${esc(row.gross ?? '')}</td>` : ''}
+      </tr>`).join('')}
+    </tbody>
+  </table>
+  ${page.tables.map(table => tableHTML({ ...table, current: null })).join('')}
+  ${page.legend ? LEGEND : ''}
+  <section class="signs">
+    ${signed.map(row => `
+    <div class="sign">
+      <b>${esc(row.name)}</b>
+      <span>${esc(t('spSignMarker'))} <i></i></span>
+      <span>${esc(t('spSignPlayer'))} <i></i></span>
+    </div>`).join('')}
+  </section>` : `<p class="empty">${esc(t('scNoScores'))}</p>`}
+  <footer>${esc(page.name)} · ${esc(page.title)}</footer>
 </body></html>`;
 }
 
@@ -224,5 +277,12 @@ const STYLE = `
   .holes-line th, .holes-line td { border: 1px solid #dce2ea; text-align: center; height: 18px; font-size: 9.5px; }
   .holes-line th { background: #f3f5f8; color: #51606f; }
   .holes-line .a { background: #e6efe9; } .holes-line .b { background: #f5e5e3; } .holes-line .won { font-weight: 700; }
+  .totals { width: auto; min-width: 50%; }
+  .totals .quiet .who { color: #51606f; }
+  .signs { margin-top: 14px; }
+  .sign { display: flex; align-items: flex-end; gap: 18px; padding: 10px 0 2px; border-bottom: 1px dashed #dce2ea; }
+  .sign b { width: 160px; font-weight: 600; }
+  .sign span { flex: 1; color: #51606f; display: flex; align-items: flex-end; gap: 6px; }
+  .sign i { flex: 1; border-bottom: 1px solid #888; height: 14px; }
   footer { margin-top: 14px; text-align: right; color: #888; font-size: 9px; }
 `;

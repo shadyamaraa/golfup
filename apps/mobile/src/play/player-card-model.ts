@@ -166,6 +166,8 @@ export type PlayerCard = {
   flight: { title: string; sub: string; route: FlightRoute | null } | null;
   /** The flight's card as a sheet to print, on V1's site. */
   printPath: string | null;
+  /** The flight the card stands in that round, as the app prints it (src/play/card-print: flightSheet). */
+  sheet: { round: number; gid: string } | null;
 };
 
 type CardAsk = Words & {
@@ -325,6 +327,7 @@ export function playerCard(tn: Tournament, { viewer, pid, choice = null, net = f
       route: flightRoute(id, core.round, flight.gid),
     } : null,
     printPath: flight ? sheetPath(id, core.round, flight.gid) : null,
+    sheet: flight ? { round: core.round, gid: flight.gid } : null,
   };
 }
 

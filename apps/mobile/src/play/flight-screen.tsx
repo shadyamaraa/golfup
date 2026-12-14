@@ -12,31 +12,35 @@
 // spFlightGrid). The tables are the Scorecard's (src/play/card-grid.tsx). A
 // line of the totals opens that card's own page (07:
 // src/play/player-card-screen.tsx); «Оноо оруулах» opens score entry (10:
-// src/score/tournament-score-screen.tsx). The sheet to print is still V1's
-// page: it opens on V1's site, in the browser inside the app.
+// src/score/tournament-score-screen.tsx). «Хэвлэх / PDF» lays the flight out
+// for paper in the app (src/play/card-print: flightSheet), sent to the
+// phone's print sheet or made a PDF and shared; in a browser it opens V1's
+// sheet (#/spsheet), which the QR code on the paper leads to.
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ColorValue } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../data/use-session';
-import { openV1 } from '../data/web';
+import { V1_URL } from '../data/web';
 import { getLang, t } from '../i18n';
 import { color, font } from '../theme/tokens';
 import { BackIcon } from '../ui/icons';
+import { Overlay } from '../ui/sheet';
 import { Button, IconButton, T, Tag, Tile } from '../ui/kit';
 import { NavRow } from '../ui/rows';
 import { UNDER_BAR } from '../ui/tab-bar-model';
 import { useSlow } from '../ui/use-slow';
 import { CardGrid, Legend, PAD_X, markScaleFor } from './card-grid';
+import { flightSheet } from './card-print';
 import { flightAsk, flightPage, type FlightPage, type TotalRow } from './flights-model';
 import { cardOver, type CardRoute } from './tournament-model';
 import { You } from './tournament-list';
 import type { Tone } from './tournaments-model';
+import { usePaper } from './use-paper';
 import { useTournament } from './use-tournament';
 
 // Under par is the red one, as golf writes it; a dash for nothing yet is quiet.
 const inkOf = (tone: Tone): ColorValue => (tone === 'under' ? color.red : tone === 'none' ? color.muted : color.ink);
-const openOnV1 = (path: string) => { openV1(path).catch(() => {}); };
 
 /**
  * `toEdge`: the page stands over the tabs, with no bottom bar — opened from
@@ -58,6 +62,11 @@ export default function FlightScreen({ toEdge = false }: { toEdge?: boolean }) {
   const page = useMemo(
     () => (tn && ask ? flightPage(tn, { viewer: member, round: ask.round, gid: ask.gid, t, lang }) : null),
     [tn, ask, member, lang],
+  );
+  // The flight on paper: laid out by the app on a phone, V1's sheet in a browser.
+  const paper = usePaper(
+    () => (page ? flightSheet(page, { t, lang, link: page.printPath ? `${V1_URL}/#${page.printPath}` : '' }) : null),
+    page?.printPath ?? null,
   );
 
   // Opened from the tournament's page or from score entry, that is underneath. Opened by its address alone, the «Тоглох»
@@ -122,10 +131,11 @@ export default function FlightScreen({ toEdge = false }: { toEdge?: boolean }) {
         {page.legend && <Legend />}
         {printPath && (
           <View style={s.rows}>
-            <NavRow first leaves title={t('scPrint')} onPress={() => openOnV1(printPath)} />
+            <NavRow first leaves title={t('scPrint')} onPress={paper.start} />
           </View>
         )}
       </ScrollView>
+      <Overlay onClose={paper.close}>{paper.sheet}</Overlay>
     </View>
   );
 }

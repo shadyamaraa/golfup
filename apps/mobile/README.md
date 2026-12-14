@@ -321,9 +321,8 @@ cancelled, a coach's own, from where a lesson is booked and moved, a
 program's, which a member asks to join there, the members' list, the
 club's ranking and a season's figures, the member's own page with
 their handicap, and the form a member sets their own details on. The
-printable cards of a tournament still open V1's page in the in-app browser
-(a game's card is printed by the app itself; in a browser it opens V1's). So
-do what a tournament's page, a
+cards are printed by the app itself (in a browser, «Хэвлэх / PDF» opens
+V1's printable page). What a tournament's page, a
 flight's, a card's, a match's and the results still lead to outside the
 app, what coaching's first page leads on to,
 a piece of the hub's news that has a link, and the admin console the
@@ -334,7 +333,7 @@ Account screen leads an admin to, until each part is rebuilt:
 | «2D» and «3D» on score entry | the hole on the course's map (`course.ubgolf.club`) |
 | «Хэвлэх / PDF» on a game's card, in a browser only (on a phone the app prints it) | `#/scorecard/{id}` |
 | A tournament's page: «Вебээр нээх», on «Мэдээлэл» | `#/tournament/{id}` |
-| A flight's page and a card in a tournament: «Хэвлэх / PDF» | `#/spsheet/{id}/{round}/{flight}` |
+| A flight's page and a card in a tournament: «Хэвлэх / PDF», in a browser only (on a phone the app prints it) | `#/spsheet/{id}/{round}/{flight}` |
 | A card in a tournament: the link a shared card carries | `#/spcard/{id}/{player}`, for whoever opens it |
 | A tournament's results: «Вебээр нээх», and the link shared results carry | `#/tnresult/{id}`, for whoever opens it |
 | A tournament's page: a partner's plaque | the partner's own address |
@@ -1127,8 +1126,7 @@ A flight's page, from the top:
   (`src/play/card-grid.tsx`). While the flight is on the course, the hole
   it is on has its number underlined.
 - **What the marks mean**, once a hole is in on a course with pars.
-- **«Хэвлэх / PDF»**: the flight's card as a sheet to print, which is V1's
-  page and opens in the in-app browser.
+- **«Хэвлэх / PDF»**: the flight's card as a sheet to print, laid out by the app (src/play/card-print: flightSheet) and sent to the phone's print sheet or made a PDF and shared, with the marker's and the player's signature lines; in a browser, V1's page (#/spsheet).
 
 Score entry (10) opens the same page over the tabs
 (`/tournament-flight/[id]`) as its «SCORECARD»: there it has no «Оноо
@@ -1682,7 +1680,7 @@ The page, from the top:
 - **The rows that lead on**: a Four-Ball player's pair («Багийн карт ·
   Байр T3 · Нийт −5»), to the pair's card; the flight («4-р флайт», «R2 ·
   08:40 · 1-р нүхнээс»), to the flight's page; and «Хэвлэх / PDF», the
-  flight's card as a sheet to print, which is V1's page.
+  flight's card as a sheet to print, as the flight's page prints it.
 - **A Stableford tournament on a course with no pars** says over the card
   that no points can be counted, and a pair's card what a better ball is.
 
@@ -1779,8 +1777,8 @@ status where the holes would be; on a card the holes are the shown round's
 own. Who may go on to enter a card's strokes, the round a card opens on,
 and the net while a round is being played — the board's own — are V1's too.
 
-Not in it: the sheet to print, which is still V1's page; the picture V1
-shares; the hole's map.
+Not in it: the picture V1 shares; the hole's map. (The sheet to print is
+the app's own since 2026-12-14.)
 
 Score entry (10) opens the same page over the tabs
 (`/tournament-card/[id]`) — as the «SCORECARD» of a card entered on its
@@ -3464,8 +3462,8 @@ Where it parts from the design (10):
 
 Not in it: the hole's map; a typed figure; locking a card, or a marker's
 confirmation of it; turning a finished round into a record for V1's index;
-the sheet to print, which is V1's page and opens from a flight's page and
-from a card. A match-play tournament's holes are entered on their own
+the sheet to print, which opens from a flight's page and from a card (the
+app's own since 2026-12-14). A match-play tournament's holes are entered on their own
 screen (11, below).
 
 Checked in a browser only, with stand-in data, the database's part played
@@ -3895,9 +3893,10 @@ From the top:
 - **«Хуваалцах», «Хэвлэх / PDF», «QR код».** All three lead to the card's
   page in V1 (`https://ubgolf.club/#/scorecard/{id}`), which opens for
   anyone, with no app and no sign-in: sharing sends the course, the day and
-  that link through the phone's share sheet; printing opens the page in the
-  in-app browser, where V1 lays the card out for paper; the QR code says the
-  link, which is also written under it and can be selected there.
+  that link through the phone's share sheet; printing, on a phone, lays the
+  card out in the app (every flight, A4, the QR code on it) for the print
+  sheet or a PDF to share, and in a browser opens V1's page; the QR code
+  says the link, which is also written under it and can be selected there.
 - **The card**, one flight at a time: holes 1–9 and holes 10–18 as two
   tables, with par, stroke index, each player's strokes and the nine's
   total. A nine-hole game has one table, numbered as the course numbers
@@ -3964,7 +3963,7 @@ Where it parts from the design (12):
 
 Nothing here writes either. The Scorecard (12) draws a game of any format
 now, as V1's printed card (`src/scorecard.js`) does; nothing opens V1's
-page for it but «Хэвлэх / PDF».
+page for it but «Хэвлэх / PDF» in a browser.
 
 - **The card.** Match play, Skins, Stableford and Four-Ball are entered on
   each player's own card, so theirs is stroke play's: a row a player. A

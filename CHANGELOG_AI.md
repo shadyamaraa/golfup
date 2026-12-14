@@ -1,5 +1,19 @@
 # CHANGELOG_AI.md
 
+## 2026-12-14 (V2: a tournament's flight printed or made a PDF in the app)
+
+- **`apps/mobile/src/play/card-print.ts`** — `flightSheet`: a flight's page
+  on paper (its totals, its two nines, the legend, and the marker's and the
+  player's signature lines under each card that is somebody's; the QR code
+  of V1's sheet).
+- **`apps/mobile/src/play/use-paper.tsx`** (new) — «Хэвлэх / PDF» on a
+  phone (the print sheet, or a PDF to share) and in a browser (V1's page),
+  shared by the Scorecard, a flight's page and a player's card.
+- **`flight-screen.tsx`, `player-card-screen.tsx`** print the flight in the
+  app; `player-card-model.ts` gives the card's `sheet` (round and flight).
+- i18n: `spSignMarker`, `spSignPlayer`. Docs: `apps/mobile/README.md`.
+  Tests: `apps/mobile/test/card-print.test.ts`.
+
 ## 2026-12-14 (V2: a game's card printed or made a PDF in the app)
 
 - **`apps/mobile/src/play/card-print.ts`** (new) — the card on paper, as
