@@ -1059,3 +1059,40 @@ test('course map switches: the green slope is a fourth switch, optional so that 
   assert.equal(now.greenSlope, false);
   assert.equal(now.zoomLock, true, 'the rest as it was');
 });
+
+// ---- caddies/: a club's caddies and its days' assignments (apps/admin, the console's caddie pages) ----
+// Owner's decision, 2026-12-14: read and written by an admin only, until a
+// club's own caddie master has a role. The shapes are apps/admin/src/model/caddies.ts's.
+
+const CADDIE = { number: 7, name: 'Б. Анужин', phone: '99090000', working: true, days: '1111100', note: '', createdAt: 1, updatedAt: 1 };
+const ASSIGN = { count: 2, caddies: { c7: true, c12: true }, by: 'admin1', at: 1 };
+
+test('caddies: read and written by an admin only', async () => {
+  for (const [db, who] of [[visitor, 'a visitor'], [anon, 'an anonymous device'], [m1, 'a member'], [held, 'a member on hold'], [ghost, 'a deleted member']]) {
+    await denied(set(ref(db, 'caddies/sky/roster/c7'), CADDIE), `${who} writes no caddie`);
+    await denied(set(ref(db, 'caddies/sky/assign/2026-06-13/g1'), ASSIGN), `${who} assigns none`);
+  }
+  await ok(set(ref(admin, 'caddies/sky/roster/c7'), CADDIE), 'an admin adds a caddie');
+  await ok(set(ref(sysAdmin, 'caddies/sky/assign/2026-06-13/g1'), ASSIGN), 'the system admin assigns');
+  for (const [db, who] of [[visitor, 'a visitor'], [anon, 'an anonymous device'], [m1, 'a member']]) {
+    await denied(get(ref(db, 'caddies/sky/roster')), `${who} reads no caddie's phone`);
+  }
+  assert.deepEqual((await get(ref(admin, 'caddies/sky/roster/c7'))).val(), CADDIE);
+});
+
+test('caddies: only the shape the console keeps', async () => {
+  await denied(set(ref(admin, 'caddies/sky/roster/c8'), { ...CADDIE, number: 0 }), 'a number from 1');
+  await denied(set(ref(admin, 'caddies/sky/roster/c8'), { ...CADDIE, number: 7.5 }), 'a whole number');
+  await denied(set(ref(admin, 'caddies/sky/roster/c8'), { ...CADDIE, name: '' }), 'a name');
+  await denied(set(ref(admin, 'caddies/sky/roster/c8'), { ...CADDIE, phone: '9909-0000' }), 'a phone is digits');
+  await denied(set(ref(admin, 'caddies/sky/roster/c8'), { ...CADDIE, days: '11111' }), 'seven days');
+  await denied(set(ref(admin, 'caddies/sky/roster/c8'), { ...CADDIE, extra: 1 }), 'nothing else on a caddie');
+  const { working, ...noWorking } = CADDIE;
+  await denied(set(ref(admin, 'caddies/sky/roster/c8'), noWorking), 'working is required');
+  await ok(update(ref(admin, 'caddies/sky/roster/c7'), { removedAt: 2, updatedAt: 2 }), 'taken off the list, the record kept');
+  await denied(set(ref(admin, 'caddies/sky/assign/13-06-2026/g1'), ASSIGN), 'a day is YYYY-MM-DD');
+  await denied(set(ref(admin, 'caddies/sky/assign/2026-06-13/g1'), { ...ASSIGN, count: 9 }), 'eight caddies at most');
+  await denied(set(ref(admin, 'caddies/sky/assign/2026-06-13/g1'), { ...ASSIGN, caddies: { c7: 'yes' } }), 'a caddie is true');
+  await denied(set(ref(admin, 'caddies/sky/other'), { a: 1 }), 'nothing else under a club');
+  await ok(set(ref(admin, 'caddies/sky/assign/2026-06-13/g1'), { count: 0, by: 'admin1', at: 3 }), 'a game left with none');
+});
