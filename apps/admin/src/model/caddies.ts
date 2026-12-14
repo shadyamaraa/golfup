@@ -195,7 +195,8 @@ export type Pick =
  * Who could go out with a game: the caddies free at its tee time, those with
  * fewest rounds that day first (and the one the members asked for before
  * them), then those out with another game, then those resting.
- * A caddie already with this game is free for it.
+ * A caddie already with this game is free for it, even one since taken off
+ * the list (so they can be unpicked; nobody else picks them).
  */
 export function picksFor(board: Board, gameId: string, roster: Caddie[], day: string): Pick[] {
   const game = board.games.find(g => g.id === gameId);
@@ -214,8 +215,9 @@ export function picksFor(board: Board, gameId: string, roster: Caddie[], day: st
   const busy: Pick[] = [];
   const resting: Pick[] = [];
   for (const c of roster) {
-    if (c.removed) continue;
     const mine = game.caddies.some(x => x.id === c.id);
+    // A caddie off the list is offered only where the game already has them, so they can be taken off it.
+    if (c.removed && !mine) continue;
     if (!mine && (!c.working || !worksOn(c, day))) { resting.push({ caddie: c, state: 'resting' }); continue; }
     const other = clash.get(c.id);
     if (!mine && other) {

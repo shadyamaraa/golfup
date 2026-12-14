@@ -16,17 +16,19 @@ export function CaddieBoardPage({ member }: { member: Member }) {
   const today = todayUB();
   const [day, setDay] = useState(today);
   const [roster, setRoster] = useState<Caddie[] | null>(null);
-  const [assign, setAssign] = useState<ReturnType<typeof soundDay>>({});
+  // The day's assignments with the club and day they are of: the board waits for the ones it shows.
+  const [assign, setAssign] = useState<{ of: string; day: ReturnType<typeof soundDay> } | null>(null);
   const [games, setGames] = useState<unknown>(undefined);
   const [failed, setFailed] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
-  useEffect(() => onRoster(club, raw => setRoster(soundRoster(raw)), e => setFailed(failWord(e))), [club]);
-  useEffect(() => onDay(club, day, raw => setAssign(soundDay(raw)), e => setFailed(failWord(e))), [club, day]);
+  useEffect(() => { setRoster(null); return onRoster(club, raw => setRoster(soundRoster(raw)), e => setFailed(failWord(e))); }, [club]);
+  useEffect(() => onDay(club, day, raw => setAssign({ of: `${club}/${day}`, day: soundDay(raw) }), e => setFailed(failWord(e))), [club, day]);
   useEffect(() => onGames(setGames, e => setFailed(failWord(e))), []);
   useEffect(() => setOpen(null), [club, day]);
 
-  const board = useMemo(() => (roster && games !== undefined ? dayBoard({ games, assign, roster, club, day }) : null), [games, assign, roster, club, day]);
+  const ready = roster && games !== undefined && assign?.of === `${club}/${day}`;
+  const board = useMemo(() => (ready ? dayBoard({ games, assign: assign!.day, roster: roster!, club, day }) : null), [ready, games, assign, roster, club, day]);
   const game = board?.games.find(g => g.id === open) ?? null;
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 1));
 
@@ -77,7 +79,7 @@ export function CaddieBoardPage({ member }: { member: Member }) {
       </div>
       {game && board && roster ? (
         <AssignPanel
-          key={`${club}/${day}/${game.id}`}
+          key={`${club}/${day}/${game.id}/${game.want}/${game.caddies.map(c => c.id).join(',')}`}
           game={game} picks={picksFor(board, game.id, roster, day)} day={day}
           onClose={() => setOpen(null)}
           onSave={value => saveAssignment(club, day, game.id, value, member.id)}
@@ -158,7 +160,7 @@ function AssignPanel({ game, picks, day, onClose, onSave }: {
         {free.map(p => {
           const on = chosen.includes(p.caddie.id);
           return (
-            <button key={p.caddie.id} type="button" className="pick" aria-pressed={on} onClick={() => toggle(p.caddie.id)}
+            <button key={p.caddie.id} type="button" className="pick" aria-pressed={on} onClick={() => toggle(p.caddie.id)} disabled={p.caddie.removed && !on}
               aria-label={`${p.caddie.number}-р кэдди ${p.caddie.name}`}>
               <span className="no">{numberWord(p.caddie.number)}</span>
               <span className="two"><span className="strong">{p.caddie.name}</span><span className="quiet">{t('roundsToday', { n: p.state === 'free' ? p.rounds : 0 })}</span></span>

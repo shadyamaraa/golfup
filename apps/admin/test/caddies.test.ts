@@ -75,6 +75,16 @@ test('who could go with a game: the asked-for caddie first, the busy and the res
   assert.deepEqual(picksFor(b, 'nope', roster, DAY), []);
 });
 
+test('a caddie taken off the list, still with a game, is offered there alone, to be unpicked', () => {
+  const roster = soundRoster(ROSTER);
+  const assign = soundDay({ g1: { count: 2, caddies: { c3: true, c20: true } } });
+  const b = dayBoard({ games: GAMES, assign, roster, club: 'sky', day: DAY });
+  const mine = picksFor(b, 'g1', roster, DAY);
+  assert.equal(mine.find(p => p.caddie.id === 'c20')?.state, 'free');
+  assert.deepEqual(assignmentDraft(mine, ['c3'], 2), { ok: true, value: { count: 2, caddies: { c3: true } } });
+  assert.equal(picksFor(b, 'g2', roster, DAY).some(p => p.caddie.id === 'c20'), false, 'not offered to another game');
+});
+
 test('what the assign panel may save', () => {
   const roster = soundRoster(ROSTER);
   const b = dayBoard({ games: GAMES, assign: soundDay({ g1: { count: 1, caddies: { c3: true } } }), roster, club: 'sky', day: DAY });
