@@ -1,5 +1,16 @@
 # CHANGELOG_AI.md
 
+## 2026-12-14 (V2: the web console begins — apps/admin)
+
+- **`apps/admin`** (new; Vite + React + TypeScript, own lockfile): the staff
+  web console (owner's decision 2026-12-08: one console, menu by role).
+  Sign-in with the member's phone and password (V1's `passwordLogin`,
+  unchanged); the menu by the role on the member's record (admin, marshal;
+  anybody else has no console); what is not built yet opens V1's page.
+- First page: «Гишүүд, эрх», every member with role, status, GHIN, joined,
+  searched and filtered; read only. Nothing in the console writes yet.
+- Docs: `apps/admin/README.md`. Tests: `apps/admin/test/*.test.ts`.
+
 ## 2026-12-14 (V2: the hole's map on a tournament's and a match's score entry)
 
 - **`packages/core/src/course-map.js`** — `tnCourseMapUrl(tn, hole, view)`:
