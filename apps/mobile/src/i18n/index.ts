@@ -48,7 +48,7 @@ const mn = {
   tabHome: 'Нүүр',
   tabPlay: 'Тоглох',
   tabCreate: 'Тоглолт үүсгэх',
-  tabClub: 'Клуб',
+  tabClub: 'Бусад',
   tabAccount: 'Account',
   // Home
   goodMorning: 'Өглөөний мэнд',
@@ -1122,7 +1122,7 @@ const en: Dict = {
   tabHome: 'Home',
   tabPlay: 'Play',
   tabCreate: 'New game',
-  tabClub: 'Club',
+  tabClub: 'More',
   tabAccount: 'Account',
   goodMorning: 'Good morning',
   goodDay: 'Hello',

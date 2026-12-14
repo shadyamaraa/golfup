@@ -42,7 +42,7 @@ export default function NoticesScreen() {
   const today = dayOf(now);
   const words = { today: t('today'), yesterday: t('yesterday') };
   const back = () => (router.canGoBack() ? router.back() : router.replace('/account'));
-  // A game's page and a tournament's live in the «Тоглох» tab, coaching in the «Клуб» tab: each opens there, over its tab's first screen.
+  // A game's page and a tournament's live in the «Тоглох» tab, coaching in the «Бусад» tab: each opens there, over its tab's first screen.
   const open = (target: NoticeTarget) => {
     if (!target) return;
     if (target.to === 'game') router.push({ pathname: '/play/[id]', params: { id: target.id } }, { withAnchor: true });

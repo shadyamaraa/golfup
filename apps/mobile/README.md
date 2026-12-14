@@ -19,7 +19,7 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, `welcome` (the screen a phone shows once, after the sign-in and before the tabs), the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), and `join-program/[coach]/[id]` (the step that asks to join a program). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and over it their notices, their own page (`profile`) and the form for their own details (`settings`). And so is «Клуб» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`) and a program's (`coaching/p/[coach]/[id]`), the members' list (`members`) and the ranking (`ranking`) |
+| `src/app/` | Routes only (Expo Router): `sign-in`, `welcome` (the screen a phone shows once, after the sign-in and before the tabs), the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), and `join-program/[coach]/[id]` (the step that asks to join a program). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and over it their notices, their own page (`profile`) and the form for their own details (`settings`). And so is «Бусад» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`) and a program's (`coaching/p/[coach]/[id]`), the members' list (`members`) and the ranking (`ranking`) |
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»), and so is a game (`game-read.ts`, with tests; see «How a game is read»), and the member's notices (`notifications.ts`; see «How the notices are read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again and the one that has it look a number up, is in `ghin.ts`, and the member's own record read afresh in `members.ts`; what the form for a member's own details reads and sends — both halves of their record, everybody's public record at a save that changes a username, the one write of the changed places, and the server setting the member's password — is `settings.ts`; and the member the session holds is read, kept as the phone's identity changes and read again when a screen asks by `session-watch.ts`, apart from React and from Firebase, with tests, which `session.ts` and `use-session.tsx` hand to the screens; and the phone's own mark that the welcome was shown is read and kept by `welcome.ts` |
 | `src/home/` | The home screen's rules, as plain functions with tests; the tournaments it shows as rows (`home-tournaments.ts`, with tests) and their bands (`home-tournaments-view.tsx`) |
 | `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
@@ -210,7 +210,7 @@ a tournament is read»).
   QR code drawn in the app, and V1's printable page. It opens from a game's
   page and from a played game's row — see «The scorecard» and «Other
   formats' cards» below.
-- 13 · Клубын төв (the «Клуб» tab): food ordering with the member's own
+- 13 · Клубын төв (the «Бусад» tab): food ordering with the member's own
   order while it is on its way, the ways to coaching, the members and the
   ranking, the club's news, and the four services that are not offered yet.
   The hub is the app's own, and so are the menu it opens (14), the
@@ -225,11 +225,11 @@ a tournament is read»).
   page, which names its game. **«Захиалах» writes a real order, and the
   kitchen has it at once** — see «The food menu and the checkout» below.
 - 15 · Миний захиалга (`/club/orders`, `/club/orders/{id}`, under the
-  «Клуб» tab): the member's food orders — each one still on its way as a
+  «Бусад» tab): the member's food orders — each one still on its way as a
   card with its four steps, the others as a history — and an order's own
   page. Both are read live while they are looked at, and nothing is
   written — see «The member's orders» below.
-- 16 · Дасгалжуулагч (`/club/coaching`, under the «Клуб» tab): coaching
+- 16 · Дасгалжуулагч (`/club/coaching`, under the «Бусад» tab): coaching
   as a member meets it, read live — the lessons they have booked that are
   still to come, the programs they asked to join, the programs on offer,
   and the coaches with the next time each has open. A lesson is cancelled
@@ -238,7 +238,7 @@ a tournament is read»).
   cancel opens the time again and sends the coach a notice** — see
   «Coaching» below. A coach's desk is still V1's.
 - 16b · Дасгалжуулагчийн хуудас, Хичээл захиалах, Хичээлийн цаг солих
-  (`/club/coaching/c/{coach}` under the «Клуб» tab, and over the tabs
+  (`/club/coaching/c/{coach}` under the «Бусад» tab, and over the tabs
   `/book-lesson/{coach}/{time}` and `/move-lesson/{coach}/{time}`): a
   coach's own page, read live — who they are, what they say of
   themselves, their programs, and their times to come day by day, the
@@ -249,7 +249,7 @@ a tournament is read»).
   are each real, and each sends the coach a notice** — see «A coach's
   page, booking a lesson and moving one» below.
 - 16c · Сургалт, Сургалтад бүртгүүлэх (`/club/coaching/p/{coach}/{program}`
-  under the «Клуб» tab, and over the tabs
+  under the «Бусад» tab, and over the tabs
   `/join-program/{coach}/{program}`): a program's own page, read live —
   its poster, what it is and for whom, whose it is, what it says of
   itself and its prices — and the step that asks to join it at one of
@@ -258,13 +258,13 @@ a tournament is read»).
   there. **A request and taking it back are each real, and each sends
   the coach a notice** — see «A program's page, joining and leaving»
   below.
-- 17 · Гишүүд (`/club/members`, under the «Клуб» tab): everyone in the
+- 17 · Гишүүд (`/club/members`, under the «Бусад» tab): everyone in the
   club by name, a tab for each of the viewer's circles with how many it
   holds, a search over every member, a member's Handicap Index® for a
   viewer who is shown GHIN®, and a panel for one member — who they are,
   and their bank details with «Хуулах». **The star is real: it follows a
   member, or stops following them** — see «The members' list» below.
-- 18 · Чансаа ба статистик (`/club/ranking`, under the «Клуб» tab): the
+- 18 · Чансаа ба статистик (`/club/ranking`, under the «Бусад» tab): the
   club's ranking — each row's place, name and points, and how it moved
   since the ranking before — twenty rows at a time, with the member's own
   place over the list when the list names them — and, in its two other
@@ -2161,7 +2161,7 @@ Where it parts from the design (02), and from V1:
   «Тоглох» tab's list, as it does from the home screen: their pages live in
   «Тоглох». The notices are still open under the Account tab. Coaching
   opened from a notice leads back to the club hub the same way: it lives
-  in «Клуб».
+  in «Бусад».
 
 ## Joining a game and leaving it (04, 04b)
 
@@ -4000,7 +4000,7 @@ Where it parts from V1's printed card:
   nines are stroke play's.
 ## The club hub (13)
 
-The «Клуб» tab. The hub is drawn by the app. «Хоолны цэс» opens the app's
+The «Бусад» tab. The hub is drawn by the app. «Хоолны цэс» opens the app's
 own menu (see «The food menu and the checkout»), «Миний захиалга» the
 member's orders (see «The member's orders»), «Дасгалжуулагч» coaching
 (see «Coaching»), «Гишүүд» the members' list (see «The members'
@@ -4438,7 +4438,7 @@ they really are.
 
 ## The member's orders (15)
 
-Two screens of the «Клуб» tab, with the bottom bar: the member's food
+Two screens of the «Бусад» tab, with the bottom bar: the member's food
 orders at `/club/orders`, and one order's own page over them at
 `/club/orders/{id}`. Both only read; nothing is written by either. The
 orders open from «Миний захиалга» on the club hub and from the same words
@@ -4671,7 +4671,7 @@ agree, state by state, on every word, every address, and on what was read
 and when each read stopped. Among them: an order served, removed, paid for
 and made while the list is open; the clock turning an order into history;
 every way in and out — the hub's row, «Дэлгэрэнгүй», a row of «Түүх», the
-bar's «Клуб», another tab and back, an order's page opened by its address
+bar's «Бусад», another tab and back, an order's page opened by its address
 alone, and the checkout's «Миний захиалга» from the hub and from a game's
 page; and the addresses that name no order. No page of V1 was opened, and
 nothing was written but by the checkout's own runs. The food menu and the
@@ -4690,7 +4690,7 @@ a word, a number, a list, nothing, a record of the wrong kind, a name
 every object answers to, nine thousand orders at once — as the member and
 as another: 485,016 readings, none stopped and none ran without an end.
 Still to be seen on a phone, first: the two screens under the bar, and the
-bar's «Клуб» from each; the phone's back gesture on the list opened from
+bar's «Бусад» from each; the phone's back gesture on the list opened from
 the hub and from the checkout, and on an order's page opened from the list
 and by its address; sixty rows and more under a finger; a real order
 followed step by step while the kitchen works on it, with the restaurant
@@ -4699,7 +4699,7 @@ lost connection as they really are.
 
 ## Coaching (16)
 
-One screen of the «Клуб» tab, with the bottom bar: coaching as a member
+One screen of the «Бусад» tab, with the bottom bar: coaching as a member
 meets it, at `/club/coaching`. It opens from «Дасгалжуулагч» on the club
 hub and from a lesson's notice; until this step both led to V1's page. It
 is the first of three steps. A coach's own page with the times to book,
@@ -5036,7 +5036,7 @@ at its twelve hours, with the page's clock held still; a time opened,
 taken and withdrawn, a lesson booked, a request granted and turned down, a
 program published and hidden and a coach switched on and off, all while
 the page is open; every way in and out — the hub's row, a notice, the
-bar's «Клуб», another tab and back, the address alone; the rows and the
+bar's «Бусад», another tab and back, the address alone; the rows and the
 button that still open V1's pages; the dialler opening, and failing to;
 and the order the Tab key goes in. Nothing was written but by the three
 changes' own runs, and no page of V1 was opened but from those rows.
@@ -5055,7 +5055,7 @@ it should not hold — a word, a number, a list, nothing, a record of the
 wrong kind, a name every object answers to — in three stand-in clubs, and
 then the three changes against a stand-in: 704,676 readings, none stopped
 and none ran without an end. Still to be seen on a phone, first: the
-screen under the bar, and the bar's «Клуб» from it; the phone's back
+screen under the bar, and the bar's «Бусад» from it; the phone's back
 gesture on the page opened from the hub and from a notice; a row whose
 words do not fit — on a narrow phone, and with the phone's type set larger
 — and where its lines then break; the dialler opening with the coach's
@@ -5065,7 +5065,7 @@ coach told first; and a slow and a lost connection as they really are.
 
 ## A coach's page, booking a lesson and moving one (16b)
 
-Three screens. A coach's own page, under the «Клуб» tab with the bottom
+Three screens. A coach's own page, under the «Бусад» tab with the bottom
 bar, at `/club/coaching/c/{coach}`: a coach's row on coaching's first page
 opens it. And two steps over the whole phone, with no bottom bar:
 `/book-lesson/{coach}/{time}`, which one of the times on a coach's page
@@ -5182,7 +5182,7 @@ that cannot be read says so («Дасгалжуулагчийн мэдээлэл
 Холболтоо шалгаад дахин оролдоно уу.») with «Дахин оролдох»; a read that
 takes long says that the network is slow. Back leads to coaching's first
 page; where the page was opened by its address alone, to the hub, which
-the «Клуб» tab then has under it, as under an order's page.
+the «Бусад» tab then has under it, as under an order's page.
 
 The times are drawn as a list that makes only the days near the screen,
 so a page of two thousand times is not drawn all at once. Three cells
@@ -5495,7 +5495,7 @@ day; a request for an open time kept with half a millisecond was answered
 with another moment than it wrote; and an open time at the lesson's own
 moment, kept under another key, could be moved to where V1 refuses it.
 Still to be seen on a phone, first: the three screens under the bar and
-over it, and the bar's «Клуб» from each; the phone's back gesture on the
+over it, and the bar's «Бусад» from each; the phone's back gesture on the
 page, on a step and after a press; the keyboard over the note, and the
 button above it; the sheet of weeks, the calendar and the clock under a
 finger; a long page of a coach's times; a row, a moment and a button whose
@@ -5505,7 +5505,7 @@ first; and a slow and a lost connection as they really are.
 
 ## A program's page, joining and leaving (16c)
 
-Two screens. A program's own page, under the «Клуб» tab with the bottom
+Two screens. A program's own page, under the «Бусад» tab with the bottom
 bar, at `/club/coaching/p/{coach}/{program}`: a program's row on
 coaching's first page and on a coach's page opens it. And a step over the
 whole phone, with no bottom bar: `/join-program/{coach}/{program}`, which
@@ -5621,7 +5621,7 @@ which a new poster brings with it. A page that cannot be read says so
 («Дасгалжуулагчийн мэдээлэл уншигдсангүй. Холболтоо шалгаад дахин
 оролдоно уу.») with «Дахин оролдох»; a read that takes long says that the
 network is slow. Back leads to where the page was opened from; where it
-was opened by its address alone, to the hub, which the «Клуб» tab then
+was opened by its address alone, to the hub, which the «Бусад» tab then
 has under it, as under an order's page.
 
 A screen reader is told the head as one line — the name, for whom, and
@@ -5901,7 +5901,7 @@ hidden since, and one whose records are odd already, and then the two
 presses against a stand-in: 203,502 readings, none stopped, none ran
 without an end, and nothing was found to set right. Still to be seen on a
 phone, first: the two screens under the bar and over it, and the bar's
-«Клуб» from each; the poster in its box — a tall one, a wide one, one that
+«Бусад» from each; the poster in its box — a tall one, a wide one, one that
 comes late — and over the whole phone, with the phone's back button over
 it; the phone's back gesture on the page, on the step, while a request is
 on its way and after it; the keyboard over the note, and the two buttons
@@ -5913,7 +5913,7 @@ are.
 
 ## The members' list (17)
 
-One screen, under the «Клуб» tab with the bottom bar, at `/club/members`:
+One screen, under the «Бусад» tab with the bottom bar, at `/club/members`:
 the hub's «Гишүүд» row opens it. Until this step that row opened V1's
 page over the app.
 
@@ -6323,7 +6323,7 @@ phone's type set larger.
 
 ## The ranking (18)
 
-One screen, under the «Клуб» tab with the bottom bar, at `/club/ranking`:
+One screen, under the «Бусад» tab with the bottom bar, at `/club/ranking`:
 the hub's «Чансаа ба статистик» row opens it. Until this step that row
 opened V1's statistics page over the app.
 
@@ -6552,7 +6552,7 @@ on as it is. Before and after, the screens around it — the hub in each set
 of orders and as four other members, a game's page, the wizard that makes a
 game and the one that edits it, the step before joining, Account with its
 two sheets, the notices, the lists and the home screen, at three widths and
-five of them in English; and the other screens under the «Клуб» tab: the
+five of them in English; and the other screens under the «Бусад» tab: the
 member's orders, coaching's first page in both languages, a coach's page, a
 program's page, and the members' list at 390 and 320 points and in English
 with its ways in and out — were pictured on the build before this step and
@@ -6704,7 +6704,7 @@ From the top:
 
 A champion's row and the lowest round open their pages under the «Тоглох»
 tab, where those pages live, as a notice opens them: back from either
-leads to that tab's list, and the statistics are still open under «Клуб»,
+leads to that tab's list, and the statistics are still open under «Бусад»,
 as they were left. A row whose tournament is kept under a key no address
 can hold says who won and opens nothing.
 
@@ -6844,7 +6844,7 @@ them; a tab kept as it was left, twenty-five champions brought and still
 there after each of the other tabs; the two tabs with a ranking refused and
 with none uploaded; the hub's row, the arrow back, the address alone; a
 champion's row and the lowest round each opening its page, back from each,
-and the «Клуб» tab after each, the statistics as they were left; the row
+and the «Бусад» tab after each, the statistics as they were left; the row
 whose key no address can hold, which is no link where the twelve others are;
 another tab of the app and back, with the tournaments changed in between;
 and a change while the member looks — more champions, every tournament gone,
@@ -8111,8 +8111,9 @@ ball are decoration and are not read.
 
 Where it parts from the prototype:
 
-- **«Клуб»** is the fourth place's name, where the prototype's bar says
-  «More» (screen decisions, «Навигаци»).
+- **The fourth place** is «Бусад» («More» in English), drawn as three
+  dots, as the prototype's bar has it: the owner's choice of 2026-12-14
+  (it was «Клуб», drawn as a house, until then).
 - **A screen reader keeps the bar still**, as well as «Reduce Motion»,
   which is all the prototype asks the phone about.
 - **A move is a list of frames** worked out beforehand, as above; the

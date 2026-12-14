@@ -5,19 +5,19 @@ import { LANGS, getLang, isLang, onLangChanged, setLang, t } from '../src/i18n/i
 
 test('the app speaks Mongolian until told otherwise, and tells whoever watches of a change', () => {
   assert.equal(getLang(), 'mn');
-  assert.equal(t('tabClub'), 'Клуб');
+  assert.equal(t('tabClub'), 'Бусад');
   let told = 0;
   const off = onLangChanged(() => { told += 1; });
   try {
     setLang('en');
     assert.equal(getLang(), 'en');
-    assert.equal(t('tabClub'), 'Club');
+    assert.equal(t('tabClub'), 'More');
     assert.equal(told, 1);
     // The same language again is no change: nobody is told, nothing is drawn again.
     setLang('en');
     assert.equal(told, 1);
     setLang('mn');
-    assert.equal(t('tabClub'), 'Клуб');
+    assert.equal(t('tabClub'), 'Бусад');
     assert.equal(told, 2);
     // Whoever stopped watching is not told any more.
     off();

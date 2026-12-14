@@ -37,11 +37,12 @@ const NATIVE = Platform.OS !== 'web';
 
 // The four places' drawings, as the design draws them in the bar and on the
 // ball (24 × 24, stroked). The screens' own icons are in icons.tsx.
-type Drawing = { paths: string[]; circle?: [number, number, number] };
+type Drawing = { paths: string[]; circle?: [number, number, number]; dots?: [number, number, number][] };
 const DRAWINGS: Record<string, Drawing> = {
   index: { paths: ['M3 10.5 12 3l9 7.5', 'M5 9.5V20h14V9.5', 'M10 20v-5h4v5'] },
   play: { paths: ['M7 21V4', 'M7 4l11 3.5L7 11', 'M4 21h7'] },
-  club: { paths: ['M4 21V8l8-5 8 5v13', 'M9 21v-6h6v6', 'M3 21h18'] },
+  // «Бусад» / «More» (the owner's name for the club's place, 2026-12-14): three dots, as apps draw «more».
+  club: { paths: [], dots: [[5, 12, 2], [12, 12, 2], [19, 12, 2]] },
   account: { circle: [12, 8, 4], paths: ['M4 21c0-4 3.6-7 8-7s8 3 8 7'] },
 };
 
@@ -53,6 +54,7 @@ function PlaceDrawing({ name, size, ink, weight }: { name: string; size: number;
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden>
       {drawing.circle ? <Circle cx={drawing.circle[0]} cy={drawing.circle[1]} r={drawing.circle[2]} {...line} /> : null}
       {drawing.paths.map(d => <Path key={d} d={d} {...line} />)}
+      {drawing.dots?.map(([cx, cy, r]) => <Circle key={`${cx},${cy}`} cx={cx} cy={cy} r={r} fill={ink} />)}
     </Svg>
   );
 }

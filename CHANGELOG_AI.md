@@ -1,5 +1,12 @@
 # CHANGELOG_AI.md
 
+## 2026-12-14 (V2: the fourth tab is «Бусад» / «More»)
+
+- **`apps/mobile/src/i18n/index.ts`** — the tab once named «Клуб» / «Club»
+  is «Бусад» / «More» (the owner's choice); its route stays `(tabs)/club`.
+- **`apps/mobile/src/ui/tab-bar.tsx`** — its drawing is three dots.
+- Docs: `apps/mobile/README.md`. Tests: `apps/mobile/test/lang.test.ts`.
+
 ## 2026-12-13 (V2: the flight's card under score entry)
 
 - **`apps/mobile/src/score/flight-card.tsx`** (new) — the flight's card
