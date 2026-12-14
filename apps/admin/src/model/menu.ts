@@ -7,7 +7,8 @@
 // caddie master — have no role yet, and that needs the server (database
 // rules and functions: the owner's to say yes to). So for now:
 //   admin    every group: the console's own pages, and V1's admin page for
-//            what the console does not have yet;
+//            what the console does not have yet; the caddie pages too,
+//            until a club's caddie master has a role of their own;
 //   marshal  the console's home and the tournaments, on V1;
 //   anybody else  no console at all.
 // What the console does not have yet opens V1, marked so.
@@ -16,8 +17,8 @@ import type { Key } from '../i18n.ts';
 export const V1_URL = 'https://ubgolf.club';
 
 /** A page of the console's own, by the hash it stands at. */
-export type Route = 'home' | 'members';
-export const ROUTES: Record<Route, string> = { home: '#/', members: '#/members' };
+export type Route = 'home' | 'members' | 'caddieBoard' | 'caddieRoster';
+export const ROUTES: Record<Route, string> = { home: '#/', members: '#/members', caddieBoard: '#/caddie', caddieRoster: '#/caddie/roster' };
 
 export type MenuItem =
   | { kind: 'page'; key: Key; route: Route }
@@ -41,6 +42,13 @@ export function consoleMenu(role: ConsoleRole): MenuGroup[] {
   return [
     home,
     { key: 'groupClubhouse', items: [v1('navMenu', '#/admin'), v1('navKitchen', '#/kitchen')] },
+    {
+      key: 'groupCaddie',
+      items: [
+        { kind: 'page', key: 'navCaddieBoard', route: 'caddieBoard' },
+        { kind: 'page', key: 'navCaddieRoster', route: 'caddieRoster' },
+      ],
+    },
     tournaments,
     {
       key: 'groupAdmin',
