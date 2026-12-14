@@ -3343,7 +3343,10 @@ From the top:
   round, in a tournament of more than one, and the flight, always whole
   («ХАВРЫН ЦОМ · R2 · 5-Р ФЛАЙТ»); how far round the flight's own order of
   holes it is («13 / 18»); and the hole between the arrows to the holes
-  before and after it in that order, with its par and stroke index.
+  before and after it in that order, with its par and stroke index; under
+  it «НҮХНИЙ ЗУРАГ · 2D · 3D», as in a game's score entry
+  (`src/score/hole-map.tsx`), where the tournament's course — its `course`,
+  or else its `venue` — has a map (`tnCourseMapUrl`).
 - **The band**: the tee time and the hole the flight starts from («TEE TIME
   08:10 · 1-Р НҮХНЭЭС»), and for eight hours from its off how long it has
   been out («2:50»).
@@ -3636,7 +3639,10 @@ From the top:
   is played on; «ДУУССАН» for a decided match with no hole opened); and
   under it the format, the tee time, the par and the stroke index
   («FOUR-BALL · 13:00 · ПАР 5 · SI 2»). Past a playoff's own holes the
-  count gives way to «2-Р НЭМЭЛТ НҮХ» among those facts.
+  count gives way to «2-Р НЭМЭЛТ НҮХ» among those facts. Under them
+  «НҮХНИЙ ЗУРАГ · 2D · 3D», opening the hole of the course (a playoff's
+  extra hole too), where the course has a map; none in a decided match with
+  no hole opened.
 - **The two sides, and between them how the match stands**, drawn by the
   piece that draws them on the match's own page
   (`src/play/match-standing.tsx`): in a cup the team over its players,

@@ -6,7 +6,7 @@ import type { Tournament } from '../src/data/tournaments.ts';
 import { setLang, t } from '../src/i18n/index.ts';
 import type { PageViewer } from '../src/play/tournament-model.ts';
 import {
-  BOARD_LINES, LEADERS, deviceNote, placeLines, scorePage, scoreReading, tapOf,
+  BOARD_LINES, LEADERS, deviceNote, holeMap, placeLines, scorePage, scoreReading, tapOf,
   type Asked, type Reading, type ScorePage,
 } from '../src/score/tournament-score-model.ts';
 
@@ -138,7 +138,7 @@ const read = (tn: Tournament, asked: Asked, viewer: PageViewer = null, hole: num
   return reading;
 };
 const page = (tn: Tournament, asked: Asked, viewer: PageViewer = null, { hole = null, now = NOON, moves }: { hole?: number | null; now?: number; moves?: ReadonlyMap<string, number> } = {}): ScorePage =>
-  scorePage(tn, read(tn, asked, viewer, hole), { now, moves, t });
+  scorePage(tn, read(tn, asked, viewer, hole), { now, moves, t, viewer });
 const inEnglish = (check: () => void) => {
   setLang('en');
   try { check(); } finally { setLang('mn'); }
@@ -160,6 +160,7 @@ test('a flight on the course: the head, the band, a row a card, the strip of hol
     title: '10-р нүх',
     facts: 'Пар 4 · SI 18',
     hole: 10,
+    map: { flat: 'https://course.ubgolf.club/?hole=10&view=2d', terrain: 'https://course.ubgolf.club/?hole=10&view=3d' },
     prev: 9,
     next: 11,
     band: { line: 'Tee time 09:10 · 1-р нүхнээс', pace: '2:50', spoken: 'Tee time 09:10 · 1-р нүхнээс · 2:50' },
@@ -812,3 +813,17 @@ test('the page in English', () => inEnglish(() => {
   assert.deepEqual(match({ [TEAM_A]: { 1: card(0) }, [TEAM_B]: { 1: card(0) } }), { status: 'Halved', sub: 'Final · Gross' });
   assert.equal(page(FOURBALL(), flightOf(1, 'g1'), GAN).pairs[0].text, '−1 · Net −6 · 6/18');
 }));
+
+test('the hole on the course’s map: the tournament’s course, or its venue; none for a course with no map, nor for nobody', () => {
+  const tn = OPEN();
+  assert.deepEqual(holeMap(tn, GAN, 14), { flat: 'https://course.ubgolf.club/?hole=14&view=2d', terrain: 'https://course.ubgolf.club/?hole=14&view=3d' });
+  // A record that names the course only as its venue is read as its pars are.
+  assert.equal(holeMap({ ...tn, course: undefined }, GAN, 3)?.flat, 'https://course.ubgolf.club/?hole=3&view=2d');
+  // Another course has no map; a hole the map cannot name; nobody signed in; no hole at all.
+  assert.equal(holeMap({ ...tn, course: 'chinggis', venue: 'Chinggis Khaan Golf Course' }, GAN, 3), null);
+  assert.equal(holeMap(tn, GAN, 19), null);
+  assert.equal(holeMap(tn, null, 3), null);
+  assert.equal(holeMap(tn, GAN, null), null);
+  // The page carries it for the hole it shows.
+  assert.equal(page(tn, SECOND, GAN, { hole: 4 }).map?.terrain, 'https://course.ubgolf.club/?hole=4&view=3d');
+});

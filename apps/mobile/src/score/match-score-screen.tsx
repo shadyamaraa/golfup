@@ -44,6 +44,7 @@ import { Button, IconButton, T, Tag, Tile } from '../ui/kit';
 import { Overlay } from '../ui/sheet';
 import { useMinute } from '../ui/use-minute';
 import { useSlow } from '../ui/use-slow';
+import { HoleMapRow } from './hole-map';
 import { RequestBandRow, ResultKeys, ScoreStrip, StepButtons, cellSizeFor } from './match-parts';
 import { matchReading, matchScorePage, pressOf, type OpenPage, type Press, type RequestBand, type Result } from './match-score-model';
 import { HolePickSheet, MatchesSheet } from './match-sheets';
@@ -262,6 +263,7 @@ function Scorer({ tournamentId, matchId, page, member, latest, onHole, onBack }:
           </Text>
           {page.facts ? <Text style={s.facts}>{page.facts.toUpperCase()}</Text> : null}
         </View>
+        {page.map ? <HoleMapRow map={page.map} /> : null}
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 8 }}>

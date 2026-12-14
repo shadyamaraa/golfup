@@ -25,6 +25,7 @@
 //     in the app writes it (06);
 //   - the board along the bottom edge is the leaders of the board the flight
 //     stands on; V1 has a button for the sheet, and no line.
+import { COURSE_MAP_STAGE, courseMapVisibleTo, tnCourseMapUrl } from '@ubgolf/core/course-map';
 import { scoreText, scoreTone, tnRounds } from '@ubgolf/core/tournament-list';
 import { paceClock, tapStroke, tnScoreEntry } from '@ubgolf/core/tournament-score';
 import { noStanding } from '@ubgolf/core/tournament-sheet';
@@ -178,6 +179,8 @@ export type ScorePage = {
   /** «Пар 3 · SI 12»; null for a course whose card the app does not hold. */
   facts: string | null;
   hole: number;
+  /** The hole on the course's map, flat and as terrain (as a game's score entry has it, 09); null for a course with no map. */
+  map: HoleMap | null;
   prev: number | null;
   next: number | null;
   /** «Tee time 08:10 · 10-р нүхнээс», and «2:50» — how long the flight has been out; null where the draw says neither. */
@@ -203,6 +206,23 @@ export type ScorePage = {
   summary: { hint: string; rows: SummaryRow[] } | null;
 };
 
+/** The hole on the course's map: the address of it flat, and as terrain. */
+export type HoleMap = { flat: string; terrain: string };
+
+/**
+ * The hole on the map of the tournament's course, for whoever is shown the
+ * map's buttons (@ubgolf/core/course-map: every member who is scoring); null
+ * for a course with no map, and for a hole the map cannot name. What the map
+ * shows during a round is held to the Rules by the admin's own switches
+ * (docs/course-map.md), as in a game.
+ */
+export function holeMap(tn: Tournament, viewer: PageViewer, hole: number | null): HoleMap | null {
+  if (hole === null || !courseMapVisibleTo(COURSE_MAP_STAGE, viewer)) return null;
+  const flat = tnCourseMapUrl(tn, hole, '2d') as string | null;
+  const terrain = tnCourseMapUrl(tn, hole, '3d') as string | null;
+  return flat && terrain ? { flat, terrain } : null;
+}
+
 /** How many of the leaders the line along the bottom edge names. */
 export const LEADERS = 3;
 
@@ -215,7 +235,7 @@ export const BOARD_LINES = 100;
 
 const NO_MOVES: ReadonlyMap<string, number> = new Map();
 
-type PageAsk = { now?: number; moves?: ReadonlyMap<string, number>; boardLines?: number; t: T };
+type PageAsk = { now?: number; moves?: ReadonlyMap<string, number>; boardLines?: number; t: T; viewer?: PageViewer };
 
 /**
  * The page. `moves`: by how many places a card — or a pair — moved since the
@@ -223,7 +243,7 @@ type PageAsk = { now?: number; moves?: ReadonlyMap<string, number>; boardLines?:
  * seconds and then hands over none. `boardLines`: how many lines of each
  * table of the whole board are shown.
  */
-export function scorePage(tn: Tournament, reading: Reading, { now = Date.now(), moves = NO_MOVES, boardLines = BOARD_LINES, t }: PageAsk): ScorePage {
+export function scorePage(tn: Tournament, reading: Reading, { now = Date.now(), moves = NO_MOVES, boardLines = BOARD_LINES, t, viewer = null }: PageAsk): ScorePage {
   const points = reading.standings.points;
   const several = (tnRounds(tn) as number) > 1;
   const roundName = `${t('tnRoundShort')}${reading.round}`;
@@ -312,6 +332,7 @@ export function scorePage(tn: Tournament, reading: Reading, { now = Date.now(), 
     title: t('holeN', { n: reading.hole }),
     facts: reading.par ? say(`${t('par')} ${reading.par}`, reading.si ? `SI ${reading.si}` : null) : null,
     hole: reading.hole,
+    map: holeMap(tn, viewer, reading.hole),
     prev: reading.prev,
     next: reading.next,
     band: tee ? { line: tee, pace, spoken: say(tee, pace) } : null,

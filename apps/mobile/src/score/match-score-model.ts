@@ -44,6 +44,7 @@ import {
   type Card, type MatchRow, type MatchScore, type MatchState, type Session, type Side,
 } from '../play/match-model.ts';
 import type { PageViewer } from '../play/tournament-model.ts';
+import { holeMap, type HoleMap } from './tournament-score-model.ts';
 
 // ---- What the shared rules hand over ----
 
@@ -217,6 +218,8 @@ export type OpenPage = Head & {
   facts: string;
   /** The hole on the screen, as the record keeps it: what a key's press names. null in a decided match with none opened. */
   hole: number | null;
+  /** The hole of the course on its map, flat and as terrain; null for a course with no map, and in a decided match with no hole opened. */
+  map: HoleMap | null;
   /** The last hole counted: what «undo» names. */
   thru: number;
   /** The hole on the screen is one stepped back to. */
@@ -362,6 +365,7 @@ export function matchScorePage(tn: Tournament, reading: Reading, { viewer, now =
       reading.par && `${t('par')} ${reading.par}`, reading.si && `SI ${reading.si}`,
     ),
     hole: reading.hole,
+    map: holeMap(tn, viewer, no),
     thru: card.thru,
     stepped: reading.stepped,
     suspended: card.state === 'SUSPENDED',

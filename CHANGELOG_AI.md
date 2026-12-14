@@ -1,5 +1,16 @@
 # CHANGELOG_AI.md
 
+## 2026-12-14 (V2: the hole's map on a tournament's and a match's score entry)
+
+- **`packages/core/src/course-map.js`** — `tnCourseMapUrl(tn, hole, view)`:
+  the map's address for a hole of a tournament's course (its `course`, or
+  else its `venue`). V1 does not call it.
+- **`apps/mobile/src/score/hole-map.tsx`** (new) — «Нүхний зураг · 2D · 3D»,
+  taken out of the game's score entry and shared with the tournament's (10)
+  and the match's (11); `tournament-score-model.ts` `holeMap` and the pages'
+  `map`. Docs: `apps/mobile/README.md`, `docs/course-map.md`. Tests:
+  `tournament-score-model.test.ts`, `match-score-model.test.ts`.
+
 ## 2026-12-14 (V2: a tournament's results printed or made a PDF in the app)
 
 - **`apps/mobile/src/play/card-print.ts`** — `resultsSheet`: a tournament's

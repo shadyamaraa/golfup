@@ -42,6 +42,7 @@ import { Button, IconButton, T, Tag, Tile } from '../ui/kit';
 import { Overlay } from '../ui/sheet';
 import { useMinute } from '../ui/use-minute';
 import { useSlow } from '../ui/use-slow';
+import { HoleMapRow } from './hole-map';
 import { EdgeStrip, HoleStrip, SaveLine, SaveNote, rowFit } from './parts';
 import { saveState } from './score-model';
 import { HolesSheet } from './sheets';
@@ -86,8 +87,8 @@ function Entry({ ask }: { ask: ({ id: string } & Asked) | null }) {
   // How many lines of a table the whole board shows: «Цааш үзэх» brings as many again, to every table at once.
   const [boardLines, setBoardLines] = useState<number>(BOARD_LINES);
   const page = useMemo(
-    () => (tn && reading ? scorePage(tn, reading, { now, moves, boardLines, t }) : null),
-    [tn, reading, now, moves, boardLines],
+    () => (tn && reading ? scorePage(tn, reading, { now, moves, boardLines, t, viewer: member }) : null),
+    [tn, reading, now, moves, boardLines, member],
   );
 
   // The screen opens on the hole the flight is on, and from then on stays
@@ -238,6 +239,7 @@ function Scorer({ tournamentId, round, page, member, latest, onHole, onMoreBoard
             <ChevronRightIcon size={22} color={color.white} />
           </HoleArrow>
         </View>
+        {page.map ? <HoleMapRow map={page.map} /> : null}
       </View>
       {page.band ? <TeeBand band={page.band} /> : null}
 

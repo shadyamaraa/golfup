@@ -45,3 +45,14 @@ export function courseMapUrl(game, hole, view, base = courseMapBase(game)) {
   url.searchParams.set('view', view === '3d' ? '3d' : '2d');
   return url.href;
 }
+
+/**
+ * The map's address for one hole of a tournament, or null when its course has
+ * no map. A tournament names its course by `course`, or else by `venue`, as
+ * its pars are read (strokeplay.js: tnPars); `hole` is already the hole on the
+ * ground, 1..18 (a flight's own order and a match's hole list both say it so).
+ */
+export function tnCourseMapUrl(tn, hole, view) {
+  const key = resolveCourse(tn?.course)?.key || resolveCourse(tn?.venue)?.key;
+  return courseMapUrl(null, hole, view, (key && COURSE_MAPS[key]) || null);
+}

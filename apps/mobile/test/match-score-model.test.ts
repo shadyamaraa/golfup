@@ -522,6 +522,8 @@ test('a decided match: no keys until one of its holes is opened, and then that h
   assert.equal(standing(p), 'Тэмүүлэн (ТА) / Ганзориг + | ALTAI | 10 & 8 |  | Номин / Билгүүн −');
   assert.equal(p.score.under, null);
   assert.equal(p.keys, null);
+  // No hole on the screen, so no map either.
+  assert.equal(p.map, null);
   assert.equal(p.done, 'Матч дууссан. Засах бол дээрх нүхнүүдээс сонгоно уу.');
   // Its last hole can still be taken away; it is not stopped or taken up again.
   assert.deepEqual(p.can, { undo: true, pause: null });
@@ -572,6 +574,9 @@ test('the playoff: its own few holes, then the same again one at a time, each sa
   // Stepped back to one of the playoff's own holes, the count is of those: the extra ones are not among them.
   const second = open(PLAYOFF({ 1: 'a', 2: 'b', 3: 'h', 4: 'h' }), 'mp1', TEM, { ...at, hole: 2 });
   assert.deepEqual([second.count, second.title, second.hole], ['2 / 3', '8-р нүх', 2]);
+  // The map opens at the hole of the course, not at the place the result is kept under.
+  assert.deepEqual(fifth.map, { flat: 'https://course.ubgolf.club/?hole=8&view=2d', terrain: 'https://course.ubgolf.club/?hole=8&view=3d' });
+  assert.equal(third.map?.flat, 'https://course.ubgolf.club/?hole=9&view=2d');
   assert.equal(standing(fifth), 'Тэмүүлэн (ТА) / Ганзориг |  | AS | THRU 4 · Sudden death | Номин / Билгүүн');
   // A key names the place the result is kept under, not the hole of the course.
   assert.deepEqual(step(PLAYOFF({ 1: 'a', 2: 'b', 3: 'h', 4: 'h' }), TEM, { kind: 'result', hole: 5, value: 'b' }, 'mp1', at.now)?.paths,

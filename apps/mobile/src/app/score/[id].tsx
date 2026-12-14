@@ -33,18 +33,18 @@ import {
   onConnected, onUnsentScores, saveGameFinished, saveGameHcp, saveGamePairing, saveHoleOverride, saveScoreHole, saveTeamScoreHole,
 } from '../../data/scores';
 import { useSession } from '../../data/use-session';
-import { openWeb } from '../../data/web';
 import { getLang, t } from '../../i18n';
 import { markScaleFor } from '../../play/card-grid';
 import { cardMemberIds, scorecard } from '../../play/scorecard-model';
 import { formatPanel, handSetWrite, swapWrite, type HandChoice } from '../../score/format-model';
 import { FormatPanelView, HandSheet } from '../../score/format-panels';
 import { FlightCard } from '../../score/flight-card';
+import { HoleMapRow } from '../../score/hole-map';
 import { BoardStrip, EdgeStrip, PlayerRow, SaveLine, SaveNote, rowFit } from '../../score/parts';
 import { canSetHcp, rowNames, saveState, scoreEntry, tapScore, tapTeamScore } from '../../score/score-model';
 import { HcpSheet, HolesSheet, TeamHcpSheet } from '../../score/sheets';
 import { color, font, radius, touch } from '../../theme/tokens';
-import { ArrowRightIcon, BackIcon, ChevronRightIcon, MapIcon, PennantIcon } from '../../ui/icons';
+import { ArrowRightIcon, BackIcon, ChevronRightIcon, PennantIcon } from '../../ui/icons';
 import { Button, IconButton, T, Tag, Tile } from '../../ui/kit';
 import { Dialog, Overlay } from '../../ui/sheet';
 
@@ -273,14 +273,7 @@ export default function ScoreScreen() {
             <ChevronRightIcon size={22} color={color.white} />
           </HoleArrow>
         </View>
-        {map ? (
-          <View style={s.mapRow}>
-            <MapIcon color={color.onNavyMuted} />
-            <Text style={s.mapLabel}>{t('cmTitle').toUpperCase()}</Text>
-            <MapButton view="2D" onPress={() => { openWeb(map.flat).catch(() => {}); }} />
-            <MapButton view="3D" onPress={() => { openWeb(map.terrain).catch(() => {}); }} />
-          </View>
-        ) : null}
+        {map ? <HoleMapRow map={map} /> : null}
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 8 }}>
@@ -378,18 +371,6 @@ function HoleArrow({ label, disabled, onPress, children }: { label: string; disa
   );
 }
 
-/** «2D» or «3D»: the hole on the course's map, flat or as terrain, in the phone's in-app browser. */
-function MapButton({ view, onPress }: { view: '2D' | '3D'; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button" accessibilityLabel={`${t('cmTitle')} ${view}`} onPress={onPress}
-      style={({ pressed }) => [s.mapBtn, pressed && { opacity: 0.7 }]}
-    >
-      <Text style={s.mapBtnText}>{view}</Text>
-    </Pressable>
-  );
-}
-
 /** The bottom bar's main button, its arrow after the words. */
 function NextButton({ label, compact = false, onPress }: { label: string; compact?: boolean; onPress: () => void }) {
   return (
@@ -413,10 +394,6 @@ const s = StyleSheet.create({
   holeMid: { flex: 1, minWidth: 0, alignItems: 'center' },
   hole: { fontFamily: font.display, letterSpacing: 0.6, color: color.white, includeFontPadding: false },
   facts: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, letterSpacing: 0.52, color: color.onNavyMuted },
-  mapRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12, paddingLeft: 12 },
-  mapLabel: { fontFamily: font.textSemi, fontSize: 12, letterSpacing: 0.72, color: color.onNavyMuted, marginRight: 4 },
-  mapBtn: { height: touch, minWidth: 56, borderRadius: radius.button, borderWidth: 1, borderColor: color.onNavyLine, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
-  mapBtnText: { fontFamily: font.textBold, fontSize: 14, letterSpacing: 0.56, color: color.white },
   cardGap: { marginTop: 8 },
   holes: { backgroundColor: color.tile, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingVertical: 6 },
   saveRow: { minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: 8 },

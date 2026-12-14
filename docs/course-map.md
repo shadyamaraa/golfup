@@ -79,10 +79,13 @@ same names):
 button there. Only the casual game scorer has them; the tournament scorers
 can use the same three functions when wanted.
 
-The V2 mobile app's score entry (`apps/mobile/src/app/score/[id].tsx`) has
-the same two buttons for the same members and opens the same address in the
-phone's in-app browser: it has no frame of its own yet, and V1's overlay
-below is not in it.
+The V2 mobile app's score entry has the same two buttons for the same
+members and opens the same address in the phone's in-app browser
+(`apps/mobile/src/score/hole-map.tsx`): a game's (`src/app/score/[id].tsx`),
+and since 2026-12-14 a tournament's and a match's too, at the hole of the
+course (`tnCourseMapUrl(tn, hole, view)` in `packages/core/src/course-map.js`:
+the tournament's `course`, or else its `venue`). It has no frame of its own
+yet, and V1's overlay below is not in it.
 
 How the overlay behaves, and why:
 
