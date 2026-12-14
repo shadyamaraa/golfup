@@ -9,8 +9,10 @@
 //     session with its matches, each the Match Center's own row
 //     (src/play/match-view.tsx): it opens the match's page.
 //   A draw of singles has who heads it, and its standings.
-// Under them the sponsors, and the way to V1's page of the same results:
-// where they are printed, carry their QR code and are shared as a picture.
+// Under them the sponsors, «Хэвлэх / PDF» — the results laid out for paper
+// by the app on a phone (src/play/card-print: resultsSheet), printed or saved
+// as a PDF and shared; V1's page in a browser — and the way to V1's page of
+// the same results, where they are shared as a picture.
 //
 // Everything on it is worked out in src/play/results-model.ts, by the rules
 // V1's own results stand on (@ubgolf/core/tournament-results). A line of a
@@ -30,9 +32,11 @@ import { color, font, radius, touch } from '../theme/tokens';
 import { BackIcon, ShareIcon, TrophyIcon } from '../ui/icons';
 import { Button, IconButton, T, Tile } from '../ui/kit';
 import { NavRow } from '../ui/rows';
+import { Overlay } from '../ui/sheet';
 import { UNDER_BAR } from '../ui/tab-bar-model';
 import { useMinute } from '../ui/use-minute';
 import { useSlow } from '../ui/use-slow';
+import { resultsSheet } from './card-print';
 import type { MatchRow } from './match-model';
 import { MatchLine } from './match-view';
 import {
@@ -44,6 +48,7 @@ import { You } from './tournament-list';
 import { LONG_NAME } from './tournament-model';
 import { Sponsors } from './tournament-under';
 import { tournamentId, type Tone } from './tournaments-model';
+import { usePaper } from './use-paper';
 import { useTournament } from './use-tournament';
 
 const PAD_X = TABLE.padX;
@@ -56,6 +61,8 @@ const inkOf = (tone: Tone): ColorValue => (tone === 'under' ? color.red : tone =
 // A round beside the total is the quieter of the two: red under par and ink over it, level par as quiet as nothing yet.
 const roundInk = (tone: Tone): ColorValue => (tone === 'under' ? color.red : tone === 'over' ? color.ink : color.muted);
 const openOnV1 = (path: string) => { openV1(path).catch(() => {}); };
+// The room the results are worked out for on paper: wide enough that every round has a column.
+const PAPER_WIDTH = 2000;
 
 export default function ResultsScreen() {
   const params = useLocalSearchParams<{ id: string }>();
@@ -81,6 +88,11 @@ function Results({ id }: { id: string | null }) {
     () => (tn ? resultsPage(tn, { viewer: member, now, t, lang, width, limit }) : null),
     [tn, member, now, lang, width, limit],
   );
+  // The results on paper: every line of every table, and a column for every round.
+  const paper = usePaper(() => {
+    const whole = tn ? resultsPage(tn, { viewer: member, now, t, lang, width: PAPER_WIDTH }) : null;
+    return whole?.web ? resultsSheet(whole, { t, lang, link: `${V1_URL}/#${whole.web.path}` }) : null;
+  }, page?.web?.path ?? null);
 
   // Opened from the tournament's page, that is underneath. Opened by its address alone, the «Тоглох» list is — the
   // stack's anchor (app/(tabs)/play/_layout). With nothing underneath at all, the tournament's page is where it belongs.
@@ -155,10 +167,12 @@ function Results({ id }: { id: string | null }) {
         {page.sponsors.length > 0 && <Sponsors list={page.sponsors} width={width} live={focused} />}
         {web && (
           <View style={s.rows}>
-            <NavRow first leaves title={t('openInWeb')} sub={web.sub} onPress={() => openOnV1(web.path)} />
+            <NavRow first role="button" title={t('scPrint')} onPress={paper.start} />
+            <NavRow leaves title={t('openInWeb')} sub={web.sub} onPress={() => openOnV1(web.path)} />
           </View>
         )}
       </ScrollView>
+      <Overlay onClose={paper.close}>{paper.sheet}</Overlay>
     </View>
   );
 }

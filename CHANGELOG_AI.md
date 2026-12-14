@@ -1,5 +1,16 @@
 # CHANGELOG_AI.md
 
+## 2026-12-14 (V2: a tournament's results printed or made a PDF in the app)
+
+- **`apps/mobile/src/play/card-print.ts`** — `resultsSheet`: a tournament's
+  results on paper (champions, a cup's teams, every line of each table with
+  a column for every round, the field's numbers, a cup's sessions, a draw's
+  standings, sponsors by name; the QR code of V1's page of them).
+- **`results-screen.tsx`**: «Хэвлэх / PDF» under the results (the app's
+  sheet on a phone, V1's page in a browser); `results-model.ts`: «Вебээр
+  нээх» now says only what V1's page still has (the picture to share).
+- Docs: `apps/mobile/README.md`. Tests: `apps/mobile/test/results-model.test.ts`.
+
 ## 2026-12-14 (V2: a tournament's flight printed or made a PDF in the app)
 
 - **`apps/mobile/src/play/card-print.ts`** — `flightSheet`: a flight's page

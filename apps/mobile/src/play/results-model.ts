@@ -253,7 +253,7 @@ export type ResultsPage = {
   sessions: ResultsSession[];
   standings: StandingRow[];
   sponsors: Sponsor[];
-  /** V1's page of the same results, and what it holds that this one does not — «Хэвлэх / PDF · QR · зураг болгож хуваалцах». */
+  /** V1's page of the same results, and what it holds that this one does not — «зураг болгож хуваалцах». The app prints them itself (src/play/card-print: resultsSheet). */
   web: { path: string; sub: string } | null;
 };
 
@@ -592,7 +592,7 @@ export function resultsPage(tn: Tournament, ask: ResultsAsk): ResultsPage {
     sessions: cup?.sessions ?? [],
     standings: singles?.standings ?? [],
     sponsors: sponsorsOf(tn),
-    web: path ? { path, sub: say(t('scPrint'), 'QR', t('tnAsPicture')) } : null,
+    web: path ? { path, sub: t('tnAsPicture') } : null,
   };
 }
 

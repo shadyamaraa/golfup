@@ -335,7 +335,7 @@ Account screen leads an admin to, until each part is rebuilt:
 | A tournament's page: «Вебээр нээх», on «Мэдээлэл» | `#/tournament/{id}` |
 | A flight's page and a card in a tournament: «Хэвлэх / PDF», in a browser only (on a phone the app prints it) | `#/spsheet/{id}/{round}/{flight}` |
 | A card in a tournament: the link a shared card carries | `#/spcard/{id}/{player}`, for whoever opens it |
-| A tournament's results: «Вебээр нээх», and the link shared results carry | `#/tnresult/{id}`, for whoever opens it |
+| A tournament's results: «Вебээр нээх», «Хэвлэх / PDF» in a browser only (on a phone the app prints them), and the link shared results carry | `#/tnresult/{id}`, for whoever opens it |
 | A tournament's page: a partner's plaque | the partner's own address |
 | Дасгалжуулагч, a coach's page of their own and a program of their own: «Миний хуваарь» (a coach) | `#/coaching/me` |
 | A program of the coach's own: «Засах» | `#/coaching/edit/{program}` |
@@ -1854,9 +1854,16 @@ The page, from the top:
 - **The tables**, **the statistics**, a cup's **sessions** or a draw's
   **standings** — below.
 - **«Ивээн тэтгэгчид»**, as on the tournament's page.
-- **«Вебээр нээх»** («Хэвлэх / PDF · QR · зураг болгож хуваалцах»): V1's
-  page of the same results, which has what this one does not — the sheet
-  to print, its QR code and the picture to share.
+- **«Хэвлэх / PDF»**: the results laid out for an A4 page by the app
+  (`src/play/card-print.ts`, `resultsSheet`) — the tournament and how far
+  its results have got, the QR code of V1's page of them, who won or leads,
+  a cup's two teams, every line of each table with a column for every round,
+  the field's numbers, a cup's sessions with their matches, a draw's
+  standings, the sponsors by name — printed, or saved as a PDF and handed to
+  the phone's share sheet (`src/play/use-paper.tsx`). The member's own line
+  is not marked on paper. In a browser it opens V1's page.
+- **«Вебээр нээх»** («зураг болгож хуваалцах»): V1's page of the same
+  results, which has what this one does not — the picture to share.
 
 A board's results:
 

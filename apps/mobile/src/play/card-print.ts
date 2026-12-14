@@ -11,6 +11,12 @@
 // nines, and a line for the marker's and the player's signatures under each
 // card, as V1's sheet (#/spsheet) has them.
 //
+// A tournament's results are printed from their own page (resultsSheet, from
+// src/play/results-model, built with every line and room for every round):
+// who won or leads, a cup's two teams, each board's table, the field's
+// numbers, a cup's sessions with their matches, a draw's standings, and the
+// sponsors by name — what V1's page of the results (#/tnresult) prints.
+//
 // Worked out from the data alone, so it can be tested without a phone. Every
 // word that comes from a record is escaped: the page is HTML.
 import { qrCode, qrPath } from '@ubgolf/core/qr';
@@ -20,6 +26,9 @@ import type { MatchPanel, SkinsPanel, StablefordPanel, FormatPanel } from '../sc
 import type { Named } from './names.ts';
 import type { FlightPage } from './flights-model.ts';
 import type { T, Viewer } from './list-model.ts';
+import type { MatchRow, RowSide } from './match-model.ts';
+import type { ResultsPage } from './results-model.ts';
+import type { Cell } from './tournament-model.ts';
 import { scorecard, type CardTable, type Report } from './scorecard-model.ts';
 
 /** A4 at 72 points an inch, as expo-print measures a page. */
@@ -117,6 +126,125 @@ export function flightSheet(page: FlightPage, { t, lang = 'mn', link }: { t: T; 
   </section>` : `<p class="empty">${esc(t('scNoScores'))}</p>`}
   <footer>${esc(page.name)} · ${esc(page.title)}</footer>
 </body></html>`;
+}
+
+/**
+ * A tournament's results on paper, from their page as the app works it out
+ * (resultsPage with no line held back): the tournament and how far its results
+ * have got, the QR code of V1's page of them (`link`), and then what the page
+ * holds, in its order. The member's own line is not marked: the paper is for
+ * anybody.
+ */
+export function resultsSheet(page: ResultsPage, { t, lang = 'mn', link }: { t: T; lang?: Lang; link: string }): string {
+  const { columns } = page;
+  const tone = (c: Cell) => (c.tone === 'under' ? 'under' : c.tone === 'none' ? 'none' : '');
+  const champions = page.champions.length ? `
+  <section class="lead">
+    ${page.champions.map(c => `
+    <div class="champ">
+      <div class="champ-words">
+        <p class="caption">${esc(c.caption)}</p>
+        ${c.tied ? `<p class="champ-name">${esc(c.tied)}</p>` : ''}
+        ${c.names.map(n => `<p class="champ-name">${esc(n.text)}</p>${n.members ? `<p class="sub">${esc(n.members)}</p>` : ''}`).join('')}
+        ${c.rounds ? `<p class="sub">${esc(c.rounds)}</p>` : ''}
+      </div>
+      <div class="champ-end"><b class="${tone(c.total)}">${esc(c.total.text)}</b>${c.under ? `<span>${esc(c.under)}</span>` : ''}</div>
+    </div>`).join('')}
+  </section>` : '';
+  const teams = page.teams ? `
+  <section class="lead">
+    ${[page.teams.a, page.teams.b].map(side => `
+    <div class="champ${side.behind ? ' behind' : ''}">
+      <div class="champ-words">
+        ${side.caption ? `<p class="caption">${esc(side.caption)}</p>` : ''}
+        <p class="champ-name"><i class="swatch" style="background:${esc(side.color)}"></i>${esc(side.short)}</p>
+        ${side.name ? `<p class="sub">${esc(side.name)}</p>` : ''}
+      </div>
+      <div class="champ-end"><b>${esc(side.points)}</b></div>
+    </div>`).join('')}
+    ${page.teams.note ? `<p class="sub">${esc(page.teams.note)}</p>` : ''}
+  </section>` : '';
+  const tables = columns ? page.tables.map(table => `
+  <section class="board">
+    <h2>${esc(table.heading)} <span class="count">${esc(table.count)}</span></h2>
+    <table class="report results">
+      <thead><tr>
+        <th class="place">${esc(columns.pos)}</th><th class="who">${esc(columns.who)}</th>
+        ${columns.rounds.map(r => `<th>${esc(r)}</th>`).join('')}
+        <th>${esc(columns.total)}</th>${columns.strokes !== null ? `<th>${esc(columns.strokes)}</th>` : ''}
+      </tr></thead>
+      <tbody>
+        ${table.rows.map((row) => {
+          const span = 3 + columns.rounds.length + (columns.strokes !== null ? 1 : 0);
+          if (row.kind === 'cut') return `<tr class="cut"><td colspan="${span}">${esc(row.left)}${row.right ? ` · ${esc(row.right)}` : ''}</td></tr>`;
+          return `
+        <tr class="${[row.first ? 'lead' : '', row.out ? 'quiet' : ''].filter(Boolean).join(' ')}">
+          <td class="place">${esc(row.pos)}</td>
+          <td class="who">${esc(row.name)}${row.sub ? `<span class="thru">${esc(row.sub)}</span>` : ''}</td>
+          ${row.rounds.map(c => `<td class="${tone(c)}">${esc(c.text)}</td>`).join('')}
+          <td class="net ${tone(row.total)}">${esc(row.total.text)}</td>${columns.strokes !== null ? `<td>${esc(row.strokes)}</td>` : ''}
+        </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </section>`).join('') : '';
+  const stats = page.stats ? `
+  <section class="board">
+    <h2>${esc(t('statsTab'))}</h2>
+    <div class="tiles">${page.stats.tiles.map(tile => `<div><span>${esc(tile.label)}</span><b>${esc(tile.value)}</b></div>`).join('')}</div>
+    ${page.stats.rounds.length ? `
+    <table class="report">
+      <thead><tr><th class="place"></th><th class="who">${esc(t('tnLowRound'))}</th><th>${esc(t('spFieldAvg'))}</th></tr></thead>
+      <tbody>${page.stats.rounds.map(r => `
+        <tr><td class="place">${esc(r.round)}</td><td class="who"><b>${esc(r.gross)}</b> ${esc(r.toPar)} · ${esc(r.who)}</td><td>${esc(r.avg)}</td></tr>`).join('')}
+      </tbody>
+    </table>` : ''}
+    ${page.stats.note ? `<p class="note">${esc(page.stats.note)}</p>` : ''}
+  </section>` : '';
+  const sessions = page.sessions.map(session => `
+  <section class="board">
+    <h2>${esc(session.title)}${session.score ? ` <span class="count">${esc(session.score)}</span>` : ''}</h2>
+    <table class="report matches"><tbody>${session.matches.map(matchRowHTML).join('')}</tbody></table>
+  </section>`).join('');
+  const standings = page.standings.length ? `
+  <section class="board">
+    <h2>${esc(t('mpStandings'))}</h2>
+    <table class="report">
+      <thead><tr>
+        <th class="place">${esc(t('tnPosShort'))}</th><th class="who">${esc(t('tnPlayer'))}</th>
+        <th>${esc(t('mpPlayedHead'))}</th><th>W-L-H</th><th>${esc(t('spPoints'))}</th>
+      </tr></thead>
+      <tbody>${page.standings.map(row => `
+        <tr class="${row.first ? 'lead' : ''}">
+          <td class="place">${esc(row.pos)}</td><td class="who">${esc(row.name)}</td>
+          <td>${esc(row.played)}</td><td>${esc(row.wlh)}</td><td class="net">${esc(row.points)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </section>` : '';
+  const sponsors = page.sponsors.filter(sp => sp.name);
+  return `<!DOCTYPE html>
+<html lang="${lang}"><head><meta charset="utf-8"><title>${esc(`${page.name} · ${t('tnResults')}`)}</title>
+<style>${STYLE}</style></head>
+<body>
+  ${headerHTML(page.name, [page.where, page.facts], page.bar, link)}
+  ${page.empty ? `<p class="empty">${esc(page.empty)}</p>` : ''}
+  ${champions}${teams}${tables}${stats}${sessions}${standings}
+  ${sponsors.length ? `<p class="note sponsors">${esc(t('tnSponsors'))}: ${sponsors.map(sp => esc(sp.name)).join(' · ')}</p>` : ''}
+  <footer>${esc(page.name)} · ${esc(page.bar)}</footer>
+</body></html>`;
+}
+
+/** A match of a cup's session: each side's players, the one that took it in bold, and how it stands between them. */
+function matchRowHTML(row: MatchRow): string {
+  const side = (s: RowSide) => `${s.names.length ? s.names.map(n => esc(n.text)).join('<br>') : '—'}${s.strokes ? `<span class="thru">${esc(s.strokes)}</span>` : ''}`;
+  const ink = (s: RowSide) => (s.won ? 'won' : s.lost ? 'lost' : '');
+  return `
+      <tr>
+        <td class="who side ${ink(row.a)}">${side(row.a)}</td>
+        <td class="mid">${row.top ? `<span class="thru">${esc(row.top)}</span>` : ''}<b>${row.team ? `${esc(row.team)} ` : ''}${esc(row.main)}</b>${row.note ? `<span class="thru">${esc(row.note)}</span>` : ''}</td>
+        <td class="side end ${ink(row.b)}">${side(row.b)}</td>
+      </tr>`;
 }
 
 /** One nine: the holes, their pars and stroke indexes, a row a card with every hole's mark, and the nine's sum. */
@@ -284,5 +412,39 @@ const STYLE = `
   .sign b { width: 160px; font-weight: 600; }
   .sign span { flex: 1; color: #51606f; display: flex; align-items: flex-end; gap: 6px; }
   .sign i { flex: 1; border-bottom: 1px solid #888; height: 14px; }
+  .lead { margin-top: 12px; border: 1px solid #dce2ea; border-radius: 6px; padding: 2px 12px; }
+  .champ { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; }
+  .champ + .champ { border-top: 1px solid #dce2ea; }
+  .champ.behind { color: #51606f; }
+  .champ p { margin: 0; }
+  .caption { font-size: 9px; color: #51606f; text-transform: uppercase; letter-spacing: 0.05em; }
+  .champ-name { font-size: 14px; font-weight: 700; margin-top: 2px !important; }
+  .champ-end { text-align: right; }
+  .champ-end b { display: block; font-size: 20px; }
+  .champ-end span { color: #51606f; font-size: 9px; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .board h2 { display: flex; justify-content: space-between; align-items: baseline; }
+  .count { color: #51606f; font-size: 10px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .results { table-layout: fixed; }
+  .results th { width: 58px; }
+  .results th.place { width: 30px; }
+  .results th.who { width: auto; }
+  .results .who .thru, .matches .thru { display: block; font-size: 9px; }
+  .under { color: #c0392b; }
+  .none { color: #888; }
+  .report .quiet td { color: #888; }
+  .report .cut td { text-align: center; color: #51606f; font-size: 9px; text-transform: uppercase; letter-spacing: 0.05em; background: #f3f5f8; }
+  .tiles { display: flex; border: 1px solid #dce2ea; border-radius: 6px; margin-top: 6px; }
+  .tiles div { flex: 1; padding: 6px 10px; }
+  .tiles div + div { border-left: 1px solid #dce2ea; }
+  .tiles span { display: block; font-size: 8.5px; color: #51606f; text-transform: uppercase; }
+  .tiles b { font-size: 16px; }
+  .matches td { vertical-align: middle; }
+  .matches .side { width: 38%; }
+  .matches .end { text-align: right; }
+  .matches .mid { text-align: center; }
+  .matches .won { font-weight: 700; }
+  .matches .lost { color: #888; }
+  .sponsors { margin-top: 14px; }
   footer { margin-top: 14px; text-align: right; color: #888; font-size: 9px; }
 `;
