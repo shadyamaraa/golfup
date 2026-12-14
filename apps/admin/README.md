@@ -47,6 +47,30 @@ The menu only shows what a role is for; what a member may read or write is
 the database rules' to decide, as for V1 and the app. Nothing here writes
 yet.
 
+## Caddies (step 2, 2026-12-14)
+
+The club side of caddie management, as the canvas draws it (W24d–W24g),
+for an admin until a club's caddie master has a role of their own. The
+club is picked at the top (the course registry's clubs) and kept in the
+browser.
+
+- **«Өдрийн самбар»** (`src/pages/caddie-board.tsx`): one club's games of a
+  day, those short of caddies first; «Оноох» opens the panel on the right:
+  how many the game wants, the caddies free at its tee time (the one the
+  members asked for, then the fewest rounds that day, first), those out with
+  another game (back five hours after its tee time) and those resting.
+- **«Кэддигийн жагсаалт»** (`src/pages/caddie-roster.tsx`): the club's
+  caddies, searched and cut by status; add, edit, take off the list.
+- How they are kept: `src/model/caddies.ts` (the top says it all), saved by
+  `src/data/caddies.ts` under `caddies/{club}/`. The database rules for that
+  node (owner's yes, 2026-12-14) let an admin alone read and write it, to
+  the shape the model keeps; `npm run test:rules` at the root checks them.
+  Until those rules are deployed the pages say the database refuses.
+- Not yet: the organiser is not told of an assignment; the members' request
+  (how many, which caddie) is read from `game.caddie` (`count`, `preferred`)
+  where the app writes it, which it does not yet; fees and rules; a caddie's
+  own login.
+
 ## Checking a page without the real data
 
 Never sign in, or read `users/`, against the real database from a dev
@@ -57,6 +81,6 @@ the pages with Playwright.
 ## Next
 
 V1's admin tabs, one at a time (news, ranking, schedule, MTBogd, course map,
-statistics, menu); changing a member's role and status here; then the
-club-side pages (clubhouse, caddie) once clubs have staff roles on the
-server.
+statistics, menu); changing a member's role and status here; a club's own
+staff roles on the server (clubhouse, caddie master), then the clubhouse
+pages.

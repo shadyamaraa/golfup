@@ -6,6 +6,8 @@ import { watchSession, type Session } from './data/session';
 import { getLang, setLang, t } from './i18n';
 import { consoleRole, routeOf } from './model/menu';
 import { HomePage } from './pages/home';
+import { CaddieBoardPage } from './pages/caddie-board';
+import { CaddieRosterPage } from './pages/caddie-roster';
 import { MembersPage } from './pages/members';
 import { NoAccess } from './pages/no-access';
 import { SignIn } from './pages/sign-in';
@@ -41,7 +43,10 @@ export function App() {
   const route = routeOf(hash, role);
   return (
     <Shell member={session.member} role={role} route={route} onLang={switchLang}>
-      {route === 'members' ? <MembersPage /> : <HomePage role={role} />}
+      {route === 'members' ? <MembersPage />
+        : route === 'caddieBoard' ? <CaddieBoardPage member={session.member} />
+        : route === 'caddieRoster' ? <CaddieRosterPage />
+        : <HomePage role={role} />}
     </Shell>
   );
 }

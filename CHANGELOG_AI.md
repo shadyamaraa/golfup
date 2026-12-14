@@ -1,5 +1,17 @@
 # CHANGELOG_AI.md
 
+## 2026-12-14 (V2 console: caddies — the day board and the list)
+
+- **`apps/admin`**: a «Кэдди» menu group (admin, for now) with «Өдрийн
+  самбар» (a club's games of a day, short of caddies first; a panel on the
+  right assigns the caddies free at the tee time) and «Кэддигийн жагсаалт»
+  (add, edit, take off the list). Canvas W24d–W24g. Model
+  `src/model/caddies.ts`, data `src/data/caddies.ts`, tests
+  `test/caddies.test.ts`.
+- **`database.rules.json`**: a new `caddies/{club}` node (roster, assign),
+  read and written by an admin only, to the model's shape (owner's yes,
+  2026-12-14). Not deployed. Tests in `scripts/test-rules.mjs`.
+
 ## 2026-12-14 (V2: the web console begins — apps/admin)
 
 - **`apps/admin`** (new; Vite + React + TypeScript, own lockfile): the staff
