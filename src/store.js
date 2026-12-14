@@ -11,6 +11,7 @@ import {
   cleanProfile, slotWrites, bookingWrites, cancelWrites, applyWrites,
   moveWrites, changeRequestWrites, dropChangeWrites, approveChangeWrites,
 } from './coaching.js';
+import { tournamentOf, tournamentsOf, gameOf, gamesOf } from './store-records.js';
 import { programWrites, publishWrites, enrollWrites, unenrollWrites, removeProgramWrites } from './coaching-programs.js';
 
 let db = null;
@@ -930,7 +931,7 @@ export async function loadGame(gameId) {
   if (useFirebase && db) {
     try {
       const snap = await get(ref(db, 'games/' + gameId));
-      return snap.exists() ? snap.val() : null;
+      return snap.exists() ? gameOf(snap.val()) : null;
     } catch (error) {
       console.error('Failed to load game:', error);
       return null;
@@ -944,8 +945,7 @@ export async function loadAllGames() {
     try {
       const snap = await get(ref(db, 'games'));
       if (!snap.exists()) return [];
-      const data = snap.val();
-      return Object.values(data).filter(g => g.status !== 'deleted').sort((a, b) => b.createdAt - a.createdAt);
+      return gamesOf(snap.val()).filter(g => g.status !== 'deleted').sort((a, b) => b.createdAt - a.createdAt);
     } catch (error) {
       console.error('Failed to load all games:', error);
       return [];
@@ -959,7 +959,7 @@ export async function loadAllGamesAdmin() {
   if (useFirebase && db) {
     const snap = await get(ref(db, 'games'));
     if (!snap.exists()) return [];
-    return Object.values(snap.val()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    return gamesOf(snap.val()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   }
   return Object.values(getLocalGames()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 }
@@ -997,9 +997,7 @@ export function onAllGamesChanged(callback) {
     // Return onValue's own unsubscribe: off(ref) with no callback detaches
     // EVERY listener on the path, including another screen's.
     return onValue(gamesRef, (snap) => {
-      const data = snap.val();
-      if (!data) callback([]);
-      else callback(Object.values(data).filter(g => g.status !== 'deleted').sort((a, b) => b.createdAt - a.createdAt));
+      callback(gamesOf(snap.val()).filter(g => g.status !== 'deleted').sort((a, b) => b.createdAt - a.createdAt));
     });
   }
 }
@@ -1108,7 +1106,7 @@ export function onGameChanged(id, callback) {
   if (useFirebase && db) {
     const gameRef = ref(db, 'games/' + id);
     return onValue(gameRef, (snap) => {
-      callback(snap.val());
+      callback(gameOf(snap.val()));
     });
   }
 }
@@ -1337,11 +1335,15 @@ export async function updateCourseMapSettings(change) {
 // A tournament record carries its own denormalized leaderboard (`entries`),
 // the same shape `ranking` uses, so the strip and the leaderboard page need a
 // single read. See CHANGELOG_AI.md for the field list.
+//
+// Every read below hands a tournament on through store-records.js: a record
+// is read as far as it holds what it should (tournament-record.js), so a
+// page is never handed a place it cannot read.
 export async function loadTournaments() {
   if (!useFirebase || !db) return [];
   const snap = await get(ref(db, 'tournaments'));
   if (!snap.exists()) return [];
-  return Object.values(snap.val()).filter(tn => tn && tn.id && tn.status !== 'deleted');
+  return tournamentsOf(snap.val());
 }
 
 // The admin tab's read: the same list WITH the soft-deleted records, so a
@@ -1352,15 +1354,15 @@ export async function loadTournamentsAdmin() {
   if (!useFirebase || !db) return [];
   const snap = await get(ref(db, 'tournaments'));
   if (!snap.exists()) return [];
-  return Object.values(snap.val()).filter(tn => tn && tn.id);
+  return tournamentsOf(snap.val(), { deleted: true });
 }
 
 export async function loadTournament(id) {
   if (!useFirebase || !db) return null;
   const snap = await get(ref(db, 'tournaments/' + id));
   if (!snap.exists()) return null;
-  const tn = snap.val();
-  return tn.status === 'deleted' ? null : tn;
+  const tn = tournamentOf(snap.val());
+  return !tn || tn.status === 'deleted' ? null : tn;
 }
 
 // Create-only. This is a whole-record set(): over an existing tournament it
@@ -1396,17 +1398,14 @@ export function onTournamentsChanged(callback) {
   if (!useFirebase || !db) return null;
   const r = ref(db, 'tournaments');
   return onValue(r, (snap) => {
-    const list = snap.exists()
-      ? Object.values(snap.val()).filter(tn => tn && tn.id && tn.status !== 'deleted')
-      : [];
-    callback(list);
+    callback(snap.exists() ? tournamentsOf(snap.val()) : []);
   });
 }
 
 export function onTournamentChanged(id, callback) {
   if (!useFirebase || !db) return null;
   const r = ref(db, 'tournaments/' + id);
-  return onValue(r, (snap) => callback(snap.exists() ? snap.val() : null));
+  return onValue(r, (snap) => callback(snap.exists() ? tournamentOf(snap.val()) : null));
 }
 
 // ---- Match play (M Cup) ----
