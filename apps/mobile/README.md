@@ -207,7 +207,8 @@ a tournament is read»).
   play the game's net reports — the 18, the front nine, the back nine —
   switched in one table, in any other format its own reading of the flight
   (matches, skins, points); the member's own round at a glance; sharing, a
-  QR code drawn in the app, and V1's printable page. It opens from a game's
+  QR code drawn in the app, and the card on paper — printed, or made a PDF
+  and shared, laid out by the app (every flight, A4). It opens from a game's
   page and from a played game's row — see «The scorecard» and «Other
   formats' cards» below.
 - 13 · Клубын төв (the «Бусад» tab): food ordering with the member's own
@@ -320,7 +321,9 @@ cancelled, a coach's own, from where a lesson is booked and moved, a
 program's, which a member asks to join there, the members' list, the
 club's ranking and a season's figures, the member's own page with
 their handicap, and the form a member sets their own details on. The
-printable cards still open V1's page in the in-app browser. So do what a tournament's page, a
+printable cards of a tournament still open V1's page in the in-app browser
+(a game's card is printed by the app itself; in a browser it opens V1's). So
+do what a tournament's page, a
 flight's, a card's, a match's and the results still lead to outside the
 app, what coaching's first page leads on to,
 a piece of the hub's news that has a link, and the admin console the
@@ -329,7 +332,7 @@ Account screen leads an admin to, until each part is rebuilt:
 | On the screen | Opens in V1 |
 |---|---|
 | «2D» and «3D» on score entry | the hole on the course's map (`course.ubgolf.club`) |
-| «Хэвлэх / PDF» on a game's card | `#/scorecard/{id}` |
+| «Хэвлэх / PDF» on a game's card, in a browser only (on a phone the app prints it) | `#/scorecard/{id}` |
 | A tournament's page: «Вебээр нээх», on «Мэдээлэл» | `#/tournament/{id}` |
 | A flight's page and a card in a tournament: «Хэвлэх / PDF» | `#/spsheet/{id}/{round}/{flight}` |
 | A card in a tournament: the link a shared card carries | `#/spcard/{id}/{player}`, for whoever opens it |

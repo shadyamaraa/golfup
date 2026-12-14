@@ -9,10 +9,12 @@
 // V1's printed card uses (@ubgolf/core/scorecard). Every format is drawn
 // here (12b): any other but stroke play has, in place of the contests, its
 // own reading of the flight — matches, skins, points — drawn by score entry's
-// panel (src/score/format-panels), read-only. The printable page is still
-// V1's (#/scorecard/{id}), which the link and the QR code also lead to: that
-// page opens for anyone, with no app and no sign-in. The two tables and the legend
-// of their marks are src/play/card-grid.tsx's, which the page of a
+// panel (src/score/format-panels), read-only. «Хэвлэх / PDF» lays the card
+// out for paper in the app (src/play/card-print), every flight on A4, sent to
+// the phone's print sheet or made a PDF and shared; in a browser it opens V1's
+// printable page (#/scorecard/{id}), which the link and the QR code lead to:
+// that page opens for anyone, with no app and no sign-in. The two tables and
+// the legend of their marks are src/play/card-grid.tsx's, which the page of a
 // tournament's flight draws its card with too.
 //
 // The screen has two addresses: in the «Тоглох» tab's stack, over the game's
@@ -20,7 +22,7 @@
 // and over the whole phone, where score entry (09) opens it, so that «back»
 // leads to the hole being entered (app/scorecard).
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
@@ -37,6 +39,8 @@ import { Overlay, Sheet } from '../ui/sheet';
 import { UNDER_BAR } from '../ui/tab-bar-model';
 import { FormatPanelView } from '../score/format-panels';
 import { CardGrid, Legend, PAD_X, markScaleFor } from './card-grid';
+import { cardSheet } from './card-print';
+import { printCard, shareCardPdf } from './card-print-run';
 import {
   cardMemberIds, scorecard, scorecardPath, scorecardShare,
   type Report, type ReportKey, type ReportRow,
@@ -64,6 +68,10 @@ export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }
   const [flight, setFlight] = useState<number | null>(() => Number(params.flight) || null);
   const [tab, setTab] = useState<ReportKey | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
+  // The two ways to paper: what is being done now, and whether the last one failed.
+  const [printOpen, setPrintOpen] = useState(false);
+  const [printing, setPrinting] = useState<'print' | 'pdf' | null>(null);
+  const [printFailed, setPrintFailed] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => onGame(gameId, setGame), [gameId]);
@@ -113,8 +121,25 @@ export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }
   }
 
   const share = () => { Share.share({ message: scorecardShare(game, V1_URL, t, lang) }).catch(() => {}); };
-  // Printing is the web page's own: it lays the card out for paper and saves it as a PDF.
+  // The web page lays the card out for paper too: what a browser prints, where the phone's own printing is not.
   const openOnWeb = () => { openV1(card.path).catch(() => {}); };
+  // On a phone the app lays the card out itself (src/play/card-print): every flight, on A4.
+  const paper = (how: 'print' | 'pdf') => {
+    if (printing) return;
+    const html = cardSheet(game, { viewer: member!, members, t, lang, link });
+    setPrinting(how);
+    setPrintFailed(false);
+    const done = how === 'print' ? printCard(html) : shareCardPdf(html, t('scorecard'));
+    done.then(
+      () => { setPrinting(null); setPrintOpen(false); },
+      () => { setPrinting(null); setPrintFailed(true); },
+    );
+  };
+  const openPrint = () => {
+    if (Platform.OS === 'web') { openOnWeb(); return; }
+    setPrintFailed(false);
+    setPrintOpen(true);
+  };
   const report = card.reports.find(r => r.key === tab) ?? card.reports[0];
   const markScale = markScaleFor(width);
   // The design is drawn 390 wide: on a narrower phone the report's number columns close up, so a name keeps its room.
@@ -146,7 +171,7 @@ export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }
 
         <View style={[s.section, s.actions]}>
           <ActionButton label={t('share')} onPress={share} small={width < 350} />
-          <ActionButton label={t('scPrint')} onPress={openOnWeb} small={width < 350} />
+          <ActionButton label={t('scPrint')} onPress={openPrint} small={width < 350} />
           <ActionButton label={t('scQr')} onPress={() => setQrOpen(true)} small={width < 350} />
         </View>
 
@@ -177,8 +202,16 @@ export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }
         )}
       </ScrollView>
 
-      <Overlay onClose={() => setQrOpen(false)}>
-        {qrOpen ? (
+      <Overlay onClose={() => { setQrOpen(false); if (!printing) setPrintOpen(false); }}>
+        {printOpen ? (
+          <Sheet title={t('scPrint')} onClose={() => { if (!printing) setPrintOpen(false); }}>
+            <View style={s.printChoices}>
+              <Button label={t('scPrintPaper')} busy={printing === 'print'} off={!!printing} onPress={() => paper('print')} />
+              <Button kind="outline" label={t('scSavePdf')} busy={printing === 'pdf'} off={!!printing} onPress={() => paper('pdf')} />
+              {printFailed ? <Text style={s.printFailed} accessibilityLiveRegion="polite">{t('scPrintFailed')}</Text> : null}
+            </View>
+          </Sheet>
+        ) : qrOpen ? (
           <Sheet title={t('scQr')} onClose={() => setQrOpen(false)}>
             <View style={s.qr}>
               {code ? (
@@ -321,6 +354,8 @@ const s = StyleSheet.create({
   net: { fontFamily: font.display, fontSize: 19, lineHeight: 24, color: color.ink, ...numbers },
   note: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, paddingHorizontal: PAD_X, paddingVertical: 10, borderTopWidth: 1, borderTopColor: color.line },
   qr: { alignItems: 'center', gap: 10, paddingTop: 4, paddingBottom: 8 },
+  printChoices: { gap: 10, paddingTop: 4, paddingBottom: 8 },
+  printFailed: { fontFamily: font.text, fontSize: 13, lineHeight: 18, color: color.red },
   qrHint: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.ink, textAlign: 'center' },
   qrLink: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, textAlign: 'center' },
 });

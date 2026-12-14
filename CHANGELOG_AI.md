@@ -1,5 +1,20 @@
 # CHANGELOG_AI.md
 
+## 2026-12-14 (V2: a game's card printed or made a PDF in the app)
+
+- **`apps/mobile/src/play/card-print.ts`** (new) — the card on paper, as
+  one HTML page for A4: the game, the QR code of its page on the web, every
+  flight's two nines with the mark of each hole, the legend, and the game's
+  contests or, in any other format, each flight's matches, skins or points.
+  Worked out by the Scorecard's own model; every word from a record escaped.
+- **`apps/mobile/src/play/card-print-run.ts`** (new) — the page sent to the
+  phone's print sheet, or made a PDF and handed to the share sheet
+  (`expo-print`, `expo-sharing`, added with `npx expo install`).
+- **`apps/mobile/src/play/scorecard-screen.tsx`** — «Хэвлэх / PDF» asks
+  which of the two on a phone; in a browser it opens V1's page, as before.
+- i18n: `scPrintPaper`, `scSavePdf`, `scPrintFailed` (mn, en).
+- Docs: `apps/mobile/README.md`. Tests: `apps/mobile/test/card-print.test.ts`.
+
 ## 2026-12-14 (V2: the fourth tab is «Бусад» / «More»)
 
 - **`apps/mobile/src/i18n/index.ts`** — the tab once named «Клуб» / «Club»
