@@ -1,5 +1,19 @@
 # CHANGELOG_AI.md
 
+## 2026-12-14 (V2 branch: main merged in, with V1's sound reading of tournaments and games)
+
+- Main's `src/sound-copy.js`, `record-kinds.js`, `tournament-record.js`,
+  `match-record.js` are re-exports of `packages/core/src/` again, so V1 and
+  the app read a tournament the same way. Main's one addition is carried
+  into the core: `soundTournament(tn, { log: true })` keeps `sp.audit` and
+  `mp.audit` (V1's store asks for it, `src/store-records.js`).
+- With that, V1 reads a tournament as the core does now, which is a little
+  further than main's copy: a name is held to 200 letters, a first and last
+  day to a short word, a saved line's member to a key.
+- Main's V1 test of the reading is kept beside the core's, as
+  `scripts/test-tournament-record-v1.mjs` (V1's own rules handed every
+  wrong record), its expectations brought in line with the core.
+
 ## 2026-12-14 (V2 console: caddies — the day board and the list)
 
 - **`apps/admin`**: a «Кэдди» menu group (admin, for now) with «Өдрийн
@@ -2158,6 +2172,49 @@ touched.
   Android bundle builds; every screen of the tournaments list, a
   tournament's page, the flights and the Match Center pictured before and
   after in the browser with stand-in data (256 pictures), none changed.
+## 2026-12-08 (Tournaments and games: the store hands a record on as far as it can be read)
+
+The pages took a tournament's and a game's record as the database handed it
+over. The store now reads a record before a page sees it: a place that
+holds what it should not is read as though it were not there, and the rest
+reads as before. A record that is as it should be reads exactly as it did.
+
+- `src/sound-copy.js` (`soundCopy`): the copy every record gets — maps,
+  lists, words, finite numbers and yes-or-no, each map with the entries that
+  are its own and none under a name every object answers to, nothing deeper
+  than 40.
+- `src/record-kinds.js`, `src/tournament-record.js` (`soundTournament`),
+  `src/match-record.js` (`soundMp`): the places the rules read are held to
+  their kind. A word where a word is read; rounds 1 to 9; strokes 1 to 99
+  under the holes 1 to 18; a handicap within 99; par, rating and slope above
+  0 and up to 199; a cut and a field up to 9999; a roster, a draw and its
+  flights kept by key; a saved line's rounds a list (a list the database
+  hands back as a map of its places is read as the list it was). Match play
+  is read as the engine's own caps say (36 holes, four a side).
+- `src/store-records.js` (`tournamentOf`, `tournamentsOf`, `gameOf`,
+  `gamesOf`) and `src/store.js`: every read of `tournaments/` and `games/`
+  goes through it — `loadTournaments`, `loadTournamentsAdmin`,
+  `loadTournament`, `onTournamentsChanged`, `onTournamentChanged`,
+  `loadGame`, `loadAllGames`, `loadAllGamesAdmin`, `onAllGamesChanged`,
+  `onGameChanged`. A tournament gets the whole reading and keeps its log
+  (`sp.audit`, `mp.audit`); a game gets the copy only — its places are not
+  held to their kinds. What is kept under `tournaments/` or `games/` and is
+  no record is left out of the lists.
+- Differences from before, all on records the app's own forms do not write:
+  a handicap, a par or a count that is no number (an empty word too) is
+  absent rather than nought; a hole outside 1 to 18 is not counted; a
+  tournament says at most nine rounds. An admin page that saves a part of a
+  record it has read saves it as read.
+- Tests (`npm run test:mp`): `scripts/test-sound-copy.mjs`,
+  `test-match-record.mjs`, `test-tournament-record.mjs`,
+  `test-store-records.mjs`, with the stand-in tournaments of
+  `scripts/tournament-zoo.mjs`. The tournament test hands the rules the
+  pages stand on (`strokeplay.js`, `tournament-sheet.js`, `matchplay.js`,
+  `tournament-results.js`) and the two pages that draw without a browser
+  (Флайтууд, Match Center) over 4,800 records with one place wrong: none
+  stops. The pages drawn by `app.js` itself cannot be run there and were not.
+- No change to `database.rules.json`, `functions/` or any stored data. Not
+  deployed.
 
 ## 2026-12-08 (Courses: Horizon Hills Golf & Country Club)
 

@@ -119,6 +119,13 @@ Game visibility:
 
 Private/invited games remain visible to creator, invited users, joined users, admin, and marshal.
 
+A game's and a tournament's record reaches a page through
+`src/store-records.js`: the store reads it as far as it holds what it should
+(`src/sound-copy.js`, `src/tournament-record.js`, `src/match-record.js`), so
+read tournaments and games through `src/store.js` only. A new place a
+tournament rule reads is added to `tournament-record.js` with its kind, and
+to `scripts/test-tournament-record.mjs`.
+
 ### Notifications
 
 Notifications are stored at `/notifications/{userId}/{notifId}`.

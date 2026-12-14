@@ -20,10 +20,11 @@
 // flight's number, a total on a saved board — is one such a thing can be.
 // Match play is read by its own file (match-record.js).
 //
-// A record that holds what it should comes back equal to what went in, but
-// for the log of who entered what (`sp.audit`, `mp.audit`): no page of the
-// app reads it, it is most of a record that has been played, and it is left
-// out.
+// A record that holds what it should comes back equal to what went in. The
+// log of who entered what (`sp.audit`, `mp.audit`) is most of a record that
+// has been played and no rule reads it: it is left out unless it is asked
+// for (`log`: V1's admin reads it), and then it is carried along as the copy
+// made it.
 //
 // Pure, and the record it is given is not changed: it gets back a copy.
 
@@ -220,12 +221,14 @@ function unlogged(v) {
 /**
  * A tournament to read: a copy of the record with whatever in it is not what
  * it should be left out. A place the record does not have is not made up.
+ * With `log`, the log of who entered what is carried along.
  *
  * null for what is no record at all.
  */
-export function soundTournament(tn) {
+export function soundTournament(tn, { log = false } = {}) {
   if (!isMap(tn)) return null;
-  const out = soundCopy({ ...tn, sp: unlogged(own(tn, 'sp')), mp: unlogged(own(tn, 'mp')) });
+  const logOf = log ? (v) => v : unlogged;
+  const out = soundCopy({ ...tn, sp: logOf(own(tn, 'sp')), mp: logOf(own(tn, 'mp')) });
 
   WORDS.forEach(key => keep(out, key, isWord));
   // Its name, and every name in it, a name's length at most (record-kinds.js: isName).
