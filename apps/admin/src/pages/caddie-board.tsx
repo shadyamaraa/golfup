@@ -10,10 +10,11 @@ import {
   type BoardGame, type Caddie, type Pick,
 } from '../model/caddies';
 import { Stat } from '../ui/stat';
+import type { Club } from '../model/staff';
 import { ClubPicker, failWord, useClub, weekdayKey } from './caddie-common';
 
-export function CaddieBoardPage({ member }: { member: Member }) {
-  const [club, setClub] = useClub();
+export function CaddieBoardPage({ member, clubs }: { member: Member; clubs: readonly Club[] }) {
+  const [club, setClub] = useClub(clubs);
   const today = todayUB();
   const [day, setDay] = useState(today);
   const [roster, setRoster] = useState<Caddie[] | null>(null);
@@ -23,7 +24,7 @@ export function CaddieBoardPage({ member }: { member: Member }) {
   const [failed, setFailed] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
-  useEffect(() => { setRoster(null); return onRoster(club, raw => setRoster(soundRoster(raw)), e => setFailed(failWord(e))); }, [club]);
+  useEffect(() => { setRoster(null); setFailed(null); return onRoster(club, raw => setRoster(soundRoster(raw)), e => setFailed(failWord(e))); }, [club]);
   useEffect(() => onDay(club, day, raw => setAssign({ of: `${club}/${day}`, day: soundDay(raw) }), e => setFailed(failWord(e))), [club, day]);
   useEffect(() => onGames(setGames, e => setFailed(failWord(e))), []);
   useEffect(() => setOpen(null), [club, day]);
@@ -39,7 +40,7 @@ export function CaddieBoardPage({ member }: { member: Member }) {
         <div className="head">
           <h1 className="title">{t('boardTitle')}</h1>
           <span className="spacer" />
-          <ClubPicker club={club} onChange={setClub} />
+          <ClubPicker club={club} clubs={clubs} onChange={setClub} />
           <button type="button" className="secondary" onClick={() => window.print()}>{t('print')}</button>
         </div>
         <div className="days" role="group" aria-label={t('colTime')}>

@@ -176,3 +176,12 @@ input.switch:disabled, input.switch[aria-disabled='true'] { opacity: .6; cursor:
 .said { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--ok-ink); }
 .head.foot + .error { margin-top: 8px; }
 @media (max-width: 560px) { .switches li { grid-template-columns: 1fr; } .switches .badge { justify-self: start; margin-left: 56px; } }
+/* «Клубын ажилтан», and a caddie page of one club: the club's name in place of a choice. */
+span.inline { display: flex; font-size: 13px; font-weight: 600; color: var(--muted); }
+.club-one strong { color: var(--ink); font-size: 14px; }
+table.staff td.strong .badge { margin-left: 8px; }
+.picked { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line-strong); border-radius: 6px; padding: 8px 12px; }
+.picked .two { flex: 1; min-width: 0; }
+.choices { display: flex; flex-direction: column; }
+.choices .pick { min-height: 48px; }
+td.act .ask { display: inline-flex; gap: 6px; }

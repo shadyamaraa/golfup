@@ -7,18 +7,21 @@ import { signOutMember, type Member } from '../data/session';
 import { t } from '../i18n';
 import { ROUTES, consoleMenu, type ConsoleRole, type Route } from '../model/menu';
 
-export function roleName(role: ConsoleRole) {
-  return t(role === 'admin' ? 'roleAdmin' : 'roleMarshal');
+/** The role under the member's name; `caddie`: they are a club's caddie master too. */
+export function roleName(role: ConsoleRole, caddie = false) {
+  if (role === 'admin') return t('roleAdmin');
+  if (role === 'marshal') return caddie ? `${t('roleMarshal')} · ${t('roleCaddieMaster')}` : t('roleMarshal');
+  return caddie ? t('roleCaddieMaster') : t('roleStaff');
 }
 
-export function Shell({ member, role, route, onLang, children }: {
-  member: Member; role: ConsoleRole; route: Route; onLang: () => void; children: ReactNode;
+export function Shell({ member, role, caddie, route, onLang, children }: {
+  member: Member; role: ConsoleRole; caddie: boolean; route: Route; onLang: () => void; children: ReactNode;
 }) {
   return (
     <div className="shell">
       <nav className="menu" aria-label={t('menuLabel')}>
         <a className="brand" href={ROUTES.home}>{t('consoleTitle')}</a>
-        {consoleMenu(role).map(group => (
+        {consoleMenu(role, caddie).map(group => (
           <div className="group" key={group.key}>
             {group.items.length > 1 || group.key !== group.items[0]?.key ? <span className="group-title">{t(group.key)}</span> : null}
             {group.items.map(item => (item.kind === 'page' ? (
@@ -32,7 +35,7 @@ export function Shell({ member, role, route, onLang, children }: {
         ))}
         <div className="me">
           <span className="me-name">{member.name}</span>
-          <span className="me-role">{roleName(role)}</span>
+          <span className="me-role">{roleName(role, caddie)}</span>
           <span className="me-actions">
             <button type="button" onClick={() => { signOutMember().catch(() => {}); }}>{t('signOut')}</button>
             <button type="button" onClick={onLang}>{t('langSwitch')}</button>

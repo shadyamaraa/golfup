@@ -1,10 +1,12 @@
 // The console: who is signed in decides what stands here — the sign-in, a
 // word for a member with no console role, or the console with the menu of
-// their role (src/model/menu.ts) and the page the address names.
+// their role (src/model/menu.ts) and the page the address names. A club's
+// caddie master works on their own clubs' caddies only (src/model/staff.ts).
 import { useEffect, useState } from 'react';
 import { watchSession, type Session } from './data/session';
 import { getLang, setLang, t } from './i18n';
 import { consoleRole, routeOf } from './model/menu';
+import { caddieClubs } from './model/staff';
 import { HomePage } from './pages/home';
 import { CaddieBoardPage } from './pages/caddie-board';
 import { CaddieRosterPage } from './pages/caddie-roster';
@@ -13,6 +15,7 @@ import { MembersPage } from './pages/members';
 import { NoAccess } from './pages/no-access';
 import { SchedulePage } from './pages/schedule';
 import { SignIn } from './pages/sign-in';
+import { StaffPage } from './pages/staff';
 import { StatsPage } from './pages/stats';
 import { Shell } from './ui/shell';
 
@@ -43,16 +46,19 @@ export function App() {
   if (session.state === 'signed-out') return <SignIn onLang={switchLang} />;
   const role = consoleRole(session.member);
   if (!role) return <NoAccess member={session.member} />;
-  const route = routeOf(hash, role);
+  const clubs = caddieClubs(role, session.member.staff);
+  const caddie = session.member.staff.caddieMaster.length > 0;
+  const route = routeOf(hash, role, caddie);
   return (
-    <Shell member={session.member} role={role} route={route} onLang={switchLang}>
+    <Shell member={session.member} role={role} caddie={caddie} route={route} onLang={switchLang}>
       {route === 'members' ? <MembersPage />
+        : route === 'staff' ? <StaffPage member={session.member} />
         : route === 'stats' ? <StatsPage />
         : route === 'schedule' ? <SchedulePage />
         : route === 'courseMap' ? <CourseMapPage member={session.member} />
-        : route === 'caddieBoard' ? <CaddieBoardPage member={session.member} />
-        : route === 'caddieRoster' ? <CaddieRosterPage />
-        : <HomePage role={role} />}
+        : route === 'caddieBoard' && clubs.length ? <CaddieBoardPage member={session.member} clubs={clubs} />
+        : route === 'caddieRoster' && clubs.length ? <CaddieRosterPage clubs={clubs} />
+        : <HomePage role={role} caddie={caddie} />}
     </Shell>
   );
 }

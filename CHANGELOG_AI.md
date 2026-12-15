@@ -1,5 +1,41 @@
 # CHANGELOG_AI.md
 
+## 2026-12-15 (V2 console: a club's caddie master — club staff roles)
+
+- **`apps/admin`: club staff.** A club's own staff are named per club by
+  an admin in `clubStaff/{member}/{club}/{role}` = `{ by, at }`
+  (`src/model/staff.ts`); the only role so far is the caddie master, who
+  signs in with the phone and password they use for UBGolf and works on
+  that club's caddies alone.
+- The session reads the member's own `clubStaff/` entry beside their
+  record. A member with no console role of their own who is a club's
+  caddie master comes in as club staff: home and «Кэдди» only, the caddie
+  pages offering only their clubs (one club is named instead of a
+  choice). A marshal who is one has both. Where the database refuses the
+  entry (its rules not deployed yet) the member is no club's staff, so an
+  admin and a marshal come in as before.
+- **«Клубын ажилтан»** (`#/staff`, an admin's, in «UBGolf админ»): the roles
+  there are, by club, with the member, when and by whom (a member since
+  removed or on hold is marked); «+ Ажилтан нэмэх» finds an active member
+  and gives a club's role; «Эрх хасах» asks first. REAL writes
+  (`src/data/staff.ts`).
+- Home shows the V1 card only where there is something on V1.
+- **The database rules are not in this branch**: `clubStaff/` (written by
+  an admin alone, `by` that admin, only for a member who exists; read by an
+  admin, and by each member for their own entry) and `caddies/{club}`
+  opened to that club's caddie master whose record exists and is not on
+  hold. They go to main on their own after the owner's yes, as the
+  `caddies/` rules did (PR #181), with emulator tests in
+  `scripts/test-rules.mjs` (68 pass; 9 planted faults in the new rules,
+  each caught).
+- Checked on stand-ins in a browser: an admin gives and takes away a role,
+  a role held already and a member on hold are refused before anything is
+  written, a refused read or write says the rules are not open yet; a
+  caddie master of one club, of two clubs, a marshal who is one, and a
+  member with no role, each see what is theirs and nothing else (45
+  checks, no page errors).
+- Tests: the console's 58 (8 new: `test/staff.test.ts`, `test/menu.test.ts`).
+
 ## 2026-12-15 (V2 console: «Газрын зураг», the first of V1's admin tabs that writes)
 
 - **`apps/admin`: «Газрын зураг»** (`#/course-map`, an admin's): V1's admin

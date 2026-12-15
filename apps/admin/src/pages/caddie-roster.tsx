@@ -7,14 +7,15 @@ import {
   ALL_DAYS, caddieDraft, numberWord, phoneShown, rosterTable, soundRoster,
   type Caddie, type CaddieForm, type FormError, type RosterFilter,
 } from '../model/caddies';
+import type { Club } from '../model/staff';
 import { ClubPicker, failWord, useClub, weekdayKey } from './caddie-common';
 
 const ERR: Record<FormError, Key> = {
   number: 'errNumber', 'number-taken': 'errNumberTaken', name: 'errName', phone: 'errPhone', days: 'errDays', note: 'errNote',
 };
 
-export function CaddieRosterPage() {
-  const [club, setClub] = useClub();
+export function CaddieRosterPage({ clubs }: { clubs: readonly Club[] }) {
+  const [club, setClub] = useClub(clubs);
   const [roster, setRoster] = useState<Caddie[] | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -32,7 +33,7 @@ export function CaddieRosterPage() {
           <h1 className="title">{t('rosterTitle')}</h1>
           {table ? <span className="count">{t('rosterCount', { n: table.counts.all })}</span> : null}
           <span className="spacer" />
-          <ClubPicker club={club} onChange={setClub} />
+          <ClubPicker club={club} clubs={clubs} onChange={setClub} />
           <button type="button" onClick={() => setEditing('new')} disabled={!roster}>{t('rosterAdd')}</button>
         </div>
         {failed ? <p className="error" role="alert">{failed}</p> : null}

@@ -1,30 +1,35 @@
 // What the two caddie pages share: the club they work on, a day's weekday
 // letters, and the word for a refusal by the database.
 import { useState } from 'react';
-import { courseList } from '@ubgolf/core/courses';
 import { t, type Key } from '../i18n';
+import type { Club } from '../model/staff';
 
 const KEPT = 'ubgolf.console.club';
-export const CLUBS = courseList() as { key: string; name: string }[];
 
-/** The club the caddie pages are on: the one chosen last in this browser, else the first. */
-export function useClub(): [string, (c: string) => void] {
-  const [club, setClub] = useState(() => {
-    try {
-      const kept = localStorage.getItem(KEPT);
-      if (kept && CLUBS.some(c => c.key === kept)) return kept;
-    } catch { /* not kept */ }
-    return CLUBS[0]?.key ?? 'sky';
+/**
+ * The club the caddie pages are on, of the clubs the member works at
+ * (src/model/staff.ts: caddieClubs): the one chosen last in this browser,
+ * else the first. A club taken away from the member while a page is open
+ * gives way to the first of those left.
+ */
+export function useClub(clubs: readonly Club[]): [string, (c: string) => void] {
+  const [chosen, setChosen] = useState(() => {
+    try { return localStorage.getItem(KEPT) ?? ''; } catch { return ''; }
   });
-  return [club, (c: string) => { setClub(c); try { localStorage.setItem(KEPT, c); } catch { /* not kept */ } }];
+  const club = clubs.some(c => c.key === chosen) ? chosen : (clubs[0]?.key ?? '');
+  return [club, (c: string) => { setChosen(c); try { localStorage.setItem(KEPT, c); } catch { /* not kept */ } }];
 }
 
-export function ClubPicker({ club, onChange }: { club: string; onChange: (c: string) => void }) {
+/** The club to work on: a choice where there are more than one, the club's name where there is one. */
+export function ClubPicker({ club, clubs, onChange }: { club: string; clubs: readonly Club[]; onChange: (c: string) => void }) {
+  if (clubs.length === 1) {
+    return <span className="inline club-one"><span>{t('club')}</span><strong>{clubs[0].name}</strong></span>;
+  }
   return (
     <label className="inline">
       <span>{t('club')}</span>
       <select value={club} onChange={e => onChange(e.target.value)}>
-        {CLUBS.map(c => <option key={c.key} value={c.key}>{c.name}</option>)}
+        {clubs.map(c => <option key={c.key} value={c.key}>{c.name}</option>)}
       </select>
     </label>
   );
