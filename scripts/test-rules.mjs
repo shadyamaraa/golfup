@@ -1096,3 +1096,76 @@ test('caddies: only the shape the console keeps', async () => {
   await denied(set(ref(admin, 'caddies/sky/other'), { a: 1 }), 'nothing else under a club');
   await ok(set(ref(admin, 'caddies/sky/assign/2026-06-13/g1'), { count: 0, by: 'admin1', at: 3 }), 'a game left with none');
 });
+
+// ---- clubStaff/: who is a club's own staff (apps/admin: the session, «Клубын ажилтан») ----
+// A club's caddie master reads and writes that club's caddies/ and no other
+// club's; only an admin names one, and a member reads only their own entry.
+// The shape is apps/admin/src/model/staff.ts's.
+
+const cm1 = browser('cm1', { sub: 'uid-cm1', memberId: 'cm1' });
+const cm2 = browser('cm2', { sub: 'uid-cm2', memberId: 'cm2' });
+const cmHeld = browser('cmHeld', { sub: 'uid-cmheld', memberId: 'cmheld' });
+const ROLE = { by: 'admin1', at: 1 };
+
+async function lay(path, value) {
+  const r = await fetch(`http://${HOST}/${path}.json?ns=${NS}`, {
+    method: 'PUT', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: JSON.stringify(value),
+  });
+  assert.equal(r.status, 200, 'laying ' + path);
+}
+
+test('club staff: only an admin names a caddie master, and a member reads only their own entry', async () => {
+  await lay('users/cm1', { id: 'cm1', name: 'Caddie Master One', role: 'user', status: 'active' });
+  await lay('users/cm2', { id: 'cm2', name: 'Caddie Master Two', role: 'user', status: 'active' });
+  await lay('users/cmheld', { id: 'cmheld', name: 'Held Master', role: 'user', status: 'hold' });
+  for (const [db, who, id] of [[visitor, 'a visitor', 'x'], [anon, 'an anonymous device', 'x'], [m1, 'a member', 'm1'], [cm1, 'the member named', 'cm1']]) {
+    await denied(set(ref(db, 'clubStaff/cm1/sky/caddieMaster'), { by: id, at: 1 }), `${who} names no caddie master`);
+  }
+  await ok(set(ref(admin, 'clubStaff/cm1/sky/caddieMaster'), ROLE), 'an admin names one');
+  await ok(set(ref(sysAdmin, 'clubStaff/cm2/chinggis/caddieMaster'), { by: 'admin_uid', at: 1 }), 'so does the system admin');
+  await ok(set(ref(admin, 'clubStaff/cmheld/sky/caddieMaster'), ROLE), 'a member on hold can be named (and is shut out below)');
+  await denied(set(ref(cm1, 'clubStaff/m2/sky/caddieMaster'), { by: 'cm1', at: 1 }), 'a caddie master names no one else');
+  await denied(remove(ref(cm1, 'clubStaff/cm1')), 'nor takes their own entry away');
+  assert.deepEqual((await get(ref(cm1, 'clubStaff/cm1'))).val(), { sky: { caddieMaster: ROLE } }, 'a member reads their own entry');
+  await denied(get(ref(cm1, 'clubStaff/cm2')), 'not another member\'s');
+  await denied(get(ref(cm1, 'clubStaff')), 'nor the whole list');
+  for (const [db, who] of [[visitor, 'a visitor'], [anon, 'an anonymous device'], [m1, 'another member']]) {
+    await denied(get(ref(db, 'clubStaff/cm1')), `${who} reads no one's entry`);
+  }
+  assert.deepEqual(Object.keys((await get(ref(admin, 'clubStaff'))).val()).sort(), ['cm1', 'cm2', 'cmheld'], 'an admin reads the whole list');
+});
+
+test('club staff: a caddie master reads and writes their own club\'s caddies, and no other club\'s', async () => {
+  await ok(set(ref(cm1, 'caddies/sky/roster/c20'), { ...CADDIE, number: 20 }), 'Sky\'s caddie master adds a caddie at Sky');
+  await ok(set(ref(cm1, 'caddies/sky/assign/2026-06-14/g2'), { ...ASSIGN, by: 'cm1' }), 'and assigns at Sky');
+  assert.equal((await get(ref(cm1, 'caddies/sky/roster/c20'))).val().number, 20, 'and reads Sky\'s list');
+  await denied(set(ref(cm1, 'caddies/sky/roster/c21'), { ...CADDIE, number: 0 }), 'in the shape the console keeps');
+  await denied(set(ref(cm1, 'caddies/chinggis/roster/c1'), CADDIE), 'but writes nothing at another club');
+  await denied(get(ref(cm1, 'caddies/chinggis')), 'and reads nothing there');
+  await denied(get(ref(cm1, 'caddies')), 'nor every club at once');
+  await ok(set(ref(cm2, 'caddies/chinggis/roster/c1'), CADDIE), 'Chinggis\'s caddie master works at Chinggis');
+  await denied(get(ref(cm2, 'caddies/sky/roster')), 'and not at Sky');
+  await denied(get(ref(cmHeld, 'caddies/sky/roster')), 'a caddie master on hold reads nothing');
+  await denied(set(ref(cmHeld, 'caddies/sky/roster/c22'), CADDIE), 'and writes nothing');
+  await lay('clubStaff/gone/sky/caddieMaster', ROLE);
+  await denied(get(ref(ghost, 'caddies/sky/roster')), 'an entry left behind by a deleted member opens nothing');
+  await ok(remove(ref(admin, 'clubStaff/cm1/sky/caddieMaster')), 'an admin takes the role away');
+  await denied(get(ref(cm1, 'caddies/sky/roster')), 'and Sky is closed to them at once');
+  await ok(get(ref(admin, 'caddies/sky/roster')), 'an admin still reads every club');
+});
+
+test('club staff: only the shape the console keeps', async () => {
+  const at = 'clubStaff/cm1/sky/caddieMaster';
+  await denied(set(ref(admin, at), { by: 'admin1' }), 'a moment');
+  await denied(set(ref(admin, at), { by: 'admin2', at: 1 }), 'by: the admin who names them');
+  await denied(set(ref(admin, at), { by: 'admin1', at: 'today' }), 'a moment is a number');
+  await denied(set(ref(admin, at), { ...ROLE, note: 'x' }), 'nothing else on a role');
+  await denied(set(ref(admin, at), true), 'a role is a record');
+  await denied(set(ref(admin, 'clubStaff/cm1/sky/clubhouse'), ROLE), 'no other role yet');
+  await denied(set(ref(admin, 'clubStaff/cm1/SKY/caddieMaster'), ROLE), 'a club is a course key');
+  await denied(set(ref(admin, 'clubStaff/cm1/sky'), true), 'a club holds roles');
+  await denied(set(ref(admin, 'clubStaff/cm1'), true), 'a member holds clubs');
+  await denied(set(ref(admin, 'clubStaff/nobody/sky/caddieMaster'), ROLE), 'only a member who exists');
+  await denied(set(ref(admin, 'clubStaff'), {}), 'the whole list is not written at once');
+  await ok(set(ref(admin, at), ROLE), 'the console\'s own');
+});

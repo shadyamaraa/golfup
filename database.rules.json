@@ -257,8 +257,8 @@
     "orders": { ".read": true, ".write": true },
     "caddies": {
       "$club": {
-        ".read": "auth != null && auth.token.memberId != null && root.child('users').child(auth.token.memberId).child('role').val() === 'admin'",
-        ".write": "auth != null && auth.token.memberId != null && root.child('users').child(auth.token.memberId).child('role').val() === 'admin'",
+        ".read": "auth != null && auth.token.memberId != null && (root.child('users').child(auth.token.memberId).child('role').val() === 'admin' || (root.child('clubStaff').child(auth.token.memberId).child($club).child('caddieMaster').exists() && root.child('users').child(auth.token.memberId).exists() && root.child('users').child(auth.token.memberId).child('status').val() !== 'hold'))",
+        ".write": "auth != null && auth.token.memberId != null && (root.child('users').child(auth.token.memberId).child('role').val() === 'admin' || (root.child('clubStaff').child(auth.token.memberId).child($club).child('caddieMaster').exists() && root.child('users').child(auth.token.memberId).exists() && root.child('users').child(auth.token.memberId).child('status').val() !== 'hold'))",
         ".validate": "$club.matches(/^[a-z0-9_-]{1,32}$/)",
         "roster": {
           "$id": {
@@ -291,6 +291,24 @@
           }
         },
         "$other": { ".validate": false }
+      }
+    },
+    "clubStaff": {
+      ".read": "auth != null && auth.token.memberId != null && root.child('users').child(auth.token.memberId).child('role').val() === 'admin'",
+      "$member": {
+        ".read": "auth != null && auth.token.memberId === $member",
+        ".write": "auth != null && auth.token.memberId != null && root.child('users').child(auth.token.memberId).child('role').val() === 'admin'",
+        ".validate": "$member.matches(/^[A-Za-z0-9_-]{1,64}$/) && newData.hasChildren()",
+        "$club": {
+          ".validate": "$club.matches(/^[a-z0-9_-]{1,32}$/) && newData.hasChildren()",
+          "caddieMaster": {
+            ".validate": "newData.hasChildren(['by', 'at']) && root.child('users').child($member).exists()",
+            "by": { ".validate": "newData.val() === auth.token.memberId" },
+            "at": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          },
+          "$other": { ".validate": false }
+        }
       }
     }
   }
