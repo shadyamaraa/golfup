@@ -383,11 +383,15 @@ test('the strokes the index is worth from every tee that is rated for the member
     ['Sky Resort Golf Club', 'PAR 72', 'own: Black 18 73.8/132, Blue 16 71.4/131, White 13 69.4/127, Gold 10 67.0/121, Red 6 64.3/111'],
     ['Chinggis Khaan Golf Course', 'PAR 72', 'own: White 12 69.2/119, Red 8 66.1/108'],
     ['Horizon Hills Golf & Country Club', 'PAR 72', 'own: Gold 19 73.6/136, Blue 17 71.9/134, White 13 69.2/128'],
+    ['Forest City Classic Golf Course', 'PAR 72', 'own: Black 20 74.0/140, Blue 16 71.5/135, White 13 69.0/131'],
+    ['Forest City Legacy Golf Course', 'PAR 72', 'own: Black 19 74.8/130, Blue 15 72.0/123, White 12 69.2/117'],
   ]);
   assert.deepEqual(teesOf(pageOf({ viewer: viewerOf({ gender: 'female' }) })), [
     ['Sky Resort Golf Club', 'PAR 72', 'own: Blue 25 78.6/143, White 21 75.8/138, Gold 18 72.8/134, Red 12 69.1/122'],
     ['Chinggis Khaan Golf Course', 'PAR 72', 'own: White 20 75.2/133, Red 15 71.2/127'],
     ['Horizon Hills Golf & Country Club', 'PAR 72', 'own: White 21 76.3/132, Red 17 73.4/126'],
+    ['Forest City Classic Golf Course', 'PAR 72', 'own: Red 15 70.8/127'],
+    ['Forest City Legacy Golf Course', 'PAR 72', 'own: Red 12 69.8/115'],
   ]);
   assert.equal(tile.courses[0].groups[0].tees[3].said, 'Gold: Course Handicap 10, Course Rating 67.0, Slope Rating 121');
   // A tee is known by the registry's own word for it, which the page does not show.
@@ -404,11 +408,11 @@ test('a course rated for one set of players only shows that set, and no heading 
     assert.deepEqual(last(''), ['Stand-in Links', 'PAR 72', 'men: эрэгтэй тоглогчид: White 13 70.1/120']);
     assert.deepEqual(last('male'), ['Stand-in Links', 'PAR 72', 'own: White 13 70.1/120']);
     // A member the course has no tee rated for is not shown it.
-    assert.equal(last('female')?.[0], 'Horizon Hills Golf & Country Club');
+    assert.equal(last('female')?.[0], 'Forest City Legacy Golf Course');
   } finally {
     delete registry['Stand-in Links'];
   }
-  assert.equal(teesOf(pageOf()).length, 3);
+  assert.equal(teesOf(pageOf()).length, 5);
 });
 
 test('a member whose record does not say which ratings are theirs is shown both sets, each under whose it is', () => {
@@ -417,6 +421,8 @@ test('a member whose record does not say which ratings are theirs is shown both 
       'women: эмэгтэй тоглогчид: Blue 25 78.6/143, White 21 75.8/138, Gold 18 72.8/134, Red 12 69.1/122'],
     ['Chinggis Khaan Golf Course', 'PAR 72', 'men: эрэгтэй тоглогчид: White 12 69.2/119, Red 8 66.1/108', 'women: эмэгтэй тоглогчид: White 20 75.2/133, Red 15 71.2/127'],
     ['Horizon Hills Golf & Country Club', 'PAR 72', 'men: эрэгтэй тоглогчид: Gold 19 73.6/136, Blue 17 71.9/134, White 13 69.2/128', 'women: эмэгтэй тоглогчид: White 21 76.3/132, Red 17 73.4/126'],
+    ['Forest City Classic Golf Course', 'PAR 72', 'men: эрэгтэй тоглогчид: Black 20 74.0/140, Blue 16 71.5/135, White 13 69.0/131', 'women: эмэгтэй тоглогчид: Red 15 70.8/127'],
+    ['Forest City Legacy Golf Course', 'PAR 72', 'men: эрэгтэй тоглогчид: Black 19 74.8/130, Blue 15 72.0/123, White 12 69.2/117', 'women: эмэгтэй тоглогчид: Red 12 69.8/115'],
   ]);
   inEnglish(() => assert.deepEqual(ghinOf(pageOf({ viewer: viewerOf({ gender: '' }) })).courses!.courses[0].groups.map(g => g.head), ['for men', 'for women']));
 });

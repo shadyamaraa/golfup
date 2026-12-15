@@ -17,6 +17,9 @@ export const COURSE_GEO = {
   'Chinggis Khaan Golf Course': { lat: 47.8, lon: 107.2 }, // approximate
   // Johor, Malaysia — the same clock as Ulaanbaatar (UTC+8), so the hours read true.
   'Horizon Hills Golf & Country Club': { lat: 1.446878, lon: 103.639594 },
+  // Forest City Golf Resort, Johor: both courses share the resort's place (approximate).
+  'Forest City Classic Golf Course': { lat: 1.39, lon: 103.56 },
+  'Forest City Legacy Golf Course': { lat: 1.39, lon: 103.56 },
 };
 
 // Open-Meteo serves hourly + daily data up to 16 days out; games further
