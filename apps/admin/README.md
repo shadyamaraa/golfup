@@ -27,12 +27,13 @@ see «Where it is served» below.
   token naming the member (`src/data/session.ts`). The SMS way in, and making
   a password, stay in the app and on V1. The member's record is watched: a
   role taken away or a member put on hold closes the console at once.
-- **The menu by role** (`src/model/menu.ts`). A role today is one word on the
+- **The menu by role** (`src/model/menu.ts`). A role is one word on the
   member's record for every club alike (`admin`, `marshal`, `user`); a
-  club's own staff (clubhouse, caddie master) have no role yet, which needs
-  the server (database rules and functions, the owner's to say yes to).
-  - `admin`: home, «Клубхаус», «Тэмцээн», «UBGolf админ»;
-  - `marshal`: home and «Тэмцээн»;
+  club's own staff are named per club (step 6 below).
+  - `admin`: home, «Клубхаус», «Кэдди», «Тэмцээн», «UBGolf админ»;
+  - `marshal`: home and «Тэмцээн» (and «Кэдди» for a caddie master);
+  - `staff`, a club's caddie master with no console role of their own:
+    home and «Кэдди», their own clubs only;
   - anybody else: «Консолд эрх алга».
   What the console does not have yet opens V1's page in a new tab, marked
   «V1-д ↗».
@@ -44,16 +45,16 @@ see «Where it is served» below.
   only**: a role or a status is still changed on V1's admin page.
 
 The menu only shows what a role is for; what a member may read or write is
-the database rules' to decide, as for V1 and the app. Two parts write: the
-caddie pages (`caddies/`) and «Газрын зураг» (`settings/courseMap`). Every
-other page only reads.
+the database rules' to decide, as for V1 and the app. Three parts write:
+the caddie pages (`caddies/`), «Газрын зураг» (`settings/courseMap`) and
+«Клубын ажилтан» (`clubStaff/`). Every other page only reads.
 
 ## Caddies (step 2, 2026-12-14)
 
 The club side of caddie management, as the canvas draws it (W24d–W24g),
-for an admin until a club's caddie master has a role of their own. The
-club is picked at the top (the course registry's clubs) and kept in the
-browser.
+for an admin and for a club's caddie master (step 6). The club is picked
+at the top (every club in the course registry for an admin, their own for
+a caddie master; one club is named instead) and kept in the browser.
 
 - **«Өдрийн самбар»** (`src/pages/caddie-board.tsx`): one club's games of a
   day, those short of caddies first; «Оноох» opens the panel on the right:
@@ -147,6 +148,35 @@ writes.**
 - A switch that V1 adds has to be added to the model here as well: a flip
   writes the four it knows and nothing else.
 
+## Club staff (step 6, 2026-12-15)
+
+A club's own staff, named per club by an admin (the owner's card of
+2026-12-15, «Club ajiltnii erh»). The only role so far is the caddie
+master.
+
+- **Kept** in `clubStaff/{member}/{club}/{role}` = `{ by, at }` (the top of
+  `src/model/staff.ts`): `club` a course key, `by` the admin who named
+  them. The session reads the member's own entry beside their record
+  (`src/data/session.ts`), and a role given or taken away changes the menu
+  at once. A caddie master signs in as every member does, with the phone
+  and password they use for UBGolf.
+- **«Клубын ажилтан»** (`#/staff`, an admin's, in «UBGolf админ»,
+  `src/pages/staff.tsx`): the roles there are, by club, with the member,
+  when and by whom (a member since removed, or on hold, is marked);
+  «+ Ажилтан нэмэх» finds an active member by name, GHIN number or key,
+  then the club and the role; «Эрх хасах» asks first. REAL writes
+  (`src/data/staff.ts`).
+- **The database rules** for it go to main on their own, after the owner's
+  yes, as the `caddies/` rules did (PR #181): an admin alone writes
+  `clubStaff/` (`by` that admin, a member who exists, this shape only), an
+  admin reads all of it and a member their own entry, and `caddies/{club}`
+  opens to that club's caddie master whose record exists and is not on
+  hold. Until they are deployed the database refuses `clubStaff/`: the
+  session counts that as no club (an admin and a marshal come in as
+  before), and «Клубын ажилтан» says the rules are not open yet.
+- Not yet: the clubhouse's own role and pages; the organiser told of an
+  assignment.
+
 ## Where it is served
 
 `https://admin.ubgolf.club`: a Hosting site of its own in the same Firebase
@@ -189,10 +219,10 @@ Until the address is connected the console is at
 
 Never sign in, or read `users/`, `games/` or `tournaments/`, or read or
 change `settings/courseMap`, against the real database from a dev
-container. Build with stand-ins for the files under `src/data/` a page
-reads through (`session.ts`, `members.ts`, `stats.ts`, `schedule.ts`,
-`caddies.ts`, `course-map.ts`: a Vite plugin that swaps them) and look at
-the pages with Playwright.
+container, nor read or change `clubStaff/`. Build with stand-ins for the
+files under `src/data/` a page reads through (`session.ts`, `members.ts`,
+`stats.ts`, `schedule.ts`, `caddies.ts`, `course-map.ts`, `staff.ts`: a
+Vite plugin that swaps them) and look at the pages with Playwright.
 
 A page that writes can be run whole, its own data file with it, on the
 database emulator and the repository's rules: at the root,
@@ -204,5 +234,5 @@ demo-golfup`, and a stand-in for `firebase.ts` alone that connects to it
 ## Next
 
 V1's admin tabs, one at a time (news, ranking, MTBogd, menu);
-changing a member's role and status here; a club's own staff roles on the
-server (clubhouse, caddie master), then the clubhouse pages.
+changing a member's role and status here; the clubhouse's own role, then
+the clubhouse pages.
