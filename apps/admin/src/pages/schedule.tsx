@@ -169,8 +169,8 @@ function TournamentsTable({ rows, year, lang }: { rows: SchedTournament[]; year:
             return (
               <tr key={tn.id}>
                 <td className="strong"><span className="words">{name}</span></td>
-                <td className="num">{dayRange(tn.start, tn.end, year, lang)}</td>
-                <td><span className="words">{tn.venue}</span></td>
+                <td className="num">{dayRange(tn.start, tn.end, year, lang) || '—'}</td>
+                <td><span className="words">{tn.venue || '—'}</span></td>
                 <td className="act">
                   <Out href={links.startList} words={t('schedStartList')} of={name} />
                   <Out href={links.details} words={t('schedDetails')} of={name} />
