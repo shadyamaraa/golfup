@@ -26,7 +26,7 @@ const ROLE_WORD: Record<StaffRole, Key> = { caddieMaster: 'roleCaddieMaster' };
 function failWord(e: unknown): string {
   const code = (e as { code?: unknown })?.code;
   const msg = String((e as { message?: unknown })?.message ?? '');
-  return code === 'PERMISSION_DENIED' || /permission/i.test(msg) ? t('staffNoRules') : t('caddieWriteFailed');
+  return code === 'PERMISSION_DENIED' || /permission/i.test(msg) ? t('staffNoRules') : t('saveFailed');
 }
 
 const rowKey = (r: StaffRow) => `${r.member}/${r.club}/${r.role}`;

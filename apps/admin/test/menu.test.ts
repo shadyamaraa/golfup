@@ -25,7 +25,9 @@ test('an admin’s menu: home, the clubhouse, the caddies, the tournaments and U
   const menu = consoleMenu('admin');
   assert.deepEqual(menu.map(g => g.key), ['navHome', 'groupClubhouse', 'groupCaddie', 'groupTournaments', 'groupAdmin']);
   const pages = menu.flatMap(g => g.items).filter(i => i.kind === 'page').map(i => i.key);
-  assert.deepEqual(pages, ['navHome', 'navCaddieBoard', 'navCaddieRoster', 'navMembers', 'navStaff', 'navStats', 'navSchedule']);
+  assert.deepEqual(pages, ['navHome', 'navCaddieBoard', 'navCaddieRoster', 'navMembers', 'navStaff', 'navStats', 'navSchedule', 'navCourseMap']);
+  assert.deepEqual(menu.flatMap(g => g.items).filter(i => i.kind === 'v1').map(i => i.key),
+    ['navMenu', 'navKitchen', 'navTournaments', 'navNews', 'navRanking', 'navMtbogd'], 'what is V1’s still');
   for (const item of menu.flatMap(g => g.items)) {
     if (item.kind === 'v1') assert.match(item.href, /^https:\/\/ubgolf\.club\/#\//);
   }
@@ -34,7 +36,7 @@ test('an admin’s menu: home, the clubhouse, the caddies, the tournaments and U
 test('a marshal’s menu: home and the tournaments, nothing of UBGolf admin', () => {
   const menu = consoleMenu('marshal');
   assert.deepEqual(menu.map(g => g.key), ['navHome', 'groupTournaments']);
-  assert.ok(!menu.flatMap(g => g.items).some(i => i.key === 'navMembers' || i.key === 'navStats' || i.key === 'navSchedule'));
+  assert.ok(!menu.flatMap(g => g.items).some(i => i.key === 'navMembers' || i.key === 'navStats' || i.key === 'navSchedule' || i.key === 'navCourseMap'));
   assert.ok(!menu.some(g => g.key === 'groupCaddie'), 'nor the caddies');
 });
 
@@ -63,6 +65,10 @@ test('the page an address names, where the role has it; anything else is home', 
   assert.equal(routeOf('#/stats', 'marshal'), 'home');
   assert.equal(routeOf('#/schedule', 'admin'), 'schedule');
   assert.equal(routeOf('#/schedule', 'marshal'), 'home');
+  assert.equal(routeOf('#/course-map', 'admin'), 'courseMap');
+  assert.equal(routeOf('#/course-map/', 'admin'), 'courseMap');
+  // The switches change the map for everybody: a marshal who is sent their address is shown home.
+  assert.equal(routeOf('#/course-map', 'marshal'), 'home');
   assert.equal(routeOf('#/staff', 'admin'), 'staff');
   assert.equal(routeOf('#/staff', 'marshal'), 'home');
   assert.equal(routeOf('#/staff', 'staff', true), 'home', 'a caddie master does not name club staff');

@@ -145,6 +145,11 @@ They are one setting for everyone, not per game.
   admin's flips show too. If the saved switches cannot be read the tab shows them locked with
   a «read again» button — a flip writes all three, and from an unread state
   that would put the defaults over the two it did not see.
+- The same switches are in the V2 console (`apps/admin`, «Газрын зураг»):
+  the same node, the same record, the same transaction. Its copy of the
+  rules above is `apps/admin/src/model/course-map.ts`; a switch added here
+  has to be added there too, because a flip from either writes the
+  switches it knows and nothing else.
 - The map's side — what each switch turns off, and the scale arithmetic — is
   in the map repository's README («Админы унтраалга»).
 - Whether the map's fixed elevation labels and contours are «information
