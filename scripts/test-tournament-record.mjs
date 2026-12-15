@@ -1,51 +1,34 @@
-// src/tournament-record.js — a tournament's record as the app reads it: a
-// copy in which each place the rules read holds the kind of thing it should,
-// or is not there. This file holds it to three things. A record that holds
-// what it should comes back equal to what went in. Whatever one place holds
-// that it should not, every rule says of the record what it says of it with
-// that place taken out. And any record at all, read this way, can be handed
-// to every rule: none stops, none is kept busy, and nothing is left where it
-// does not belong. Nothing here reads a database.
-//
-// The rules asked are the ones the pages stand on (strokeplay.js,
-// tournament-sheet.js, matchplay.js, tournament-results.js) and the two
-// pages that can be drawn without a browser (the Флайтууд tab and the Match
-// Center). Those pull in i18n.js and store.js, which read localStorage when
-// they are imported, so a stub stands in for the browser first.
-
-globalThis.localStorage = {
-  _v: { golfup_lang: 'en' },
-  getItem(k) { return this._v[k] ?? null; },
-  setItem(k, v) { this._v[k] = String(v); },
-  removeItem(k) { delete this._v[k]; }
-};
-globalThis.document = { querySelector: () => null };
-
+// packages/core/src/tournament-record.js — a tournament's record as the V2
+// app reads it: a copy in which each place the rules read holds the kind of
+// thing it should, or is not there. This file holds it to three things. A
+// record that holds what it should comes back equal to what went in.
+// Whatever one place holds that it should not, every rule says of the record
+// what it says of it with that place taken out. And any record at all, read
+// this way, can be handed to every rule: none stops, none is kept busy, and
+// nothing is left where it does not belong. Nothing here reads a database.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   soundTournament, MOST_ROUNDS, MOST_STROKES, MOST_HCP, MOST_FIELD, MOST_RATING, MOST_NUMBER, MOST_KEY_LETTERS, LAST_MOMENT,
-} from '../src/tournament-record.js';
-import { soundMp, MOST_LETTERS, MOST_A_SIDE } from '../src/match-record.js';
+} from '../packages/core/src/tournament-record.js';
+import { soundMp, MOST_LETTERS, MOST_A_SIDE } from '../packages/core/src/match-record.js';
+import { MOST_NAME_LETTERS } from '../packages/core/src/record-kinds.js';
+import * as list from '../packages/core/src/tournament-list.js';
+import * as page from '../packages/core/src/tournament-page.js';
+import * as flights from '../packages/core/src/tournament-flights.js';
+import * as cards from '../packages/core/src/tournament-card.js';
+import * as match from '../packages/core/src/tournament-match.js';
+import * as results from '../packages/core/src/tournament-results.js';
+import * as seasons from '../packages/core/src/club-seasons.js';
 import {
   SP_HOLES, spActive, spEntries, spFieldComplete, spFlightCards, spGroupList, spLiveStandings, spPlayerCard,
-  spPlayerStats, teamMemberIds, spHasHcp, spTeams, spTodayRound, spScoredRemovals, spFlightGrid, spPlayerGroup,
-  tnHigherWins, tnScoring, tnPars, tnIsTeam, tnHasDivisions, tnTeeFor,
-} from '../src/strokeplay.js';
-import { rankByDivision, rankEntries, winners, activeRound, totalThrough } from '../src/tournament-sheet.js';
-import {
-  HALVED, tnKind, tnRoster, tnRosterCount, teamTotals, sessionTotals, mpSchedule, mpNextMatch, matchOpensAt, matchLocked,
-  participation, playerStats, pairStats, tournamentComplete, mpOutcome, mpScoredRemovals, matchState, matchPoints,
-  holeTimeline, matchAllowance, matchHoleStrokes, sortMatchesForDisplay, lineupIssues,
-} from '../src/matchplay.js';
+  spPlayerStats, teamMemberIds,
+} from '../packages/core/src/strokeplay.js';
+import { HALVED } from '../packages/core/src/matchplay.js';
 import {
   GAN, FIELD, card, ALL_IN, OPEN, SCRAMBLE, FOURBALL, SHEET, CUP, CUP_LIVE, CUP_PLAYING_OFF, DRAW, ZOO, holes, SESSIONS,
   PLAYOFF_SESSION, PLAYOFF, day, HOUR,
 } from './tournament-zoo.mjs';
-
-const { tnResultModel, playerShareModel } = await import('../src/tournament-results.js');
-const { renderSpFlights } = await import('../src/strokeplay-flights.js');
-const { renderMatchCenter } = await import('../src/matchplay-view.js');
 
 // ---- The records ----
 
@@ -121,65 +104,48 @@ const READERS = [null, GAN, ADMIN];
 // ---- What the rules say of a record ----
 
 const own = (v) => (v && typeof v === 'object' ? Object.keys(v) : []);
-const hostStub = () => ({ innerHTML: '', querySelectorAll: () => [] });
-/** The board as the tournament's page works it out: the app's own cards, or the lines the record was saved with. */
-function boards(tn, metric = 'gross') {
-  const entries = spActive(tn) ? spEntries(tn, metric) : tn?.entries;
-  const ranked = rankByDivision(entries, { cutAfterRound: tn?.cutAfterRound, cutSize: tn?.cutSize, higherWins: tnHigherWins(tn) });
-  return ranked.map(b => [b.division, b.entries, winners(b.entries), activeRound(b.entries, tn?.currentRound),
-    b.entries.map(e => [1, 2, 3].map(upto => totalThrough(e, upto)))]);
-}
 /** Everything the tournament pages' rules say of a record to a reader. */
 function asked(tn, viewer, now = NOW) {
-  const clock = Date.now;
-  Date.now = () => now;
-  try {
-    const pids = [...own(tn?.sp?.players), 'u_nobody'];
-    const gids = [];
-    for (const r of own(tn?.sp?.groups)) for (const g of own(tn.sp.groups[r])) gids.push([Number(r), g]);
-    gids.push([1, 'g_none']);
-    const mp = tn?.mp;
-    const matches = Object.values(mp?.matches || {});
-    const sis = { 1: 7, 2: 3, 3: 15 };
-    const flightsPage = hostStub();
-    renderSpFlights(flightsPage, tn, { user: viewer });
-    const matchCenter = hostStub();
-    renderMatchCenter(matchCenter, tn, { user: viewer, userId: viewer?.id });
-    return {
-      kind: [tnKind(tn), own(tnRoster(tn)), tnRosterCount(tn), tnScoring(tn), tnHigherWins(tn), tnIsTeam(tn), tnHasDivisions(tn), tnPars(tn),
-        tnTeeFor(tn, 'male'), tnTeeFor(tn, 'female')],
-      board: ['gross', 'net'].map(metric => boards(tn, metric)),
-      saved: [rankEntries(Array.isArray(tn?.entries) ? tn.entries : [], { cutAfterRound: tn?.cutAfterRound, cutSize: tn?.cutSize }), activeRound(tn?.entries, tn?.currentRound)],
-      field: [spActive(tn), spHasHcp(tn), spTeams(tn), spFieldComplete(tn), spFlightCards(tn), spLiveStandings(tn, pids), spScoredRemovals(tn, pids),
-        spTodayRound(tn, 1, '2026-08-22'), [1, 2, 3].map(r => spGroupList(tn, r))],
-      flights: [flightsPage.innerHTML, gids.map(([r, g]) => spFlightGrid(tn, r, g))],
-      cards: pids.map(pid => [1, 2, 3].map(r => [spPlayerCard(tn, pid, r), spPlayerGroup(tn?.sp?.players || {}, pid, r)])
-        .concat([spPlayerStats(tn, pid, null), spPlayerStats(tn, pid, 1)])),
-      match: mp ? [
-        matchCenter.innerHTML, teamTotals(matches), sessionTotals(matches), mpSchedule(mp), mpNextMatch(mp, viewer?.id, { startDate: tn.startDate }),
-        participation(mp.roster || {}, matches), playerStats(mp), pairStats(mp), tournamentComplete(mp), mpOutcome(mp),
-        mpScoredRemovals(mp, own(mp.roster)), sortMatchesForDisplay(matches, mp.sessions || {}).map(m => m?.id),
-        own(mp.sessions).map(sid => lineupIssues(matches.filter(m => m?.sessionId === sid), mp.roster || {})),
-        matches.map(m => [matchState(m), matchPoints(m), holeTimeline(m), matchAllowance(mp, m), [1, 2, 3].map(h => matchHoleStrokes(mp, m, h, sis)),
-          matchOpensAt(tn, m), matchLocked(tn, m, viewer, now)]),
-      ] : [matchCenter.innerHTML],
-      // The results, as the tournament stands and as they would read with it closed.
-      results: ['live', 'final'].map(state => [
-        ['gross', 'net'].map(metric => tnResultModel(tn, { state, metric })),
-        pids.map(pid => playerShareModel(tn, pid, { state })),
-      ]),
-    };
-  } finally {
-    Date.now = clock;
-  }
+  const state = list.tnState(tn, now);
+  const pids = [...own(tn?.sp?.players), 'u_nobody'];
+  const gids = [];
+  for (const r of own(tn?.sp?.groups)) for (const g of own(tn.sp.groups[r])) gids.push([Number(r), g]);
+  gids.push([1, 'g_none']);
+  return {
+    list: [state, list.tnRounds(tn), list.tnRound(tn), list.tnPlayerCount(tn), list.tnResult(tn, state), list.tnMine(tn, viewer), list.tnCup(tn)],
+    page: [
+      page.tnTabs(tn), page.tnFacts(tn), page.canNet(tn),
+      [false, true].map(net => page.pageBoards(tn, net).map(b => [b.division, b.ranked, page.cutEdge(b, tn)])),
+      page.playerId(tn, viewer?.id), page.scoreDoor(tn, viewer?.id, now), page.drawnRounds(tn), page.scheduleRound(tn, null, now),
+      [1, 2, 3].map(r => page.tnSchedule(tn, r, viewer)), page.tnInfo(tn), page.tnLogo(tn), page.tnSponsors(tn), page.tnGuide(tn),
+      page.hasResults(tn, state), page.tnHashtags(tn),
+    ],
+    flights: [flights.tnFlights(tn, viewer), gids.map(([r, g]) => flights.tnFlight(tn, r, g, viewer))],
+    cards: pids.map(pid => [1, 2, 3].map(r => spPlayerCard(tn, pid, r)).concat([spPlayerStats(tn, pid, null), spPlayerStats(tn, pid, 1)])),
+    card: pids.map(pid => [
+      cards.cardKind(tn, pid), cards.tnCardStats(tn, pid), cards.tnCardStats(tn, pid, 1),
+      [null, 1, 2, 3].map(round => [false, true].map(net => cards.tnCard(tn, pid, { round, net, viewer }))),
+    ]),
+    field: [spActive(tn), spFieldComplete(tn), spFlightCards(tn), spLiveStandings(tn, pids), [1, 2, 3].map(r => spGroupList(tn, r))],
+    match: [
+      match.mcKind(tn), match.mcScoreboard(tn), match.mcRecord(tn, viewer), match.mcShelves(tn, viewer, now), match.mcDoor(tn, viewer, now),
+      match.mcStandings(tn), match.mcSummary(tn), match.mcStats(tn), match.mcSchedule(tn, viewer, now),
+      [...own(tn?.mp?.matches), 'm_none'].map(id => match.mcMatch(tn, id, viewer, now)),
+    ],
+    // The results, as the tournament stands and as they would read with it closed.
+    results: [
+      results.resultsKind(tn), match.mcCards(tn, viewer, now),
+      [...new Set([state, 'final'])].map((st) => {
+        const r = results.tnResults(tn, st, { viewer, now });
+        return [r, r.kind === 'board' ? r.boards.map(b => b.entries.map(e => results.lineMembers(tn, e))) : null];
+      }),
+    ],
+    // The season it is in, as the club's statistics add it up — the one a page opens on, where it is in none.
+    season: [seasons.seasonOf(tn), seasons.seasons([tn]), seasons.season([tn], { now }), seasons.seasonHoles([tn], { now })],
+  };
 }
-// Some rules hand back a part of the record as it holds it — a match, a roster entry — and the database hands
-// what is kept under numbers back as a map or as a list: written out, a match's holes and the flights a player
-// stands in are the same either way.
-const holesAlike = (key, v) => ((key === 'holes' || key === 'groups') && Array.isArray(v)
-  ? Object.fromEntries(Object.entries(v).filter(([, r]) => r !== null && r !== undefined)) : v);
 /** The same, written out: two records the rules say the same of give the same words. */
-const says = (tn, viewer, now = NOW) => JSON.stringify(asked(tn, viewer, now), holesAlike);
+const says = (tn, viewer, now = NOW) => JSON.stringify(asked(tn, viewer, now));
 
 // ---- A record that holds what it should ----
 
@@ -248,22 +214,6 @@ test('the log of who entered what is left out, and nothing else', () => {
   assert.deepEqual(soundTournament(tn), PLAIN());
 });
 
-test('asked for, the log is carried along as the copy made it, and the rest reads the same', () => {
-  const line = { at: 1, by: 'u_gan', pid: 'u_gan', round: 1, hole: 1, value: 4, prev: null };
-  const tn = PLAIN();
-  tn.sp.audit = { a1: line, a2: withEntry('toString', 1, { at: 2 }), a3: NO_WORD() };
-  const cup = CUP_LIVE();
-  cup.mp.audit = { a1: { at: 1, by: 'u_gan', matchId: 'm1', hole: 1, value: 'a', prev: null } };
-  const read = soundTournament(tn, { log: true });
-  assert.deepEqual(read.sp.audit, { a1: line, a2: { at: 2 }, a3: {} });
-  assert.notEqual(read.sp.audit.a1, line);
-  assert.deepEqual({ ...read, sp: (({ audit: _, ...rest }) => rest)(read.sp) }, PLAIN());
-  assert.deepEqual(soundTournament(cup, { log: true }), cup);
-  for (const viewer of READERS) assert.equal(says(read, viewer), says(PLAIN(), viewer));
-  // A record with no log has none made up.
-  assert.deepEqual(soundTournament(PLAIN(), { log: true }), PLAIN());
-});
-
 test('what is no record is none', () => {
   for (const v of [null, undefined, '', 'x', 0, 5, true, [], [OPEN()], () => OPEN()]) assert.equal(soundTournament(v), null);
   assert.deepEqual(soundTournament({}), {});
@@ -301,22 +251,36 @@ test('the numbers a rule goes round by have an end: rounds and the cut are small
 
   // A record that says a thousand million rounds is read as one that does not say: one round.
   const endless = soundTournament(OPEN({ rounds: 1e9, currentRound: 1e9 }));
-  assert.equal('rounds' in endless, false);
+  assert.equal(list.tnRounds(endless), 1);
   assert.equal(spEntries(endless)[0].rounds.length, 1);
   assert.equal(spPlayerStats(endless, 'u_gan').rounds.length, 1);
   // A cut that keeps a part of a place, or fewer than none, is no cut: the board is the board without one.
   for (const cutSize of [-1, 2.5, 0]) {
     const tn = soundTournament(OPEN({ cutAfterRound: 1, cutSize }));
-    assert.equal(JSON.stringify(boards(tn)), JSON.stringify(boards(OPEN({ cutAfterRound: 1 }))), String(cutSize));
+    assert.equal(JSON.stringify(page.pageBoards(tn)), JSON.stringify(page.pageBoards(OPEN({ cutAfterRound: 1 }))), String(cutSize));
   }
 });
 
 test('a place read as a word holds a word, and a number the record says of itself is one it can be — or is not there', () => {
-  const WORDS = ['id', 'name', 'format', 'status', 'startDate', 'endDate', 'venue', 'city', 'course', 'tee', 'womenTee',
+  const WORDS = ['id', 'format', 'status', 'venue', 'city', 'course', 'tee', 'womenTee',
     'spScoring', 'spDivisions', 'spTeamRank', 'description', 'logo', 'hashtag'];
   for (const key of WORDS) {
     for (const v of ['', 'x', 'x'.repeat(5000)]) assert.equal(kept(RICH, (tn) => { tn[key] = v; }, tn => tn[key]), v, key);
     for (const v of [0, 5, true, false, ['x'], { mn: 'x' }, NO_WORD()]) assert.equal(kept(RICH, (tn) => { tn[key] = v; }, tn => key in tn), false, `${key}: ${JSON.stringify(v)}`);
+  }
+  // Its name is a name: MOST_NAME_LETTERS letters at most.
+  assert.equal(MOST_NAME_LETTERS, 200);
+  for (const v of ['', 'x', 'x'.repeat(MOST_NAME_LETTERS)]) assert.equal(kept(RICH, (tn) => { tn.name = v; }, tn => tn.name), v, 'name');
+  for (const v of ['x'.repeat(MOST_NAME_LETTERS + 1), 'x'.repeat(5000), 0, true, ['x'], { mn: 'x' }, NO_WORD()]) {
+    assert.equal(kept(RICH, (tn) => { tn.name = v; }, tn => 'name' in tn), false, `name: ${JSON.stringify(v).slice(0, 40)}`);
+  }
+  // A day is a short word: ten letters as the form writes one, and read again every time tournaments are put in order.
+  assert.equal(MOST_LETTERS, 64);
+  for (const key of ['startDate', 'endDate']) {
+    for (const v of ['', 'x', '2026-08-21', 'x'.repeat(MOST_LETTERS)]) assert.equal(kept(RICH, (tn) => { tn[key] = v; }, tn => tn[key]), v, key);
+    for (const v of ['x'.repeat(MOST_LETTERS + 1), 'x'.repeat(5000), `2026-08-21${' '.repeat(MOST_LETTERS)}`, 0, 5, true, false, ['x'], { mn: 'x' }, NO_WORD()]) {
+      assert.equal(kept(RICH, (tn) => { tn[key] = v; }, tn => key in tn), false, `${key}: ${JSON.stringify(v).slice(0, 80)}`);
+    }
   }
   const table = (key, yes, no) => {
     for (const v of yes) assert.equal(kept(RICH, (tn) => { tn[key] = v; }, tn => tn[key]), v, `${key}: ${JSON.stringify(v)}`);
@@ -336,10 +300,15 @@ test('a place read as a word holds a word, and a number the record says of itsel
   assert.equal(Number.isNaN(new Date(LAST_MOMENT).getTime()), false);
   assert.equal(Number.isNaN(new Date(LAST_MOMENT + 1).getTime()), true);
   table('updatedAt', [1, 1787000000000, LAST_MOMENT, '1787000000000'], [0, -1, LAST_MOMENT + 1, 1e21, 1e308, ...NO_NUMBER]);
+  // When it was made, the same; whether it is kept off the home screen is read for its truth alone, any kind as it was.
+  table('createdAt', [1, 1787000000000, LAST_MOMENT, '1787000000000'], [0, -1, LAST_MOMENT + 1, 1e21, 1e308, ...NO_NUMBER]);
+  for (const v of [true, false, 'yes', '', 0, 1, { a: 1 }, [1]]) {
+    assert.deepEqual(kept(RICH, (tn) => { tn.homeHidden = v; }, tn => tn.homeHidden), v, `homeHidden: ${JSON.stringify(v)}`);
+  }
   // What is neither is the record's own business: left as it was.
   assert.deepEqual(kept(RICH, (tn) => { tn.somethingElse = { a: [1, 'x'] }; tn.registerOpen = 'yes'; }, tn => [tn.somethingElse, tn.registerOpen]), [{ a: [1, 'x'] }, 'yes']);
-  // A first day that is no word is no first day.
-  assert.deepEqual(kept(OPEN, (tn) => { tn.startDate = 20260821; tn.endDate = { d: 1 }; }, tn => ['startDate' in tn, 'endDate' in tn]), [false, false]);
+  // A first day that is no word is no first day: the tournament is one still to come.
+  assert.equal(list.tnState(soundTournament(OPEN({ startDate: 20260821, endDate: { d: 1 }, scores: {} })), NOW), 'upcoming');
   // A par no course has is no par: a course with no card of its own is scored against 72, as one that does not say.
   const bare = (par) => {
     const tn = OPEN({ course: '', venue: 'Somewhere Else', scores: ALL_IN(), par });
@@ -437,15 +406,15 @@ test('the roster: an entry that is no record is nobody, and each thing an entry 
 });
 
 test('a name that is no word is no name: the line is called by its key, as one with no name is', () => {
-  for (const wrong of [5, true, ['Ганболд'], { mn: 'Ганболд' }, NO_WORD()]) {
+  for (const wrong of [5, true, ['Ганболд'], { mn: 'Ганболд' }, NO_WORD(), 'Г'.repeat(MOST_NAME_LETTERS + 1)]) {
     const bad = PLAIN();
     const mended = PLAIN();
     bad.sp.players.u_gan.name = wrong;
     delete mended.sp.players.u_gan.name;
     for (const viewer of READERS) assert.equal(says(soundTournament(bad), viewer), says(mended, viewer), JSON.stringify(wrong));
   }
-  assert.equal(spEntries(soundTournament({ ...PLAIN(), sp: { ...PLAIN().sp, players: { ...PLAIN().sp.players, u_gan: { name: 7 } } } }))
-    .some(e => e.name === 'u_gan'), true);
+  assert.equal(page.pageBoards(soundTournament({ ...PLAIN(), sp: { ...PLAIN().sp, players: { ...PLAIN().sp.players, u_gan: { name: 7 } } } }))[0]
+    .ranked.some(e => e.name === 'u_gan'), true);
 });
 
 test('the draw: a round’s flights by key, each with a number, a tee time, a start hole and its players', () => {
@@ -529,6 +498,11 @@ test('the lines of a record from before scores were kept in the app: a list of r
   for (const key of ['name', 'status', 'division']) {
     for (const v of [5, true, ['x'], { mn: 'x' }]) assert.equal(key in one(key, v), false, `${key}: ${JSON.stringify(v)}`);
   }
+  // The member a line was saved for: a key, or the line says none.
+  for (const v of ['u_gan', 'k'.repeat(MOST_KEY_LETTERS)]) assert.equal(one('userId', v).userId, v);
+  for (const v of ['', 'constructor', '__proto__', 'toString', 'k'.repeat(MOST_KEY_LETTERS + 1), 5, true, ['u_gan'], {}, NO_WORD()]) {
+    assert.equal('userId' in one('userId', v), false, JSON.stringify(v));
+  }
 });
 
 test('a saved line whose only score is in a late round — a map of its places, as the database hands it back — reads as the list it was', () => {
@@ -540,7 +514,7 @@ test('a saved line whose only score is in a late round — a map of its places, 
   const now = day('2025-09-14') + 10 * HOUR;
   for (const viewer of READERS) assert.equal(says(soundTournament(handed), viewer, now), says(written, viewer, now));
   // Read as it is handed over, the board cannot be worked out at all.
-  assert.throws(() => boards(handed), TypeError);
+  assert.throws(() => page.pageBoards(handed), TypeError);
 });
 
 test('a saved list that holds what is no line, or a line whose rounds are no list, is ranked without them', () => {
@@ -549,7 +523,7 @@ test('a saved list that holds what is no line, or a line whose rounds are no lis
   const mended = SHEET({ entries: [sheet.entries[0], sheet.entries[1], (({ rounds: _, grossRounds: __, ...rest }) => rest)(sheet.entries[2])] });
   const now = day('2025-09-14') + 10 * HOUR;
   for (const viewer of READERS) assert.equal(says(soundTournament(bad), viewer, now), says(mended, viewer, now));
-  assert.equal(boards(soundTournament(bad))[0][1].length, 3);
+  assert.equal(page.pageBoards(soundTournament(bad))[0].ranked.length, 3);
 });
 
 test('the partners and the guide: records with words in them', () => {
@@ -557,10 +531,40 @@ test('the partners and the guide: records with words in them', () => {
   assert.deepEqual(sponsors([{ name: 'A', logo: PNG, link: 'a.mn' }, null, 'x', 5, { name: 7, logo: { a: 1 }, link: ['a.mn'] }]), Object.assign([{ name: 'A', logo: PNG, link: 'a.mn' }], { 4: {} }));
   assert.deepEqual(sponsors({ 0: { name: 'A' }, 3: 'x', 5: { name: 'B', link: 5 } }), { 0: { name: 'A' }, 5: { name: 'B' } });
   for (const v of ['x', 5, true]) assert.equal('sponsors' in soundTournament(RICH({ sponsors: v })), false, JSON.stringify(v));
-  assert.deepEqual(sponsors([null, { name: NO_WORD() }, { name: 'B', link: NO_WORD() }]), Object.assign([], { 1: {}, 2: { name: 'B' } }));
+  assert.deepEqual(page.tnSponsors(soundTournament(RICH({ sponsors: [null, { name: NO_WORD() }, { name: 'B', link: NO_WORD() }] }))), [{ name: 'B', logo: null, link: null }]);
   assert.deepEqual(soundTournament(RICH({ guide: { text: 5, image: ['x'], more: 1 } })).guide, { more: 1 });
   for (const v of ['x', 5, true, ['x']]) assert.equal('guide' in soundTournament(RICH({ guide: v })), false, JSON.stringify(v));
-  assert.deepEqual(soundTournament(RICH({ guide: { text: NO_WORD(), image: NO_WORD() } })).guide, {});
+  assert.equal(page.tnGuide(soundTournament(RICH({ guide: { text: NO_WORD(), image: NO_WORD() } }))), null);
+  // A partner's name is a name; its picture and its address are as long as they are.
+  const long = 'x'.repeat(MOST_NAME_LETTERS + 1);
+  assert.deepEqual(sponsors([{ name: long, logo: PNG }, { name: 'x'.repeat(MOST_NAME_LETTERS) }]), [{ logo: PNG }, { name: 'x'.repeat(MOST_NAME_LETTERS) }]);
+});
+
+test('every name in a record is a name: a line, a saved line, a match-play roster entry', () => {
+  const long = 'Г'.repeat(MOST_NAME_LETTERS + 1);
+  const most = 'Г'.repeat(MOST_NAME_LETTERS);
+  const tn = PLAIN();
+  tn.sp.players.u_gan.name = long;
+  assert.equal('name' in soundTournament(tn).sp.players.u_gan, false);
+  tn.sp.players.u_gan.name = most;
+  assert.equal(soundTournament(tn).sp.players.u_gan.name, most);
+  const lines = (name) => soundTournament(RICH({ entries: [{ name, rounds: [72] }] })).entries[0];
+  assert.equal('name' in lines(long), false);
+  assert.equal(lines(most).name, most);
+  for (const make of [CUP_LIVE, DRAW]) {
+    const cup = make();
+    const [first, second] = Object.keys(cup.mp.roster);
+    cup.mp.roster[first].name = long;
+    cup.mp.roster[second].name = most;
+    const read = soundTournament(cup).mp.roster;
+    assert.equal('name' in read[first], false);
+    assert.equal(read[second].name, most);
+    // The Match Center reads it as one with no name, which its rules already do.
+    const mended = make();
+    delete mended.mp.roster[first].name;
+    mended.mp.roster[second].name = most;
+    assert.deepEqual(soundTournament(cup).mp, soundTournament(mended).mp);
+  }
 });
 
 test('match play in a record is read as the Match Center’s rules read it', () => {
@@ -703,9 +707,7 @@ test('whatever a place holds that it should not, the rules say what they say of 
   const SAYS_NOTHING = [NO_WORD, () => withEntry('__proto__', { toString: 1 }), () => withEntry('valueOf', 1, withEntry('toString', 'x'))];
 
   const whatIsSaid = (tn) => READERS.map(viewer => says(tn, viewer));
-  // The places the page reads itself (app.js: the state, the facts, the partners), and no rule that can be asked here.
-  const READ_BY_THE_PAGE = ['the format', 'the course', 'the last day', 'the stored status', 'the par', 'the partners', 'the guide'];
-  const unread = [];
+  let mattered = 0;
   let checked = 0;
   const hold = (what, make, put, value, expected) => {
     const bad = make();
@@ -718,7 +720,7 @@ test('whatever a place holds that it should not, the rules say what they say of 
     const mended = make();
     takeOut(mended);
     const without = whatIsSaid(mended);
-    if (JSON.stringify(without) === JSON.stringify(whatIsSaid(make()))) unread.push(what);
+    if (JSON.stringify(without) !== JSON.stringify(whatIsSaid(make()))) mattered++;
     for (const value of NO_LEAF) hold(what, make, put, value, without);
     for (const n of TOO_FAR[what] || []) hold(what, make, put, () => n, without);
   }
@@ -726,7 +728,7 @@ test('whatever a place holds that it should not, the rules say what they say of 
     const mended = RICH();
     takeOut(mended);
     const without = whatIsSaid(mended);
-    if (JSON.stringify(without) === JSON.stringify(whatIsSaid(RICH()))) unread.push(what);
+    if (JSON.stringify(without) !== JSON.stringify(whatIsSaid(RICH()))) mattered++;
     for (const value of NO_RECORD) hold(what, RICH, put, value, without);
     const bare = RICH();
     put(bare, {});
@@ -735,5 +737,5 @@ test('whatever a place holds that it should not, the rules say what they say of 
   }
   assert.deepEqual(Object.keys(TOO_FAR).filter(what => !LEAVES.some(([name]) => name === what)), []);
   assert.equal(checked, LEAVES.length * NO_LEAF.length + Object.values(TOO_FAR).flat().length + RECORDS.length * (NO_RECORD.length + SAYS_NOTHING.length));
-  assert.deepEqual(unread, READ_BY_THE_PAGE, 'and every other one of these places is one the rules read');
+  assert.equal(mattered, LEAVES.length + RECORDS.length, 'and every one of these places is one the rules read');
 });

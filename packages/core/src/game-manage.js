@@ -1,0 +1,349 @@
+// The organiser's hand on a game's players, apart from any screen: a member
+// put into a flight, a player taken out, members invited — what V1's game
+// page does between the button and the database (src/app.js:
+// handleAddToGroup, handleRemovePlayer, handleInvite), written out so the V2
+// app changes the same things and tells the same people. Pure: the clock,
+// the games, the database writes and the club's booking system are passed in
+// (`io`).
+//
+// V1's page still carries its own lines for all three — it is frozen for bug
+// fixes while V2 is built. Where this file is stricter than that page, it is
+// on purpose:
+//
+//   · The roster and the list of the invited are changed on the database's
+//     own copy of the game, at the moment of writing (a transaction). V1
+//     writes back the whole game as its page last saw it.
+//   · A member who plays another game within two hours is not added: the
+//     rule joining goes by. V1's «+ Нэмэх» does not ask (handleAddPlayer, the
+//     button it replaced, did).
+//   · The flight a member is added to is the one the organiser pressed,
+//     found again on the database's copy by who sits in it. If it has filled
+//     or is gone, nobody is added. V1 adds to whatever stands at that number
+//     by then.
+//   · The organiser does not add themselves: they join as any member does,
+//     through the step that shows what the seat costs.
+//   · The club's booking is given the players as joining gives them
+//     (game-join.js): from their own records, again if the roster moved
+//     meanwhile, and not at all when no seat changed hands — a player taken
+//     off the waiting list while every seat was taken.
+//   · An invitation goes to those the write newly put on the list, so two
+//     presses do not invite a member twice. V1 looks through the member's
+//     own notices for one from the same game instead.
+//
+// What is left as V1 has it: nobody is told when the organiser adds or
+// removes a player — not the player, not the others in the game — and an
+// invitation cannot be taken back.
+//
+// scripts/test-game-manage.mjs keeps V1's own lines as they stood on
+// 2026-12-07 — who may, the lists to choose from, the roster entry, the
+// roster afterwards, the invitation — and checks this file against them.
+
+import { gameStartMs, isGameLive, isPlayerInGame } from './game-time.js';
+import { storedUsername, timeConflict } from './game-create.js';
+import { flightSize, rosterLocked, rosterOf, unseatPlayer } from './game-roster.js';
+import { quietly, rosterNotice, rosterPlayer, syncBooking, waitlistConflicts } from './game-join.js';
+
+const isGame = (game) => !!game && typeof game === 'object' && game.status !== 'deleted';
+
+// ---- Who may, and until when ----
+
+/** The organiser of the game, or an admin: the two who may add a player and remove one. */
+export const managesGame = (game, viewer) => !!viewer?.id && !!game && (game.createdBy === viewer.id || viewer.role === 'admin');
+
+/**
+ * Whether the game's players can still be changed by its organiser: until it
+ * tees off, and after that for as long as it is being played — not finished,
+ * and not a day past its tee time (V1: renderGroupCard, managerCanRemove and
+ * canDirectAdd). This is longer than a member's own hour to join or leave
+ * (rosterLocked): a player who did not turn up is taken out on the first tee.
+ * A game whose start cannot be read stays open, as on V1's page.
+ * @param {any} game
+ */
+export function rosterOpenToOrganiser(game, now = Date.now()) {
+  const start = gameStartMs(game);
+  const teedOff = !isNaN(start) && start < now;
+  return !teedOff || isGameLive(game, now);
+}
+
+/** May this viewer add a player to the game, or remove one, now? */
+export const canManageRoster = (game, viewer, now = Date.now()) => isGame(game) && managesGame(game, viewer) && rosterOpenToOrganiser(game, now);
+
+/**
+ * May this viewer invite members to the game now? Its organiser alone — an
+ * admin does not — and for as long as a member could still join (V1:
+ * renderGameView, the invite button).
+ */
+export const canInvite = (game, viewer, now = Date.now()) => isGame(game) && !!viewer?.id && game.createdBy === viewer.id && !rosterLocked(game, now);
+
+// ---- Who can be chosen ----
+
+/**
+ * The members the organiser can put into the game: V1's list
+ * (handleAddToGroup) — everyone but a member on hold, the system's own admin
+ * record and whoever is in the game already, in a flight or waiting — less
+ * the organiser themselves.
+ * @param {any[]} members
+ * @param {any} game
+ * @param {string} viewerId
+ */
+export function addableMembers(members, game, viewerId) {
+  return (members || []).filter(m => m && m.id && m.status !== 'hold' && m.id !== 'admin_uid' && m.id !== viewerId && !isPlayerInGame(game, m.id));
+}
+
+/**
+ * The members a game has invited, as a plain list of ids, each once. The
+ * database hands a list with a gap in it back as an object, and anything else
+ * found there is no list at all.
+ * @param {any} game
+ * @returns {string[]}
+ */
+export function invitedIdsOf(game) {
+  const list = game?.invitedIds;
+  if (!list || typeof list !== 'object') return [];
+  return [...new Set(Object.values(list).filter(id => typeof id === 'string' && id))];
+}
+
+/**
+ * The members who can still be invited: V1's list (handleInvite) — not on
+ * hold, not an admin, not the organiser, and neither invited already nor in
+ * the game.
+ * @param {any[]} members
+ * @param {any} game
+ * @param {string} viewerId
+ */
+export function invitableToGame(members, game, viewerId) {
+  const invited = new Set(invitedIdsOf(game));
+  return (members || []).filter(m => m && m.id && m.status !== 'hold' && m.id !== 'admin_uid' && m.role !== 'admin'
+    && m.id !== viewerId && !invited.has(m.id) && !isPlayerInGame(game, m.id));
+}
+
+// ---- The verdicts ----
+
+/**
+ * The flight the organiser meant, on the game as it stands now: `flight` is
+ * its number on their page (from 1) and `beside` the players it showed there.
+ * Flights are known by their place in a list, and that place moves — a
+ * flight left with nobody is dropped (game-roster.js, unseatPlayer) — so the
+ * flight is looked for by who sits in it first, and by its number only when
+ * the page showed it empty, or when it is the first, which is never dropped.
+ * -1: it is not there any more.
+ * @param {any[][]} groups
+ * @param {{ flight: number, beside?: string[] }} target
+ */
+function flightIndex(groups, target) {
+  const beside = (target?.beside || []).filter(Boolean);
+  for (const id of beside) {
+    const at = groups.findIndex(grp => grp.some(p => p.id === id));
+    if (at >= 0) return at;
+  }
+  const at = Math.trunc(Number(target?.flight)) - 1;
+  if (!(at >= 0 && at < groups.length)) return -1;
+  // Everyone the page showed there has gone: only the first flight is sure to be the same one.
+  return beside.length === 0 || at === 0 ? at : -1;
+}
+
+/**
+ * May this viewer put this member into that flight, and what is the roster
+ * then? Asked of the game as it stands — on the page before anything is
+ * sent, and again on the database's own copy at the moment of writing.
+ *   'gone'    there is no such game any more
+ *   'denied'  the viewer is neither its organiser nor an admin
+ *   'closed'  it is over: finished, or a day past its tee time
+ *   'in'      the member is in it already (in a flight or waiting)
+ *   'full'    the flight has no free seat, or is not there any more
+ * @param {any} game
+ * @param {any} viewer
+ * @param {{ id: string }} player the roster's entry for the member
+ * @param {{ flight: number, beside?: string[] }} target
+ * @returns {{ ok: false, why: 'gone' | 'denied' | 'closed' | 'in' | 'full' }
+ *   | { ok: true, groups: any[][], waitingList: any[], flight: number }}
+ */
+export function addVerdict(game, viewer, player, target, now = Date.now()) {
+  if (!isGame(game)) return { ok: false, why: 'gone' };
+  if (!managesGame(game, viewer)) return { ok: false, why: 'denied' };
+  if (!rosterOpenToOrganiser(game, now)) return { ok: false, why: 'closed' };
+  if (!player?.id || isPlayerInGame(game, player.id)) return { ok: false, why: 'in' };
+  const { groups, waitingList } = rosterOf(game);
+  const at = flightIndex(groups, target);
+  if (at < 0 || groups[at].length >= flightSize(game)) return { ok: false, why: 'full' };
+  groups[at].push(player);
+  return { ok: true, groups, waitingList, flight: at + 1 };
+}
+
+/**
+ * May this viewer take this player out of the game, and what is the roster
+ * without them? Their seat goes to whoever has waited longest (unseatPlayer).
+ *   'gone'    there is no such game any more
+ *   'denied'  the viewer is neither its organiser nor an admin
+ *   'closed'  it is over: finished, or a day past its tee time
+ *   'out'     the player is not in it
+ * @param {any} game
+ * @param {any} viewer
+ * @param {string} playerId
+ * @returns {{ ok: false, why: 'gone' | 'denied' | 'closed' | 'out' }
+ *   | { ok: true, groups: any[][], waitingList: any[], was: 'group' | 'waiting', promoted: any[] }}
+ */
+export function removeVerdict(game, viewer, playerId, now = Date.now()) {
+  if (!isGame(game)) return { ok: false, why: 'gone' };
+  if (!managesGame(game, viewer)) return { ok: false, why: 'denied' };
+  if (!rosterOpenToOrganiser(game, now)) return { ok: false, why: 'closed' };
+  if (!isPlayerInGame(game, playerId)) return { ok: false, why: 'out' };
+  const left = unseatPlayer(game, playerId);
+  return { ok: true, groups: left.groups, waitingList: left.waitingList, was: left.was === 'group' ? 'group' : 'waiting', promoted: left.promoted };
+}
+
+/**
+ * May this viewer invite these members, and what is the list of the invited
+ * then? `fresh` are the ones the list did not have: each once, and neither
+ * the organiser nor anyone in the game already.
+ *   'gone'    there is no such game any more
+ *   'denied'  the viewer is not its organiser
+ *   'locked'  it teed off more than an hour ago: nobody can join it now
+ * @param {any} game
+ * @param {any} viewer
+ * @param {string[]} ids
+ * @returns {{ ok: false, why: 'gone' | 'denied' | 'locked' }
+ *   | { ok: true, invitedIds: string[], fresh: string[] }}
+ */
+export function inviteVerdict(game, viewer, ids, now = Date.now()) {
+  if (!isGame(game)) return { ok: false, why: 'gone' };
+  if (!viewer?.id || game.createdBy !== viewer.id) return { ok: false, why: 'denied' };
+  if (rosterLocked(game, now)) return { ok: false, why: 'locked' };
+  const invited = invitedIdsOf(game);
+  const fresh = [...new Set((ids || []).filter(id => typeof id === 'string' && id))]
+    .filter(id => id !== viewer.id && !invited.includes(id) && !isPlayerInGame(game, id));
+  return { ok: true, invitedIds: [...invited, ...fresh], fresh };
+}
+
+// ---- Doing it ----
+
+/**
+ * @typedef {import('./game-join.js').RosterIo} RosterIo
+ * @typedef {import('./game-join.js').BookingSync} BookingSync
+ *
+ * @typedef {Pick<RosterIo, 'loadGames' | 'loadGame' | 'changeRoster' | 'bookingPeople' | 'syncPlayers' | 'appendLog' | 'leaveWaitingList'>} ManageIo
+ *
+ * @typedef {{
+ *   changeInvited: (gameId: string, change: (game: any) => string[] | null) => Promise<any | null>,
+ *   sendNotice: (memberId: string, notice: any) => Promise<any>,
+ * }} InviteIo
+ *
+ * `changeInvited` is `changeRoster` for the list of the invited: it applies
+ * `change` to the game as the database holds it and writes the list it
+ * answers with, or nothing when it answers null. It resolves with the game as
+ * saved, or null when nothing was written.
+ */
+
+/**
+ * Put a member into a flight, by V1's steps (handleAddToGroup): they take a
+ * seat in the flight the organiser pressed, they come off the waiting list of
+ * any other game at that time, and a booked tee time is given the game's
+ * players — the one thing waited for. Before any of it the member's other
+ * games are checked: one they play within two hours refuses this one.
+ *
+ * `game` is the game as the screen shows it; the seat is taken on the
+ * database's copy. A booking that could not be told ('failed') does not undo
+ * the seat.
+ *
+ * @param {{ io: ManageIo, me: any, game: any, member: any, flight: number, beside?: string[], now?: number, onSaved?: (game: any) => void }} input
+ *   `member` is the member's record, for the name the roster keeps. `onSaved`
+ *   is called once the seat is written, with the game as saved, before the
+ *   club is told: its answer can be long in coming, and the organiser need
+ *   not wait for it to go on to the next player.
+ * @returns {Promise<
+ *   { ok: true, game: any, flight: number, sync: BookingSync }
+ *   | { ok: false, why: 'gone' | 'denied' | 'closed' | 'in' | 'full' }
+ *   | { ok: false, why: 'conflict', game: any }
+ * >}
+ */
+export async function addPlayer({ io, me, game, member, flight, beside = [], now = Date.now(), onSaved }) {
+  const target = { flight, beside };
+  const seen = addVerdict(game, me, member, target, now);
+  if (!seen.ok) return { ok: false, why: seen.why };
+
+  const games = await io.loadGames();
+  const conflict = timeConflict(games, member.id, games.find(g => g && g.id === game.id) || game);
+  if (conflict) return { ok: false, why: 'conflict', game: conflict };
+
+  const player = rosterPlayer(member, now);
+  /** @type {any} */
+  let verdict = null;
+  const saved = await io.changeRoster(game.id, (current) => {
+    verdict = addVerdict(current, me, player, target, now);
+    return verdict.ok ? { groups: verdict.groups, waitingList: verdict.waitingList } : null;
+  });
+  if (!saved || !verdict?.ok) return { ok: false, why: verdict && !verdict.ok ? verdict.why : 'gone' };
+
+  // The member is in the game from here on: nothing below undoes that.
+  if (onSaved) quietly(() => onSaved(saved));
+  for (const other of waitlistConflicts(games, member.id, saved)) quietly(() => io.leaveWaitingList(other.id, member.id));
+  const sync = await syncBooking(io, saved, me.id);
+  return { ok: true, game: saved, flight: verdict.flight, sync };
+}
+
+/**
+ * Take a player out of the game (V1: handleRemovePlayer): their seat goes to
+ * whoever has waited longest, and a seat that changed hands is changed on
+ * the tee-time booking. `promoted` names who came off the waiting list.
+ * `onSaved` is called once the roster is written, before the club is told.
+ *
+ * @param {{ io: ManageIo, me: any, game: any, playerId: string, now?: number, onSaved?: (game: any) => void }} input
+ * @returns {Promise<
+ *   { ok: true, game: any, was: 'group' | 'waiting', promoted: string[], sync: BookingSync }
+ *   | { ok: false, why: 'gone' | 'denied' | 'closed' | 'out' }
+ * >}
+ */
+export async function removePlayer({ io, me, game, playerId, now = Date.now(), onSaved }) {
+  const seen = removeVerdict(game, me, playerId, now);
+  if (!seen.ok) return { ok: false, why: seen.why };
+
+  /** @type {any} */
+  let verdict = null;
+  const saved = await io.changeRoster(game.id, (current) => {
+    verdict = removeVerdict(current, me, playerId, now);
+    return verdict.ok ? { groups: verdict.groups, waitingList: verdict.waitingList } : null;
+  });
+  if (!saved || !verdict?.ok) return { ok: false, why: verdict && !verdict.ok ? verdict.why : 'gone' };
+
+  if (onSaved) quietly(() => onSaved(saved));
+  const sync = verdict.was === 'group' ? await syncBooking(io, saved, me.id) : 'none';
+  return { ok: true, game: saved, was: verdict.was, promoted: verdict.promoted.map((/** @type {any} */ p) => p.id), sync };
+}
+
+/**
+ * Invite members to the game (V1: handleInvite): they go on the game's list
+ * of the invited — which is also what lets them see a game kept from
+ * everyone else — and each is sent the invitation, the notice V1 sends.
+ * `invited` are the ones this call put on the list; a member it found there
+ * already is not sent a second invitation. The notices are started and not
+ * waited for, as the ones about a join are.
+ *
+ * @param {{ io: InviteIo, me: any, game: any, ids: string[], now?: number }} input
+ * @returns {Promise<
+ *   { ok: true, game: any, invited: string[] }
+ *   | { ok: false, why: 'gone' | 'denied' | 'locked' }
+ * >}
+ */
+export async function inviteMembers({ io, me, game, ids, now = Date.now() }) {
+  const seen = inviteVerdict(game, me, ids, now);
+  if (!seen.ok) return { ok: false, why: seen.why };
+  if (!seen.fresh.length) return { ok: true, game, invited: [] };
+
+  /** @type {any} */
+  let verdict = null;
+  const saved = await io.changeInvited(game.id, (current) => {
+    verdict = inviteVerdict(current, me, ids, now);
+    return verdict.ok && verdict.fresh.length ? verdict.invitedIds : null;
+  });
+  if (verdict && !verdict.ok) return { ok: false, why: verdict.why };
+  if (!saved) {
+    // Nothing written. When the game was last asked, every one of them was on
+    // its list already; a write that was meant and did not happen is a game
+    // that has gone since (the database does not ask about a game it has not got).
+    return verdict && !verdict.fresh.length ? { ok: true, game, invited: [] } : { ok: false, why: 'gone' };
+  }
+
+  const notice = rosterNotice('invite', saved, storedUsername(me));
+  for (const id of verdict.fresh) quietly(() => io.sendNotice(id, notice));
+  return { ok: true, game: saved, invited: verdict.fresh };
+}

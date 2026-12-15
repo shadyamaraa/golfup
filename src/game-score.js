@@ -21,6 +21,10 @@ import { courseMapButtonsHTML, courseMapUrl, openCourseMap } from './course-map.
 import { gridHTML, patchGrid, wirePager, pageOfHole } from './flight-grid.js';
 import { holeTimeline, HALVED } from './matchplay.js';
 import {
+  groupsOf, canScoreGamePlayer, canFinishGame, fmtToPar, isCompMode, splitHcp, gameScoreLine,
+  MAX_STROKES, stepStrokes, firstOpenHole, runningFigure, GAME_HCP_MAX,
+} from '../packages/core/src/game-card.js';
+import {
   gameFormat, FORMAT_LABEL_KEY, isTeamFormat, isOneBallFormat,
   groupOrder, groupPairs, groupMatches, nextPairing, pairingOptions, allowanceTotal,
   groupTeams, teamContests, groupTeamMatches, teamStrokesOf, teamBallLine, teamHcp,
@@ -29,9 +33,6 @@ import {
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
   (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-const MAX_STROKES = 15;
-const DEFAULT_STROKES = 4;
 
 // Which hole the group is looking at. null = follow the round (the first hole
 // somebody in the group still has open); a number means they stepped back.
@@ -46,32 +47,15 @@ export function resetGameScorerView() {
   ovOpen = null;
 }
 
-// ---- Group helpers (same array/object tolerance as app.js ensureGroups) ----
+// ---- Group helpers, access and the derived score line ----
 
-export function groupsOf(game) {
-  const g = game?.groups;
-  if (!g) return [[]];
-  const arr = Array.isArray(g) ? g : Object.values(g);
-  return arr.map(grp => (Array.isArray(grp) ? grp : Object.values(grp || {})).filter(Boolean));
-}
-
-// ---- Access ----
-
-// Admin and marshal edit anything; the game's creator their game; and group
-// members mark each other — a player's own group is their scoring area, which
-// is how paper scorecards work too.
-export function canScoreGamePlayer(user, game, playerId) {
-  if (!user || !game || !playerId) return false;
-  if (user.role === 'admin' || user.role === 'marshal') return true;
-  if (game.createdBy === user.id) return true;
-  if (user.id === playerId) return true;
-  return groupsOf(game).some(players => {
-    const ids = players.map(p => p.id);
-    return ids.includes(user.id) && ids.includes(playerId);
-  });
-}
-
-// ---- Derived scoring ----
+// groupsOf, canScoreGamePlayer, fmtToPar, isCompMode, splitHcp and gameScoreLine
+// moved to packages/core (game-card.js) so the V2 mobile app shares them;
+// they are imported for this file's own use and re-exported for V1's callers.
+// The rules of entering a hole live there too (the stepper, the hole a group
+// opens on, who may end the round, the figure beside a name): V2's score
+// entry follows the same ones.
+export { groupsOf, canScoreGamePlayer, fmtToPar, isCompMode, splitHcp, gameScoreLine };
 
 // "3-р Нүх" / "Hole #3" / "3번 홀" — each language shapes the phrase
 // differently, so this is a function rather than an i18n key.
@@ -82,12 +66,6 @@ function holeTitle(n) {
   return `${n}-р Нүх`;
 }
 
-// "+4" / "E" / "−2" — golf's to-par notation.
-export function fmtToPar(d) {
-  if (d === 0) return 'E';
-  return d > 0 ? `+${d}` : `−${-d}`;
-}
-
 // The playing handicap in force for a player in this game: the hand-entered
 // per-game value wins; otherwise it is derived from the player's cached WHS
 // index and the game's course rating/slope/par. null = no handicap known.
@@ -96,69 +74,6 @@ export function gamePlayingHcp(game, playerId, userRec) {
   if (typeof manual === 'number') return manual;
   const c = game?.course || {};
   return courseHandicap(userRec?.hcpIndex, c.slope, c.rating, c.par);
-}
-
-// Is this game scored as the club's competition format — front 9, back 9,
-// and the 18 counted as three separate contests? Chosen at game creation;
-// only meaningful on an 18-hole game (a 9-hole game has one segment anyway).
-export function isCompMode(game) {
-  return game?.scoreMode === 'comp' && gameHoleCount(game) === 18 && gameFormat(game) === 'stroke';
-}
-
-// Competition handicap split across the nines: even halves evenly (12 → 6/6),
-// an odd handicap puts the bigger half on the front nine (11 → 6/5).
-export function splitHcp(hcp) {
-  return { front: Math.ceil(hcp / 2), back: Math.floor(hcp / 2) };
-}
-
-// Gross total, holes entered, to-par (null without course pars), and net
-// (null without a handicap). Net subtracts the playing handicap up front —
-// an HCP 12 player opening with a par stands at "Нет −12" and each bogey
-// walks it up one — the reading the club asked for. In competition mode the
-// front and back nines net separately against their handicap halves
-// (netF/netB), and netToPar is their sum — the 18-hole contest.
-export function gameScoreLine(game, playerId, hcp) {
-  const holeCount = gameHoleCount(game);
-  const holes = game?.scores?.[playerId]?.holes || {};
-  const comp = isCompMode(game);
-  const segHcp = comp && typeof hcp === 'number' ? splitHcp(hcp) : null;
-  // seg[0] = the whole round (normal), or the front nine; seg[1] = back nine.
-  const segs = comp
-    ? [{ from: 1, to: 9, hcp: segHcp?.front }, { from: 10, to: 18, hcp: segHcp?.back }]
-    : [{ from: 1, to: holeCount, hcp: typeof hcp === 'number' ? hcp : null }];
-  let total = 0, thru = 0, toPar = 0, parsKnown = true;
-  const segNets = [], segGross = [];
-  for (const seg of segs) {
-    let segTotal = 0, segThru = 0, segParSum = 0, segParHoles = 0;
-    for (let n = seg.from; n <= seg.to; n++) {
-      const s = holes[n];
-      if (!s) continue;
-      segTotal += s;
-      segThru++;
-      const par = holePar(game, n);
-      if (par) { segParSum += par; segParHoles++; }
-    }
-    total += segTotal;
-    thru += segThru;
-    if (segParHoles !== segThru) parsKnown = false;
-    const segToPar = segThru && segParHoles === segThru ? segTotal - segParSum : null;
-    toPar += segToPar ?? 0;
-    segGross.push(segThru ? segTotal : null);
-    segNets.push(segThru && segToPar !== null && seg.hcp !== null && seg.hcp !== undefined
-      ? segToPar - seg.hcp : null);
-  }
-  const netToPar = segNets.some(n => n !== null)
-    ? segNets.reduce((s, n) => s + (n ?? 0), 0) : null;
-  return {
-    total, thru,
-    toPar: thru && parsKnown ? toPar : null,
-    net: thru && typeof hcp === 'number' ? total - hcp : null,
-    grossF: comp ? segGross[0] : null,
-    grossB: comp ? segGross[1] : null,
-    netF: comp ? segNets[0] : null,
-    netB: comp ? segNets[1] : null,
-    netToPar: thru && parsKnown ? netToPar : null,
-  };
 }
 
 // What this screen is entering scores FOR: one unit per player, or — in a
@@ -190,13 +105,9 @@ function holeComplete(units, n) {
 // The first hole somebody in the group has not entered yet — where a group
 // arriving on the next tee wants to be without tapping anything.
 function followHole(game, players, groupIdx = 0) {
-  const holeCount = gameHoleCount(game);
   const units = scoreUnits(game, groupIdx, players);
   if (!units.length) return 1;
-  for (let n = 1; n <= holeCount; n++) {
-    if (!holeComplete(units, n)) return n;
-  }
-  return holeCount;
+  return firstOpenHole(gameHoleCount(game), n => holeComplete(units, n));
 }
 
 // ---- Rendering ----
@@ -302,17 +213,15 @@ function canScoreSide(user, game, side) {
 // tested.
 export function runningScore(line, hasHcp) {
   const muted = 'var(--text-secondary)';
-  if (!line?.thru) return { text: '', label: '', color: muted };
-  const net = !!hasHcp && line.netToPar !== null && line.netToPar !== undefined;
-  const v = net ? line.netToPar : line.toPar;
-  if (v !== null && v !== undefined) {
-    return {
-      text: fmtToPar(v),
-      label: net ? t('gsNet') : '',
-      color: v < 0 ? 'var(--red)' : v === 0 ? muted : 'var(--text-primary)',
-    };
-  }
-  return { text: String(line.total), label: '', color: 'var(--text-primary)' };
+  const fig = runningFigure(line, hasHcp);
+  if (!fig) return { text: '', label: '', color: muted };
+  if (fig.kind === 'total') return { text: String(fig.total), label: '', color: 'var(--text-primary)' };
+  const v = fig.toPar;
+  return {
+    text: fmtToPar(v),
+    label: fig.kind === 'net' ? t('gsNet') : '',
+    color: v < 0 ? 'var(--red)' : v === 0 ? muted : 'var(--text-primary)',
+  };
 }
 
 // The figure with its Нет cue in front when the net reading is shown — one
@@ -454,13 +363,6 @@ const gridOpts = (game, hole) => ({
 const groupGrid = (game, groupIdx, players, usersById) =>
   gameGroupGrid(game, groupIdx, players.map(p => ({ ...p, name: shortName(p, usersById?.[p.id]) })));
 
-
-// May this member finish/reopen the round? Same circle as the scoring-mode
-// toggle: the game's creator and officials.
-function canFinishGame(user, game) {
-  return !!user && (game?.createdBy === user.id
-    || user.role === 'admin' || user.role === 'marshal');
-}
 
 // The final-results report shown under the score table once the round is
 // finished: per player, gross and net for F9 / B9 / the 18 in competition
@@ -1212,11 +1114,9 @@ export async function renderGameScorePage(gameId, groupIdx, ctx) {
         // on mid-session is the › arrow or the strip.
         viewHole = hole;
         const cur = data.scores?.[pid]?.holes?.[hole] ?? null;
-        let next;
         // An empty hole starts at its par — most scores land around it, so
         // that is the fewest taps; 4 stays the fallback where no card exists.
-        if (kind === 'plus') next = cur === null ? (holePar(data, hole) ?? DEFAULT_STROKES) : Math.min(MAX_STROKES, cur + 1);
-        else next = cur === null ? null : (cur <= 1 ? null : cur - 1);
+        const next = stepStrokes(cur, holePar(data, hole), kind === 'plus' ? 1 : -1);
         if (next !== cur) write(pid, hole, next);
       } else if (kind === 'tplus' || kind === 'tminus') {
         // The team stepper, the same shape as a player's: pin the hole being
@@ -1226,9 +1126,7 @@ export async function renderGameScorePage(gameId, groupIdx, ctx) {
         if (!team || !canScoreSide(ctx.user, data, team)) return;
         viewHole = hole;
         const cur = teamStrokesOf(data, teamId, hole);
-        let next;
-        if (kind === 'tplus') next = cur === null ? (holePar(data, hole) ?? DEFAULT_STROKES) : Math.min(MAX_STROKES, cur + 1);
-        else next = cur === null ? null : (cur <= 1 ? null : cur - 1);
+        const next = stepStrokes(cur, holePar(data, hole), kind === 'tplus' ? 1 : -1);
         if (next !== cur) writeTeamHole(teamId, hole, next);
       } else if (kind === 'hcp') {
         const pid = b.dataset.pid;
@@ -1238,7 +1136,7 @@ export async function renderGameScorePage(gameId, groupIdx, ctx) {
         if (raw === null) return;                      // cancelled
         const trimmed = raw.trim();
         const next = trimmed === '' ? null : parseInt(trimmed, 10);
-        if (next !== null && (isNaN(next) || next < 0 || next > 54)) {
+        if (next !== null && (isNaN(next) || next < 0 || next > GAME_HCP_MAX)) {
           ctx.showToast?.('⚠️ ' + t('gsHcpPrompt'), 'error');
           return;
         }

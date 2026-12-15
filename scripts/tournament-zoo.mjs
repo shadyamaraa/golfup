@@ -1,11 +1,12 @@
-// The tournaments the sound reading of a record is checked on, and the
-// members who look at them: every shape of record a list or a page can be
-// handed. Stand-ins made here — nothing is read from a database. Used by
-// scripts/test-tournament-record.mjs and scripts/test-match-record.mjs.
+// The tournaments the shared tournament rules are checked on, and the members
+// who look at them: every shape of record a list or a page can be handed.
+// Stand-ins made here — nothing is read from a database. Used by
+// scripts/test-tournament-list.mjs and scripts/test-tournament-page.mjs.
 
-import { SP_HOLES } from '../src/strokeplay.js';
-import { HALVED } from '../src/matchplay.js';
-import { coursePars } from '../src/courses.js';
+import { SP_HOLES } from '../packages/core/src/strokeplay.js';
+import { HALVED } from '../packages/core/src/matchplay.js';
+import { coursePars } from '../packages/core/src/courses.js';
+import { ARCHIVE_AFTER_MS } from '../packages/core/src/game-time.js';
 
 // ---- The members who look at the list ----
 
@@ -241,3 +242,15 @@ export const ZOO = [
   ['stored as over, a year ahead', { id: 't_ahead', name: 'Next Year', startDate: '2027-06-01', status: 'final' }],
   ['a stored status the app does not know', OPEN({ status: 'done' })]
 ];
+
+// The moments a record's state can turn on, and a few that have nothing to do with it.
+export const momentsOf = (tn) => {
+  const first = day(tn.startDate || '2026-08-21');
+  const last = day(tn.endDate || tn.startDate || '2026-08-21');
+  return [
+    first - 1, first, first + 15 * HOUR, last + DAY - 1, last + DAY,
+    last + DAY + ARCHIVE_AFTER_MS - 1, last + ARCHIVE_AFTER_MS, last + ARCHIVE_AFTER_MS + 1,
+    day('2020-01-01'), day('2026-08-22') + 10 * HOUR, day('2030-01-01')
+  ];
+};
+export const stamp = (ms) => new Date(ms).toISOString();

@@ -16,7 +16,7 @@ import * as store from './store.js';
 import { t } from './i18n.js';
 import { gameHoleCount } from './handicap.js';
 import { coursePar, courseTees } from './courses.js';
-import { gameScoreLine, gamePlayingHcp, isCompMode, splitHcp, fmtToPar, groupsOf } from './game-score.js';
+import { gameScoreLine, gamePlayingHcp, isCompMode, fmtToPar, groupsOf } from './game-score.js';
 import {
   gameFormat, FORMAT_LABEL_KEY, groupMatches, skinsResult, stablefordResult,
   isTeamFormat, isOneBallFormat, groupTeams, groupTeamMatches, teamBallLine, teamHcp,
@@ -26,15 +26,13 @@ import { holeTimeline, HALVED } from './matchplay.js';
 import { esc, pageUrl, mountQr, copyUrl, printStyleHTML, setPageTitle } from './print-common.js';
 // The grid itself lives apart, so the tournament's printed card is the same
 // card (see src/scorecard-grid.js).
-import { segSum, scoreCardHTML, legendHTML } from './scorecard-grid.js';
+import { scoreCardHTML, legendHTML } from './scorecard-grid.js';
+// How the contests are ranked is shared with the V2 app's Scorecard screen.
+import { strokeReports } from '../packages/core/src/scorecard.js';
 
 // The name on a card: the member's nickname, else their first name, else
 // the name the game stored when they joined.
 const cardName = (p, u) => u?.username || u?.firstName || p?.name || '?';
-
-function segGross(game, playerId, from, to) {
-  return segSum(game?.scores?.[playerId]?.holes, from, to);
-}
 
 function playerCardHTML(game, p, userRec) {
   const hcp = gamePlayingHcp(game, p.id, userRec);
@@ -63,17 +61,11 @@ function teamCardHTML(game, team, usersById, hcps) {
 
 // ---- Reports: the three contests (F9 / B9 / 18 net) ----
 
-// One ranked table. Complete segments with a net rank first (by net), then
-// complete segments without a handicap (by gross), then unfinished cards
-// (by holes entered). A mixed net/gross ordering is imperfect, but a
-// handicap-less player still deserves a printed line.
-function reportTableHTML(title, entries) {
-  const rows = entries
-    .filter(e => e.thru > 0)
-    .sort((x, y) => {
-      const g = (e) => e.thru < e.len ? 2 : e.net === null ? 1 : 0;
-      return g(x) - g(y) || (x.net ?? x.gross) - (y.net ?? y.gross) || x.gross - y.gross || y.thru - x.thru;
-    });
+// One ranked table. The order is the shared module's (rankReport): complete
+// segments with a net first (by net), then complete segments without a
+// handicap (by gross), then unfinished cards. A mixed net/gross ordering is
+// imperfect, but a handicap-less player still deserves a printed line.
+function reportTableHTML(title, rows) {
   if (!rows.length) return '';
   return `
     <div style="margin-top:16px;">
@@ -245,7 +237,11 @@ const FORMAT_REPORT = {
   foursome: matchReportHTML,
 };
 
-function reportsHTML(game, players, usersById) {
+const REPORT_TITLE = { front: 'scFront9Net', back: 'scBack9Net', overall: 'scOverallNet', round: 'gsNet' };
+
+// Exported for scripts/test-scorecard.mjs, which holds the printed reports to
+// what they were before the ranking moved to packages/core.
+export function reportsHTML(game, players, usersById) {
   const fmt = gameFormat(game);
   if (fmt !== 'stroke') {
     const body = FORMAT_REPORT[fmt] ? FORMAT_REPORT[fmt](game, usersById) : '';
@@ -256,35 +252,12 @@ function reportsHTML(game, players, usersById) {
         ${body}
       </div>`;
   }
-  const holeCount = gameHoleCount(game);
-  const entry = (p, from, to, hcpPart) => {
-    const { gross, thru } = segGross(game, p.id, from, to);
-    const len = to - from + 1;
-    const u = usersById[p.id];
-    return {
-      name: cardName(p, u), gross, thru, len, hcp: hcpPart,
-      net: thru === len && typeof hcpPart === 'number' ? gross - hcpPart : null,
-    };
-  };
-  const withHcp = (p) => gamePlayingHcp(game, p.id, usersById[p.id]);
-
-  let tables;
-  if (holeCount === 18) {
-    tables = [
-      reportTableHTML(t('scFront9Net'), players.map(p => {
-        const h = withHcp(p);
-        return entry(p, 1, 9, typeof h === 'number' ? splitHcp(h).front : null);
-      })),
-      reportTableHTML(t('scBack9Net'), players.map(p => {
-        const h = withHcp(p);
-        return entry(p, 10, 18, typeof h === 'number' ? splitHcp(h).back : null);
-      })),
-      reportTableHTML(t('scOverallNet'), players.map(p => entry(p, 1, 18, withHcp(p)))),
-    ];
-  } else {
-    tables = [reportTableHTML(t('gsNet'), players.map(p => entry(p, 1, holeCount, withHcp(p))))];
-  }
-  const body = tables.filter(Boolean).join('');
+  // The three contests of an 18-hole game (one for a nine-hole game), ranked
+  // by the shared rules; the handicap each player plays off is V1's own.
+  const body = strokeReports(game, players, (p) => gamePlayingHcp(game, p.id, usersById[p.id]))
+    .map(r => reportTableHTML(t(REPORT_TITLE[r.key]),
+      r.rows.map(e => ({ ...e, name: cardName(e.player, usersById[e.player.id]) }))))
+    .filter(Boolean).join('');
   if (!body) return '';
   return `
     <div class="sc-page-break" style="margin-top:20px;border-top:2px solid #999;padding-top:8px;">

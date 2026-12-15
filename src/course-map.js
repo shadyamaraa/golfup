@@ -6,20 +6,16 @@
 // Hosting site (docs/course-map.md). Here it is only opened, over the
 // scorecard, at the right hole.
 
-import { resolveCourse, physicalHole } from './courses.js';
 import { t } from './i18n.js';
+import {
+  COURSE_MAP_STAGE, courseMapVisibleTo, courseMapBase, courseMapUrl as mapUrlAt,
+} from '../packages/core/src/course-map.js';
 
-// Who is shown the buttons: 'all' — every member who is scoring (since
-// 2026-11-30; it was the admins' trial before), 'admin' — admins only,
-// 'off' — no one. What is still open on the map's side is in
-// docs/course-map.md («Open to everyone — what is still open»).
-export const COURSE_MAP_STAGE = 'all';
-
-// Course key (src/courses.js) → the address of its map. A course without an
-// entry has no map, and its games show no buttons.
-const COURSE_MAPS = {
-  sky: 'https://course.ubgolf.club/',
-};
+// Who is shown the buttons (COURSE_MAP_STAGE), which courses have a map and
+// the address a hole opens at moved to packages/core (course-map.js), so the
+// V2 mobile app opens the same map at the same hole; they are imported for
+// this file's own use and re-exported for V1's callers.
+export { COURSE_MAP_STAGE, courseMapVisibleTo };
 
 // ---- The admin's switches (Admin → «Газрын зураг»; database: settings/courseMap) ----
 // What on the map the Rules of Golf (Rule 4.3, use of equipment) restrict
@@ -95,20 +91,13 @@ export function courseMapAdminHTML(raw, { failed = false, busy = false } = {}) {
     ${when ? `<p style="font-size:0.75rem; color:var(--text-muted); margin:12px 0 0;">${t('cmSwUpdated')} ${when}</p>` : ''}`;
 }
 
-/** Who sees the course map: 'off', 'admin' (the trial) or 'all'. */
-export function courseMapVisibleTo(stage, user) {
-  if (!user) return false;
-  if (stage === 'all') return true;
-  return stage === 'admin' && user.role === 'admin';
-}
-
 // Where the map of a game's course is served, or null. On a developer's own
 // PC the map can be the one served beside the app — in the console:
 //   localStorage.courseMapUrl = 'http://localhost:8000/'
 // — so the two are tried together before either is published. Read on
 // localhost only: a published build always opens the published map.
 function mapBase(game) {
-  const base = COURSE_MAPS[resolveCourse(game?.location)?.key];
+  const base = courseMapBase(game);
   if (!base) return null;
   if (typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     try { return localStorage.getItem('courseMapUrl') || base; } catch (_) { }
@@ -122,13 +111,7 @@ function mapBase(game) {
  * for the hole on the ground. `view` is '2d' or '3d'.
  */
 export function courseMapUrl(game, hole, view, base = mapBase(game)) {
-  const n = physicalHole(game, Number(hole));
-  if (!base || !Number.isInteger(n) || n < 1 || n > 18) return null;
-  let url;
-  try { url = new URL(base); } catch (_) { return null; }
-  url.searchParams.set('hole', n);
-  url.searchParams.set('view', view === '3d' ? '3d' : '2d');
-  return url.href;
+  return mapUrlAt(game, hole, view, base);
 }
 
 /** The two buttons under the scorer's hole title — '' when there is no map to open, or no one to show it to. */

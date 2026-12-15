@@ -1,10 +1,10 @@
-// src/sound-copy.js — the copy every record gets before a rule
-// of the app reads it: maps, lists, words, numbers and yes-or-no, each map
+// packages/core/src/sound-copy.js — the copy every record gets before a rule
+// of the V2 app reads it: maps, lists, words, numbers and yes-or-no, each map
 // with the entries that are its own and under no name every object answers
 // to. Nothing here reads a database.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { soundCopy, MOST_DEEP } from '../src/sound-copy.js';
+import { soundCopy, MOST_DEEP } from '../packages/core/src/sound-copy.js';
 
 // A place made to hold an entry under any name at all, as a record handed
 // over by a database can (an object written out in code cannot say

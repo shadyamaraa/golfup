@@ -29,7 +29,8 @@ It is a **trial**, on GHIN's **staging** environment:
   refreshed 2026-11-12/13), not today's. Everything from it is marked
   «туршилт».
 - Only admins see the GHIN parts of the app (`GHIN_STAGE = 'admin'` in
-  `src/app.js`). `'all'` shows them to every member, `'off'` to no one.
+  `packages/core/src/ghin.js` — one switch for the web app and the V2 mobile
+  app). `'all'` shows them to every member, `'off'` to no one.
 - The Handicap Index from GHIN does **not** feed a playing handicap. Games
   and tournaments still use the app's own index (`users/{id}/hcpIndex`,
   computed from the rounds entered in the app).

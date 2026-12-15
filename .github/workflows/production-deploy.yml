@@ -39,3 +39,36 @@ jobs:
           npx firebase-tools deploy --only database --project golfup-app --non-interactive
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+
+  # The staff console (apps/admin) is a Hosting site of its own in the same
+  # project: its own firebase.json and deploy target (`admin`, named in
+  # apps/admin/.firebaserc), so nothing here touches the member site's files.
+  # It goes out after the job above, so the database rules a console page
+  # stands on are live before the page is; a failure here leaves the member
+  # site as the job above deployed it.
+  console:
+    needs: deploy
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/admin
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - run: npm ci
+
+      - run: npm test
+
+      - run: npm run build
+
+      - name: Deploy the console
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools deploy --only hosting:admin --project golfup-app --non-interactive
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json

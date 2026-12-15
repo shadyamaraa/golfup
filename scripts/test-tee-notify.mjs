@@ -136,7 +136,7 @@ test('the copy in functions/index.js is identical to the client block', () => {
     assert.ok(a >= 0 && b > a, 'markers present');
     return src.slice(a, b);
   };
-  const client = block(fs.readFileSync(new URL('../src/strokeplay.js', import.meta.url), 'utf8'));
+  const client = block(fs.readFileSync(new URL('../packages/core/src/strokeplay.js', import.meta.url), 'utf8'));
   const server = block(fs.readFileSync(new URL('../functions/index.js', import.meta.url), 'utf8'));
   assert.equal(server, client);
 });

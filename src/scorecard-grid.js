@@ -18,6 +18,11 @@ import { gameHoleCount } from './handicap.js';
 import { holePar, holeSI, coursePar, physicalHole } from './courses.js';
 import { fmtToPar } from './game-score.js';
 import { esc } from './print-common.js';
+// A stretch of holes summed and what a hole is called against par: shared
+// with the V2 app's Scorecard screen, so the two cards read a round alike.
+import { segSum, holeResult } from '../packages/core/src/scorecard.js';
+
+export { segSum };
 
 // Result colors, matching the printed legend. Under par is red here as on
 // the club's cards (tokens-redesign.css keeps the same convention).
@@ -30,26 +35,10 @@ export const CELL = {
 };
 
 export function scoreCellStyle(strokes, par) {
-  if (!strokes || !par) return CELL.par;
-  const d = strokes - par;
-  if (d <= -2) return CELL.eagle;
-  if (d === -1) return CELL.birdie;
-  if (d === 0) return CELL.par;
-  if (d === 1) return CELL.bogey;
-  return CELL.other;
+  return CELL[holeResult(strokes, par) || 'par'];
 }
 
 export const toParColor = (v) => v === null || v === 0 ? '#666' : v < 0 ? '#c0392b' : '#2e6da4';
-
-// Sum of entered strokes over card holes from..to; thru counts entries.
-export function segSum(holes, from, to) {
-  let gross = 0, thru = 0;
-  for (let n = from; n <= to; n++) {
-    const score = holes?.[n];
-    if (score) { gross += score; thru++; }
-  }
-  return { gross, thru };
-}
 
 // ---- Score card (Best Approach layout) ----
 
