@@ -183,6 +183,12 @@ Everything is in `docs/course-map.md`.
   only hands it on, and the V2 app's forms offer what the list holds.
 - `apps/mobile/` — the Expo app (SDK 58). Its own `package.json`; see
   `apps/mobile/README.md`. Same Firebase project and functions as V1.
+- `apps/admin/` — the staff's web console (Vite + React + TypeScript). Its
+  own `package.json`; see `apps/admin/README.md`. Same Firebase project and
+  functions as V1. Served from `https://admin.ubgolf.club`, a Hosting site
+  of its own (`ubgolf-admin`, made once by hand by the owner) with its own
+  `apps/admin/firebase.json`; the production workflow's `console` job
+  deploys it after the member site and the database rules.
 - Handicap wording follows the USGA marks guide: `docs/handicap-terms.md`.
 - V2 works out no handicap of its own (the owner, 2026-12-07): a Handicap
   Index® is GHIN®'s, and a member with no GHIN® number gets an «HCP» an

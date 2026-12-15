@@ -1,5 +1,27 @@
 # CHANGELOG_AI.md
 
+## 2026-12-15 (V2 console: where it is served — admin.ubgolf.club)
+
+- The owner chose the console's address: `admin.ubgolf.club`, a Hosting
+  site of its own (`ubgolf-admin`) in the same Firebase project, as the
+  course map's is.
+- **`apps/admin/firebase.json`, `apps/admin/.firebaserc`** (new): the
+  console's own Hosting config, deploy target `admin`. No page is offered
+  to a search engine or shown in a frame, the page itself is never cached,
+  the built files under `assets/` are. The root `firebase.json` (the member
+  site) is unchanged.
+- **`.github/workflows/production-deploy.yml`**: a second job, `console`,
+  after the member site and the database rules: installs, tests and builds
+  `apps/admin`, then `firebase deploy --only hosting:admin`. A failure
+  there leaves the member site as deployed.
+- Checked: the job's steps on a clean copy of the repository (no root
+  `node_modules`): 16 tests and the build; the built console behind the
+  Hosting emulator with this config (the headers of each path, the sign-in
+  page opening). The deploy itself cannot be tried before the merge.
+- By hand, once, before the first `[deploy]`: the owner makes the site
+  `ubgolf-admin` and connects `admin.ubgolf.club` (`apps/admin/README.md`,
+  «Where it is served»).
+
 ## 2026-12-14 (V2 branch: main merged in, with V1's sound reading of tournaments and games)
 
 - Main's `src/sound-copy.js`, `record-kinds.js`, `tournament-record.js`,

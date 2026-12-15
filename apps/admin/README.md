@@ -17,8 +17,8 @@ npm test           # the models, with node's own test runner
 npm run build      # type check, then dist/
 ```
 
-Not deployed anywhere yet: where it is served (admin.ubgolf.club is a
-placeholder) is the owner's to say.
+Served from `https://admin.ubgolf.club` (the owner's choice, 2026-12-15):
+see «Where it is served» below.
 
 ## What it has (step 1, 2026-12-14)
 
@@ -70,6 +70,44 @@ browser.
   (how many, which caddie) is read from `game.caddie` (`count`, `preferred`)
   where the app writes it, which it does not yet; fees and rules; a caddie's
   own login.
+
+## Where it is served
+
+`https://admin.ubgolf.club`: a Hosting site of its own in the same Firebase
+project, as the course map's is, so the member site at `ubgolf.club` and
+the console never share a release.
+
+- `firebase.json` here is the console's own: the deploy target `admin`,
+  which `.firebaserc` here ties to the site `ubgolf-admin`. The
+  repository's root `firebase.json` is the member site's and names no site.
+- It goes out with the member site: the `console` job of
+  `.github/workflows/production-deploy.yml`, on a merge to `main` with
+  `[deploy]` or a manual run, after the member site and the database rules,
+  so the rules a page stands on are live before the page is. The job
+  installs, tests and builds here, then runs
+  `firebase deploy --only hosting:admin`. If it fails, the member site is
+  as the job before it left it.
+- No page is offered to a search engine or shown in a frame, and the page
+  itself is asked for afresh at every load, so a deploy is seen at once;
+  the built files under `assets/` have their content in their names and
+  are kept.
+- Pages are told apart after the `#`, so there is one page to serve and no
+  rewrite.
+
+Once, by hand, in the Firebase console (the owner's; the same two steps the
+course map's site took):
+
+1. Hosting → «Add another site» → `ubgolf-admin`. (Or, from a PC that is
+   signed in: `npx firebase-tools@13 hosting:sites:create ubgolf-admin
+   --project golfup-app`.) A site's name has to be free in all of
+   Firebase: if it is taken, pick another and put it in `.firebaserc`
+   here, the one place it is written.
+2. On that site, «Add custom domain» → `admin.ubgolf.club`, and add the
+   DNS records it shows where `ubgolf.club`'s DNS is kept.
+
+Until the site is there the `console` job fails, and nothing else does.
+Until the address is connected the console is at
+`https://ubgolf-admin.web.app`.
 
 ## Checking a page without the real data
 
