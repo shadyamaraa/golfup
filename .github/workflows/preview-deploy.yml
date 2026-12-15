@@ -19,17 +19,6 @@ jobs:
 
       - run: npm run build
 
-      # The V2 web console (apps/admin), where the branch has it, at /console/
-      # of the preview only. Production deploys do not build it.
-      - name: Build the console into the preview
-        run: |
-          if [ -f apps/admin/package.json ]; then
-            cd apps/admin
-            npm ci
-            npx tsc --noEmit
-            CONSOLE_BASE=/console/ npx vite build --outDir ../../dist/console --emptyOutDir
-          fi
-
       - name: Sanitize branch name for channel ID
         id: channel
         run: echo "id=$(echo '${{ github.ref_name }}' | tr '/' '-')" >> $GITHUB_OUTPUT
