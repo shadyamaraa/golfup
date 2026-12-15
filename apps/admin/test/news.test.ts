@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BANNER_TALLEST, BANNER_WIDEST, MIDDLE, MOST_ADDRESS, MOST_LISTED, MOST_PICTURE, MOST_TITLE,
-  bannerCuts, dragged, ifSeen, isUpload, newsDraft, newsForm, newsKey, newsOf, newsRecord, overflowOf,
-  pictureForm, pictureSrc, sameValue, soundLink, soundPicture, sponsorDraft, sponsorOf, sponsorRecord,
+  bannerCuts, dragged, ifSeen, isUpload, newsDraft, newsForm, newsKey, newsOf, newsRecord, oneLine, overflowOf,
+  pictureForm, pictureSrc, plainKey, sameValue, soundLink, soundPicture, sponsorDraft, sponsorOf, sponsorRecord,
   uploadKB, withItem, type NewsForm, type PictureForm,
 } from '../src/model/news.ts';
 import { LAST_MOMENT } from '../src/model/course-map.ts';
@@ -26,7 +26,7 @@ test('news/ as the page lists it: every item by the key it stands at, the newest
   assert.deepEqual(items.map(n => n.key), ['n_2', 'n_3', 'n_1']);
   assert.deepEqual({ ...items[0], raw: null }, {
     key: 'n_2', title: 'B', image: 'https://img.example.mn/a.jpg', link: 'https://ubgolf.club/#/tournaments',
-    posX: 30, posY: 70, createdAt: 300, raw: null,
+    posX: 30, posY: 70, createdAt: 300, keyed: true, raw: null,
   });
   assert.equal(items[0].raw, raw.n_2, 'the record itself is kept: a change is held against it');
 });
@@ -34,6 +34,16 @@ test('news/ as the page lists it: every item by the key it stands at, the newest
 test('an item is known by its key, not by the id its record gives', () => {
   const { items } = newsOf({ here: item({ id: 'elsewhere' }), bare: { title: 'No id', createdAt: 5 } });
   assert.deepEqual(items.map(n => n.key), ['here', 'bare']);
+});
+
+test('an item is changed only at a key such as V1 and the console make: letters and figures, _ and -, sixty-four at most', () => {
+  for (const key of ['n_1765675800000_a1b2', '-OaBc_123-xyz', 'a', '0', 'мэдээ1', 'k'.repeat(64), newsKey(1_765_800_000_000, 0.123456789)]) assert.equal(plainKey(key), true, key);
+  for (const key of [
+    '', 'k'.repeat(65), 'constructor', 'toString', '__proto__', 'a b', ' a', 'a ', 'a"b', "a'b", 'a<b', 'a>b', 'a&b', 'a=b', 'a%20b', 'a\\b', 'a`b', 'a\tb', 'a\nb', 'a\u00a0b',
+    'a:b', 'a;b', 'a,b', 'a+b', 'a(b)', 'a!b', 'a?b', 'a@b', 'a~b', 'a*b', 'a|b', 'a{b}', 'a^b', '😀', '"><i>',
+  ]) assert.equal(plainKey(key), false, JSON.stringify(key));
+  const { items } = newsOf({ good: item(), 'a b': item({ createdAt: 3 }), constructor: item({ createdAt: 2 }), ['k'.repeat(65)]: item({ createdAt: 1 }) });
+  assert.deepEqual(items.map(n => [n.key.slice(0, 11), n.keyed]), [['good', true], ['a b', false], ['constructor', false], ['kkkkkkkkkkk', false]], 'each is listed all the same');
 });
 
 test('items made at one moment, and those that say no moment, stand in the database’s own order', () => {
@@ -47,7 +57,7 @@ test('whatever stands under news/ is listed, so that it can be seen and deleted:
   assert.equal(total, 6);
   assert.deepEqual(items.map(n => n.key), ['h', 'a', 'b', 'c', 'd', 'e']);
   for (const n of items.slice(1)) {
-    assert.deepEqual({ ...n, raw: null }, { key: n.key, title: '', image: '', link: '', posX: MIDDLE, posY: MIDDLE, createdAt: 0, raw: null });
+    assert.deepEqual({ ...n, raw: null }, { key: n.key, title: '', image: '', link: '', posX: MIDDLE, posY: MIDDLE, createdAt: 0, keyed: true, raw: null });
   }
   assert.equal(items[1].raw, 'a word');
 });
@@ -72,7 +82,7 @@ test('a record’s fields are its own: what it only inherits is not read', () =>
   const record: Record<string, unknown> = { id: 'a' };
   Object.setPrototypeOf(record, { title: 'inherited', imageUrl: 'https://img.example.mn/x.jpg', link: '#/x', posX: 7, posY: 9, createdAt: 5 });
   assert.equal(record.title, 'inherited');
-  assert.deepEqual({ ...newsOf({ a: record }).items[0], raw: null }, { key: 'a', title: '', image: '', link: '', posX: 50, posY: 50, createdAt: 0, raw: null });
+  assert.deepEqual({ ...newsOf({ a: record }).items[0], raw: null }, { key: 'a', title: '', image: '', link: '', posX: 50, posY: 50, createdAt: 0, keyed: true, raw: null });
   assert.deepEqual({ ...sponsorOf(record), raw: null }, { image: '', link: '', posX: 50, posY: 50, raw: null });
   assert.equal(newsRecord('a', { title: 'T', imageUrl: '', link: '', posX: 50, posY: 50 }, record, 77).createdAt, 77, 'nor is an inherited moment kept');
 });
@@ -83,6 +93,8 @@ test('news/ that is a list, nothing, or no place at all', () => {
   // A name every object answers to is a key like any other where the database gives it.
   const odd = JSON.parse('{"constructor":{"title":"c","createdAt":2},"__proto__":{"title":"p","createdAt":1}}');
   assert.deepEqual(newsOf(odd).items.map(n => [n.key, n.title]), [['constructor', 'c'], ['__proto__', 'p']]);
+  // As the SDK's own val() hands over a place that has a child at «__proto__»: that child is the place's prototype, and none of it is an item.
+  assert.deepEqual(newsOf(Object.setPrototypeOf({}, { n_9: item({ createdAt: 9 }) })), { items: [], total: 0 });
 });
 
 test('the limits themselves, as the README states them', () => {
@@ -185,6 +197,21 @@ test('the form as it opens: empty for a new item, what is stored for an old one'
   assert.deepEqual(pictureForm({ image: 'img/local.jpg', link: '', posX: 1, posY: 2 }), { address: 'img/local.jpg', upload: null, link: '', posX: 1, posY: 2 });
   assert.equal(pictureForm({ image: 'img/a.jpg', link: '', posX: 50, posY: 50 }).address, 'img/a.jpg');
   assert.deepEqual(pictureForm(sponsorOf(null)), { address: '', upload: null, link: '', posX: MIDDLE, posY: MIDDLE });
+});
+
+test('the form holds what its fields show: a one-line field drops line breaks', () => {
+  const broken = newsOf({ k: item({ title: 'Нээлтийн\nтэмцээн', imageUrl: '/img/a\r\n.jpg', link: '#/tour\rnaments' }) }).items[0];
+  const f = newsForm(broken);
+  assert.deepEqual([f.title, f.address, f.link], ['Нээлтийнтэмцээн', '/img/a.jpg', '#/tournaments']);
+  // So what is stored from it is what was seen in it.
+  const d = newsDraft(f);
+  assert.ok(d.ok);
+  assert.deepEqual([d.value.title, d.value.imageUrl, d.value.link], ['Нээлтийнтэмцээн', '/img/a.jpg', '#/tournaments']);
+  assert.equal(oneLine('a\tb c'), 'a\tb c', 'a tab and a space are no line break');
+  // The breaks go before the cut: the field holds its most letters of what it shows.
+  assert.equal(newsForm(newsOf({ k: item({ title: 'x\n'.repeat(MOST_TITLE) }) }).items[0]).title, 'x'.repeat(MOST_TITLE));
+  // An uploaded picture is in no field.
+  assert.equal(pictureForm({ image: JPEG, link: '', posX: 50, posY: 50 }).upload, JPEG);
 });
 
 test('what is too long for a field is cut for the form, never through a letter written in two', () => {
@@ -338,6 +365,9 @@ test('news/ as the page holds it, after one item is stored or deleted', () => {
   const proto = withItem(raw, '__proto__', changed);
   assert.deepEqual(Object.keys(proto), ['a', 'b', 'c', '__proto__']);
   assert.equal(Object.getPrototypeOf(proto), Object.prototype);
+  // What a place only inherits is not carried into what the page holds next.
+  const under = withItem(Object.setPrototypeOf({ a: raw.a }, { z: raw.c }), 'b', changed);
+  assert.deepEqual([Object.keys(under), Object.getPrototypeOf(under), under.z], [['a', 'b'], Object.prototype, undefined]);
 });
 
 test('how far a picture that covers a box reaches past it', () => {

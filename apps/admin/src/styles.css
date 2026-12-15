@@ -212,3 +212,32 @@ input[type='range'] { height: 28px; padding: 0; border: 0; background: transpare
 .picked .secondary { height: 36px; padding: 0 12px; font-size: 13px; }
 /* What is wrong with a field reads as heavy beside it as it does inside its label. */
 .field .error { font-weight: 600; }
+/* «Меню»: the tables as a short list of boxes with a field to add one, and the dishes under the bands of their categories, as the members' menu has them. */
+ul.tables { list-style: none; margin: 10px 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+ul.tables .picked { max-width: 100%; padding: 6px 6px 6px 12px; flex-wrap: wrap; }
+ul.tables .picked > .strong, ul.tables .picked > .quiet { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 20px; }
+ul.tables .picked button { height: 32px; padding: 0 10px; font-size: 13px; }
+ul.tables .ask { display: inline-flex; gap: 6px; }
+.table-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.table-add label { flex: 1 1 220px; max-width: 320px; min-width: 0; }
+.table-add .error { flex-basis: 100%; font-weight: 600; }
+.table-add input[readonly] { background: #F3F5F8; }
+table.dishes { min-width: 560px; }
+table.dishes td.thumb { width: 1%; padding-right: 0; }
+table.dishes td.num { width: 1%; }
+/* As wide as the question a delete asks and the word it shows while it deletes, so that the prices do not move when it opens; not where the list is narrow (beside an open form, on a phone), where the names need the room. */
+.scroll.sized { container-type: inline-size; }
+@container (min-width: 660px) { table.dishes td.act { min-width: 232px; } }
+table.dishes .words { display: block; min-width: 14ch; overflow-wrap: anywhere; }
+/* The name and its marks: a mark that goes to the next line starts at the line's start. */
+table.dishes .words.line { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
+table.dishes tr.off .strong { color: var(--muted); }
+tr.band th { padding: 14px 12px 8px; font-size: 13px; line-height: 18px; color: var(--ink); background: #F3F5F8; white-space: normal; overflow-wrap: anywhere; }
+tr.band .count { margin-left: 8px; font-size: 12px; }
+/* A field of a row with what it says of itself under it. */
+.form .row > .field { flex: 1; min-width: 0; }
+.form .row > .field.price { flex: 0 0 132px; }
+.form .row > .field label { flex: none; }
+.form .hint { font-weight: 400; min-height: 16px; }
+.form label.check { flex-direction: row; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; line-height: 20px; color: var(--ink); cursor: pointer; }
+img.dish-preview { display: block; width: 80px; height: 80px; border-radius: 8px; object-fit: cover; background: #F3F5F8; }

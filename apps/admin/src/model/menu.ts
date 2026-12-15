@@ -21,9 +21,9 @@ import { hasStaff, type Staff } from './staff.ts';
 export const V1_URL = 'https://ubgolf.club';
 
 /** A page of the console's own, by the hash it stands at. */
-export type Route = 'home' | 'members' | 'stats' | 'schedule' | 'courseMap' | 'news' | 'caddieBoard' | 'caddieRoster' | 'staff';
+export type Route = 'home' | 'members' | 'stats' | 'schedule' | 'courseMap' | 'news' | 'foodMenu' | 'caddieBoard' | 'caddieRoster' | 'staff';
 export const ROUTES: Record<Route, string> = {
-  home: '#/', members: '#/members', stats: '#/stats', schedule: '#/schedule', courseMap: '#/course-map', news: '#/news',
+  home: '#/', members: '#/members', stats: '#/stats', schedule: '#/schedule', courseMap: '#/course-map', news: '#/news', foodMenu: '#/menu',
   caddieBoard: '#/caddie', caddieRoster: '#/caddie/roster', staff: '#/staff',
 };
 
@@ -57,7 +57,7 @@ export function consoleMenu(role: ConsoleRole, caddie = false): MenuGroup[] {
   if (role === 'staff') return caddie ? [home, caddies] : [home];
   return [
     home,
-    { key: 'groupClubhouse', items: [v1('navMenu', '#/admin'), v1('navKitchen', '#/kitchen')] },
+    { key: 'groupClubhouse', items: [{ kind: 'page', key: 'navMenu', route: 'foodMenu' }, v1('navKitchen', '#/kitchen')] },
     caddies,
     tournaments,
     {

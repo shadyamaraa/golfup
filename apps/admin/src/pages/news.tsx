@@ -27,6 +27,7 @@ import {
 import { shown } from '../model/schedule';
 import { clockUB } from '../model/stats';
 import { pictureFromFile } from '../ui/picture';
+import { SETTLE_MS, SLOW_MS, Thumb, held, keyboardAt, useFocusOn, useSettled } from '../ui/write';
 
 /** The two places as the database had them, and when; `banner` changes each time the banner's form is to start again from what stands there. */
 type Read = { news: unknown; sponsor: unknown; at: number; banner: number };
@@ -36,31 +37,7 @@ type Doing = { on: 'sponsor' | 'news'; what: 'save' | 'delete'; key?: string };
 type Said = { doing: Doing; came: 'stored' | 'refused' | 'changed' };
 /** The item in the form: an old one by its key, or a new one. `from` is the button that opened it. */
 type Editing = { key: string | null; from: string };
-/** How long the database may take to answer before the page says that it is waiting. */
-const SLOW_MS = 8000;
-/** How long a typed address stands still before its picture is asked for. */
-const SETTLE_MS = 400;
-
 const ERR: Record<FormError, Key> = { title: 'errNewsTitle', picture: 'errPicture', upload: 'errUpload', 'picture-needed': 'errPictureNeeded', link: 'errLink' };
-
-/**
- * A button's state while something is on its way: every button that asks
- * for a change is disabled, but the one that asked for this (`mine`) is only
- * marked as taken, so that the keyboard stays on it; pressing it again does
- * nothing until the answer is in.
- */
-const held = (locked: boolean, mine: boolean) => ({ disabled: locked && !mine, 'aria-disabled': mine || undefined });
-
-/** Where the keyboard stands next: named, and gone to once the page is drawn again with it there. */
-function useFocusOn(): (id: string) => void {
-  const [at, setAt] = useState<string | null>(null);
-  useEffect(() => {
-    if (at === null) return;
-    document.getElementById(at)?.focus();
-    setAt(null);
-  }, [at]);
-  return setAt;
-}
 
 export function NewsPage() {
   const [read, setRead] = useState<Read | null>(null);
@@ -116,15 +93,19 @@ export function NewsPage() {
   /**
    * One write: `ask` asks the database, `keep` takes what stands there
    * afterwards into the page's copy, and `then` does what the answer calls
-   * for (it is told whether the change went in). A refusal changes nothing:
-   * a form stays as it was filled in, and a question stays open.
+   * for. It is told whether the change went in, and whether the keyboard is
+   * still where it stood when the change was asked for (`still`): it is
+   * moved only then, not away from where somebody has gone on to type. A
+   * refusal changes nothing: a form stays as it was filled in, and a
+   * question stays open.
    */
   const write = (
     doing: Doing, ask: () => Promise<Changed>,
-    keep: (r: Read, value: unknown, stored: boolean, mine: number) => Read, then: (stored: boolean) => void,
+    keep: (r: Read, value: unknown, stored: boolean, mine: number) => Read, then: (stored: boolean, still: boolean) => void,
   ) => {
     if (locked || !read) return;
     const mine = ++asked.current;
+    const still = keyboardAt();
     setWriting(doing);
     setSaid(null);
     ask().then(
@@ -134,7 +115,7 @@ export function NewsPage() {
         setRead(r => (r ? keep(r, answer.value, answer.stored, mine) : r));
         setWriting(null);
         setSaid({ doing, came: answer.stored ? 'stored' : 'changed' });
-        then(answer.stored);
+        then(answer.stored, still());
       },
       () => {
         if (mine !== asked.current) return;
@@ -152,23 +133,25 @@ export function NewsPage() {
   const saveItem = (key: string, seen: unknown, draft: NewsDraft, now: number) => {
     const next = newsRecord(key, draft, seen, now);
     const from = editing?.from ?? addId;
-    write({ on: 'news', what: 'save', key }, () => changeNewsItem(key, ifSeen(seen, next)), keepItem(key), (stored) => {
+    write({ on: 'news', what: 'save', key }, () => changeNewsItem(key, ifSeen(seen, next)), keepItem(key), (stored, still) => {
       // The form closes over the answer either way: what stands there now is in the list.
       setEditing(null);
-      focusOn(stored ? from : addId);
+      if (still) focusOn(stored ? from : addId);
     });
   };
-  const deleteItem = (n: NewsItem) => write({ on: 'news', what: 'delete', key: n.key }, () => changeNewsItem(n.key, ifSeen(n.raw, null)), keepItem(n.key), () => {
+  const deleteItem = (n: NewsItem) => write({ on: 'news', what: 'delete', key: n.key }, () => changeNewsItem(n.key, ifSeen(n.raw, null)), keepItem(n.key), (_stored, still) => {
     setAsking(null);
     // A form that was open on this item is a form on what is not there any more, or is another record now.
     setEditing(e => (e?.key === n.key ? null : e));
-    focusOn(addId);
+    if (still) focusOn(addId);
   });
   const saveBanner = (seen: unknown, draft: SponsorDraft) => write(
     { on: 'sponsor', what: 'save' }, () => changeSponsor(ifSeen(seen, sponsorRecord(draft))), keepBanner(true),
-    (stored) => { if (!stored) focusOn(bannerId); },
+    (stored, still) => { if (!stored && still) focusOn(bannerId); },
   );
-  const clearBanner = (seen: unknown) => write({ on: 'sponsor', what: 'delete' }, () => changeSponsor(ifSeen(seen, null)), keepBanner(false), () => focusOn(bannerId));
+  const clearBanner = (seen: unknown) => write(
+    { on: 'sponsor', what: 'delete' }, () => changeSponsor(ifSeen(seen, null)), keepBanner(false), (_stored, still) => { if (still) focusOn(bannerId); },
+  );
 
   const list = read ? newsOf(read.news) : null;
   const sponsor = read ? sponsorOf(read.sponsor) : null;
@@ -212,9 +195,10 @@ export function NewsPage() {
                 <span role="status" className="said">{news?.came === 'stored' ? t(news.doing.what === 'save' ? 'saved' : 'deleted') : ''}</span>
                 <button id={addId} type="button" disabled={locked} onClick={() => open(null, addId)}>{t('newsAdd')}</button>
               </div>
-              {news?.came === 'changed' ? <p className="error" role="alert">{t('newsChanged')}</p> : null}
+              {news?.came === 'changed' ? <p className="error" role="alert">{t('recordChanged')}</p> : null}
               {news?.came === 'refused' && !inForm ? <p className="error" role="alert">{t(news.doing.what === 'save' ? 'saveFailed' : 'deleteFailed')}</p> : null}
               {list.total > list.items.length ? <p className="quiet">{t('newsMore', { n: MOST_LISTED, total: list.total })}</p> : null}
+              {list.items.some(n => !n.keyed) ? <p className="quiet">{t('cannotEdit')}</p> : null}
               {list.items.length === 0 ? <p className="muted pad">{t('newsEmpty')}</p> : (
                 <div className="scroll">
                   <table className="news">
@@ -249,7 +233,8 @@ export function NewsPage() {
                                 </span>
                               ) : (
                                 <span className="ask">
-                                  <button id={editId} type="button" className="secondary" disabled={locked} aria-label={`${title}: ${t('edit')}`} onClick={() => open(n.key, editId)}>{t('edit')}</button>
+                                  {/* An item is changed only at a key such as the console itself makes. */}
+                                  {n.keyed ? <button id={editId} type="button" className="secondary" disabled={locked} aria-label={`${title}: ${t('edit')}`} onClick={() => open(n.key, editId)}>{t('edit')}</button> : null}
                                   <button id={deleteId} type="button" className="danger-outline" disabled={locked} aria-label={`${title}: ${t('delete')}`} onClick={() => { setAsking(n.key); setSaid(null); }}>{t('delete')}</button>
                                 </span>
                               )}
@@ -273,23 +258,6 @@ export function NewsPage() {
       ) : null}
     </div>
   );
-}
-
-/** An item's picture in the list, as small as V1's list has it; one that does not load leaves its place empty. */
-function Thumb({ src, x, y }: { src: string; x: number; y: number }) {
-  const [broken, setBroken] = useState(false);
-  if (broken) return <span className="no-picture" />;
-  return <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ objectPosition: `${x}% ${y}%` }} onError={() => setBroken(true)} />;
-}
-
-/** A value once it has stood still a while: a preview does not go after an address that is still being typed. */
-function useSettled<T>(value: T, ms: number): T {
-  const [settled, setSettled] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(value), ms);
-    return () => clearTimeout(timer);
-  }, [value, ms]);
-  return settled;
 }
 
 /** What a form's two addresses come to once they have stood still: the picture to show, and what is wrong with each, if anything. */
@@ -409,7 +377,7 @@ function PictureField({ id, form, set, errors }: { id: string; form: PictureForm
         </div>
       ) : (
         <label>
-          {t('newsImageUrl')}
+          {t('imageUrl')}
           <input
             id={id} value={form.address} onChange={e => set({ address: e.target.value })} maxLength={MOST_ADDRESS} inputMode="url" autoComplete="off" spellCheck={false}
             placeholder="https://" aria-invalid={wrong || undefined} aria-describedby={wrong ? `${id}-wrong` : undefined}
@@ -491,7 +459,7 @@ function SponsorCard({ sponsor, locked, doing, said, saveId, onSave, onClear }: 
           <span role="status" className="said">{said?.came === 'stored' ? t(said.doing.what === 'save' ? 'saved' : 'deleted') : ''}</span>
         </div>
         {said?.came === 'refused' ? <p className="error" role="alert">{t(said.doing.what === 'save' ? 'saveFailed' : 'deleteFailed')}</p> : null}
-        {said?.came === 'changed' ? <p className="error" role="alert">{t('newsChanged')}</p> : null}
+        {said?.came === 'changed' ? <p className="error" role="alert">{t('recordChanged')}</p> : null}
       </form>
     </section>
   );

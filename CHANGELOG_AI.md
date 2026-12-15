@@ -1,5 +1,87 @@
 # CHANGELOG_AI.md
 
+## 2026-12-15 (V2 console: «Меню», the restaurant's menu and its tables)
+
+- **`apps/admin`: «Меню»** (`#/menu`, an admin's, the first of
+  «Клубхаус»): V1's admin menu tab in the console. The restaurant's tables
+  (add one by its name, delete) and its dishes as the members' menu has
+  them, under their categories and in the menu's order: add, edit, delete,
+  each dish its two names, a price, a category, a picture by its address,
+  a description, «Алдартай» and «Идэвхтэй». **The page writes** `menu/`
+  and `tables/`, which the member site and the app read when a member
+  opens the menu. `src/model/food-menu.ts` is the rules and the records,
+  `src/data/food-menu.ts` the read and the changes,
+  `src/pages/food-menu.tsx` the page. V1's own tab is as it was: nothing
+  under `src/`, `packages/core`, the database rules or the functions is
+  changed.
+- The records are V1's, field for field: V1's pages, the app and the
+  kitchen go on reading them, and what the form does not hold (the Korean
+  name, the other descriptions, the working-days mark) stays in a dish's
+  record. The console's own: a dish and a table are known by the key they
+  stand at; every child of the two places is listed, and one the pages
+  cannot show rightly is marked; a price is a whole number of tögrög from
+  1 to 99,999,999; a picture is an address, looked at before it is stored,
+  never an uploaded picture; a name, a category and a description have the
+  app's most letters; an edit leaves a dish where it stands in the order;
+  no two tables read the same; a change is stored only where the record is
+  still as the page read it; nothing is added to a place that holds as
+  many records as the app reads (2,000 dishes, 300 tables).
+- **What «Мэдээ» and «Меню» share is moved out of the news page's files**:
+  `src/data/change.ts` (the change of one record, and a place read child
+  by child) and `src/ui/write.tsx` (a button that is taken and keeps the
+  keyboard, a typed address that has stood still, a small picture in a
+  list, where the keyboard goes after an answer).
+- **«Мэдээ», three changes that come with it**:
+  - an item is changed only at a key such as V1 and the console make
+    (letters and figures, `_` and `-`; the model's `plainKey`); one under
+    any other key is listed with «Устгах» alone, and the page says so. The
+    same holds for a dish;
+  - what is stored comes into a one-line field without line breaks (the
+    model's `oneLine`). Such a field drops them from what it shows, and
+    the form held them still: a save could store words other than those
+    shown;
+  - an answer that comes late no longer takes the keyboard from where
+    somebody has gone on to type (`keyboardAt`).
+- Words: `recordChanged` (it was `newsChanged`), `imageUrl` (it was
+  `newsImageUrl`), `cannotEdit`, and the menu's own, V1's where V1 has
+  them. `src/styles.css`: the menu's list and form; a band across a table
+  for a group's name; a scrolling list that sizes its own columns.
+- The menu: «Меню» is the console's own page now; it opened V1's admin
+  page before.
+- Checked on made-up records only, never the real nodes:
+  - the menu's model beside V1's own lines, cut out of `src/store.js` and
+    `src/app.js` as they stand, and beside the app's own reading of what
+    it stores (160,000 rounds: what a careful admin types is stored
+    exactly as V1 stores it and listed in V1's order, and every
+    difference on anything else is one of the named ones); the news'
+    model the same way once more (64,000 rounds);
+  - the two pages in a browser on stand-ins («Меню» 74 tests, 698 checks;
+    «Мэдээ» 73 tests, 586 checks: every form, refusal, wait, width, both
+    languages, the keyboard);
+  - the two pages with their own data files and the real SDK on the
+    database emulator, V1's own store functions reading and writing
+    beside them («Меню» 143 checks, «Мэдээ» 98, the course map page 48):
+    the records, two pages changing one record at once, refusals by the
+    rules, no connection, a connection dropped under a change, an answer
+    or a request lost on its way, full and heavy places, keys of odd
+    names;
+  - planted faults: 177 in the models (174 caught by the unit tests, the
+    3 left give the same result), 243 in the pages (230 caught in the
+    browser, the 13 left change nothing a user can meet), 39 in the data
+    files (33 caught on the emulator, the 6 left hand the page the same:
+    the model reads a place's own children, a list as an object, and
+    lists nothing for a place that holds nothing or one value, which the
+    unit tests hold it to). Where a fault was not caught at first and
+    could be met, a check was added: the first passes found gaps in the
+    checks and none in the pages;
+  - every other page of the console before and after, at seven widths
+    (196 pairs of pictures, «Мэдээ»'s own among them): nothing differs
+    but the menu's «Меню» row, which no longer says «V1-д», the home
+    page's two lists, and «Мэдээ» where it lists an item under a key it
+    does not change.
+- Console tests: 128 (40 new: 38 in `test/food-menu.test.ts`, 2 in
+  `test/news.test.ts`).
+
 ## 2026-12-15 (V2 console: «Мэдээ», the news and the sponsor banner; a change that the connection drops under)
 
 - **`apps/admin`: «Мэдээ»** (`#/news`, an admin's): V1's admin news tab in

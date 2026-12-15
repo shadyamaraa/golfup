@@ -20,6 +20,8 @@
 // reading them. What is the console's own:
 //   - an item is known by the key it stands at, and its record's `id` is
 //     written as that key (V1's page goes by the `id` the record gives);
+//   - an item is changed only at a key such as V1 and the console make
+//     (plainKey); one under any other key is listed and can be deleted;
 //   - an address is looked at before it is stored (soundPicture, soundLink):
 //     a web address in full, a path or a page of the member site, or an
 //     uploaded picture of a kind and a size the pages take;
@@ -30,6 +32,7 @@
 //   - an edit writes V1's seven fields and no other;
 //   - the banner is not stored without a picture (it would show nothing),
 //     and a position is the middle where there is no picture.
+import { isKey } from '@ubgolf/core/matchplay';
 import { LAST_MOMENT } from './course-map.ts';
 import { V1_URL } from './menu.ts';
 
@@ -57,6 +60,8 @@ export type NewsItem = {
   posY: number;
   /** When it was made; 0 where the record does not say. */
   createdAt: number;
+  /** Does it stand at a key the console stores at (plainKey): only then can it be changed. */
+  keyed: boolean;
   /** The record as the database had it: a change is stored only while it is still this. */
   raw: unknown;
 };
@@ -70,6 +75,14 @@ const momentOf = (v: unknown) => (typeof v === 'number' && v > 0 && v <= LAST_MO
 /** What a place of the database holds, child by child: nothing for what holds none. */
 const childrenOf = (raw: unknown): [string, unknown][] =>
   (raw !== null && typeof raw === 'object' ? Object.entries(raw).filter(([, v]) => v !== null && v !== undefined) : []);
+
+/**
+ * A key the console stores a record at: letters and figures, `_` and `-`,
+ * as every key V1 and the console make is. A record under any other key was
+ * made by neither: it is listed and can be deleted, but not changed, for a
+ * change writes the key into the record as its `id`.
+ */
+export const plainKey = (key: string): boolean => isKey(key) && /^[\p{L}\p{N}_-]+$/u.test(key);
 
 /**
  * news/ as the page lists it: every child, whatever it is, so that what does
@@ -86,6 +99,7 @@ export function newsOf(raw: unknown): { items: NewsItem[]; total: number } {
     posX: posOf(own(v, 'posX')),
     posY: posOf(own(v, 'posY')),
     createdAt: momentOf(own(v, 'createdAt')),
+    keyed: plainKey(key),
     raw: v,
   }));
   all.sort((a, b) => b.createdAt - a.createdAt);
@@ -166,6 +180,12 @@ const cut = (s: string, most: number) => {
   const c = s.slice(0, most);
   return /[\uD800-\uDBFF]$/.test(c) ? c.slice(0, -1) : c;
 };
+/**
+ * A word as a one-line field takes it. Such a field drops the line breaks
+ * of whatever it is given, so a form drops them too: it holds what its
+ * field shows, and stores no other.
+ */
+export const oneLine = (s: string) => s.replace(/[\r\n]/g, '');
 
 /**
  * The form a banner or an item is changed in, as it opens: what is stored,
@@ -175,14 +195,14 @@ const cut = (s: string, most: number) => {
 export function pictureForm(from: Pick<NewsItem, 'image' | 'link' | 'posX' | 'posY'> | null): PictureForm {
   const image = from?.image ?? '';
   return {
-    address: isUpload(image) ? '' : cut(image, MOST_ADDRESS),
+    address: isUpload(image) ? '' : cut(oneLine(image), MOST_ADDRESS),
     upload: isUpload(image) ? image : null,
-    link: cut(from?.link ?? '', MOST_ADDRESS),
+    link: cut(oneLine(from?.link ?? ''), MOST_ADDRESS),
     posX: from?.posX ?? MIDDLE,
     posY: from?.posY ?? MIDDLE,
   };
 }
-export const newsForm = (item: NewsItem | null): NewsForm => ({ title: cut(item?.title ?? '', MOST_TITLE), ...pictureForm(item) });
+export const newsForm = (item: NewsItem | null): NewsForm => ({ title: cut(oneLine(item?.title ?? ''), MOST_TITLE), ...pictureForm(item) });
 
 /** What a form is refused for. 'upload': an uploaded picture of a kind or a size the pages cannot take, which only a record stored from elsewhere brings. */
 export type FormError = 'title' | 'picture' | 'upload' | 'picture-needed' | 'link';

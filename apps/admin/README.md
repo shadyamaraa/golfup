@@ -45,10 +45,10 @@ see «Where it is served» below.
   only**: a role or a status is still changed on V1's admin page.
 
 The menu only shows what a role is for; what a member may read or write is
-the database rules' to decide, as for V1 and the app. Four parts write:
+the database rules' to decide, as for V1 and the app. Five parts write:
 the caddie pages (`caddies/`), «Газрын зураг» (`settings/courseMap`),
-«Клубын ажилтан» (`clubStaff/`) and «Мэдээ» (`news/`, `sponsor`). Every
-other page only reads.
+«Клубын ажилтан» (`clubStaff/`), «Мэдээ» (`news/`, `sponsor`) and «Меню»
+(`menu/`, `tables/`). Every other page only reads.
 
 ## Caddies (step 2, 2026-12-14)
 
@@ -210,12 +210,19 @@ places.
     (about 1.1 MB). What is stored already comes into the form as it is,
     to be put right there;
   - a change is stored only where the record is still as the page read
-    it: one transaction on that one record (`src/data/news.ts`, the
+    it: one transaction on that one record (`src/data/change.ts`, the
     model's `ifSeen`). Where somebody changed or deleted it meanwhile
     nothing is stored, the page says so and shows what stands there now.
     V1's tab writes over what is there;
   - an item is known by the key it stands at, and its `id` is written as
     that key; an edit writes V1's seven fields and no other;
+  - an item is changed only at a key such as V1 and the console make:
+    letters and figures, `_` and `-` (the model's `plainKey`). One under
+    any other key is listed with «Устгах» alone, and the page says that
+    it is to be deleted and added again;
+  - what is stored comes into a one-line field as that field shows it,
+    without line breaks (the model's `oneLine`), so a save stores what
+    the form shows and nothing else;
   - the banner is not stored without a picture;
   - the list says when each item was added, which V1's does not, by
     Ulaanbaatar's clock.
@@ -241,6 +248,75 @@ places.
   uploaded into an item does not show there
   (`apps/mobile/src/club/club-model.ts`). A picture with see-through
   parts is uploaded with them black, as on V1.
+
+## The menu and the tables (step 8, 2026-12-15)
+
+V1's admin menu tab, in the console, for an admin: **«Меню»** (`#/menu`,
+in «Клубхаус»; `src/pages/food-menu.tsx`, `src/model/food-menu.ts`).
+**This page writes**, and members see what it saves when they next open
+the menu: the member site and the app read both places then.
+
+- **The tables** (`tables/`), which a member chooses from where the food
+  is brought to a table, in the order they are offered. «+ Ширээ нэмэх»
+  adds one by its name; «Устгах» asks first.
+- **The dishes** (`menu/`), listed as the members' menu has them: under
+  their categories, what is asked for most first and then by place, with
+  each category's count. A category whose dishes are all switched off
+  stands last: members do not see it. A row has the dish's picture, its
+  names, its price and its marks («АЛДАРТАЙ», «ИДЭВХГҮЙ», «АЖЛЫН ӨДӨР»).
+  «+ Зүйл нэмэх» and «Засах» open a dish's form on the right: the two
+  names, the price, the category (those there are, are offered), the
+  picture's address with the picture under it, the description, and the
+  two switches «Алдартай» and «Идэвхтэй». «Устгах» asks first.
+- The records are V1's, field for field (`src/app.js`:
+  renderAdminMenuTab; `src/store.js`: saveMenuItem, saveTable): V1's
+  pages, the app and the kitchen go on reading them. A new dish and a new
+  table stand at a key in V1's form and last in the order, as on V1. What
+  the form does not hold stays in a dish's record as it was: the Korean
+  name, the other descriptions, the working-days mark (the form says so
+  on such a dish).
+- What is the console's own (the top of the model says each):
+  - a dish and a table are known by the key they stand at, and the
+    record's `id` is written as that key;
+  - every child of the two places is listed, whatever it is. One the
+    pages cannot show rightly (no name, no price, an `id` that is not its
+    key) is marked «ДУТУУ»: a dish is put right by a save at «Засах», or
+    deleted; a table is deleted and added again;
+  - a dish is changed only at a key such as V1 and the console make, as
+    a news item is (step 7); one under any other key has «Устгах» alone;
+  - a price is a whole number of tögrög from 1 to 99,999,999, typed in
+    figures alone;
+  - a picture is an address, looked at before it is stored as a news
+    picture's is, and never an uploaded picture: the menu is read whole
+    by everyone who opens it;
+  - a name and a category are 200 letters at most and a description
+    2,000, the app's own; a table's name 40. What is stored already comes
+    into the form as it is, cut to what its field takes and, in a
+    one-line field, without line breaks;
+  - an edit leaves a dish where it stands in the order;
+  - no two tables read the same, capitals aside. A name is looked at
+    against the tables the page has read: two consoles that add one name
+    at one moment both store it;
+  - a change is stored only where the record is still as the page read
+    it, as for the news (`src/data/change.ts`, the model's `ifSeen`):
+    where somebody changed or deleted it meanwhile nothing is stored, and
+    the page says so and shows what stands there now;
+  - nothing is added to a place that holds as many records as the app
+    reads, 2,000 dishes or 300 tables: one more would be stored and not
+    be seen. Of more than that the first are listed, and the page says
+    how many there are.
+- Both places are read whole and once, when the page opens and again at
+  «Шинэчлэх», as V1's tab reads them. If they cannot be read nothing can
+  be changed until they are. A change sends its own record alone, never
+  the whole of a place.
+- With no connection, and for a change that was on its way when the
+  connection dropped, the page does as «Мэдээ» does (step 7): both pages
+  write through `src/data/change.ts`, and share the parts of a page that
+  writes (`src/ui/write.tsx`).
+- A child at the key `__proto__` is not listed, as in `news/`.
+- Not here: the kitchen's page and the orders, which stay on V1 («Гал
+  тогоо» opens it); the fields the form does not hold; moving a dish
+  within its category, which V1 has not either.
 
 ## Where it is served
 
@@ -284,11 +360,11 @@ Until the address is connected the console is at
 
 Never sign in, or read `users/`, `games/` or `tournaments/`, or read or
 change `settings/courseMap`, against the real database from a dev
-container, nor read or change `clubStaff/`, `news/` or `sponsor`. Build
-with stand-ins for the files under `src/data/` a page reads through
-(`session.ts`, `members.ts`, `stats.ts`, `schedule.ts`, `caddies.ts`,
-`course-map.ts`, `staff.ts`, `news.ts`: a Vite plugin that swaps them) and
-look at the pages with Playwright.
+container, nor read or change `clubStaff/`, `news/`, `sponsor`, `menu/`
+or `tables/`. Build with stand-ins for the files under `src/data/` a page
+reads through (`session.ts`, `members.ts`, `stats.ts`, `schedule.ts`,
+`caddies.ts`, `course-map.ts`, `staff.ts`, `news.ts`, `food-menu.ts`: a
+Vite plugin that swaps them) and look at the pages with Playwright.
 
 A page that writes can be run whole, its own data file with it, on the
 database emulator and the repository's rules: at the root,
@@ -299,6 +375,6 @@ demo-golfup`, and a stand-in for `firebase.ts` alone that connects to it
 
 ## Next
 
-V1's admin tabs, one at a time (ranking, MTBogd, menu); changing a
-member's role and status here; the clubhouse's own role, then the
-clubhouse pages.
+V1's admin tabs, one at a time (ranking, MTBogd); changing a member's
+role and status here; the clubhouse's own role, then the rest of the
+clubhouse pages (the kitchen, the orders).
