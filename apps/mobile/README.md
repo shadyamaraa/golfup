@@ -490,7 +490,8 @@ not there:
 - a handicap set for the game as a number within 99 of nought, a flight's
   size as a count to 99, the tee's par, rating and slope above nought and
   under 200, a moment one a date can say;
-- what the club says of the booking: its ids as short words or numbers,
+- what the club says of the booking: its ids as short words or whole
+  numbers, however large (a club counts its bookings past four figures),
   its sums and seats as numbers none below nought, the lines of its log
   with the event, who and when.
 

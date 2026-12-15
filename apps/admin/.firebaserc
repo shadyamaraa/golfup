@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "golfup-app"
+  },
+  "targets": {
+    "golfup-app": {
+      "hosting": {
+        "admin": [
+          "ubgolf-admin"
+        ]
+      }
+    }
+  }
+}

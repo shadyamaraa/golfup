@@ -25,7 +25,7 @@
 import { soundCopy } from './sound-copy.js';
 import { SP_HOLES } from './strokeplay.js';
 import { MOST_STROKES, MOST_RATING, LAST_MOMENT, MOST_KEY_LETTERS } from './tournament-record.js';
-import { MOST_HCP, isMap, isWord, isShort, isCount, isUpTo, isLabel, numberOf, keep } from './record-kinds.js';
+import { MOST_HCP, isMap, isWord, isShort, isCount, isUpTo, numberOf, keep } from './record-kinds.js';
 
 export { MOST_STROKES, MOST_HCP, MOST_RATING, LAST_MOMENT, MOST_KEY_LETTERS };
 
@@ -187,6 +187,12 @@ const SHORT = ['id', 'date', 'time', 'status', 'holes', 'format', 'scoreMode'];
 const MOMENTS = ['createdAt', 'finishedAt', 'deletedAt'];
 /** What the club knows the booking by. */
 const BOOKING_IDS = ['bookingId', 'bookingCode', 'bookingSlotId'];
+/**
+ * One of those: a short word, or the whole number a club counts its bookings
+ * by, however many it has taken. (Held to a label's four figures, a club's
+ * ten-thousandth booking would be read as no booking at all.)
+ */
+const isBookingId = (v) => isShort(v) || (Number.isSafeInteger(v) && v >= 0);
 
 /**
  * A game to read: a copy of the record with whatever in it is not what it
@@ -202,7 +208,7 @@ export function soundGame(game) {
   WORDS.forEach(key => keep(out, key, isWord));
   SHORT.forEach(key => keep(out, key, isShort));
   MOMENTS.forEach(key => keep(out, key, isMoment));
-  BOOKING_IDS.forEach(key => keep(out, key, orNone(isLabel)));
+  BOOKING_IDS.forEach(key => keep(out, key, orNone(isBookingId)));
   keep(out, 'createdBy', isKey);
   keep(out, 'groupSize', isCount(MOST_A_FLIGHT));
   keep(out, 'paidAt', orNone(isShort));

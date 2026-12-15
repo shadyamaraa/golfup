@@ -38,7 +38,9 @@ The map is not built or deployed from here, and must not be: a Hosting
 release replaces the whole site, and the map's tiles are some 250 MB of
 files made from the drone survey on one PC. This repository's
 `firebase.json` has no site or target, so its deploys keep going to the
-project's default site and never touch the map's.
+project's default site and never touch the map's. (The staff console has a
+`firebase.json` of its own, `apps/admin/firebase.json`, with a target of its
+own: a third site, `ubgolf-admin`.)
 
 The only contract between the two is the address:
 

@@ -10,7 +10,9 @@ import { CaddieBoardPage } from './pages/caddie-board';
 import { CaddieRosterPage } from './pages/caddie-roster';
 import { MembersPage } from './pages/members';
 import { NoAccess } from './pages/no-access';
+import { SchedulePage } from './pages/schedule';
 import { SignIn } from './pages/sign-in';
+import { StatsPage } from './pages/stats';
 import { Shell } from './ui/shell';
 
 function useHash() {
@@ -44,6 +46,8 @@ export function App() {
   return (
     <Shell member={session.member} role={role} route={route} onLang={switchLang}>
       {route === 'members' ? <MembersPage />
+        : route === 'stats' ? <StatsPage />
+        : route === 'schedule' ? <SchedulePage />
         : route === 'caddieBoard' ? <CaddieBoardPage member={session.member} />
         : route === 'caddieRoster' ? <CaddieRosterPage />
         : <HomePage role={role} />}

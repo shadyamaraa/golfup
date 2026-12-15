@@ -1775,6 +1775,18 @@
       ever given to members: the app is built for phones. Owed then: a
       pass over the screens, and a listen to each with a phone's screen
       reader on.
+- [ ] V2 console, where it is served — for the owner to do once
+      (2026-12-15; see `apps/admin/README.md`, «Where it is served»). The
+      owner chose `admin.ubgolf.club`. The repository's side is done: the
+      console has its own Hosting config and goes out with every
+      `[deploy]`, after the member site. Still to do by hand, before the
+      first such deploy:
+      - **Make the site**: Firebase console → Hosting → «Add another
+        site», named `ubgolf-admin`. Another name, if that one is taken,
+        goes into `apps/admin/.firebaserc`.
+      - **Connect the address**: on that site, «Add custom domain»,
+        `admin.ubgolf.club`, and the DNS records it shows, as was done
+        for `course.ubgolf.club`.
 - [ ] V1 add, remove and invite, found while V2's were built (2026-12-07;
       V1 left as it is). Decide whether V1 follows V2:
       - «+ Нэмэх» seats a member who plays another game within two

@@ -1,5 +1,98 @@
 # CHANGELOG_AI.md
 
+## 2026-12-15 (V2 console: «Хуваарь»)
+
+- **`apps/admin`: «Хуваарь»** (`#/schedule`, an admin's): V1's admin
+  schedule tab in the console. The games from a week ago on under their
+  days, in the order they tee off (the time, the place, the players
+  seated), each with the way to V1's scorecard to print and to the game's
+  page; the tournaments that have a draw, each with the way to V1's start
+  list to print and to its page. `src/model/schedule.ts` works the list
+  out, `src/model/days.ts` words a day and a span of days,
+  `src/pages/schedule.tsx` shows them, `src/data/schedule.ts` reads
+  `games/` and `tournaments/` whole and once, each by itself, again at
+  «Шинэчлэх». Read only; the sheets themselves are V1's pages still.
+- The list is V1's, one for one. Checked by running V1's own lines, cut
+  out of `src/app.js` as they stand, beside the model on made-up records
+  (4,800 lists, no difference), and beside the rows the page shows in a
+  browser. Not V1's: the clock is Ulaanbaatar's wherever the browser is,
+  and a tee time is a day and a time as the forms write them; the
+  tournaments stand the latest first; a game and a tournament are known by
+  the key they are kept under; a place or a name longer than a hundred
+  letters is listed by its beginning. Today's day is marked, and
+  «Өнөөдрөөс хойш» goes to it past the week gone by.
+- The menu: «Хуваарь» is the console's own page now, after «Статистик».
+  «Шинэчлэх» and «…-д уншсан» are one pair of words for both pages.
+- `src/styles.css`: a table's box that scrolls sideways holds what is
+  hidden in it too (at a phone's width the page was wider than the screen
+  by a heading nobody sees), and the caddie pages keep to a phone's
+  margin.
+- Tests: the console's 41 (17 new: `test/days.test.ts`,
+  `test/schedule.test.ts`).
+
+## 2026-12-15 (V2 console: «Статистик»; a booking's number of any size)
+
+- **`apps/admin`: «Статистик»** (`#/stats`, an admin's): V1's admin
+  statistics tab in the console. Four numbers (the games; this month's, or
+  with a month chosen the members who have a game in it; the players of
+  the last thirty days; the games booked with MT Bogd), the five places
+  with the most games, and every member with a game: made, joined, both.
+  For every game or for one month. `src/model/stats.ts` works the numbers
+  out, `src/pages/stats.tsx` shows them, `src/data/stats.ts` reads
+  `games/` and `users/` whole and once, again at «Шинэчлэх». Read only.
+- The numbers are V1's, one for one. Checked by running V1's own lines,
+  cut out of `src/app.js` as they stand, beside the model on made-up
+  games: about thirty thousand readings, no difference, and each of twelve
+  faults planted in the model shows. One thing is not V1's: a tee time,
+  «this month» and the thirty days go by Ulaanbaatar's clock wherever the
+  browser is (V1: the browser's clock, and UTC for the month).
+- The menu: «Статистик» is the console's own page now, after «Гишүүд,
+  эрх»; V1's other admin tabs still open V1. `src/ui/stat.tsx` is the
+  number tile the caddie board had, now shared.
+- **`packages/core/src/game-record.js`**: what the club knows a booking by
+  (its id, code and slot) is read as a short word or a whole number of any
+  size. Held to four figures before, a booking the club numbered 10000 or
+  more was read as no booking, in the app and in the console. V1 does not
+  read a game through this file and is as it was.
+- Tests: the console's 24 (8 new: `test/stats.test.ts`); the root's 1667
+  (the booking's numbers, inside `scripts/test-game-record.mjs`).
+
+## 2026-12-15 (V2 console: where it is served — admin.ubgolf.club)
+
+- The owner chose the console's address: `admin.ubgolf.club`, a Hosting
+  site of its own (`ubgolf-admin`) in the same Firebase project, as the
+  course map's is.
+- **`apps/admin/firebase.json`, `apps/admin/.firebaserc`** (new): the
+  console's own Hosting config, deploy target `admin`. No page is offered
+  to a search engine or shown in a frame, the page itself is never cached,
+  the built files under `assets/` are. The root `firebase.json` (the member
+  site) is unchanged.
+- **`.github/workflows/production-deploy.yml`**: a second job, `console`,
+  after the member site and the database rules: installs, tests and builds
+  `apps/admin`, then `firebase deploy --only hosting:admin`. A failure
+  there leaves the member site as deployed.
+- Checked: the job's steps on a clean copy of the repository (no root
+  `node_modules`): 16 tests and the build; the built console behind the
+  Hosting emulator with this config (the headers of each path, the sign-in
+  page opening). The deploy itself cannot be tried before the merge.
+- By hand, once, before the first `[deploy]`: the owner makes the site
+  `ubgolf-admin` and connects `admin.ubgolf.club` (`apps/admin/README.md`,
+  «Where it is served»).
+
+## 2026-12-14 (V2 branch: main merged in, with V1's sound reading of tournaments and games)
+
+- Main's `src/sound-copy.js`, `record-kinds.js`, `tournament-record.js`,
+  `match-record.js` are re-exports of `packages/core/src/` again, so V1 and
+  the app read a tournament the same way. Main's one addition is carried
+  into the core: `soundTournament(tn, { log: true })` keeps `sp.audit` and
+  `mp.audit` (V1's store asks for it, `src/store-records.js`).
+- With that, V1 reads a tournament as the core does now, which is a little
+  further than main's copy: a name is held to 200 letters, a first and last
+  day to a short word, a saved line's member to a key.
+- Main's V1 test of the reading is kept beside the core's, as
+  `scripts/test-tournament-record-v1.mjs` (V1's own rules handed every
+  wrong record), its expectations brought in line with the core.
+
 ## 2026-12-14 (V2 console: caddies — the day board and the list)
 
 - **`apps/admin`**: a «Кэдди» menu group (admin, for now) with «Өдрийн
@@ -2158,6 +2251,49 @@ touched.
   Android bundle builds; every screen of the tournaments list, a
   tournament's page, the flights and the Match Center pictured before and
   after in the browser with stand-in data (256 pictures), none changed.
+## 2026-12-08 (Tournaments and games: the store hands a record on as far as it can be read)
+
+The pages took a tournament's and a game's record as the database handed it
+over. The store now reads a record before a page sees it: a place that
+holds what it should not is read as though it were not there, and the rest
+reads as before. A record that is as it should be reads exactly as it did.
+
+- `src/sound-copy.js` (`soundCopy`): the copy every record gets — maps,
+  lists, words, finite numbers and yes-or-no, each map with the entries that
+  are its own and none under a name every object answers to, nothing deeper
+  than 40.
+- `src/record-kinds.js`, `src/tournament-record.js` (`soundTournament`),
+  `src/match-record.js` (`soundMp`): the places the rules read are held to
+  their kind. A word where a word is read; rounds 1 to 9; strokes 1 to 99
+  under the holes 1 to 18; a handicap within 99; par, rating and slope above
+  0 and up to 199; a cut and a field up to 9999; a roster, a draw and its
+  flights kept by key; a saved line's rounds a list (a list the database
+  hands back as a map of its places is read as the list it was). Match play
+  is read as the engine's own caps say (36 holes, four a side).
+- `src/store-records.js` (`tournamentOf`, `tournamentsOf`, `gameOf`,
+  `gamesOf`) and `src/store.js`: every read of `tournaments/` and `games/`
+  goes through it — `loadTournaments`, `loadTournamentsAdmin`,
+  `loadTournament`, `onTournamentsChanged`, `onTournamentChanged`,
+  `loadGame`, `loadAllGames`, `loadAllGamesAdmin`, `onAllGamesChanged`,
+  `onGameChanged`. A tournament gets the whole reading and keeps its log
+  (`sp.audit`, `mp.audit`); a game gets the copy only — its places are not
+  held to their kinds. What is kept under `tournaments/` or `games/` and is
+  no record is left out of the lists.
+- Differences from before, all on records the app's own forms do not write:
+  a handicap, a par or a count that is no number (an empty word too) is
+  absent rather than nought; a hole outside 1 to 18 is not counted; a
+  tournament says at most nine rounds. An admin page that saves a part of a
+  record it has read saves it as read.
+- Tests (`npm run test:mp`): `scripts/test-sound-copy.mjs`,
+  `test-match-record.mjs`, `test-tournament-record.mjs`,
+  `test-store-records.mjs`, with the stand-in tournaments of
+  `scripts/tournament-zoo.mjs`. The tournament test hands the rules the
+  pages stand on (`strokeplay.js`, `tournament-sheet.js`, `matchplay.js`,
+  `tournament-results.js`) and the two pages that draw without a browser
+  (Флайтууд, Match Center) over 4,800 records with one place wrong: none
+  stops. The pages drawn by `app.js` itself cannot be run there and were not.
+- No change to `database.rules.json`, `functions/` or any stored data. Not
+  deployed.
 
 ## 2026-12-08 (Courses: Horizon Hills Golf & Country Club)
 

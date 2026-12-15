@@ -122,7 +122,7 @@ test('V1 still has the lines kept here', () => {
       '<div class="st-value">${invited}</div><div class="st-label">${t(\'pfInvited\')}</div>',
     ],
     'store.js': [
-      "return Object.values(data).filter(g => g.status !== 'deleted').sort((a, b) => b.createdAt - a.createdAt);",
+      "return gamesOf(snap.val()).filter(g => g.status !== 'deleted').sort((a, b) => b.createdAt - a.createdAt);",
       'const snap = await get(ref(db, `follows/${userId}`)); return snap.exists() ? snap.val() : {};',
       'const snap = await get(ref(db, `followers/${targetUserId}`)); return snap.exists() ? Object.keys(snap.val()) : [];',
     ],
