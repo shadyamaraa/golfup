@@ -1,5 +1,40 @@
 # CHANGELOG_AI.md
 
+## 2026-12-15 (V2 console: «Газрын зураг», the first of V1's admin tabs that writes)
+
+- **`apps/admin`: «Газрын зураг»** (`#/course-map`, an admin's): V1's admin
+  course map tab in the console. The four switches of `settings/courseMap`
+  that the course map reads each time it opens (the ball view, the «plays»
+  distances, the picture of a green's slope, the zoom lock), each with
+  what it is and whether its state is within the Rules in a round, in V1's
+  words. **The page writes**: a flip is saved at once, as on V1, in one
+  transaction that changes that switch of the node as the server holds it,
+  so two admins, or the console and V1's tab, do not undo each other.
+  `src/model/course-map.ts` is the rules and the record,
+  `src/data/course-map.ts` the read and the transaction,
+  `src/pages/course-map.tsx` the page. V1's own tab is as it was.
+- The record is V1's, one for one. Checked three ways: the model beside
+  V1's own functions (`src/course-map.js`) on made-up nodes (120,000 reads
+  and flips, no difference); the page in a browser on stand-in nodes, each
+  stored record beside V1's; and the page with its own data file on the
+  database emulator and the repository's rules: an admin's flips are let
+  in and stored as V1 stores them, a member's, a marshal's and a visitor's
+  are refused and the page says so, the console and V1's own code flipping
+  at once keep each other's, and nothing else of the database changes.
+- With no connection the database neither answers nor refuses (a read
+  does not give up either: the SDK waits). The page says that it is
+  waiting after eight seconds; a flip that waits is stored when the
+  connection is back while the console stays open, and the browser asks
+  before the console is closed over one.
+- Not V1's: the time of the last change is by Ulaanbaatar's clock, and a
+  time that is no moment is not shown.
+- The menu: «Газрын зураг» is the console's own page now, after «Хуваарь».
+  `caddieWriteFailed` is `saveFailed`, with `saved` beside it: every
+  page's words for a save.
+- `docs/course-map.md`: the console has the switches too, and a switch
+  added to V1 has to be added to its model.
+- Tests: the console's 50 (9 new: `test/course-map.test.ts`).
+
 ## 2026-12-15 (V2 console: «Хуваарь»)
 
 - **`apps/admin`: «Хуваарь»** (`#/schedule`, an admin's): V1's admin

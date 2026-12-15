@@ -8,6 +8,7 @@ import { consoleRole, routeOf } from './model/menu';
 import { HomePage } from './pages/home';
 import { CaddieBoardPage } from './pages/caddie-board';
 import { CaddieRosterPage } from './pages/caddie-roster';
+import { CourseMapPage } from './pages/course-map';
 import { MembersPage } from './pages/members';
 import { NoAccess } from './pages/no-access';
 import { SchedulePage } from './pages/schedule';
@@ -48,6 +49,7 @@ export function App() {
       {route === 'members' ? <MembersPage />
         : route === 'stats' ? <StatsPage />
         : route === 'schedule' ? <SchedulePage />
+        : route === 'courseMap' ? <CourseMapPage member={session.member} />
         : route === 'caddieBoard' ? <CaddieBoardPage member={session.member} />
         : route === 'caddieRoster' ? <CaddieRosterPage />
         : <HomePage role={role} />}

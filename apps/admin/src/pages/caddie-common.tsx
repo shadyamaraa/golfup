@@ -36,5 +36,5 @@ export const weekdayKey = (i: number) => `wd${i}` as Key;
 export function failWord(e: unknown): string {
   const code = (e as { code?: unknown })?.code;
   const msg = String((e as { message?: unknown })?.message ?? '');
-  return code === 'PERMISSION_DENIED' || /permission/i.test(msg) ? t('caddieNoRules') : t('caddieWriteFailed');
+  return code === 'PERMISSION_DENIED' || /permission/i.test(msg) ? t('caddieNoRules') : t('saveFailed');
 }

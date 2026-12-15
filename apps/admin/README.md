@@ -44,8 +44,9 @@ see «Where it is served» below.
   only**: a role or a status is still changed on V1's admin page.
 
 The menu only shows what a role is for; what a member may read or write is
-the database rules' to decide, as for V1 and the app. Nothing here writes
-yet.
+the database rules' to decide, as for V1 and the app. Two parts write: the
+caddie pages (`caddies/`) and «Газрын зураг» (`settings/courseMap`). Every
+other page only reads.
 
 ## Caddies (step 2, 2026-12-14)
 
@@ -118,6 +119,34 @@ V1's admin schedule tab, in the console, for an admin: **«Хуваарь»**
   read before stays, with the time it was read. Every game and every
   tournament is read soundly. **Read only.**
 
+## Course map switches (step 5, 2026-12-15)
+
+V1's admin course map tab, in the console, for an admin: **«Газрын зураг»**
+(`src/pages/course-map.tsx`, `src/model/course-map.ts`). **This page
+writes.**
+
+- The four switches of `settings/courseMap`, which the course map reads
+  each time it opens (`docs/course-map.md`, «The admin's switches»): the
+  ball view, the «plays» distances, the picture of a green's slope, the
+  zoom lock. Each row says what the switch is and whether its state is
+  within the Rules in a round, as V1's tab does and in V1's words.
+- A flip is saved at once, with no second question, as on V1: one
+  transaction that changes that switch of the node as the server holds it
+  (`src/data/course-map.ts`), so two admins, or the console and V1's tab,
+  do not undo each other. The record is V1's, one for one: the four
+  switches, when, and by whom (the member's key). The page then shows what
+  is stored; a refused flip shows the switch back where it was.
+- Read once when the page opens and again at «Шинэчлэх». If the node
+  cannot be read the switches are locked until it is.
+- With no connection the database neither answers nor refuses: a read and
+  a flip wait for it, and the page says so after eight seconds. A flip that
+  waits is stored when the connection is back, for as long as the console
+  stays open, and the browser asks before the console is closed over one.
+- Not V1's: the time of the last change is by Ulaanbaatar's clock, and a
+  time the node gives that is no moment is not shown.
+- A switch that V1 adds has to be added to the model here as well: a flip
+  writes the four it knows and nothing else.
+
 ## Where it is served
 
 `https://admin.ubgolf.club`: a Hosting site of its own in the same Firebase
@@ -158,14 +187,22 @@ Until the address is connected the console is at
 
 ## Checking a page without the real data
 
-Never sign in, or read `users/`, `games/` or `tournaments/`, against the
-real database from a dev container. Build with stand-ins for the files
-under `src/data/` a page reads through (`session.ts`, `members.ts`,
-`stats.ts`, `schedule.ts`, `caddies.ts`: a Vite plugin that swaps them) and
-look at the pages with Playwright.
+Never sign in, or read `users/`, `games/` or `tournaments/`, or read or
+change `settings/courseMap`, against the real database from a dev
+container. Build with stand-ins for the files under `src/data/` a page
+reads through (`session.ts`, `members.ts`, `stats.ts`, `schedule.ts`,
+`caddies.ts`, `course-map.ts`: a Vite plugin that swaps them) and look at
+the pages with Playwright.
+
+A page that writes can be run whole, its own data file with it, on the
+database emulator and the repository's rules: at the root,
+`npx firebase-tools@13 emulators:start --only database --project
+demo-golfup`, and a stand-in for `firebase.ts` alone that connects to it
+(`connectDatabaseEmulator` with a `mockUserToken` naming the member). A
+`demo-` project reaches nothing real.
 
 ## Next
 
-V1's admin tabs, one at a time (news, ranking, MTBogd, course map, menu);
+V1's admin tabs, one at a time (news, ranking, MTBogd, menu);
 changing a member's role and status here; a club's own staff roles on the
 server (clubhouse, caddie master), then the clubhouse pages.
