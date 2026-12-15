@@ -80,7 +80,7 @@ export function withinRules(key: SwitchKey, s: Switches): boolean {
 
 const UB_MS = 8 * 3600_000;
 /** The last moment that is worded: the end of the year 9999 by Ulaanbaatar's clock. */
-const LAST_MOMENT = Date.UTC(10000, 0, 1) - UB_MS - 1;
+export const LAST_MOMENT = Date.UTC(10000, 0, 1) - UB_MS - 1;
 
 /** When the node says it was last changed; null where it does not say, or says no moment. */
 export function changedAt(raw: unknown): number | null {

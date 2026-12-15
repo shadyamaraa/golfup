@@ -45,9 +45,10 @@ see «Where it is served» below.
   only**: a role or a status is still changed on V1's admin page.
 
 The menu only shows what a role is for; what a member may read or write is
-the database rules' to decide, as for V1 and the app. Three parts write:
-the caddie pages (`caddies/`), «Газрын зураг» (`settings/courseMap`) and
-«Клубын ажилтан» (`clubStaff/`). Every other page only reads.
+the database rules' to decide, as for V1 and the app. Four parts write:
+the caddie pages (`caddies/`), «Газрын зураг» (`settings/courseMap`),
+«Клубын ажилтан» (`clubStaff/`) and «Мэдээ» (`news/`, `sponsor`). Every
+other page only reads.
 
 ## Caddies (step 2, 2026-12-14)
 
@@ -177,6 +178,70 @@ master.
 - Not yet: the clubhouse's own role and pages; the organiser told of an
   assignment.
 
+## News and the sponsor banner (step 7, 2026-12-15)
+
+V1's admin news tab, in the console, for an admin: **«Мэдээ»**
+(`src/pages/news.tsx`, `src/model/news.ts`). **This page writes**, and
+what it saves shows to members at once: the member site watches both
+places.
+
+- **The sponsor banner** (`sponsor`), which every page of the member site
+  shows: a picture, by its address or uploaded, and a link if it has one.
+  The preview draws it as the member site does: a picture taller than the
+  banner at its widest is cut from top and bottom, and dragging it, or the
+  slider, says which part shows. «Баннер устгах» asks first.
+- **The news** (`news/`), the newest first, as the home page has them.
+  «Мэдээ нэмэх» and «Засах» open an item's form on the right: a title, a
+  picture or none, a link or none, and the card as the home page draws it,
+  its picture dragged or slid into place. «Устгах» asks first. Every child
+  of the node is listed, whatever it is, so that what does not belong
+  there is seen and can be deleted; of more than two hundred the newest
+  two hundred are listed.
+- The records are V1's, field for field (`src/store.js`: saveNewsItem,
+  saveSponsor): V1's pages and the app go on reading them, and an item made
+  on V1 is edited here with its key, its `id` and its moment kept. An
+  uploaded picture is stored inside its record, as on V1: made no wider
+  than 1,200 pixels, a JPEG (`src/ui/picture.ts`).
+- What is the console's own (the top of the model says each):
+  - an address is looked at before it is stored. A picture's is a web
+    address in full or a path of the member site; a link's is one of
+    those or a page of the member site (`#/…`); an uploaded picture is a
+    JPEG, PNG, WebP or GIF of at most 1.5 million letters as it is stored
+    (about 1.1 MB). What is stored already comes into the form as it is,
+    to be put right there;
+  - a change is stored only where the record is still as the page read
+    it: one transaction on that one record (`src/data/news.ts`, the
+    model's `ifSeen`). Where somebody changed or deleted it meanwhile
+    nothing is stored, the page says so and shows what stands there now.
+    V1's tab writes over what is there;
+  - an item is known by the key it stands at, and its `id` is written as
+    that key; an edit writes V1's seven fields and no other;
+  - the banner is not stored without a picture;
+  - the list says when each item was added, which V1's does not, by
+    Ulaanbaatar's clock.
+- Both places are read whole and once, when the page opens and again at
+  «Шинэчлэх», as V1's tab reads them. `news/` can be heavy, for an
+  uploaded picture stands inside its item. A change sends its own item
+  alone and is sent that item back two or three times (the record is
+  watched while the transaction runs), never the whole of `news/`.
+- With no connection the page does as «Газрын зураг» does: a read and a
+  change wait, the page says so after eight seconds, a change that waits
+  is stored when the connection is back, and the browser asks before the
+  console is closed over one.
+- A change that was on its way when the connection dropped is made again
+  when it is back (`src/data/transact.ts`): the SDK gives such a
+  transaction up as failed, whether the server stored it or not. Tried
+  again, it finds its change made already or not, so the page says
+  «Хадгаллаа» for what is stored and stores nothing twice: a new item
+  keeps the key and the moment of its first save however often it is
+  saved. «Газрын зураг» flips through the same.
+- A child of `news/` at the key `__proto__` is not listed: no page shows
+  it, and the SDK cannot change a record at that key.
+- Not yet: the app shows an item's picture by a web address, so one
+  uploaded into an item does not show there
+  (`apps/mobile/src/club/club-model.ts`). A picture with see-through
+  parts is uploaded with them black, as on V1.
+
 ## Where it is served
 
 `https://admin.ubgolf.club`: a Hosting site of its own in the same Firebase
@@ -219,10 +284,11 @@ Until the address is connected the console is at
 
 Never sign in, or read `users/`, `games/` or `tournaments/`, or read or
 change `settings/courseMap`, against the real database from a dev
-container, nor read or change `clubStaff/`. Build with stand-ins for the
-files under `src/data/` a page reads through (`session.ts`, `members.ts`,
-`stats.ts`, `schedule.ts`, `caddies.ts`, `course-map.ts`, `staff.ts`: a
-Vite plugin that swaps them) and look at the pages with Playwright.
+container, nor read or change `clubStaff/`, `news/` or `sponsor`. Build
+with stand-ins for the files under `src/data/` a page reads through
+(`session.ts`, `members.ts`, `stats.ts`, `schedule.ts`, `caddies.ts`,
+`course-map.ts`, `staff.ts`, `news.ts`: a Vite plugin that swaps them) and
+look at the pages with Playwright.
 
 A page that writes can be run whole, its own data file with it, on the
 database emulator and the repository's rules: at the root,
@@ -233,6 +299,6 @@ demo-golfup`, and a stand-in for `firebase.ts` alone that connects to it
 
 ## Next
 
-V1's admin tabs, one at a time (news, ranking, MTBogd, menu);
-changing a member's role and status here; the clubhouse's own role, then
-the clubhouse pages.
+V1's admin tabs, one at a time (ranking, MTBogd, menu); changing a
+member's role and status here; the clubhouse's own role, then the
+clubhouse pages.

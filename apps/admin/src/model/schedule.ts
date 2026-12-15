@@ -72,12 +72,12 @@ export type SchedTournament = {
 export const MOST_SHOWN = 100;
 
 const word = (v: unknown) => (typeof v === 'string' ? v : '');
-/** A place or a name as the list shows it: whole, or its first MOST_SHOWN letters and «…». */
-export function shown(v: unknown): string {
+/** A place or a name as a list shows it: whole, or its first `most` letters and «…». */
+export function shown(v: unknown, most = MOST_SHOWN): string {
   const s = word(v).trim();
-  const letters = Array.from(s.slice(0, 2 * MOST_SHOWN + 2));
-  if (letters.length <= MOST_SHOWN) return s;
-  return `${letters.slice(0, MOST_SHOWN).join('').trimEnd()}…`;
+  const letters = Array.from(s.slice(0, 2 * most + 2));
+  if (letters.length <= most) return s;
+  return `${letters.slice(0, most).join('').trimEnd()}…`;
 }
 const day = (v: unknown) => (dayOf(v) ? (v as string) : '');
 /** A key something is kept under: not a name every object answers to, which is nobody's key. */

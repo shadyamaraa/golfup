@@ -25,7 +25,7 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-w
 input { height: 44px; border: 1px solid var(--line-strong); border-radius: 6px; padding: 0 12px; color: var(--ink); background: var(--white); font-size: 15px; }
 input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 button { height: 44px; border-radius: 6px; border: 0; background: var(--navy); color: var(--white); font-size: 14px; font-weight: 700; padding: 0 16px; cursor: pointer; }
-button:disabled { opacity: .6; cursor: default; }
+button:disabled, button[aria-disabled='true'] { opacity: .6; cursor: default; }
 button.secondary { background: var(--white); color: var(--ink); border: 1px solid var(--line-strong); }
 button.link { background: none; color: var(--navy); height: auto; padding: 4px; font-weight: 600; }
 .brand { font-size: 20px; line-height: 24px; font-weight: 700; color: var(--white); text-decoration: none; }
@@ -107,7 +107,7 @@ tr.on td { background: #FFF7E3; }
 .badge.ok { background: #E3F1E8; color: #1B5E37; }
 .badge:not(.warn):not(.ok):not(.admin):not(.marshal):not(.hold) { background: #F3F5F8; color: var(--muted); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.aside { flex: 0 0 380px; box-sizing: border-box; background: var(--white); border-left: 1px solid var(--line-strong); padding: 20px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; }
+.aside { flex: 0 0 380px; max-width: 100%; box-sizing: border-box; background: var(--white); border-left: 1px solid var(--line-strong); padding: 20px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; }
 .aside-head { display: flex; align-items: center; gap: 8px; }
 .aside-head h2 { flex: 1; margin: 0; font-size: 18px; line-height: 24px; }
 .tally { font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -185,3 +185,30 @@ table.staff td.strong .badge { margin-left: 8px; }
 .choices { display: flex; flex-direction: column; }
 .choices .pick { min-height: 48px; }
 td.act .ask { display: inline-flex; gap: 6px; }
+/* «Мэдээ»: the list with a small picture at the start of a row, and the banner and the card drawn as the member site draws them in its light theme (V1's stylesheet, src/tokens-redesign.css: .sponsor-banner, .sponsor-img, .feature-card, .news-card, .pill-soft). */
+.lead .quiet { margin: 4px 0 0; }
+.lead .quiet:empty { margin: 0; }
+table.news { min-width: 520px; }
+table.news td.thumb { width: 1%; padding-right: 0; }
+table.news td.num { width: 1%; }
+td.thumb img, td.thumb .no-picture { display: block; width: 56px; height: 40px; border-radius: 6px; object-fit: cover; background: #F3F5F8; }
+table.news .words { display: block; min-width: 14ch; overflow-wrap: anywhere; }
+.form.banner { max-width: 600px; margin-top: 4px; }
+.form.banner .head.foot { align-items: center; }
+.head.foot .ask { display: inline-flex; gap: 6px; }
+.banner-preview { position: relative; max-width: 560px; border-radius: 18px; overflow: hidden; background: #0A1A2E; }
+.banner-preview img { display: block; width: 100%; height: auto; max-height: 140px; object-fit: cover; pointer-events: none; user-select: none; }
+.banner-preview.cut, .news-preview.pictured { cursor: move; touch-action: none; user-select: none; }
+.drag-hint { position: absolute; left: 6px; bottom: 6px; z-index: 1; pointer-events: none; background: rgba(0,0,0,.55); color: #fff; font-size: 11px; line-height: 16px; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
+.news-preview { position: relative; overflow: hidden; box-sizing: border-box; min-height: 150px; border-radius: 22px; border: 1px solid #DFCFB1; padding: 20px; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(150deg, #F6EEDF, #F1E7D5); color: #0C3051; }
+.news-preview.pictured { color: #F3EFE4; }
+.news-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; }
+.news-preview.pictured::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(6,18,35,.93) 0%, rgba(6,18,35,.35) 55%, rgba(6,18,35,.12) 100%); }
+.news-preview .tag { position: absolute; z-index: 1; top: 16px; left: 16px; border-radius: 999px; padding: 4px 11px; background: #F7E7CB; color: #C5780C; font-size: 11.5px; line-height: 16px; font-weight: 700; }
+.news-preview .drag-hint { left: auto; bottom: auto; top: 14px; right: 14px; }
+.news-preview .headline { position: relative; z-index: 1; font-size: 20px; line-height: 1.18; font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.slide { flex: 1; min-width: 0; }
+input[type='range'] { height: 28px; padding: 0; border: 0; background: transparent; accent-color: var(--navy); }
+.picked .secondary { height: 36px; padding: 0 12px; font-size: 13px; }
+/* What is wrong with a field reads as heavy beside it as it does inside its label. */
+.field .error { font-weight: 600; }

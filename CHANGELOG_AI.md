@@ -1,5 +1,67 @@
 # CHANGELOG_AI.md
 
+## 2026-12-15 (V2 console: «Мэдээ», the news and the sponsor banner; a change that the connection drops under)
+
+- **`apps/admin`: «Мэдээ»** (`#/news`, an admin's): V1's admin news tab in
+  the console. The sponsor banner that every page of the member site shows
+  (a picture by its address or uploaded, a link, which part of the picture
+  shows), and the home page's news, the newest first: add, edit, delete,
+  each item a title, a picture or none, a link or none, with the card as
+  the home page draws it. **The page writes**, and the member site watches
+  both places: what is saved shows to members at once.
+  `src/model/news.ts` is the rules and the records, `src/data/news.ts` the
+  read and the transactions, `src/pages/news.tsx` the page,
+  `src/ui/picture.ts` an uploaded picture made ready as V1 makes it. V1's
+  own tab is as it was.
+- The records are V1's, field for field: V1's pages and the app go on
+  reading them. The console's own: an address is looked at before it is
+  stored (a web address in full, a path or a page of the member site, an
+  uploaded picture of a kind and a size the pages take); a change is
+  stored only where the record is still as the page read it, one
+  transaction on that one record, so a page left open does not write over
+  what somebody saved meanwhile nor bring back what was deleted; an item is
+  known by the key it stands at; the banner is not stored without a
+  picture; the list says when each item was added.
+- **A change that the connection drops under** (`src/data/transact.ts`,
+  new). The SDK gives a transaction up as failed when the connection drops
+  while its change is on its way, whether the server stored it or not: on
+  the emulator a new item was stored while the page said «Хадгалж
+  чадсангүй». Such a transaction is now run again when the connection is
+  back, on what the server holds then, and finds its change made already
+  or not. `src/data/course-map.ts` flips through the same: that page is
+  live, and the change reaches it with the next deploy.
+  `src/data/pending.ts` (the browser asks before the console is closed
+  over a write that waits) is the course map's own lines moved out, for
+  both pages.
+- Shared words: `slowRead` and `slowSave` (they were `cmSlowRead`,
+  `cmSlowSave`), `cancel`, `delete`, `deleteConfirm`, `deleting`,
+  `deleted`, `deleteFailed`. `src/styles.css`: a button that is taken but
+  keeps the keyboard (`aria-disabled`), and the side panel no wider than
+  the screen. `shown()` of the schedule's model takes how many letters.
+- The menu: «Мэдээ» is the console's own page now, after «Газрын зураг».
+- Checked on made-up records only, never the real nodes:
+  - the model beside V1's own lines, cut out of `src/store.js` and
+    `src/app.js` as they stand (64,000 rounds: what a careful admin types
+    is stored exactly as V1 stores it, and every difference on anything
+    else is one of the named ones);
+  - what the console stores, drawn by V1's own home page lines in a
+    browser (33,000 records: each address comes out as the one address it
+    is, in the one place it is meant for);
+  - the page in a browser on stand-ins (67 tests, 541 checks: every
+    form, refusal, wait, width, both languages, the keyboard);
+  - the page with its own data files and the real SDK on the database
+    emulator, V1's own store functions reading and writing beside it
+    (97 checks): the records, two pages changing one record at once,
+    refusals by the rules, no connection, a connection dropped under a
+    change, an answer or a request lost on its way, heavy pictures, keys
+    of odd names; and the course map page the same way (48 checks);
+  - planted faults: 148 in the model (147 caught by the unit tests,
+    the one left gives the same result), 148 in the page (140 caught in
+    the browser, the 8 left change nothing a user can meet), 30 in the
+    data files (27 caught on the emulator, the 3 left change nothing a
+    user can meet).
+- Tests: the console's 88 (30 new: `test/news.test.ts`).
+
 ## 2026-12-15 (V2 console: a club's caddie master — club staff roles)
 
 - **`apps/admin`: club staff.** A club's own staff are named per club by

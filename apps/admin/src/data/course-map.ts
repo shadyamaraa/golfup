@@ -8,12 +8,16 @@
 // With no connection neither answers nor fails: both wait for it. A flip
 // that waits is stored when the connection is back, whatever page of the
 // console is open then, and is lost if the console is closed first: the
-// browser asks before it closes over one.
+// browser asks before it closes over one. A flip that was on its way when
+// the connection dropped is made again then, on what the server holds
+// (src/data/pending.ts, src/data/transact.ts).
 //
 // Never read or change the real node from a dev container: try the page
 // with a stand-in for this module.
-import { get, ref, runTransaction } from 'firebase/database';
+import { get, ref } from 'firebase/database';
 import { db } from './firebase';
+import { untilStored } from './pending';
+import { transact } from './transact';
 
 const AT = 'settings/courseMap';
 
@@ -22,10 +26,6 @@ export async function readCourseMap(): Promise<unknown> {
   return (await get(ref(db, AT))).val();
 }
 
-/** The flips asked for and not stored yet. */
-let waiting = 0;
-const askFirst = (e: BeforeUnloadEvent) => { e.preventDefault(); };
-
 /**
  * Change the node from what the server holds: `change` is handed the node
  * as it is there and gives what it is to be. A transaction, so a flip made
@@ -33,15 +33,10 @@ const askFirst = (e: BeforeUnloadEvent) => { e.preventDefault(); };
  * saved meanwhile. Resolves with the node as it is stored then; rejects
  * where the database refuses.
  */
-export async function changeCourseMap(change: (current: unknown) => unknown): Promise<unknown> {
-  waiting += 1;
-  if (waiting === 1) window.addEventListener('beforeunload', askFirst);
-  try {
-    const done = await runTransaction(ref(db, AT), current => change(current));
+export function changeCourseMap(change: (current: unknown) => unknown): Promise<unknown> {
+  return untilStored(async () => {
+    const done = await transact(ref(db, AT), current => change(current));
     if (!done.committed) throw new Error('not stored');
     return done.snapshot.val();
-  } finally {
-    waiting -= 1;
-    if (waiting === 0) window.removeEventListener('beforeunload', askFirst);
-  }
+  });
 }
