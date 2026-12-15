@@ -6,15 +6,20 @@
 //
 // The member's record is read soundly (@ubgolf/core: member-session.js), and
 // read again as it changes: a role taken away closes the console at once.
-// Nothing here decides what the member may do; the database rules do that,
-// and the menu (src/model/menu.ts) only shows what their role is for.
+// So is their own clubStaff/ entry, the clubs they are staff at (src/model/
+// staff.ts): where the database refuses it (the rules for it not deployed
+// yet), the member is no club's staff, and an admin or a marshal comes in
+// as before. Nothing here decides what the member may do; the database
+// rules do that, and the menu (src/model/menu.ts) only shows what their
+// role is for.
 import { onAuthStateChanged, signInWithCustomToken, signOut } from 'firebase/auth';
 import { onValue, ref } from 'firebase/database';
 import { isAddress } from '@ubgolf/core/member-coaching';
 import { soundMember } from '@ubgolf/core/member-session';
+import { noStaff, soundStaff, type Staff } from '../model/staff';
 import { auth, db, FUNCTIONS_URL } from './firebase';
 
-export type Member = { id: string; name: string; role: string; status: string };
+export type Member = { id: string; name: string; role: string; status: string; staff: Staff };
 export type Session =
   | { state: 'loading' }
   | { state: 'signed-out' }
@@ -47,8 +52,9 @@ export const signOutMember = () => signOut(auth);
 
 /**
  * Tells of the session at once and at every change: the identity the browser
- * carries, and that member's record as it changes. A member on hold, or with
- * no record, is signed out. Hands back the way to stop.
+ * carries, that member's record and their own clubStaff/ entry as they
+ * change. A member on hold, or with no record, is signed out. Hands back the
+ * way to stop.
  */
 export function watchSession(cb: (s: Session) => void): () => void {
   let stopRecord: (() => void) | null = null;
@@ -60,13 +66,24 @@ export function watchSession(cb: (s: Session) => void): () => void {
     let id: string | null = null;
     try { id = ((await user.getIdTokenResult()).claims.memberId as string) || null; } catch { id = null; }
     if (!id || !isAddress(id)) { cb({ state: 'signed-out' }); return; }
-    stopRecord = onValue(ref(db, `users/${id}`), (snap) => {
+    const memberId = id;
+    let record: Omit<Member, 'staff'> | null = null;
+    let staff: Staff | null = null;
+    // Both read before the member is let in, so the menu is right at once.
+    const tell = () => { if (record && staff) cb({ state: 'signed-in', member: { ...record, staff } }); };
+    const stopMember = onValue(ref(db, `users/${memberId}`), (snap) => {
       if (!snap.exists()) { signOutMember().catch(() => {}); return; }
-      const m = soundMember(snap.val(), id) as { firstName: string; lastName: string; fullName: string; name: string; username: string; role: string; status: string };
+      const m = soundMember(snap.val(), memberId) as { firstName: string; lastName: string; fullName: string; name: string; username: string; role: string; status: string };
       if (m.status === 'hold') { signOutMember().catch(() => {}); return; }
-      const name = [m.firstName, m.lastName].filter(Boolean).join(' ') || m.fullName || m.name || m.username || id;
-      cb({ state: 'signed-in', member: { id: id as string, name, role: m.role, status: m.status } });
+      const name = [m.firstName, m.lastName].filter(Boolean).join(' ') || m.fullName || m.name || m.username || memberId;
+      record = { id: memberId, name, role: m.role, status: m.status };
+      tell();
     }, () => cb({ state: 'signed-out' }));
+    const stopStaff = onValue(ref(db, `clubStaff/${memberId}`), (snap) => {
+      staff = soundStaff(snap.val());
+      tell();
+    }, () => { staff = noStaff(); tell(); });
+    stopRecord = () => { stopMember(); stopStaff(); };
   });
   return () => { stopRecord?.(); stopIdentity(); };
 }

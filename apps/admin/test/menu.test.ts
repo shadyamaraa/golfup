@@ -9,11 +9,23 @@ test('who has the console: an admin and a marshal; anybody else, and a record th
   assert.equal(consoleRole(null), null);
 });
 
+test('a club\'s caddie master with no console role of their own comes in as club staff', () => {
+  assert.equal(consoleRole({ role: 'user', staff: { caddieMaster: ['sky'] } }), 'staff');
+  assert.equal(consoleRole({ role: 'user', staff: { caddieMaster: [] } }), null, 'no club, no console');
+  assert.equal(consoleRole({ role: 'user', staff: null }), null);
+  assert.equal(consoleRole({ role: 'user' }), null);
+  // An admin or a marshal stays what their record says.
+  assert.equal(consoleRole({ role: 'admin', staff: { caddieMaster: ['sky'] } }), 'admin');
+  assert.equal(consoleRole({ role: 'marshal', staff: { caddieMaster: ['sky'] } }), 'marshal');
+  // Something odd in place of the clubs is no club.
+  assert.equal(consoleRole({ role: 'user', staff: { caddieMaster: 'sky' } as never }), null);
+});
+
 test('an admin’s menu: home, the clubhouse, the caddies, the tournaments and UBGolf admin; what the console has not yet opens V1', () => {
   const menu = consoleMenu('admin');
   assert.deepEqual(menu.map(g => g.key), ['navHome', 'groupClubhouse', 'groupCaddie', 'groupTournaments', 'groupAdmin']);
   const pages = menu.flatMap(g => g.items).filter(i => i.kind === 'page').map(i => i.key);
-  assert.deepEqual(pages, ['navHome', 'navCaddieBoard', 'navCaddieRoster', 'navMembers', 'navStats', 'navSchedule']);
+  assert.deepEqual(pages, ['navHome', 'navCaddieBoard', 'navCaddieRoster', 'navMembers', 'navStaff', 'navStats', 'navSchedule']);
   for (const item of menu.flatMap(g => g.items)) {
     if (item.kind === 'v1') assert.match(item.href, /^https:\/\/ubgolf\.club\/#\//);
   }
@@ -24,6 +36,16 @@ test('a marshal’s menu: home and the tournaments, nothing of UBGolf admin', ()
   assert.deepEqual(menu.map(g => g.key), ['navHome', 'groupTournaments']);
   assert.ok(!menu.flatMap(g => g.items).some(i => i.key === 'navMembers' || i.key === 'navStats' || i.key === 'navSchedule'));
   assert.ok(!menu.some(g => g.key === 'groupCaddie'), 'nor the caddies');
+});
+
+test('a caddie master\'s menu: home and the caddies; a marshal who is one has the tournaments too', () => {
+  const staff = consoleMenu('staff', true);
+  assert.deepEqual(staff.map(g => g.key), ['navHome', 'groupCaddie']);
+  assert.deepEqual(staff.flatMap(g => g.items).map(i => i.key), ['navHome', 'navCaddieBoard', 'navCaddieRoster']);
+  assert.ok(!staff.flatMap(g => g.items).some(i => i.kind === 'v1'), 'nothing of V1');
+  assert.deepEqual(consoleMenu('staff').map(g => g.key), ['navHome'], 'club staff of no caddie role: home alone');
+  assert.deepEqual(consoleMenu('marshal', true).map(g => g.key), ['navHome', 'groupCaddie', 'groupTournaments']);
+  assert.deepEqual(consoleMenu('admin', true), consoleMenu('admin'), 'an admin\'s menu is the same either way');
 });
 
 test('the page an address names, where the role has it; anything else is home', () => {
@@ -41,4 +63,13 @@ test('the page an address names, where the role has it; anything else is home', 
   assert.equal(routeOf('#/stats', 'marshal'), 'home');
   assert.equal(routeOf('#/schedule', 'admin'), 'schedule');
   assert.equal(routeOf('#/schedule', 'marshal'), 'home');
+  assert.equal(routeOf('#/staff', 'admin'), 'staff');
+  assert.equal(routeOf('#/staff', 'marshal'), 'home');
+  assert.equal(routeOf('#/staff', 'staff', true), 'home', 'a caddie master does not name club staff');
+  assert.equal(routeOf('#/caddie', 'staff', true), 'caddieBoard');
+  assert.equal(routeOf('#/caddie/roster', 'staff', true), 'caddieRoster');
+  assert.equal(routeOf('#/caddie', 'staff'), 'home');
+  assert.equal(routeOf('#/caddie', 'marshal', true), 'caddieBoard');
+  assert.equal(routeOf('#/members', 'staff', true), 'home');
+  assert.equal(routeOf('#/stats', 'staff', true), 'home');
 });
