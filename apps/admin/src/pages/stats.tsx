@@ -42,7 +42,7 @@ export function StatsPage() {
         {/* The month is said here too: the choice beside it is not printed. */}
         {read ? (
           <span className="count">
-            {stats && stats.month !== ALL ? `${monthWord(stats.month)} · ` : ''}{t('statsReadAt', { t: clockUB(read.at) })}
+            {stats && stats.month !== ALL ? `${monthWord(stats.month)} · ` : ''}{t('readAt', { t: clockUB(read.at) })}
           </span>
         ) : null}
         <span className="spacer" />
@@ -55,7 +55,7 @@ export function StatsPage() {
             </select>
           </label>
         ) : null}
-        <button type="button" className="secondary" disabled={state === 'reading'} onClick={load}>{t('statsRefresh')}</button>
+        <button type="button" className="secondary" disabled={state === 'reading'} onClick={load}>{t('refresh')}</button>
       </div>
       {state === 'failed' ? <p className="error" role="alert">{t('statsReadFailed')}</p> : null}
       {!stats ? (state === 'failed' ? null : <p className="muted">{t('loading')}</p>) : (

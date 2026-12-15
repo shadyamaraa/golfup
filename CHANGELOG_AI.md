@@ -1,5 +1,35 @@
 # CHANGELOG_AI.md
 
+## 2026-12-15 (V2 console: «Хуваарь»)
+
+- **`apps/admin`: «Хуваарь»** (`#/schedule`, an admin's): V1's admin
+  schedule tab in the console. The games from a week ago on under their
+  days, in the order they tee off (the time, the place, the players
+  seated), each with the way to V1's scorecard to print and to the game's
+  page; the tournaments that have a draw, each with the way to V1's start
+  list to print and to its page. `src/model/schedule.ts` works the list
+  out, `src/model/days.ts` words a day and a span of days,
+  `src/pages/schedule.tsx` shows them, `src/data/schedule.ts` reads
+  `games/` and `tournaments/` whole and once, each by itself, again at
+  «Шинэчлэх». Read only; the sheets themselves are V1's pages still.
+- The list is V1's, one for one. Checked by running V1's own lines, cut
+  out of `src/app.js` as they stand, beside the model on made-up records
+  (4,800 lists, no difference), and beside the rows the page shows in a
+  browser. Not V1's: the clock is Ulaanbaatar's wherever the browser is,
+  and a tee time is a day and a time as the forms write them; the
+  tournaments stand the latest first; a game and a tournament are known by
+  the key they are kept under; a place or a name longer than a hundred
+  letters is listed by its beginning. Today's day is marked, and
+  «Өнөөдрөөс хойш» goes to it past the week gone by.
+- The menu: «Хуваарь» is the console's own page now, after «Статистик».
+  «Шинэчлэх» and «…-д уншсан» are one pair of words for both pages.
+- `src/styles.css`: a table's box that scrolls sideways holds what is
+  hidden in it too (at a phone's width the page was wider than the screen
+  by a heading nobody sees), and the caddie pages keep to a phone's
+  margin.
+- Tests: the console's 41 (17 new: `test/days.test.ts`,
+  `test/schedule.test.ts`).
+
 ## 2026-12-15 (V2 console: «Статистик»; a booking's number of any size)
 
 - **`apps/admin`: «Статистик»** (`#/stats`, an admin's): V1's admin

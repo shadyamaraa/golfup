@@ -93,6 +93,31 @@ V1's admin statistics tab, in the console, for an admin: **«Статистик�
   they were read stands beside the title. Every game is read soundly, the
   members as «Гишүүд, эрх» lists them. **Read only.**
 
+## Schedule (step 4, 2026-12-15)
+
+V1's admin schedule tab, in the console, for an admin: **«Хуваарь»**
+(`src/pages/schedule.tsx`, `src/model/schedule.ts`, `src/model/days.ts`).
+
+- The games from a week ago on, under their days, in the order they tee
+  off: the time, the place, the players seated, and the ways to V1's pages
+  for the game: its scorecard to print («Онооны хуудас») and the game
+  itself. Today's day is marked; with the week gone by standing above it,
+  «Өнөөдрөөс хойш» goes to the first day from today on.
+- The tournaments that have a draw (matches drawn, or a round with flights
+  where the scores are kept in the app), each with the way to V1's start
+  list to print («Хуваарь») and to its page.
+- The list is V1's, one for one (`src/app.js`: renderAdminScheduleTab);
+  the top of the model says what is not: the clock is Ulaanbaatar's, the
+  tournaments stand the latest first, a game or a tournament is known by
+  the key it is kept under, and a place or a name longer than a hundred
+  letters is listed by its beginning.
+- The sheets themselves are V1's pages still, and open beside the console.
+- `games/` and `tournaments/` are read whole and once
+  (`src/data/schedule.ts`), each by itself, when the page opens and again
+  at «Шинэчлэх»: if one cannot be read the other is shown, and what was
+  read before stays, with the time it was read. Every game and every
+  tournament is read soundly. **Read only.**
+
 ## Where it is served
 
 `https://admin.ubgolf.club`: a Hosting site of its own in the same Firebase
@@ -133,14 +158,14 @@ Until the address is connected the console is at
 
 ## Checking a page without the real data
 
-Never sign in, or read `users/` or `games/`, against the real database
-from a dev container. Build with stand-ins for the files under `src/data/`
-a page reads through (`session.ts`, `members.ts`, `stats.ts`,
-`caddies.ts`: a Vite plugin that swaps them) and look at the pages with
-Playwright.
+Never sign in, or read `users/`, `games/` or `tournaments/`, against the
+real database from a dev container. Build with stand-ins for the files
+under `src/data/` a page reads through (`session.ts`, `members.ts`,
+`stats.ts`, `schedule.ts`, `caddies.ts`: a Vite plugin that swaps them) and
+look at the pages with Playwright.
 
 ## Next
 
-V1's admin tabs, one at a time (news, ranking, schedule, MTBogd, course map,
-menu); changing a member's role and status here; a club's own staff roles
-on the server (clubhouse, caddie master), then the clubhouse pages.
+V1's admin tabs, one at a time (news, ranking, MTBogd, course map, menu);
+changing a member's role and status here; a club's own staff roles on the
+server (clubhouse, caddie master), then the clubhouse pages.
