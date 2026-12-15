@@ -17,8 +17,10 @@ import type { Key } from '../i18n.ts';
 export const V1_URL = 'https://ubgolf.club';
 
 /** A page of the console's own, by the hash it stands at. */
-export type Route = 'home' | 'members' | 'caddieBoard' | 'caddieRoster';
-export const ROUTES: Record<Route, string> = { home: '#/', members: '#/members', caddieBoard: '#/caddie', caddieRoster: '#/caddie/roster' };
+export type Route = 'home' | 'members' | 'stats' | 'caddieBoard' | 'caddieRoster';
+export const ROUTES: Record<Route, string> = {
+  home: '#/', members: '#/members', stats: '#/stats', caddieBoard: '#/caddie', caddieRoster: '#/caddie/roster',
+};
 
 export type MenuItem =
   | { kind: 'page'; key: Key; route: Route }
@@ -54,12 +56,12 @@ export function consoleMenu(role: ConsoleRole): MenuGroup[] {
       key: 'groupAdmin',
       items: [
         { kind: 'page', key: 'navMembers', route: 'members' },
+        { kind: 'page', key: 'navStats', route: 'stats' },
         v1('navNews', '#/admin'),
         v1('navRanking', '#/admin'),
         v1('navSchedule', '#/admin'),
         v1('navMtbogd', '#/admin'),
         v1('navCourseMap', '#/admin'),
-        v1('navStats', '#/admin'),
       ],
     },
   ];

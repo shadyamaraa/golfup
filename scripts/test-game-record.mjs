@@ -116,6 +116,11 @@ test('the words, the moments, the counts', () => {
   assert.equal(soundGame({ ...GAME(), groupSize: '4' }).groupSize, '4');
   assert.equal(soundGame({ ...GAME(), groupSize: MOST_A_FLIGHT }).groupSize, MOST_A_FLIGHT);
   assert.equal(soundGame({ ...GAME(), bookingId: 'a'.repeat(65) }).bookingId, undefined);
+  // A booking is known by the club's own number, however many bookings it has taken, or by a short word.
+  for (const key of ['bookingId', 'bookingCode', 'bookingSlotId']) {
+    for (const id of [0, 7, 9999, 10000, 4051277, Number.MAX_SAFE_INTEGER, 'bk-501', '']) assert.equal(soundGame({ ...GAME(), [key]: id })[key], id, `${key} ${id}`);
+    for (const id of [-1, 4.5, 2 ** 53, true, [7], { id: 7 }]) assert.equal(key in soundGame({ ...GAME(), [key]: id }), false, `${key} ${JSON.stringify(id)}`);
+  }
   assert.equal(soundGame({ ...GAME(), bookingCode: null }).bookingCode, null);
   assert.equal(soundGame({ ...GAME(), bookingSlotId: { a: 1 } }).bookingSlotId, undefined);
 });

@@ -1,5 +1,32 @@
 # CHANGELOG_AI.md
 
+## 2026-12-15 (V2 console: «Статистик»; a booking's number of any size)
+
+- **`apps/admin`: «Статистик»** (`#/stats`, an admin's): V1's admin
+  statistics tab in the console. Four numbers (the games; this month's, or
+  with a month chosen the members who have a game in it; the players of
+  the last thirty days; the games booked with MT Bogd), the five places
+  with the most games, and every member with a game: made, joined, both.
+  For every game or for one month. `src/model/stats.ts` works the numbers
+  out, `src/pages/stats.tsx` shows them, `src/data/stats.ts` reads
+  `games/` and `users/` whole and once, again at «Шинэчлэх». Read only.
+- The numbers are V1's, one for one. Checked by running V1's own lines,
+  cut out of `src/app.js` as they stand, beside the model on made-up
+  games: about thirty thousand readings, no difference, and each of twelve
+  faults planted in the model shows. One thing is not V1's: a tee time,
+  «this month» and the thirty days go by Ulaanbaatar's clock wherever the
+  browser is (V1: the browser's clock, and UTC for the month).
+- The menu: «Статистик» is the console's own page now, after «Гишүүд,
+  эрх»; V1's other admin tabs still open V1. `src/ui/stat.tsx` is the
+  number tile the caddie board had, now shared.
+- **`packages/core/src/game-record.js`**: what the club knows a booking by
+  (its id, code and slot) is read as a short word or a whole number of any
+  size. Held to four figures before, a booking the club numbered 10000 or
+  more was read as no booking, in the app and in the console. V1 does not
+  read a game through this file and is as it was.
+- Tests: the console's 24 (8 new: `test/stats.test.ts`); the root's 1667
+  (the booking's numbers, inside `scripts/test-game-record.mjs`).
+
 ## 2026-12-15 (V2 console: where it is served — admin.ubgolf.club)
 
 - The owner chose the console's address: `admin.ubgolf.club`, a Hosting

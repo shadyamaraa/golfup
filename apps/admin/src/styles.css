@@ -137,4 +137,13 @@ button.icon svg, .pick .box svg { fill: none; stroke: currentColor; stroke-width
 textarea { border: 1px solid var(--line-strong); border-radius: 6px; padding: 10px 12px; font: inherit; font-size: 14px; color: var(--ink); resize: vertical; }
 button.danger { background: var(--red); }
 button.danger-outline { background: var(--white); color: var(--red); border: 1px solid var(--red); }
+/* «Статистик»: numbers stand to the right, the places as chips. */
+.head.tools { align-items: center; }
+th.r, td.r { text-align: right; }
+td.sum { font-weight: 700; }
+table.tight { min-width: 0; max-width: 760px; }
+table.tight th.r, table.tight td.r { width: 1%; white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips .badge { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) { table.tight th, table.tight td { padding: 8px 6px; } }
 @media print { .menu, .aside, .days, .head button, .head .inline, td.act { display: none !important; } }

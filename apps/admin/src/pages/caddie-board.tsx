@@ -9,6 +9,7 @@ import {
   MOST_PER_GAME, addDays, assignmentDraft, dayBoard, numberWord, picksFor, soundDay, soundRoster, todayUB, weekday,
   type BoardGame, type Caddie, type Pick,
 } from '../model/caddies';
+import { Stat } from '../ui/stat';
 import { ClubPicker, failWord, useClub, weekdayKey } from './caddie-common';
 
 export function CaddieBoardPage({ member }: { member: Member }) {
@@ -87,10 +88,6 @@ export function CaddieBoardPage({ member }: { member: Member }) {
       ) : null}
     </div>
   );
-}
-
-function Stat({ n, words }: { n: number | string; words: string }) {
-  return <div className="stat"><span className="n">{n}</span><span className="w">{words}</span></div>;
 }
 
 function Row({ g, on, onOpen }: { g: BoardGame; on: boolean; onOpen: () => void }) {

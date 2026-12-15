@@ -71,6 +71,28 @@ browser.
   where the app writes it, which it does not yet; fees and rules; a caddie's
   own login.
 
+## Statistics (step 3, 2026-12-15)
+
+V1's admin statistics tab, in the console, for an admin: **«Статистик»**
+(`src/pages/stats.tsx`, `src/model/stats.ts`).
+
+- Four numbers: the games there are; the games of this month (with a month
+  chosen: the members who have a game in it); the players seated in a game
+  that teed off in the last thirty days; the games booked with MT Bogd.
+  Then the five places with the most games, and every member with a game:
+  how many they made, how many of somebody else's they joined, the two
+  together, the most first.
+- For every game, or for one month of those that have a game.
+- The numbers are V1's, one for one (`src/app.js`: renderAdminStatsTab);
+  the top of the model says what each is. One thing is not V1's, the
+  clock: a tee time, «this month» and the thirty days are Ulaanbaatar's
+  here, wherever the browser is. V1 goes by the browser's own clock for a
+  tee time and by UTC for the month.
+- `games/` and `users/` are read whole and once (`src/data/stats.ts`), as
+  V1 reads them, when the page opens and again at «Шинэчлэх»; the time
+  they were read stands beside the title. Every game is read soundly, the
+  members as «Гишүүд, эрх» lists them. **Read only.**
+
 ## Where it is served
 
 `https://admin.ubgolf.club`: a Hosting site of its own in the same Firebase
@@ -111,14 +133,14 @@ Until the address is connected the console is at
 
 ## Checking a page without the real data
 
-Never sign in, or read `users/`, against the real database from a dev
-container. Build with stand-ins for `src/data/session.ts` and
-`src/data/members.ts` (a Vite plugin that swaps the two files) and look at
-the pages with Playwright.
+Never sign in, or read `users/` or `games/`, against the real database
+from a dev container. Build with stand-ins for the files under `src/data/`
+a page reads through (`session.ts`, `members.ts`, `stats.ts`,
+`caddies.ts`: a Vite plugin that swaps them) and look at the pages with
+Playwright.
 
 ## Next
 
 V1's admin tabs, one at a time (news, ranking, schedule, MTBogd, course map,
-statistics, menu); changing a member's role and status here; a club's own
-staff roles on the server (clubhouse, caddie master), then the clubhouse
-pages.
+menu); changing a member's role and status here; a club's own staff roles
+on the server (clubhouse, caddie master), then the clubhouse pages.
