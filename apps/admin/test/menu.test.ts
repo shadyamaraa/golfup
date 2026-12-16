@@ -25,7 +25,7 @@ test('an admin’s menu: home, the clubhouse, the caddies, the tournaments and U
   const menu = consoleMenu('admin');
   assert.deepEqual(menu.map(g => g.key), ['navHome', 'groupClubhouse', 'groupCaddie', 'groupTournaments', 'groupAdmin']);
   const pages = menu.flatMap(g => g.items).filter(i => i.kind === 'page').map(i => i.key);
-  assert.deepEqual(pages, ['navHome', 'navMenu', 'navCaddieBoard', 'navCaddieRoster', 'navMembers', 'navStaff', 'navStats', 'navSchedule', 'navCourseMap', 'navNews', 'navRanking']);
+  assert.deepEqual(pages, ['navHome', 'navMenu', 'navCaddieBoard', 'navCaddieRoster', 'navMembers', 'navStaff', 'navStats', 'navSchedule', 'navCourseMap', 'navPins', 'navNews', 'navRanking']);
   assert.deepEqual(menu.flatMap(g => g.items).filter(i => i.kind === 'v1').map(i => i.key),
     ['navKitchen', 'navTournaments', 'navMtbogd'], 'what is V1’s still');
   for (const item of menu.flatMap(g => g.items)) {

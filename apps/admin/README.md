@@ -45,11 +45,11 @@ see «Where it is served» below.
   only**: a role or a status is still changed on V1's admin page.
 
 The menu only shows what a role is for; what a member may read or write is
-the database rules' to decide, as for V1 and the app. Six parts write:
+the database rules' to decide, as for V1 and the app. Seven parts write:
 the caddie pages (`caddies/`), «Газрын зураг» (`settings/courseMap`),
-«Клубын ажилтан» (`clubStaff/`), «Мэдээ» (`news/`, `sponsor`), «Меню»
-(`menu/`, `tables/`) and «Чансаа» (`ranking`). Every other page only
-reads.
+«Pin» (`coursePins/`), «Клубын ажилтан» (`clubStaff/`), «Мэдээ» (`news/`,
+`sponsor`), «Меню» (`menu/`, `tables/`) and «Чансаа» (`ranking`). Every
+other page only reads.
 
 ## Caddies (step 2, 2026-12-14)
 
@@ -409,6 +409,30 @@ and in the app, the next time they open it.
   V1's `parseRankingFile` must be added to `src/model/ranking-file.ts`
   and to the copy of V1's lines in `test/ranking-file.test.ts`.
 
+## The day's pins (2026-12-16)
+
+**«Pin (нүхний байрлал)»** (`#/pins`), for an admin: the day's hole
+locations, taken where the hole is. Stand at the hole with a phone, pick
+the hole, press «Энд pin тавих». The page asks the phone for its most exact
+position (`enableHighAccuracy`, never a kept one), averages the fixes that
+arrive in ten seconds by their accuracy and stores the result at once.
+Nothing is refused for being coarse or far from the green (the owner's
+decision): what was stored is shown with its accuracy, so a poor one is
+seen and taken again. Only fixes that arrive after the press count; with
+none in the ten seconds nothing is stored.
+
+This page WRITES `coursePins/{course}/{day}/{hole}` =
+`{ lat, lon, at, by, acc?, n? }` (`src/model/pins.ts`,
+`src/data/pins.ts`). Anyone may read the node, because the map has no
+sign-in; an admin alone may write it, one hole at a time
+(`database.rules.json`). The map reads today's pins (Ulaanbaatar's day)
+each time it opens and draws the flag and a «Pin» distance there. A pin put
+for another day is kept for that day and is not shown on the map. «Арилгах»
+takes two presses.
+
+`course` is the course's key in `packages/core/src/courses.js`; only a
+course with a map has pins (`PIN_COURSES`: `sky`).
+
 ## Where it is served
 
 `https://admin.ubgolf.club`: a Hosting site of its own in the same Firebase
@@ -451,12 +475,12 @@ Until the address is connected the console is at
 
 Never sign in, or read `users/`, `games/` or `tournaments/`, or read or
 change `settings/courseMap`, against the real database from a dev
-container, nor read or change `clubStaff/`, `news/`, `sponsor`, `menu/`,
-`tables/` or `ranking`. Build with stand-ins for the files under
-`src/data/` a page reads through (`session.ts`, `members.ts`, `stats.ts`,
-`schedule.ts`, `caddies.ts`, `course-map.ts`, `staff.ts`, `news.ts`,
-`food-menu.ts`, `ranking.ts`: a Vite plugin that swaps them) and look at
-the pages with Playwright.
+container, nor read or change `clubStaff/`, `coursePins/`, `news/`,
+`sponsor`, `menu/`, `tables/` or `ranking`. Build with stand-ins for the
+files under `src/data/` a page reads through (`session.ts`, `members.ts`,
+`stats.ts`, `schedule.ts`, `caddies.ts`, `course-map.ts`, `pins.ts`,
+`staff.ts`, `news.ts`, `food-menu.ts`, `ranking.ts`: a Vite plugin that
+swaps them) and look at the pages with Playwright.
 
 A page that writes can be run whole, its own data file with it, on the
 database emulator and the repository's rules: at the root,

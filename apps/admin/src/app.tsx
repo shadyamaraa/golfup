@@ -15,6 +15,7 @@ import { FoodMenuPage } from './pages/food-menu';
 import { MembersPage } from './pages/members';
 import { NewsPage } from './pages/news';
 import { NoAccess } from './pages/no-access';
+import { PinsPage } from './pages/pins';
 import { RankingPage } from './pages/ranking';
 import { SchedulePage } from './pages/schedule';
 import { SignIn } from './pages/sign-in';
@@ -59,6 +60,7 @@ export function App() {
         : route === 'stats' ? <StatsPage />
         : route === 'schedule' ? <SchedulePage />
         : route === 'courseMap' ? <CourseMapPage member={session.member} />
+        : route === 'pins' ? <PinsPage member={session.member} />
         : route === 'news' ? <NewsPage />
         : route === 'ranking' ? <RankingPage />
         : route === 'foodMenu' ? <FoodMenuPage />
