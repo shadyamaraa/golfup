@@ -30,6 +30,8 @@ const LOOK = {
   chinggis: { words: ['Chinggis'] },
   sky: { words: ['Bogd', 'Sky Resort'] },
   horizon: { words: ['Horizon Hills'] },
+  forestclassic: { words: ['Forest City'] },
+  forestlegacy: { words: ['Forest City'] },
 };
 
 const args = process.argv.slice(2);
