@@ -23,7 +23,7 @@ No developer account is needed to run it in Expo Go or a simulator.
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»), and so is a game (`game-read.ts`, with tests; see «How a game is read»), and the member's notices (`notifications.ts`; see «How the notices are read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again and the one that has it look a number up, is in `ghin.ts`, and the member's own record read afresh in `members.ts`; what the form for a member's own details reads and sends — both halves of their record, everybody's public record at a save that changes a username, the one write of the changed places, and the server setting the member's password — is `settings.ts`; and the member the session holds is read, kept as the phone's identity changes and read again when a screen asks by `session-watch.ts`, apart from React and from Firebase, with tests, which `session.ts` and `use-session.tsx` hand to the screens; and the phone's own mark that the welcome was shown is read and kept by `welcome.ts` |
 | `src/home/` | The home screen's rules, as plain functions with tests; the tournaments it shows as rows (`home-tournaments.ts`, with tests) and their bands (`home-tournaments-view.tsx`) |
 | `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
-| `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets, and the six other formats' reading of the strokes under the rows with what its two presses write and a flight's teams of one ball (`format-model.ts`, with tests) and the tile and sheet that draw it (`format-panels.tsx`); a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`) |
+| `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets, and the six other formats' reading of the strokes under the rows with what its two presses write and a flight's teams of one ball (`format-model.ts`, with tests) and the tile and sheet that draw it (`format-panels.tsx`); a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`); and the hole's map in a frame inside the app, for all three — the row that opens it (`hole-map.tsx`), the frame (`hole-map-frame.tsx`), the map's page on a phone and in a browser (`hole-map-page.tsx`, `hole-map-page.web.tsx`), and the frame's rules (`hole-map-model.ts`, with tests) |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/edit/` | Editing a game and deleting it: the draft the three steps edit, which of its fields the organiser changed, what the save will change and what a delete takes with it (`edit-model.ts`, with tests), and the steps, drawn with the wizard's parts |
 | `src/club/` | The club hub's rules (`club-model.ts`, with tests): the member's food order that is on its way, and the news; the member's orders and an order's own page — what they show (`orders-model.ts`, with tests), their screens (`orders-screen.tsx`, `order-screen.tsx`) and the parts both are drawn from (`order-parts.tsx`) |
@@ -330,7 +330,6 @@ Account screen leads an admin to, until each part is rebuilt:
 
 | On the screen | Opens in V1 |
 |---|---|
-| «2D» and «3D» on score entry | the hole on the course's map (`course.ubgolf.club`) |
 | «Хэвлэх / PDF» on a game's card, in a browser only (on a phone the app prints it) | `#/scorecard/{id}` |
 | A tournament's page: «Вебээр нээх», on «Мэдээлэл» | `#/tournament/{id}` |
 | A flight's page and a card in a tournament: «Хэвлэх / PDF», in a browser only (on a phone the app prints it) | `#/spsheet/{id}/{round}/{flight}` |
@@ -342,6 +341,10 @@ Account screen leads an admin to, until each part is rebuilt:
 | Клуб: a piece of news with a link | the link itself |
 | Мэдэгдэл: a lesson's notice or a program's that names a page under coaching's first | that page (`#/coaching/me`) |
 | Account: «Удирдлага» (admins) | `#/admin`, in the phone's own browser |
+
+«2D» and «3D» on score entry were in this table until 2026-12-16: the hole
+on the course's map (`course.ubgolf.club`, a site of its own, not V1's)
+opens in a frame inside the app now — «The hole's map in a frame», below.
 
 ## Where the list and the page part from V1, on purpose
 
@@ -3037,8 +3040,8 @@ From the top:
 - **The head**: the course and, in a game of several flights, the flight;
   which hole of the round's it is («7 / 18»); the hole between the arrows
   to the holes either side, with its par and stroke index; and «2D» and
-  «3D», which open the hole on the course's map in the in-app browser, for
-  a course that has a map.
+  «3D», which open the hole on the course's map in a frame inside the app
+  («The hole's map in a frame», below), for a course that has a map.
 - **A row a player**: the name, the handicap for this game and the strokes
   so far («32 (+3)») — one button, which opens the handicap — then «−», the
   hole's strokes with the card's mark around them, «+», and the figure,
@@ -3094,10 +3097,10 @@ Where it parts from V1's scorer:
   takes «12abc» as 12.
 - **The flight's whole card is not under the stepper**, as it is in V1: it
   is one press away («Scorecard»).
-- **The hole's map opens in the in-app browser**, not in a frame over the
-  scorer: the app has no web-view module. With `npx expo install
-  react-native-webview` run on your own machine it can become a page of the
-  app.
+- **The hole's map is in a frame of the app's own** (since 2026-12-16; it
+  opened in the in-app browser before), which says when the map did not
+  open, keeps other sites' pages out and has a way on to the browser. V1's
+  is a frame over the scorer. See «The hole's map in a frame», below.
 
 Where it parts from the design (09):
 
@@ -3471,7 +3474,7 @@ Where it parts from the design (10):
   gives way where there is no room for both. The leaders take another line
   rather than cut a place off.
 
-Not in it: the hole's map; a typed figure; locking a card, or a marker's
+Not in it: a typed figure; locking a card, or a marker's
 confirmation of it; turning a finished round into a record for V1's index;
 the sheet to print, which opens from a flight's page and from a card (the
 app's own since 2026-12-14). A match-play tournament's holes are entered on their own
@@ -3801,7 +3804,7 @@ Where it parts from the design (11):
   type steps down, and in a draw of singles a side's mark stands over the
   player's name.
 
-Not in it: the hole's map; a way into a decided match, which V1 has not
+Not in it: a way into a decided match, which V1 has not
 either; asking an admin to list a phone that could not list itself, which
 V1's scorer offers («Эрх хүсэх»); giving a match to a scorer, and the
 draw, which are the admin's pages.
@@ -3865,6 +3868,115 @@ taking its place in the club's list as a match's player; the keys under a
 thumb at 320 points, and with the phone's type set larger; the rest, as
 it feels under a finger; a step made with no signal and sent when it is
 back; the two sheets over the screen and the phone's back gesture on each.
+
+## The hole's map in a frame (09, 10, 11)
+
+«2D» and «3D» under a hole's name — on a game's score entry, a
+tournament's and a match's — open the hole on the course's map **inside the
+app** since 2026-12-16. Before, the map opened in the phone's in-app
+browser: the member left the round's screen for it, and the browser's own
+bars took part of the map's room. The map itself is not the app's: it is
+the page at `course.ubgolf.club` (`docs/course-map.md`), with its own hole
+picker, its 2D/3D switch, its distances and the admin's switches. The app
+gives it a frame, and keeps the frame to it.
+
+| | |
+|---|---|
+| `src/score/hole-map.tsx` | The row «НҮХНИЙ ЗУРАГ · 2D · 3D»: a press hands the hole's address to the screen. |
+| `src/score/hole-map-frame.tsx` | The frame, in the screen's one overlay: the bar, the page, the words while it loads and when it did not. |
+| `src/score/hole-map-page.tsx` | The page on a phone: a web view (`react-native-webview`), and Android's question about the position. |
+| `src/score/hole-map-page.web.tsx` | The page in a browser: the browser's own frame, as V1 has it. |
+| `src/score/hole-map-model.ts` | The rules, with tests (`test/hole-map.test.ts`): which pages the frame holds, where the others go, and what the frame shows after what the page says. |
+
+From the top:
+
+- **The bar**, navy: «НҮХНИЙ ЗУРАГ»; «Хөтчөөр нээх», which opens the same
+  address in the in-app browser over the frame — for a phone on which the
+  map does not work inside the app — and leaves the frame as it was; and
+  «Хаах». Android's back button closes the frame too, as it closes a
+  sheet.
+- **The map**, in all the room under the bar, down to the phone's home bar.
+  Until it is loaded the frame says «Ачаалж байна…», and after eight
+  seconds that the network is slow. The page loads under those words; a
+  screen reader meets it once it is there.
+- **A map that did not open** — no connection, the site's refusal — says so
+  («Зураг нээгдсэнгүй. Холболтоо шалгаад дахин оролдоно уу.»), with «Дахин
+  оролдох» and «Хөтчөөр нээх». The web view's own notice, which is in
+  English, is held back.
+- **A map that stopped** says «Зураг зогслоо. Дахин оролдоно уу.» in the
+  same way. A phone ends a page to have its memory back, mostly while the
+  app is not looked at. So a map that was up and is gone **starts again by
+  itself where the app has been out of sight since the page was started**:
+  the member who takes the phone out for the next shot finds the map, not
+  a notice. Gone in front of the member, or before it was ever up, it says
+  so and waits — a page that keeps falling is not started over and over.
+
+The frame is the map's alone:
+
+- **Only the map's own site loads in it** (`https://course.ubgolf.club`,
+  whatever follows the name), an empty page, and what is a part of the page
+  (a frame inside it). The web view lets the page have the phone's
+  position, so no other site's page is to be in it.
+- **A link that leaves the map** opens in the in-app browser — an https
+  page, and nothing else — and the map stays where it is. A page over plain
+  http, a phone number, another app's address, a script: nowhere. A link
+  that asks for a window of its own is never loaded in the frame either:
+  an https page goes to the in-app browser.
+- **Before the map is up nothing opens by itself**: its own page sent on to
+  another site means the map did not open, and the frame says so.
+- **A page of another site found in the frame after all** takes the map
+  down («Зураг зогслоо…»). Android answers for a page by itself when the
+  app has not answered within a quarter of a second, so the app also looks
+  at what the frame has come to hold.
+- **Addresses are compared as they are written**, not parsed: one written
+  in a way the map's own is not — capitals, a name before the host, a
+  backslash — is not the map's.
+- What an earlier page says after «Дахин оролдох» is not taken for the
+  page that is up.
+
+The phone's position:
+
+- The map draws the player and the distances from the phone's position
+  (it reads it on the phone and sends it nowhere: map v32). In the in-app
+  browser the browser asked for it; inside the app **the app asks, in its
+  own name**.
+- **On Android** the app asks before the map is started — the exact and the
+  approximate position in one question, as Android 12 and later want them
+  asked — and starts the map once that is answered, either way. (Left to
+  itself the web view asks for the exact position alone, when the page
+  first wants it; a question asked while another is up is taken as
+  refused, and the page would wait for an answer that never comes.) A
+  frame opened again while the question is up asks no second one. Refused,
+  the map still shows the hole: only the player's dot and the distances
+  from it are missing. The map has the position only where the member
+  allowed the exact one.
+- **On an iPhone** the phone asks by itself, when the map first wants the
+  position.
+- **`app.json` declares it** for a build of the app's own:
+  `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` (Android), and the
+  words of the iPhone's question (`NSLocationWhenInUseUsageDescription`, in
+  both languages). Expo Go asks in its own name and reads neither. **The
+  stores' forms are to say that the app uses the phone's position** —
+  while the app is open, to show the player on the hole's map; not kept,
+  not sent.
+- In a browser the browser asks, for the map's site, as it does on V1.
+
+Where it parts from V1's overlay (`src/course-map.js`), on purpose:
+
+- **A way on to the browser** («Хөтчөөр нээх»); V1 is in one already.
+- **It says when the map did not open or stopped**, and offers to try
+  again; V1's frame shows the browser's own page.
+- **A link out of the map goes to the in-app browser**; in V1's frame it
+  loads in the frame.
+- V1 makes its overlay an entry of the browser's history, so that Back
+  closes it; here it is the screen's overlay, which the phone's back
+  button closes as it closes every sheet.
+
+The frame reads and writes nothing of the database: the map's page reads
+its own settings and the day's pins from its own address, as it does in a
+browser. `react-native-webview` (14.0.1, the version Expo SDK 58 names)
+came with this step; it is in Expo Go. It has no browser side, which is why
+the map's page has two files.
 
 ## The scorecard (12)
 
@@ -8213,8 +8325,25 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   390, 375, 360 and 320 points wide, in both languages: taps and what they
   write, a second phone entering at the same time, a refused write, no
   connection and its return, the handicap sheet, ending and opening a
-  round, and the ways in and out. The number pad over the handicap sheet,
-  the phone's back gesture and the in-app browser on the map were not.
+  round, and the ways in and out. The number pad over the handicap sheet
+  and the phone's back gesture were not; the map has its own entry, next.
+- **The hole's map in its frame was not tried on a phone, and the real map
+  was not opened.** The frame was driven in a browser with the map's site
+  answered by a stand-in page: on the three score entries, at 390 and 320
+  points wide (a game's at 360 too), in both languages, with the browser's
+  own frame — the hole's address, the position reaching the page, the
+  waiting words, closing, the way on to the browser, the next hole. The
+  phone's page file was driven over a web view that loads nothing and was
+  told what a phone's web view says, as an iPhone and as Android: every kind
+  of address a page may ask for, windows, a failure in either order with
+  «finished», a page gone with the app in front and after it was out of
+  sight, another site's page, Android's question about the position. What
+  only a phone shows has not been seen: the web view itself with the real
+  map in it (the 3D view's memory, the map's own hole picker and its touch),
+  the phone's questions about the position — on an iPhone whether it asks
+  again each time the map is opened — the frame under the status bar and
+  over the home bar, the in-app browser coming up over the frame, and
+  Android's back button.
 - **The club hub and the Account screen were not tried on a phone.** Both
   were driven in a browser with the data layer replaced, at 430, 390 and
   320 points wide, in both languages: an order on its way, paid and unpaid,

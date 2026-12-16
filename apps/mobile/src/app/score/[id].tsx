@@ -2,11 +2,12 @@
 // top to bottom (screen decisions, 09): the navy head — the course and the
 // flight, the hole with its par and stroke index between the arrows to the
 // holes either side, and the hole's map, flat and as terrain, where the
-// course has one; a row a player, with the stepper; the flight's card, nine
-// holes a page as V1's scorer has it (src/score/flight-card); the line that
-// says the strokes are saved, and ending the round for whoever may; and,
-// held at the bottom edge, the card, the next hole and the game's standing.
-// The screen stands over the tabs, with no bottom bar.
+// course has one, opened over the screen in a frame
+// (src/score/hole-map-frame); a row a player, with the stepper; the flight's
+// card, nine holes a page as V1's scorer has it (src/score/flight-card); the
+// line that says the strokes are saved, and ending the round for whoever
+// may; and, held at the bottom edge, the card, the next hole and the game's
+// standing. The screen stands over the tabs, with no bottom bar.
 //
 // What is entered here is real: a tap writes that hole to the game at once,
 // where V1's scorer and boards read it (src/data/scores), by the rules V1's
@@ -40,6 +41,7 @@ import { formatPanel, handSetWrite, swapWrite, type HandChoice } from '../../sco
 import { FormatPanelView, HandSheet } from '../../score/format-panels';
 import { FlightCard } from '../../score/flight-card';
 import { HoleMapRow } from '../../score/hole-map';
+import { HoleMapFrame } from '../../score/hole-map-frame';
 import { BoardStrip, EdgeStrip, PlayerRow, SaveLine, SaveNote, rowFit } from '../../score/parts';
 import { canSetHcp, rowNames, saveState, scoreEntry, tapScore, tapTeamScore } from '../../score/score-model';
 import { HcpSheet, HolesSheet, TeamHcpSheet } from '../../score/sheets';
@@ -51,9 +53,12 @@ import { Dialog, Overlay } from '../../ui/sheet';
 /**
  * What is up over the screen: a player's handicap, a team's two players to
  * choose whose, the holes to step to, the question before the round is
- * ended, or a match's hole to set by hand.
+ * ended, a match's hole to set by hand, or the hole's map, at the address it
+ * was opened with.
  */
-type Over = { kind: 'hcp'; playerId: string } | { kind: 'team'; teamId: string } | { kind: 'holes' } | { kind: 'finish' } | { kind: 'hand'; key: string; hole: number };
+type Over =
+  | { kind: 'hcp'; playerId: string } | { kind: 'team'; teamId: string } | { kind: 'holes' } | { kind: 'finish' }
+  | { kind: 'hand'; key: string; hole: number } | { kind: 'map'; url: string };
 // A connection that is only being made, or gone for a moment, is not worth a warning.
 const OFFLINE_AFTER_MS = 2500;
 
@@ -273,7 +278,7 @@ export default function ScoreScreen() {
             <ChevronRightIcon size={22} color={color.white} />
           </HoleArrow>
         </View>
-        {map ? <HoleMapRow map={map} /> : null}
+        {map ? <HoleMapRow map={map} onOpen={url => setOver({ kind: 'map', url })} /> : null}
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 8 }}>
@@ -353,6 +358,8 @@ export default function ScoreScreen() {
             <MainButton label={t('finishYes')} onPress={finish} />
             <SideButton wide label={t('notNow')} onPress={() => setOver(null)} />
           </Dialog>
+        ) : over?.kind === 'map' ? (
+          <HoleMapFrame url={over.url} onClose={() => setOver(null)} />
         ) : null}
       </Overlay>
     </View>

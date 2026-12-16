@@ -45,6 +45,7 @@ import { Overlay } from '../ui/sheet';
 import { useMinute } from '../ui/use-minute';
 import { useSlow } from '../ui/use-slow';
 import { HoleMapRow } from './hole-map';
+import { HoleMapFrame } from './hole-map-frame';
 import { RequestBandRow, ResultKeys, ScoreStrip, StepButtons, cellSizeFor } from './match-parts';
 import { matchReading, matchScorePage, pressOf, type OpenPage, type Press, type RequestBand, type Result } from './match-score-model';
 import { HolePickSheet, MatchesSheet } from './match-sheets';
@@ -55,8 +56,8 @@ import { deviceNote } from './tournament-score-model';
 import { useDevice } from './use-device';
 import { useRest } from './use-rest';
 
-/** What is up over the screen: the holes to open, or the other matches. */
-type Over = 'holes' | 'matches';
+/** What is up over the screen: the holes to open, the other matches, or the hole's map, at the address it was opened with. */
+type Over = 'holes' | 'matches' | { map: string };
 // A connection that is only being made, or gone for a moment, is not worth a warning.
 const OFFLINE_AFTER_MS = 2500;
 // The hole's name is as large as the design draws it on a phone of the design's width, and smaller on a narrower one.
@@ -263,7 +264,7 @@ function Scorer({ tournamentId, matchId, page, member, latest, onHole, onBack }:
           </Text>
           {page.facts ? <Text style={s.facts}>{page.facts.toUpperCase()}</Text> : null}
         </View>
-        {page.map ? <HoleMapRow map={page.map} /> : null}
+        {page.map ? <HoleMapRow map={page.map} onOpen={url => setOver({ map: url })} /> : null}
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 8 }}>
@@ -321,6 +322,8 @@ function Scorer({ tournamentId, matchId, page, member, latest, onHole, onBack }:
           <HolePickSheet page={page} size={cell} onPick={(hole) => { onHole(hole); setOver(null); }} onClose={() => setOver(null)} />
         ) : over === 'matches' ? (
           <MatchesSheet matches={page.matches} onClose={() => setOver(null)} />
+        ) : over && typeof over === 'object' ? (
+          <HoleMapFrame url={over.map} onClose={() => setOver(null)} />
         ) : null}
       </Overlay>
     </View>

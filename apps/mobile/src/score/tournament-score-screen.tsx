@@ -43,6 +43,7 @@ import { Overlay } from '../ui/sheet';
 import { useMinute } from '../ui/use-minute';
 import { useSlow } from '../ui/use-slow';
 import { HoleMapRow } from './hole-map';
+import { HoleMapFrame } from './hole-map-frame';
 import { EdgeStrip, HoleStrip, SaveLine, SaveNote, rowFit } from './parts';
 import { saveState } from './score-model';
 import { HolesSheet } from './sheets';
@@ -52,8 +53,8 @@ import { BoardSheet, SummarySheet } from './tournament-sheets';
 import { useDevice } from './use-device';
 import { usePlaceMoves } from './use-place-moves';
 
-/** What is up over the screen: the holes to step to, the whole board, or the round's summary. */
-type Over = 'holes' | 'board' | 'summary';
+/** What is up over the screen: the holes to step to, the whole board, the round's summary, or the hole's map, at the address it was opened with. */
+type Over = 'holes' | 'board' | 'summary' | { map: string };
 // A connection that is only being made, or gone for a moment, is not worth a warning.
 const OFFLINE_AFTER_MS = 2500;
 
@@ -239,7 +240,7 @@ function Scorer({ tournamentId, round, page, member, latest, onHole, onMoreBoard
             <ChevronRightIcon size={22} color={color.white} />
           </HoleArrow>
         </View>
-        {page.map ? <HoleMapRow map={page.map} /> : null}
+        {page.map ? <HoleMapRow map={page.map} onOpen={url => setOver({ map: url })} /> : null}
       </View>
       {page.band ? <TeeBand band={page.band} /> : null}
 
@@ -301,6 +302,8 @@ function Scorer({ tournamentId, round, page, member, latest, onHole, onMoreBoard
           <BoardSheet board={page.board} onMore={onMoreBoard} onClose={() => setOver(null)} />
         ) : over === 'summary' && page.summary ? (
           <SummarySheet summary={page.summary} onBoard={() => setOver('board')} onClose={() => setOver(null)} />
+        ) : over && typeof over === 'object' ? (
+          <HoleMapFrame url={over.map} onClose={() => setOver(null)} />
         ) : null}
       </Overlay>
     </View>
