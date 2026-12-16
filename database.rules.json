@@ -310,6 +310,26 @@
           "$other": { ".validate": false }
         }
       }
+    },
+    "coursePins": {
+      ".read": true,
+      "$course": {
+        ".validate": "$course.matches(/^[a-z0-9_-]{1,32}$/)",
+        "$day": {
+          ".validate": "$day.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)",
+          "$hole": {
+            ".write": "auth != null && auth.token.memberId != null && root.child('users').child(auth.token.memberId).child('role').val() === 'admin'",
+            ".validate": "$hole.matches(/^([1-9]|1[0-8])$/) && newData.hasChildren(['lat', 'lon', 'at', 'by'])",
+            "lat": { ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90" },
+            "lon": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180" },
+            "acc": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },
+            "n": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10000" },
+            "at": { ".validate": "newData.isNumber()" },
+            "by": { ".validate": "newData.val() === auth.token.memberId" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
     }
   }
 }
