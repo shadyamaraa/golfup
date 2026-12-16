@@ -20,6 +20,8 @@ The owner found the console phone-like. The shared styles now size every page fo
 
 Second part, at the owner's word. Lists: a column head orders its list when pressed (up, down, the page's own order; `model/list.ts`: `sortedBy`, `nextSort`; `ui/list.tsx`: `SortTh`, `useSort`) on «Мэдээ», «Гишүүд, эрх», «Статистик», «Клубын ажилтан», «Кэддигийн жагсаалт»; a search field (`found`) on «Мэдээ», «Меню» and «Чансаа». Neither changes what is stored. Forms that add or edit one record open in a window at the middle of the page (`ui/dialog.tsx`: the page behind is dimmed and cannot be pressed, Escape closes it unless a save is on its way, Tab stays inside, a press outside does not close it): a news item (fields beside the preview), a dish, a club's staff, a caddie. The panels that work with the list beside them stay at the side: a member's role, a tee time's form and game, a caddie's assignment. The menu's rows have small pictures drawn in `ui/shell.tsx`. Two new words in both languages: `findInList`, `nothingFound`.
 
+Third part: the home page lists every page of the member's role as tiles under the menu's groups (`pages/home.tsx`), in place of two bulleted lists of links; main merged in (step 51 of the app).
+
 ### Verification
 `npm run build` and `npm test` in `apps/admin` (224 pass, 5 new in `test/list.test.ts`). The second part in a browser on the same emulator: search and sort on «Мэдээ», Tab kept inside the window, Escape closing it with the keyboard back on «Мэдээ нэмэх», the four windows, the phone. Every page pictured before and after at 1440px on a local database emulator with made-up data; side panels of «Мэдээ», «Гишүүд, эрх», «Цаг захиалга», «Меню»; «Мэдээ» at 1100px and on an emulated phone.
 

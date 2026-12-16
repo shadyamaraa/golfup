@@ -27,9 +27,9 @@ const ICONS: Partial<Record<Key, string>> = {
   navRanking: 'M4 20h16M6 20v-6h4v6M10 20V8h4v12M14 20v-9h4v9',
   navMtbogd: 'M3 19l6-10 4 6 2-3 6 7z',
 };
-function MenuIcon({ name }: { name: Key }) {
+export function MenuIcon({ name, size = 16 }: { name: Key; size?: number }) {
   const d = ICONS[name];
-  return <svg className="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">{d ? <path d={d} /> : null}</svg>;
+  return <svg className="ico" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">{d ? <path d={d} /> : null}</svg>;
 }
 
 /** The role under the member's name; `caddie`: they are a club's caddie master too. */
