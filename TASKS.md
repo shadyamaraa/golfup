@@ -597,8 +597,8 @@
         tournament, the place and the total, the hashtags — and a link
         that opens the card on V1's site. V1 shares a picture it draws of
         the result. A picture in the app too? The results (08) are shared
-        in words as well; V1's picture of them is on V1's page, behind
-        «Вебээр нээх».
+        as a picture the app makes since 2026-12-16 (the entry on the
+        results, below); a player's own result is still words.
       - **Whose button says «Миний үр дүн».** The member's own card and
         their team's; anybody else's says «Хуваалцах». V1 says «Миний үр
         дүн» on every card. Right?
@@ -680,10 +680,31 @@
         average counts; that is left out. An eagle or a birdie counts
         once its round is finished, and a Four-Ball has no statistics —
         both V1's ways, kept. Right?
-      - **Sharing is words and a link.** V1 draws a picture of the results
-        and shares that. The picture, the sheet to print and its QR code
-        are V1's page, which «Вебээр нээх» under the results opens. A
-        picture drawn in the app too?
+      - **The results are shared as a picture** since 2026-12-16
+        (`react-native-view-shot`; `apps/mobile/README.md`, «The results
+        as a picture»): «Хуваалцах» opens a panel with the picture — one,
+        1080 pixels by 1350 — and under it «Зураг хуваалцах» and «Холбоос
+        хуваалцах», the words and the link the button shared before. For
+        the owner:
+        - `npm install` in `apps/mobile` again after pulling: the step
+          brought a package.
+        - On a real phone, still to try, on an iPhone and on Android: the
+          picture as the panel shows it and as it arrives where it is
+          shared (Facebook, Instagram, Viber, the photo library) — its
+          letters, the marks, the QR code read by another phone's camera
+          — and the panel on a small phone. Should an iPhone give a blank
+          picture or a cut one, there is another way of drawing to try
+          (the README says which).
+        - **One picture, of one shape.** V1 also draws a story (9:16) and
+          a carousel, over the tournament's cover photo: still V1's page,
+          behind «Вебээр нээх». Wanted in the app too? And a player's own
+          result as a picture (07, «Миний үр дүн»)?
+        - **The picture goes with no caption** — the share sheet is
+          handed the file alone — and leads to the results by its QR
+          code. V1's goes with a caption. Enough?
+        - **The look** is V1's poster in the app's own colours and
+          letters. What to change on it is best said from a picture on a
+          real phone.
       - **Twenty lines at a time**, and «Цааш үзэх (n)» for twenty more;
         V1's sheet prints every line. Right for a field of a hundred?
       - **Names** stand as the record holds them, on a second line where
@@ -1007,11 +1028,12 @@
         program's page with joining and leaving the third (16c, built
         2026-12-10: the entry after it). A coach's «Миний хуваарь», and
         «Засах» on a program of their own, still open V1's pages in the
-        in-app browser, where the member signs in once more. As it
-        should be?
-      - **A coach's desk** («Миний хуваарь») is not in the app's plan:
-        in the app as well, or in the web console only? (Asked in the
-        plan too.)
+        in-app browser, where the member signs in once more — until the
+        desk is built in the app (the next point).
+      - **A coach's desk** («Миний хуваарь») **goes in the app**, with the
+        form a coach makes and edits a program on: the owner's decision
+        of 2026-12-16 (in the app, not on the web console). It is the
+        app's next step; not built yet.
       - **A cancel has been made against no real lesson.** The first
         real one sends a real coach a notice: tell that coach first.
       - **The notice says the day whole** («Тэмүүлэн Бат · 5-р сарын 18 ·
@@ -1201,7 +1223,8 @@
         тайлбар, үнэ, зурагт хуудас». The others are V1's.
       - **A coach looking at their own program** is shown «Засах» and
         «Миний хуваарь», which open V1's form and desk in the in-app
-        browser. Enough until the desk's place is decided?
+        browser — until both are built in the app, where the owner put
+        them on 2026-12-16.
       - **«Миний бүртгүүлсэн сургалт» on coaching's first page does not
         say what was asked for**; the program's page does. In the row
         too?

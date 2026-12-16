@@ -227,11 +227,13 @@ Everything is in `docs/course-map.md`.
   (`/account/notices`), the member's own page with their handicap
   (`/account/profile`), the form for the member's own details
   (`/account/settings`), and the welcome a phone shows once, between the
-  sign-in and the tabs (`/welcome`). The printable cards, what a tournament's page leads to (a
-  flight's sheet to print, the results as a sheet to print and a
-  picture), what coaching leads on to (a coach's desk, with the form that
-  makes a program), and the admin console that Account leads an admin to
-  still open V1's page — the table is in `apps/mobile/README.md`.
+  sign-in and the tabs (`/welcome`). The cards and sheets to print in a
+  browser (a phone prints them itself), the results' story and carousel
+  pictures (the app makes one picture of the results itself), what
+  coaching leads on to (a coach's desk, with the form that makes a
+  program — both go in the app, the owner's decision of 2026-12-16; not
+  built yet), and the admin console that Account leads an admin to still
+  open V1's page — the table is in `apps/mobile/README.md`.
 - Who is in a game is one set of rules, `packages/core/src/game-roster.js`:
   a joiner takes the first flight with room, else the end of the waiting
   list; when a player leaves, a free seat goes to whoever has waited
@@ -447,9 +449,10 @@ Everything is in `docs/course-map.md`.
   read past. The ranking is the list's own (`tournament-list.js`:
   `tnBoards`), a match is the Match Center's card (`tournament-match.js`:
   `mcCards`), and the points are `matchplay.js`'s, which V1 reads too: a
-  change there changes both apps. The page only reads. The results as a
-  picture, the sheet to print and its QR code are still V1's page, which
-  the app's page links to and a shared result's link opens.
+  change there changes both apps. The page only reads. It prints the
+  results itself and shares them as a picture it makes; V1's page, which
+  the app's page links to and a shared result's link or QR code opens,
+  still has the story and the carousel.
 - V2's score entry of a tournament goes by
   `packages/core/src/tournament-score.js`: which flight or card an ask
   leads to, who may mark which card, the holes in the order the flight
@@ -954,6 +957,16 @@ Everything is in `docs/course-map.md`.
   frame, and the web view is not to be used for another page as it
   stands**. The app itself asks for the position since then: `app.json`
   declares it, and the stores' forms have to say so.
+- A tournament's results are shared from the V2 app as a picture the phone
+  makes of a view (2026-12-16; `apps/mobile/README.md`, «The results as a
+  picture»). The view is laid out at its full size — 1080 pixels by 1350
+  on every phone, in units of three pixels — and shown scaled; the
+  capture is asked for no size, which would mean points on an iPhone and
+  pixels on Android. What stands on it is a plain function of the
+  results' own model (`apps/mobile/src/play/results-picture-model.ts`),
+  and nothing on it grows: what does not fit is cut short or counted. A
+  browser's build makes no picture (`results-picture-run.web.ts`): no
+  file the web build reaches may import the capture package.
 - While V2 is built, V1 gets bug fixes only.
 
 ## Known Cautions

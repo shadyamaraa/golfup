@@ -9,10 +9,15 @@
 //     session with its matches, each the Match Center's own row
 //     (src/play/match-view.tsx): it opens the match's page.
 //   A draw of singles has who heads it, and its standings.
+// «Хуваалцах» under who won brings a panel with the results as a picture and
+// the two ways to share — the picture, or the words and the link — on a
+// phone (src/play/use-picture.tsx); in a browser it shares the words and the
+// link at once.
 // Under them the sponsors, «Хэвлэх / PDF» — the results laid out for paper
 // by the app on a phone (src/play/card-print: resultsSheet), printed or saved
 // as a PDF and shared; V1's page in a browser — and the way to V1's page of
-// the same results, where they are shared as a picture.
+// the same results, which has the pictures the app does not draw: the story
+// and the carousel.
 //
 // Everything on it is worked out in src/play/results-model.ts, by the rules
 // V1's own results stand on (@ubgolf/core/tournament-results). A line of a
@@ -21,7 +26,7 @@
 // The words are the language's the app was opened in: a change of language
 // builds every screen anew (src/app/_layout.tsx).
 import { useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensions, type ColorValue } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ColorValue } from 'react-native';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TN_PAGE_SIZE } from '@ubgolf/core/tournament-page';
@@ -45,10 +50,12 @@ import {
   type ResultsSession, type ResultsTable, type StandingRow, type TableColumns,
 } from './results-model';
 import { You } from './tournament-list';
+import { resultsPicture } from './results-picture-model';
 import { LONG_NAME } from './tournament-model';
 import { Sponsors } from './tournament-under';
 import { tournamentId, type Tone } from './tournaments-model';
 import { usePaper } from './use-paper';
+import { usePicture } from './use-picture';
 import { useTournament } from './use-tournament';
 
 const PAD_X = TABLE.padX;
@@ -93,6 +100,11 @@ function Results({ id }: { id: string | null }) {
     const whole = tn ? resultsPage(tn, { viewer: member, now, t, lang, width: PAPER_WIDTH }) : null;
     return whole?.web ? resultsSheet(whole, { t, lang, link: `${V1_URL}/#${whole.web.path}` }) : null;
   }, page?.web?.path ?? null);
+  // The results as a picture, and the words they were shared by before it: nobody's own line is marked in either.
+  const picture = usePicture(
+    () => (tn ? resultsPicture(tn, V1_URL, { now, t, lang }) : null),
+    () => (tn ? resultsShare(tn, V1_URL, { now, t }) : null),
+  );
 
   // Opened from the tournament's page, that is underneath. Opened by its address alone, the «Тоглох» list is — the
   // stack's anchor (app/(tabs)/play/_layout). With nothing underneath at all, the tournament's page is where it belongs.
@@ -124,10 +136,6 @@ function Results({ id }: { id: string | null }) {
     );
   }
 
-  const share = () => {
-    const message = resultsShare(tn, V1_URL, { now, t });
-    if (message) Share.share({ message }).catch(() => {});
-  };
   const open = (row: MatchRow) => { if (row.route) router.push(row.route); };
   const columns = page.columns;
   const web = page.web;
@@ -146,7 +154,7 @@ function Results({ id }: { id: string | null }) {
             {page.teams && <Teams teams={page.teams} />}
             {page.share && (
               <Pressable
-                accessibilityRole="button" onPress={share}
+                accessibilityRole="button" onPress={picture.start}
                 style={({ pressed }) => [s.share, lead && { marginTop: 4 }, pressed && { opacity: 0.8 }]}
               >
                 <ShareIcon size={18} color={color.white} />
@@ -172,7 +180,7 @@ function Results({ id }: { id: string | null }) {
           </View>
         )}
       </ScrollView>
-      <Overlay onClose={paper.close}>{paper.sheet}</Overlay>
+      <Overlay onClose={() => { paper.close(); picture.close(); }}>{paper.sheet ?? picture.sheet}</Overlay>
     </View>
   );
 }
