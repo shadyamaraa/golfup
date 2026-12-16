@@ -367,6 +367,8 @@ function PictureField({ id, form, set, errors }: { id: string; form: PictureForm
   const wrong = errors.length > 0;
   return (
     <div className="field">
+      {/* One line at a desk: the address or the uploaded file, and beside it the button that takes a file. */}
+      <div className="picture-row">
       {form.upload !== null ? (
         <div className="picked">
           <span className="two strong">{t('pictureUploaded', { kb: uploadKB(form.upload) })}</span>
@@ -384,7 +386,6 @@ function PictureField({ id, form, set, errors }: { id: string; form: PictureForm
           />
         </label>
       )}
-      <div>
         <button type="button" className="secondary" onClick={() => file.current?.click()}>{t('pictureUpload')}</button>
         <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const picked = e.target.files?.[0]; e.target.value = ''; void take(picked); }} />
       </div>
@@ -437,16 +438,25 @@ function SponsorCard({ sponsor, locked, doing, said, saveId, onSave, onClear }: 
     <section className="card" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>{t('sponsorManage')}</h2>
       <form className="form banner" noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        {src ? <BannerPreview key={src} src={src} form={form} set={set} move={move} /> : (sponsor.image === '' && form.address.trim() === '' ? <p className="muted">{t('sponsorNone')}</p> : null)}
-        <PictureField id={`${id}-picture`} form={form} set={set} errors={fieldErrors(['picture', 'upload', 'picture-needed'], refused, badPicture)} />
-        <label>
-          {t('newsLink')}
-          <input
-            id={`${id}-link`} value={form.link} onChange={e => set({ link: e.target.value })} maxLength={MOST_ADDRESS} inputMode="url" autoComplete="off" spellCheck={false}
-            placeholder="https://" aria-invalid={linkWrong.length > 0 || undefined}
-          />
-          {linkWrong}
-        </label>
+        {/* At a desk the banner as members see it stands beside its fields; where there is no room for both, above them. */}
+        <div className="banner-cols">
+          <div className="banner-show">
+            {src ? <BannerPreview key={src} src={src} form={form} set={set} move={move} /> : (
+              <div className="banner-none">{sponsor.image === '' && form.address.trim() === '' ? <p className="muted">{t('sponsorNone')}</p> : null}</div>
+            )}
+          </div>
+          <div className="banner-fields">
+            <PictureField id={`${id}-picture`} form={form} set={set} errors={fieldErrors(['picture', 'upload', 'picture-needed'], refused, badPicture)} />
+            <label>
+              {t('newsLink')}
+              <input
+                id={`${id}-link`} value={form.link} onChange={e => set({ link: e.target.value })} maxLength={MOST_ADDRESS} inputMode="url" autoComplete="off" spellCheck={false}
+                placeholder="https://" aria-invalid={linkWrong.length > 0 || undefined}
+              />
+              {linkWrong}
+            </label>
+          </div>
+        </div>
         <div className="head foot">
           <button id={saveId} type="submit" {...held(locked, doing === 'save')}>{doing === 'save' ? t('saving') : t('save')}</button>
           {sponsor.raw === null ? null : asking ? (

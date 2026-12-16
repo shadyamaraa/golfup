@@ -1,5 +1,27 @@
 # CHANGELOG_AI.md
 
+## 2026-12-16 (V2 console: desk-sized controls on every page; «Мэдээ», the banner beside its fields)
+
+### Tool
+Claude Code
+
+### Branch
+claude/project-thread-ewf3ta
+
+### Changed Files
+- `apps/admin/src/styles.css`
+- `apps/admin/src/pages/news.tsx`
+- `CHANGELOG_AI.md`
+
+### Summary
+The owner found the console phone-like. The shared styles now size every page for a mouse and a keyboard: three sizes in `:root` (`--ctl` 36px for a control, `--ctl-sm` 30px for a button in a row or a chip, `--cell` 7px for a table cell) replace the 44 to 56px touch targets, and `@media (pointer: coarse)` puts the touch sizes back for a finger, so a phone or tablet keeps its targets. Tables have a shaded header and a hover on a row; the menu is 224px; a side panel 400px. «Pin» keeps its own large targets (it is used outdoors). On «Мэдээ» the sponsor banner stands beside its fields instead of in one narrow column, and a picture's address or uploaded file shares a line with the upload button (also in an item's form). No behaviour, data module, rule or word changed.
+
+### Verification
+`npm run build` and `npm test` in `apps/admin` (219 pass). Every page pictured before and after at 1440px on a local database emulator with made-up data; side panels of «Мэдээ», «Гишүүд, эрх», «Цаг захиалга», «Меню»; «Мэдээ» at 1100px and on an emulated phone.
+
+### Risk
+Low to medium. Styles only, but they touch every console page; not looked at on a real tablet.
+
 ## 2026-12-16 (V2 console: «Гишүүд, эрх», a member's role and status changed)
 
 - **`apps/admin`: «Гишүүд, эрх» changes a member's role and status**
