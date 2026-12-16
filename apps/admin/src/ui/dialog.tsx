@@ -15,12 +15,27 @@ export function Dialog({ label, onClose, wide, children }: {
   wide?: boolean; children: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
+  const openedBy = useRef<HTMLElement | null>(null);
   // The page behind does not scroll under the window.
   useEffect(() => {
     const root = document.documentElement;
     const before = root.style.overflow;
     root.style.overflow = 'hidden';
     return () => { root.style.overflow = before; };
+  }, []);
+  // The keyboard goes into the window when it opens, unless a field of it has taken it already, and back to
+  // what opened it when it closes, unless the page has put it somewhere itself.
+  useEffect(() => {
+    const el = box.current;
+    // What opened it is what held the keyboard before the window did (an effect may run twice while developing).
+    const at = document.activeElement;
+    if (at instanceof HTMLElement && !el?.contains(at)) openedBy.current = at;
+    const opener = openedBy.current;
+    if (el && !el.contains(document.activeElement)) (el.querySelector<HTMLElement>('input:not(:disabled):not([hidden]), select:not(:disabled), textarea:not(:disabled)') ?? el).focus();
+    return () => {
+      const at = document.activeElement;
+      if ((at === null || at === document.body) && opener?.isConnected) opener.focus();
+    };
   }, []);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Escape') {
@@ -39,7 +54,7 @@ export function Dialog({ label, onClose, wide, children }: {
     }
   };
   return (
-    <div ref={box} className={wide ? 'scrim wide' : 'scrim'} role="dialog" aria-modal="true" aria-label={label} onKeyDown={onKeyDown}>
+    <div ref={box} className={wide ? 'scrim wide' : 'scrim'} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} onKeyDown={onKeyDown}>
       {children}
     </div>
   );

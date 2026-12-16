@@ -362,6 +362,7 @@ th[aria-sort] { color: var(--ink); }
 .scrim .aside-foot > p { flex: 1 1 100%; margin: 0; }
 .scrim .aside-foot button { height: var(--ctl); min-width: 96px; }
 .scrim .form { flex: none; }
+.scrim:focus { outline: none; }
 @media (min-width: 761px) {
   .scrim.wide .form.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 20px; align-items: start; }
   .scrim.wide .form.cols > * { grid-column: 1; }
