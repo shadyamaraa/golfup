@@ -583,6 +583,10 @@ const mn = {
   // Score entry (09). Words V1's scorer also has keep V1's key and text.
   holeN: '{n}-р нүх',
   cmTitle: 'Нүхний зураг',
+  // The map in its frame inside the app (src/score/hole-map-frame): the app's own words.
+  cmFailed: 'Зураг нээгдсэнгүй. Холболтоо шалгаад дахин оролдоно уу.',
+  cmStopped: 'Зураг зогслоо. Дахин оролдоно уу.',
+  cmInBrowser: 'Хөтчөөр нээх',
   prevHole: 'Өмнөх нүх',
   nextHole: 'Дараагийн нүх',
   strokeLess: 'Нэг цохилт хасах',
@@ -1640,6 +1644,9 @@ const en: Dict = {
   scHcpWhere: 'An HCP is entered on the score entry page.',
   holeN: 'Hole {n}',
   cmTitle: 'Hole map',
+  cmFailed: 'The map did not open. Check your connection and try again.',
+  cmStopped: 'The map stopped. Try again.',
+  cmInBrowser: 'Open in the browser',
   prevHole: 'Previous hole',
   nextHole: 'Next hole',
   strokeLess: 'One stroke fewer',

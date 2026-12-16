@@ -3,7 +3,8 @@
 // The map is not part of either app: it is built from Mt. Bogd's drone survey
 // in its own repository and served from its own site (docs/course-map.md).
 // V1 opens it in a frame over its scorer (src/course-map.js), the V2 mobile
-// app in the phone's in-app browser; both ask this file where.
+// app in a frame of its own inside the app
+// (apps/mobile/src/score/hole-map-frame); both ask this file where.
 
 import { resolveCourse, physicalHole } from './courses.js';
 

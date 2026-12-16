@@ -1,5 +1,46 @@
 # CHANGELOG_AI.md
 
+## 2026-12-16 (V2 app: the hole's map opens in a frame inside the app)
+
+- **`apps/mobile`: «2D» and «3D» open the hole's map inside the app**, on a
+  game's score entry (09), a tournament's (10) and a match's (11): a frame
+  in the screen's one overlay — a navy bar («НҮХНИЙ ЗУРАГ», «Хөтчөөр нээх»,
+  «Хаах») over the map's own page (`course.ubgolf.club`). Before, the
+  address opened in the phone's in-app browser; that is still one press
+  away. New: `src/score/hole-map-frame.tsx` (the frame),
+  `src/score/hole-map-page.tsx` (the page on a phone: a web view) and
+  `hole-map-page.web.tsx` (in a browser: the browser's own frame, as V1
+  has it), `src/score/hole-map-model.ts` (the rules) with
+  `test/hole-map.test.ts`. `src/score/hole-map.tsx` hands the address to
+  the screen, and the three screens open the frame. Words: `cmFailed`,
+  `cmStopped`, `cmInBrowser`, in both languages.
+- **A new package: `react-native-webview` 14.0.1** (the version Expo SDK 58
+  names; it is in Expo Go), added with `npx expo install`.
+- **The frame is the map's alone.** Only the map's own site loads in it; a
+  link that leaves the map opens in the in-app browser (an https page;
+  anything else nowhere); a page of another site found in the frame takes
+  the map down. A map that did not open, or stopped, says so with «Дахин
+  оролдох»; one that the phone ended while the app was out of sight starts
+  again by itself.
+- **The app asks for the phone's position now** — the map draws the player
+  and the distances with it; the in-app browser asked before. On Android
+  the app asks before the map is started (the exact and the approximate
+  position in one question); an iPhone asks when the map first wants it.
+  `apps/mobile/app.json` declares it for a build of the app's own: the two
+  Android permissions and `NSLocationWhenInUseUsageDescription`. The
+  stores' forms will have to say so.
+- `packages/core/src/course-map.js`: its head comment says where the V2 app
+  opens the map now. No code changes there, and nothing of V1's.
+- Docs: `apps/mobile/README.md` («The hole's map in a frame»; and the two
+  lists that still said the map was not on a tournament's and a match's
+  score entry, where it has been since 2026-12-14), `docs/course-map.md`,
+  `PROJECT_NOTES.md`, `TASKS.md`.
+- Not tried on a phone, and the real map was not opened: the frame was
+  driven in a browser with the map's site answered by a stand-in page, and
+  the phone's page file over a web view that loads nothing, told what a
+  phone's web view says. `apps/mobile/README.md` lists what is still to be
+  seen on a phone.
+
 ## 2026-12-16 (V2 console: «Гишүүд, эрх», a member's role and status changed)
 
 - **`apps/admin`: «Гишүүд, эрх» changes a member's role and status**
