@@ -185,3 +185,14 @@ table.staff td.strong .badge { margin-left: 8px; }
 .choices { display: flex; flex-direction: column; }
 .choices .pick { min-height: 48px; }
 td.act .ask { display: inline-flex; gap: 6px; }
+
+/* «Pin»: one hand, outdoors — large targets */
+.card.pins { display: flex; flex-direction: column; gap: 12px; max-width: 560px; }
+.card.pins .head { align-items: center; }
+.pins .holes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.pins .hole { height: 44px; padding: 0; background: var(--white); color: var(--ink); border: 1px solid var(--line-strong); font-variant-numeric: tabular-nums; }
+.pins .hole.set { background: #E3F1E8; border-color: #1B5E37; color: #1B5E37; font-weight: 700; }
+.pins .hole[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 1px; }
+.pins .big { height: 56px; font-size: 17px; }
+.pins .gps { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); }
+.pins p.strong { margin: 0; overflow-wrap: anywhere; }

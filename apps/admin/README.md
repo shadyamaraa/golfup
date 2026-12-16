@@ -177,6 +177,30 @@ master.
 - Not yet: the clubhouse's own role and pages; the organiser told of an
   assignment.
 
+## The day's pins (2026-12-16)
+
+**«Pin (нүхний байрлал)»** (`#/pins`), for an admin: the day's hole
+locations, taken where the hole is. Stand at the hole with a phone, pick
+the hole, press «Энд pin тавих». The page asks the phone for its most exact
+position (`enableHighAccuracy`, never a kept one), averages the fixes that
+arrive in ten seconds by their accuracy and stores the result at once.
+Nothing is refused for being coarse or far from the green (the owner's
+decision): what was stored is shown with its accuracy, so a poor one is
+seen and taken again. Only fixes that arrive after the press count; with
+none in the ten seconds nothing is stored.
+
+This page WRITES `coursePins/{course}/{day}/{hole}` =
+`{ lat, lon, at, by, acc?, n? }` (`src/model/pins.ts`,
+`src/data/pins.ts`). Anyone may read the node, because the map has no
+sign-in; an admin alone may write it, one hole at a time
+(`database.rules.json`). The map reads today's pins (Ulaanbaatar's day)
+each time it opens and draws the flag and a «Pin» distance there. A pin put
+for another day is kept for that day and is not shown on the map. «Арилгах»
+takes two presses.
+
+`course` is the course's key in `packages/core/src/courses.js`; only a
+course with a map has pins (`PIN_COURSES`: `sky`).
+
 ## Where it is served
 
 `https://admin.ubgolf.club`: a Hosting site of its own in the same Firebase
