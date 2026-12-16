@@ -1,5 +1,63 @@
 # CHANGELOG_AI.md
 
+## 2026-12-16 (V2 console: «Гишүүд, эрх», a member's role and status changed)
+
+- **`apps/admin`: «Гишүүд, эрх» changes a member's role and status**
+  (`#/members`, an admin's). «Солих» in a member's row opens their panel
+  beside the list: the two words of V1's admin member form (`user`,
+  `marshal`, `admin`; `active`, `hold`), each with its choices, the one the
+  member reads as marked. A choice asks first, with what the word means
+  for the member, and «Тийм, солих» stores it. **The page writes now**:
+  `users/{id}/role` and `users/{id}/status`, one word at its own place. A
+  role opens or shuts the console and V1's admin page to a member, and a
+  member on hold cannot sign in. `src/model/members.ts` (the words, what a
+  choice comes to, a word left by itself), `src/data/members.ts`
+  (`changeMember`), `src/pages/members.tsx` (the panel); the words (`mb…`)
+  and the styles are additions.
+- A word is stored only where it is still what the panel showed when the
+  choice was made; where another admin changed it meanwhile nothing is
+  stored, the panel says so and shows what stands there now. V1's form
+  saves the other fields of its form with a role or a status; the console
+  writes the one word. Nobody changes their own role or status here. The
+  list is live, and the page's own change shows once the server has it:
+  `src/data/change.ts` and `src/data/transact.ts` take the SDK's
+  transaction options now (the other pages ask as before). A member
+  deleted meanwhile is said to be gone, and a word that would be left
+  standing by itself is taken out again. With no connection the page does
+  as «Мэдээ» does.
+- Nothing under `src/`, `packages/`, `functions/` or the database rules
+  changes: V1's form is as it was, and the rest of a member's record, and
+  deleting a member, stay there.
+- Checked on made-up members only, never the real ones:
+  - the console's 219 unit tests (9 new in `test/members.test.ts`: the
+    words and their order against V1's form and the rules, what a choice
+    comes to, a change that goes in only where the word still stands, a
+    word left by itself), type check and build;
+  - the page clicked through on stand-in data in a browser (36 tests, 335
+    checks: every answer a change can get, another admin's change
+    meanwhile, a member deleted before, during and after a change, the
+    panel closed meanwhile, the keyboard alone, one's own record, words
+    that are not the pages' own, six widths, English, five thousand
+    members);
+  - beside V1's own lines, cut out of `src/app.js` and `src/store.js` as
+    they stand and run in a browser on 20,000 made-up records: both read a
+    member alike, and where both store, they store the same word;
+  - the real data module on the database emulator under the repository's
+    rules (56 checks: an admin's word stored and the record around it as
+    it was; a marshal, a member and nobody signed in refused; another
+    admin's change meanwhile, from another console, from V1's store and
+    from outside; a member deleted; a held, a lost and a cut-off request;
+    two consoles at once);
+  - planted faults, each built and run: 23 in the model (21 caught by the
+    unit tests; the other 2 change nothing for any record the database
+    can hold), 63 in the page (all caught on the stand-ins; 8 of them
+    only after the run got four tests and four checks more), 14 in the
+    data modules (all caught on the emulator);
+  - every other page of the console and its panels before and after, at
+    seven widths (322 pairs): no element's place, words or styles
+    differ. Where two pictures differ by a few pixels, two takes of one
+    build differ the same way.
+
 ## 2026-12-16 (V2 console: «Цаг захиалга», a game seen in the panel; a booked tee time kept when the page is left)
 
 - **`apps/admin`: «Харах»** on a game of «Цаг захиалга» (in place of the

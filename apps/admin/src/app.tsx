@@ -56,7 +56,7 @@ export function App() {
   const route = routeOf(hash, role, caddie);
   return (
     <Shell member={session.member} role={role} caddie={caddie} route={route} onLang={switchLang}>
-      {route === 'members' ? <MembersPage />
+      {route === 'members' ? <MembersPage member={session.member} />
         : route === 'staff' ? <StaffPage member={session.member} />
         : route === 'stats' ? <StatsPage />
         : route === 'schedule' ? <SchedulePage />

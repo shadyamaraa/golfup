@@ -310,3 +310,17 @@ ul.gv-list { padding-left: 0; list-style: none; }
 .gv-booking { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .gv-booking .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
 .gv-site { margin: 0; }
+
+/* «Гишүүд, эрх»: the signed-in admin marked in the list, «Солих» kept in view however the list is scrolled sideways, and a member's panel with the question a change asks first. */
+table.members td.strong .badge { margin-left: 8px; }
+table.members th:last-child, table.members td.act { position: sticky; right: 0; background: var(--white); box-shadow: -10px 0 8px -8px rgba(11, 31, 51, .18); }
+table.members tr.on td.act { background: #FFF7E3; }
+.title:focus-visible, .aside.member h2:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.aside.member .picked .two { overflow-wrap: anywhere; }
+.aside.member .pills button { height: 44px; }
+.aside.member .question { gap: 8px; overflow-wrap: anywhere; }
+.aside.member .ask { display: flex; flex-wrap: wrap; gap: 8px; }
+.aside.member .question .quiet:empty { margin-top: -8px; }
+.aside.member .field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.lead .said { margin: 4px 0 0; }
+.lead .said:empty { margin: 0; }
