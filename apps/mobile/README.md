@@ -19,15 +19,15 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, `welcome` (the screen a phone shows once, after the sign-in and before the tabs), the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), and `join-program/[coach]/[id]` (the step that asks to join a program). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and over it their notices, their own page (`profile`) and the form for their own details (`settings`). And so is «Бусад» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`) and a program's (`coaching/p/[coach]/[id]`), the members' list (`members`) and the ranking (`ranking`) |
-| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»), and so is a game (`game-read.ts`, with tests; see «How a game is read»), and the member's notices (`notifications.ts`; see «How the notices are read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again and the one that has it look a number up, is in `ghin.ts`, and the member's own record read afresh in `members.ts`; what the form for a member's own details reads and sends — both halves of their record, everybody's public record at a save that changes a username, the one write of the changed places, and the server setting the member's password — is `settings.ts`; and the member the session holds is read, kept as the phone's identity changes and read again when a screen asks by `session-watch.ts`, apart from React and from Firebase, with tests, which `session.ts` and `use-session.tsx` hand to the screens; and the phone's own mark that the welcome was shown is read and kept by `welcome.ts` |
+| `src/app/` | Routes only (Expo Router): `sign-in`, `welcome` (the screen a phone shows once, after the sign-in and before the tabs), the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), `join-program/[coach]/[id]` (the step that asks to join a program), and `open-times` (the step a coach opens times with). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and over it their notices, their own page (`profile`) and the form for their own details (`settings`). And so is «Бусад» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`), a program's (`coaching/p/[coach]/[id]`), a coach's own desk (`coaching/desk`) and the form for their own words (`coaching/words`), the members' list (`members`) and the ranking (`ranking`) |
+| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»), and so is a game (`game-read.ts`, with tests; see «How a game is read»), and the member's notices (`notifications.ts`; see «How the notices are read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; what a coach reads of their own besides — the bookings of their times, the requests to move a lesson that wait on them, and who asked to join each of their programs — is in `coaching.ts` too, what a coach changes on their own desk — times opened, a time taken back, a lesson cancelled, a request to move one granted or turned down, their own words saved, a program shown, hidden or removed, and a request to join one taken off — is `desk-changes.ts`, and what a phone keeps of the day its coach opened last `coach-form.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, the numbers of the members a coach's own desk names, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again and the one that has it look a number up, is in `ghin.ts`, and the member's own record read afresh in `members.ts`; what the form for a member's own details reads and sends — both halves of their record, everybody's public record at a save that changes a username, the one write of the changed places, and the server setting the member's password — is `settings.ts`; and the member the session holds is read, kept as the phone's identity changes and read again when a screen asks by `session-watch.ts`, apart from React and from Firebase, with tests, which `session.ts` and `use-session.tsx` hand to the screens; and the phone's own mark that the welcome was shown is read and kept by `welcome.ts` |
 | `src/home/` | The home screen's rules, as plain functions with tests; the tournaments it shows as rows (`home-tournaments.ts`, with tests) and their bands (`home-tournaments-view.tsx`) |
 | `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); the results as a picture to share — what stands on it (`results-picture-model.ts`, with tests), the picture itself (`results-picture.tsx`), the phone making an image of it and handing it to the share sheet, with a browser's twin that makes none (`results-picture-run.ts`, `results-picture-run.web.ts`), and the panel that shows it (`use-picture.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets, and the six other formats' reading of the strokes under the rows with what its two presses write and a flight's teams of one ball (`format-model.ts`, with tests) and the tile and sheet that draw it (`format-panels.tsx`); a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`); and the hole's map in a frame inside the app, for all three — the row that opens it (`hole-map.tsx`), the frame (`hole-map-frame.tsx`), the map's page on a phone and in a browser (`hole-map-page.tsx`, `hole-map-page.web.tsx`), and the frame's rules (`hole-map-model.ts`, with tests) |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/edit/` | Editing a game and deleting it: the draft the three steps edit, which of its fields the organiser changed, what the save will change and what a delete takes with it (`edit-model.ts`, with tests), and the steps, drawn with the wizard's parts |
 | `src/club/` | The club hub's rules (`club-model.ts`, with tests): the member's food order that is on its way, and the news; the member's orders and an order's own page — what they show (`orders-model.ts`, with tests), their screens (`orders-screen.tsx`, `order-screen.tsx`) and the parts both are drawn from (`order-parts.tsx`) |
-| `src/coaching/` | Coaching's first page: what it has to read and what it shows (`coaching-model.ts`, with tests), what it reads and when (`use-coaching.ts`), its screen (`coaching-screen.tsx`) and the parts it is drawn from (`coaching-parts.tsx`); a coach's own page, the step that books a time and the step that moves a lesson — what each shows (`coach-model.ts`, `book-model.ts`, `move-model.ts`, all with tests), what the three read and when (`use-coach.ts`), their screens (`coach-screen.tsx`, `book-screen.tsx`, `move-screen.tsx`), the parts they share (`coach-parts.tsx`), and the word the booking step leaves for the first page, that a lesson was just booked (`lesson-booked.ts`); a program's own page and the step that asks to join it — what each shows (`program-model.ts`, `join-program-model.ts`, both with tests), what the two read and when (`use-program.ts`), their screens (`program-screen.tsx`, `join-program-screen.tsx`), the parts they are drawn from (`program-parts.tsx`), and the word the step leaves for the page, that a request was just made (`program-joined.ts`) |
+| `src/coaching/` | Coaching's first page: what it has to read and what it shows (`coaching-model.ts`, with tests), what it reads and when (`use-coaching.ts`), its screen (`coaching-screen.tsx`) and the parts it is drawn from (`coaching-parts.tsx`); a coach's own page, the step that books a time and the step that moves a lesson — what each shows (`coach-model.ts`, `book-model.ts`, `move-model.ts`, all with tests), what the three read and when (`use-coach.ts`), their screens (`coach-screen.tsx`, `book-screen.tsx`, `move-screen.tsx`), the parts they share (`coach-parts.tsx`), and the word the booking step leaves for the first page, that a lesson was just booked (`lesson-booked.ts`); a program's own page and the step that asks to join it — what each shows (`program-model.ts`, `join-program-model.ts`, both with tests), what the two read and when (`use-program.ts`), their screens (`program-screen.tsx`, `join-program-screen.tsx`), the parts they are drawn from (`program-parts.tsx`), and the word the step leaves for the page, that a request was just made (`program-joined.ts`); and a coach's own desk, the step that opens times and the form for their own words — what each shows (`desk-model.ts`, `open-times-model.ts`, `own-words-model.ts`, all with tests), what the desk and the form read and when (`use-desk.ts`, `use-own-words.ts`), their screens (`desk-screen.tsx`, `open-times-screen.tsx`, `own-words-screen.tsx`), the parts the desk is drawn from (`desk-parts.tsx`), and the word the step leaves for the desk, what it opened (`desk-news.ts`, with a test) |
 | `src/food/` | Ordering food: what the menu and the checkout show (`food-model.ts`, with tests), the cart the two screens share (`cart-store.ts`, with tests, and `use-cart.ts`), the screens (`menu-screen.tsx`, `checkout-screen.tsx`), their parts and their sheets |
 | `src/members/` | The members' list: what the list, its tabs, a search and a member's panel show (`members-model.ts`, with tests), what it reads and when (`use-members.ts`), its screen (`members-screen.tsx`) and the parts it is drawn from (`members-parts.tsx`) |
 | `src/ranking/` | The ranking: what its page shows (`ranking-model.ts`, with tests), what it reads and when (`use-ranking.ts`), its screen (`ranking-screen.tsx`) and the parts it is drawn from (`ranking-parts.tsx`); and a season's two tabs — what they show (`season-model.ts`, with tests), the tabs (`season-views.tsx`) and their parts (`season-parts.tsx`) |
@@ -60,7 +60,8 @@ club's list of devices, how food is ordered from the restaurant, which
 food orders are a member's own and where each of them stands, what a
 member is shown of coaching and may change there, what a coach's own
 page shows and how a lesson is booked and moved, what a program's own
-page shows and how a member asks to join it and takes that back, who
+page shows and how a member asks to join it and takes that back, what
+a coach's own desk shows and what a coach changes there, who
 is listed among the club's members, in which circles, and how a member's
 index and bank details are shown, how the club's ranking is read and
 which of its rows is a member's own, what a season of the club's
@@ -69,13 +70,14 @@ reads it, how a year of an index is drawn, who a member is on their own
 page with the figures it counts, who a phone is signed in as, and what the
 form for a member's own details takes, changes and writes)
 comes from `packages/core` as `@ubgolf/core/<module>`. V1 runs on the same
-files, but for thirty-two the app alone uses so far: `qr.js`;
+files, but for thirty-three the app alone uses so far: `qr.js`;
 `game-create.js`, `game-join.js`, `game-manage.js`, `game-edit.js`,
 `booking-money.js`, `tournament-list.js`, `tournament-page.js`,
 `tournament-flights.js`, `tournament-card.js`, `tournament-match.js`,
 `tournament-results.js`, `tournament-score.js`, `match-score.js`,
 `device-access.js`, `food-order.js`, `member-orders.js`,
 `member-coaching.js`, `lesson-booking.js`, `program-joining.js`,
+`coach-desk.js`,
 `member-list.js`, `club-ranking.js`, `club-seasons.js`, `ghin-record.js`,
 `index-history.js`, `member-profile.js`, `member-session.js` and
 `member-settings.js`, which hold
@@ -216,7 +218,7 @@ a tournament is read»).
   order while it is on its way, the ways to coaching, the members and the
   ranking, the club's news, and the four services that are not offered yet.
   The hub is the app's own, and so are the menu it opens (14), the
-  member's orders (15) and coaching (16, 16b); what its other rows
+  member's orders (15) and coaching (16 to 16d); what its other rows
   lead to is still V1's page — see «The club hub» below.
 - 14, 14b · Хоолны цэс, Сагс ба төлбөр (`/menu`, `/checkout`): the
   restaurant's menu, read live — its categories, a search through every
@@ -238,7 +240,7 @@ a tournament is read»).
   from it, a request to move one taken back, and a lesson whose time the
   coach withdrew taken off the list. **Each of the three is real, and a
   cancel opens the time again and sends the coach a notice** — see
-  «Coaching» below. A coach's desk is still V1's.
+  «Coaching» below.
 - 16b · Дасгалжуулагчийн хуудас, Хичээл захиалах, Хичээлийн цаг солих
   (`/club/coaching/c/{coach}` under the «Бусад» tab, and over the tabs
   `/book-lesson/{coach}/{time}` and `/move-lesson/{coach}/{time}`): a
@@ -260,6 +262,21 @@ a tournament is read»).
   there. **A request and taking it back are each real, and each sends
   the coach a notice** — see «A program's page, joining and leaving»
   below.
+- 16d · Миний хуваарь, Цаг нээх, Миний танилцуулга (`/club/coaching/desk`
+  and `/club/coaching/words` under the «Бусад» tab, and over the tabs
+  `/open-times`): a coach's own desk, read live — their times to come day
+  by day with who booked which and what they wrote, the requests to move
+  a lesson, their programs with who asked to join each, and what the
+  members read of them — the step that opens times, for one day or for
+  the same weekdays week after week, with what a press would open read
+  back before it is made, and the form for the coach's own words, where
+  they teach and what a lesson costs. **Nine changes are real — times
+  opened, a time taken back, a lesson cancelled, a request to move one
+  granted or turned down, a program shown, hidden or removed, a request
+  to join one taken off, and the coach's words saved — and the member
+  whose lesson, request or program it was is sent a notice** — see «A
+  coach's own desk» below. Adding a program and changing one are still
+  V1's form.
 - 17 · Гишүүд (`/club/members`, under the «Бусад» tab): everyone in the
   club by name, a tab for each of the viewer's circles with how many it
   holds, a search over every member, a member's Handicap Index® for a
@@ -319,13 +336,14 @@ a stroke-play tournament's and a match's holes are entered in it, food
 is ordered from the restaurant's menu in it, the member's food orders
 are read in it, and so are coaching's first page, where a lesson is
 cancelled, a coach's own, from where a lesson is booked and moved, a
-program's, which a member asks to join there, the members' list, the
-club's ranking and a season's figures, the member's own page with
+program's, which a member asks to join there, a coach's own desk, with
+the step that opens times and the form for their own words, the members'
+list, the club's ranking and a season's figures, the member's own page with
 their handicap, and the form a member sets their own details on. The
 cards are printed by the app itself (in a browser, «Хэвлэх / PDF» opens
 V1's printable page). What a tournament's page, a
 flight's, a card's, a match's and the results still lead to outside the
-app, what coaching's first page leads on to,
+app, what a coach's own desk leads on to,
 a piece of the hub's news that has a link, and the admin console the
 Account screen leads an admin to, until each part is rebuilt:
 
@@ -337,11 +355,16 @@ Account screen leads an admin to, until each part is rebuilt:
 | A card in a tournament: the link a shared card carries | `#/spcard/{id}/{player}`, for whoever opens it |
 | A tournament's results: «Вебээр нээх», «Хэвлэх / PDF» in a browser only (on a phone the app prints them), and the link shared results carry — in words, or as the QR code on the shared picture | `#/tnresult/{id}`, for whoever opens it |
 | A tournament's page: a partner's plaque | the partner's own address |
-| Дасгалжуулагч, a coach's page of their own and a program of their own: «Миний хуваарь» (a coach) | `#/coaching/me` |
-| A program of the coach's own: «Засах» | `#/coaching/edit/{program}` |
+| A coach's own desk: «Сургалт нэмэх» | `#/coaching/new` |
+| A coach's own desk and a program of the coach's own: «Засах» | `#/coaching/edit/{program}` |
 | Клуб: a piece of news with a link | the link itself |
-| Мэдэгдэл: a lesson's notice or a program's that names a page under coaching's first | that page (`#/coaching/me`) |
+| Мэдэгдэл: a notice that names a page under coaching's first other than a coach's desk — none that V1 or the app sends | that page |
 | Account: «Удирдлага» (admins) | `#/admin`, in the phone's own browser |
+
+«Миний хуваарь» — on coaching's first page, on a coach's page of their
+own and on a program of their own — was in this table until 2026-12-16
+too, with the notices that name the desk: a coach's own desk is the
+app's now — «A coach's own desk», below.
 
 «2D» and «3D» on score entry were in this table until 2026-12-16: the hole
 on the course's map (`course.ubgolf.club`, a site of its own, not V1's)
@@ -2284,8 +2307,10 @@ From the top:
   whatever day it came — and opens what it is about: the game's page or
   the tournament's, in the app (a match's result opens the tournament's
   Match Center); for a lesson's notice or a program's, coaching's first
-  page in the app (16) where the notice names that page, and V1's page
-  where it names one under it. A cancelled game's row leads nowhere.
+  page in the app (16) where the notice names that page, a coach's own
+  desk in the app (16d) where it names that, and V1's page where it
+  names any other under coaching's first. A cancelled game's row leads
+  nowhere.
   Read, a row stays where it is and says what it said.
 - **«Бүгдийг уншсан»** marks everything on the screen read.
 - **The line at the foot** says when a notice goes by itself.
@@ -2359,8 +2384,8 @@ Where it parts from the design (02), and from V1:
 - **Back from a game or a tournament opened from a notice** leads to the
   «Тоглох» tab's list, as it does from the home screen: their pages live in
   «Тоглох». The notices are still open under the Account tab. Coaching
-  opened from a notice leads back to the club hub the same way: it lives
-  in «Бусад».
+  and a coach's desk opened from a notice lead back to the club hub the
+  same way: they live in «Бусад».
 
 ## Joining a game and leaving it (04, 04b)
 
@@ -4336,7 +4361,8 @@ From the top:
   card on top. It is live while the hub is looked at: served, it turns
   plain by itself.
 - **«Дасгалжуулагч»**: coaching's first page, in the app (16), from
-  which a coach's own page opens (16b).
+  which a coach's own page opens (16b), a program's (16c) and, for a
+  coach, their own desk (16d).
 - **«Гишүүд»**: the members' list, in the app (17).
 - **«Чансаа ба статистик»**: the ranking, in the app (18), with a season's
   eagles and birdies and its figures on its two other tabs (18b).
@@ -5022,7 +5048,7 @@ and the step that moves a lesson to another time, are the second, and the
 app's too (see «A coach's page, booking a lesson and moving one» below);
 a program's own page, with asking to join it and taking that back, is the
 third (see «A program's page, joining and leaving»). A coach's own desk
-is still V1's, opened over the app.
+came after the three, and is the app's too (see «A coach's own desk»).
 
 **Three things on it are real.** There is no test system behind the app.
 A lesson cancelled here is cancelled: its booking is gone from the
@@ -5091,7 +5117,7 @@ a row is not drawn one way and a moment later another.
 From the top:
 
 - **«Миний хуваарь»**, for a member who is a coach taking bookings: the
-  way to their own desk, which is V1's page.
+  way to their own desk (16d).
 - **«Миний хичээлүүд»**: the lessons to come, the soonest first. A lesson
   names its coach as the app's lists name a member («Н. Баярсайхан», with
   «НБ» in the square before it), says how long it is and what it costs
@@ -5115,10 +5141,9 @@ From the top:
   бүртгэгдээгүй байна».
 
 A part with nothing in it is not drawn, but for the coaches', as on V1's
-page. A coach's row opens that coach's own page (16b), and a program's
-row the program's (16c), both in the app. «Миний хуваарь» opens V1's page
-in the in-app browser, and a screen reader is told so («Хөтөч дээр
-нээгдэнэ»).
+page. A coach's row opens that coach's own page (16b), a program's row
+the program's (16c) and «Миний хуваарь» the coach's own desk (16d), all
+in the app.
 
 Coaching that cannot be read says so («Дасгалжуулагчийн мэдээлэл
 уншигдсангүй. Холболтоо шалгаад дахин оролдоно уу.») with «Дахин
@@ -5286,8 +5311,9 @@ And the screen's own:
 - **The title stands alone.** V1's page has a line under it.
 - **Back leads to the hub**; V1's to its services page.
 - **A notice that names coaching's first page opens this screen**
-  (`#/coaching`, to the letter). One that names a page under it — a
-  coach's desk — still opens V1's.
+  (`#/coaching`, to the letter). One that names a coach's desk
+  (`#/coaching/me`) opens the desk (16d), and one that names any other
+  page under it still opens V1's.
 
 Kept from V1 as it is: «Цаг солих» is offered while a lesson stands,
 also when it is too late to cancel it; a coach with no member's record is
@@ -5388,7 +5414,8 @@ opens, and `/move-lesson/{coach}/{time}`, which «Цаг солих» on a lesso
 opens. Until this step each was V1's page, opened over the app. It is the
 second of coaching's three steps. A program's page, with joining a
 program and leaving it, is the third, and the app's too (see «A program's
-page, joining and leaving» below); a coach's own desk is still V1's.
+page, joining and leaving» below), and so is a coach's own desk, which
+came after the three (see «A coach's own desk»).
 
 **Three presses are real.** There is no test system behind the app.
 «Захиалах» books the time: it is the member's in the database V1 uses, no
@@ -5468,7 +5495,7 @@ From the top:
   they wrote it; several empty lines together are drawn as one. A coach
   who says nothing has no such part.
 - **«Миний хуваарь»**, on a coach's page of their own alone: the way to
-  their desk, which is V1's page.
+  their desk (16d).
 - **«Сургалтууд»**: the coach's published programs, the newest first, in
   the first page's rows. A row opens the program's own page (16c). With no
   program the part is not drawn.
@@ -5647,7 +5674,8 @@ write that is made whole or not at all:
   хичээл» after it), which opens V1's coaching page — in the app,
   coaching's first page; and «Хичээлийн цаг солигдлоо» and «Цаг солих
   хүсэлт» («Тэмүүлэн Бат: 5-р сарын 18 · Даваа 10:00 → 5-р сарын 16 ·
-  Бямба 10:00»), which open the coach's desk, V1's page. A notice is
+  Бямба 10:00»), which open the coach's desk — the app's own since 16d.
+  A notice is
   started and not waited for, and one that cannot be written undoes
   nothing, as in V1.
 
@@ -5826,8 +5854,8 @@ coaching's first page and on a coach's page opens it. And a step over the
 whole phone, with no bottom bar: `/join-program/{coach}/{program}`, which
 «Бүртгүүлэх» on the page opens. Until this step both were V1's page and
 its dialog, opened over the app. It is the third of coaching's three
-steps: what is still V1's is a coach's own desk, with the form that makes
-a program and changes it.
+steps for a member. A coach's own desk came after them (16d, below);
+what is still V1's is the form that makes a program and changes it.
 
 **Two presses are real.** There is no test system behind the app.
 «Бүртгүүлэх» on the step asks to join: the request is kept for the coach
@@ -5923,8 +5951,9 @@ nothing is asked about it.
   хүртэл хүн хамт суралцана.» Then «Төлбөрийг дасгалжуулагчид шууд төлнө
   — аппаар төлөхгүй.», and **«Бүртгүүлэх»** where the member can ask.
 - **For the program's own coach**: «Энэ бол таны сургалт.», and two rows
-  that open V1's pages in the in-app browser — «Засах», V1's form for the
-  program, and «Миний хуваарь», V1's desk. Nobody asks to join their own.
+  — «Засах», which opens V1's form for the program in the in-app browser,
+  and «Миний хуваарь», the coach's own desk (16d). Nobody asks to join
+  their own.
 
 The page is live while it is looked at: a program published or hidden,
 its name, words and prices changed, its coach switched on or off, and a
@@ -6024,7 +6053,8 @@ whole or not at all:
   the member's app speaks, each naming the member by their whole name:
   «Сургалтад бүртгүүллээ» («Тэмүүлэн Бат · Анхан шатны багц сургалт · 10
   хичээл») and «Сургалтын бүртгэлээ цуцаллаа» («Тэмүүлэн Бат · Анхан
-  шатны багц сургалт»). Both open the coach's desk, V1's page. A notice
+  шатны багц сургалт»). Both open the coach's desk — the app's own since
+  16d. A notice
   is started and not waited for, and one that cannot be written undoes
   nothing, as in V1.
 
@@ -6225,6 +6255,600 @@ buttons one over the other — on a narrow phone, and with the phone's type
 set larger; «Залгах» starting a call; a real request made and taken back,
 with the coach told first; and a slow and a lost connection as they really
 are.
+
+## A coach's own desk (16d)
+
+Three screens. The desk, under the «Бусад» tab with the bottom bar, at
+`/club/coaching/desk`: «Миний хуваарь» on coaching's first page, on a
+coach's page of their own and on a program of their own opens it, and so
+does a notice that names the desk. The form for what a coach says of
+themselves, under the tab too, at `/club/coaching/words`: «Засах» under
+«Миний танилцуулга» on the desk opens it. And a step over the whole
+phone, with no bottom bar: `/open-times`, which «Цаг нээх» on the desk
+opens. Until this step the three were one page of V1's, opened over the
+app. What is still V1's is the form that makes a program and changes
+one: «Сургалт нэмэх» and «Засах» on the desk, and «Засах» on a program's
+page, open it over the app.
+
+**Nine changes are real.** There is no test system behind the app. «Цаг
+нээх» on the step opens times, and each can be booked by any member from
+that moment on. On the desk, the ✕ of a time nobody has booked takes it
+back; «Цуцлах» cancels a lesson — its booking is gone from the database
+V1 uses, it is off the member's own list, and the time is open again;
+«Зөвшөөрөх» moves a lesson to the moment its member asked for, and
+«Татгалзах» removes the request; «Нуух» and «Нийтлэх» hide a program
+from the members and show it to them; «Устгах» removes a program with
+its poster and every request to join it, and none of that comes back;
+and the ✕ of a request takes a member off a program. «Хадгалах» on the
+form writes what every member reads on the coach's page from then on.
+After a cancel, an answer to a request, a program removed and a request
+taken off, each member it touches is sent a notice their phone shows.
+The screens were tried with the data layer replaced, and the changes as
+they are written against a local emulator that holds the database's own
+rules and nothing real — never against a coach's own times, lessons or
+programs.
+
+The rules are those of V1's desk (`src/coaching-page.js`: `renderDesk`;
+`src/coaching-program-page.js`: `deskProgramsHTML`, `wireDeskPrograms`),
+of the writes in V1's store that it calls and of the notice a member is
+sent (`src/app.js`: `coachNotify`), written out once in
+`packages/core/src/coach-desk.js`, apart from any screen, over the
+arithmetic and the writes V1 runs too (`coaching.js`,
+`coaching-programs.js`) and beside the first page's rule
+(`member-coaching.js`). V1's page is not rewired to it.
+`scripts/test-coach-desk.mjs` keeps V1's own lines as they stood on
+2026-12-16 and holds the shared file to them; its first test reads V1's
+files and fails when one of those lines is no longer there:
+
+- **Who has a desk**: a member who is a coach taking bookings. Anyone
+  else is told «Та дасгалжуулагчаар бүртгэгдээгүй байна. Админд хандана
+  уу.»
+- **What the desk lists**: every time of the coach's still to come, day
+  by day; of a time that says it is booked, who booked it, what they
+  wrote and the request to move it — where the member who asks is the
+  member who booked; how many lessons are to come and how many requests
+  wait; the coach's programs, hidden ones too — those the members see
+  first, and of those the newest — each with who asked to join it, the
+  last to ask first; and what the coach says of themselves.
+- **What a day's shape opens**: the times from the day's first hour to
+  its last, each as long as a lesson is with the rest after it, and none
+  across lunch; for a day repeated, on the weekdays marked, from the day
+  chosen on, for as many weeks. A time that has begun, or lies across
+  one the coach already has, is left out and counted. And what is wrong
+  with a shape: no weekday for a day that is repeated, a day or an hour
+  that is none, a day shorter than one lesson, lunch half given or
+  ending before it begins, more times than are opened in one go, and a
+  shape every time of which is left out.
+- **Each change**: what it is checked against before it is sent, **what
+  it writes**, place by place, and **the notice a member is sent** after
+  it.
+
+What each screen shows is worked out in `src/coaching/desk-model.ts`,
+`open-times-model.ts` and `own-words-model.ts`, each with tests.
+
+What is read, each where V1 keeps it (`src/data/coaching.ts`,
+`src/data/members.ts`), and only while the screen is looked at:
+
+| What | Where | Read by |
+|---|---|---|
+| The member's own record among the coaches, live | `coaches/{member}` | all three |
+| Their times, from an hour back on, live | `coachSlots/{member}` | the desk, the step |
+| The bookings of those times, live | `coachBookings/{member}` | the desk |
+| The requests to move a lesson that wait on them, live | `coachChanges/{member}` | the desk |
+| Their programs, live | `coachPrograms/{member}` | the desk |
+| Who asked to join each, live | `coachEnrollments/{member}` | the desk |
+| The public record of every member a row names, once each time the rows come to name other members | `users/{id}` | the desk |
+| The number of each of them, then too | `userPrivate/{id}/phone` | the desk |
+| The member's own public record, once | `users/{member}` | the step |
+| What the phone kept of the day it opened last | the phone's own storage | the step |
+
+And the database's clock (`src/data/clock.ts`), by which a time is told
+to have begun, a time is made, a lesson moved and the coach's words
+saved: nothing is drawn of the desk or of the step, and no change of
+theirs can be asked for, before the app has heard from it. (The form
+does not wait for it: the one moment it stamps, a save's, is the phone's
+own until the clock has been heard from.)
+Of the coach's own times none is left out, however many there are: a
+time is opened, and a lesson moved, only where every time in its way is
+known. The desk waits for the six places it is drawn from, and then for
+the record and the number of every member it names, so that a row is not
+drawn one way and a moment later another. A member's record that cannot
+be read fails the desk — a lesson is not listed with nobody to name; a
+number that cannot be read is none, and its row stands without.
+
+### The desk
+
+«Миний хуваарь». From the top:
+
+- **What the last change came to**, once one is made: «Цуцлагдлаа»,
+  «Цаг солигдлоо», «Хүсэлт татгалзагдлаа», «Устгагдлаа», «Хасагдлаа», or
+  what the step opened («12 цаг нээгдлээ. 3 нь өнгөрсөн эсвэл давхцсан
+  тул орхигдлоо.») — until the next change, or until the desk is left. A
+  time taken back and a program shown or hidden say nothing here: the
+  desk shows them by itself.
+- **How many lessons are to come**, and how many requests wait («Ирэх
+  хичээл: 5 · Цаг солих хүсэлт: 1»), and **«Цаг нээх»**, the way to the
+  step.
+- **«Миний цагууд»**: the coach's times still to come, day by day
+  («Өнөөдөр · Баасан», «Маргааш · Бямба», and from then on the day said
+  whole: «5-р сарын 18 · Даваа»), each by its hour on the phone's own
+  clock. **A time nobody has booked** is one line — its hour, how long it
+  is, what it costs and that it is open («10:00», «60 мин · 80,000₮ ·
+  сул») — with the ✕ that takes it back at its end. **A lesson** is its
+  hour and, beside it, who booked it by their whole name, how long it is
+  and what it costs, and what they wrote for the coach; under those
+  their number («Залгах: 88110001», which opens the phone's own dialler;
+  the app calls nobody) and «Цуцлах»; and, where the member asked to
+  move the lesson, the request on yellow — «Цаг солих хүсэлт», the
+  moment asked for said whole («5-р сарын 19 · Мягмар 14:00»), what they
+  wrote with it, «Зөвшөөрөх» and «Татгалзах». With no time to come:
+  «Нээсэн цаг алга. Дээрээс цагаа нээнэ үү.»
+- **«Миний сургалтууд»**: «Сургалт нэмэх», which opens V1's form in the
+  in-app browser; then each program — its small picture, its title,
+  «Нийтлэгдсэн» or «Нуусан» and how many asked to join it («3 хүн
+  бүртгүүлсэн»), a row that opens the program's own page (16c) — with
+  «Засах» (V1's form), «Нуух» or «Нийтлэх», and «Устгах» under it; and
+  under those everybody who asked to join: their whole name, the price
+  they asked for and the day they asked («10 хичээл · 1,200,000₮ · 5-р
+  сарын 14»), what they wrote, their number, and the ✕ that takes the
+  request off. With no program: «Сургалт, багцаа зурагт хуудастай нь
+  оруулж гишүүдэд санал болгоно.»
+- **«Миний танилцуулга»**: what the members read of the coach — their
+  own words, line by line as they wrote them («Танилцуулга бичээгүй
+  байна.» for none), where they teach, and what a lesson costs («30 мин
+  50,000₮ · 60 мин 80,000₮», or «Хичээлийн үнэ оруулаагүй байна.») — and
+  «Засах», the way to the form.
+
+The desk is live while it is looked at: a time booked by a member, a
+lesson cancelled or moved by one, a request made or taken back, a member
+asking to join a program or leaving it, and a program added or changed
+on V1's form, each show by themselves; and a time leaves the desk the
+minute it begins. A member who is switched off as a coach while they
+look is told that they are not registered as one. A desk that cannot be
+read says so («Дасгалжуулагчийн мэдээлэл уншигдсангүй. Холболтоо шалгаад
+дахин оролдоно уу.») with «Дахин оролдох»; a read that takes long says
+that the network is slow. Back leads to where the desk was opened from;
+where it was opened by its address alone, or by a notice, to the hub,
+which the «Бусад» tab then has under it.
+
+A screen reader is told an open time as one line with its day («Маргааш
+· Бямба, 10:00, 60 мин · 80,000₮ · сул»), and its ✕ by what it takes
+back («Цагийг хаах: Маргааш · Бямба, 10:00»); a lesson as one line — the
+day, the hour, who, how long and what they wrote — and its request as
+another; a program as its title, whether the members see it and how many
+asked; and the ✕ of a request by whose it is («Бүртгэлээс хасах:
+Тэмүүлэн Бат»). «Сургалт нэмэх» and a program's «Засах» say that they
+open in the browser («Хөтөч дээр нээгдэнэ»). A button whose change is on
+its way says so («Цуцалж байна…»), and what a change came to is read out
+when it is said.
+
+### The changes on the desk
+
+Each is V1's write, place by place (`slotWrites`, `cancelWrites`,
+`approveChangeWrites`, `dropChangeWrites` in
+`packages/core/src/coaching.js`; `publishWrites`, `removeProgramWrites`,
+`unenrollWrites` in `coaching-programs.js`), sent as one write that is
+made whole or not at all:
+
+| Pressed | Written | Who is told |
+|---|---|---|
+| The ✕ of a time nobody has booked | The time is removed (`coachSlots/{coach}/{time}`) | Nobody |
+| «Цуцлах» on a lesson, and «Захиалгыг цуцлах» to the question | The booking (`coachBookings/{coach}/{time}`), the lesson on the member's own list (`playerLessons/{member}/{coach}_{time}`) and any request to move it (`coachChanges/{coach}/{time}`) are removed, and the time says that it is open again. A lesson with no booking to be found is only opened again | The member: «Хичээл цуцлагдлаа» |
+| «Зөвшөөрөх» on a request | The lesson leaves its time, which opens again — or goes, where the lesson would still lie across it — and takes the moment asked for: the open time that is there, or a new one of the old one's length and price. The request is removed, and so is every open time the lesson would now lie across | The member: «Хичээлийн цаг солигдлоо» |
+| «Татгалзах» on a request | The request is removed; the lesson stays where it is | The member: «Цаг солих хүсэлт татгалзагдлаа» |
+| «Нуух», «Нийтлэх» on a program | Whether the members see it, and the moment (`coachPrograms/{coach}/{program}`). Nothing, where it stands as the press asks already | Nobody |
+| «Устгах» on a program, and «Устгах» to the question | The program, its poster (`coachPosters/{coach}/{program}`) and every request to join it (`coachEnrollments/{coach}/{program}/{member}`), each with the program on that member's own list (`playerPrograms/{member}/{coach}_{program}`) | Every member whose request went with it: «Сургалт хаагдлаа» |
+| The ✕ of a request to join, and «Бүртгэлээс хасах» to the question | The request, and the program on the member's own list | The member: «Сургалтын бүртгэл хасагдлаа» |
+
+- **A change is checked before it is sent** (the shared rule), against
+  the six places as the desk reads them at the press and against the row
+  as it was pressed on. Nothing is written for a member who is no longer
+  a coach taking bookings; for a time that is no longer on the desk, or
+  that somebody has booked since («Энэ цагийг дөнгөж сая өөр хүн
+  авчихлаа»); for a lesson that is no longer the lesson the row showed —
+  another member's by then, or with another moment asked for («Энэ
+  захиалга өөрчлөгдсөн байна. Жагсаалтаа дахин харна уу.»); for a
+  request that is no longer there; or for a program or a request to join
+  that is gone.
+- **A request is granted only where the lesson can go there**: not onto
+  a moment that has gone by («Хүссэн цаг нь өнгөрсөн байна»), not onto
+  the lesson's own («Хүссэн цаг нь хичээлийн одоогийн цагтай ижил
+  байна»), and not where another lesson is at that moment or lies across
+  it («Тэр цагт өөр хичээл байна»).
+- **Three changes are asked about first**, for none of them comes back.
+  A cancel: «Энэ захиалгыг цуцлах уу?», with the lesson under it
+  («Тэмүүлэн Бат · 5-р сарын 16 · Бямба 10:00. Тоглогчид мэдэгдэл очно,
+  цаг дахин сул болно.» — for a lesson with no booking to be found, «Цаг
+  дахин сул болно.» alone), «Захиалгыг цуцлах» and «Болих». A program's
+  removal: the program's title in quotes and «сургалтыг устгах уу?»
+  after it, with «Бүртгүүлсэн 3 хүний хүсэлт хамт устана.» where somebody
+  asked to join it, «Устгах» and «Болих». A request taken off: «Тэмүүлэн
+  Бат-г энэ сургалтаас хасах уу?» («Энэ бүртгэлийг сургалтаас хасах уу?»
+  for a member nobody can name), with the program and «Гишүүнд мэдэгдэл
+  очно.», «Бүртгэлээс хасах» and «Болих». The question is about the row
+  as the desk has it: where the lesson is cancelled by its member,
+  becomes another member's, or the program or the request goes while it
+  is asked, the question goes too, and it does not come back by itself.
+  A time taken back, a program shown or hidden and a request answered
+  are not asked about, as in V1.
+- **One change at a time** from a phone, a member's and a coach's alike,
+  and **none with no connection** (`src/data/coaching-changes.ts`,
+  `desk-changes.ts`). While one is on its way its button turns, every
+  other change on the desk is on grey, and the desk stands as it was:
+  the database's client shows a change as made the moment it is sent and
+  takes it back if the database refuses it, and a lesson is not seen to
+  go and then to come back. After eight seconds the row says that the
+  network is slow. The desk can be left at any time; a change that is
+  made, or not, after the coach left is told to nobody: the desk shows
+  it as it then is.
+- **Why nothing was changed is said** under the row it was asked of —
+  and at the top of the desk where that row is gone by then: the time
+  taken or gone («Энэ цаг аль хэдийн хаагдсан эсвэл эхэлсэн байна.»),
+  the lesson gone («Энэ хичээл аль хэдийн цуцлагдсан эсвэл эхэлсэн
+  байна.») or changed, the request gone («Энэ хүсэлт хүчингүй болсон
+  байна.»), the program gone («Энэ сургалт аль хэдийн устгагдсан
+  байна.»), the request to join gone («Энэ бүртгэл аль хэдийн цуцлагдсан
+  байна.»), no connection, a change still on its way, or that it did not
+  go through («Хадгалж чадсангүй»).
+- **The notices** are V1's records under V1's headings, in the language
+  the coach's app speaks. A lesson's names the coach by their whole name
+  and the moment whole — «Хичээл цуцлагдлаа» («Баярсайхан Нямдорж · 5-р
+  сарын 16 · Бямба 10:00»), «Хичээлийн цаг солигдлоо» and «Цаг солих
+  хүсэлт татгалзагдлаа» («Баярсайхан Нямдорж · 5-р сарын 16 · Бямба
+  10:00 → 5-р сарын 19 · Мягмар 14:00») — and opens coaching's first
+  page in the member's app. A program's — «Сургалт хаагдлаа», «Сургалтын
+  бүртгэл хасагдлаа» — has the program's title under it. Nobody is sent
+  a notice about what they did themselves, a notice is started and not
+  waited for, and one that cannot be written undoes nothing, as in V1.
+
+### Opening times
+
+«Цаг нээх». From the top:
+
+- **The day and its hours**: «Өдөр» («Маргааш · Бямба»), which opens the
+  app's calendar, from today on; «Эхлэх» and «Дуусах», each the app's
+  clock — the hours from six in the morning to eleven at night, the
+  minutes in tens; «Нэг хичээл», «60 мин» or «30 мин»; and «Хичээл
+  хоорондын завсарлага», a list from «Завсарлагагүй» to «30 мин».
+- **Lunch**: «Өдрийн хоол — эхлэх» and «Өдрийн хоол — дуусах», each
+  «Цаг сонгох» until an hour is given — the two clocks open on 12:00 and
+  13:00 — with «Хоолны цагийг арилгах» once either is, and under them
+  what a rest and lunch do to the day.
+- **«Давтах»**: «Давтахгүй — зөвхөн энэ өдөр», or for one, two, three,
+  four, six, eight or twelve weeks («4 долоо хоног (1 сар)»); and for a
+  day that is repeated «Гаригууд», the seven weekdays from Monday, each
+  in two letters. Until one of them is touched the weekday of the day
+  chosen is marked, whichever day that is by then; from then on the
+  marks are the coach's own.
+- **«Нээгдэх цаг»**: what a press would open, read back before it is
+  made — «12 цаг нээгдэнэ.», «3 нь өнгөрсөн эсвэл давхцсан тул
+  орхигдоно.» where some are left out, then the first three days each
+  with its times («Маргааш · Бямба», «10:00 · 11:10 · 12:20») and «ба
+  өөр 9 өдөр» for the rest — or, where it would open nothing, why.
+- Held at the bottom edge: how many times a press would open, or why
+  none, **«Болих»** and **«Цаг нээх»**.
+
+The step opens on tomorrow, by the database's clock, with the hours, the
+length, the rest and lunch of the day this phone opened last
+(`src/data/coach-form.ts`: one for the phone, kept once its times are
+opened, as V1 keeps one for the browser) — or, on a phone that has
+opened none, V1's day: from ten to four, an hour a lesson, ten minutes
+between two and no lunch. What the phone kept is read soundly, and is
+waited for two seconds at most.
+
+The press opens the times in one write (`coachSlots/{coach}/{time}`,
+each at the coach's price for its length), as the shape and the coach's
+times are read at that moment, by the database's clock. Then the step
+closes itself, and the desk under it begins at its top and says what was
+opened («12 цаг нээгдлээ. 3 нь өнгөрсөн эсвэл давхцсан тул орхигдлоо.»).
+
+- **A day that would open nothing is not sent.** The line over the
+  button says why — «Дор хаяж нэг гариг сонгоно уу», «Өдөр, цагаа зөв
+  оруулна уу», «Дуусах цаг нь эхлэхээс дор хаяж нэг хичээлийн хугацаагаар
+  хойно байх ёстой», «Өдрийн хоолны эхлэх, дуусах цагаа зөв оруулна уу»,
+  «Нэг дор хэт олон цаг байна. Хугацаагаа багасгана уу», «Нээх цаг
+  үлдсэнгүй — өнгөрсөн эсвэл давхцсан байна» — quietly while the day is
+  filled in, and as trouble once the button is pressed, until the day is
+  changed.
+- **A slow press can be left.** While the times are on their way the
+  form is on grey and cannot be changed, the step stands as it was at
+  the press, and «Болих» reads «Хаах», on grey. After eight seconds the
+  step says that the network is slow and that leaving takes nothing back
+  («Хаасан ч цаг нээгдэнэ.»), and «Хаах» can be pressed; until then
+  neither it nor the header's arrow nor the phone's back button leaves
+  the step, and the swipe back is off for as long as the times are on
+  their way. Times that are opened after the coach left are kept as the
+  phone's day all the same, and the desk shows them.
+- **Why nothing was opened is said** over the buttons: no connection, a
+  change still on its way, or that it did not go through («Хадгалж
+  чадсангүй») — and the reasons above, where the day came to nothing by
+  the time of the press.
+- **The step is live.** A time opened or taken back on another phone, a
+  day that turns at midnight and an hour that goes by change what a
+  press would open while the coach looks. A member who is switched off
+  as a coach meanwhile is told that they are not registered as one.
+- **Opened by its address alone** — in a browser; in the app nothing
+  leads to the step but the desk — the step leaves for the desk, after
+  the press and by «Болих» alike, and back from that desk leads to the
+  app's first tab.
+
+### The coach's own words
+
+«Миний танилцуулга». The fields, in V1's order: **«Танилцуулга»**, the
+coach's own words, several lines of them, to six hundred letters;
+**«Хаана заадаг»**, one line to a hundred and twenty («Жишээ нь: MT
+Bogd, driving range»); **«60 мин (₮)»** and **«30 мин (₮)»** side by
+side, what a lesson of each length costs, in figures and nothing else,
+eight of them at most; and «Үнэ нь шинээр нээх цагт хамаарна. Нээсэн
+цагийн үнэ өөрчлөгдөхгүй.» **«Хадгалах»** is in the header, as on the
+form for a member's own details (20), whose pieces these are, and can be
+pressed only while a save would change something.
+
+- **What is saved** is V1's write of the five places a coach may write
+  of their own record (`coaches/{coach}`: the words, the place, the two
+  prices, and the moment by the database's clock), in one write: the
+  words and the place with no space around them and cut to their lengths
+  between two letters, a price as a whole number, nought where the
+  field is empty. Then the form says «Хадгалагдлаа» and stands on what was
+  saved, with nothing in it changed.
+- **The record is read live**, and its first answer opens the form. What
+  the coach has typed since is never read over: every later answer only
+  tells whether the member is still a coach taking bookings — who is not
+  is told so, whatever the form held — and is what a save is checked
+  against.
+- **A pasted price is taken in whole.** A price's field lets in sixteen
+  letters and keeps the figures of them, eight at most: "MNT 1,500,000"
+  is 1500000. (A field's own limit cuts a paste before the app sees it:
+  with a limit of eight the same paste was left 150, a smaller price
+  that looks like one.)
+- **Leaving with something unsaved is asked about** — by the arrow, the
+  phone's back button, a swipe from the edge or the tab pressed again:
+  «Өөрчлөлт хадгалагдаагүй байна», «Гарвал энд хийсэн өөрчлөлт
+  хадгалагдахгүй.», «Үргэлжлүүлэн засах» and «Хадгалахгүй гарах».
+- **A slow save can be left.** While it is on its way the fields are on
+  grey and cannot be changed, and nothing leaves the form. After eight
+  seconds the form says that the network is slow and where to look
+  («Гарвал хадгалагдсан эсэхийг дараа нь «Миний хуваарь»-аас шалгана
+  уу.»), and lets go: the save is made or not all the same.
+- **Why nothing was saved is said** under the header: no connection, a
+  change still on its way, or «Хадгалж чадсангүй».
+
+### Where they part from V1's page
+
+The first ten are the shared rule's own (the head of
+`packages/core/src/coach-desk.js`), each with a test:
+
+- **A record is read as far as it can be**, and copied before a rule
+  reads it, as the first page reads one. A booking and a request are
+  taken in only where each is a record kept under a key that can stand
+  in an address; who booked is told only where that can stand in an
+  address too — a lesson that names nobody is listed with no name, and
+  has no «Цуцлах»; a request counts where it names a moment and the
+  member whose lesson it is; and a note, a price's name and the coach's
+  own words are cut to the lengths the database holds them to.
+- **A time that began more than an hour ago is not read**, and neither
+  is what is kept for it. Of the times that are read none is left out.
+- **Where V1 leaves an order to the database it is set**: of two times
+  at one moment, of two programs made at one and of two requests made at
+  one, the earlier key comes first.
+- **A change is checked before it is sent**, as above. V1 sends what its
+  page showed when it was drawn.
+- **The hour is the database's**: which times are still to come, which a
+  shape leaves out because they have begun, and the moment a time is
+  made, a lesson moved and the coach's words saved at. V1 goes by the
+  phone's own clock.
+- **A day is repeated for one of V1's own choices of weeks, with one of
+  V1's own choices of rest**; anything else is the day once, and no
+  rest.
+- **A coach's words and their place are cut between two letters**, never
+  inside one. V1 cuts at the length wherever that falls.
+- **A program is removed with every request that is kept for it at the
+  press**, and it is the members whose requests went with it who are
+  told. V1 reads the requests again at the press too, and tells those
+  its page listed when it was drawn.
+- **A program that already stands as the press asks is left as it is**,
+  and nothing is written.
+- **When nothing was changed, why is told**, as above. V1 has one line
+  for all.
+
+And the screens' own:
+
+- **The desk is live.** V1's page is drawn once, and again after a
+  press.
+- **Opening times is a step of its own, and the coach's words a form of
+  its own.** V1 has both as cards on the desk: the first card and the
+  last. The desk shows the words as the members read them.
+- **What a press would open is read back before it is made**, from the
+  coach's times as they are. V1 says what was opened afterwards, and
+  what was wrong with a day when the button is pressed.
+- **The step closes itself once the times are opened**, and the desk
+  says what was opened until the next change or until it is left. V1
+  says it for a moment over its page.
+- **An hour is picked in tens of minutes**, from six in the morning to
+  eleven at night, as everywhere in the app; V1's field takes any
+  minute. An hour the phone kept that the lists do not have is still
+  offered. Lunch's clocks open on 12:00 and 13:00; V1's fields open
+  empty.
+- **«Хадгалах» can be pressed only while a save would change
+  something**, a price's field takes figures alone, and leaving with
+  something unsaved is asked about. V1's button always saves what its
+  card holds, and its page is left without a word.
+- **The questions name what they are about**, in the app's own dialog:
+  the lesson, with who booked it and when, and what the cancel does; a
+  program's requests only where there are some. V1 asks in the browser's
+  own box, the cancel with no lesson named and a removal with the number
+  of requests even where it is none.
+- **What a change came to stays at the top of the desk** until the next
+  change, or until the desk is left. V1 says it for a moment over its
+  page.
+- **Why nothing was changed is said beside the row it was asked of.**
+- **One change at a time, none with no connection, and the desk stands
+  as it was while one is on its way**, as above.
+- **A member's number is a line of its own** («Залгах: 88110001»), read
+  for the members the desk names and for nobody else. V1 reads every
+  member's record to name a few.
+- **A member nobody can name is «—»** under a program, and is asked
+  about without a name; V1 writes the member's id. A lesson says
+  «Захиалагдсан» where it cannot say whose it is, as in V1.
+- **A read that is refused is said**, with a way to ask again.
+- **The notices say the moment whole** («5-р сарын 16 · Бямба 10:00»),
+  for the member reads it on whatever day they open it. V1 writes the
+  day as its page words it («Маргааш · Бямба 10:00»).
+- **A notice that names the desk opens this screen** (`#/coaching/me`, to
+  the letter) — among them those the app's own coaching screens send a
+  coach: a lesson moved or asked to be moved, a program asked for and
+  that request taken back.
+- **Back leads to where the desk was opened from**; V1's to coaching's
+  first page.
+
+Kept from V1 as it is: who has a desk; which times it lists and how many
+lessons and requests it counts; that a time counts as a lesson where it
+says it is booked, whatever is kept beside it; which times a day's shape
+opens, which it leaves out and what it says is wrong with a shape; that
+a day repeated needs a weekday, and that the weekday of the day chosen
+is marked until one is touched; the day a form starts from, and that a
+phone keeps the day it opened last; the writes themselves; that a lesson
+with no booking to be found is opened again; that a request is granted
+only where no other lesson is in its way, onto the open time that is
+there or a new one; that taking back an open time, showing a program and
+hiding one ask nothing; the words of the page; and the notices — which,
+to whom, after the write and not waited for.
+
+Known, and left as it is for now:
+
+- **A lesson that began within the last hour is off the desk and still
+  in the way of a new time**: a shape that names its hour says that one
+  time is left out.
+- **The phone keeps one day's shape**, whoever is signed in on it.
+- **«Сургалт нэмэх» and «Засах» open V1's form** in the in-app browser.
+  What is made or changed there shows on the desk by itself.
+- **A desk opened by its address alone, or by a notice,** has the hub
+  under it, not coaching's first page.
+
+### Where they part from the design (16d)
+
+The design canvas draws coaching's first page and none of these three.
+They are put together from the app's own pieces in that page's language
+(`desk-parts.tsx`): one of the coach's times with its hour at the row's
+start, the ✕ at a row's end, a request on yellow as everything that
+waits on somebody is, a program as a row with its buttons under it; the
+wizard's fields, sheets and buttons for the step; and the pieces of the
+form for a member's own details (20) for the coach's words. What V1's
+page holds is what they hold.
+
+- **On a narrow phone** nothing that is a fact is cut short. A line of
+  facts goes on to a next line between two of them, and what a member
+  wrote is shown whole. A lesson's number and its «Цуцлах» stand on one
+  line where both fit, and the button under the number where they do
+  not. Under 350 points the step's two buttons stand one over the other,
+  the main one first; under 375 the seven weekdays stand in two rows,
+  four and three, each as wide as a finger. Only a name and a program's
+  title end in «…», and only past their second line.
+
+Checked in a browser only, with stand-in data; no change was tried
+against a real database. Six sets of a coach's own records: a busy
+coach's — lessons with notes and numbers, one that began within the hour
+and one before it, one booked by a member there is no record of, two
+requests to move a lesson (one onto a time of the coach's own, one to a
+moment no time stands at), and programs on offer and hidden, with the
+members who asked to join them; a coach who has opened nothing, made no
+program and said nothing of themselves; a member whose coach's record is
+switched off; the longest of everything the database lets in; sixty days
+of eight times each, every third one a lesson, with a dozen programs of
+thirty requests each; and records that say what they should not — a
+length that is none, a state that is neither open nor booked, a time kept
+under another key than its start, a booking that names a number and one
+that names what is no key, a lesson with no booking and an open time with
+one, requests that are no request, a program that is a word, one with no
+title, and requests to join a program there is none of. What a page shows
+is held, line for line, against what the app's own models say of the same
+records, asked outside the browser. Seven parts, 3,043 checks in each
+language, all met: what the desk says, in five sets at 390, 360 and 320
+points, and to a member who is no coach (187); how it is laid out —
+nothing past the screen's sides, nothing cut short but a name and a
+program's title, nothing too small to press, the list's end clear of the
+bar (138); the changes (1,065); the step (815); the form (456); the ways
+in and out (127); and what the desk reads, and when (255).
+
+Among them — the changes: every change the full desk offers, one after
+the other on one desk (a time taken back, a request granted onto a time
+of the coach's own and to a moment with none, a lesson cancelled, also
+one booked by nobody who can be named, a program hidden, shown and
+removed, a request to join dropped); a request turned down, and a program
+removed with everybody who asked for it told; the same presses refused by
+the database, made with no connection, and answered after nine seconds;
+what the rule itself will not do — a request for a moment that has
+passed, for the lesson's own moment, and for one another lesson lies
+across; a lesson whose booking is not there; a notice that cannot be
+written; a press on a row that is no longer what was drawn; the
+database's clock three hours ahead of the phone's; and each question left
+by «Болих», by a press beside it and by the back key, gone by itself when
+what it asks about is no longer there, and standing when something else
+changes. The step: opened on tomorrow, and on what the phone kept; every
+field's panel and pick at 390, 375, 360 and 320 points, with what a press
+would open read back as the model has it; the press from the desk and
+back — what is sent, what the phone keeps, what the desk then says; the
+step opened by its address alone; a day that would open nothing; refused,
+with no connection, slow and left while slow, and pressed twice at once;
+the coach's times changing under it; today, with what has begun left out;
+a day repeated past what one press may open; the database's clock ahead
+of the phone's; and what the step says to a member who is no coach, of a
+read that fails and of one that takes long. The form: what it opens on in
+each set and width, and in a window too short for it; every field typed
+and pasted into, with «Хадгалах» lit as the model says; a save — made,
+refused, with no connection, slow and left, pressed twice; leaving a form
+with nothing typed, one opened by its address alone, one with something
+unsaved (asked about, stayed in, and discarded), one with everything
+saved, and by way of another tab; the record switched off, on again and
+changed elsewhere while the form is open; and a change still on its way
+holding the next. The ways in and out: the row on coaching's first page
+for a coach and for nobody else, on the coach's own page and their own
+program; a notice that names the desk, one that names coaching's first
+page and one that names another page under coaching; the desk's rows that
+lead elsewhere — V1's two forms, a program's page, a call, and a call on
+a phone with no dialler; what the desk says was done, forgotten once it
+is left; and back from each. The reads: any of the six places refused,
+any of them slow, the database's hour not heard; the members' records
+refused, refused once, slow and never heard, and their numbers slow,
+missing, odd and never heard; the desk left for another tab and for a
+page over it, and come back to; and a booking, a request, a time taken
+away, a request to join, the record itself and the hour moving while the
+desk is looked at.
+
+That the checks can fail was tried with faults planted one at a time: 144
+in the screens and what they are made of, of which the run catches 143 —
+the one left makes no difference a built app shows (the router lifts its
+own hold when a leaving is repeated, so the flag the form sets after
+«Хадгалахгүй гарах» only quiets a warning of the development build); 226
+in the three models, each caught by the model's own tests (five cases
+were added to catch the last seven); 55 in the four data modules, each
+caught by a test that runs them against a stand-in for the database's
+client and the phone's store (24 cases, kept outside the repository as
+the other data modules' are); and 131 in the shared rule, each caught by
+its tests. And 64 of the rule's changes were put to the database's own
+rules in the local emulator and to the database in memory that its tests
+use, side by side: what each answered, and the tree each left, were the
+same. The screens that were there before the step were set beside
+themselves as the commit before draws them — 121 screens and 1,374 checks
+in each language: coaching's first page in its sets and as other members,
+a coach's page, the steps that book and move a lesson and ask to join a
+program, a program's page, the notices in their sets, the hub and
+Account, and the rest of the app a screen each — every word, every
+element with every attribute where it stands, and the picture: the same,
+but that the row «Миний хуваарь» was named to a screen reader as opening
+in a browser and is now named by its own words (left as it is, that one
+name fails the comparison on each of the eight screens it was tried on);
+pressed, the row opened V1's page before and leads to the desk now, and
+so does a notice that names the desk.
+
+Still to be seen on a phone, first: the keyboard over the form's fields
+and what it leaves of the form; the day's and the clocks' sheets under a
+thumb; a number pressed to the dialler; the back gesture and Android's
+back key on the form with something unsaved, on a question, and on the
+step while it is slow; the day's shape kept from one opening of the app
+to the next; sixty days of times scrolled; V1's two forms in the in-app
+browser and what the desk shows on the way back; and VoiceOver and
+TalkBack on the rows, the chips and a button that waits.
 
 ## The members' list (17)
 
@@ -8731,6 +9355,15 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   listed at the end of «A program's page, joining and leaving». The
   club's real coaching was neither read nor written from here, and no
   coach was sent a notice.
+- **A coach's own desk, the step that opens times and the form for a
+  coach's own words have read no real coach's times, lessons or
+  programs, changed none, and were not tried on a phone.** They were
+  driven in a browser with the data layer replaced — the same stand-in,
+  which takes each of the nine changes as the database's client does and
+  refuses what the club's rules would; what they were tried on, and what
+  a phone still has to show first, is listed at the end of «A coach's
+  own desk». The club's real coaching was neither read nor written from
+  here, and no member was sent a notice.
 - **The members' list has read no real member, followed and unfollowed
   none, and was not tried on a phone.** It was driven in a browser with
   the data layer replaced — a stand-in that keeps the members, the

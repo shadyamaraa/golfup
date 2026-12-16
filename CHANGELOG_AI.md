@@ -1,5 +1,58 @@
 # CHANGELOG_AI.md
 
+## 2026-12-16 (V2 app: a coach's own desk)
+
+- **`apps/mobile`: «Миний хуваарь», a coach's own desk (16d), is the
+  app's own.** Three screens: the desk (`/club/coaching/desk`) and the
+  form for what a coach says of themselves (`/club/coaching/words`), both
+  under the «Бусад» tab, and the step that opens times (`/open-times`),
+  over the tabs. «Миний хуваарь» on coaching's first page, on a coach's
+  page of their own and on a program of their own opens the desk now, and
+  so does a notice that names it (`#/coaching/me`); until this step each
+  opened V1's page over the app. «Сургалт нэмэх» and «Засах» still open
+  V1's form: the form that makes a program is the next step.
+- **Nine changes are real**: times opened; a time nobody has booked
+  taken back; a lesson cancelled; a request to move one granted, or
+  turned down; a program shown or hidden, and one removed; a request to
+  join one taken off; and the coach's own words saved. A cancel, an
+  answer to a request, a program removed and a request taken off send
+  the member a notice. Each was tried with the data layer replaced, and
+  the writes against the database's rules in the local emulator: no real
+  coach's times, lessons or programs were read or written, and no member
+  was sent a notice.
+- **New in `packages/core`: `src/coach-desk.js`**, the desk's rules apart
+  from any screen — what the desk lists, which times a day's shape
+  opens, the nine changes with what each is checked against before it is
+  sent, and the notices — over the arithmetic and the writes V1 runs too
+  (`coaching.js`, `coaching-programs.js`). V1's page is not rewired to
+  it: `scripts/test-coach-desk.mjs` (49 tests, in `npm run test:mp`)
+  keeps V1's own lines beside it, and fails when V1's files no longer
+  have them. Where it parts from V1 on purpose — ten places — is at the
+  head of the file.
+- **New in the app**: `src/coaching/desk-model.ts`,
+  `open-times-model.ts` and `own-words-model.ts` (what each screen
+  shows, with tests), `desk-screen.tsx`, `desk-parts.tsx`, `use-desk.ts`,
+  `open-times-screen.tsx`, `own-words-screen.tsx`, `use-own-words.ts` and
+  `desk-news.ts`; `src/data/desk-changes.ts` (the nine changes, one at a
+  time from a phone) and `coach-form.ts` (the hours of the day a phone
+  opened last); the routes `src/app/(tabs)/club/coaching/desk.tsx`,
+  `words.tsx` and `src/app/open-times.tsx`. `src/data/coaching.ts` reads
+  the bookings of a coach's own times, the requests to move a lesson and
+  who asked to join each program; `src/data/members.ts` the numbers of
+  the members a desk names. The words are in both languages; a notice
+  that names the desk leads to it (`src/notices/notices-model.ts`).
+- **What the screens add to V1's page**: the desk is live; a change is
+  checked before it is sent, against the desk as it is read at the press
+  and the row as it was pressed on, and why nothing was changed is said
+  beside that row; the hour is the database's, not the phone's; opening
+  times is a step of its own, which reads back what a press would open
+  before it is made; the coach's own words are a form of its own, whose
+  «Хадгалах» is lit only while something would change. The whole list is
+  in `apps/mobile/README.md`, «A coach's own desk».
+- Nothing of V1 changes — no file of `src/`, `functions/` or
+  `database.rules.json` — and no package is added.
+- For the owner: `TASKS.md`, «V2, a coach's own desk».
+
 ## 2026-12-16 (V2 app: a tournament's results shared as a picture)
 
 - **`apps/mobile`: «Хуваалцах» on a tournament's results (08) shares a

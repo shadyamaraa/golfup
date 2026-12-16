@@ -1026,14 +1026,15 @@
         hub. A coach's own page with the times to book and «Цаг солих»
         are the second (16b, built 2026-12-10: the next entry), a
         program's page with joining and leaving the third (16c, built
-        2026-12-10: the entry after it). A coach's «Миний хуваарь», and
-        «Засах» on a program of their own, still open V1's pages in the
-        in-app browser, where the member signs in once more — until the
-        desk is built in the app (the next point).
-      - **A coach's desk** («Миний хуваарь») **goes in the app**, with the
-        form a coach makes and edits a program on: the owner's decision
-        of 2026-12-16 (in the app, not on the web console). It is the
-        app's next step; not built yet.
+        2026-12-10: the entry after it). A coach's «Миний хуваарь» is the
+        app's own since 2026-12-16 (16d: the entry after those). «Засах»
+        on a program of their own, and «Сургалт нэмэх», still open V1's
+        form in the in-app browser, where the member signs in once more
+        — until the form is built in the app (the next point).
+      - **The form a coach makes and edits a program on goes in the
+        app**, as the desk did: the owner's decision of 2026-12-16 (in
+        the app, not on the web console). It is the app's next step; not
+        built yet.
       - **A cancel has been made against no real lesson.** The first
         real one sends a real coach a notice: tell that coach first.
       - **The notice says the day whole** («Тэмүүлэн Бат · 5-р сарын 18 ·
@@ -1140,12 +1141,12 @@
       - **All the taken times say «Захиалагдсан»**, the member's own
         among them (V1). Mark the member's own?
       - **A coach looking at their own page** sees it as a member does,
-        with no time to press, and «Миний хуваарь», which opens V1's
-        desk. Enough until the desk's place is decided?
+        with no time to press, and «Миний хуваарь», which opens their
+        desk in the app (16d).
       - **The notices are V1's**, with the day said whole: «Шинэ
         хичээлийн захиалга» opens coaching's first page, «Хичээлийн цаг
-        солигдлоо» and «Цаг солих хүсэлт» the coach's desk — V1's page,
-        in the in-app browser.
+        солигдлоо» and «Цаг солих хүсэлт» the coach's desk — the app's
+        own since 16d.
       - **A change that is slow can be left after eight seconds.** It
         is then made — or refused — with nobody told on the step, as
         with a food order (14b); the first page shows the lesson as it
@@ -1221,16 +1222,16 @@
         уу.», «… Дасгалжуулагчид мэдэгдэл очно.», «Бүртгэлээ цуцалж
         чадсангүй. Дахин оролдоно уу.» and, under «Засах», «Нэр,
         тайлбар, үнэ, зурагт хуудас». The others are V1's.
-      - **A coach looking at their own program** is shown «Засах» and
-        «Миний хуваарь», which open V1's form and desk in the in-app
-        browser — until both are built in the app, where the owner put
-        them on 2026-12-16.
+      - **A coach looking at their own program** is shown «Засах»,
+        which opens V1's form in the in-app browser — until the form is
+        built in the app, where the owner put it on 2026-12-16 — and
+        «Миний хуваарь», their desk in the app (16d).
       - **«Миний бүртгүүлсэн сургалт» on coaching's first page does not
         say what was asked for**; the program's page does. In the row
         too?
       - **The notices are V1's** — «Сургалтад бүртгүүллээ» and
         «Сургалтын бүртгэлээ цуцаллаа» — and both open the coach's
-        desk, V1's page, in the in-app browser.
+        desk, the app's own since 16d.
       - **A request that is slow can be left after eight seconds.** It
         is then made — or refused — with nobody told on the step; the
         program's page shows it as it then is. Enough for now?
@@ -1244,6 +1245,80 @@
         button and the swipe on the step, and each of the two presses
         with the coach told first. What to look at first is listed at
         the end of the README's section.
+- [ ] V2, a coach's own desk — for the owner to decide (2026-12-16; see
+      `apps/mobile/README.md`, «A coach's own desk»). Three screens: the
+      desk («Миний хуваарь») and the form for a coach's own words («Миний
+      танилцуулга») under the «Бусад» tab, and the step that opens times
+      («Цаг нээх») over the tabs. **Nine changes are real**: times
+      opened, a time taken back, a lesson cancelled, a request to move
+      one granted or turned down, a program shown, hidden or removed, a
+      request to join one taken off, and the coach's words saved — and
+      the member whose lesson, request or program it was is sent a
+      notice.
+      - **The design draws none of the three.** They are put together
+        from the app's own pieces, in the first page's language, and
+        hold what V1's desk holds. Go on from what is built, or draw
+        them first?
+      - **None has been pressed against a real coach's times, lessons or
+        programs.** Opening a time and taking it back tell nobody; the
+        first real cancel, answer to a request, removal or request taken
+        off sends a real member a notice: tell that member first.
+      - **«Цаг нээх» is one page**, with what a press would open read
+        back at its foot before the press — not a wizard of several
+        steps, as making a game is. One page, or steps (the day, the
+        hours, the repeat, the reading back)?
+      - **An hour is picked in tens of minutes**, from six in the
+        morning to eleven at night, as everywhere in the app. V1's field
+        takes any minute. Enough?
+      - **A phone keeps the hours of the day it opened last**, one for
+        the phone whoever is signed in, as V1 keeps one for the browser.
+        Enough, or one for each coach?
+      - **A time nobody has booked is taken back without a question**,
+        and a program is shown or hidden without one (V1). A cancel, a
+        removal and a request taken off ask first, and name what they
+        are about. As it should be?
+      - **A request to move a lesson is answered with no question.**
+        «Зөвшөөрөх» moves the lesson at once, and withdraws the open
+        times it would lie across (V1). Ask first?
+      - **The notices are V1's**, with the moment said whole: «Хичээл
+        цуцлагдлаа», «Хичээлийн цаг солигдлоо», «Цаг солих хүсэлт
+        татгалзагдлаа», «Сургалт хаагдлаа», «Сургалтын бүртгэл
+        хасагдлаа». A lesson's opens coaching's first page in the
+        member's app.
+      - **Words that are new**, for a look: «Энэ захиалгыг цуцлах уу?»,
+        «Тоглогчид мэдэгдэл очно, цаг дахин сул болно.», «Цаг дахин сул
+        болно.», «Захиалгыг цуцлах», «Энэ захиалга өөрчлөгдсөн байна.
+        Жагсаалтаа дахин харна уу.», «Энэ цаг аль хэдийн хаагдсан эсвэл
+        эхэлсэн байна.», «Энэ хичээл аль хэдийн цуцлагдсан эсвэл эхэлсэн
+        байна.», «Энэ хүсэлт хүчингүй болсон байна.», «Хүссэн цаг нь
+        хичээлийн одоогийн цагтай ижил байна», «… сургалтыг устгах уу?»,
+        «Бүртгүүлсэн 3 хүний хүсэлт хамт устана.», «Энэ бүртгэлийг
+        сургалтаас хасах уу?», «Гишүүнд мэдэгдэл очно.», «Энэ сургалт
+        аль хэдийн устгагдсан байна.», «Энэ бүртгэл аль хэдийн
+        цуцлагдсан байна.», «Нийтэлж байна…», «Нууж байна…», «Устгаж
+        байна…», «Зөвшөөрч байна…», «Татгалзаж байна…», «Өдөр, цаг,
+        завсарлага, давталтаа сонгоно», «Танилцуулга, заадаг газар,
+        хичээлийн үнэ», «Танилцуулга бичээгүй байна.», «Хичээлийн үнэ
+        оруулаагүй байна.», «Нээгдэх цаг», «12 цаг нээгдэнэ.», «3 нь
+        өнгөрсөн эсвэл давхцсан тул орхигдоно.», «ба өөр 9 өдөр», «Нээж
+        байна…», «Хаасан ч цаг нээгдэнэ.», «Хоолны цагийг арилгах»,
+        «Гаригууд», «Сургалт нэмэх» and «Гарвал хадгалагдсан эсэхийг
+        дараа нь «Миний хуваарь»-аас шалгана уу.» The others are V1's.
+      - **A change that is slow can be left after eight seconds.** It
+        is then made — or refused — with nobody told on the step or the
+        form; the desk shows it as it then is. Enough for now?
+      - **Where words do not fit**, on a narrow phone: a lesson's
+        «Цуцлах» goes under its number, under 375 points the seven
+        weekdays stand in two rows, and under 350 the step's two buttons
+        stand one over the other. Nothing that is a fact is cut short.
+      - On a real phone, still to try: all of it — the desk under the
+        bar with many days of times, the questions with the phone's back
+        button, the calendar and the clocks on the step and its buttons
+        held at the bottom edge, the keyboard over the form's fields,
+        the question about leaving it unsaved, the phone keeping a day's
+        hours, V1's form opened from «Сургалт нэмэх» and «Засах», and
+        each of the nine changes with the member told first. What to
+        look at first is listed at the end of the README's section.
 - [ ] V2, the members' list — for the owner to decide (2026-12-10; see
       `apps/mobile/README.md`, «The members' list»). One screen under
       the «Клуб» tab, which the hub's «Гишүүд» row opens, with a panel

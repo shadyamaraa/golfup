@@ -220,7 +220,10 @@ Everything is in `docs/course-map.md`.
   (`/club/coaching/c/[id]`) and the steps that book a lesson and move one
   (`/book-lesson/[coach]/[slot]`, `/move-lesson/[coach]/[slot]`), a
   program's own page (`/club/coaching/p/[coach]/[id]`) and the step that
-  asks to join it (`/join-program/[coach]/[id]`), the members' list
+  asks to join it (`/join-program/[coach]/[id]`), a coach's own desk
+  (`/club/coaching/desk`) with the step that opens times (`/open-times`)
+  and the form for a coach's own words (`/club/coaching/words`), the
+  members' list
   (`/club/members`), the club's ranking, with a season's eagles and
   birdies and its figures on the same screen's two other tabs
   (`/club/ranking`, read only), Account, the member's notices
@@ -230,8 +233,8 @@ Everything is in `docs/course-map.md`.
   sign-in and the tabs (`/welcome`). The cards and sheets to print in a
   browser (a phone prints them itself), the results' story and carousel
   pictures (the app makes one picture of the results itself), what
-  coaching leads on to (a coach's desk, with the form that makes a
-  program — both go in the app, the owner's decision of 2026-12-16; not
+  a coach's desk leads on to (the form that makes a program and changes
+  one — it goes in the app, the owner's decision of 2026-12-16; not
   built yet), and the admin console that Account leads an admin to still
   open V1's page — the table is in `apps/mobile/README.md`.
 - Who is in a game is one set of rules, `packages/core/src/game-roster.js`:
@@ -670,8 +673,34 @@ Everything is in `docs/course-map.md`.
   request as they are read at the press; and a request is taken back by
   removing what is there of it. **The two changes are real** — each sends
   the coach a notice — and the club's real coaching was neither read nor
-  written while the screens were built. A coach's desk, with the form
-  that makes a program, is not in the app yet.
+  written while the screens were built.
+- A coach's own desk goes, in V2, by `packages/core/src/coach-desk.js`:
+  who has a desk, what it lists — the coach's times to come day by day
+  with who booked which, the requests to move a lesson, the coach's
+  programs with who asked to join each, and the coach's own words —
+  which times a day's shape opens, and the nine changes a coach makes
+  there — times opened, a time taken back, a lesson cancelled, a request
+  to move one granted or turned down, the coach's words saved, a program
+  shown, hidden or removed, and a request to join one taken off — with
+  the notice a member is sent: V1's desk (`src/coaching-page.js`:
+  `renderDesk`; `src/coaching-program-page.js`: `deskProgramsHTML`,
+  `wireDeskPrograms`), the coaching writes of V1's store that it calls
+  and its notice, written out apart from any screen over the arithmetic
+  and the writes both run (`coaching.js`, `coaching-programs.js`), beside
+  `member-coaching.js`. V1's page still runs on its own lines: change
+  one, change the other — `scripts/test-coach-desk.mjs` keeps V1's lines
+  beside the file, and fails when V1's four files no longer have them.
+  V2 parts from V1 on purpose in ten places, which the head of the file
+  names (`apps/mobile/README.md`, «A coach's own desk», has them with
+  the screens' own): among them, a change is checked before it is sent,
+  against the desk as it is read at the press and the row as it was
+  pressed on; the hour is the database's, not the phone's; and a program
+  is removed with every request that is kept for it at the press. **The
+  nine changes are real** — a time opened can be booked at once, and a
+  cancel, an answer to a request, a program removed and a request taken
+  off each send a member a notice — and the club's real coaching was
+  neither read nor written while the screens were built. The form that
+  makes a program and changes one is not in the app yet.
 - The club's members as a list shows them go, in V2, by
   `packages/core/src/member-list.js`: who is listed, the circles the list
   is cut by and how many members each holds, a member's own circles by
