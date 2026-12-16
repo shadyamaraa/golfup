@@ -18,12 +18,19 @@ export type Words = { bio: string; place: string; price30: number; price60: numb
 /** The same as the form holds it — every field as it is typed, a price in figures, '' for none. */
 export type WordsForm = { bio: string; place: string; price60: string; price30: string };
 
+/** The most figures a price is kept in: the largest the database keeps has eight. */
+export const PRICE_FIGURES = 8;
+
 /**
- * The most each field lets in as it is typed or pasted: the coach's own
- * words and the place as long as the database holds them, a price in eight
- * figures — the largest the database keeps has eight.
+ * The most each field lets in as it is typed or pasted, before anything is
+ * dropped from it — the field's own limit, which the phone keeps: the
+ * coach's own words and the place as long as the database holds them, a
+ * price twice its eight figures. A price pasted with its commas, its
+ * spaces or the currency's name has to reach `withChange` whole: cut short
+ * by the phone first, it would lose its last figures and be left a smaller
+ * price that looks right.
  */
-export const TYPED_MOST = { bio: MOST_BIO, place: MOST_PLACE, price: 8 } as const;
+export const TYPED_MOST = { bio: MOST_BIO, place: MOST_PLACE, price: PRICE_FIGURES * 2 } as const;
 
 /**
  * What the member's own record among the coaches says of them, soundly
@@ -45,8 +52,8 @@ export const openForm = (base: Words): WordsForm => ({
 /**
  * A field typed into, or pasted into: the place stays on one line — a
  * line's end becomes a space — and a price keeps its figures and nothing
- * else. Each is held to the most its field lets in, a letter never cut in
- * two.
+ * else, eight of them at most. The words and the place are held to the
+ * most their fields let in, a letter never cut in two.
  */
 export function withChange(form: WordsForm, part: Partial<WordsForm>): WordsForm {
   const next = { ...form, ...part };
@@ -58,7 +65,7 @@ export function withChange(form: WordsForm, part: Partial<WordsForm>): WordsForm
     }
     return out;
   };
-  const figures = (text: string) => text.replace(/\D/g, '').slice(0, TYPED_MOST.price);
+  const figures = (text: string) => text.replace(/\D/g, '').slice(0, PRICE_FIGURES);
   return {
     bio: cut(next.bio, TYPED_MOST.bio), place: cut(noteLine(next.place), TYPED_MOST.place),
     price60: figures(next.price60), price30: figures(next.price30),

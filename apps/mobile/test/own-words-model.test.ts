@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  TYPED_MOST, isChanged, openForm, readWords, withChange, wordsOf, wordsTrouble, type Words, type WordsForm, type WordsWhy,
+  PRICE_FIGURES, TYPED_MOST, isChanged, openForm, readWords, withChange, wordsOf, wordsTrouble, type Words, type WordsForm, type WordsWhy,
 } from '../src/coaching/own-words-model.ts';
 import { setLang, t } from '../src/i18n/index.ts';
 
@@ -59,7 +59,13 @@ test('a field typed into: a price keeps its figures, the place its one line, and
   assert.equal(flags, `${'а'.repeat(119)}⛳`, 'the next letter has two halves and no room');
   assert.equal(withChange(FORM, { bio: `${'а'.repeat(599)}😀` }).bio, 'а'.repeat(599));
   assert.equal(withChange(FORM, { bio: `${'а'.repeat(598)}😀` }).bio, `${'а'.repeat(598)}😀`);
-  assert.deepEqual(TYPED_MOST, { bio: 600, place: 120, price: 8 });
+  // The fields' own limits. A price's field lets in twice the figures a price is kept in: pasted with its commas and
+  // the currency's name it reaches the model whole — cut at eight letters by the phone it would be left a smaller price.
+  assert.deepEqual(TYPED_MOST, { bio: 600, place: 120, price: 16 });
+  assert.equal(PRICE_FIGURES, 8);
+  assert.equal(withChange(FORM, { price60: 'MNT 1,500,000' }).price60, '1500000');
+  assert.equal(withChange(FORM, { price60: '₮ 10,000,000 MNT' }).price60, '10000000');
+  assert.ok('₮ 10,000,000 MNT'.length <= TYPED_MOST.price, 'the largest price, written out with its commas and the currency twice, fits its field');
 });
 
 test('what a save would keep, and whether that is anything other than what is kept', () => {
