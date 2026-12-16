@@ -433,6 +433,60 @@ takes two presses.
 `course` is the course's key in `packages/core/src/courses.js`; only a
 course with a map has pins (`PIN_COURSES`: `sky`).
 
+## Tee times for a member (2026-12-16)
+
+**«Цаг захиалга»** (`#/tee-times`, an admin's, first in «Клубхаус»): a
+course's games of one day, and a tee time made for a member from here (the
+owner's ask of 2026-12-16: a member's tee time made and managed for them
+from the console). `src/model/tee-times.ts`, `src/data/tee-times.ts`,
+`src/pages/tee-times.tsx`.
+
+- **The day**: a course (kept in this browser) and a day (today and the six
+  after it, or any other). Each game in tee order, with its organiser, how
+  full it is and its round; at the club's own course (Sky) its booking code
+  and how the booking stands, in V1's admin words. A game deleted whose
+  booking the club did not cancel is listed apart («Клубт үлдсэн захиалга»)
+  with «Дахин цуцлах»; «V1-д ↗» opens a game on the site.
+- **The club's free tee times** that day at Sky, for 18 holes or 9, each
+  with its tee, green fee and seats left, read from the club when the day
+  is opened (once a minute at most for the same day and round). Pressing
+  one opens the form on it.
+- **«+ Цаг захиалах»**: the member (an active one, by name, GHIN number or
+  key), the course and the day, the club's tee time (at Sky; or «Клубт
+  захиалахгүй» for one the member booked by phone) or the clock elsewhere,
+  the round, how many to a flight, the tee, who sees it, a note. It is
+  checked as the app's wizard checks it: not gone by, and not within two
+  hours of another game of the member's (V1's rule).
+- **It is the member's own game, made by V1's steps** through the code the
+  app's wizard runs (`@ubgolf/core/game-create`: `createGame`): at Sky the
+  tee time is held and confirmed at the club in the member's name and phone
+  (one seat, theirs); the game is saved with the member as its organiser,
+  alone in its first flight; their followers are told as when they make
+  one; and the member gets «Шинэ тоглолт үүслээ» from the admin. They then
+  have it in the app and on the site as any game of theirs. The booking
+  says `source: 'console'`, and its log, and a failed attempt with no game
+  to log it on (`bookingAttempts/`), name the admin (`by`).
+- **What the club says is said.** A tee time or a confirmation it refuses
+  makes nothing. A confirmation with no answer, or a failure of the club's
+  own system, leaves it unknown whether the tee time was booked: it goes
+  from the form, and the page says to ask the club before trying again. A
+  game that cannot be saved after the club booked it holds the form as it
+  was booked, and «Дахин хадгалах» saves that game without booking twice.
+  While the form books or saves, or holds a booking to save again, it stays
+  open (the page can show another day meanwhile), and closing the console
+  asks first.
+- **«Цуцлах»** (asked first) is V1's delete by an admin
+  (`@ubgolf/core/game-edit`: `deleteGame`): the club's booking is cancelled,
+  the game is marked deleted, and everyone in it is told, the organiser and
+  the waiting list too. Before it tees off, and after that only a game
+  nobody scored (V1's rule). Where the club does not cancel, the game goes
+  all the same and is listed under «Клубт үлдсэн захиалга».
+- **REAL**: each of these books, saves, tells or cancels for real, in the
+  production database and at the club. No rules change: it writes where V1
+  and the app write, and reads the member as the app's own session does.
+- Not yet: adding other players to the game from here, or moving it to
+  another time (the member does both in the app).
+
 ## Where it is served
 
 `https://admin.ubgolf.club`: a Hosting site of its own in the same Firebase
@@ -476,18 +530,22 @@ Until the address is connected the console is at
 Never sign in, or read `users/`, `games/` or `tournaments/`, or read or
 change `settings/courseMap`, against the real database from a dev
 container, nor read or change `clubStaff/`, `coursePins/`, `news/`,
-`sponsor`, `menu/`, `tables/` or `ranking`. Build with stand-ins for the
+`sponsor`, `menu/`, `tables/`, `ranking`, `notifications/` or
+`bookingAttempts/`, and never call the club's booking functions from
+there: a tee time asked for is a real one. Build with stand-ins for the
 files under `src/data/` a page reads through (`session.ts`, `members.ts`,
 `stats.ts`, `schedule.ts`, `caddies.ts`, `course-map.ts`, `pins.ts`,
-`staff.ts`, `news.ts`, `food-menu.ts`, `ranking.ts`: a Vite plugin that
-swaps them) and look at the pages with Playwright.
+`staff.ts`, `news.ts`, `food-menu.ts`, `ranking.ts`, `tee-times.ts`: a
+Vite plugin that swaps them) and look at the pages with Playwright.
 
 A page that writes can be run whole, its own data file with it, on the
 database emulator and the repository's rules: at the root,
 `npx firebase-tools@13 emulators:start --only database --project
 demo-golfup`, and a stand-in for `firebase.ts` alone that connects to it
 (`connectDatabaseEmulator` with a `mockUserToken` naming the member). A
-`demo-` project reaches nothing real.
+`demo-` project reaches nothing real. For «Цаг захиалга» that stand-in also
+points `FUNCTIONS_URL` at the page's own address, and the browser's run
+answers those requests as a made-up club (Playwright's `route`).
 
 ## Next
 

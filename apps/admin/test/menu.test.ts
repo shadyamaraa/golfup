@@ -25,7 +25,7 @@ test('an admin’s menu: home, the clubhouse, the caddies, the tournaments and U
   const menu = consoleMenu('admin');
   assert.deepEqual(menu.map(g => g.key), ['navHome', 'groupClubhouse', 'groupCaddie', 'groupTournaments', 'groupAdmin']);
   const pages = menu.flatMap(g => g.items).filter(i => i.kind === 'page').map(i => i.key);
-  assert.deepEqual(pages, ['navHome', 'navMenu', 'navCaddieBoard', 'navCaddieRoster', 'navMembers', 'navStaff', 'navStats', 'navSchedule', 'navCourseMap', 'navPins', 'navNews', 'navRanking']);
+  assert.deepEqual(pages, ['navHome', 'navTeeTimes', 'navMenu', 'navCaddieBoard', 'navCaddieRoster', 'navMembers', 'navStaff', 'navStats', 'navSchedule', 'navCourseMap', 'navPins', 'navNews', 'navRanking']);
   assert.deepEqual(menu.flatMap(g => g.items).filter(i => i.kind === 'v1').map(i => i.key),
     ['navKitchen', 'navTournaments', 'navMtbogd'], 'what is V1’s still');
   for (const item of menu.flatMap(g => g.items)) {
@@ -36,7 +36,7 @@ test('an admin’s menu: home, the clubhouse, the caddies, the tournaments and U
 test('a marshal’s menu: home and the tournaments, nothing of UBGolf admin', () => {
   const menu = consoleMenu('marshal');
   assert.deepEqual(menu.map(g => g.key), ['navHome', 'groupTournaments']);
-  assert.ok(!menu.flatMap(g => g.items).some(i => i.key === 'navMembers' || i.key === 'navStats' || i.key === 'navSchedule' || i.key === 'navCourseMap' || i.key === 'navNews' || i.key === 'navRanking' || i.key === 'navMenu'));
+  assert.ok(!menu.flatMap(g => g.items).some(i => i.key === 'navMembers' || i.key === 'navStats' || i.key === 'navSchedule' || i.key === 'navCourseMap' || i.key === 'navNews' || i.key === 'navRanking' || i.key === 'navMenu' || i.key === 'navTeeTimes'));
   assert.ok(!menu.some(g => g.key === 'groupCaddie'), 'nor the caddies');
 });
 
@@ -81,6 +81,9 @@ test('the page an address names, where the role has it; anything else is home', 
   assert.equal(routeOf('#/ranking', 'marshal'), 'home');
   assert.equal(routeOf('#/ranking', 'marshal', true), 'home');
   assert.equal(routeOf('#/ranking', 'staff', true), 'home');
+  assert.equal(routeOf('#/tee-times', 'admin'), 'teeTimes');
+  assert.equal(routeOf('#/tee-times', 'marshal'), 'home', 'a marshal has no tee times');
+  assert.equal(routeOf('#/tee-times', 'staff', true), 'home', 'nor has a caddie master');
   assert.equal(routeOf('#/menu', 'admin'), 'foodMenu');
   assert.equal(routeOf('#/menu/', 'admin'), 'foodMenu');
   // The menu is what members order from: a marshal or a club's staff who is sent its address is shown home.
