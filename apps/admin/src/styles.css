@@ -282,7 +282,7 @@ table.tee td.time { width: 88px; }
 table.tee tr.gone td.num { width: 140px; }
 table.tee tr.gone td.strong { color: var(--muted); text-decoration: line-through; }
 .form .row label.tee-day { flex: 0 0 168px; }
-td.act a.button { display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 6px; font-size: 13px; font-weight: 700; text-decoration: none; border: 1px solid var(--line-strong); color: var(--ink); background: var(--white); }
+.gv-site a.button { display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 6px; font-size: 13px; font-weight: 700; text-decoration: none; border: 1px solid var(--line-strong); color: var(--ink); background: var(--white); }
 label.other-day { align-self: flex-start; }
 label.other-day input { height: 40px; }
 p.done { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ok-ink); }
@@ -290,3 +290,23 @@ p.done { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color:
 .slots .slot { height: auto; min-height: 52px; padding: 6px 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: var(--white); color: var(--ink); border: 1px solid var(--line-strong); text-align: left; font-weight: 400; font-variant-numeric: tabular-nums; }
 .slots .slot:hover:not(:disabled) { border-color: var(--navy); }
 .form fieldset.plain { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+
+/* «Цаг захиалга»: a game seen in the panel (src/pages/tee-game.tsx). */
+.gv-when { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-size: 20px; line-height: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gv-facts { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; font-size: 14px; line-height: 20px; }
+.gv-facts > div { display: contents; }
+.gv-facts dt { color: var(--muted); font-size: 13px; font-weight: 600; }
+.gv-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.gv-facts .gv-note dd { white-space: pre-line; }
+.gv-part { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; }
+.gv-part h3, .gv-part h4 { margin: 0; display: flex; align-items: baseline; gap: 8px; font-size: 14px; line-height: 20px; }
+.gv-part h4 { margin-top: 4px; font-size: 13px; color: var(--muted); }
+.gv-part h3 .count, .gv-part h4 .count { font-size: 12px; }
+.gv-list { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+ul.gv-list { padding-left: 0; list-style: none; }
+.gv-log { gap: 0; }
+.gv-log li { display: flex; flex-direction: column; padding: 6px 0; border-top: 1px solid var(--line); }
+.gv-log li:first-child { border-top: 0; padding-top: 0; }
+.gv-booking { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.gv-booking .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.gv-site { margin: 0; }
