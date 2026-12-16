@@ -48,6 +48,11 @@ import { useCoachReads } from './use-coach';
 // Under this width «Цаг нээх» has no room beside «Болих»: the two buttons
 // stand one over the other (the design is 390 wide).
 const NARROW_UNDER = 350;
+// Under this width the seven weekdays have no room for a finger each in one
+// row — seven chips of 44 px, the gaps between them and the tile's own
+// sides: they stand in two rows, four and three. (At 375, the width of many
+// phones, a chip in one row is 43.9 px wide: a finger's width to the eye.)
+const WEEK_IN_A_ROW_FROM = 375;
 const WANTS = { coach: true } as const;
 const READING: OpenState = { state: 'reading' };
 /** Where lunch's two clocks open while no hour is given yet. */
@@ -55,6 +60,11 @@ const LUNCH_FROM = '12:00';
 const LUNCH_TO = '13:00';
 
 type Over = 'date' | 'from' | 'to' | 'lunchFrom' | 'lunchTo' | 'gap' | 'repeat';
+
+/** A list in rows of `per`. */
+function inRows<X>(list: X[], per: number): X[][] {
+  return Array.from({ length: Math.ceil(list.length / per) }, (_, i) => list.slice(i * per, (i + 1) * per));
+}
 
 /** A weekday of a repeated day: marked or not, in two letters, and said whole. */
 function DayChip({ label, said, on, onPress }: { label: string; said: string; on: boolean; onPress: () => void }) {
@@ -73,7 +83,9 @@ export default function OpenTimesScreen() {
   const memberId = member?.id || '';
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const narrow = useWindowDimensions().width < NARROW_UNDER;
+  const { width } = useWindowDimensions();
+  const narrow = width < NARROW_UNDER;
+  const daysARow = width < WEEK_IN_A_ROW_FROM ? 4 : 7;
   const lang = getLang();
 
   // What this phone kept of the day it opened last: asked once, and waited for before the form starts.
@@ -260,9 +272,15 @@ export default function OpenTimesScreen() {
             </Named>
             {view.weekdays ? (
               <Named label={t('coWeekdays')}>
-                <View style={s.days}>
-                  {view.weekdays.map(d => (
-                    <DayChip key={d.value} label={d.label} said={d.said} on={d.on} onPress={() => choose(toggleDay(form, d.value))} />
+                <View style={{ gap: 6 }}>
+                  {inRows(view.weekdays, daysARow).map((row, i) => (
+                    <View key={i} style={s.days}>
+                      {row.map(d => (
+                        <DayChip key={d.value} label={d.label} said={d.said} on={d.on} onPress={() => choose(toggleDay(form, d.value))} />
+                      ))}
+                      {/* A row with fewer days: each chip as wide as those of the row above. */}
+                      {Array.from({ length: daysARow - row.length }, (_, j) => <View key={`pad-${j}`} style={s.pad} />)}
+                    </View>
                   ))}
                 </View>
                 <Text style={[s.hint, { paddingTop: 4 }]}>{t('coDaysHint')}</Text>
@@ -360,6 +378,8 @@ const s = StyleSheet.create({
     flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field,
     backgroundColor: color.white, alignItems: 'center', justifyContent: 'center',
   },
+  // A chip's own border is part of its width: the spacer has one too, unseen, or the rows would not line up.
+  pad: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, borderWidth: 1, borderColor: 'transparent' },
   chipOn: { backgroundColor: color.navy, borderColor: color.navy },
   chipText: { fontFamily: font.textBold, fontSize: 13, color: color.ink },
   count: { fontFamily: font.textBold, fontSize: 15, lineHeight: 21, color: color.ink, fontVariant: ['tabular-nums'] },
