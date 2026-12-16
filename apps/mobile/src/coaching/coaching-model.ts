@@ -334,8 +334,9 @@ export function troubleOf(act: Act, why: Why, t: T): string {
  * tab, a coach's page (16b), a program's (16c), and a coach's own desk with
  * the form for their own words (16d); and, over the tabs, the step that
  * books one of a coach's times, the step that moves a lesson (16b), the
- * step that asks to join a program (16c) and the step a coach opens times
- * with (16d).
+ * step that asks to join a program (16c), the step a coach opens times
+ * with, and the form a coach adds a program with or changes one of their
+ * own (16d).
  */
 export const COACHING_ROUTES = {
   coach: (id: string) => ({ pathname: '/club/coaching/c/[id]', params: { id } }) as const,
@@ -346,13 +347,6 @@ export const COACHING_ROUTES = {
   desk: '/club/coaching/desk',
   words: '/club/coaching/words',
   openTimes: '/open-times',
-} as const;
-
-/**
- * V1's page for each part of coaching the app has not rebuilt: the form a
- * coach adds a program with, and changes one of their own.
- */
-export const COACHING_PAGES = {
-  add: '/coaching/new',
-  edit: (id: string) => `/coaching/edit/${encodeURIComponent(id)}`,
+  newProgram: '/new-program',
+  editProgram: (id: string) => ({ pathname: '/edit-program/[id]', params: { id } }) as const,
 } as const;

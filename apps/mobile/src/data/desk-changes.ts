@@ -3,21 +3,27 @@
 // granting a request to move one, or turning it down; saving what they say
 // of themselves, where they teach and what a lesson costs; showing a
 // program to the members or hiding it; removing one; and taking a member's
-// request off one — each by V1's steps (@ubgolf/core/coach-desk), sent
-// through coaching.ts, and one at a time from this phone
-// (coaching-changes.ts: oneAtATime).
+// request off one — each by V1's steps (@ubgolf/core/coach-desk); and, from
+// the form over the desk (16d · Сургалт нэмэх, Засах), saving a program as
+// the form holds it, a new one or one of their own
+// (@ubgolf/core/program-form). All of it is sent through coaching.ts, and
+// one at a time from this phone (coaching-changes.ts: oneAtATime).
 //
 // Each of them is REAL the moment it is written. A time opened can be
 // booked by any member from then on. A lesson cancelled is gone from the
 // member's own list, and one moved is moved there. A program removed takes
 // its poster and every request to join it along, and none of that comes
-// back. And after a cancel, a request granted or turned down, a program
-// removed and a request taken off, each member it touches is sent a notice
-// the server passes on to their phone. The app has no test database: none
-// of this is to be tried against a real coach's times, lessons or programs.
+// back. A program saved is what every member reads from then on — its
+// name, its words, its prices and its poster — and one saved over is not
+// kept as it was. And after a cancel, a request granted or turned down, a
+// program removed and a request taken off, each member it touches is sent
+// a notice the server passes on to their phone. The app has no test
+// database: none of this is to be tried against a real coach's times,
+// lessons or programs.
 import {
   cancelByCoach, declineRequest, dropRequest, grantRequest, openTimes, removeProgram, removeTime, saveProfile, showProgram,
 } from '@ubgolf/core/coach-desk';
+import { saveProgram as saveProgramStep } from '@ubgolf/core/program-form';
 import { writeCoaching } from './coaching';
 import { oneAtATime, type NotNow } from './coaching-changes';
 import { sendNotice } from './notifications';
@@ -51,6 +57,7 @@ export type SavedWords = Awaited<ReturnType<typeof saveProfile>> | NotNow;
 export type Shown = Awaited<ReturnType<typeof showProgram>> | NotNow;
 export type Removed = Awaited<ReturnType<typeof removeProgram>> | NotNow;
 export type DroppedRequest = Awaited<ReturnType<typeof dropRequest>> | NotNow;
+export type SavedProgram = Awaited<ReturnType<typeof saveProgramStep>> | NotNow;
 
 /**
  * Open the times the shape comes to, in one write. `slots` are the coach's
@@ -132,4 +139,24 @@ export function drop(input: Own & {
   programs: unknown; enrollments: unknown; programId: string; playerId: string; notice: Notice | null;
 }): Promise<DroppedRequest> {
   return oneAtATime(() => dropRequest({ io, ...input }));
+}
+
+/**
+ * Save a program as its form holds it, and with it the poster where that
+ * changes, in one write. Nobody is told.
+ *
+ * `program` is what is kept at the program's place, as the form reads it at
+ * the press. `fresh`: the form is for a new program, and `programId` the
+ * key it was given when it opened — a second press after one that was slow
+ * writes the same place, not a second program. `input` is what was typed.
+ * `poster`: undefined — it stays as it is kept; null — the program has none
+ * from now on; the two pictures of a new one. `show`: whether the members
+ * are shown the program.
+ */
+export function saveProgram(input: Own & {
+  program: unknown; programId: string; fresh: boolean;
+  input: { title: string; level: string; summary: string; options: { label: string; price: string }[]; people: number };
+  poster: { whole: string; small: string } | null | undefined; show: boolean;
+}): Promise<SavedProgram> {
+  return oneAtATime(() => saveProgramStep({ io, ...input }));
 }

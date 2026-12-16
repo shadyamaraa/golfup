@@ -19,16 +19,18 @@
 // first, for none of them comes back; and a request to move a lesson
 // granted or turned down. The member whose lesson, request or program it
 // was is sent a notice. Opening times is a step of its own
-// (open-times-screen.tsx), and the coach's own words a form of its own
-// (own-words-screen.tsx); adding a program and changing one are still V1's
-// form, opened over the app (coaching-model.ts: COACHING_PAGES).
+// (open-times-screen.tsx), the coach's own words a form of its own
+// (own-words-screen.tsx), and adding a program or changing one a form of
+// four steps over the whole phone (program-form-screen.tsx): once one of
+// them has done what it was opened for, the desk says so at its top
+// (desk-news.ts).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { MainButton, SideButton, Trouble } from '../create/parts';
 import { cancel, decline, drop, grant, remove, show, withdraw } from '../data/desk-changes';
 import { useSession } from '../data/use-session';
-import { openDialler, openV1 } from '../data/web';
+import { openDialler } from '../data/web';
 import { TopBar } from '../food/food-parts';
 import { getLang, t } from '../i18n';
 import { color, font } from '../theme/tokens';
@@ -39,7 +41,7 @@ import { Dialog, Overlay } from '../ui/sheet';
 import { UNDER_BAR } from '../ui/tab-bar-model';
 import { useSlow } from '../ui/use-slow';
 import { DayBlock } from './coach-parts';
-import { COACHING_PAGES, COACHING_ROUTES } from './coaching-model';
+import { COACHING_ROUTES } from './coaching-model';
 import {
   DESK_KEYS, answerNotice, cancelledNotice, deskTrouble, doneLine, lessonOn, programNotice, programOn, questionOf, standsOn,
   type AskedRow, type Asking, type DayRow, type DeskAct, type DeskWhy, type LessonRow, type OpenRow, type ProgramBlock,
@@ -207,7 +209,6 @@ export default function DeskScreen() {
 
   // A change that was refused of a row the desk no longer has is said at the top.
   const stray = trouble && !(page && standsOn(page, trouble.key)) ? trouble.text : null;
-  const web = t('opensInBrowser');
 
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
@@ -271,14 +272,13 @@ export default function DeskScreen() {
                 <View>
                   <NavRow
                     first icon={<PlusIcon size={20} color={color.navy} />} title={t('cpAddNew')} sub={t('cpEditSub')}
-                    label={`${t('cpAddNew')}, ${t('cpEditSub')}, ${web}`}
-                    onPress={() => openV1(COACHING_PAGES.add)}
+                    onPress={() => router.push(COACHING_ROUTES.newProgram)}
                   />
                   {page.programs.map(block => (
                     <ProgramCard
                       key={block.id} block={block} busy={busy} slow={slowChange} trouble={trouble}
                       onOpen={b => router.push(COACHING_ROUTES.program(memberId, b.id))}
-                      onEdit={b => openV1(COACHING_PAGES.edit(b.id))}
+                      onEdit={b => router.push(COACHING_ROUTES.editProgram(b.id))}
                       onShow={showOrHide}
                       onRemove={b => ask({ kind: 'remove', programId: b.id })}
                       onDrop={(b, row: AskedRow) => ask({ kind: 'drop', programId: b.id, playerId: row.playerId })}

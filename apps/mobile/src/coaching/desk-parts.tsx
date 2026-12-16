@@ -178,9 +178,9 @@ function AskedLine({ row, busy, off, slow, trouble, onDrop, onCall }: {
 /**
  * One of the coach's programs: its small picture, its title, whether the
  * members see it and how many asked to join — a row that opens the
- * program's own page — then what can be done about it: «Засах», V1's form
- * opened over the app; «Нуух» or «Нийтлэх», made at once; «Устгах», which
- * asks first. Under those, everybody who asked to join it.
+ * program's own page — then what can be done about it: «Засах», which
+ * opens the form it is changed with; «Нуух» or «Нийтлэх», made at once;
+ * «Устгах», which asks first. Under those, everybody who asked to join it.
  *
  * `busy` and `trouble` are the desk's own, of whichever row: the program
  * and each request take from them what is theirs. `slow`: the change on
@@ -212,7 +212,7 @@ export function ProgramCard({ block, busy, slow, trouble, onOpen, onEdit, onShow
         <ChevronRightIcon color={color.muted} />
       </Pressable>
       <View style={s.buttons}>
-        <LessonButton label={t('cpEdit')} hint={t('opensInBrowser')} onPress={() => onEdit(block)} />
+        <LessonButton label={t('cpEdit')} onPress={() => onEdit(block)} />
         <LessonButton
           label={t(act === 'show' ? 'cpShowing' : act === 'hide' ? 'cpHiding' : block.active ? 'cpHide' : 'cpShow')} busy={turning} off={off}
           onPress={() => onShow(block)}

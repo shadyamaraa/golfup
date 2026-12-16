@@ -3,9 +3,10 @@
 // the coach's number and the way to take the request back; the poster, the
 // program's name, for whom it is and whose it is — a row that leads to the
 // coach; what the program says of itself; its prices, and under them
-// «Бүртгүүлэх»; and for its own coach the ways to change it. The design
-// canvas does not draw this page: it is put together in the coaching page's
-// language (program-parts.tsx).
+// «Бүртгүүлэх»; and for its own coach the ways to change it — and, at the
+// top, what a change just made in the form came to. The design canvas does
+// not draw this page: it is put together in the coaching page's language
+// (program-parts.tsx).
 //
 // It is V1's page (src/coaching-program-page.js, renderProgramPage) by the
 // rules both follow (@ubgolf/core/program-joining). The program, its
@@ -18,8 +19,9 @@
 // own list, where V1 writes them; then the coach is sent a notice.
 // «Бүртгүүлэх» writes nothing: it opens the step that asks
 // (join-program-screen.tsx). For its own coach a row leads to their desk
-// (16d: desk-screen.tsx); changing the program is still V1's form, opened
-// over the app (coaching-model.ts: COACHING_PAGES).
+// (16d: desk-screen.tsx), and another to the form the program is changed
+// with (program-form-screen.tsx): saved there, the form closes and this
+// page says so once (desk-news.ts).
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -27,7 +29,7 @@ import { seesAdmin } from '../account/account-model';
 import { LinkWord, MainButton, SideButton, Trouble } from '../create/parts';
 import { leave } from '../data/coaching-changes';
 import { useSession } from '../data/use-session';
-import { openDialler, openV1 } from '../data/web';
+import { openDialler } from '../data/web';
 import { TopBar } from '../food/food-parts';
 import { t } from '../i18n';
 import { color, font, space, touch } from '../theme/tokens';
@@ -37,7 +39,8 @@ import { NavRow } from '../ui/rows';
 import { Dialog, Overlay } from '../ui/sheet';
 import { UNDER_BAR } from '../ui/tab-bar-model';
 import { useSlow } from '../ui/use-slow';
-import { COACHING_PAGES, COACHING_ROUTES } from './coaching-model';
+import { COACHING_ROUTES } from './coaching-model';
+import { takeDeskNews } from './desk-news';
 import { takeProgramJoined } from './program-joined';
 import { POSTER_WIDEST, leaveAskText, leaveNotice, leaveTrouble, programState, type ProgramView } from './program-model';
 import { CoachLink, Poster, PosterView, PriceLine } from './program-parts';
@@ -74,11 +77,18 @@ export default function ProgramScreen() {
   const changing = useRef(false);
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  // The program was saved in its form a moment ago: what that came to, said until the page is left.
+  const [saved, setSaved] = useState<string | null>(null);
   // What a press came to is said until the page is left: on the next visit the page speaks for itself.
-  useFocusEffect(useCallback(() => () => { setLeft(false); setTrouble(null); }, []));
-  // Back from a request just made (join-program-screen.tsx): the page begins at its top, where the request is said.
+  useFocusEffect(useCallback(() => () => { setLeft(false); setTrouble(null); setSaved(null); }, []));
+  // Back from a request just made (join-program-screen.tsx), or from the form the program was saved in
+  // (program-form-screen.tsx): the page begins at its top, where that is said.
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  useFocusEffect(useCallback(() => { if (takeProgramJoined()) scroll.current?.scrollTo({ y: 0, animated: false }); }, []));
+  useFocusEffect(useCallback(() => {
+    const news = takeDeskNews();
+    if (news) setSaved(news);
+    if (takeProgramJoined() || news) scroll.current?.scrollTo({ y: 0, animated: false });
+  }, []));
 
   const { read, failed, again, run: readRun } = useProgramReads({ memberId, coachId, programId }, WANTS);
   const shown = useMemo(
@@ -133,7 +143,6 @@ export default function ProgramScreen() {
   const call = (number: string) => { openDialler(number).catch(() => {}); };
 
   if (!member) return null;
-  const web = t('opensInBrowser');
   const phone = page?.asked?.phone;
   // A press that was turned down because the request was gone already — the coach took it off the list a moment
   // before — is not told as a failure: the request no longer stands, which is what the member asked for. Either
@@ -161,6 +170,7 @@ export default function ProgramScreen() {
       ) : (
         <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR }}>
           {gone}
+          {saved && page.own ? <Tile><T kind="muted" accessibilityRole="alert" accessibilityLiveRegion="polite">{saved}</T></Tile> : null}
 
           {page.asked ? (
             <Tile style={{ gap: 8 }}>
@@ -222,8 +232,7 @@ export default function ProgramScreen() {
               <View>
                 <NavRow
                   icon={<EditIcon size={20} color={color.navy} />} title={t('cpEdit')} sub={t('cpEditSub')}
-                  label={`${t('cpEdit')}, ${t('cpEditSub')}, ${web}`}
-                  onPress={() => openV1(COACHING_PAGES.edit(programId))}
+                  onPress={() => router.push(COACHING_ROUTES.editProgram(programId))}
                 />
                 <NavRow
                   icon={<ClockIcon size={20} color={color.navy} />} title={t('coMyDesk')} sub={t('coMyDeskSub')}
