@@ -135,8 +135,9 @@ test('there is no desk as soon as the member\'s own record says so, and until th
 
 test('the page waits for each of the six places, and then for the record and the number of every member it names', () => {
   assert.deepEqual(state({ ...NOTHING_READ, coach: COACH }), { state: 'reading', people: null });
-  for (const list of LISTS) {
-    if (list === 'coach') continue;
+  // The six places, named here and not taken from the model: one dropped there would be one this no longer waits for.
+  assert.deepEqual([...LISTS], ['coach', 'slots', 'bookings', 'changes', 'programs', 'enrollments']);
+  for (const list of ['slots', 'bookings', 'changes', 'programs', 'enrollments'] as const) {
     const read = { ...WHOLE, [list]: undefined };
     assert.deepEqual(state(read), { state: 'reading', people: null }, `without ${list}`);
   }
@@ -260,6 +261,12 @@ test('a lesson that cannot say whose it is says that it is booked', () => {
   const odd = pageOf({ ...WHOLE, bookings: { ...BOOKINGS, [id(18, 10)]: { playerId: 'a.b', note: 'Анх удаа' } } });
   const row = lessonAt(odd, id(18, 10));
   assert.deepEqual([row.name, row.phone, row.note, row.mayCancel, row.tells, row.shown], ['Захиалагдсан', null, 'Анх удаа', false, false, { playerId: null }]);
+
+  // Nobody to name is nobody: a member whose key reads as the word for none is not looked up in their place.
+  const stray = pageOf({
+    ...WHOLE, members: { ...MEMBERS, null: { id: 'null', username: 'nobody', firstName: 'Хэн', lastName: 'Нэгэн' } }, phones: { ...PHONES, null: '99000000' },
+  });
+  assert.deepEqual([lessonAt(stray, id(19, 9)).name, lessonAt(stray, id(19, 9)).phone], ['Захиалагдсан', null]);
 
   // The coach's own booking of their own time: nobody else to tell.
   const mine = pageOf({ ...WHOLE, bookings: { ...BOOKINGS, [id(18, 10)]: { playerId: BAYAR } }, members: { ...MEMBERS, [BAYAR]: ME }, phones: { ...PHONES, [BAYAR]: '' } });
@@ -410,6 +417,7 @@ test('before a program is removed, and before a request is taken off one', () =>
     title: 'Энэ бүртгэлийг сургалтаас хасах уу?', text: 'Ноорог. Гишүүнд мэдэгдэл очно.', yes: 'Бүртгэлээс хасах',
   });
   assert.equal(questionOf(page, { kind: 'drop', programId: 'p_kids', playerId: TEMUULEN }, t), null, 'no such request');
+  assert.equal(questionOf(page, { kind: 'drop', programId: 'p_begin', playerId: OTHER }, t), null, 'not among those who asked to join it');
   assert.equal(questionOf(page, { kind: 'drop', programId: 'p_gone', playerId: TEMUULEN }, t), null, 'no such program');
   inEnglish(() => {
     const en = pageOf(WHOLE, { lang: 'en' });

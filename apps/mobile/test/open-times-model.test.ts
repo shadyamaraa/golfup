@@ -76,6 +76,22 @@ test('the form starts from tomorrow and the day this phone opened last, read sou
   assert.equal(startForm(null, new Date(2028, 1, 28, 12).getTime()).date, '2028-02-29');
 });
 
+test('tomorrow is the next day of the phone\'s own calendar, where a day is longer or shorter than a day and a night too', () => {
+  // Where this test's clock can be moved, it is moved to New York: on 1 November 2026 one hour of the night comes twice there.
+  const was = process.env.TZ;
+  process.env.TZ = 'America/New_York';
+  try {
+    const early = new Date(2026, 10, 1, 0, 30).getTime();               // half past midnight, before the clocks go back
+    if (new Date(early + 24 * 3600 * 1000).getDate() !== 1) return;     // a clock that cannot be moved
+    assert.equal(startForm(null, early).date, '2026-11-02');
+    // And on 8 March 2026 an hour of the night is left out.
+    assert.equal(startForm(null, new Date(2026, 2, 7, 23, 30).getTime()).date, '2026-03-08');
+    assert.equal(startForm(null, new Date(2026, 2, 8, 23, 30).getTime()).date, '2026-03-09');
+  } finally {
+    if (was === undefined) delete process.env.TZ; else process.env.TZ = was;
+  }
+});
+
 test('until a weekday is touched the one marked is the weekday of the day chosen, and from then on the marks are the coach\'s own', () => {
   // The 16th is a Saturday, the 18th a Monday.
   assert.deepEqual(markedDays(START), [6]);

@@ -79,6 +79,11 @@ test('what a save would keep, and whether that is anything other than what is ke
   assert.equal(isChanged(BASE, { ...FORM, place: '' }), true);
   assert.equal(isChanged(BASE, { ...FORM, price60: '90000' }), true);
   assert.equal(isChanged(BASE, { ...FORM, price30: '' }), true);
+  // The words are cut as the shared rule cuts them at the save: half a letter — what a field's own limit can leave of a
+  // pasted one — is left out, and is no change.
+  const half = '\ud83d';
+  assert.deepEqual(wordsOf({ ...FORM, bio: `${FORM.bio}${half}`, place: `${half}${FORM.place}` }), BASE);
+  assert.equal(isChanged(BASE, { ...FORM, bio: `${FORM.bio}${half}`, place: `${half}${FORM.place}` }), false);
   // A price of nothing, and one past the most the database keeps.
   assert.deepEqual(wordsOf({ bio: '', place: '', price60: '', price30: '0' }), { bio: '', place: '', price30: 0, price60: 0 });
   assert.equal(wordsOf({ ...FORM, price60: '99999999' }).price60, 10000000);
