@@ -4,15 +4,18 @@
 // once when the page opens and again at «Шинэчлэх»; nothing is written.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { readStats } from '../data/stats';
-import { t } from '../i18n';
+import { getLang, t } from '../i18n';
+import { sortedBy } from '../model/list';
 import { memberRows, type MemberRow } from '../model/members';
 import { ALL, clockUB, gameStats, monthWord, statGames, type StatGame } from '../model/stats';
+import { SortTh, useSort } from '../ui/list';
 import { Stat } from '../ui/stat';
 
 /** What was read, and when: the thirty days are counted back from then. */
 type Read = { games: StatGame[]; members: MemberRow[]; at: number };
 
 export function StatsPage() {
+  const { sort, onSort } = useSort<'name' | 'made' | 'joined' | 'total'>();
   const [read, setRead] = useState<Read | null>(null);
   const [state, setState] = useState<'reading' | 'ready' | 'failed'>('reading');
   const [month, setMonth] = useState(ALL);
@@ -83,12 +86,12 @@ export function StatsPage() {
               <div className="scroll">
                 <table className="tight">
                   <thead><tr>
-                    <th scope="col" className="r">#</th><th scope="col">{t('colPlayer')}</th>
-                    <th scope="col" className="r">{t('colMade')}</th><th scope="col" className="r">{t('colTookPart')}</th>
-                    <th scope="col" className="r">{t('colTotal')}</th>
+                    <th scope="col" className="r">#</th><SortTh by="name" sort={sort} onSort={onSort}>{t('colPlayer')}</SortTh>
+                    <SortTh by="made" sort={sort} onSort={onSort} className="r">{t('colMade')}</SortTh><SortTh by="joined" sort={sort} onSort={onSort} className="r">{t('colTookPart')}</SortTh>
+                    <SortTh by="total" sort={sort} onSort={onSort} className="r">{t('colTotal')}</SortTh>
                   </tr></thead>
                   <tbody>
-                    {stats.rows.map((r, i) => (
+                    {sortedBy(stats.rows, sort, (r, by) => r[by], getLang()).map((r, i) => (
                       <tr key={r.id} className={r.held ? 'held' : undefined}>
                         <td className="r quiet">{i + 1}</td>
                         <td className="strong">{r.name}</td>

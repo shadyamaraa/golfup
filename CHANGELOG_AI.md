@@ -11,13 +11,17 @@ claude/project-thread-ewf3ta
 ### Changed Files
 - `apps/admin/src/styles.css`
 - `apps/admin/src/pages/news.tsx`
+- `apps/admin/src/model/list.ts`, `src/ui/list.tsx`, `src/ui/dialog.tsx`, `test/list.test.ts` (new)
+- `apps/admin/src/ui/shell.tsx`, `src/i18n.ts`, and the pages `food-menu`, `members`, `stats`, `staff`, `caddie-roster`, `ranking`
 - `CHANGELOG_AI.md`
 
 ### Summary
 The owner found the console phone-like. The shared styles now size every page for a mouse and a keyboard: three sizes in `:root` (`--ctl` 36px for a control, `--ctl-sm` 30px for a button in a row or a chip, `--cell` 7px for a table cell) replace the 44 to 56px touch targets, and `@media (pointer: coarse)` puts the touch sizes back for a finger, so a phone or tablet keeps its targets. Tables have a shaded header and a hover on a row; the menu is 224px; a side panel 400px. «Pin» keeps its own large targets (it is used outdoors). On «Мэдээ» the sponsor banner stands beside its fields instead of in one narrow column, and a picture's address or uploaded file shares a line with the upload button (also in an item's form). No behaviour, data module, rule or word changed.
 
+Second part, at the owner's word. Lists: a column head orders its list when pressed (up, down, the page's own order; `model/list.ts`: `sortedBy`, `nextSort`; `ui/list.tsx`: `SortTh`, `useSort`) on «Мэдээ», «Гишүүд, эрх», «Статистик», «Клубын ажилтан», «Кэддигийн жагсаалт»; a search field (`found`) on «Мэдээ», «Меню» and «Чансаа». Neither changes what is stored. Forms that add or edit one record open in a window at the middle of the page (`ui/dialog.tsx`: the page behind is dimmed and cannot be pressed, Escape closes it unless a save is on its way, Tab stays inside, a press outside does not close it): a news item (fields beside the preview), a dish, a club's staff, a caddie. The panels that work with the list beside them stay at the side: a member's role, a tee time's form and game, a caddie's assignment. The menu's rows have small pictures drawn in `ui/shell.tsx`. Two new words in both languages: `findInList`, `nothingFound`.
+
 ### Verification
-`npm run build` and `npm test` in `apps/admin` (219 pass). Every page pictured before and after at 1440px on a local database emulator with made-up data; side panels of «Мэдээ», «Гишүүд, эрх», «Цаг захиалга», «Меню»; «Мэдээ» at 1100px and on an emulated phone.
+`npm run build` and `npm test` in `apps/admin` (224 pass, 5 new in `test/list.test.ts`). The second part in a browser on the same emulator: search and sort on «Мэдээ», Tab kept inside the window, Escape closing it with the keyboard back on «Мэдээ нэмэх», the four windows, the phone. Every page pictured before and after at 1440px on a local database emulator with made-up data; side panels of «Мэдээ», «Гишүүд, эрх», «Цаг захиалга», «Меню»; «Мэдээ» at 1100px and on an emulated phone.
 
 ### Risk
 Low to medium. Styles only, but they touch every console page; not looked at on a real tablet.

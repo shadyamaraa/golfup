@@ -18,12 +18,14 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { changeMember, onMembers, type MemberChanged } from '../data/members';
 import type { Member } from '../data/session';
-import { t, type Key } from '../i18n';
+import { getLang, t, type Key } from '../i18n';
 import {
   ROLES, STATUSES, memberChange, memberRows, membersTable, roleWord, statusWord,
   type MemberChange, type MemberField, type MemberRow, type Role, type RoleFilter, type Status, type StatusFilter,
 } from '../model/members';
+import { sortedBy } from '../model/list';
 import { ifSeen } from '../model/news';
+import { SortTh, useSort } from '../ui/list';
 import { SLOW_MS, held, keyboardAt, useFocusOn } from '../ui/write';
 
 /** The member in the panel: who, under what name when it was opened, and the button that opened it. */
@@ -72,6 +74,7 @@ export function MembersPage({ member }: { member: Member }) {
   }, () => setFailed(true)), []);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const table = useMemo(() => (rows ? membersTable(rows, { query, role, status, t }) : null), [rows, query, role, status]);
+  const { sort, onSort } = useSort<'name' | 'role' | 'status' | 'ghin' | 'joined' | 'id'>();
 
   // The member in the panel, as the list has them now.
   const one = open && rows ? rows.find(r => r.id === open.id) ?? null : null;
@@ -175,12 +178,13 @@ export function MembersPage({ member }: { member: Member }) {
             <div className="scroll">
               <table className="members">
                 <thead><tr>
-                  <th scope="col">{t('colName')}</th><th scope="col">{t('colRole')}</th><th scope="col">{t('colStatus')}</th>
-                  <th scope="col">{t('colGhin')}</th><th scope="col">{t('colJoined')}</th><th scope="col">{t('colId')}</th>
+                  <SortTh by="name" sort={sort} onSort={onSort}>{t('colName')}</SortTh><SortTh by="role" sort={sort} onSort={onSort}>{t('colRole')}</SortTh>
+                  <SortTh by="status" sort={sort} onSort={onSort}>{t('colStatus')}</SortTh><SortTh by="ghin" sort={sort} onSort={onSort}>{t('colGhin')}</SortTh>
+                  <SortTh by="joined" sort={sort} onSort={onSort}>{t('colJoined')}</SortTh><SortTh by="id" sort={sort} onSort={onSort}>{t('colId')}</SortTh>
                   <th scope="col"><span className="sr">{t('change')}</span></th>
                 </tr></thead>
                 <tbody>
-                  {table.rows.map(r => (
+                  {sortedBy(table.rows, sort, (r, by) => r[by], getLang()).map(r => (
                     <tr key={r.id} className={[panel?.id === r.id ? 'on' : '', r.status === 'hold' ? 'held' : ''].filter(Boolean).join(' ') || undefined}>
                       <td className="strong">{r.name}{r.id === member.id ? <span className="badge">{t('mbYou')}</span> : null}</td>
                       <td>{r.role === 'user' ? roleWord(r.role, t) : <span className={`badge ${r.role}`}>{roleWord(r.role, t)}</span>}</td>
