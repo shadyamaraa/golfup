@@ -38,10 +38,12 @@ export type Left = Awaited<ReturnType<typeof leaveProgram>> | NotNow;
 
 // One change at a time from this phone. A second press while the first is on
 // its way is not a second change; the first will be made, however long the
-// connection takes.
+// connection takes. What a coach changes on their own desk goes through
+// here too (desk-changes.ts): a member's change and a coach's from one phone
+// do not cross.
 let changing = false;
 
-async function oneAtATime<T>(work: () => Promise<T>): Promise<T | NotNow> {
+export async function oneAtATime<T>(work: () => Promise<T>): Promise<T | NotNow> {
   if (changing) return { ok: false, why: 'busy' };
   changing = true;
   try {

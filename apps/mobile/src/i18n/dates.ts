@@ -28,6 +28,8 @@ export function daysAway(date: string | undefined, now: Date): number | null {
 }
 
 const weekday = (d: Date, lang: Lang) => WEEKDAY[lang][d.getDay()];
+/** A weekday by its number as a date has it — 0 Sunday … 6 Saturday — said whole: «Даваа», "Monday". '' for what is none. */
+export const weekdayName = (day: number, lang: Lang = 'mn'): string => WEEKDAY[lang][day] ?? '';
 // «5-р сарын 19»: the month takes its ending, as the date is said aloud.
 const monthDay = (d: Date, lang: Lang) => (lang === 'en' ? `${MONTH_EN[d.getMonth()]} ${d.getDate()}` : `${d.getMonth() + 1}-р сарын ${d.getDate()}`);
 
