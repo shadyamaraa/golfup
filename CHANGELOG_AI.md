@@ -1,5 +1,99 @@
 # CHANGELOG_AI.md
 
+## 2026-12-16 (V2 console: «Чансаа», the ranking upload)
+
+- **`apps/admin`: «Чансаа»** (`#/ranking`, an admin's, in «UBGolf админ»
+  after «Мэдээ»): V1's admin ranking tab in the console. The ranking as
+  it stands, listed as the app lists it (a place, a name, points, how
+  each row moved, when it was uploaded and which ranking the moves are
+  told against), and «Файл сонгох»: a spreadsheet (`.xlsx`, `.xls`) or a
+  text file (`.csv`) is read and shown above the ranking that stands,
+  with how its columns were told and what the upload is to that ranking,
+  before anything is stored. **The page writes** `ranking`, which the
+  member site and the app read when a member opens the ranking.
+  `src/model/ranking-file.ts` is how a file is read,
+  `src/model/ranking.ts` the record and the rules, `src/data/ranking.ts`
+  the read and the change, `src/ui/sheet.ts` and
+  `src/ui/sheet.worker.ts` the reading of a spreadsheet,
+  `src/pages/ranking.tsx` the page. V1's own tab is as it was: nothing
+  under `src/`, the database rules or the functions is changed.
+- The record is V1's, field for field: a file's rows are read by V1's
+  rule, line for line, and folded into the ranking by the shared rule
+  V1's page runs (`@ubgolf/core/ranking`). The console's own: nothing is
+  stored before it is seen; an upload is refused where it holds what the
+  app would not show as it is written (no row, more than a thousand
+  rows, a name of more than sixty letters or with no letter in it, a
+  place past 9,999, points that are neither a number nor a short word);
+  it is stored only where the ranking is still as the page read it, and
+  where somebody changed it meanwhile the upload is shown again against
+  what stands now; a text file is read as UTF-8, or as UTF-16 where it
+  says so, its cells told apart by one mark and a quoted cell kept whole
+  («65,5» in a file told apart by semicolons is stored whole, where V1
+  stores «65»); a first ranking, and one that names nobody of the
+  ranking before, mark no row «ШИНЭ», and the page says so before it is
+  stored; rows named alike are counted.
+- **A new dependency of `apps/admin`: `xlsx` 0.18.5**, the library and
+  the version V1 reads a spreadsheet with, so that the two read a file
+  alike. The console keeps it apart from its pages: it runs in a worker
+  started for the one file and ended with its answer or after thirty
+  seconds, it is fetched when the first spreadsheet is chosen and not
+  with the console (the console's own script grows by 27 kB, 8 kB as it
+  is sent; the worker's file is 329 kB, 110 kB as it is sent), and what
+  it hands back is looked at before it is used. Two advisories are
+  published for this version and npm has no later one: the README says
+  how the console reads a file with it all the same. A file is 5 MB at
+  most, a table 5,000 rows and 300 columns.
+- **`packages/core/src/club-ranking.js`: the points the app shows.** A
+  number is a number however many figures stand after its point: a sheet
+  that keeps an average as a number hands «65.66666667» over, which the
+  app's ranking showed as it stood and now shows as «65.7». A comma with
+  exactly three figures after it still reads as a word («1,234»).
+  `scripts/test-club-ranking.mjs` holds it, and `apps/mobile/README.md`
+  says it.
+- The menu: «Чансаа» is the console's own page now, under V1's own word
+  for it (the row read "Ranking" and opened V1's admin page before); the
+  home page lists it with the console's own pages. Words: the page's own
+  (`rk…`), in both languages. `src/styles.css`: the ranking's list, the
+  upload's card, and its list in a box that scrolls by itself.
+- Checked on made-up records only, never the real node:
+  - the console's 172 unit tests (44 new: 23 in
+    `test/ranking-file.test.ts`, 21 in `test/ranking.test.ts`), type
+    check and build; `scripts/test-club-ranking.mjs` with the root's
+    tests and build; the app's tests, type check and lint;
+  - beside V1's own lines, cut out of `src/app.js` as they stand and run
+    with V1's copy of the library: 160,000 rounds of made-up files and
+    records. A file read by V1's lines and by the console's gives the
+    same rows, and what the console stores is what V1's page stores
+    wherever the console does not refuse the file; every other
+    difference is one of those named above;
+  - the page in a browser on a stand-in for its data file, with the real
+    worker and the real library: 48 tests, 570 checks (every kind of
+    file, each refusal, the waits, a reading that is let go, seven
+    widths, both languages, the keyboard);
+  - the page with its own data file and the real SDK on the database
+    emulator under the repository's rules, V1's own store functions and
+    page lines beside it: 71 checks (what an upload stores beside V1's
+    and beside the app's reading of it, a ranking changed between the
+    page's read and its write, two pages at once, a write and a read the
+    rules refuse, no connection, an answer or a request lost on its way,
+    a place that is not whole or was laid with priorities, a full list);
+  - every other page of the console before (step 48) and after, at seven
+    widths, 280 pairs of pictures: nothing differs but the menu's
+    «Чансаа» row and the home page's two lists. Held pixel for pixel and
+    element by element (where each stands, its size, its words, its
+    style);
+  - planted faults, each built and run: 322 in the two models (315
+    caught by the unit tests, the 7 left give the same result), 240 in
+    the page (219 caught in the browser, the 21 left change nothing a
+    user can meet), 30 in the data files (all caught on the emulator).
+    Where one was not caught at first and could be met, a check was
+    added: 33 for the page, 2 for the data files. The run found one flaw
+    in the model, put right and held by a test: a ranking whose only row
+    with a place before has no place now was said to have no ranking
+    before, while a row of it was marked new;
+  - the member site built from main and from this branch at one build
+    moment: the same 82 files, byte for byte.
+
 ## 2026-12-15 (V2 console: «Меню», the restaurant's menu and its tables)
 
 - **`apps/admin`: «Меню»** (`#/menu`, an admin's, the first of

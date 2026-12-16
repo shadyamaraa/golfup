@@ -241,3 +241,25 @@ tr.band .count { margin-left: 8px; font-size: 12px; }
 .form .hint { font-weight: 400; min-height: 16px; }
 .form label.check { flex-direction: row; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; line-height: 20px; color: var(--ink); cursor: pointer; }
 img.dish-preview { display: block; width: 80px; height: 80px; border-radius: 8px; object-fit: cover; background: #F3F5F8; }
+/* «Чансаа»: the list as the app has it (a place, a name, points and how the row moved), and above it the ranking a chosen file would be stored as, in a box that scrolls by itself, so that the buttons under it stay in reach however long the list is. A word of one piece that a file brings (a name, a sheet's name, points) is broken where it meets the card's edge; on the narrowest screens a list that still needs more than the card has scrolls sideways inside its own box. */
+table.rank { min-width: 0; max-width: 720px; }
+table.rank th.r, table.rank td.r, table.rank td.move { width: 1%; white-space: nowrap; }
+table.rank .words { display: block; min-width: 8ch; overflow-wrap: anywhere; }
+@media (max-width: 760px) { table.rank th, table.rank td { padding: 8px 6px; } }
+@media (max-width: 400px) { table.rank th, table.rank td { padding: 8px 4px; } }
+span.move.up { color: var(--ok-ink); font-weight: 700; }
+span.move.down { color: var(--red); font-weight: 700; }
+span.move.same { color: var(--muted); }
+.facts { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 6px 0 8px; font-size: 13px; line-height: 18px; }
+.how { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
+.how .kind { color: var(--ink); font-weight: 600; }
+.card.upload { display: flex; flex-direction: column; gap: 10px; }
+.card.upload h2:focus-visible, .rank-box:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.card.upload .head .words { min-width: 0; overflow-wrap: anywhere; }
+.card.upload > .quiet { margin: 0; }
+.card.upload > .quiet:empty { display: none; }
+.card.upload .head.foot { margin-top: 0; }
+.rank-box { max-width: 720px; max-height: 46vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px; }
+.rank-box th { position: sticky; top: 0; z-index: 1; background: var(--white); border-bottom: 0; box-shadow: inset 0 -1px 0 var(--line-strong); }
+.rank-box tr:last-child td { border-bottom: 0; }
+ul.errors { margin: 0 0 8px; padding-left: 18px; color: var(--red); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
