@@ -19,6 +19,8 @@ test('courseHandicaps: the index on every tee rated for a man', () => {
     ['sky', ['Black 14', 'Blue 12', 'White 10', 'Gold 7', 'Red 3']],
     ['chinggis', ['White 9', 'Red 4']],
     ['horizon', ['Gold 15', 'Blue 13', 'White 9']],
+    ['forestclassic', ['Black 15', 'Blue 12', 'White 10']],
+    ['forestlegacy', ['Black 15', 'Blue 12', 'White 8']],
   ]);
   // Each is the formula, from that tee's own rating and slope.
   const blue = list[0].tees.find(t => t.key === 'blue');
@@ -33,6 +35,8 @@ test('courseHandicaps: a woman is shown the tees rated for women — the same co
     ['sky', ['Blue (L) 37', 'White (L) 33', 'Gold (L) 30', 'Red (L) 23']],
     ['chinggis', ['White (L) 32', 'Red (L) 27']],
     ['horizon', ['White (L) 33', 'Red (L) 28']],
+    ['forestclassic', ['Red (L) 26']],
+    ['forestlegacy', ['Red (L) 23']],
   ]);
   const men = courseHandicaps(24.3, 'male')[0].tees.find(t => t.key === 'white').strokes;
   const women = list[0].tees.find(t => t.key === 'whiteLadies').strokes;
@@ -74,10 +78,12 @@ test('courseHandicapsHTML: each course, a cell for each tee — its name, the st
     'Black 14 73.8/132', 'Blue 12 71.4/131', 'White 10 69.4/127', 'Gold 7 67/121', 'Red 3 64.3/111',
     'White 9 69.2/119', 'Red 4 66.1/108',
     'Gold 15 73.6/136', 'Blue 13 71.9/134', 'White 9 69.2/128',
+    'Black 15 74/140', 'Blue 12 71.5/135', 'White 10 69/131',
+    'Black 15 74.8/130', 'Blue 12 72/123', 'White 8 69.2/117',
   ]);
   assert.match(html, /<div class="gs-sub">off GHIN H\.I 10\.8 · trial<\/div>/);
-  assert.deepEqual([...html.matchAll(/hole-course-name">(.*?)</g)].map(m => m[1]), ['Sky Resort Golf Club', 'Chinggis Khaan Golf Course', 'Horizon Hills Golf &amp; Country Club']);   // the name is written escaped
-  assert.equal(html.split('PAR 72').length - 1, 3);
+  assert.deepEqual([...html.matchAll(/hole-course-name">(.*?)</g)].map(m => m[1]), ['Sky Resort Golf Club', 'Chinggis Khaan Golf Course', 'Horizon Hills Golf &amp; Country Club', 'Forest City Classic Golf Course', 'Forest City Legacy Golf Course']);   // the name is written escaped
+  assert.equal(html.split('PAR 72').length - 1, 5);
   assert.match(html, /hole-legend">the formula</);
   // Production is not marked a trial; a plus handicap reads with its plus, as GHIN writes the index.
   const plus = courseHandicapsHTML({ ...HI, hi: '+1.5', hiValue: -1.5, env: 'production' }, 'male', H);

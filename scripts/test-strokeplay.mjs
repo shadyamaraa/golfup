@@ -54,7 +54,7 @@ test('the registry answers by key, name and legacy alias alike', () => {
     [['white', 'White', 69.2, 119], ['redMen', 'Red', 66.1, 108], ['whiteLadies', 'White (L)', 75.2, 133], ['red', 'Red (L)', 71.2, 127]]);
   // A colour rated for men and for women stands twice: the plain name is the men's, «(L)» the women's.
   assert.deepEqual(courseTees('sky').map(x => x.label), ['Black', 'Blue', 'White', 'Gold', 'Red', 'Blue (L)', 'White (L)', 'Gold (L)', 'Red (L)']);
-  for (const c of ['sky', 'chinggis', 'horizon']) assert.equal(new Set(courseTees(c).map(x => x.label)).size, courseTees(c).length, `${c}: no two tees read alike`);
+  for (const c of ['sky', 'chinggis', 'horizon', 'forestclassic', 'forestlegacy']) assert.equal(new Set(courseTees(c).map(x => x.label)).size, courseTees(c).length, `${c}: no two tees read alike`);
   assert.deepEqual(courseTees('sky'), courseTees('Sky Resort Golf Club'));
   assert.ok(courseTees('sky').some(x => x.key === 'blue' && x.rating === 71.4 && x.slope === 131));
   // A tee as the forms take it: its key, its name, the two numbers — GHIN's id is not part of it.
@@ -72,6 +72,29 @@ test('the registry answers by key, name and legacy alias alike', () => {
   assert.deepEqual(courseTees('horizon').map(x => [x.key, x.label, x.rating, x.slope]),
     [['gold', 'Gold', 73.6, 136], ['blue', 'Blue', 71.9, 134], ['white', 'White', 69.2, 128], ['whiteLadies', 'White (L)', 76.3, 132], ['red', 'Red (L)', 73.4, 126]]);
   assert.equal(resolveCourse('Horizon Hills').key, 'horizon');
+  // Forest City Golf Resort's two courses, each its own entry: out 36, in 36,
+  // Black, Blue and White rated for men, Red for women.
+  const sumOf = (c, from, to) => Array.from({ length: to - from + 1 }, (_, i) => c.pars[from + i]).reduce((a, b) => a + b, 0);
+  const fc = courseByKey('forestclassic');
+  const fl = courseByKey('forestlegacy');
+  assert.deepEqual([fc.name, fc.city, fc.par], ['Forest City Classic Golf Course', 'Johor', 72]);
+  assert.deepEqual([fl.name, fl.city, fl.par], ['Forest City Legacy Golf Course', 'Johor', 72]);
+  for (const c of [fc, fl]) {
+    assert.deepEqual([sumOf(c, 1, 9), sumOf(c, 10, 18)], [36, 36], c.key);
+    assert.deepEqual(Object.values(c.si).sort((a, b) => a - b), Array.from({ length: 18 }, (_, i) => i + 1), c.key);
+  }
+  assert.deepEqual([3, 6, 11, 17].map(h => fc.pars[h]), [3, 3, 3, 3]);
+  assert.deepEqual([2, 8, 13, 18].map(h => fc.pars[h]), [5, 5, 5, 5]);
+  assert.deepEqual([fc.si[18], fc.si[2], fc.si[1]], [1, 2, 18]);
+  assert.deepEqual([5, 8, 13, 15].map(h => fl.pars[h]), [3, 3, 3, 3]);
+  assert.deepEqual([3, 7, 12, 16].map(h => fl.pars[h]), [5, 5, 5, 5]);
+  assert.deepEqual([fl.si[7], fl.si[12], fl.si[15]], [1, 2, 18]);
+  assert.deepEqual(courseTees('forestclassic').map(x => [x.key, x.label, x.rating, x.slope]),
+    [['black', 'Black', 74, 140], ['blue', 'Blue', 71.5, 135], ['white', 'White', 69, 131], ['red', 'Red (L)', 70.8, 127]]);
+  assert.deepEqual(courseTees('forestlegacy').map(x => [x.key, x.label, x.rating, x.slope]),
+    [['black', 'Black', 74.8, 130], ['blue', 'Blue', 72, 123], ['white', 'White', 69.2, 117], ['red', 'Red (L)', 69.8, 115]]);
+  assert.equal(resolveCourse('Forest City Classic').key, 'forestclassic');
+  assert.equal(resolveCourse('JN Legacy').key, 'forestlegacy');
   assert.equal(resolveCourse(''), null);
   assert.equal(coursePars('custom-course'), null);
 });

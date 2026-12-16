@@ -12,7 +12,7 @@
 //     { count, caddies: { caddieId: true }, by, at }
 //     `count` is how many the game wants, as the caddie master sets it.
 // {club} is the course's short key in @ubgolf/core's course registry
-// ('sky', 'chinggis', 'horizon'). A game belongs to the club whose course
+// ('sky', 'chinggis', 'horizon', 'forestclassic', 'forestlegacy'). A game belongs to the club whose course
 // its location names.
 //
 // Every record is read for what it should be: anything else is left out,

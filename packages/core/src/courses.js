@@ -78,6 +78,39 @@ export const COURSE_DATA = {
       red: { rating: 73.4, slope: 126 },
     },
   },
+  // Forest City Golf Resort (Johor, Malaysia) has two 18-hole courses, each
+  // its own entry: a game names the one it is played on. From the card the
+  // owner sent (2026-12-15), which took the holes from TheGrint and the
+  // ratings from Golferroka and says itself that it is still to be checked
+  // against the club's own card. Black, Blue and White are rated for men,
+  // Red for women. Not yet read from GHIN, so no `ghinCourseId` and no
+  // tee-set ids (as Horizon Hills above).
+  'Forest City Classic Golf Course': {   // LGK Classic: out 36, in 36
+    key: 'forestclassic',
+    city: 'Johor',
+    par: 72,
+    pars: { 1: 4, 2: 5, 3: 3, 4: 4, 5: 4, 6: 3, 7: 4, 8: 5, 9: 4, 10: 4, 11: 3, 12: 4, 13: 5, 14: 4, 15: 4, 16: 4, 17: 3, 18: 5 },
+    si:   { 1: 18, 2: 2, 3: 8, 4: 12, 5: 14, 6: 6, 7: 16, 8: 4, 9: 10, 10: 11, 11: 13, 12: 3, 13: 5, 14: 7, 15: 9, 16: 15, 17: 17, 18: 1 },
+    tees: {
+      black: { rating: 74.0, slope: 140 },
+      blue: { rating: 71.5, slope: 135 },
+      white: { rating: 69.0, slope: 131 },
+      red: { rating: 70.8, slope: 127 },
+    },
+  },
+  'Forest City Legacy Golf Course': {   // JN Legacy: out 36, in 36
+    key: 'forestlegacy',
+    city: 'Johor',
+    par: 72,
+    pars: { 1: 4, 2: 4, 3: 5, 4: 4, 5: 3, 6: 4, 7: 5, 8: 3, 9: 4, 10: 4, 11: 4, 12: 5, 13: 3, 14: 4, 15: 3, 16: 5, 17: 4, 18: 4 },
+    si:   { 1: 13, 2: 9, 3: 5, 4: 3, 5: 17, 6: 15, 7: 1, 8: 11, 9: 7, 10: 8, 11: 14, 12: 2, 13: 16, 14: 12, 15: 18, 16: 4, 17: 6, 18: 10 },
+    tees: {
+      black: { rating: 74.8, slope: 130 },
+      blue: { rating: 72.0, slope: 123 },
+      white: { rating: 69.2, slope: 117 },
+      red: { rating: 69.8, slope: 115 },
+    },
+  },
 };
 
 // Older records (the tournament side's original preset list) spelled Riverside's
@@ -95,6 +128,10 @@ const COURSE_ALIASES = {
   'Horizon Hills': 'Horizon Hills Golf & Country Club',
   'Horizon Hills Golf and Country Club': 'Horizon Hills Golf & Country Club',
   'Horizon Hills Golf Club': 'Horizon Hills Golf & Country Club',
+  'Forest City Classic': 'Forest City Classic Golf Course',
+  'Forest City Legacy': 'Forest City Legacy Golf Course',
+  'LGK Classic': 'Forest City Classic Golf Course',
+  'JN Legacy': 'Forest City Legacy Golf Course',
 };
 
 // A tee is rated apart for men and for women, so a colour can stand twice in
