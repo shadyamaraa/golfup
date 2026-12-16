@@ -484,6 +484,9 @@ from the console). `src/model/tee-times.ts`, `src/data/tee-times.ts`,
   from the form, and the page says to ask the club before trying again. A
   game that cannot be saved after the club booked it holds the form as it
   was booked, and «Дахин хадгалах» saves that game without booking twice.
+  One that cannot be saved with nothing booked at the club holds nothing:
+  the form says so and can be changed, and the next press is a new one,
+  checked again whole.
   While the form books or saves, or holds a booking to save again, it stays
   open (the page can show another day meanwhile), and closing the console
   asks first. That booking is kept outside the page (`src/data/tee-making.ts`):

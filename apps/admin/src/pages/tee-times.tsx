@@ -377,12 +377,12 @@ function TeePanel({ course, day, opening, members, games, adminId, onClose, onDo
   const choices = useMemo(() => memberChoices(members, query), [members, query]);
   const picked = draft.member ? members.find(m => m.id === draft.member) ?? null : null;
   const c = courseOf(draft.course) ?? COURSES[0];
-  // A tee time booked already is the form's whatever the sheet says now: it is not read meanwhile.
+  // A tee time booked already (`resume`: only a booked one is held) is the form's whatever the sheet says now: it is not read meanwhile.
   const sheet = useSheet(c.bookable && !draft.noBooking && !resume && isDay(draft.date) ? draft.date : null, sheetHoles(draft), sheetAgain);
   const slots = sheet?.times ? freeSlots(sheet.times) : null;
   const tees = teeChoices(draft.course);
   // Booking, saving, or holding a tee time the club booked: the form is not changed or closed meanwhile.
-  const locked = stage !== 'idle' || resume?.booked != null;
+  const locked = stage !== 'idle' || resume !== null;
 
   // The tee time picked, as the sheet read since has it: one no longer free goes from the form.
   useEffect(() => {
@@ -424,6 +424,8 @@ function TeePanel({ course, day, opening, members, games, adminId, onClose, onDo
       }
       return t(made.step === 'hold' ? 'ttFailHold' : 'ttFailConfirm', { message: made.message });
     }
+    // Not saved with nothing booked: nothing is held, and the next press is a new one, checked again whole.
+    if (made.resume.booked == null) return /permission/i.test(made.message) ? t('ttNoRules') : t('ttFailSaveNone');
     setResume(made.resume);
     return t('ttFailSave', { code: made.bookingCode ?? '—' });
   };
@@ -504,7 +506,7 @@ function TeePanel({ course, day, opening, members, games, adminId, onClose, onDo
           {c.bookable ? (
             <div className="field">
               <span className="field-label">{t('ttSlot')}</span>
-              {resume?.booked != null && draft.slot ? <p className="strong">{slotLine(draft.slot, n => t('ttSeats', { n }))}</p>
+              {resume && draft.slot ? <p className="strong">{slotLine(draft.slot, n => t('ttSeats', { n }))}</p>
                 : draft.noBooking ? null : !sheet || (!sheet.times && !sheet.failed) ? <p className="muted">{t('ttSheetLoading')}</p>
                 : sheet.failed ? (
                   <p className="error">{t('ttSheetFailed')} <button type="button" className="link" onClick={() => setSheetAgain(n => n + 1)}>{t('ttRetry')}</button></p>

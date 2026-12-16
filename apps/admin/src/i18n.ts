@@ -559,6 +559,7 @@ const mn = {
   gvIssueNotFound: 'клубт олдсонгүй',
   gvVerifiedSame: 'зөрүүгүй',
   ttStillMaking: 'Өмнө эхэлсэн цаг захиалга дуусаагүй байна: клубын хариу эсвэл хадгалалтыг хүлээж байна.',
+  ttFailSaveNone: 'Тоглолт хадгалагдсангүй. Клубт юу ч захиалаагүй тул дахин оролдож болно.',
 };
 
 type Words = typeof mn;
@@ -1114,6 +1115,7 @@ const en: Words = {
   gvIssueNotFound: 'not found at the club',
   gvVerifiedSame: 'no differences',
   ttStillMaking: 'A tee time started earlier is not done yet: waiting for the club, or for the save.',
+  ttFailSaveNone: 'The game was not saved. Nothing was booked at the club, so it can be tried again.',
 };
 
 export type Lang = 'mn' | 'en';

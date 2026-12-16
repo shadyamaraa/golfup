@@ -22,14 +22,20 @@
   a cancel the club did whose delete was not saved is kept the same way.
   While a booking is held, its tee time is shown as booked and the club's
   sheet is not read for it.
+- **A game not saved with nothing booked at the club holds nothing** (a
+  review note on PR #188): the form says the game was not saved and
+  nothing was booked, it can be changed, and the next press is a new one,
+  checked again whole. It was held as a booked one, with «Клубт
+  захиалагдсан (код —)».
 - Nothing under `packages/`, `functions/` or the database rules changes;
   nothing new is written.
 - Checked: console tests 210 (18 new: the game's view, the kept booking);
-  the page clicked through on stand-in data with a made-up club (164
-  checks, 56 new: the panel on every kind of game, its history in words,
+  the page clicked through on stand-in data with a made-up club (172
+  checks, 64 new: the panel on every kind of game, its history in words,
   the panel following a cancel, the form and the panel taking turns, the
   page left and come back to with a booking unsaved and with one still
-  being saved, narrow screens, English); the real data module on the
+  being saved, a save failed with nothing booked, narrow screens,
+  English); the real data module on the
   database emulator under the repository's rules (65 checks, 7 new: the
   panel's lines as the database has them after a booking, a failed cancel
   and its retry). The real club and the real database were never called.
