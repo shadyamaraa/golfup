@@ -22,7 +22,7 @@ No developer account is needed to run it in Expo Go or a simulator.
 | `src/app/` | Routes only (Expo Router): `sign-in`, `welcome` (the screen a phone shows once, after the sign-in and before the tabs), the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), and `join-program/[coach]/[id]` (the step that asks to join a program). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and over it their notices, their own page (`profile`) and the form for their own details (`settings`). And so is «Бусад» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`) and a program's (`coaching/p/[coach]/[id]`), the members' list (`members`) and the ranking (`ranking`) |
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»), and so is a game (`game-read.ts`, with tests; see «How a game is read»), and the member's notices (`notifications.ts`; see «How the notices are read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again and the one that has it look a number up, is in `ghin.ts`, and the member's own record read afresh in `members.ts`; what the form for a member's own details reads and sends — both halves of their record, everybody's public record at a save that changes a username, the one write of the changed places, and the server setting the member's password — is `settings.ts`; and the member the session holds is read, kept as the phone's identity changes and read again when a screen asks by `session-watch.ts`, apart from React and from Firebase, with tests, which `session.ts` and `use-session.tsx` hand to the screens; and the phone's own mark that the welcome was shown is read and kept by `welcome.ts` |
 | `src/home/` | The home screen's rules, as plain functions with tests; the tournaments it shows as rows (`home-tournaments.ts`, with tests) and their bands (`home-tournaments-view.tsx`) |
-| `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
+| `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); the results as a picture to share — what stands on it (`results-picture-model.ts`, with tests), the picture itself (`results-picture.tsx`), the phone making an image of it and handing it to the share sheet, with a browser's twin that makes none (`results-picture-run.ts`, `results-picture-run.web.ts`), and the panel that shows it (`use-picture.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets, and the six other formats' reading of the strokes under the rows with what its two presses write and a flight's teams of one ball (`format-model.ts`, with tests) and the tile and sheet that draw it (`format-panels.tsx`); a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`); and the hole's map in a frame inside the app, for all three — the row that opens it (`hole-map.tsx`), the frame (`hole-map-frame.tsx`), the map's page on a phone and in a browser (`hole-map-page.tsx`, `hole-map-page.web.tsx`), and the frame's rules (`hole-map-model.ts`, with tests) |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/edit/` | Editing a game and deleting it: the draft the three steps edit, which of its fields the organiser changed, what the save will change and what a delete takes with it (`edit-model.ts`, with tests), and the steps, drawn with the wizard's parts |
@@ -134,7 +134,8 @@ a tournament is read»).
   strokes, those who missed the cut and those who are out; the field's
   statistics; a cup's two teams, their points and every session with its
   matches; a draw of singles' standings; the partners; and sharing the
-  result in words. See «The results» below.
+  result — as a picture the app makes, or in words. See «The results» and
+  «The results as a picture» below.
 - 06b · M Cup матчийн төв, the same page for a match-play tournament, read
   live: a cup's two teams and their points in the head; the member's own
   record with the way to their next match's holes (11); the matches by what
@@ -334,7 +335,7 @@ Account screen leads an admin to, until each part is rebuilt:
 | A tournament's page: «Вебээр нээх», on «Мэдээлэл» | `#/tournament/{id}` |
 | A flight's page and a card in a tournament: «Хэвлэх / PDF», in a browser only (on a phone the app prints it) | `#/spsheet/{id}/{round}/{flight}` |
 | A card in a tournament: the link a shared card carries | `#/spcard/{id}/{player}`, for whoever opens it |
-| A tournament's results: «Вебээр нээх», «Хэвлэх / PDF» in a browser only (on a phone the app prints them), and the link shared results carry | `#/tnresult/{id}`, for whoever opens it |
+| A tournament's results: «Вебээр нээх», «Хэвлэх / PDF» in a browser only (on a phone the app prints them), and the link shared results carry — in words, or as the QR code on the shared picture | `#/tnresult/{id}`, for whoever opens it |
 | A tournament's page: a partner's plaque | the partner's own address |
 | Дасгалжуулагч, a coach's page of their own and a program of their own: «Миний хуваарь» (a coach) | `#/coaching/me` |
 | A program of the coach's own: «Засах» | `#/coaching/edit/{program}` |
@@ -1514,7 +1515,7 @@ Where the page parts from V1's, on purpose — beside the five things above:
 Where it parts from the design (06b):
 
 - **No share button** beside «Оноо оруулах». Sharing is the results page's
-  (08): in words there, and as a picture on V1's page behind it.
+  (08): as a picture the app makes there, or in words.
 - **«ШУУД»** on the first shelf, as in the head and on the rest of the app;
   the design writes «LIVE» there.
 - **«Тоглогчийн статистик» unfolds where it stands**; the design draws a row
@@ -1853,8 +1854,10 @@ The page, from the top:
   cup's line is its format alone. The tournament's mark stands beside them
   where the record holds one a phone can draw.
 - **Who won**, or who leads — below.
-- **«Хуваалцах»**, which hands the phone's own share sheet a few lines —
-  below.
+- **«Хуваалцах»**: on a phone, a panel with the results as a picture and
+  the two ways to share them — the picture, or a few lines and a link —
+  and in a browser the lines and the link at once. «Sharing» below, and
+  «The results as a picture» after this section.
 - **The tables**, **the statistics**, a cup's **sessions** or a draw's
   **standings** — below.
 - **«Ивээн тэтгэгчид»**, as on the tournament's page.
@@ -1866,8 +1869,9 @@ The page, from the top:
   standings, the sponsors by name — printed, or saved as a PDF and handed to
   the phone's share sheet (`src/play/use-paper.tsx`). The member's own line
   is not marked on paper. In a browser it opens V1's page.
-- **«Вебээр нээх»** («зураг болгож хуваалцах»): V1's page of the same
-  results, which has what this one does not — the picture to share.
+- **«Вебээр нээх»** («Story, carousel зураг»): V1's page of the same
+  results, which has what this one does not — the pictures the app does
+  not draw: the story and the carousel, over the tournament's cover photo.
 
 A board's results:
 
@@ -1956,8 +1960,12 @@ address that cannot be a tournament's asks the database nothing. The page
 is over the page it was opened from, and «back» leads there; opened by its
 address alone, it has the «Тоглох» list under it, as a game's page has.
 
-**Sharing** hands the share sheet words: the tournament and that these are
-its results; who won or who leads — a board's first place with its total,
+**Sharing.** On a phone «Хуваалцах» opens a panel: the results as a
+picture, «Зураг хуваалцах» and «Холбоос хуваалцах» («The results as a
+picture», after this section). In a browser there is no picture, and the
+button shares the words at once. The words — «Холбоос хуваалцах» on a
+phone — are what the share sheet is handed: the tournament and that these
+are its results; who won or who leads — a board's first place with its total,
 each division's in turn («Аварга: Эрэгтэй: Ганболд Бат −7 · Эмэгтэй: Энхжин
 Сараа −4»); a cup's score and under it who took it, who is ahead or what
 is still to settle it; who heads a draw of singles and on how many points;
@@ -2000,11 +2008,14 @@ purpose — the first four the design's doing (08), the rest this screen's:
   whatever cards it finds on the record and names who leads.
 - **Match play with nothing drawn** has the board its record holds; V1 sets
   two teams out with no point and no match.
-- **Sharing is words and a link.** V1 draws a picture of the results and
-  shares that with a caption. The caption names every one of those level
-  in first place, where more than two are counted here; puts «Аварга» —
-  «Тэргүүлж байна» while the cup is played — before a cup's score and names
-  neither side; and says nothing of a draw of singles.
+- **The words shared are not V1's caption.** V1 shares its picture of the
+  results with a caption, which names every one of those level in first
+  place, where more than two are counted here; puts «Аварга» — «Тэргүүлж
+  байна» while the cup is played — before a cup's score and names neither
+  side; and says nothing of a draw of singles. Here the words go by
+  themselves, behind «Холбоос хуваалцах», and the picture by itself. Where
+  the app's picture parts from V1's is said under «The results as a
+  picture».
 - **A table is shown twenty lines at a time**; V1's sheet prints them all.
 - **In English** a column is as wide as its heading where that is longer
   than the design's («STROKES»).
@@ -2013,8 +2024,9 @@ What the design does not draw, laid out here the same way: a tournament
 still being played, and one still to come; two and more level in first
 place; teams and their members; the line over those who missed the cut;
 a board in points; an old board with no strokes; a course with no pars; all
-of a cup's and a draw of singles' results; «Цааш үзэх»; and, under the
-statistics, the partners and the row to V1's page.
+of a cup's and a draw of singles' results; «Цааш үзэх»; under the
+statistics, the partners and the row to V1's page; and the panel
+«Хуваалцах» opens, with the picture in it.
 
 Kept from V1 as it is: only a finished round is counted in the statistics,
 so an eagle in a round still being played is not; the strokes are those of
@@ -2022,9 +2034,11 @@ the rounds finished; a draw of singles names its champion once the
 tournament is over, not when its last match is decided; and a cup closed
 with a match unfinished names the side with more points its winner.
 
-Not in it: the results as a picture, the sheet to print and its QR code,
-which are V1's page behind «Вебээр нээх»; a net reading of the board; the
-tournament's special prizes, which no record holds.
+Not in it: V1's other pictures of the results — the story and the
+carousel, and the tournament's cover photo behind them — which are V1's
+page behind «Вебээр нээх»; a net reading of the board; the tournament's
+special prizes, which no record holds. (The sheet to print is the app's
+own since 2026-12-14, and the results as a picture since 2026-12-16.)
 
 Checked in a browser only, with stand-in data: forty-seven tournaments.
 Twenty-nine ranked on a board — the design's own, over in two divisions, and
@@ -2052,10 +2066,183 @@ partner's plaque; a match opened from its session, and the way back; a
 stroke coming in, the tournament closed and the tournament taken away while
 the page is open; a tournament that is not there, an address that cannot be
 one's, the way back of a page opened by its address alone, and a slow
-answer; and what a screen reader is given. Still to be seen on a phone: the
+answer; and what a screen reader is given. (Since 2026-12-16 the words
+«Хуваалцах» handed over are behind «Холбоос хуваалцах» in its panel on a
+phone; they were held to what they were.) Still to be seen on a phone: the
 page pushed over the tournament's and the phone's back gesture; the share
 sheet itself; the header staying in place over the tables; the tables with
 the phone's type set larger.
+
+## The results as a picture (08)
+
+«Хуваалцах» on a tournament's results opens a panel since 2026-12-16: the
+results **as a picture**, as it will be shared, over two buttons — «Зураг
+хуваалцах» and «Холбоос хуваалцах». The picture goes to the phone's share
+sheet as an image, 1080 pixels by 1350 — four to five, the tallest shape a
+feed shows whole — for Facebook, Instagram, Messenger, Viber or the photo
+library. The link is the few lines and the link the button shared before.
+Until now a picture of the results was V1's alone, on its page behind
+«Вебээр нээх».
+
+| | |
+|---|---|
+| `src/play/results-picture-model.ts` | What stands on the picture and how much of it there is room for, worked out from the results' own model (`results-model.ts`), with tests (`test/results-picture-model.test.ts`). |
+| `src/play/results-picture.tsx` | The picture, drawn with the app's own views by the same measures. |
+| `src/play/results-picture-run.ts` | On a phone: an image of that view (`react-native-view-shot`), handed to the share sheet (`expo-sharing`). |
+| `src/play/results-picture-run.web.ts` | In a browser: no picture is made. |
+| `src/play/use-picture.tsx` | The panel, which the results' screen holds in its one overlay. |
+
+The panel:
+
+- **The picture**, whole, as large as the panel has room for (never wider
+  than 420 points). What is shared is the picture at its full size, not
+  what the panel shows of it.
+- **«Зураг хуваалцах»** has the phone make the image and opens the share
+  sheet with it. While that goes on the button turns, neither button
+  answers and the panel cannot be closed. Once the share sheet is closed —
+  shared, or given up — the panel closes too.
+- **A picture that could not be made**, or a phone with nothing to share
+  with, says so over the buttons («Зураг гаргаж чадсангүй. Дахин оролдоно
+  уу.»), and the panel stays: the same button tries again, and the link
+  can still be shared.
+- **«Холбоос хуваалцах»** hands the share sheet the words and the link
+  («Sharing», under «The results»), and closes the panel after it.
+- **The picture and the words are those of the moment the panel was
+  opened**: a stroke that comes in while it is up changes neither under the
+  member's finger. A tournament that is taken away while the panel is up
+  takes the page with it, and the panel.
+- **A screen reader is given one picture**, said in words — the
+  tournament, how far its results have got, who won or leads — and not
+  what is drawn in it piece by piece.
+- **In a browser there is no panel**: «Хуваалцах» shares the words and the
+  link at once, as before. The package that makes an image of a view on a
+  phone needs another one to do it in a browser, which the app does not
+  carry.
+
+The picture, from the top:
+
+- **The head**: a strip in the accent; the app's name and how far the
+  results have got («ҮР ДҮН · АЛБАН ЁСНЫ ДҮН»); the tournament's mark on a
+  white tile, where its record holds one a phone can draw; its name, on two
+  lines at the most and in smaller letters where it is long; the days and
+  the course; what is played.
+- **A board**: the panel of who won it («Аварга · эрэгтэй») or leads it —
+  the name, a team's members, the rounds, and the total with the strokes
+  under it; two who are level are both named, more than two are counted —
+  framed in the accent once the tournament is over. Under it the lines
+  that come after those the panel names: the place, the name, the total
+  and the strokes. Nine lines fit, or eight and a line that counts the
+  rest («+12 тоглогч», «+3 баг»); two fewer where the sponsors have their
+  strip.
+- **Two boards** — a tournament run in divisions — stand side by side,
+  drawn smaller and without the strokes: a name needs the room.
+- **A cup**: the two teams' panels — what each is («Ялагч», «Тэргүүлж
+  байна»), its mark or its colour, the name a scoreboard has room for, its
+  whole name where that says more, its points; the side that took the cup
+  framed in the accent, the side behind drawn quieter. Under them what
+  settled it or is still to («WELLCOM playoff-оор ялав», «Оноо тэнцлээ —
+  playoff шийднэ»), and a row for each session with the two teams' points
+  in it («1 дэх өдөр — FOURSOMES», «3.5 – 2.5»). The rows stand closer
+  together where they would not all fit, and past that the first of them
+  are shown and the rest counted («+2 session»). The playoff pays no point
+  and has no row.
+- **A draw of singles**: who heads it, and the standings after them — the
+  place, the name, won-lost-halved and the points.
+- **The sponsors**, where the tournament has any: «ИВЭЭН ТЭТГЭГЧИД» and
+  the first four, each on a white tile — its mark, or its name where it has
+  no mark a phone can draw.
+- **The foot**: the QR code of the results' page on the web
+  (`#/tnresult/{id}` on V1's site, which anyone can open), the site's name,
+  «QR кодыг уншуулж бүтэн дүнг үзнэ», and the tournament's hashtags.
+
+What keeps it the same picture on every phone:
+
+- **It is laid out at its full size**, on a grid of 360 units by 450, a
+  unit three pixels — `3 / PixelRatio.get()` points — so the image is 1080
+  pixels by 1350 whatever the phone's screen. The panel shows it scaled by
+  a transform; the image is of the picture's own view, which no frame and
+  no scale around it changes. No size is asked of the package: a size
+  means points on an iPhone and pixels on Android.
+- **Nothing on it can grow.** Every block has its height, every word its
+  one line — two for the tournament's name, a team's long name and what
+  stands on the sponsors' strip — and what does not fit is cut short;
+  lines that do not fit are counted, not squeezed in. The letters keep
+  their size whatever size of letters the phone is set to: it is a
+  picture, not a page to read.
+- **Nothing is fetched to draw it.** The marks are held in the
+  tournament's record; one the phone cannot draw is left out.
+- **Nobody's line is marked as the member's own**: the picture is the same
+  whoever shares it.
+- The image is a file in the app's own temporary place, which the phone
+  clears. Nothing is sent anywhere but where the member chooses in the
+  share sheet, and nothing of the database is read again or written.
+
+`react-native-view-shot` (6.1.1, the version Expo SDK 58 names) came with
+this step; it is in Expo Go. `npm install` in `apps/mobile` again after
+pulling.
+
+Where it parts from V1's picture (`src/results-image.js`, the feed card),
+on purpose:
+
+- **One picture, of one shape.** V1 draws a story (9:16) and a carousel as
+  well, and sets them over the tournament's cover photo; they are on V1's
+  page behind «Вебээр нээх» («Story, carousel зураг»). A player's own
+  card, which V1 has beside a player's line, is not drawn here either.
+- **This app's colours and letters**; V1's picture has its own.
+- **The picture goes by itself**, with no caption: the QR code on it leads
+  to the results. V1 hands its picture over with a caption.
+- **The lines go on after those the panel names** — the one who leads
+  alone, or the two who are level. V1's lines always start from the top,
+  and say the first again.
+- **A line counts those the picture has no room for**; V1 stops without a
+  word.
+- **Two boards side by side leave the strokes out.**
+- **A cup's sessions stand closer together** where they would not all
+  fit, and the playoff has no row: what it settled is said under the teams.
+- **Four sponsors at the most**, one with no mark by its name.
+
+Checked in a browser only, with stand-in data — the picture drawn at its
+full size by the app's own views, and the panel driven with the two packages
+the phone's file calls replaced by stand-ins that make an image, fail to, or
+take their time. Forty-three tournaments' pictures in both languages: boards
+in one division and in two, fields of six players to sixty, one, two and
+more level in first place, teams, Stableford, one round to three, with a
+mark, without one and with one that does not draw; cups of up to twelve
+sessions, level, settled by a playoff and waiting for one, with long team
+names; draws of singles of up to twenty players; no sponsors to five, one of
+them with a mark that does not draw and one with a long name alone; long
+names and long titles. On each: every word on its one line and inside its
+block, nothing drawn over anything else, every block as tall as the model
+says, each word in its colour, and the QR code read back square by square
+against the link; and the picture 1080 pixels by 1350 at pixel ratios from
+1.5 to 4 (at 2.625, 2.75 and 3.5 to within a sixteenth of a pixel: a browser
+keeps a length in sixty-fourths of a pixel, where a phone lays a view out on
+whole ones). The panel at twelve screen sizes, from 320 by 568 points to a
+tablet's; the two ways to share and what each hands over, with an iPhone's
+kind of answer and with Android's; a picture that fails, and is tried again;
+the panel closed and opened again; a record that changes and a tournament
+taken away while the panel is up, while the image is being made and while
+the share sheet is open; a browser's own build, which shares the words at
+once; a tournament with nothing to share yet; and what a screen reader is
+given. 5,597 checks. Faults were then planted on purpose, one at a time, to
+see that the checks notice: 66 in the screen and the picture and 43 in the
+model, each one caught. And the other screens — the home, the lists, a
+game's and a tournament's pages, the cards, the three score entries, the
+club's and the account's — were compared with the build before the step, 57
+screens in each language: the same but for the words of the results' row to
+V1's page.
+
+On a 320-point-wide screen the line that says a picture could not be made
+takes two lines, and the picture in the panel then scrolls by 17 points;
+everywhere else it stands whole.
+
+**Not tried on a phone.** Still to be seen there: the image itself — that
+it is the picture as the panel shows it, with its letters, its marks and
+the QR code, 1080 pixels by 1350, on an iPhone and on Android; the share
+sheet with it, and what Facebook, Instagram and Viber make of it; the
+panel on a small phone and with the phone's letters set larger. Should an
+iPhone give a blank picture or a cut one, the package's other way of
+drawing (`useRenderInContext`) is the first thing to try.
 
 ## The notices (02)
 

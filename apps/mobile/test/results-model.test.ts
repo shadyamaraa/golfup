@@ -320,7 +320,7 @@ test('the design’s page: three rounds in two divisions, every card in — the 
   // Nothing of a cup or of a draw; no sponsors; and the way to V1's page of the same results.
   assert.equal(p.teams, null);
   assert.deepEqual([p.sessions, p.standings, p.sponsors], [[], [], []]);
-  assert.deepEqual(p.web, { path: '/tnresult/tn_three', sub: 'зураг болгож хуваалцах' });
+  assert.deepEqual(p.web, { path: '/tnresult/tn_three', sub: 'Story, carousel зураг' });
 });
 
 test('whose line it is: the member’s own is marked on the table and among the champions, and nobody’s for a guest', () => {
@@ -767,7 +767,7 @@ test('a cup being played: the two teams where the champions stand, the side ahea
   assert.deepEqual(page(CUP_LIVE(), { now: FIRST, viewer: NOBODY }).sessions.flatMap(x => x.matches).map(m => m.mine), Array(6).fill(false));
   assert.equal(p.share, true);
   assert.deepEqual([p.columns, p.tables, p.stats, p.standings], [null, [], null, []]);
-  assert.deepEqual(p.web, { path: '/tnresult/tn_cup', sub: 'зураг болгож хуваалцах' });
+  assert.deepEqual(p.web, { path: '/tnresult/tn_cup', sub: 'Story, carousel зураг' });
 });
 
 test('a cup that is over: who took it, however it was settled', () => {
@@ -853,7 +853,7 @@ test('a draw of singles: who heads it, and its standings with their places', () 
   assert.match(p.standings[0].spoken, /^Байр T1, John Smith/);
   assert.match(p.standings[1].spoken, /^Байр T1, Ганболд Бат, Та/);
   assert.deepEqual([p.teams, p.columns, p.tables, p.stats, p.sessions], [null, null, [], null, []]);
-  assert.deepEqual(p.web, { path: '/tnresult/tn_draw', sub: 'зураг болгож хуваалцах' });
+  assert.deepEqual(p.web, { path: '/tnresult/tn_draw', sub: 'Story, carousel зураг' });
   // A draw played over rounds says how many; it has no par to say.
   assert.equal(page(DRAW(undefined, { rounds: 3, par: 72 }), { now: DRAW_DAY }).facts, 'Match play · 3 тойрог');
   // Closed, those in front have won it.
@@ -958,7 +958,7 @@ test('the page in English: its own words, and a strokes column as wide as its he
     assert.equal(rowsOf(p, 0)[1].spoken, 'POS 2, Тэмүүлэн Дорж, You, R1 −3, R2 −1, R3 E, TOT −4, 212 strokes');
     assert.deepEqual(p.stats?.tiles.map(x => x.label), ['PLAYER', 'Finished', 'Eagle', 'Birdie']);
     assert.equal(p.stats?.rounds[0].spoken, 'R1, Low round 67 (−5), Энхжин Сараа, Field avg 70.4');
-    assert.deepEqual(p.web, { path: '/tnresult/tn_three', sub: 'share as a picture' });
+    assert.deepEqual(p.web, { path: '/tnresult/tn_three', sub: 'story and carousel pictures' });
     // The wider column takes six points of the name's room: the rounds go under the name six points sooner.
     const taken = 2 * TABLE.padX + TABLE.pos + 3 * TABLE.round + TABLE.total + 60 + 5 * TABLE.gap;
     const at = (width: number) => resultsPage(THREE(), { viewer: TEM, now: AFTER_THREE, t, lang: 'en', width }).columns?.rounds.length;
