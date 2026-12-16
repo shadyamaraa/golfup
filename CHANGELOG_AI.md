@@ -21,6 +21,34 @@
   the repository's rules (27 checks) and in a browser on a stand-in store
   (23 checks); console tests 66.
 
+## 2026-12-15 (Courses: Forest City Golf Resort — Classic and Legacy)
+
+The owner asked for Forest City Golf Resort (Johor, Malaysia) on the course
+list and sent a card for its two 18-hole courses.
+
+- `packages/core/src/courses.js`: two entries, one per course, since a game
+  is played on one of them: **Forest City Classic Golf Course**
+  (`forestclassic`, LGK Classic) and **Forest City Legacy Golf Course**
+  (`forestlegacy`, JN Legacy). Each par 72 (out 36, in 36) with per-hole par
+  and stroke index; Black, Blue and White rated for men, Red for women
+  (Classic 74.0/140, 71.5/135, 69.0/131, Red 70.8/127; Legacy 74.8/130,
+  72.0/123, 69.2/117, Red 69.8/115). The short names («Forest City
+  Classic», «LGK Classic», «Forest City Legacy», «JN Legacy») resolve to
+  them. The keys are lower case because a course's key stands for a club in
+  the console's records, where the rules take `[a-z0-9_-]` only.
+- The card is not the club's own: it names TheGrint for the holes and
+  Golferroka for the ratings and asks to be checked against the official
+  card. Nothing is read from GHIN yet, so neither entry has a
+  `ghinCourseId` or tee-set ids (as Horizon Hills);
+  `scripts/ghin-courses.mjs` looks for «Forest City».
+- `packages/core/src/weather.js`: the resort's place for the forecast
+  (approximate, the same for both courses).
+- V1 and V2 both read the list from `packages/core`, so the create forms,
+  the Course Handicap table and the console's club list show the two
+  courses with no other change. Tests updated: `scripts/test-strokeplay.mjs`,
+  `scripts/test-course-handicaps.mjs`, and the V2 tests that name the whole
+  list (`apps/mobile/test/{edit,wizard,profile}-model.test.ts`).
+
 ## 2026-12-15 (V2 console: a club's caddie master — club staff roles)
 
 - **`apps/admin`: club staff.** A club's own staff are named per club by

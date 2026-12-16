@@ -26,7 +26,7 @@ test('the wizard opens on V1\'s form: the club\'s course, today, 18 holes, strok
     holes: 'full18', groupSize: 4, format: 'stroke', strokeMode: 'comp', audience: 'public', invitedIds: [],
     tee: null, rating: '', slope: '', par: '', description: '',
   });
-  assert.deepEqual(COURSES.map(c => c.name), [SKY, CK, HORIZON]);
+  assert.deepEqual(COURSES.map(c => c.name), [SKY, CK, HORIZON, 'Forest City Classic Golf Course', 'Forest City Legacy Golf Course']);
   assert.equal(dayOf(new Date('2026-01-05T23:30:00')), '2026-01-05');
 });
 
