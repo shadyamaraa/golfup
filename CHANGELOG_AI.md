@@ -1,5 +1,26 @@
 # CHANGELOG_AI.md
 
+## 2026-12-16 (V2 console: the day's pins — «Pin», and a database rule)
+
+- **Database rule, new node `coursePins/{course}/{day}/{hole}`** =
+  `{ lat, lon, at, by, acc?, n? }`: anyone may read it (the course map has
+  no sign-in), an admin alone may write it, one hole at a time, in that
+  shape only (`database.rules.json`). Deployed by a merge with `[deploy]`.
+- **`apps/admin`: «Pin (нүхний байрлал)»** (`#/pins`, admin only). An
+  admin stands at the hole with a phone and presses «Энд pin тавих»: the
+  phone's most exact position is averaged for ten seconds and stored. No
+  accuracy or distance limit, on the owner's word; the stored accuracy is
+  shown. Any day can be chosen; the map shows today's only. New:
+  `src/model/pins.ts`, `src/data/pins.ts`, `src/pages/pins.tsx`,
+  `test/pins.test.ts`; plain additions to `model/menu.ts`, `app.tsx`,
+  `i18n.ts`, `styles.css`.
+- The map side (flag and «Pin» distance from today's pins) is in the
+  course map's own repository.
+- Risk: a new node that everyone can read and admins can write; no
+  existing node or page changes. Checked on the database emulator under
+  the repository's rules (27 checks) and in a browser on a stand-in store
+  (23 checks); console tests 66.
+
 ## 2026-12-15 (Courses: Forest City Golf Resort — Classic and Legacy)
 
 The owner asked for Forest City Golf Resort (Johor, Malaysia) on the course

@@ -13,6 +13,7 @@ import { CaddieRosterPage } from './pages/caddie-roster';
 import { CourseMapPage } from './pages/course-map';
 import { MembersPage } from './pages/members';
 import { NoAccess } from './pages/no-access';
+import { PinsPage } from './pages/pins';
 import { SchedulePage } from './pages/schedule';
 import { SignIn } from './pages/sign-in';
 import { StaffPage } from './pages/staff';
@@ -56,6 +57,7 @@ export function App() {
         : route === 'stats' ? <StatsPage />
         : route === 'schedule' ? <SchedulePage />
         : route === 'courseMap' ? <CourseMapPage member={session.member} />
+        : route === 'pins' ? <PinsPage member={session.member} />
         : route === 'caddieBoard' && clubs.length ? <CaddieBoardPage member={session.member} clubs={clubs} />
         : route === 'caddieRoster' && clubs.length ? <CaddieRosterPage clubs={clubs} />
         : <HomePage role={role} caddie={caddie} />}

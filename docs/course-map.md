@@ -156,6 +156,21 @@ They are one setting for everyone, not per game.
   gathered before the round» as a printed yardage book is has not been
   confirmed with the R&A or the national association; they are not switched.
 
+## The day's pins
+
+The flag on the map stands at the centre of the green unless the day has a
+pin for that hole. An admin puts the pins on the console's «Pin» page
+(`apps/admin`, `#/pins`), standing at the hole with a phone: the page
+stores the phone's position at `coursePins/{course}/{day}/{hole}` =
+`{ lat, lon, at, by, acc?, n? }`. Anyone may read the node; an admin alone
+may write it (`database.rules.json`).
+
+**The map reads the node itself**, as it reads the switches: today's pins
+(Ulaanbaatar's day) each time it opens, no sign-in, and this app passes it
+nothing. Where a hole has a pin the flag stands there and the map shows the
+distance to it beside front, centre and back. The location of the hole is
+information the Rules allow in a round (a pin sheet).
+
 ## Trying both sides on one PC
 
 The published build always opens the published map. On `localhost` only, the
