@@ -439,14 +439,26 @@ course with a map has pins (`PIN_COURSES`: `sky`).
 course's games of one day, and a tee time made for a member from here (the
 owner's ask of 2026-12-16: a member's tee time made and managed for them
 from the console). `src/model/tee-times.ts`, `src/data/tee-times.ts`,
-`src/pages/tee-times.tsx`.
+`src/pages/tee-times.tsx`; the game in the panel `src/model/game-view.ts`,
+`src/pages/tee-game.tsx`; what outlives the page `src/data/tee-making.ts`.
 
 - **The day**: a course (kept in this browser) and a day (today and the six
   after it, or any other). Each game in tee order, with its organiser, how
   full it is and its round; at the club's own course (Sky) its booking code
   and how the booking stands, in V1's admin words. A game deleted whose
   booking the club did not cancel is listed apart («Клубт үлдсэн захиалга»)
-  with «Дахин цуцлах»; «V1-д ↗» opens a game on the site.
+  with «Дахин цуцлах».
+- **«Харах»** on a game (the owner's ask of 2026-12-16: a game seen in the
+  console, not only on V1) shows it in the panel on the right, as the
+  database holds it now and following it as it changes: when, the course,
+  the round, the format, the tee, who sees it, the organiser, when it was
+  made, the note; each flight's players (their full names from the members'
+  list, the organiser and who has strokes marked) and the waiting list; at
+  Sky the booking (its code, how it stands, from the app or the console, why
+  there is none, how a check at the club found it different) and its
+  history, latest first, each line in words with who did it and what the
+  club answered. Read only. «Сайтад харах ↗» opens the game on the site. A
+  deleted game stays in the panel, marked «Устгагдсан».
 - **The club's free tee times** that day at Sky, for 18 holes or 9, each
   with its tee, green fee and seats left, read from the club when the day
   is opened (once a minute at most for the same day and round). Pressing
@@ -474,7 +486,11 @@ from the console). `src/model/tee-times.ts`, `src/data/tee-times.ts`,
   was booked, and «Дахин хадгалах» saves that game without booking twice.
   While the form books or saves, or holds a booking to save again, it stays
   open (the page can show another day meanwhile), and closing the console
-  asks first.
+  asks first. That booking is kept outside the page (`src/data/tee-making.ts`):
+  the page left by the menu and come back to opens the form on it again,
+  and one left while the club is asked or the game saved says so and opens
+  no other form until it ends. A cancel the club did whose delete was not
+  saved is kept there too, so a second «Цуцлах» does not ask the club again.
 - **«Цуцлах»** (asked first) is V1's delete by an admin
   (`@ubgolf/core/game-edit`: `deleteGame`): the club's booking is cancelled,
   the game is marked deleted, and everyone in it is told, the organiser and

@@ -3,36 +3,33 @@
 // club's own course the club's free tee times are listed too; «Захиалах» on
 // one, or «+ Цаг захиалах», opens the form on the right: find the member,
 // choose the time, the round and the flight. The game is the member's own,
-// booked at the club in their name. «Цуцлах» on a game cancels its booking
+// booked at the club in their name. «Харах» on a game shows it in the panel
+// instead (src/pages/tee-game.tsx): its flights, its waiting list, its
+// booking and what was done with it. «Цуцлах» on a game cancels its booking
 // at the club and deletes it, as V1's delete does. REAL: every one of these
-// books, saves, tells or cancels for real (src/data/tee-times.ts).
-import { useEffect, useMemo, useState } from 'react';
+// books, saves, tells or cancels for real (src/data/tee-times.ts); what must
+// outlive the page while it does is kept in src/data/tee-making.ts.
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { onMembers } from '../data/members';
 import type { Member } from '../data/session';
+import { cancelResume, keepCancelResume, makingNow, makingTeeTime, watchMaking } from '../data/tee-making';
 import { cancelTeeTime, loadTeeSheet, makeTeeTime, onGames, retryClubCancel, type Made, type Resume } from '../data/tee-times';
 import { t, type Key } from '../i18n';
-import { V1_URL } from '../model/menu';
+import { gameView } from '../model/game-view';
 import { memberRows, type MemberRow } from '../model/members';
 import { memberChoices } from '../model/staff';
 import {
-  COURSES, NOTE_MAX, addDays, clearSlot, courseOf, formOf, freeSlots, holesOffered, isDay, newTeeDraft, pickCourse, pickDate,
+  COURSES, NOTE_MAX, addDays, clearSlot, courseOf, formOf, freeSlots, gameAt, holesOffered, isDay, newTeeDraft, pickCourse, pickDate,
   pickHoles, pickSize, pickSlot, pickTime, setNoBooking, sheetHoles, sizesOffered, slotLine, slotNow, slotParts, teeChoices, teeDay,
   teeProblems, todayUB, weekday,
-  type BookingWord, type Holes, type TeeDraft, type TeeProblem, type TeeRow, type TeeSlot,
+  type Holes, type TeeDraft, type TeeProblem, type TeeRow, type TeeSlot,
 } from '../model/tee-times';
 import { SLOW_MS } from '../ui/write';
 import { weekdayKey } from './caddie-common';
+import { BOOKING_TONE, BOOKING_WORD, GamePanel, HOLES_WORD, dayWord } from './tee-game';
 import { CREATE_HOURS, CREATE_MINUTES, noSlotsWhy } from '@ubgolf/core/game-create';
 
 const KEPT = 'ubgolf.console.teeCourse';
-const HOLES_WORD: Record<string, Key> = { full18: 'ttFull18', front9: 'ttFront9', back9: 'ttBack9' };
-const BOOKING_WORD: Record<BookingWord, Key | null> = {
-  na: null, none: 'ttBkNone', unverified: 'ttBkBooked', synced: 'ttBkSynced', mismatch: 'ttBkMismatch',
-  cancelled_remote: 'ttBkRemote', cancel_failed: 'ttBkCancelFailed',
-};
-const BOOKING_TONE: Record<BookingWord, string> = {
-  na: '', none: 'warn', unverified: 'ok', synced: 'ok', mismatch: 'warn', cancelled_remote: 'hold', cancel_failed: 'hold',
-};
 const PROBLEM: Record<Exclude<TeeProblem, 'conflict'>, Key> = {
   member: 'ttErrMember', held: 'ttErrHeld', course: 'ttErrCourse', date: 'ttErrDate', needSlot: 'ttErrNeedSlot',
   time: 'ttErrTime', past: 'ttErrPast', size: 'ttErrSize', note: 'ttErrNote',
@@ -46,9 +43,6 @@ function refused(e: unknown): boolean {
 }
 /** The page's word for a failed read or write: the rules' refusal is told apart. */
 const failWord = (e: unknown) => (refused(e) ? t('ttNoRules') : t('saveFailed'));
-
-/** «12/20 (Бя)»: a day as the page names it. */
-const dayWord = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))} (${t(weekdayKey(weekday(d)))})`;
 
 function useCourse(): [string, (c: string) => void] {
   const [chosen, setChosen] = useState(() => {
@@ -94,19 +88,29 @@ export function TeeTimesPage({ member }: { member: Member }) {
   const [games, setGames] = useState<unknown>(undefined);
   const [members, setMembers] = useState<MemberRow[] | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
-  const [opening, setOpening] = useState<Opening | null>(null);
+  // A tee time the club booked and no game saved for it yet: the form opens on it, on coming back to the page too.
+  const [opening, setOpening] = useState<Opening | null>(() => (makingNow().unsaved ? { slot: null, holes: 18, n: 1 } : null));
+  const [viewing, setViewing] = useState<string | null>(null);
   const [told, setTold] = useState<Told | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [resumes, setResumes] = useState<Record<string, { cancel: 'ok' } | null>>({});
   const [holes, setHoles] = useState<18 | 9>(18);
   const [again, setAgain] = useState(0);
-  // The form is booking, saving, or holds a booking to save again: it is not to be replaced or closed meanwhile.
-  const [panelBusy, setPanelBusy] = useState(false);
+  // A tee time is being made, here or before the page was left, or one is booked and not saved:
+  // no other form is opened meanwhile, and the form open is not replaced or closed.
+  const tee = useSyncExternalStore(watchMaking, makingNow);
+  const making = tee.flying > 0 || tee.unsaved !== null;
+  // The form open is the one making it, or holds it: a game is not seen in its place meanwhile.
+  const formHeld = making && opening !== null;
 
   useEffect(() => onGames(setGames, e => setFailed(failWord(e))), []);
   useEffect(() => onMembers(r => setMembers(memberRows(r)), () => setFailed(t('ttMembersFailed'))), []);
   useEffect(() => { setAsking(null); }, [course, day]);
+  useEffect(() => {
+    if (!tee.unsaved) return;
+    setViewing(null);
+    setOpening(o => o ?? { slot: null, holes: 18, n: 1 });
+  }, [tee.unsaved]);
 
   const c = courseOf(course) ?? COURSES[0];
   const admin = useMemo(() => ({ id: member.id, role: member.role }), [member.id, member.role]);
@@ -120,13 +124,13 @@ export function TeeTimesPage({ member }: { member: Member }) {
     setBusy(r.id); setTold(null);
     const name = `${r.time} · ${r.organiser}`;
     try {
-      const res = await cancelTeeTime({ adminId: member.id, game: r.game, resume: resumes[r.id] ?? null });
+      const res = await cancelTeeTime({ adminId: member.id, game: r.game, resume: cancelResume(r.id) as { cancel: 'ok' } | null });
       if (res.ok) {
         setTold(res.cancel === 'failed' ? { error: true, text: t('ttCancelledFailed', { what: name }) }
           : { error: false, text: t(res.cancel === 'ok' ? 'ttCancelledOk' : 'ttCancelledNone', { what: name }) });
-        setResumes(x => ({ ...x, [r.id]: null }));
+        keepCancelResume(r.id, null);
       } else if (res.why === 'save') {
-        setResumes(x => ({ ...x, [r.id]: res.resume }));
+        keepCancelResume(r.id, res.resume);
         setTold({ error: true, text: t('ttCancelSave') });
       } else {
         setTold({ error: true, text: t(res.why === 'gone' ? 'ttCancelGone' : res.why === 'played' ? 'ttCancelPlayed' : 'ttCancelDenied') });
@@ -151,10 +155,21 @@ export function TeeTimesPage({ member }: { member: Member }) {
   };
 
   const open = (slot: TeeSlot | null) => {
-    if (panelBusy) return;
+    if (making) return;
+    setViewing(null);
     setOpening(o => ({ slot, holes, n: (o?.n ?? 0) + 1 }));
     setTold(null);
   };
+  /** «Харах»: the game in the panel, in place of a form that is not busy. */
+  const view = (id: string) => {
+    if (formHeld) return;
+    setOpening(null);
+    setViewing(id);
+  };
+  const viewed = useMemo(
+    () => (viewing ? gameView(gameAt(viewing, (games as Record<string, unknown> | null | undefined)?.[viewing]), members ?? []) : null),
+    [viewing, games, members],
+  );
 
   return (
     <div className="with-aside">
@@ -169,7 +184,7 @@ export function TeeTimesPage({ member }: { member: Member }) {
               {COURSES.map(x => <option key={x.key} value={x.key}>{x.name}</option>)}
             </select>
           </label>
-          <button type="button" onClick={() => open(null)} disabled={!board || !members || panelBusy}>{t('ttAdd')}</button>
+          <button type="button" onClick={() => open(null)} disabled={!board || !members || making}>{t('ttAdd')}</button>
         </div>
         <p className="muted">{t('ttLead')}</p>
         <div className="days" role="group" aria-label={t('ttDay')}>
@@ -186,6 +201,7 @@ export function TeeTimesPage({ member }: { member: Member }) {
         </label>
         {failed ? <p className="error" role="alert">{failed}</p> : null}
         {told ? <p className={told.error ? 'error' : 'done'} role={told.error ? 'alert' : 'status'}>{told.text}</p> : null}
+        {tee.flying > 0 && !opening ? <p className="muted" role="status">{t('ttStillMaking')}</p> : null}
         {!board ? (failed ? null : <p className="muted">{t('loading')}</p>) : (
           <>
             <section className="card">
@@ -203,7 +219,7 @@ export function TeeTimesPage({ member }: { member: Member }) {
                     </tr></thead>
                     <tbody>
                       {board.rows.map(r => (
-                        <tr key={r.id}>
+                        <tr key={r.id} className={viewing === r.id ? 'on' : undefined}>
                           <td className="time">{r.time || '—'}</td>
                           <td>
                             <span className="two">
@@ -230,8 +246,8 @@ export function TeeTimesPage({ member }: { member: Member }) {
                               </span>
                             ) : (
                               <span className="ask">
-                                <a className="button secondary" href={`${V1_URL}/#/game/${encodeURIComponent(r.id)}`} target="_blank" rel="noreferrer"
-                                  aria-label={t('ttOpenLabel', { what: `${r.time} ${r.organiser}` })}>{t('onV1')} ↗</a>
+                                <button type="button" className="secondary" disabled={formHeld} aria-pressed={viewing === r.id}
+                                  aria-label={t('gvOpenLabel', { what: `${r.time} ${r.organiser}` })} onClick={() => view(r.id)}>{t('gvOpen')}</button>
                                 {r.cancellable ? (
                                   <button type="button" className="secondary" disabled={busy !== null}
                                     aria-label={t('ttCancelLabel', { what: `${r.time} ${r.organiser}` })}
@@ -258,15 +274,19 @@ export function TeeTimesPage({ member }: { member: Member }) {
                   <table className="tee">
                     <tbody>
                       {board.left.map(r => (
-                        <tr key={r.id} className="gone">
+                        <tr key={r.id} className={viewing === r.id ? 'gone on' : 'gone'}>
                           <td className="time">{r.time || '—'}</td>
                           <td className="strong">{r.organiser}</td>
                           <td className="num">{r.code ? <span className="code">{r.code}</span> : null}</td>
                           <td className="act">
-                            <button type="button" className="secondary" disabled={busy !== null} onClick={() => retry(r)}
-                              aria-label={t('ttRetryLabel', { what: `${r.time} ${r.organiser}` })}>
-                              {busy === r.id ? t('ttCancelling') : t('ttRetryCancel')}
-                            </button>
+                            <span className="ask">
+                              <button type="button" className="secondary" disabled={formHeld} aria-pressed={viewing === r.id}
+                                aria-label={t('gvOpenLabel', { what: `${r.time} ${r.organiser}` })} onClick={() => view(r.id)}>{t('gvOpen')}</button>
+                              <button type="button" className="secondary" disabled={busy !== null} onClick={() => retry(r)}
+                                aria-label={t('ttRetryLabel', { what: `${r.time} ${r.organiser}` })}>
+                                {busy === r.id ? t('ttCancelling') : t('ttRetryCancel')}
+                              </button>
+                            </span>
                           </td>
                         </tr>
                       ))}
@@ -295,7 +315,7 @@ export function TeeTimesPage({ member }: { member: Member }) {
                   ) : slots && slots.length === 0 ? <p className="muted pad">{sheetEmptyWord(sheet.times ?? [])}</p> : (
                     <div className="slots">
                       {slots!.map(s => (
-                        <button key={String(s.slotId)} type="button" className="slot" disabled={!members || panelBusy}
+                        <button key={String(s.slotId)} type="button" className="slot" disabled={!members || making}
                           aria-label={t('ttBookSlotLabel', { what: slotLine(s, n => t('ttSeats', { n })) })}
                           onClick={() => open(s)}>
                           {(() => {
@@ -320,11 +340,10 @@ export function TeeTimesPage({ member }: { member: Member }) {
         <TeePanel
           key={opening.n}
           course={c.key} day={day} opening={opening} members={members} games={games} adminId={member.id}
-          onBusy={setPanelBusy}
-          onClose={() => { setOpening(null); setPanelBusy(false); }}
-          onDone={(text) => { setOpening(null); setPanelBusy(false); setTold({ error: false, text }); setAgain(n => n + 1); }}
+          onClose={() => setOpening(null)}
+          onDone={(text) => { setOpening(null); setTold({ error: false, text }); setAgain(n => n + 1); }}
         />
-      ) : null}
+      ) : viewing ? <GamePanel view={viewed} onClose={() => setViewing(null)} /> : null}
     </div>
   );
 }
@@ -333,14 +352,17 @@ type Stage = 'idle' | 'booking' | 'saving';
 
 /**
  * The form. It opens on the page's course and day and keeps its own after:
- * the page can show another day meanwhile. `onBusy` is told while it books,
- * saves, or holds a booking to save again.
+ * the page can show another day meanwhile. A tee time the club booked whose
+ * game could not be saved is kept outside the page (src/data/tee-making.ts),
+ * and the form opens on it again, to be saved.
  */
-function TeePanel({ course, day, opening, members, games, adminId, onBusy, onClose, onDone }: {
+function TeePanel({ course, day, opening, members, games, adminId, onClose, onDone }: {
   course: string; day: string; opening: Opening; members: MemberRow[]; games: unknown; adminId: string;
-  onBusy: (busy: boolean) => void; onClose: () => void; onDone: (text: string) => void;
+  onClose: () => void; onDone: (text: string) => void;
 }) {
+  const [kept] = useState(() => makingNow().unsaved);
   const [draft, setDraft] = useState<TeeDraft>(() => {
+    if (kept) return kept.form as TeeDraft;
     const d = { ...newTeeDraft(course, day), holes: (opening.holes === 9 ? 'front9' : 'full18') as Holes };
     return opening.slot ? pickSlot(d, opening.slot, opening.holes) : d;
   });
@@ -349,18 +371,18 @@ function TeePanel({ course, day, opening, members, games, adminId, onBusy, onClo
   const [conflict, setConflict] = useState<Record<string, any> | null>(null);
   const [stage, setStage] = useState<Stage>('idle');
   const [slow, setSlow] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [resume, setResume] = useState<Resume | null>(null);
+  const [error, setError] = useState<string | null>(() => (kept ? t('ttFailSave', { code: kept.code ?? '—' }) : null));
+  const [resume, setResume] = useState<Resume | null>(() => (kept ? kept.resume as Resume : null));
   const [sheetAgain, setSheetAgain] = useState(0);
   const choices = useMemo(() => memberChoices(members, query), [members, query]);
   const picked = draft.member ? members.find(m => m.id === draft.member) ?? null : null;
   const c = courseOf(draft.course) ?? COURSES[0];
-  const sheet = useSheet(c.bookable && !draft.noBooking && isDay(draft.date) ? draft.date : null, sheetHoles(draft), sheetAgain);
+  // A tee time booked already is the form's whatever the sheet says now: it is not read meanwhile.
+  const sheet = useSheet(c.bookable && !draft.noBooking && !resume && isDay(draft.date) ? draft.date : null, sheetHoles(draft), sheetAgain);
   const slots = sheet?.times ? freeSlots(sheet.times) : null;
   const tees = teeChoices(draft.course);
-  const locked = stage !== 'idle' || resume !== null;
-  useEffect(() => { onBusy(locked); }, [locked, onBusy]);
-  useEffect(() => () => onBusy(false), [onBusy]);
+  // Booking, saving, or holding a tee time the club booked: the form is not changed or closed meanwhile.
+  const locked = stage !== 'idle' || resume?.booked != null;
 
   // The tee time picked, as the sheet read since has it: one no longer free goes from the form.
   useEffect(() => {
@@ -415,10 +437,10 @@ function TeePanel({ course, day, opening, members, games, adminId, onBusy, onClo
     setShown([]); setConflict(null); setError(null);
     setStage(draft.slot && !resume ? 'booking' : 'saving');
     try {
-      const made = await makeTeeTime({
+      const made = await makingTeeTime(draft, () => makeTeeTime({
         adminId, memberId: draft.member!, form: formOf(draft), slot: draft.slot, allowNoSlot: draft.noBooking,
         resume, onSaving: () => setStage('saving'),
-      });
+      }));
       if (made.ok) setResume(null);
       setError(said(made, picked?.name ?? ''));
     } catch (e) {
@@ -482,7 +504,8 @@ function TeePanel({ course, day, opening, members, games, adminId, onBusy, onClo
           {c.bookable ? (
             <div className="field">
               <span className="field-label">{t('ttSlot')}</span>
-              {draft.noBooking ? null : !sheet || (!sheet.times && !sheet.failed) ? <p className="muted">{t('ttSheetLoading')}</p>
+              {resume?.booked != null && draft.slot ? <p className="strong">{slotLine(draft.slot, n => t('ttSeats', { n }))}</p>
+                : draft.noBooking ? null : !sheet || (!sheet.times && !sheet.failed) ? <p className="muted">{t('ttSheetLoading')}</p>
                 : sheet.failed ? (
                   <p className="error">{t('ttSheetFailed')} <button type="button" className="link" onClick={() => setSheetAgain(n => n + 1)}>{t('ttRetry')}</button></p>
                 ) : slots && slots.length ? (

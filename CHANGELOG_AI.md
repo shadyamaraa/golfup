@@ -1,5 +1,39 @@
 # CHANGELOG_AI.md
 
+## 2026-12-16 (V2 console: «Цаг захиалга», a game seen in the panel; a booked tee time kept when the page is left)
+
+- **`apps/admin`: «Харах»** on a game of «Цаг захиалга» (in place of the
+  row's «V1-д ↗») shows it in the panel on the right, read only and
+  following the database: when, course, round, format, tee, who sees it,
+  the organiser, when it was made, the note; each flight's players by
+  their full names (organiser and strokes marked) and the waiting list; at
+  Sky the booking (code, state, from the app or the console, why there is
+  none, how a check at the club differs) and its history, latest first,
+  each line in words with who did it and what the club answered.
+  «Сайтад харах ↗» opens the game on the site. `src/model/game-view.ts`,
+  `src/pages/tee-game.tsx` (the page's booking and round words moved
+  there); the words and the styles get additions only.
+- **A tee time the club booked whose game could not be saved is no longer
+  lost when the page is left** (a review note on PR #187): it is kept
+  outside the page (`src/data/tee-making.ts`) with its form, the page
+  opens the form on it again when it is shown, and until it is saved
+  closing the console asks first. A page left while the club is asked or
+  the game saved says so on return and opens no other form until it ends;
+  a cancel the club did whose delete was not saved is kept the same way.
+  While a booking is held, its tee time is shown as booked and the club's
+  sheet is not read for it.
+- Nothing under `packages/`, `functions/` or the database rules changes;
+  nothing new is written.
+- Checked: console tests 210 (18 new: the game's view, the kept booking);
+  the page clicked through on stand-in data with a made-up club (164
+  checks, 56 new: the panel on every kind of game, its history in words,
+  the panel following a cancel, the form and the panel taking turns, the
+  page left and come back to with a booking unsaved and with one still
+  being saved, narrow screens, English); the real data module on the
+  database emulator under the repository's rules (65 checks, 7 new: the
+  panel's lines as the database has them after a booking, a failed cancel
+  and its retry). The real club and the real database were never called.
+
 ## 2026-12-16 (V2 console: «Цаг захиалга», tee times made for a member)
 
 - **`apps/admin`: «Цаг захиалга»** (`#/tee-times`, an admin's, first in
