@@ -22,14 +22,15 @@
 //      written out. A row with anything else there stands in the list with
 //      no place and no movement. V1 takes the place as the record has it.
 //   3. Points are written with one figure after the point where they are a
-//      number written plainly — «254», «65.66667», «65,7» — and as they
-//      stand where they are any other word of twelve letters at most; a
-//      longer word is not shown in part, and anything else is none. A comma
-//      with three figures after it may mark a thousand — a sheet that shows
-//      its numbers so hands «1,234» over — so such a word is left as it
-//      stands. V1 reads a number off the front of whatever is there:
-//      «1,234» and «1,234.5» read «1.2» with it, and «12 оноо хасагдсан»
-//      reads «12.0».
+//      number written plainly — «254», «65.66667», «65,7» — however many
+//      figures stand after the point: a sheet that keeps an average as a
+//      number hands «65.66666667» over. They are shown as they stand where
+//      they are any other word of twelve letters at most; a longer word is
+//      not shown in part, and anything else is none. A comma with three
+//      figures after it may mark a thousand — a sheet that shows its
+//      numbers so hands «1,234» over — so such a word is left as it stands.
+//      V1 reads a number off the front of whatever is there: «1,234» and
+//      «1,234.5» read «1.2» with it, and «12 оноо хасагдсан» reads «12.0».
 //   4. How a row moved is said against the place it held before, where the
 //      record holds one that is a place. A row that holds none is new — in
 //      a ranking where some row holds one. Where no row does there was no
@@ -91,8 +92,10 @@ function placesOf(list) {
 // ---- Points ----
 
 // A number written plainly: figures, a sign before them, and after a point or a comma the parts of a whole. A comma
-// with exactly three figures after it may mark a thousand and is no such number.
-const PLAIN_NUMBER = /^[+-]?\d{1,7}(?:\.\d{1,6}|,(?:\d{1,2}|\d{4,6}))?$/;
+// with exactly three figures after it may mark a thousand and is no such number. The parts are as many as a sheet
+// writes: one that keeps an average as a number hands «65.66666667» over (V1's upload stores a cell as the sheet
+// shows it), and a number written out in full has seventeen figures at most.
+const PLAIN_NUMBER = /^[+-]?\d{1,7}(?:\.\d{1,20}|,(?:\d{1,2}|\d{4,20}))?$/;
 // More letters than a word is shown with, however far apart they stand — told from the first of them, so that a word
 // of any length is read no further than the letter that is one too many.
 const TOO_LONG = new RegExp(`^(?:\\s*\\S){${MOST_POINTS_WORD + 1}}`, 'u');

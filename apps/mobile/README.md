@@ -6463,14 +6463,16 @@ The first five are the shared rule's own (the head of
   out; a row with anything else there stands in the list with no place and
   no movement. V1 takes the place as the record has it.
 - **Points take one figure after the point where they are a number written
-  plainly** — «254», «65.66667», «65,7» — and are shown as they stand,
-  on one line, where they are any other word of twelve letters at most; a
-  longer word is not shown in part. A comma with three figures after it
-  may mark a thousand — a sheet that shows its numbers so hands «1,234»
-  over — so such a word is left as it stands. V1 reads a number off the
-  front of whatever is there: «1,234» and «1,234.5» both read «1.2» with
-  it, and «12 оноо хасагдсан» reads «12.0». Points below nought carry a
-  minus sign, and none where they round to nought.
+  plainly** — «254», «65.66667», «65,7» — however many figures stand
+  after the point: a sheet that keeps an average as a number hands
+  «65.66666667» over, and V1's upload stores a cell as the sheet shows it.
+  They are shown as they stand, on one line, where they are any other word
+  of twelve letters at most; a longer word is not shown in part. A comma
+  with three figures after it may mark a thousand — a sheet that shows its
+  numbers so hands «1,234» over — so such a word is left as it stands. V1
+  reads a number off the front of whatever is there: «1,234» and «1,234.5»
+  both read «1.2» with it, and «12 оноо хасагдсан» reads «12.0». Points
+  below nought carry a minus sign, and none where they round to nought.
 - **A row is new only against a ranking before.** How a row moved is said
   against the place it held before, where the record holds one that is a
   place; a row that holds none is «ШИНЭ» in a ranking where some row holds

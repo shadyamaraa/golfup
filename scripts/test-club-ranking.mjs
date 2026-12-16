@@ -278,9 +278,14 @@ test('rule 3: points', () => {
     [254, '254.0'], [65.66667, '65.7'], [0, '0.0'], [-0, '0.0'], [0.04, '0.0'], [0.05, '0.1'], [9999999, '9999999.0'], [-9999999, '−9999999.0'],
     ['254', '254.0'], ['65.66667', '65.7'], ['65,7', '65.7'], ['65,75', '65.8'], [' 12 ', '12.0'], ['+3', '3.0'], ['007', '7.0'], ['0', '0.0'],
     ['12,3456', '12.3'], ['1.234', '1.2'], ['1234567', '1234567.0'], ['65.666667', '65.7'], ['1,234567', '1.2'],
+    // However many figures stand after the point: a sheet that keeps an average as a number hands these over, and a number written out in full is longer still.
+    ['65.66666667', '65.7'], ['165.6666667', '165.7'], ['5.666666667', '5.7'], ['0.333333333', '0.3'], ['1.2345678', '1.2'], ['1,2345678', '1.2'], ['65.666666666666671', '65.7'],
+    ['0.30000000000000004', '0.3'], ['1234567.1234567', '1234567.1'], ['-65.66666667', '−65.7'], [`1.${'3'.repeat(20)}`, '1.3'], [`1,${'3'.repeat(20)}`, '1.3'], ['9999999.99999999999999999999', ''],
     // Not a number written plainly: as it stands.
     ['1,234', '1,234'], ['1,234.5', '1,234.5'], ['12,345,678', '12,345,678'], ['1 234', '1 234'], ['254 оноо', '254 оноо'], ['DQ', 'DQ'], ['—', '—'], ['1e5', '1e5'], ['.5', '.5'], ['5.', '5.'], ['12-р байр', '12-р байр'],
-    ['  two   words ', 'two words'], ['abcdefghijkl', 'abcdefghijkl'], ['１２３', '１２３'], ['№12', '№12'], ['1,2345678', '1,2345678'], ['1.2345678', '1.2345678'],
+    ['  two   words ', 'two words'], ['abcdefghijkl', 'abcdefghijkl'], ['１２３', '１２３'], ['№12', '№12'], ['1.234.5', '1.234.5'], ['1,23,4', '1,23,4'],
+    // More figures after the point than any number is written with: no number, and too long a word to show.
+    [`1.${'3'.repeat(21)}`, ''], [`1,${'3'.repeat(21)}`, ''],
     // Two signs, or a comma with nothing after it, is no number either.
     ['--3', '--3'], ['+-3', '+-3'], ['-+3', '-+3'], ['5,', '5,'], ['-', '-'], ['+', '+'],
     // Twelve letters are twelve, however each is written: one written in two halves is one.
@@ -289,7 +294,7 @@ test('rule 3: points', () => {
     ['abcdefghijklm', ''], ['abcdef ghijkl', ''], ['abcde fghijk', 'abcde fghijk'], ['a b c d e f g', ''], ['a b c d e f', 'a b c d e f'], ['abcdefghijkl mnop', ''], ['abcdefghijkl  m', ''], ['abcdefghijkl ', 'abcdefghijkl'], ['12 оноо хасагдсан', ''],
     // ...however far apart its parts stand: a word is read whole before it is counted, and never cut.
     [`abc${' '.repeat(300)}def`, 'abc def'], [`12${' '.repeat(300)}5`, '12 5'], [`12\n\t 5`, '12 5'], ['a  b   c', 'a b c'], [`abcdefghijkl${' '.repeat(300)}m`, ''], [`${' '.repeat(300)}DQ${' '.repeat(300)}`, 'DQ'],
-    [`x${' '.repeat(1000000)}y`, 'x y'], ['h'.repeat(1000000), ''], ['\n'.repeat(1000000), ''], ['1,234,567,890.5', ''], [`${'9'.repeat(40)}`, ''], ['12345678', '12345678'], ['1234567.1234567', ''],
+    [`x${' '.repeat(1000000)}y`, 'x y'], ['h'.repeat(1000000), ''], ['\n'.repeat(1000000), ''], ['1,234,567,890.5', ''], [`${'9'.repeat(40)}`, ''], ['12345678', '12345678'], ['12345678.1234567', ''],
     // None.
     ['', ''], ['   ', ''], [null, ''], [undefined, ''], [true, ''], [false, ''], [[], ''], [[254], ''], [{}, ''], [NaN, ''], [Infinity, ''], [-Infinity, ''], [MOST_POINTS + 1, ''], [-MOST_POINTS - 1, ''], [10000000, ''], [-10000000, ''], [9999999.5, ''], [1e21, ''],
   ]) assert.equal(pointsText(given), shown, `points of ${JSON.stringify(given)}`);
@@ -313,7 +318,7 @@ test('rule 3: wherever V1 and the rule both read a number written plainly, they 
   let both = 0;
   for (let i = 0; i < 20000; i += 1) {
     const whole = Math.floor(rnd() * (rnd() < 0.2 ? 9999999 : 999));
-    const parts = String(Math.floor(rnd() * 1000000)).padStart(6, '0').slice(0, 1 + Math.floor(rnd() * 6));
+    const parts = String(Math.floor(rnd() * 1e12)).padStart(12, '0').slice(0, 1 + Math.floor(rnd() * 12));
     const kind = rnd();
     const word = kind < 0.25 ? String(whole) : kind < 0.7 ? `${whole}.${parts}` : `${whole},${parts}`;
     const shown = pointsText(word);
