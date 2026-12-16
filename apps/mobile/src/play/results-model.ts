@@ -223,6 +223,8 @@ export type ResultsSession = {
   title: string;
   /** «ALTAI 3.5 – 2.5 WELLCOM». null for the playoff, which pays no point. */
   score: string | null;
+  /** The two figures by themselves, «3.5» and «2.5», for a place that names the teams itself: the results' picture. */
+  points: Record<Side, string> | null;
   matches: MatchRow[];
 };
 /** A line of a draw of singles' standings: a player's record, and their place. */
@@ -253,7 +255,10 @@ export type ResultsPage = {
   sessions: ResultsSession[];
   standings: StandingRow[];
   sponsors: Sponsor[];
-  /** V1's page of the same results, and what it holds that this one does not — «зураг болгож хуваалцах». The app prints them itself (src/play/card-print: resultsSheet). */
+  /**
+   * V1's page of the same results, and what it holds that this one does not — «Story, carousel зураг». The app prints
+   * them itself (src/play/card-print: resultsSheet) and shares them as a picture of one shape (results-picture-model).
+   */
   web: { path: string; sub: string } | null;
 };
 
@@ -475,6 +480,7 @@ function cupPage(tn: Tournament, r: CupResults, { viewer, t, lang = 'mn' }: Resu
     key: `${i}:${block.id ?? 'none'}`,
     title: block.session ? sessionLabel(block.session, c) || t('mpSession') : t(bySession ? 'mpUngrouped' : 'mpMatches'),
     score: block.totals ? scoreLine(c.shorts, block.totals) : null,
+    points: block.totals ? { a: points(block.totals.a), b: points(block.totals.b) } : null,
     matches: block.matches.map(card => rowOf(card, c)),
   }));
   return { teams, sessions };
@@ -592,7 +598,7 @@ export function resultsPage(tn: Tournament, ask: ResultsAsk): ResultsPage {
     sessions: cup?.sessions ?? [],
     standings: singles?.standings ?? [],
     sponsors: sponsorsOf(tn),
-    web: path ? { path, sub: t('tnAsPicture') } : null,
+    web: path ? { path, sub: t('tnMorePictures') } : null,
   };
 }
 

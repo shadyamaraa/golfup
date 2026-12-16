@@ -231,7 +231,13 @@ const mn = {
   tnLevelPoints: 'Оноо тэнцсэн',
   tnNotStarted: 'Тэмцээн эхлээгүй байна',
   tnResultsNone: 'Үр дүн гараагүй байна',
-  tnAsPicture: 'зураг болгож хуваалцах',
+  tnMorePictures: 'Story, carousel зураг',
+  // The results as a picture (08: «Хуваалцах»): the panel's two ways to share, and what the picture's foot says.
+  tnPicShare: 'Зураг хуваалцах',
+  tnPicLink: 'Холбоос хуваалцах',
+  tnPicFailed: 'Зураг гаргаж чадсангүй. Дахин оролдоно уу.',
+  tnPicScan: 'QR кодыг уншуулж бүтэн дүнг үзнэ',
+  tnPicSessionsN: '{n} session',
   mpMatches: 'Матчууд',
   // Play: a match-play tournament's Match Center and a match's own page (06b). V1's keys and words where V1 says the
   // same — but a match is «матч» here, as the rest of the app writes it. Golf's own writing of a match stays as it
@@ -1305,7 +1311,12 @@ const en: Dict = {
   tnLevelPoints: 'Level on points',
   tnNotStarted: 'The tournament has not started yet',
   tnResultsNone: 'No results yet',
-  tnAsPicture: 'share as a picture',
+  tnMorePictures: 'story and carousel pictures',
+  tnPicShare: 'Share the picture',
+  tnPicLink: 'Share the link',
+  tnPicFailed: "Couldn't make the picture. Please try again.",
+  tnPicScan: 'Scan for the full results',
+  tnPicSessionsN: '{n} sessions',
   mpMatches: 'Matches',
   mpMatchCenter: 'Match Center',
   fmtSingles: 'Singles',

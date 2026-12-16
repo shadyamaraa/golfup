@@ -1,5 +1,55 @@
 # CHANGELOG_AI.md
 
+## 2026-12-16 (V2 app: a tournament's results shared as a picture)
+
+- **`apps/mobile`: «Хуваалцах» on a tournament's results (08) shares a
+  picture.** On a phone the button opens a panel in the screen's one
+  overlay: the results as a picture, as it will be shared, and under it
+  «Зураг хуваалцах» — the phone makes an image of the picture and hands it
+  to its share sheet — and «Холбоос хуваалцах», the words and the link the
+  button shared before. In a browser the button shares the words at once,
+  as before. New: `src/play/results-picture-model.ts` (what stands on the
+  picture and how much fits, with `test/results-picture-model.test.ts`),
+  `src/play/results-picture.tsx` (the picture, drawn with the app's own
+  views), `src/play/results-picture-run.ts` (the image and the share
+  sheet, on a phone) with `results-picture-run.web.ts` (a browser makes
+  none), and `src/play/use-picture.tsx` (the panel).
+  `src/play/results-screen.tsx` opens it; `src/play/results-model.ts`
+  gives a cup's session its two figures apart (`points`). Words:
+  `tnPicShare`, `tnPicLink`, `tnPicFailed`, `tnPicScan`, `tnPicSessionsN`
+  and `tnMorePictures` (which takes `tnAsPicture`'s place), in both
+  languages.
+- **One picture: 1080 pixels by 1350** (four to five), for a board, two
+  boards side by side, a cup and a draw of singles — the tournament, who
+  won or leads, the lines after them with a line that counts those there
+  is no room for, a cup's teams and its sessions' points, the first four
+  sponsors, and the QR code of the results' page on the web with the
+  hashtags. V1's poster in the app's colours and letters. It is laid out
+  at its full size on every phone and shown scaled in the panel; nothing
+  on it grows, and the letters keep their size whatever the phone's are
+  set to. The picture and the words are those of the moment the panel was
+  opened.
+- **A new package: `react-native-view-shot` 6.1.1** (the version Expo SDK
+  58 names; it is in Expo Go), added with `npx expo install`. `npm
+  install` in `apps/mobile` again after pulling.
+- **The row to V1's page says «Story, carousel зураг»** now («зураг болгож
+  хуваалцах» before): what V1's page of the results has that the app does
+  not draw — the story, the carousel, the tournament's cover photo behind
+  them. A player's own result as a picture is V1's too.
+- Nothing of the database is read or written by it, and nothing of V1's or
+  of `packages/core` changes.
+- Docs: `apps/mobile/README.md` («The results as a picture»; and what the
+  results' section and three lists said of sharing and of V1's page),
+  `PROJECT_NOTES.md`, `TASKS.md` — where the owner's decision of 2026-12-16
+  that a coach's desk and the program form go in the app is written down
+  too.
+- Not tried on a phone: the picture was drawn at its full size in a
+  browser by the app's own views, and the panel driven with the two
+  packages the phone's file calls replaced by stand-ins. Whether the
+  phone's image is that picture, and what the share sheet does with it, is
+  still to be seen on an iPhone and on Android; `apps/mobile/README.md`
+  lists what to look at.
+
 ## 2026-12-16 (V2 app: the hole's map opens in a frame inside the app)
 
 - **`apps/mobile`: «2D» and «3D» open the hole's map inside the app**, on a
