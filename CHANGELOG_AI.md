@@ -1,5 +1,243 @@
 # CHANGELOG_AI.md
 
+## 2026-12-16 (V2 console: «Чансаа», the ranking upload)
+
+- **`apps/admin`: «Чансаа»** (`#/ranking`, an admin's, in «UBGolf админ»
+  after «Мэдээ»): V1's admin ranking tab in the console. The ranking as
+  it stands, listed as the app lists it (a place, a name, points, how
+  each row moved, when it was uploaded and which ranking the moves are
+  told against), and «Файл сонгох»: a spreadsheet (`.xlsx`, `.xls`) or a
+  text file (`.csv`) is read and shown above the ranking that stands,
+  with how its columns were told and what the upload is to that ranking,
+  before anything is stored. **The page writes** `ranking`, which the
+  member site and the app read when a member opens the ranking.
+  `src/model/ranking-file.ts` is how a file is read,
+  `src/model/ranking.ts` the record and the rules, `src/data/ranking.ts`
+  the read and the change, `src/ui/sheet.ts` and
+  `src/ui/sheet.worker.ts` the reading of a spreadsheet,
+  `src/pages/ranking.tsx` the page. V1's own tab is as it was: nothing
+  under `src/`, the database rules or the functions is changed.
+- The record is V1's, field for field: a file's rows are read by V1's
+  rule, line for line, and folded into the ranking by the shared rule
+  V1's page runs (`@ubgolf/core/ranking`). The console's own: nothing is
+  stored before it is seen; an upload is refused where it holds what the
+  app would not show as it is written (no row, more than a thousand
+  rows, a name of more than sixty letters or with no letter in it, a
+  place past 9,999, points that are neither a number nor a short word);
+  it is stored only where the ranking is still as the page read it, and
+  where somebody changed it meanwhile the upload is shown again against
+  what stands now; a text file is read as UTF-8, or as UTF-16 where it
+  says so, its cells told apart by one mark and a quoted cell kept whole
+  («65,5» in a file told apart by semicolons is stored whole, where V1
+  stores «65»); a first ranking, and one that names nobody of the
+  ranking before, mark no row «ШИНЭ», and the page says so before it is
+  stored; rows named alike are counted.
+- **A new dependency of `apps/admin`: `xlsx` 0.18.5**, the library and
+  the version V1 reads a spreadsheet with, so that the two read a file
+  alike. The console keeps it apart from its pages: it runs in a worker
+  started for the one file and ended with its answer or after thirty
+  seconds, it is fetched when the first spreadsheet is chosen and not
+  with the console (the console's own script grows by 27 kB, 8 kB as it
+  is sent; the worker's file is 329 kB, 110 kB as it is sent), and what
+  it hands back is looked at before it is used. Two advisories are
+  published for this version and npm has no later one: the README says
+  how the console reads a file with it all the same. A file is 5 MB at
+  most, a table 5,000 rows and 300 columns.
+- **`packages/core/src/club-ranking.js`: the points the app shows.** A
+  number is a number however many figures stand after its point: a sheet
+  that keeps an average as a number hands «65.66666667» over, which the
+  app's ranking showed as it stood and now shows as «65.7». A comma with
+  exactly three figures after it still reads as a word («1,234»).
+  `scripts/test-club-ranking.mjs` holds it, and `apps/mobile/README.md`
+  says it.
+- The menu: «Чансаа» is the console's own page now, under V1's own word
+  for it (the row read "Ranking" and opened V1's admin page before); the
+  home page lists it with the console's own pages. Words: the page's own
+  (`rk…`), in both languages. `src/styles.css`: the ranking's list, the
+  upload's card, and its list in a box that scrolls by itself.
+- Checked on made-up records only, never the real node:
+  - the console's 172 unit tests (44 new: 23 in
+    `test/ranking-file.test.ts`, 21 in `test/ranking.test.ts`), type
+    check and build; `scripts/test-club-ranking.mjs` with the root's
+    tests and build; the app's tests, type check and lint;
+  - beside V1's own lines, cut out of `src/app.js` as they stand and run
+    with V1's copy of the library: 160,000 rounds of made-up files and
+    records. A file read by V1's lines and by the console's gives the
+    same rows, and what the console stores is what V1's page stores
+    wherever the console does not refuse the file; every other
+    difference is one of those named above;
+  - the page in a browser on a stand-in for its data file, with the real
+    worker and the real library: 48 tests, 570 checks (every kind of
+    file, each refusal, the waits, a reading that is let go, seven
+    widths, both languages, the keyboard);
+  - the page with its own data file and the real SDK on the database
+    emulator under the repository's rules, V1's own store functions and
+    page lines beside it: 71 checks (what an upload stores beside V1's
+    and beside the app's reading of it, a ranking changed between the
+    page's read and its write, two pages at once, a write and a read the
+    rules refuse, no connection, an answer or a request lost on its way,
+    a place that is not whole or was laid with priorities, a full list);
+  - every other page of the console before (step 48) and after, at seven
+    widths, 280 pairs of pictures: nothing differs but the menu's
+    «Чансаа» row and the home page's two lists. Held pixel for pixel and
+    element by element (where each stands, its size, its words, its
+    style);
+  - planted faults, each built and run: 322 in the two models (315
+    caught by the unit tests, the 7 left give the same result), 240 in
+    the page (219 caught in the browser, the 21 left change nothing a
+    user can meet), 30 in the data files (all caught on the emulator).
+    Where one was not caught at first and could be met, a check was
+    added: 33 for the page, 2 for the data files. The run found one flaw
+    in the model, put right and held by a test: a ranking whose only row
+    with a place before has no place now was said to have no ranking
+    before, while a row of it was marked new;
+  - the member site built from main and from this branch at one build
+    moment: the same 82 files, byte for byte.
+
+## 2026-12-15 (V2 console: «Меню», the restaurant's menu and its tables)
+
+- **`apps/admin`: «Меню»** (`#/menu`, an admin's, the first of
+  «Клубхаус»): V1's admin menu tab in the console. The restaurant's tables
+  (add one by its name, delete) and its dishes as the members' menu has
+  them, under their categories and in the menu's order: add, edit, delete,
+  each dish its two names, a price, a category, a picture by its address,
+  a description, «Алдартай» and «Идэвхтэй». **The page writes** `menu/`
+  and `tables/`, which the member site and the app read when a member
+  opens the menu. `src/model/food-menu.ts` is the rules and the records,
+  `src/data/food-menu.ts` the read and the changes,
+  `src/pages/food-menu.tsx` the page. V1's own tab is as it was: nothing
+  under `src/`, `packages/core`, the database rules or the functions is
+  changed.
+- The records are V1's, field for field: V1's pages, the app and the
+  kitchen go on reading them, and what the form does not hold (the Korean
+  name, the other descriptions, the working-days mark) stays in a dish's
+  record. The console's own: a dish and a table are known by the key they
+  stand at; every child of the two places is listed, and one the pages
+  cannot show rightly is marked; a price is a whole number of tögrög from
+  1 to 99,999,999; a picture is an address, looked at before it is stored,
+  never an uploaded picture; a name, a category and a description have the
+  app's most letters; an edit leaves a dish where it stands in the order;
+  no two tables read the same; a change is stored only where the record is
+  still as the page read it; nothing is added to a place that holds as
+  many records as the app reads (2,000 dishes, 300 tables).
+- **What «Мэдээ» and «Меню» share is moved out of the news page's files**:
+  `src/data/change.ts` (the change of one record, and a place read child
+  by child) and `src/ui/write.tsx` (a button that is taken and keeps the
+  keyboard, a typed address that has stood still, a small picture in a
+  list, where the keyboard goes after an answer).
+- **«Мэдээ», three changes that come with it**:
+  - an item is changed only at a key such as V1 and the console make
+    (letters and figures, `_` and `-`; the model's `plainKey`); one under
+    any other key is listed with «Устгах» alone, and the page says so. The
+    same holds for a dish;
+  - what is stored comes into a one-line field without line breaks (the
+    model's `oneLine`). Such a field drops them from what it shows, and
+    the form held them still: a save could store words other than those
+    shown;
+  - an answer that comes late no longer takes the keyboard from where
+    somebody has gone on to type (`keyboardAt`).
+- Words: `recordChanged` (it was `newsChanged`), `imageUrl` (it was
+  `newsImageUrl`), `cannotEdit`, and the menu's own, V1's where V1 has
+  them. `src/styles.css`: the menu's list and form; a band across a table
+  for a group's name; a scrolling list that sizes its own columns.
+- The menu: «Меню» is the console's own page now; it opened V1's admin
+  page before.
+- Checked on made-up records only, never the real nodes:
+  - the menu's model beside V1's own lines, cut out of `src/store.js` and
+    `src/app.js` as they stand, and beside the app's own reading of what
+    it stores (160,000 rounds: what a careful admin types is stored
+    exactly as V1 stores it and listed in V1's order, and every
+    difference on anything else is one of the named ones); the news'
+    model the same way once more (64,000 rounds);
+  - the two pages in a browser on stand-ins («Меню» 74 tests, 698 checks;
+    «Мэдээ» 73 tests, 586 checks: every form, refusal, wait, width, both
+    languages, the keyboard);
+  - the two pages with their own data files and the real SDK on the
+    database emulator, V1's own store functions reading and writing
+    beside them («Меню» 143 checks, «Мэдээ» 98, the course map page 48):
+    the records, two pages changing one record at once, refusals by the
+    rules, no connection, a connection dropped under a change, an answer
+    or a request lost on its way, full and heavy places, keys of odd
+    names;
+  - planted faults: 177 in the models (174 caught by the unit tests, the
+    3 left give the same result), 243 in the pages (230 caught in the
+    browser, the 13 left change nothing a user can meet), 39 in the data
+    files (33 caught on the emulator, the 6 left hand the page the same:
+    the model reads a place's own children, a list as an object, and
+    lists nothing for a place that holds nothing or one value, which the
+    unit tests hold it to). Where a fault was not caught at first and
+    could be met, a check was added: the first passes found gaps in the
+    checks and none in the pages;
+  - every other page of the console before and after, at seven widths
+    (196 pairs of pictures, «Мэдээ»'s own among them): nothing differs
+    but the menu's «Меню» row, which no longer says «V1-д», the home
+    page's two lists, and «Мэдээ» where it lists an item under a key it
+    does not change.
+- Console tests: 128 (40 new: 38 in `test/food-menu.test.ts`, 2 in
+  `test/news.test.ts`).
+
+## 2026-12-15 (V2 console: «Мэдээ», the news and the sponsor banner; a change that the connection drops under)
+
+- **`apps/admin`: «Мэдээ»** (`#/news`, an admin's): V1's admin news tab in
+  the console. The sponsor banner that every page of the member site shows
+  (a picture by its address or uploaded, a link, which part of the picture
+  shows), and the home page's news, the newest first: add, edit, delete,
+  each item a title, a picture or none, a link or none, with the card as
+  the home page draws it. **The page writes**, and the member site watches
+  both places: what is saved shows to members at once.
+  `src/model/news.ts` is the rules and the records, `src/data/news.ts` the
+  read and the transactions, `src/pages/news.tsx` the page,
+  `src/ui/picture.ts` an uploaded picture made ready as V1 makes it. V1's
+  own tab is as it was.
+- The records are V1's, field for field: V1's pages and the app go on
+  reading them. The console's own: an address is looked at before it is
+  stored (a web address in full, a path or a page of the member site, an
+  uploaded picture of a kind and a size the pages take); a change is
+  stored only where the record is still as the page read it, one
+  transaction on that one record, so a page left open does not write over
+  what somebody saved meanwhile nor bring back what was deleted; an item is
+  known by the key it stands at; the banner is not stored without a
+  picture; the list says when each item was added.
+- **A change that the connection drops under** (`src/data/transact.ts`,
+  new). The SDK gives a transaction up as failed when the connection drops
+  while its change is on its way, whether the server stored it or not: on
+  the emulator a new item was stored while the page said «Хадгалж
+  чадсангүй». Such a transaction is now run again when the connection is
+  back, on what the server holds then, and finds its change made already
+  or not. `src/data/course-map.ts` flips through the same: that page is
+  live, and the change reaches it with the next deploy.
+  `src/data/pending.ts` (the browser asks before the console is closed
+  over a write that waits) is the course map's own lines moved out, for
+  both pages.
+- Shared words: `slowRead` and `slowSave` (they were `cmSlowRead`,
+  `cmSlowSave`), `cancel`, `delete`, `deleteConfirm`, `deleting`,
+  `deleted`, `deleteFailed`. `src/styles.css`: a button that is taken but
+  keeps the keyboard (`aria-disabled`), and the side panel no wider than
+  the screen. `shown()` of the schedule's model takes how many letters.
+- The menu: «Мэдээ» is the console's own page now, after «Газрын зураг».
+- Checked on made-up records only, never the real nodes:
+  - the model beside V1's own lines, cut out of `src/store.js` and
+    `src/app.js` as they stand (64,000 rounds: what a careful admin types
+    is stored exactly as V1 stores it, and every difference on anything
+    else is one of the named ones);
+  - what the console stores, drawn by V1's own home page lines in a
+    browser (33,000 records: each address comes out as the one address it
+    is, in the one place it is meant for);
+  - the page in a browser on stand-ins (67 tests, 541 checks: every
+    form, refusal, wait, width, both languages, the keyboard);
+  - the page with its own data files and the real SDK on the database
+    emulator, V1's own store functions reading and writing beside it
+    (97 checks): the records, two pages changing one record at once,
+    refusals by the rules, no connection, a connection dropped under a
+    change, an answer or a request lost on its way, heavy pictures, keys
+    of odd names; and the course map page the same way (48 checks);
+  - planted faults: 148 in the model (147 caught by the unit tests,
+    the one left gives the same result), 148 in the page (140 caught in
+    the browser, the 8 left change nothing a user can meet), 30 in the
+    data files (27 caught on the emulator, the 3 left change nothing a
+    user can meet).
+- Tests: the console's 88 (30 new: `test/news.test.ts`).
+
 ## 2026-12-16 (V2 console: the day's pins — «Pin», and a database rule)
 
 - **Database rule, new node `coursePins/{course}/{day}/{hole}`** =

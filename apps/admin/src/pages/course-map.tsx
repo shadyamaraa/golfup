@@ -105,7 +105,7 @@ export function CourseMapPage({ member }: { member: Member }) {
       </div>
       <p className="muted">{t('cmLead')}</p>
       {failed ? <p className="error" role="alert">{t('cmReadFailed')}</p> : null}
-      {!read || !switches ? (failed ? null : <p className="muted" role="status">{t(slow ? 'cmSlowRead' : 'loading')}</p>) : (
+      {!read || !switches ? (failed ? null : <p className="muted" role="status">{t(slow ? 'slowRead' : 'loading')}</p>) : (
         <section className="card">
           <ul className="switches">
             {SWITCHES.map((key) => {
@@ -135,7 +135,7 @@ export function CourseMapPage({ member }: { member: Member }) {
             {changed !== null ? <span className="quiet">{t('cmChanged', { t: momentWords(changed, read.at, getLang()) })}</span> : null}
             <span className="spacer" />
             <span role="status" className={slow ? 'quiet' : 'said'}>
-              {slow ? t(saving ? 'cmSlowSave' : 'cmSlowRead') : said === 'saved' ? t('saved') : ''}
+              {slow ? t(saving ? 'slowSave' : 'slowRead') : said === 'saved' ? t('saved') : ''}
             </span>
           </div>
           {said === 'not-saved' ? <p className="error" role="alert">{t('saveFailed')}</p> : null}

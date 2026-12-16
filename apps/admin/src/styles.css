@@ -25,7 +25,7 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-w
 input { height: 44px; border: 1px solid var(--line-strong); border-radius: 6px; padding: 0 12px; color: var(--ink); background: var(--white); font-size: 15px; }
 input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 button { height: 44px; border-radius: 6px; border: 0; background: var(--navy); color: var(--white); font-size: 14px; font-weight: 700; padding: 0 16px; cursor: pointer; }
-button:disabled { opacity: .6; cursor: default; }
+button:disabled, button[aria-disabled='true'] { opacity: .6; cursor: default; }
 button.secondary { background: var(--white); color: var(--ink); border: 1px solid var(--line-strong); }
 button.link { background: none; color: var(--navy); height: auto; padding: 4px; font-weight: 600; }
 .brand { font-size: 20px; line-height: 24px; font-weight: 700; color: var(--white); text-decoration: none; }
@@ -107,7 +107,7 @@ tr.on td { background: #FFF7E3; }
 .badge.ok { background: #E3F1E8; color: #1B5E37; }
 .badge:not(.warn):not(.ok):not(.admin):not(.marshal):not(.hold) { background: #F3F5F8; color: var(--muted); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.aside { flex: 0 0 380px; box-sizing: border-box; background: var(--white); border-left: 1px solid var(--line-strong); padding: 20px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; }
+.aside { flex: 0 0 380px; max-width: 100%; box-sizing: border-box; background: var(--white); border-left: 1px solid var(--line-strong); padding: 20px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; }
 .aside-head { display: flex; align-items: center; gap: 8px; }
 .aside-head h2 { flex: 1; margin: 0; font-size: 18px; line-height: 24px; }
 .tally { font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -185,6 +185,84 @@ table.staff td.strong .badge { margin-left: 8px; }
 .choices { display: flex; flex-direction: column; }
 .choices .pick { min-height: 48px; }
 td.act .ask { display: inline-flex; gap: 6px; }
+/* «Мэдээ»: the list with a small picture at the start of a row, and the banner and the card drawn as the member site draws them in its light theme (V1's stylesheet, src/tokens-redesign.css: .sponsor-banner, .sponsor-img, .feature-card, .news-card, .pill-soft). */
+.lead .quiet { margin: 4px 0 0; }
+.lead .quiet:empty { margin: 0; }
+table.news { min-width: 520px; }
+table.news td.thumb { width: 1%; padding-right: 0; }
+table.news td.num { width: 1%; }
+td.thumb img, td.thumb .no-picture { display: block; width: 56px; height: 40px; border-radius: 6px; object-fit: cover; background: #F3F5F8; }
+table.news .words { display: block; min-width: 14ch; overflow-wrap: anywhere; }
+.form.banner { max-width: 600px; margin-top: 4px; }
+.form.banner .head.foot { align-items: center; }
+.head.foot .ask { display: inline-flex; gap: 6px; }
+.banner-preview { position: relative; max-width: 560px; border-radius: 18px; overflow: hidden; background: #0A1A2E; }
+.banner-preview img { display: block; width: 100%; height: auto; max-height: 140px; object-fit: cover; pointer-events: none; user-select: none; }
+.banner-preview.cut, .news-preview.pictured { cursor: move; touch-action: none; user-select: none; }
+.drag-hint { position: absolute; left: 6px; bottom: 6px; z-index: 1; pointer-events: none; background: rgba(0,0,0,.55); color: #fff; font-size: 11px; line-height: 16px; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
+.news-preview { position: relative; overflow: hidden; box-sizing: border-box; min-height: 150px; border-radius: 22px; border: 1px solid #DFCFB1; padding: 20px; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(150deg, #F6EEDF, #F1E7D5); color: #0C3051; }
+.news-preview.pictured { color: #F3EFE4; }
+.news-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; }
+.news-preview.pictured::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(6,18,35,.93) 0%, rgba(6,18,35,.35) 55%, rgba(6,18,35,.12) 100%); }
+.news-preview .tag { position: absolute; z-index: 1; top: 16px; left: 16px; border-radius: 999px; padding: 4px 11px; background: #F7E7CB; color: #C5780C; font-size: 11.5px; line-height: 16px; font-weight: 700; }
+.news-preview .drag-hint { left: auto; bottom: auto; top: 14px; right: 14px; }
+.news-preview .headline { position: relative; z-index: 1; font-size: 20px; line-height: 1.18; font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.slide { flex: 1; min-width: 0; }
+input[type='range'] { height: 28px; padding: 0; border: 0; background: transparent; accent-color: var(--navy); }
+.picked .secondary { height: 36px; padding: 0 12px; font-size: 13px; }
+/* What is wrong with a field reads as heavy beside it as it does inside its label. */
+.field .error { font-weight: 600; }
+/* «Меню»: the tables as a short list of boxes with a field to add one, and the dishes under the bands of their categories, as the members' menu has them. */
+ul.tables { list-style: none; margin: 10px 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+ul.tables .picked { max-width: 100%; padding: 6px 6px 6px 12px; flex-wrap: wrap; }
+ul.tables .picked > .strong, ul.tables .picked > .quiet { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 20px; }
+ul.tables .picked button { height: 32px; padding: 0 10px; font-size: 13px; }
+ul.tables .ask { display: inline-flex; gap: 6px; }
+.table-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.table-add label { flex: 1 1 220px; max-width: 320px; min-width: 0; }
+.table-add .error { flex-basis: 100%; font-weight: 600; }
+.table-add input[readonly] { background: #F3F5F8; }
+table.dishes { min-width: 560px; }
+table.dishes td.thumb { width: 1%; padding-right: 0; }
+table.dishes td.num { width: 1%; }
+/* As wide as the question a delete asks and the word it shows while it deletes, so that the prices do not move when it opens; not where the list is narrow (beside an open form, on a phone), where the names need the room. */
+.scroll.sized { container-type: inline-size; }
+@container (min-width: 660px) { table.dishes td.act { min-width: 232px; } }
+table.dishes .words { display: block; min-width: 14ch; overflow-wrap: anywhere; }
+/* The name and its marks: a mark that goes to the next line starts at the line's start. */
+table.dishes .words.line { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
+table.dishes tr.off .strong { color: var(--muted); }
+tr.band th { padding: 14px 12px 8px; font-size: 13px; line-height: 18px; color: var(--ink); background: #F3F5F8; white-space: normal; overflow-wrap: anywhere; }
+tr.band .count { margin-left: 8px; font-size: 12px; }
+/* A field of a row with what it says of itself under it. */
+.form .row > .field { flex: 1; min-width: 0; }
+.form .row > .field.price { flex: 0 0 132px; }
+.form .row > .field label { flex: none; }
+.form .hint { font-weight: 400; min-height: 16px; }
+.form label.check { flex-direction: row; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; line-height: 20px; color: var(--ink); cursor: pointer; }
+img.dish-preview { display: block; width: 80px; height: 80px; border-radius: 8px; object-fit: cover; background: #F3F5F8; }
+/* «Чансаа»: the list as the app has it (a place, a name, points and how the row moved), and above it the ranking a chosen file would be stored as, in a box that scrolls by itself, so that the buttons under it stay in reach however long the list is. A word of one piece that a file brings (a name, a sheet's name, points) is broken where it meets the card's edge; on the narrowest screens a list that still needs more than the card has scrolls sideways inside its own box. */
+table.rank { min-width: 0; max-width: 720px; }
+table.rank th.r, table.rank td.r, table.rank td.move { width: 1%; white-space: nowrap; }
+table.rank .words { display: block; min-width: 8ch; overflow-wrap: anywhere; }
+@media (max-width: 760px) { table.rank th, table.rank td { padding: 8px 6px; } }
+@media (max-width: 400px) { table.rank th, table.rank td { padding: 8px 4px; } }
+span.move.up { color: var(--ok-ink); font-weight: 700; }
+span.move.down { color: var(--red); font-weight: 700; }
+span.move.same { color: var(--muted); }
+.facts { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 6px 0 8px; font-size: 13px; line-height: 18px; }
+.how { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
+.how .kind { color: var(--ink); font-weight: 600; }
+.card.upload { display: flex; flex-direction: column; gap: 10px; }
+.card.upload h2:focus-visible, .rank-box:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.card.upload .head .words { min-width: 0; overflow-wrap: anywhere; }
+.card.upload > .quiet { margin: 0; }
+.card.upload > .quiet:empty { display: none; }
+.card.upload .head.foot { margin-top: 0; }
+.rank-box { max-width: 720px; max-height: 46vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px; }
+.rank-box th { position: sticky; top: 0; z-index: 1; background: var(--white); border-bottom: 0; box-shadow: inset 0 -1px 0 var(--line-strong); }
+.rank-box tr:last-child td { border-bottom: 0; }
+ul.errors { margin: 0 0 8px; padding-left: 18px; color: var(--red); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 
 /* «Pin»: one hand, outdoors — large targets */
 .card.pins { display: flex; flex-direction: column; gap: 12px; max-width: 560px; }

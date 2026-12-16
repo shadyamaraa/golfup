@@ -45,9 +45,11 @@ see «Where it is served» below.
   only**: a role or a status is still changed on V1's admin page.
 
 The menu only shows what a role is for; what a member may read or write is
-the database rules' to decide, as for V1 and the app. Three parts write:
-the caddie pages (`caddies/`), «Газрын зураг» (`settings/courseMap`) and
-«Клубын ажилтан» (`clubStaff/`). Every other page only reads.
+the database rules' to decide, as for V1 and the app. Seven parts write:
+the caddie pages (`caddies/`), «Газрын зураг» (`settings/courseMap`),
+«Pin» (`coursePins/`), «Клубын ажилтан» (`clubStaff/`), «Мэдээ» (`news/`,
+`sponsor`), «Меню» (`menu/`, `tables/`) and «Чансаа» (`ranking`). Every
+other page only reads.
 
 ## Caddies (step 2, 2026-12-14)
 
@@ -177,6 +179,236 @@ master.
 - Not yet: the clubhouse's own role and pages; the organiser told of an
   assignment.
 
+## News and the sponsor banner (step 7, 2026-12-15)
+
+V1's admin news tab, in the console, for an admin: **«Мэдээ»**
+(`src/pages/news.tsx`, `src/model/news.ts`). **This page writes**, and
+what it saves shows to members at once: the member site watches both
+places.
+
+- **The sponsor banner** (`sponsor`), which every page of the member site
+  shows: a picture, by its address or uploaded, and a link if it has one.
+  The preview draws it as the member site does: a picture taller than the
+  banner at its widest is cut from top and bottom, and dragging it, or the
+  slider, says which part shows. «Баннер устгах» asks first.
+- **The news** (`news/`), the newest first, as the home page has them.
+  «Мэдээ нэмэх» and «Засах» open an item's form on the right: a title, a
+  picture or none, a link or none, and the card as the home page draws it,
+  its picture dragged or slid into place. «Устгах» asks first. Every child
+  of the node is listed, whatever it is, so that what does not belong
+  there is seen and can be deleted; of more than two hundred the newest
+  two hundred are listed.
+- The records are V1's, field for field (`src/store.js`: saveNewsItem,
+  saveSponsor): V1's pages and the app go on reading them, and an item made
+  on V1 is edited here with its key, its `id` and its moment kept. An
+  uploaded picture is stored inside its record, as on V1: made no wider
+  than 1,200 pixels, a JPEG (`src/ui/picture.ts`).
+- What is the console's own (the top of the model says each):
+  - an address is looked at before it is stored. A picture's is a web
+    address in full or a path of the member site; a link's is one of
+    those or a page of the member site (`#/…`); an uploaded picture is a
+    JPEG, PNG, WebP or GIF of at most 1.5 million letters as it is stored
+    (about 1.1 MB). What is stored already comes into the form as it is,
+    to be put right there;
+  - a change is stored only where the record is still as the page read
+    it: one transaction on that one record (`src/data/change.ts`, the
+    model's `ifSeen`). Where somebody changed or deleted it meanwhile
+    nothing is stored, the page says so and shows what stands there now.
+    V1's tab writes over what is there;
+  - an item is known by the key it stands at, and its `id` is written as
+    that key; an edit writes V1's seven fields and no other;
+  - an item is changed only at a key such as V1 and the console make:
+    letters and figures, `_` and `-` (the model's `plainKey`). One under
+    any other key is listed with «Устгах» alone, and the page says that
+    it is to be deleted and added again;
+  - what is stored comes into a one-line field as that field shows it,
+    without line breaks (the model's `oneLine`), so a save stores what
+    the form shows and nothing else;
+  - the banner is not stored without a picture;
+  - the list says when each item was added, which V1's does not, by
+    Ulaanbaatar's clock.
+- Both places are read whole and once, when the page opens and again at
+  «Шинэчлэх», as V1's tab reads them. `news/` can be heavy, for an
+  uploaded picture stands inside its item. A change sends its own item
+  alone and is sent that item back two or three times (the record is
+  watched while the transaction runs), never the whole of `news/`.
+- With no connection the page does as «Газрын зураг» does: a read and a
+  change wait, the page says so after eight seconds, a change that waits
+  is stored when the connection is back, and the browser asks before the
+  console is closed over one.
+- A change that was on its way when the connection dropped is made again
+  when it is back (`src/data/transact.ts`): the SDK gives such a
+  transaction up as failed, whether the server stored it or not. Tried
+  again, it finds its change made already or not, so the page says
+  «Хадгаллаа» for what is stored and stores nothing twice: a new item
+  keeps the key and the moment of its first save however often it is
+  saved. «Газрын зураг» flips through the same.
+- A child of `news/` at the key `__proto__` is not listed: no page shows
+  it, and the SDK cannot change a record at that key.
+- Not yet: the app shows an item's picture by a web address, so one
+  uploaded into an item does not show there
+  (`apps/mobile/src/club/club-model.ts`). A picture with see-through
+  parts is uploaded with them black, as on V1.
+
+## The menu and the tables (step 8, 2026-12-15)
+
+V1's admin menu tab, in the console, for an admin: **«Меню»** (`#/menu`,
+in «Клубхаус»; `src/pages/food-menu.tsx`, `src/model/food-menu.ts`).
+**This page writes**, and members see what it saves when they next open
+the menu: the member site and the app read both places then.
+
+- **The tables** (`tables/`), which a member chooses from where the food
+  is brought to a table, in the order they are offered. «+ Ширээ нэмэх»
+  adds one by its name; «Устгах» asks first.
+- **The dishes** (`menu/`), listed as the members' menu has them: under
+  their categories, what is asked for most first and then by place, with
+  each category's count. A category whose dishes are all switched off
+  stands last: members do not see it. A row has the dish's picture, its
+  names, its price and its marks («АЛДАРТАЙ», «ИДЭВХГҮЙ», «АЖЛЫН ӨДӨР»).
+  «+ Зүйл нэмэх» and «Засах» open a dish's form on the right: the two
+  names, the price, the category (those there are, are offered), the
+  picture's address with the picture under it, the description, and the
+  two switches «Алдартай» and «Идэвхтэй». «Устгах» asks first.
+- The records are V1's, field for field (`src/app.js`:
+  renderAdminMenuTab; `src/store.js`: saveMenuItem, saveTable): V1's
+  pages, the app and the kitchen go on reading them. A new dish and a new
+  table stand at a key in V1's form and last in the order, as on V1. What
+  the form does not hold stays in a dish's record as it was: the Korean
+  name, the other descriptions, the working-days mark (the form says so
+  on such a dish).
+- What is the console's own (the top of the model says each):
+  - a dish and a table are known by the key they stand at, and the
+    record's `id` is written as that key;
+  - every child of the two places is listed, whatever it is. One the
+    pages cannot show rightly (no name, no price, an `id` that is not its
+    key) is marked «ДУТУУ»: a dish is put right by a save at «Засах», or
+    deleted; a table is deleted and added again;
+  - a dish is changed only at a key such as V1 and the console make, as
+    a news item is (step 7); one under any other key has «Устгах» alone;
+  - a price is a whole number of tögrög from 1 to 99,999,999, typed in
+    figures alone;
+  - a picture is an address, looked at before it is stored as a news
+    picture's is, and never an uploaded picture: the menu is read whole
+    by everyone who opens it;
+  - a name and a category are 200 letters at most and a description
+    2,000, the app's own; a table's name 40. What is stored already comes
+    into the form as it is, cut to what its field takes and, in a
+    one-line field, without line breaks;
+  - an edit leaves a dish where it stands in the order;
+  - no two tables read the same, capitals aside. A name is looked at
+    against the tables the page has read: two consoles that add one name
+    at one moment both store it;
+  - a change is stored only where the record is still as the page read
+    it, as for the news (`src/data/change.ts`, the model's `ifSeen`):
+    where somebody changed or deleted it meanwhile nothing is stored, and
+    the page says so and shows what stands there now;
+  - nothing is added to a place that holds as many records as the app
+    reads, 2,000 dishes or 300 tables: one more would be stored and not
+    be seen. Of more than that the first are listed, and the page says
+    how many there are.
+- Both places are read whole and once, when the page opens and again at
+  «Шинэчлэх», as V1's tab reads them. If they cannot be read nothing can
+  be changed until they are. A change sends its own record alone, never
+  the whole of a place.
+- With no connection, and for a change that was on its way when the
+  connection dropped, the page does as «Мэдээ» does (step 7): both pages
+  write through `src/data/change.ts`, and share the parts of a page that
+  writes (`src/ui/write.tsx`).
+- A child at the key `__proto__` is not listed, as in `news/`.
+- Not here: the kitchen's page and the orders, which stay on V1 («Гал
+  тогоо» opens it); the fields the form does not hold; moving a dish
+  within its category, which V1 has not either.
+
+## The ranking (step 9, 2026-12-16)
+
+V1's admin ranking tab, in the console, for an admin: **«Чансаа»**
+(`#/ranking`, in «UBGolf админ»; `src/pages/ranking.tsx`,
+`src/model/ranking.ts`, `src/model/ranking-file.ts`). **This page
+writes**: what it stores is the ranking members see, on the member site
+and in the app, the next time they open it.
+
+- **The ranking as it stands** (`ranking`), listed as the app lists it
+  (`@ubgolf/core/club-ranking`): a place, a name, points with one figure
+  after the point and how each row moved (▲, ▼, «–», «ШИНЭ»), with when
+  it was uploaded and which ranking the moves are told against. A
+  thousand rows are listed; where the record holds more the page says so.
+- **«Файл сонгох»** reads a spreadsheet (`.xlsx`, `.xls`) or a text file
+  (`.csv`) and shows what it comes to above the ranking that stands,
+  before anything is stored: how many rows were read; how the columns
+  were told (which is the place, the name, the points; whether the first
+  row was read as headings; of a book with more sheets than one, which
+  sheet was read); what the upload is to the ranking that stands (the
+  first there is, a correction, a new ranking, or a new ranking that
+  names nobody the standing one names); and the ranking it would be
+  stored as, each row with how it will have moved. «Хадгалах» stores
+  it. «Өөр файл сонгох» and «Болих» store nothing.
+- The record is V1's, field for field. A file's rows are read by V1's
+  rule (`entriesOf` is `src/app.js` parseRankingFile line for line; the
+  unit tests keep V1's lines beside it) and folded into the ranking by
+  the shared rule V1's page runs (`@ubgolf/core/ranking`
+  mergeRankingUpload): a correction keeps the ranking the arrows are told
+  against, and any other upload makes the ranking it replaces that one.
+- What is the console's own (the tops of the two models say each):
+  - nothing is stored before it is seen. V1 asks with the count of rows
+    alone;
+  - an upload is refused where it holds what the app would not show as
+    it is written: no row, more than a thousand rows, a name of more
+    than sixty letters or with no letter in it (a column of figures read
+    as the names), a place past 9,999, points that are neither a number
+    nor a word of twelve letters at most. Each kind is said with its
+    count and its first row. V1 stores whatever its rule reads;
+  - an upload is stored only where the ranking is still as the page read
+    it (`src/data/change.ts`, the news model's `ifSeen`), for what it is
+    folded into decides which ranking the arrows are told against. Where
+    somebody changed it meanwhile nothing is stored, the page says so,
+    and the upload is shown again against what stands there now. V1
+    writes over what is there;
+  - a text file is read as text is written: as UTF-8, or as UTF-16 where
+    the file says so at its start, and a file in another writing of its
+    letters is refused, not guessed at. Its cells are told apart by one
+    mark, the one of tab, semicolon and comma that its first twenty lines
+    hold most of, and a cell in double quotes is one cell. V1 breaks
+    every line at every comma, semicolon and tab, so «65,5» in a file
+    told apart by semicolons is two cells with it: the console stores
+    «65,5» from such a file where V1 would store «65»;
+  - what is stored is read as far as it can be. A row with no name or no
+    place is no row of the ranking before; a list that came back as
+    numbered places is read in their order; only what a record holds of
+    its own is read. V1's upload stops on a record that is not whole;
+  - a first ranking, and one that names nobody of the ranking before,
+    mark no row «ШИНЭ» (the app's rule: a row is new only against a
+    ranking before). The page says before such a one is stored that no
+    row of it will show how it moved;
+  - rows named alike are counted before they are stored: the shared rule
+    tells a player by the name.
+- A spreadsheet is read by the library V1 reads one with, at V1's
+  version (`xlsx` 0.18.5, written into `package.json` as that version and
+  no other), asked as V1 asks it: the first sheet, each cell as the sheet
+  shows it. The console keeps the library apart from its pages. It runs
+  in a worker of its own (`src/ui/sheet.worker.ts`), started for the one
+  file and ended with its answer, or after thirty seconds; it is fetched
+  when the first spreadsheet is chosen, not with the console; and what
+  it hands back is looked at before it is used (`bookOf`). Two
+  advisories are published for this version of the package
+  (GHSA-4r6h-8v6p-xvw6, GHSA-5pgg-2g8v-p4x9), and npm has no later
+  version: the worker, and the time it is given, are how the console
+  reads a file with it all the same. A file is 5 MB at most, a table
+  5,000 rows and 300 columns.
+- The place is read whole and once, when the page opens and again at
+  «Шинэчлэх» (not while a file is open). If it cannot be read nothing
+  can be stored until it is. A save sends the whole record, as V1's
+  does.
+- With no connection, and for a save that was on its way when the
+  connection dropped, the page does as «Мэдээ» does (step 7).
+- The app's reading of the points was put right with this page
+  (`packages/core/src/club-ranking.js`): a number is a number however
+  many figures stand after its point. A sheet that keeps an average as a
+  number hands «65.66666667» over, which the app showed as it stood and
+  now shows as «65.7».
+- Coupling: the words the first row is read by are V1's. One added to
+  V1's `parseRankingFile` must be added to `src/model/ranking-file.ts`
+  and to the copy of V1's lines in `test/ranking-file.test.ts`.
+
 ## The day's pins (2026-12-16)
 
 **«Pin (нүхний байрлал)»** (`#/pins`), for an admin: the day's hole
@@ -243,10 +475,12 @@ Until the address is connected the console is at
 
 Never sign in, or read `users/`, `games/` or `tournaments/`, or read or
 change `settings/courseMap`, against the real database from a dev
-container, nor read or change `clubStaff/`. Build with stand-ins for the
+container, nor read or change `clubStaff/`, `coursePins/`, `news/`,
+`sponsor`, `menu/`, `tables/` or `ranking`. Build with stand-ins for the
 files under `src/data/` a page reads through (`session.ts`, `members.ts`,
-`stats.ts`, `schedule.ts`, `caddies.ts`, `course-map.ts`, `staff.ts`: a
-Vite plugin that swaps them) and look at the pages with Playwright.
+`stats.ts`, `schedule.ts`, `caddies.ts`, `course-map.ts`, `pins.ts`,
+`staff.ts`, `news.ts`, `food-menu.ts`, `ranking.ts`: a Vite plugin that
+swaps them) and look at the pages with Playwright.
 
 A page that writes can be run whole, its own data file with it, on the
 database emulator and the repository's rules: at the root,
@@ -257,6 +491,6 @@ demo-golfup`, and a stand-in for `firebase.ts` alone that connects to it
 
 ## Next
 
-V1's admin tabs, one at a time (news, ranking, MTBogd, menu);
-changing a member's role and status here; the clubhouse's own role, then
-the clubhouse pages.
+V1's admin tabs, one at a time (MTBogd, the tournaments); changing a
+member's role and status here; the clubhouse's own role, then the rest of
+the clubhouse pages (the kitchen, the orders).
