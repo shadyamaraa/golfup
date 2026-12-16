@@ -46,6 +46,24 @@ function Cross({ label, busy, off, onPress }: { label: string; busy: boolean; of
   );
 }
 
+/**
+ * «Цуцлах» at a lesson's end: no wider than its word needs, so that it
+ * weighs no more than the lesson it stands under, and of one size whether
+ * its change is on its way or not — while it is, the button turns in place
+ * of its word, and says so to whoever cannot see it turn.
+ */
+function EndButton({ label, busyLabel, busy, off, onPress }: { label: string; busyLabel: string; busy: boolean; off: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button" accessibilityLabel={busy ? busyLabel : label} onPress={onPress}
+      {...(busy ? { disabled: true, accessibilityState: { disabled: true, busy: true } } : off ? { disabled: true, accessibilityState: { disabled: true } } : null)}
+      style={({ pressed }) => [s.end, off && !busy && { opacity: 0.5 }, pressed && { opacity: 0.6 }]}
+    >
+      {busy ? <ActivityIndicator size="small" color={color.ink} /> : <Text style={s.endText} numberOfLines={1}>{label}</Text>}
+    </Pressable>
+  );
+}
+
 /** A network that is slow, said under the row whose change waits on it. */
 function Slow() {
   return <Text style={s.slow} accessibilityLiveRegion="polite">{t('slowNetwork')}</Text>;
@@ -76,11 +94,11 @@ export function OpenLine({ row, first, busy, off, slow, trouble, onWithdraw }: {
 }
 
 /**
- * A lesson: its hour, who booked it, how long it is and what it costs, what
- * they wrote for the coach, and their number to call. Under those, «Цуцлах»
- * — which asks first — and, where the member asked to move the lesson, that
- * request on yellow, as everything that waits on somebody is, with its two
- * answers.
+ * A lesson: its hour, who booked it, how long it is and what it costs and
+ * what they wrote for the coach. Under those, on one line where both fit,
+ * their number to call and «Цуцлах» — which asks first — and, where the
+ * member asked to move the lesson, that request on yellow, as everything
+ * that waits on somebody is, with its two answers.
  *
  * `busy` is the change of this lesson's that is on its way; `off`, that
  * some change is, this lesson's or another row's. Each press is handed the
@@ -101,10 +119,12 @@ export function LessonLine({ row, first, busy, off, slow, trouble, onCancel, onG
           <DotLine line={row.facts} style={s.sub} quiet />
           {row.note ? <Text style={s.note}>{`«${row.note}»`}</Text> : null}
         </View>
-        {phone ? <View style={s.call}><LinkWord label={t('coCall', { n: phone })} size={13} onPress={() => onCall(phone)} /></View> : null}
-        {row.mayCancel ? (
-          <View style={s.buttons}>
-            <LessonButton label={t(busy === 'cancel' ? 'coCancelling' : 'coCancelLesson')} busy={busy === 'cancel'} off={off} onPress={() => onCancel(row)} />
+        {phone || row.mayCancel ? (
+          <View style={s.ends}>
+            {phone ? <View style={s.endCall}><LinkWord label={t('coCall', { n: phone })} size={13} onPress={() => onCall(phone)} /></View> : null}
+            {row.mayCancel ? (
+              <EndButton label={t('coCancelLesson')} busyLabel={t('coCancelling')} busy={busy === 'cancel'} off={off} onPress={() => onCancel(row)} />
+            ) : null}
           </View>
         ) : null}
         {ask ? (
@@ -250,6 +270,15 @@ const s = StyleSheet.create({
   column: { flex: 1, minWidth: 0, gap: 8 },
   // The link's own 44 px to press begin at the line's left edge, as its words do.
   call: { alignSelf: 'flex-start', marginLeft: -8 },
+  // A lesson's number and its «Цуцлах»: the number at the line's start, the button at its end — under the number
+  // where a narrow phone has no room for both.
+  ends: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8 },
+  endCall: { marginLeft: -8 },
+  end: {
+    minHeight: touch, minWidth: 96, marginLeft: 'auto', paddingHorizontal: 14, borderRadius: radius.button, borderWidth: 1, borderColor: color.field,
+    backgroundColor: color.white, alignItems: 'center', justifyContent: 'center',
+  },
+  endText: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 17, color: color.ink },
   buttons: { flexDirection: 'row', alignItems: 'stretch', gap: 8 },
   ask: { backgroundColor: color.ask, borderWidth: 1, borderColor: color.askLine, borderRadius: radius.button, padding: 10, gap: 10 },
   askTitle: { fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.ink },
