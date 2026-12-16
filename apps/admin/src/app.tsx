@@ -21,6 +21,7 @@ import { SchedulePage } from './pages/schedule';
 import { SignIn } from './pages/sign-in';
 import { StaffPage } from './pages/staff';
 import { StatsPage } from './pages/stats';
+import { TeeTimesPage } from './pages/tee-times';
 import { Shell } from './ui/shell';
 
 function useHash() {
@@ -64,6 +65,7 @@ export function App() {
         : route === 'news' ? <NewsPage />
         : route === 'ranking' ? <RankingPage />
         : route === 'foodMenu' ? <FoodMenuPage />
+        : route === 'teeTimes' ? <TeeTimesPage member={session.member} />
         : route === 'caddieBoard' && clubs.length ? <CaddieBoardPage member={session.member} clubs={clubs} />
         : route === 'caddieRoster' && clubs.length ? <CaddieRosterPage clubs={clubs} />
         : <HomePage role={role} caddie={caddie} />}

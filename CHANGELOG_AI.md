@@ -1,5 +1,42 @@
 # CHANGELOG_AI.md
 
+## 2026-12-16 (V2 console: «Цаг захиалга», tee times made for a member)
+
+- **`apps/admin`: «Цаг захиалга»** (`#/tee-times`, an admin's, first in
+  «Клубхаус»): a course's games of one day in tee order (organiser, how
+  full, round, and at Sky the booking code and how it stands with the
+  club), the club's free tee times that day at Sky for 18 or 9 holes, and
+  «+ Цаг захиалах»: an admin makes a tee time for a member. Games deleted
+  whose booking the club did not cancel are listed apart, with «Дахин
+  цуцлах». `src/model/tee-times.ts`, `src/data/tee-times.ts`,
+  `src/pages/tee-times.tsx`; the menu, the words, `app.tsx` and the styles
+  get additions only.
+- **The page writes, for real.** A tee time made here is the member's own
+  game, made by V1's steps through the code the app's wizard runs
+  (`@ubgolf/core/game-create`: `createGame`): at Sky the tee time is held
+  and confirmed at the club in the member's name and phone; the game is
+  saved with the member as its organiser; the member's followers are told
+  as when they make one, and the member gets «Шинэ тоглолт үүслээ» from the
+  admin. Its booking says `source: 'console'`; the booking's log and a
+  failed attempt (`bookingAttempts/`) name the admin (`by`). «Цуцлах» is
+  V1's delete by an admin (`@ubgolf/core/game-edit`: `deleteGame`): the
+  club cancels, the game is marked deleted, everyone in it is told. The
+  club is reached through the functions V1's site calls for it, at their
+  own addresses, as the app reaches them.
+- Nothing under `src/`, `packages/`, `functions/` or the database rules
+  changes: the page writes `games/`, `notifications/` and
+  `bookingAttempts/` as V1 and the app write them.
+- Checked: console tests 192 (12 new: the day's list, the sheet, the form
+  and what stops it, the game's form as the shared code takes it, a game
+  made through the shared code with a made-up club, the delete's mark run
+  twice); the page clicked through on stand-in data with a made-up club
+  (108 checks, among them every refusal of the club, a confirmation with
+  no answer, a save that fails after the booking, a cancel the club
+  refuses and its retry, narrow screens and English); the real data module
+  on the database emulator under the repository's rules with a made-up
+  club (58 checks: each record written, the club's requests, the notices).
+  The real club and the real database were never called.
+
 ## 2026-12-16 (V2 console: «Чансаа», the ranking upload)
 
 - **`apps/admin`: «Чансаа»** (`#/ranking`, an admin's, in «UBGolf админ»
