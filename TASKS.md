@@ -82,9 +82,24 @@
         app stays open (Firebase JS SDK). Holding them through a closed
         app needs the native SDK, so a development build and the
         developer accounts.
-      - The hole's map opens in the in-app browser. As a page of the app
-        it needs a web-view module: `npx expo install
-        react-native-webview` on the owner's machine.
+      - **The hole's map opens inside the app** since 2026-12-16, in a
+        frame (`react-native-webview`; `apps/mobile/README.md`, «The
+        hole's map in a frame»); the in-app browser is one press away
+        from it. For the owner:
+        - On a real phone, still to try, on an iPhone and on Android: the
+          map in the frame (2D, 3D, its own hole picker), the phone's
+          question about the position and the player's dot on the map —
+          and on an iPhone whether the question comes back each time the
+          map is opened — the bar under the status bar, the map over the
+          home bar, «Хөтчөөр нээх» over the frame, Android's back button.
+          If the map does not work in the frame on some phone, «Хөтчөөр
+          нээх» is the old way.
+        - **The app asks for the phone's position in its own name now**
+          (`app.json`: the two Android permissions and the words of the
+          iPhone's question). The App Store's and Google Play's forms
+          have to say so when the app is submitted: used while the app
+          is open, to show the player on the hole's map; not kept, not
+          sent.
       - The larger stepper proposed on the design canvas (row 92, buttons
         58) is not built; the sizes are constants in
         `apps/mobile/src/score/parts.tsx`.
@@ -752,9 +767,12 @@
         leaders along the edge take a second or a third line, and for the
         seconds a place's move shows, how far round the card is gives way
         to it. Best decided after a try on a real phone.
-      - **The hole's map** is not on this screen (2D / 3D, as a game's
-        score entry has): still to decide, with what a competition round
-        allows.
+      - **The hole's map** is on this screen since 2026-12-14 (2D / 3D,
+        as a game's score entry has), and in a frame inside the app since
+        2026-12-16. What a competition round allows on the map is the
+        admin's switches (`docs/course-map.md`, «The admin's switches»):
+        still to decide whether the app is to do anything of its own in
+        a tournament's round.
       - On a real phone, still to try: all of it — no real stroke has
         been written from the app, and no real tournament read. What to
         look at first is listed at the end of the README's section.
@@ -823,8 +841,11 @@
       - **A phone that cannot list itself** is told so, with «Дахин
         бүртгэх». V1's scorer also has «Эрх хүсэх», which asks an admin.
         Wanted in the app?
-      - **The hole's map** is not on this screen: still to decide, with
-        what a competition round allows.
+      - **The hole's map** is on this screen since 2026-12-14, and in a
+        frame inside the app since 2026-12-16. What a competition round
+        allows on the map is the admin's switches (`docs/course-map.md`):
+        still to decide whether the app is to do anything of its own in
+        a match.
       - **A match's own page** (06b) draws its holes its own way — a
         wider gap, rounded cells — and with no mark for a change that
         waits or for a stroke that falls: the two were drawn at different

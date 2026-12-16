@@ -167,6 +167,8 @@ by hand from the PC that holds the survey data. The app only opens
 `?hole=<1..18>&view=<2d|3d>` in a frame. Shown to every member who is
 scoring (`COURSE_MAP_STAGE = 'all'` in `packages/core/src/course-map.js`,
 which V1 and the V2 app both ask; `'admin'` / `'off'` take it back).
+The V2 app opens the same address in a frame of its own inside the app
+(`apps/mobile/src/score/hole-map-frame.tsx`, since 2026-12-16).
 Everything is in `docs/course-map.md`.
 
 ## V2 (mobile app) — started 2026-12-07
@@ -943,6 +945,15 @@ Everything is in `docs/course-map.md`.
   with its value stays as it is («HCP 14», «Салхи 4 м/с»). V2 names formats
   as the Rules of Golf do (Stroke play, Four-Ball, Foursomes). V1's own
   words are unchanged.
+- The hole's map opens inside the V2 app, in a frame that is the map's
+  alone (2026-12-16; `apps/mobile/README.md`, «The hole's map in a frame»):
+  only `course.ubgolf.club` loads in it, a link that leaves the map goes to
+  the in-app browser, and the frame's rules are plain functions
+  (`apps/mobile/src/score/hole-map-model.ts`). The web view gives the page
+  the phone's position, so **no other site is ever to be let into that
+  frame, and the web view is not to be used for another page as it
+  stands**. The app itself asks for the position since then: `app.json`
+  declares it, and the stores' forms have to say so.
 - While V2 is built, V1 gets bug fixes only.
 
 ## Known Cautions

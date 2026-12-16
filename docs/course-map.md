@@ -82,12 +82,18 @@ button there. Only the casual game scorer has them; the tournament scorers
 can use the same three functions when wanted.
 
 The V2 mobile app's score entry has the same two buttons for the same
-members and opens the same address in the phone's in-app browser
-(`apps/mobile/src/score/hole-map.tsx`): a game's (`src/app/score/[id].tsx`),
-and since 2026-12-14 a tournament's and a match's too, at the hole of the
-course (`tnCourseMapUrl(tn, hole, view)` in `packages/core/src/course-map.js`:
-the tournament's `course`, or else its `venue`). It has no frame of its own
-yet, and V1's overlay below is not in it.
+members (`apps/mobile/src/score/hole-map.tsx`): a game's
+(`src/app/score/[id].tsx`), and since 2026-12-14 a tournament's and a
+match's too, at the hole of the course (`tnCourseMapUrl(tn, hole, view)` in
+`packages/core/src/course-map.js`: the tournament's `course`, or else its
+`venue`). Since 2026-12-16 they open the same address in a frame of the
+app's own (`apps/mobile/src/score/hole-map-frame.tsx`; in the phone's
+in-app browser before): a web view on a phone, an
+`<iframe allow="geolocation">` in a browser. That frame holds the map's
+own site and nothing else, sends a link that leaves the map to the in-app
+browser, says when the map did not open, and on Android asks for the
+phone's position itself before the map is started. It is not V1's overlay,
+below: `apps/mobile/README.md` («The hole's map in a frame») has it whole.
 
 How the overlay behaves, and why:
 
@@ -199,14 +205,18 @@ repository:
    the frame has, and has to be seen working on an iPhone in Safari and in
    the installed app. If it does not, the fallback is opening the map as a
    page of its own instead of a frame. Without it the map still opens and
-   shows the hole; only the player's own dot is missing.
+   shows the hole; only the player's own dot is missing. The V2 app's
+   frame is a web view, not a frame of another site's page: there the
+   position is the app's own to ask for (`apps/mobile/README.md`, «The
+   hole's map in a frame»), and that too is still to be seen on a phone.
 3. **Mobile data.** The first open on a phone downloads roughly 15 MB (the
    terrain is 10 MB of it); after that the data is revalidated, not
    downloaded again.
 
 ## Not done
 
-- The tournament scorers (stroke play, match play) have no buttons yet.
+- V1's tournament scorers (stroke play, match play) have no buttons yet;
+  the V2 app's have them.
 - The map does not know the game: no pin position of the day, no player or
   score is passed to it.
 - Everything was verified in a headless test browser (the scorer in local
