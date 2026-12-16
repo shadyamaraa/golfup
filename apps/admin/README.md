@@ -41,15 +41,18 @@ see «Where it is served» below.
   member with their role, status, GHIN number, the day they joined and
   their key; searched by name, GHIN number or key, and cut by role and by
   status, with the count of each. Read soundly, as the app reads a member
-  (`member-list.js` soundMembers, `member-session.js` soundMember). **Read
-  only**: a role or a status is still changed on V1's admin page.
+  (`member-list.js` soundMembers, `member-session.js` soundMember). A role
+  or a status is changed in the member's panel (step 10 below); the rest
+  of a member's record is still changed on V1's admin page.
 
 The menu only shows what a role is for; what a member may read or write is
-the database rules' to decide, as for V1 and the app. Seven parts write:
+the database rules' to decide, as for V1 and the app. Nine parts write:
 the caddie pages (`caddies/`), «Газрын зураг» (`settings/courseMap`),
 «Pin» (`coursePins/`), «Клубын ажилтан» (`clubStaff/`), «Мэдээ» (`news/`,
-`sponsor`), «Меню» (`menu/`, `tables/`) and «Чансаа» (`ranking`). Every
-other page only reads.
+`sponsor`), «Меню» (`menu/`, `tables/`), «Чансаа» (`ranking`), «Цаг
+захиалга» (`games/`, `notifications/`, `bookingAttempts/`, and the club's
+booking) and «Гишүүд, эрх» (a member's `role` and `status`). Every other
+page only reads.
 
 ## Caddies (step 2, 2026-12-14)
 
@@ -409,6 +412,73 @@ and in the app, the next time they open it.
   V1's `parseRankingFile` must be added to `src/model/ranking-file.ts`
   and to the copy of V1's lines in `test/ranking-file.test.ts`.
 
+## A member's role and status (step 10, 2026-12-16)
+
+The role and the status of V1's admin member form, in the console, for an
+admin: **«Гишүүд, эрх»** (`#/members`; `src/pages/members.tsx`,
+`src/model/members.ts`, `src/data/members.ts`). **This page writes now**:
+a role opens or shuts the console and V1's admin page to a member, and a
+member on hold cannot sign in. The console closes at once on a member
+whose role is taken away or who is put on hold (step 1).
+
+- **«Солих»** in a member's row opens their panel beside the list (under
+  it on a narrow screen): the name, the GHIN number and the key, and the
+  two words, each with its choices (`user`, `marshal`, `admin`; `active`,
+  `hold`: V1's words), the one the member reads as marked.
+- **A choice asks first**, with what the word means for the member, and
+  under a hold for a marshal or an admin, that the role stays on the
+  record. «Тийм, солих» stores it, «Болих» nothing. One question at a
+  time: another choice, another member's panel or closing the panel takes
+  it away.
+- **One word is written, at its own place** (`users/{id}/role` or
+  `users/{id}/status`), through `src/data/change.ts`, and only where it is
+  still the word the panel showed when the choice was made (the news
+  model's `ifSeen`). Where another admin changed it meanwhile nothing is
+  stored, the panel says so, and it shows what stands there now. V1's
+  form saves the other fields of its form with a role or a status; the
+  console writes the one word, so what was changed elsewhere meanwhile (a
+  name, a GHIN number, the other word) is not written over.
+- **Read as V1's form reads it**: a role that is none of the three, or
+  none at all, is «Гишүүн»; a status that is not `hold` is «Идэвхтэй». A
+  choice that is what the member reads as already asks nothing and writes
+  nothing, so such a word stays as it is until another is chosen.
+- **Nobody changes their own** role or status here: the panel says so, and
+  `changeMember` refuses it. Another admin does. Who may change a word at
+  all is the database rules' to decide, and they are as they were: where
+  they refuse, the panel says that only an admin changes these, and the
+  question stays open.
+- **The list is live** (the watch on `users/`), so another admin's change
+  shows in the list and in an open panel as it is stored. The page's own
+  change does not show before the server has it: `change()` and
+  `transact()` take the SDK's transaction options now, and this page asks
+  for `applyLocally: false` (the other pages ask as before).
+- **A member deleted meanwhile.** With the panel open, the panel closes
+  and the page says that the member is no longer listed. A moment before
+  a change: where one word is written the rest of the record cannot be
+  asked about, so the record is looked at after the change, and a word
+  left standing by itself is taken out again. Whatever the answer to a
+  change, a member who is no longer listed is said to be gone.
+- **One change at a time.** While one is on its way every other choice
+  and every row's «Солих» is held; «Тийм, солих» keeps the keyboard and
+  says «Хадгалж байна…». With the answer the keyboard goes to the word now
+  marked, to the panel's heading where the word had been changed
+  meanwhile, or to the page's title where the member is gone, unless
+  somebody has moved it meanwhile. A change refused or lost leaves the
+  question open, with the keyboard on it. An answer for a panel that was
+  closed meanwhile is said at the top of the page, with the member's
+  name.
+- With no connection, and for a change that was on its way when the
+  connection dropped, the page does as «Мэдээ» does (step 7): the change
+  waits, the panel says so after eight seconds, closing the console asks
+  first, and a change the dropped connection cut off is asked again.
+- Still V1's admin page's: the rest of a member's record (the names, the
+  phone, the GHIN number, the bank, a password and what else its form
+  holds) and deleting a member.
+- Coupling: the three roles and the two statuses are V1's words
+  (`src/app.js` showAdminEditUserModal, `database.rules.json`). One added
+  there must be added to `ROLES` or `STATUSES` in `src/model/members.ts`,
+  with its words in `src/i18n.ts`.
+
 ## The day's pins (2026-12-16)
 
 **«Pin (нүхний байрлал)»** (`#/pins`), for an admin: the day's hole
@@ -568,6 +638,6 @@ answers those requests as a made-up club (Playwright's `route`).
 
 ## Next
 
-V1's admin tabs, one at a time (MTBogd, the tournaments); changing a
-member's role and status here; the clubhouse's own role, then the rest of
-the clubhouse pages (the kitchen, the orders).
+V1's admin tabs, one at a time (MTBogd, the tournaments); the rest of a
+member's record; the clubhouse's own role, then the rest of the clubhouse
+pages (the kitchen, the orders).

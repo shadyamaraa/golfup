@@ -9,7 +9,7 @@
 // and is stored when the connection is back. So is one that was on its way
 // when the connection dropped: it is tried again then, and finds its change
 // made already or not (src/data/pending.ts, src/data/transact.ts).
-import { onValue, type DataSnapshot, type DatabaseReference } from 'firebase/database';
+import { onValue, type DataSnapshot, type DatabaseReference, type TransactionOptions } from 'firebase/database';
 import { untilStored } from './pending';
 import { transact } from './transact';
 
@@ -32,8 +32,14 @@ export type Change = (current: unknown) => unknown;
 /** What a change came to: whether it went in, and the record as the server holds it now (null: none). */
 export type Changed = { stored: boolean; value: unknown };
 
-/** Change the record at one place. Rejects where the database refuses. */
-export function change(at: DatabaseReference, to: Change): Promise<Changed> {
+/**
+ * Change the record at one place. Rejects where the database refuses.
+ * A page that watches the place while it changes it asks with
+ * `{ applyLocally: false }`: the SDK then tells that watch of the change
+ * once the server has stored it, and not before, of a change that may yet
+ * be refused or wait for a connection.
+ */
+export function change(at: DatabaseReference, to: Change, options?: TransactionOptions): Promise<Changed> {
   return untilStored(async () => {
     // The record is watched while the transaction runs. The SDK tries a
     // change first on its own copy, which is nothing where the record is
@@ -42,7 +48,7 @@ export function change(at: DatabaseReference, to: Change): Promise<Changed> {
     let stop = () => {};
     try {
       await new Promise<void>((resolve, reject) => { stop = onValue(at, () => resolve(), reject); });
-      const done = await transact(at, (current: unknown) => to(current));
+      const done = await transact(at, (current: unknown) => to(current), options);
       return { stored: done.committed, value: done.snapshot.val() as unknown };
     } finally {
       stop();
