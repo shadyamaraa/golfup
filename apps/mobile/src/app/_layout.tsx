@@ -8,8 +8,9 @@
 // is the step before joining a game that has a tee time booked (04b), and
 // the wizard opened on a game to edit or delete it (04, 05). So are the
 // restaurant's menu (14) and, on top of it, the checkout (14b); and the
-// three steps of coaching — booking one of a coach's times, moving a lesson
-// to another (16b), and asking to join a program (16c).
+// four steps of coaching — booking one of a coach's times, moving a lesson
+// to another (16b), asking to join a program (16c), and, for a coach,
+// opening times (16d).
 //
 // Between the sign-in and all of that stands the welcome (21b), on a phone
 // that has not shown it yet: which of the three is open is doorOf's to say
@@ -84,6 +85,7 @@ function Gate() {
           <Stack.Screen name="book-lesson/[coach]/[slot]" />
           <Stack.Screen name="move-lesson/[coach]/[slot]" />
           <Stack.Screen name="join-program/[coach]/[id]" />
+          <Stack.Screen name="open-times" />
         </Stack.Protected>
         <Stack.Protected guard={door === 'welcome'}>
           <Stack.Screen name="welcome" />

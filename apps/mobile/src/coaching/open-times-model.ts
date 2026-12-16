@@ -129,6 +129,8 @@ export type OpenView = {
   lengths: Choice[];
   /** The rest between two lessons: «Завсарлагагүй», «5 мин» … */
   gaps: Choice[];
+  /** The one of those that is chosen, as its field says it. */
+  gapLabel: string;
   /** For how long the day is repeated: «Давтахгүй — зөвхөн энэ өдөр», «4 долоо хоног (1 сар)» … */
   repeats: Choice[];
   /** The one of those that is chosen, as its field says it. */
@@ -197,6 +199,7 @@ export function openState(read: OpenRead, form: OpenForm, ctx: Ctx): OpenState {
   const noon = momentOf(form.date, '12:00');
   const marked = markedDays(form);
   const minText = (m: number) => `${m} ${t('coMin')}`;
+  const gaps = (GAP_MINUTES as number[]).map(m => ({ value: m, label: m ? minText(m) : t('coGapNone'), on: m === form.gap }));
   const repeats = [0, ...(REPEAT_WEEKS as number[])].map(weeks => ({ value: weeks, label: weeks ? weeksText(weeks, t) : t('coRepeatNone'), on: weeks === form.weeks }));
   return {
     state: 'step',
@@ -207,7 +210,8 @@ export function openState(read: OpenRead, form: OpenForm, ctx: Ctx): OpenState {
       lunchTo: form.lunchTo || null,
       lunch: !!(form.lunchFrom || form.lunchTo),
       lengths: [...(SLOT_MINUTES as number[])].reverse().map(m => ({ value: m, label: minText(m), on: m === form.minutes })),
-      gaps: (GAP_MINUTES as number[]).map(m => ({ value: m, label: m ? minText(m) : t('coGapNone'), on: m === form.gap })),
+      gaps,
+      gapLabel: gaps.find(g => g.on)?.label ?? t('coGapNone'),
       repeats,
       repeatLabel: repeats.find(r => r.on)?.label ?? t('coRepeatNone'),
       weekdays: form.weeks ? WEEK.map(day => ({ value: day, label: WEEKDAY_SHORT[lang][day], said: weekdayName(day, lang), on: marked.includes(day) })) : null,

@@ -136,6 +136,7 @@ test('what the fields say', () => {
     [0, 'Давтахгүй — зөвхөн энэ өдөр', true], [1, '1 долоо хоног', false], [2, '2 долоо хоног', false], [3, '3 долоо хоног', false],
     [4, '4 долоо хоног (1 сар)', false], [6, '6 долоо хоног', false], [8, '8 долоо хоног (2 сар)', false], [12, '12 долоо хоног (3 сар)', false],
   ]);
+  assert.equal(view.gapLabel, '10 мин');
   assert.equal(view.repeatLabel, 'Давтахгүй — зөвхөн энэ өдөр');
   assert.equal(view.weekdays, null, 'a day that is not repeated asks for no weekday');
 
@@ -147,6 +148,8 @@ test('what the fields say', () => {
   assert.deepEqual([viewOf({ lunchTo: '13:00' }).lunchTo, viewOf({ lunchTo: '13:00' }).lunch], ['13:00', true]);
   assert.deepEqual(viewOf({ minutes: 30 }).lengths.map(c => c.on), [false, true]);
   assert.deepEqual(viewOf({ gap: 0 }).gaps.map(c => c.on), [true, false, false, false, false, false]);
+  assert.equal(viewOf({ gap: 0 }).gapLabel, 'Завсарлагагүй');
+  assert.equal(viewOf({ gap: 30 }).gapLabel, '30 мин');
   // A length or a rest that is none of the choices marks none of them.
   assert.deepEqual(viewOf({ minutes: 45 }).lengths.map(c => c.on), [false, false]);
 

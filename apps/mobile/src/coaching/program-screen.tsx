@@ -17,8 +17,9 @@
 // about first — takes the member's request away, and the program off their
 // own list, where V1 writes them; then the coach is sent a notice.
 // «Бүртгүүлэх» writes nothing: it opens the step that asks
-// (join-program-screen.tsx). Changing a program and a coach's own desk are
-// still V1's pages, opened over the app (coaching-model.ts: COACHING_PAGES).
+// (join-program-screen.tsx). For its own coach a row leads to their desk
+// (16d: desk-screen.tsx); changing the program is still V1's form, opened
+// over the app (coaching-model.ts: COACHING_PAGES).
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -226,8 +227,7 @@ export default function ProgramScreen() {
                 />
                 <NavRow
                   icon={<ClockIcon size={20} color={color.navy} />} title={t('coMyDesk')} sub={t('coMyDeskSub')}
-                  label={`${t('coMyDesk')}, ${t('coMyDeskSub')}, ${web}`}
-                  onPress={() => openV1(COACHING_PAGES.desk)}
+                  onPress={() => router.push(COACHING_ROUTES.desk)}
                 />
               </View>
             </Tile>

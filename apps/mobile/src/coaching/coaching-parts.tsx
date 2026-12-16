@@ -27,9 +27,10 @@ function Square({ text }: { text: string }) {
  * way — it turns, says so (the caller gives it the words) and cannot be
  * pressed again. `off`: another change is on its way, and until that is
  * done this one is not to be pressed. Words too long for the button take a
- * second line before they are cut short.
+ * second line before they are cut short. A coach's own desk draws its
+ * buttons with it too (desk-parts.tsx).
  */
-function LessonButton({ label, tone = 'plain', busy = false, off = false, hint, onPress }: {
+export function LessonButton({ label, tone = 'plain', busy = false, off = false, hint, onPress }: {
   label: string; tone?: 'plain' | 'navy'; busy?: boolean; off?: boolean; hint?: string; onPress: () => void;
 }) {
   const ink = tone === 'navy' ? color.navy : color.ink;
@@ -115,7 +116,7 @@ export function LessonCard({ row, first, busy, off, slow, trouble, onMove, onUna
  * does not, so a screen reader passes it by. With none, or one that does
  * not load, the box carries the mark of coaching.
  */
-function Thumb({ uri }: { uri: string | null }) {
+export function Thumb({ uri }: { uri: string | null }) {
   // The picture that failed, not a yes or no: a new picture for the same program is tried again.
   const [failed, setFailed] = useState<string | null>(null);
   return (
