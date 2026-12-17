@@ -1,5 +1,44 @@
 # CHANGELOG_AI.md
 
+## 2026-12-17 (V2 app: the formats' rulebooks)
+
+- **`apps/mobile`: «Форматын дүрэм» is in the app.** On a tournament's
+  «Мэдээлэл» (06, 06b), a tile under the «Удирдамж»: a cup has the M
+  Cup's own document — its opening lines and six parts, each folded
+  behind its title — a plain draw of singles the primer of match play,
+  and a Scramble, a Four-Ball and a Foursome their format's part. On the
+  page of a game played two a side (04), one row after the notes that
+  opens the format's rulebook. Until this step the app sent the member
+  to V1's page for them.
+- **The words are V1's, kept once.** `packages/core/src/mcup-rules.js` —
+  the HTML V1 shows letter for letter — is not touched. **New in
+  `packages/core`: `src/format-rules.js`**, which reads that HTML into
+  what a screen without HTML draws (opening blocks and folded parts; a
+  paragraph, a line of a list, a worked example, a key line; bold words
+  and line breaks) and says which rulebook a tournament has and which a
+  game has, by V1's own choice. It reads a closed set of tags and
+  attributes and throws on anything else, so an edit of the rulebook
+  that the app would show wrongly fails `scripts/test-format-rules.mjs`
+  (20 tests, in `npm run test:mp`) instead. V1 is not rewired to it: the
+  test keeps V1's three lines beside the file, and fails when
+  `src/app.js` no longer has them.
+- **New in the app**: `src/play/format-rules-model.ts` and
+  `src/play/format-rules.tsx` (`RulesTile`, `RulesShelf`); `infoTab` and
+  `gamePage` carry the rulebook to the screens. No new word, no new
+  package, and nothing read from or written to the database.
+- **«Вебээр нээх» on «Мэдээлэл» names nothing now.** It named the
+  format's rules, as what V1's page held that the app's did not; it
+  leads to V1's page of the tournament as before.
+- The rulebook is Mongolian in both languages, as in V1. Where the app
+  parts from V1 on purpose — a game's rulebook folds once, a team
+  tournament has one copy of it, no button to it under a cup's Match
+  Center, no book sign before the heading — is in
+  `apps/mobile/README.md`, «The format's rulebook».
+- Nothing of V1 changes — no file of `src/`, `functions/` or
+  `database.rules.json`. The root `package.json` names the new test file
+  in `test:mp`.
+- For the owner: `TASKS.md`, «V2, the format's rulebook».
+
 ## 2026-12-17 (V2 app: a coach's program form)
 
 - **`apps/mobile`: the form a coach makes a program with, and changes

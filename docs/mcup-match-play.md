@@ -33,7 +33,9 @@ returns `'stroke' | 'match' | 'ryder'`, and every view, editor and strip
 decides from it. Each match play format carries its rulebook
 (`src/mcup-rules.js`) — shown on the wizard's type step and on the
 tournament's Мэдээлэл tab, with a "📖 Форматын дүрэм" shortcut under the
-Match Center.
+Match Center. The V2 app shows the same rulebooks, read out of that HTML by
+`packages/core/src/format-rules.js`; after an edit of the rulebook run
+`npm run test:mp`, which fails on markup that reading does not know.
 
 ## The one rule that explains the rest
 

@@ -119,11 +119,12 @@ a tournament is read»).
   results; once a round is drawn, the flights by what they are doing — on
   the course, still to tee off, in — with how each player stands, and
   behind each the flight's own page (`/play/flight/[id]`), its card hole by
-  hole; the draw of a round, a card for each flight; the facts and the
-  «Удирдамж». **«Мэдэгдэл авах» writes for real, and opening the page puts
-  the phone of whoever may enter its scores on the club's list of
-  devices** — see «The tournament's page» and «The tournament's flights»
-  below.
+  hole; the draw of a round, a card for each flight; the facts, the
+  «Удирдамж» and, for a tournament played two a side, the format's
+  rulebook («Форматын дүрэм»). **«Мэдэгдэл авах» writes for real, and
+  opening the page puts the phone of whoever may enter its scores on the
+  club's list of devices** — see «The tournament's page», «The
+  tournament's flights» and «The format's rulebook» below.
 - 07 · Тоглогчийн карт (`/play/card/[id]`), read live and never written:
   behind a line of the board and a line of a flight's totals, that card —
   whose it is and where it stands on the board; the round as two nines
@@ -146,7 +147,8 @@ a tournament is read»).
   row, and behind each the match's own page (`/play/match/[id]`), hole by
   hole; a cup's score session by session and every player's and pair's
   record; a draw of singles' standings; the draw, session by session; the
-  cups that are over. **«Мэдэгдэл авах» writes for real** here too, **and
+  cups that are over; and on «Мэдээлэл» the cup's own rulebook, or a plain
+  draw's primer of match play («Форматын дүрэм»). **«Мэдэгдэл авах» writes for real** here too, **and
   opening the page puts the phone of whoever may enter a match's holes on
   the club's list of devices** — see «The Match Center» and «A match's
   score entry» below.
@@ -154,7 +156,8 @@ a tournament is read»).
   course, format, organiser; the member's place on the waiting list; their
   green fee on a booked tee time, and for the organiser the booking code
   with the booking's total; the flights with each player's card so far; the
-  waiting list; the weather at tee time; notes; invitations. Following a
+  waiting list; the weather at tee time; notes; on a game played two a
+  side, the format's rulebook («Форматын дүрэм»); invitations. Following a
   player and the share sheet work here, and so do **joining the game and
   leaving it**. **What they change is real** — see «Joining a game and
   leaving it» below. On a booked tee time the page **asks the club what the
@@ -377,6 +380,12 @@ app's now — «A coach's own desk», below.
 of the coach's own, were in this table until 2026-12-17: the form a
 program is made and changed with is the app's now — «A coach's program
 form», below.
+
+«Вебээр нээх» on a tournament's «Мэдээлэл» stays in this table, but until
+2026-12-17 it named what V1's page held that the app's did not — the
+format's rules. The rulebooks are in the app now («The format's rulebook»,
+below); the row names nothing, and leads to V1's page of the tournament
+as before.
 
 «2D» and «3D» on score entry were in this table until 2026-12-16: the hole
 on the course's map (`course.ubgolf.club`, a site of its own, not V1's)
@@ -938,11 +947,12 @@ the course, the tee with its two ratings («Blue · 71.4/131») and, in a
 tournament run in divisions, the women's, par, the holes, how it is
 scored, the cut («1-р тойрог · эхний 8»), the divisions, a team's size, the
 field — then the description, the «Удирдамж» with its text and its picture
-at the picture's own shape, «Вебээр нээх» for what the app's page does not
-hold yet, and when the record last changed. What that is, is a team
-format's rules («Форматын дүрэм»: a Scramble's, a Four-Ball's, a
-Foursome's); V1's page of a tournament of players each on their own ball
-holds nothing more, and there the row names nothing. A fact the record has
+at the picture's own shape, the format's rulebook where the tournament has
+one («Форматын дүрэм»: a Scramble's, a Four-Ball's, a Foursome's — «The
+format's rulebook», below), «Вебээр нээх», and when the record last
+changed. «Вебээр нээх» leads to V1's page of the tournament and names
+nothing; until 2026-12-17 it named the format's rules, which the app's
+page did not hold. A fact the record has
 nothing for is left out. A name too long for the head (over 26 letters, which the
 head sets smaller and may cut after three lines) leads the facts, whole.
 
@@ -1052,8 +1062,10 @@ Where it parts from the design (06):
   tabs.
 
 Not in it: the flight matches of a two-team Scramble, which score entry
-(10) reads for the flight being entered; the formats' rulebooks; printing
-the draw; making the «Удирдамж» picture larger; registering (06c to 06g).
+(10) reads for the flight being entered; printing the draw; making the
+«Удирдамж» picture larger; registering (06c to 06g). (The formats'
+rulebooks were in this list until 2026-12-17: «The format's rulebook»,
+below.)
 
 Checked in a browser only, with stand-in data — seventeen tournaments of
 every kind, at 320 and 390 points wide, in both languages. Still to be seen
@@ -1432,8 +1444,10 @@ stands open. The matches that name no session have a block of their own,
 «Session-гүй», and a draw with no sessions at all is one block.
 
 «Мэдээлэл» is a board's tab: the facts — a draw's rounds among them — the
-description, the «Удирдамж», and «Вебээр нээх» for what the app's page does
-not hold yet, each format's rules («Форматын дүрэм»).
+description, the «Удирдамж», the format's rulebook («Форматын дүрэм»: a
+cup's own document, a plain draw's primer of match play — «The format's
+rulebook», below) and «Вебээр нээх», which leads to V1's page of the
+tournament.
 
 A match's page, from the top:
 
@@ -1603,9 +1617,9 @@ of a dotted line longer than the line breaks as any text does; and
 «FOUR-BALL» may break at its hyphen in a narrow cell.
 
 Not in it: sharing a player's result as a picture, which V1 has beside a
-player's line; each format's rules, which V1's page explains; registering.
-A match's holes are entered on their own screen since 11 («A match's score
-entry» below).
+player's line; registering. A match's holes are entered on their own
+screen since 11 («A match's score entry» below), and each format's rules
+are on «Мэдээлэл» since 2026-12-17 («The format's rulebook», below).
 
 Checked in a browser only, with stand-in data: fifteen tournaments made for
 this — the design's own cup, 24 matches over three sessions with five out,
@@ -1632,6 +1646,147 @@ the phone's type set larger, and with a team's logo; the member's line
 staying in place over the list; a row pushed to the match's page and the
 phone's back gesture; the folds under a screen reader; the tee time read by
 the phone's own clock («2026-05-15T08:30»).
+
+## The format's rulebook (04, 06, 06b)
+
+«Форматын дүрэм»: what the club's formats are played by, in the club's own
+words. V1 shows it on a tournament's «Мэдээлэл», under a team tournament's
+board and on the page of a game played two a side; the app has it in two
+places since 2026-12-17, and until then sent the member to V1's page for
+it.
+
+- **On a tournament's «Мэдээлэл»** (06, and 06b: the Match Center has the
+  board's tab), a tile between the «Удирдамж» and «Вебээр нээх»:
+  - a cup — the M Cup's own document: its opening lines, then six parts,
+    each behind its title — the three formats a session is played in
+    (FOURBALL, FOURSOMES, SINGLES), the PLAYOFF, «Match play-ийн чухал
+    ойлголтууд» and «Гол зарчим»;
+  - a plain draw of singles — a primer of match play, with no parts;
+  - a tournament played two a side on a board — a Scramble, a Four-Ball, a
+    Foursome — that format's one part.
+
+  A tournament of players each on their own ball has no rulebook, in V1
+  either, and no tile.
+- **On the page of a game played two a side** (04: a Scramble, a
+  Four-Ball, a Foursome), one row between the notes and the invitations,
+  «Форматын дүрэм»: it opens V1's line on how a group plays the format,
+  and the format's part under its title. Any other game has no row.
+
+**Whose words they are.** The rulebooks are V1's:
+`packages/core/src/mcup-rules.js`, HTML in Mongolian, which V1's pages
+show letter for letter. That file is not touched. A new shared module,
+`packages/core/src/format-rules.js`, *reads* the HTML into what a phone
+can draw — opening blocks, and parts with a title; a block is a paragraph,
+a line of a list, a worked example or a key line, and its words are bold
+or not — and says which rulebook a tournament has (`tournamentRules`: the
+choice V1's `tnInfoHTML` makes) and which a game has (`gameRules`: V1's
+game page). It reads a closed set of tags and attributes and throws on
+anything else, so a later edit of the rulebook that the reading does not
+know fails `scripts/test-format-rules.mjs` (20 tests, in `npm run
+test:mp`) instead of being drawn wrong on a phone, or not at all. V1 is
+not rewired to it: the test keeps V1's own three lines beside the file,
+and fails when `src/app.js` no longer has them. A rulebook is read once
+and is the same document every time it is asked for, which nobody can
+change.
+
+**In the app**: `src/play/format-rules-model.ts` (the shapes, and the two
+questions asked of the shared module) and `src/play/format-rules.tsx`
+(`RulesTile`, `RulesShelf`); `infoTab` in `tournament-model.ts` and
+`gamePage` in `game-model.ts` carry the rulebook to the screens. Nothing
+is read from the database for it and nothing is written: the words come
+with the app. No word of the app's is new — the heading is the one the
+row to V1's page was named with.
+
+**How it is drawn.** A paragraph as the page's text; a line of a list
+behind a small dot; a worked example in V1's box, on grey with the gold
+line down its left; a key line bold, and in the middle where V1 sets it
+there (one line, in the last part of a cup's document); bold words bold; a line
+break where the rulebook has one. On «Мэдээлэл» a part is folded behind
+its title, closed at first, as V1's are, and any number may be open; a
+part's row is as tall as its title needs — two lines for the long ones on
+a narrow phone — and never under 48 points. What was opened stays open
+while the tournament's record changes under the page and while another
+tab is looked at; another rulebook — the format changed — starts folded.
+On a game's page the row is 52 points and opens everything at once; made
+another two-a-side format while it is open, it shows that format's.
+
+**The words are Mongolian in both languages**, as in V1: they are the
+club's text, not the app's. The heading is the app's («Форматын дүрэм»,
+"Format rules").
+
+**Where it parts from V1, on purpose:**
+
+- **A game's rulebook folds once.** V1 folds it behind «Форматын дүрэм»
+  and the format's part behind its own title inside that; a game has one
+  part, and a second fold would only hide it again.
+- **One copy on a tournament.** V1 repeats a team format's part under the
+  board; the app has it on «Мэдээлэл» alone.
+- **No «Форматын дүрэм» button under a cup's Match Center.** V1's leads to
+  «Мэдээлэл»; the tab is one press away as it is.
+- **«Вебээр нээх» names nothing.** It named the rules under its words; it
+  still leads to V1's page of the tournament.
+- **No book sign before the heading.** V1 writes «📖 Форматын дүрэм»; the
+  app's headings carry no such sign.
+
+**How it was checked.** The shared reading by its tests (20, above):
+each rulebook read into the blocks and the words V1's page shows, the
+choice of a rulebook the same as V1's for every kind of tournament and of
+game, and a stop at markup the reading does not know. That those tests
+can fail was tried with 124 faults planted in the reading one at a time:
+they catch 123, and the one left makes no difference (a title gathered
+piece by piece or taken at once — the reading lets nothing stand inside
+a title, so a title is one piece). And with 22 edits of the rulebook
+itself, made in a copy: the 17 the reading could not draw rightly — a
+tag, an attribute or a sign it does not know, a tag never closed, a
+paragraph whose place would be lost, the key line or the example's box
+set another way, a part or a line more than the test holds, a game's
+line gone — each stop the tests, and the five that read rightly — other
+words, another title, a sign the reading knows, other looks — pass. The
+app's two models have their cases among its 1,174 tests.
+
+In a browser, over stand-in tournaments and games and never the club's
+own, in Mongolian and in English: 13,979 checks in each language, all
+met. The tile on thirteen tournaments — every kind that has a rulebook,
+and four that have none — and the row on twelve games, seven of them
+played two a side: what is drawn held to the shared reading, asked apart
+from the app — the words, their kinds and what is bold; where the tile
+and the row stand among what the page has, and what stands before and
+after them; the parts opened and folded, one, two and all of them; a
+row's height by its title's lines, its arrow, and that nothing of a
+folded part is on the page; the page moved to its end, the last row
+clear of the bar of tabs. While the page is open: a tournament's record
+changed under it — its name, its course, an «Удирдамж» written, its
+format made another and made stroke play — and a game's notes written
+and its format changed; what was opened stays open through a change that
+is not the format's, a minute on and across another tab, and another
+rulebook — the format changed — starts folded. And the layout at 320,
+360, 390 and 430 points and on a tablet (768 and 1,024), every part
+open: every block with its lines, and nothing wider than the place the
+page gives it.
+
+That the run can fail was tried with 77 faults planted in the app's code
+one at a time — in the tile, the row, a block, how each is set, where
+each stands on its page, the two models and the shared reading as the
+app takes it: the run catches all 77, and with nothing planted it is
+met. The screens that were there before the step were set beside
+themselves as the commit before draws them: 197 screens in each language
+— every word, every element with its attributes where it stands, and
+the picture — the same, but for the rulebook's own place on the 24 that
+have one and the words that stood under «Вебээр нээх». That comparison
+was put to the test too: each build beside itself is the same (54
+screens, 636 checks in each language); with the step's own place left
+in, all 24 of those screens fail and the 13 others set beside them do
+not; and one dot of a picture changed fails every screen it was tried
+on.
+
+Still to be seen on a phone, first: a part opened and folded under a
+finger, and the page keeping its place while it grows; a cup's document
+with all six parts open, moved to its end over the bar of tabs; the
+worked examples' line breaks and the bold words on a phone's own drawing
+of the letters; the long titles on the smallest phone; the letters made
+larger in the phone's settings; and what VoiceOver and TalkBack say of a
+row — its title, that it is a button, and whether it is open, which a
+browser does not say.
 
 ## The player's card (07)
 
@@ -9832,6 +9987,12 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   at the end of «The results». The club's real tournaments were not read
   from here, and the phone's own share sheet has not been opened from
   them.
+- **The format's rulebook was not tried on a phone.** The tile on a
+  tournament's «Мэдээлэл» and the row on a game's page were driven in a
+  browser with the data layer replaced; what they were tried on, and what
+  a phone still has to show, is listed at the end of «The format's
+  rulebook». Nothing is read from the database for it, and nothing
+  written.
 - **A tournament's score entry has written no real stroke and put no real
   phone on the club's list of devices, and was not tried on a phone.** It
   was driven in a browser with the data layer replaced — a stand-in that

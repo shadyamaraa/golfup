@@ -727,6 +727,26 @@ Everything is in `docs/course-map.md`.
   and the club's real coaching was neither read nor written while the
   form was built. With it nothing of coaching opens V1's page from the
   app.
+- The formats' rulebooks go, in V2, by
+  `packages/core/src/format-rules.js`. The words stay where V1 has them:
+  `packages/core/src/mcup-rules.js`, HTML, which V1 shows letter for
+  letter and which is not to be reshaped for the app. The new file
+  *reads* that HTML into a document a screen without HTML draws —
+  opening blocks and folded parts; a paragraph, a line of a list, a
+  worked example, a key line; bold words and line breaks — and names
+  which rulebook a tournament has (V1's `tnInfoHTML`,
+  `tnTeamRulesHTML`) and which a game has (V1's game page,
+  `casualTeamRulesHTML`). It reads a closed set of tags and attributes
+  and throws on anything else. **After an edit of `mcup-rules.js`, run
+  `npm run test:mp`**: `scripts/test-format-rules.mjs` fails where the
+  app would show the edit wrongly, holds every word of every rulebook
+  to the HTML, and keeps V1's three choosing lines beside the file,
+  failing when `src/app.js` no longer has them. V1 is not rewired to
+  it. In the app: `src/play/format-rules-model.ts` and
+  `format-rules.tsx` — a tile on a tournament's «Мэдээлэл», a row on
+  the page of a game played two a side (`apps/mobile/README.md`, «The
+  format's rulebook»). Nothing is read from or written to the database
+  for it.
 - The club's members as a list shows them go, in V2, by
   `packages/core/src/member-list.js`: who is listed, the circles the list
   is cut by and how many members each holds, a member's own circles by

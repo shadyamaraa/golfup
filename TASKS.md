@@ -534,8 +534,9 @@
         line, V1's beside every player — is not built: the results are
         shared whole, in words. A player's own result too, and as a
         picture?
-      - **Each format's rules** are on V1's page alone; «Мэдээлэл» says so
-        on «Вебээр нээх». In the app as well?
+      - **Each format's rules** were on V1's page alone, and «Мэдээлэл»
+        said so on «Вебээр нээх». They are in the app since 2026-12-17:
+        the entry «V2, the format's rulebook» below.
       - **«Өмнөх тэмцээнүүд»** stands under a cup only — a draw of singles
         has none — and where the app does not hold the list of every
         tournament yet it is asked for first («Өмнөх тэмцээнүүдийг харах»):
@@ -626,12 +627,10 @@
       - **The legend** under the card has the Scorecard's five marks; the
         design lists three. Five?
       - **«Вебээр нээх» on a tournament's «Мэдээлэл»** named the players'
-        cards and the format's rules. The cards are the app's now, so it
-        names «Форматын дүрэм» alone, and only where V1's page has them: a
-        cup, match play, a Scramble, a Four-Ball, a Foursome. For a
-        tournament of players each on their own ball V1's page holds
-        nothing the app's does not, and the row stands with no second
-        line. Drop the row there?
+        cards and the format's rules. The cards are the app's since this
+        step and the rules since 2026-12-17, so the row names nothing on
+        any tournament, and leads to V1's page as before. Whether to
+        drop it is asked in the entry «V2, the format's rulebook» below.
       - **Nine rounds on a phone.** The rounds do not fit beside the share
         button from five or so, and on a phone 320 points wide the three
         choices of the statistics tab already do not: the row slides
@@ -1398,6 +1397,35 @@
         with the connection off, and each of the two saves on a
         program made for the trial. What to look at first is listed at
         the end of the README's section.
+- [ ] V2, the format's rulebook — for the owner to decide (2026-12-17;
+      see `apps/mobile/README.md`, «The format's rulebook»). «Форматын
+      дүрэм» is in the app: a tile on a tournament's «Мэдээлэл» — a
+      cup's own document, a plain draw's primer of match play, a
+      Scramble's, a Four-Ball's and a Foursome's part — and one row on
+      the page of a game played two a side. The words are V1's own,
+      read from the file V1 shows; nothing is read from or written to
+      the database for it.
+      - **«Вебээр нээх» on «Мэдээлэл» names nothing now.** V1's page of
+        a tournament holds nothing on its «Мэдээлэл» that the app's
+        does not. Keep the row as a way to the web page, or drop it?
+      - **The rulebook is Mongolian in English too**, as in V1: it is
+        the club's text. An English one would be new text to write.
+      - **A team tournament has the rulebook once**, on «Мэдээлэл»; V1
+        repeats it folded under the board. Under the board too?
+      - **A game's rulebook folds once**: the row opens the line on how
+        a group plays the format and the format's part together. V1
+        folds the part a second time inside. Enough?
+      - **A cup's Match Center has no «Форматын дүрэм» button**; V1's
+        leads to «Мэдээлэл». Wanted there too?
+      - **After a change of the rulebook's text** (in
+        `packages/core/src/mcup-rules.js`), `npm run test:mp` says
+        whether the app can still show it: a tag the reading does not
+        know fails the test instead of reaching a phone.
+      - On a real phone, still to try: a part opened and folded under a
+        finger, a cup's document with every part open, the long titles
+        on the smallest phone, and what VoiceOver and TalkBack say of a
+        row. What to look at first is listed at the end of the README's
+        section.
 - [ ] V2, the members' list — for the owner to decide (2026-12-10; see
       `apps/mobile/README.md`, «The members' list»). One screen under
       the «Клуб» tab, which the hub's «Гишүүд» row opens, with a panel
