@@ -384,5 +384,6 @@ a.tile.out { background: #F6F8FA; }
 .wide-cols.lead { display: flex; flex-wrap: wrap; align-items: flex-start; }
 .wide-cols.lead > * { flex: 1 1 320px; }
 .wide-cols.lead > :first-child { flex: 1.8 1 620px; }
+.wide-cols.lead > .full { flex: 1 1 100%; }
 .daybar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
 .daybar label.other-day { align-self: center; }

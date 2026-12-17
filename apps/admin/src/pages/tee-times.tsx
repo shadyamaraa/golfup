@@ -269,7 +269,8 @@ export function TeeTimesPage({ member }: { member: Member }) {
               ) : null}
             </section>
             {board.left.length ? (
-              <section className="card">
+              // Its rows end in the buttons that retry a cancel: it keeps the page's whole width, so that they are in sight.
+              <section className="card full">
                 <div className="head"><h2>{t('ttLeft')}</h2><span className="count">{board.left.length}</span></div>
                 <p className="muted pad">{t('ttLeftLead')}</p>
                 <div className="scroll">
