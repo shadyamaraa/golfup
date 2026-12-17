@@ -1,5 +1,38 @@
 # CHANGELOG_AI.md
 
+## 2026-12-17 (V2 app: the score card's nines slide under a finger)
+
+- **`apps/mobile`: score entry's card slides from one nine to the
+  other under a finger**, as V1's scorer's does — the owner's word from
+  the phone, 2026-12-17: the eighteen holes still looked as they had, and
+  the two nines ought to slide sideways. In a game of eighteen holes the
+  flight's card under the rows now has its two nines side by side on a
+  track as wide as the screen: a finger slides it, it comes to rest on a
+  nine, the arrows under it step it as before, and the dots say which
+  nine is in sight. Until now the arrows swapped one nine for the other,
+  and a finger did nothing.
+- **What stays as it was**: the card opens on the nine of the hole on
+  the screen and goes with that hole when it crosses to the other nine; a
+  nine put in sight by hand stays until then; pressing the card opens the
+  holes to step to; a game of nine holes has one nine and nothing slides.
+  Nothing new is read or written.
+- **For a phone asked to keep the screen still** (Reduce Motion, or a
+  screen reader on) the arrows and the hole put the card on a nine at
+  once, with no slide. The nine out of sight is not read out, and a
+  keyboard does not stop at it.
+- **New in the app**: `src/score/card-pages.ts` (which nine a hole is
+  on, and which nine is in sight on a track slid so far — apart from any
+  screen, with 7 tests). `src/score/flight-card.tsx` is written anew
+  around the track, and the score screen hands it the screen's width. No
+  new word, no new package.
+- What it does is in `apps/mobile/README.md`, «The flight's card under
+  the rows»; what it was tried on, and what is still to be seen on a
+  phone, in «What the flight's card was tried on» after it.
+- Nothing of V1 or the console changes — no file of `src/`,
+  `functions/`, `apps/admin`, `packages/core` or `database.rules.json`.
+- For the owner: `TASKS.md`, «V2, the score card's nines under a
+  finger».
+
 ## 2026-12-17 (V2 app: the home's weather, ways out and last game)
 
 - **`apps/mobile`: the home has the weather, three ways out and the

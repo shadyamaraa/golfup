@@ -23,7 +23,7 @@ No developer account is needed to run it in Expo Go or a simulator.
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»), and so is a game (`game-read.ts`, with tests; see «How a game is read»), and the member's notices (`notifications.ts`; see «How the notices are read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; what a coach reads of their own besides — the bookings of their times, the requests to move a lesson that wait on them, and who asked to join each of their programs — is in `coaching.ts` too, what a coach changes on their own desk — times opened, a time taken back, a lesson cancelled, a request to move one granted or turned down, their own words saved, a program made or changed with its poster, a program shown, hidden or removed, and a request to join one taken off — is `desk-changes.ts`, and what a phone keeps of the day its coach opened last `coach-form.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, the numbers of the members a coach's own desk names, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again and the one that has it look a number up, is in `ghin.ts`, and the member's own record read afresh in `members.ts`; what the form for a member's own details reads and sends — both halves of their record, everybody's public record at a save that changes a username, the one write of the changed places, and the server setting the member's password — is `settings.ts`; and the member the session holds is read, kept as the phone's identity changes and read again when a screen asks by `session-watch.ts`, apart from React and from Firebase, with tests, which `session.ts` and `use-session.tsx` hand to the screens; and the phone's own mark that the welcome was shown is read and kept by `welcome.ts` |
 | `src/home/` | The home screen's rules, as plain functions with tests; the tournaments it shows as rows (`home-tournaments.ts`, with tests) and their bands (`home-tournaments-view.tsx`); what its news banner and its sponsor's strip show (`banner-model.ts`, with tests) and the two themselves (`home-banner.tsx`) |
 | `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); the results as a picture to share — what stands on it (`results-picture-model.ts`, with tests), the picture itself (`results-picture.tsx`), the phone making an image of it and handing it to the share sheet, with a browser's twin that makes none (`results-picture-run.ts`, `results-picture-run.web.ts`), and the panel that shows it (`use-picture.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
-| `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets, and the six other formats' reading of the strokes under the rows with what its two presses write and a flight's teams of one ball (`format-model.ts`, with tests) and the tile and sheet that draw it (`format-panels.tsx`); a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`); and the hole's map in a frame inside the app, for all three — the row that opens it (`hole-map.tsx`), the frame (`hole-map-frame.tsx`), the map's page on a phone and in a browser (`hole-map-page.tsx`, `hole-map-page.web.tsx`), and the frame's rules (`hole-map-model.ts`, with tests) |
+| `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets, the flight's card under its rows (`flight-card.tsx`) with which of its two nines is in sight (`card-pages.ts`, with tests), and the six other formats' reading of the strokes under the rows with what its two presses write and a flight's teams of one ball (`format-model.ts`, with tests) and the tile and sheet that draw it (`format-panels.tsx`); a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`); and the hole's map in a frame inside the app, for all three — the row that opens it (`hole-map.tsx`), the frame (`hole-map-frame.tsx`), the map's page on a phone and in a browser (`hole-map-page.tsx`, `hole-map-page.web.tsx`), and the frame's rules (`hole-map-model.ts`, with tests) |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/edit/` | Editing a game and deleting it: the draft the three steps edit, which of its fields the organiser changed, what the save will change and what a delete takes with it (`edit-model.ts`, with tests), and the steps, drawn with the wizard's parts |
 | `src/club/` | The club hub's rules (`club-model.ts`, with tests): the member's food order that is on its way, and the news; the member's orders and an order's own page — what they show (`orders-model.ts`, with tests), their screens (`orders-screen.tsx`, `order-screen.tsx`) and the parts both are drawn from (`order-parts.tsx`) |
@@ -191,7 +191,8 @@ a tournament is read»).
   scramble or a foursome, for each team's one ball), the
   handicap each plays the game off, the flight's card under the rows
   (nine holes a page, as V1's scorer has it: the owner's choice of
-  2026-12-13), the hole's map, the game's standing, and ending the round; in the six other formats their
+  2026-12-13; its two nines slide from one to the other under a finger,
+  and the arrows step them), the hole's map, the game's standing, and ending the round; in the six other formats their
   own reading of the strokes under the rows, a match's hole set by hand
   and the flight's split into matches changed. **What it writes is real**
   — see «Score entry» and «Other formats' score entry» below.
@@ -3998,8 +3999,17 @@ From the top:
   takes it away. Whoever may mark a player may set it. It is the game's
   alone — this is the «HCP» the scorecard's net reports are worked out
   from.
-- **«Нүхнүүд»**: a square a hole, the finished ones filled, the one on the
-  screen outlined. Pressing it opens the holes larger, to step to any.
+- **The flight's card**: a row a player — in a scramble or a foursome, a
+  team — with every hole entered, the card's mark around each, nine holes
+  a page with the nine's sum, and the hole on the screen underlined. A game
+  of eighteen holes has its two nines side by side: **a finger slides the
+  card from one to the other**, the arrows under it step it, and the dots
+  say which nine is in sight. The card opens on the nine of the hole on the
+  screen and goes with that hole when it crosses to the other nine; a nine
+  slid or stepped to by hand stays in sight until then. Pressing the card
+  opens the holes — a square a hole, the finished ones filled, the one on
+  the screen outlined — to step to any. See «The flight's card under the
+  rows», below.
 - **«✓ Хадгалагдсан»**, or that the strokes are on their way; and «Тоглолт
   дуусгах» for whoever may end the round.
 - **The bottom bar**: «Scorecard» and «Дараагийн нүх»; on the last hole,
@@ -4043,8 +4053,13 @@ Where it parts from V1's scorer:
   strokes entered. The net order is V1's.
 - **A handicap is typed strictly**: digits and nothing else. V1's prompt
   takes «12abc» as 12.
-- **The flight's whole card is not under the stepper**, as it is in V1: it
-  is one press away («Scorecard»).
+- **The flight's card stays on the nine a hand put it on** until the hole
+  on the screen crosses to the other nine. V1's goes back to the hole's
+  nine whenever its scorer is refreshed — at the next stroke, from any
+  phone. With the phone asked to keep the screen still the card here does
+  not slide by itself, where V1's always does. And pressing it opens the
+  holes to step to, where V1's steps to the hole whose number is pressed in
+  its head.
 - **The hole's map is in a frame of the app's own** (since 2026-12-16; it
   opened in the in-app browser before), which says when the map did not
   open, keeps other sites' pages out and has a way on to the browser. V1's
@@ -4067,6 +4082,170 @@ Where it parts from the design (09):
   for the owner; the sizes are constants at the top of
   `src/score/parts.tsx`.
 
+### The flight's card under the rows
+
+`src/score/flight-card.tsx` draws the Scorecard's own table
+(`src/play/scorecard-model`, `src/play/card-grid`), so the card here and
+the card over the screen cannot differ. A game of nine holes has one nine,
+and nothing slides. A game of eighteen has its two nines side by side on a
+track as wide as the screen, a page a nine (since 2026-12-17; before that
+the arrows swapped one nine for the other, and a finger did nothing):
+
+- **A finger slides it** from one nine to the other, and it comes to rest
+  on a nine, never between two. The buttons that open the holes stand
+  inside the track, a nine each, so a swipe is a swipe and a tap is a tap.
+- **The arrows step it**, and the arrow to the nine in sight is off.
+- **The dots, the arrows and what a screen reader reads go by the track
+  itself** — by where it is, whoever moved it: the nine that fills more of
+  the screen is the one in sight (`src/score/card-pages.ts`, with tests).
+  The nine out of sight is not read out, and a keyboard does not stop at
+  it.
+- **It opens on the nine of the hole on the screen**, put there as it is
+  made and never seen sliding there.
+- **It goes with the hole** when the hole on the screen crosses from one
+  nine to the other — by «Дараагийн нүх», by the arrows in the head, or by
+  the holes — and only then: a nine slid or stepped to by hand stays in
+  sight while strokes are entered and holes of the same nine are stepped
+  through.
+- **Nothing slides by itself on a phone asked to keep the screen still**
+  (Reduce Motion, or a screen reader on): the arrows and the hole then put
+  the track on a nine at once. A finger slides it all the same.
+- **A window that takes another width** — a tablet's split view — has its
+  card made afresh, on the nine of the hole on the screen.
+- **A tap on an iPhone's status bar** still takes the screen to its top:
+  the track leaves that tap to the screen's own list.
+
+### What the flight's card was tried on
+
+On stand-in games, never the club's own: nothing was read from or
+written to the real database. The model has 7 tests of its own among the
+app's 1,244 — which nine a hole is on, and the nine in sight on a track
+at rest, on its way (the nearer one), pulled past either end, of more
+pages than two, and with nothing to tell. It was changed on purpose 49
+times: 45 changes fail a test, and the 4 left make no difference, each
+for a reason written beside it (a width under one point is no screen's;
+with one page the first page comes out either way; the two ends of the
+track held in the other order hold the same).
+
+In a browser, in Mongolian and in English: 1,788 checks in Mongolian
+and 1,595 in English, all met.
+
+- **As the screen opens** (584 checks in each language): eleven games
+  of eighteen holes, in stroke play and in the six other formats, at
+  widths from 320 to 1,024 points, opened on a hole of the front nine
+  and of the back — the track as wide as the screen and two nines long,
+  at rest on the hole's nine from the first moment it is in the page
+  (and asked nothing since but to stand there), each nine as wide as the
+  screen, the hole on the screen underlined on its own nine alone, the
+  dot lit and the arrow off for the nine in sight, the other nine
+  neither read out nor stopped at by a keyboard — all of it said in the
+  very drawing the track comes with; four games of nine holes, with no
+  track and no arrows; and a game the member may not mark, with no card.
+- **The arrows** (197): to the back nine and to the front, each pressed
+  again when it is off, at two widths, and from a card opened on the
+  back nine.
+- **The hole and its nine** (379): stepped from the 8th to the 11th and
+  back — the track is asked to the other nine as the hole crosses, and
+  only then; a nine stepped or slid to by hand stays while a stroke is
+  entered and holes of the same nine are stepped through; strokes that
+  come from another phone, on the nine in sight and on the other; a hole
+  of the other nine chosen in the holes' panel, the same hole chosen
+  again, and the panel only looked at; a card of one nine pressed.
+- **A finger** (227): the browser's own touch — a swipe sideways takes
+  the card to the other nine and presses nothing, a slow drag let go
+  short of the middle comes back and one let go past it goes on, a swipe
+  up begun on the card moves the screen and not the card, a tap opens
+  the holes; the track slid by the browser's own scroll at two widths;
+  and what a phone says of its track, handed to the card as a phone says
+  it — under the middle, at it, past it, pulled past either end, and a
+  glide come to rest with nothing said on its way.
+- **How the track is made** (182): what the card hands a phone's track
+  — sideways, a page at a time, with no bar, its place said thirty times
+  a second, the status bar's tap left to the screen, and where to stand
+  told once and never again; the track put on its nine once more when
+  its nines have their width, and not when their height changes; made
+  afresh at another width, on the hole's nine, and kept at another
+  height.
+- **A keyboard** (26): a whole round of the page stops at the nine in
+  sight, once, and at the arrow that is on; Enter on that arrow and on
+  the card.
+- **Sliding by itself** (193, in Mongolian): the build a browser draws
+  always keeps the screen still, as a phone does for a screen reader, so
+  these were run on a copy of it in which that one switch is replaced —
+  the arrows and the hole ask the track to slide; a card opened on the
+  back nine is put there at once all the same; with the phone asked to
+  keep still nothing slides; and the browser's own slide, left to run,
+  comes to rest on the nine asked for with the dots on it.
+
+That the run can fail was tried with 89 faults planted in the app's code
+one at a time — which nine a hole is on, which is in sight, how the
+track is made and where it first stands, what it is handed, when it
+follows the hole and whether it slides there, the arrows and the dots,
+what is read out and where a keyboard stops, what a nine shows and
+opens, a card of one nine, the width the screen hands over. Writing them
+down showed four things the run did not try yet, added before any was
+planted: what the card says of itself in the drawing its track comes
+with, a nine in sight by hand when the nines' width is said again, a
+card of one nine pressed, and the browser's own touch. The run then
+catches 87, each first by a check that speaks of what was planted. The 2
+left are the same on the page: the nine worked out from the hole's
+number on the course in place of its number in the game (the same
+number, in a game of eighteen holes), and an arrow that is off not
+saying so in the word a phone reads (a browser's build says it of any
+button that is off; that word is held by reading the code). With nothing
+planted the run is met, in both languages and on the copy that slides.
+
+The screens that were there before the step were set beside themselves
+as the commit before draws them: 122 screens in each language, 1,771
+checks — every word, every element with its attributes where it stands,
+and the picture — the same, but for the step's own: on the 31 screens of
+score entry with a card of two nines, each compared as it opens and
+again with the other nine stepped to by its arrow, the track is taken
+out and its nine in sight set in its place, after that nine was held to
+stand where the commit before draws the card, as large; and on the 7
+with a card of one nine, a plain piece the commit before kept around the
+nine, exactly as large as it, is taken out. That comparison was put to
+the test too: each build beside itself is the same (74 screens of score
+entry and 1,056 checks in each language, for either build); with the
+step's own left in, every one of those cards fails (all 69, while the 5
+screens of score entry with no such card stay the same); and one dot of
+a picture drawn off fails each of the 32 screens it was tried on, by its
+picture alone.
+
+One thing a browser does and no phone does was met on the way, and is
+left as it is. When the holes' panel closes, a browser hands its
+keyboard's place back to the nine that was pressed and brings that nine
+back into sight: in a browser, after a hole of the other nine is chosen
+in the panel, the card goes to that hole's nine and then back to the
+nine that was pressed. The card is of one mind all the while — its dots,
+its arrows and what it lets be read out are the nine in sight's, which
+one scene holds — and the hole on the screen is the one chosen. A
+finger on a phone leaves no such place behind, and the build a browser
+draws is the checks' own, not something a member uses; the other scenes
+take that habit from the browser.
+
+What a browser cannot show, and what was held instead. A phone's track
+is the phone's own code, not a browser's: how it glides and comes to
+rest on a nine, how a swipe is told from a tap, and that it stands on
+the back nine from the moment it is made — a phone's track is told where
+to stand as it is made, a browser's cannot be told and is put there
+before it is first drawn. For those the run holds what the card hands
+the track, and the code of both phones' tracks (React Native 0.88.1) was
+read for what it does with each. Nor does a browser know the tap on an
+iPhone's status bar, a phone's Reduce Motion, or what VoiceOver and
+TalkBack say.
+
+Still to be seen on a phone, first: a game of eighteen holes opened with
+the hole on the back nine (the 10th and on) — the card standing on that
+nine at once, never on the front one and never seen sliding there; a
+swipe sideways on the card, one nine at a swipe, at rest on a nine, with
+nothing opened by it; a tap on the card after a swipe; a swipe up and
+down begun on the card, which is to move the screen; the card going with
+«Дараагийн нүх» from the 9th hole to the 10th; the same with Reduce
+Motion on; the tap on the status bar on an iPhone; an Android phone
+whose width is no whole number of points; and what VoiceOver and
+TalkBack say of the card and of its arrows.
+
 ## Other formats' score entry (09b)
 
 **It is real**, as score entry is (above): the strokes, and the two
@@ -4076,7 +4255,7 @@ Match play, Skins, Stableford and Four-Ball are played a card a player, so
 they are entered as stroke play is: the same screen, the same rows, the
 same stepper, the same strokes written in the same place. Each format only
 reads those strokes its own way, and that reading stands in a tile under
-the strip of holes, with its one-line standing along the bottom edge in
+the flight's card, with its one-line standing along the bottom edge in
 the place of stroke play's leaders. A scramble and a foursome play one
 ball a team: see 09c below. There is no design screen for these
 formats: the tile is drawn from 09's own pieces and 11's holes.

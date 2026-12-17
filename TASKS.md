@@ -1525,6 +1525,39 @@
         and the last game opening their screens, and «back» from
         each; and what VoiceOver and TalkBack say of the weather, open
         and shut.
+- [ ] V2, the score card's nines under a finger — for the owner to
+      decide (2026-12-17; see `apps/mobile/README.md`, «The flight's
+      card under the rows»). By the owner's word from the phone
+      (2026-12-17: the eighteen holes still looked as they had, and the
+      two nines ought to slide sideways), the flight's card under the
+      rows of score entry has its two nines side by side: a finger
+      slides it from one to the other, the arrows under it step it as
+      before, and the dots follow. Nothing new is read or written. The
+      choices below are the builder's, for a yes or a no:
+      - **The arrows are kept** beside the finger, as V1's scorer has
+        both. Arrows no longer wanted?
+      - **A nine put in sight by hand stays** while strokes are entered
+        and holes of the same nine are stepped through; the card goes
+        back to the hole's nine when the hole on the screen crosses to
+        the other nine. V1's card goes back at the next stroke, from
+        any phone. As V1 instead?
+      - **Pressing the card opens the holes** to step to, as it did
+        before the step. V1 steps to the hole whose number is pressed
+        at the card's head. That instead?
+      - **On a phone asked to keep the screen still** (Reduce Motion)
+        the arrows and the hole put the card on a nine at once; a
+        finger slides it all the same.
+      - **The other cards are as they were**: a tournament's score
+        entry shows its strip of holes, and the Scorecard its two nines
+        one under the other. The same sliding card wanted there?
+      - On a real phone, still to try — it was tried in a browser,
+        whose sliding is not a phone's: the card opening on the back
+        nine with the hole on it (hole 10 and on), without being seen
+        to slide there; a swipe sideways on the card, and a swipe up
+        and down begun on it, which is to move the screen and not the
+        card; a tap on it; the card going with «Дараагийн нүх» from
+        the 9th to the 10th; «Reduce Motion» on; and what VoiceOver
+        and TalkBack say of the card and of its arrows.
 - [ ] V2, the members' list — for the owner to decide (2026-12-10; see
       `apps/mobile/README.md`, «The members' list»). One screen under
       the «Клуб» tab, which the hub's «Гишүүд» row opens, with a panel
