@@ -6,6 +6,13 @@
 // the one way the app writes there. What a member changes with it is in
 // coaching-changes.ts.
 //
+// And as a coach meets it on their own desk (16d): besides their record,
+// their times and their programs, which a member reads too, the bookings of
+// those times, the requests to move a lesson that wait on them, and who
+// asked to join each of their programs — each read live, and each let
+// through for the coach alone. What a coach changes there is in
+// desk-changes.ts.
+//
 // What is read is handed over as the database gives it, and the rule reads
 // it soundly (@ubgolf/core/member-coaching). A coach's times are read from
 // an hour back and not whole: the past ones stay in the database, and a
@@ -44,6 +51,35 @@ export function onCoach(coachId: string, cb: Told, failed: () => void) {
 export function onCoachSlots(coachId: string, now: number, cb: Told, failed: () => void) {
   return onValue(
     query(ref(db, `coachSlots/${coachId}`), orderByKey(), startAt(slotsFrom(now))),
+    snap => cb(snap.val()),
+    () => failed(),
+  );
+}
+
+/**
+ * The bookings of a coach's own times from an hour before `now` on, live:
+ * who booked which, and the note they left. A booking is kept under its
+ * time's key, so the database hands over those from a key on, as it does
+ * the times. The database lets a coach read their own and nobody else's:
+ * the desk (16d) is the one screen that asks. `now`, `coachId` and `failed`
+ * as for a coach's times.
+ */
+export function onCoachBookings(coachId: string, now: number, cb: Told, failed: () => void) {
+  return onValue(
+    query(ref(db, `coachBookings/${coachId}`), orderByKey(), startAt(slotsFrom(now))),
+    snap => cb(snap.val()),
+    () => failed(),
+  );
+}
+
+/**
+ * The requests to move a lesson that wait on a coach, from an hour before
+ * `now` on, live: each kept under the key of the time its lesson has now,
+ * and read as the bookings are, by the coach alone.
+ */
+export function onCoachRequests(coachId: string, now: number, cb: Told, failed: () => void) {
+  return onValue(
+    query(ref(db, `coachChanges/${coachId}`), orderByKey(), startAt(slotsFrom(now))),
     snap => cb(snap.val()),
     () => failed(),
   );
@@ -111,6 +147,17 @@ export function onProgramRequest(coachId: string, programId: string, memberId: s
 }
 
 /**
+ * Who asked to join each of a coach's programs, live — program by program,
+ * member by member: the price each asked for, the note they left and when.
+ * The whole of it is the coach's to read and nobody else's: a member reads
+ * their own request alone (onProgramRequest). `failed` as for the coaches;
+ * `coachId` a key and nothing more.
+ */
+export function onCoachAsked(coachId: string, cb: Told, failed: () => void) {
+  return onValue(ref(db, `coachEnrollments/${coachId}`), snap => cb(snap.val()), () => failed());
+}
+
+/**
  * One program on the member's own list, live, under the key the list keeps
  * it at (@ubgolf/core/coaching-programs: enrollKey); nothing where it is
  * not there. `failed` as for the coaches.
@@ -136,7 +183,8 @@ export function loadPoster(coachId: string, programId: string): Promise<unknown>
 /**
  * One write to several places of coaching, all of it or none (V1:
  * store.coachingWrite). It is REAL the moment it is sent: nothing here is to
- * be tried against a lesson somebody has booked.
+ * be tried against a lesson somebody has booked, nor against a real coach's
+ * times, words or programs.
  */
 export function writeCoaching(writes: Record<string, unknown>): Promise<void> {
   return update(ref(db), writes);

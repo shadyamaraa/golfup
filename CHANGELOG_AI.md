@@ -1,5 +1,117 @@
 # CHANGELOG_AI.md
 
+## 2026-12-17 (V2 app: a coach's program form)
+
+- **`apps/mobile`: the form a coach makes a program with, and changes
+  one with (16d), is the app's own.** One form in V1's four steps —
+  «Зурагт хуудас», «Тухай», «Үнэ», «Нийтлэх» — over the whole phone, at
+  `/new-program` and `/edit-program/{program}`. «Сургалт нэмэх» and
+  «Засах» on a coach's desk, and «Засах» on a program's own page for the
+  coach whose it is, open it; until this step each opened V1's form over
+  the app. With it nothing of coaching opens V1's page from the app.
+- **Its two buttons are real**: «Нийтлэх» and «Нууцалж хадгалах» write
+  the program whole to `coachPrograms/{coach}/{program}` and, where the
+  poster changes, the poster to `coachPosters/{coach}/{program}`, the
+  two in one write. Nobody is told. The form was tried with the data
+  layer replaced, and the save against the database's rules in the
+  local emulator: no real coach's program was read or written.
+- **New in `packages/core`: `src/program-form.js`**, the form's rules
+  apart from any screen — who has the form, what it opens on, what is
+  kept of what was typed, what a step still lacks, how a picture is
+  tried for the poster and its small picture, and the save with what it
+  is checked against at the press — over the shapes and the write V1
+  runs too (`coaching-programs.js`). V1's form is not rewired to it:
+  `scripts/test-program-form.mjs` (36 tests, in `npm run test:mp`) keeps
+  V1's own lines beside it, and fails when V1's files no longer have
+  them. Where it parts from V1 on purpose — ten places — is at the head
+  of the file.
+- **New in the app**: `src/coaching/program-form-model.ts` and
+  `poster-draw.ts` (what the form holds and shows, and how a picture is
+  drawn down to a poster, with tests), `program-form-screen.tsx`,
+  `program-form-parts.tsx`, `use-program-form.ts` and `poster-pick.ts`;
+  `saveProgram` in `src/data/desk-changes.ts`; the routes
+  `src/app/new-program.tsx` and `src/app/edit-program/[id].tsx`. The
+  desk and a program's own page say once what was saved
+  (`desk-news.ts`). Two words are new, in both languages — «Зургийг
+  бэлтгэж байна…» and «Зурагт хуудсыг харуулж чадсангүй»; the others are
+  V1's.
+- **Two packages are new**, both in Expo Go and at the versions Expo SDK
+  58 names: `expo-image-picker` (the phone's own list of pictures) and
+  `expo-image-manipulator` (the poster made on the phone, at V1's
+  sizes), with `expo-image-loader`. `app.json` names the picker among
+  the plugins: the sentences an iPhone would ask with, no leave for the
+  microphone, the camera's leave kept out on Android. **`npm install`
+  in `apps/mobile` after pulling.**
+- **What the form adds to V1's**: a save is checked at the press,
+  against the coach's record and the program's place as they are read
+  then; a new program has one key, so a second press never makes a
+  second program; leaving with something changed is asked about first;
+  the first step waits for the poster; and why nothing was saved is
+  said. The whole list is in `apps/mobile/README.md`, «A coach's program
+  form».
+- **An amount pasted with its möngö is whole tögrög** — in the form's
+  prices, and in a coach's own two prices on «Миний танилцуулга», the
+  step before this one's, which kept every figure: «80,000.00₮» was
+  eight million there. The one or two figures after the last dot or
+  comma are left out before the marks are, as V1 keeps such an amount
+  (`src/coaching/coach-model.ts`: `amountFigures`, with tests).
+- Nothing of V1 changes — no file of `src/`, `functions/` or
+  `database.rules.json`.
+- For the owner: `TASKS.md`, «V2, a coach's program form».
+
+## 2026-12-16 (V2 app: a coach's own desk)
+
+- **`apps/mobile`: «Миний хуваарь», a coach's own desk (16d), is the
+  app's own.** Three screens: the desk (`/club/coaching/desk`) and the
+  form for what a coach says of themselves (`/club/coaching/words`), both
+  under the «Бусад» tab, and the step that opens times (`/open-times`),
+  over the tabs. «Миний хуваарь» on coaching's first page, on a coach's
+  page of their own and on a program of their own opens the desk now, and
+  so does a notice that names it (`#/coaching/me`); until this step each
+  opened V1's page over the app. «Сургалт нэмэх» and «Засах» still open
+  V1's form: the form that makes a program is the next step.
+- **Nine changes are real**: times opened; a time nobody has booked
+  taken back; a lesson cancelled; a request to move one granted, or
+  turned down; a program shown or hidden, and one removed; a request to
+  join one taken off; and the coach's own words saved. A cancel, an
+  answer to a request, a program removed and a request taken off send
+  the member a notice. Each was tried with the data layer replaced, and
+  the writes against the database's rules in the local emulator: no real
+  coach's times, lessons or programs were read or written, and no member
+  was sent a notice.
+- **New in `packages/core`: `src/coach-desk.js`**, the desk's rules apart
+  from any screen — what the desk lists, which times a day's shape
+  opens, the nine changes with what each is checked against before it is
+  sent, and the notices — over the arithmetic and the writes V1 runs too
+  (`coaching.js`, `coaching-programs.js`). V1's page is not rewired to
+  it: `scripts/test-coach-desk.mjs` (49 tests, in `npm run test:mp`)
+  keeps V1's own lines beside it, and fails when V1's files no longer
+  have them. Where it parts from V1 on purpose — ten places — is at the
+  head of the file.
+- **New in the app**: `src/coaching/desk-model.ts`,
+  `open-times-model.ts` and `own-words-model.ts` (what each screen
+  shows, with tests), `desk-screen.tsx`, `desk-parts.tsx`, `use-desk.ts`,
+  `open-times-screen.tsx`, `own-words-screen.tsx`, `use-own-words.ts` and
+  `desk-news.ts`; `src/data/desk-changes.ts` (the nine changes, one at a
+  time from a phone) and `coach-form.ts` (the hours of the day a phone
+  opened last); the routes `src/app/(tabs)/club/coaching/desk.tsx`,
+  `words.tsx` and `src/app/open-times.tsx`. `src/data/coaching.ts` reads
+  the bookings of a coach's own times, the requests to move a lesson and
+  who asked to join each program; `src/data/members.ts` the numbers of
+  the members a desk names. The words are in both languages; a notice
+  that names the desk leads to it (`src/notices/notices-model.ts`).
+- **What the screens add to V1's page**: the desk is live; a change is
+  checked before it is sent, against the desk as it is read at the press
+  and the row as it was pressed on, and why nothing was changed is said
+  beside that row; the hour is the database's, not the phone's; opening
+  times is a step of its own, which reads back what a press would open
+  before it is made; the coach's own words are a form of its own, whose
+  «Хадгалах» is lit only while something would change. The whole list is
+  in `apps/mobile/README.md`, «A coach's own desk».
+- Nothing of V1 changes — no file of `src/`, `functions/` or
+  `database.rules.json` — and no package is added.
+- For the owner: `TASKS.md`, «V2, a coach's own desk».
+
 ## 2026-12-16 (V2 app: a tournament's results shared as a picture)
 
 - **`apps/mobile`: «Хуваалцах» on a tournament's results (08) shares a

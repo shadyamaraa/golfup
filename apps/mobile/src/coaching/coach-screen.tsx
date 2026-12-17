@@ -10,13 +10,12 @@
 // coach's record, their member's record, their times and their programs
 // are only read, and only while the page is looked at. Pressing a time
 // opens the step that books it (book-screen.tsx), and a program's row the
-// program's own page (16c: program-screen.tsx); a coach's own desk is still
-// V1's page, opened over the app.
+// program's own page (16c: program-screen.tsx); on the coach's own page a
+// row leads to their desk (16d: desk-screen.tsx).
 import { memo, useCallback, useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSession } from '../data/use-session';
-import { openV1 } from '../data/web';
 import { TopBar } from '../food/food-parts';
 import { getLang, t } from '../i18n';
 import { color, font } from '../theme/tokens';
@@ -27,7 +26,7 @@ import { UNDER_BAR } from '../ui/tab-bar-model';
 import { useSlow } from '../ui/use-slow';
 import { coachState, type CoachState, type DayRow } from './coach-model';
 import { Cells, DayBlock, PersonHead, TimeCell } from './coach-parts';
-import { COACHING_PAGES, COACHING_ROUTES } from './coaching-model';
+import { COACHING_ROUTES } from './coaching-model';
 import { ProgramLine } from './coaching-parts';
 import { useCoachReads } from './use-coach';
 
@@ -79,7 +78,6 @@ export default function CoachScreen() {
   );
 
   if (!member) return null;
-  const web = t('opensInBrowser');
 
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
@@ -122,8 +120,7 @@ export default function CoachScreen() {
                 <Tile style={{ paddingVertical: 4, gap: 0 }}>
                   <NavRow
                     first icon={<ClockIcon size={20} color={color.navy} />} title={t('coMyDesk')} sub={t('coMyDeskSub')}
-                    label={`${t('coMyDesk')}, ${t('coMyDeskSub')}, ${web}`}
-                    onPress={() => openV1(COACHING_PAGES.desk)}
+                    onPress={() => router.push(COACHING_ROUTES.desk)}
                   />
                 </Tile>
               ) : null}

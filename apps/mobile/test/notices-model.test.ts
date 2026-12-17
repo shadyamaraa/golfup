@@ -88,7 +88,7 @@ test('a row says what its leading notice carries, and nothing it does not', () =
 
 // ---- Where a row leads ----
 
-test('a row leads to its game, its tournament or coaching in the app, to a page on the web, or nowhere', () => {
+test('a row leads to its game, its tournament, coaching or a coach\'s own desk in the app, to a page on the web, or nowhere', () => {
   const rows = rowsOf(list(DESIGN, DESIGN_GAMES));
   const target = (id: string) => rows.find(r => r.ids.includes(id))!.target;
   assert.deepEqual(target('j1'), { to: 'game', id: 'g_sky' });
@@ -109,9 +109,13 @@ test('a link is taken only when it is a page of the app, an id only when it can 
   assert.equal(words({ tnId: 'a/b' }), null);
   assert.equal(words({ tnId: 42 }), null);
   assert.deepEqual(words({ tnId: 'tn_1_ab', link: '#/coaching' }), { to: 'tournament', id: 'tn_1_ab' });
-  // Coaching's first page is the app's own, to the letter; what lies under it, and any other page, is V1's.
+  // Coaching's first page and a coach's own desk are the app's own, each to the letter; what else lies under
+  // coaching, and any other page, is V1's.
   assert.deepEqual(words({ link: '#/coaching' }), { to: 'coaching' });
-  assert.deepEqual(words({ link: '#/coaching/me' }), { to: 'web', path: '/coaching/me' });
+  assert.deepEqual(words({ link: '#/coaching/me' }), { to: 'desk' });
+  assert.deepEqual(words({ link: '#/coaching/me/' }), { to: 'web', path: '/coaching/me/' });
+  assert.deepEqual(words({ link: '#/coaching/Me' }), { to: 'web', path: '/coaching/Me' });
+  assert.deepEqual(words({ link: '#/coaching/mex' }), { to: 'web', path: '/coaching/mex' });
   assert.deepEqual(words({ link: '#/coaching/c/u_1_ab' }), { to: 'web', path: '/coaching/c/u_1_ab' });
   assert.deepEqual(words({ link: '#/coaching/' }), { to: 'web', path: '/coaching/' });
   assert.deepEqual(words({ link: '#/Coaching' }), { to: 'web', path: '/Coaching' });

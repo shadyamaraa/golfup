@@ -14,15 +14,15 @@
 // A coach's row opens that coach's own page, with the times to book, and
 // «Цаг солих» the step that moves the lesson (16b: coach-screen.tsx,
 // move-screen.tsx); a program's row opens the program's own page (16c:
-// program-screen.tsx). A coach's desk is still V1's page, opened over the
-// app (coaching-model.ts: COACHING_PAGES).
+// program-screen.tsx); and, for a member who is a coach, «Миний хуваарь»
+// their own desk (16d: desk-screen.tsx).
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { MainButton, SideButton, Trouble } from '../create/parts';
 import { cancel, drop, takeBack } from '../data/coaching-changes';
 import { useSession } from '../data/use-session';
-import { openDialler, openV1 } from '../data/web';
+import { openDialler } from '../data/web';
 import { TopBar } from '../food/food-parts';
 import { getLang, t } from '../i18n';
 import { color } from '../theme/tokens';
@@ -32,7 +32,7 @@ import { NavRow } from '../ui/rows';
 import { Dialog, Overlay } from '../ui/sheet';
 import { UNDER_BAR } from '../ui/tab-bar-model';
 import { useSlow } from '../ui/use-slow';
-import { COACHING_PAGES, COACHING_ROUTES, cancelAskText, cancelNotice, troubleOf, type Act, type LessonRow } from './coaching-model';
+import { COACHING_ROUTES, cancelAskText, cancelNotice, troubleOf, type Act, type LessonRow } from './coaching-model';
 import { CoachLine, LessonCard, ProgramLine } from './coaching-parts';
 import { takeLessonBooked } from './lesson-booked';
 import { useCoaching } from './use-coaching';
@@ -96,7 +96,6 @@ export default function CoachingScreen() {
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/club'));
   const closeAsk = () => setAsking(null);
-  const web = t('opensInBrowser');
   // What a lesson's buttons do, each handed the lesson it was pressed on.
   // Only a lesson whose time stands is offered the move, and that one names its coach and its time.
   const move = (row: LessonRow) => {
@@ -139,8 +138,7 @@ export default function CoachingScreen() {
             <Tile style={{ paddingVertical: 4, gap: 0 }}>
               <NavRow
                 first icon={<ClockIcon size={20} color={color.navy} />} title={t('coMyDesk')} sub={t('coMyDeskSub')}
-                label={`${t('coMyDesk')}, ${t('coMyDeskSub')}, ${web}`}
-                onPress={() => openV1(COACHING_PAGES.desk)}
+                onPress={() => router.push(COACHING_ROUTES.desk)}
               />
             </Tile>
           ) : null}

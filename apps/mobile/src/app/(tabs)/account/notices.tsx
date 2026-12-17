@@ -6,8 +6,8 @@
 // These are V1's notifications, by its rules (src/notices/notices-model.ts).
 // New here: a notice that was read stays, without its dot, until its time is
 // up — V1 removes one the moment it is opened. Pressing a row reads it and
-// opens what it is about: a game's page or a tournament's in the app, or a
-// page that is still V1's (coaching).
+// opens what it is about: a game's page, a tournament's, coaching or a
+// coach's own desk in the app, or a page that is still V1's.
 //
 // «Нэгдэх» on an invitation joins nothing by itself, as in V1: it leads to
 // where the game is joined — its page, or for a game with a tee time booked
@@ -17,6 +17,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { COACHING_ROUTES } from '../../../coaching/coaching-model';
 import { openV1 } from '../../../data/web';
 import { getLang, t } from '../../../i18n';
 import { briefDay, pastDayLine, type Lang } from '../../../i18n/dates';
@@ -42,12 +43,14 @@ export default function NoticesScreen() {
   const today = dayOf(now);
   const words = { today: t('today'), yesterday: t('yesterday') };
   const back = () => (router.canGoBack() ? router.back() : router.replace('/account'));
-  // A game's page and a tournament's live in the «Тоглох» tab, coaching in the «Бусад» tab: each opens there, over its tab's first screen.
+  // A game's page and a tournament's live in the «Тоглох» tab, coaching and a coach's own desk in the «Бусад» tab:
+  // each opens there, over its tab's first screen.
   const open = (target: NoticeTarget) => {
     if (!target) return;
     if (target.to === 'game') router.push({ pathname: '/play/[id]', params: { id: target.id } }, { withAnchor: true });
     else if (target.to === 'tournament') router.push({ pathname: '/play/tournament/[id]', params: { id: target.id } }, { withAnchor: true });
     else if (target.to === 'coaching') router.push('/club/coaching', { withAnchor: true });
+    else if (target.to === 'desk') router.push(COACHING_ROUTES.desk, { withAnchor: true });
     else openV1(target.path).catch(() => {});
   };
   const press = (row: NoticeRow) => { readFold(row.fold); open(row.target); };

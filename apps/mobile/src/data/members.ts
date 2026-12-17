@@ -9,11 +9,14 @@
 // (loadOwnRecord): what they changed a moment ago is to show there. And
 // once they have changed it on the app's own form (20), what is kept here
 // of it is let go of (forgetOwnRecord).
-// Three things here read from the private half too, each for one purpose:
+// Four things here read from the private half too, each for one purpose:
 // loadBookingPeople, for the club's booking; loadCoachPhone, the one number
 // a member is shown: their coach's, when a lesson is too late to cancel in
-// the app, and when they have asked to join a program; and loadBank, the
-// bank details of the one member whose account the viewer asked to see.
+// the app, and when they have asked to join a program; loadPlayerPhones,
+// the numbers a coach is shown on their own desk: those of the members who
+// booked a lesson with them or asked to join one of their programs; and
+// loadBank, the bank details of the one member whose account the viewer
+// asked to see.
 import { get, onValue, ref, update } from 'firebase/database';
 import { isAddress } from '@ubgolf/core/member-coaching';
 import { followWrites } from '@ubgolf/core/member-list';
@@ -106,25 +109,48 @@ export function forgetOwnRecord(memberId: string) {
 const phones = new Map<string, { at: number; phone: unknown }>();
 
 /**
- * A coach's phone number as it is kept, or '' where there is none — the one
- * thing of another member's private half that a member is shown: under a
- * lesson that is too late to cancel in the app, and beside a program they
- * have asked to join, so that they can reach the coach (V1's pages show it
- * there too). It is read by itself, only when such a lesson or such a
- * request is on the page, and kept ten minutes. One that cannot be read
- * just now is none: the line stands without a number.
+ * A member's phone number as it is kept, or '' where there is none: read by
+ * itself and nothing else of their private half, and kept ten minutes. One
+ * that cannot be read just now is the one read before, or none.
  */
-export async function loadCoachPhone(coachId: string, now = Date.now()): Promise<unknown> {
-  const hit = phones.get(coachId);
+async function loadPhone(memberId: string, now: number): Promise<unknown> {
+  const hit = phones.get(memberId);
   if (hit && now - hit.at < KEEP_MS) return hit.phone;
   try {
-    const snap = await within(SURE_WAIT_MS, get(ref(db, `userPrivate/${coachId}/phone`)));
+    const snap = await within(SURE_WAIT_MS, get(ref(db, `userPrivate/${memberId}/phone`)));
     const phone: unknown = snap.exists() ? snap.val() : '';
-    phones.set(coachId, { at: now, phone });
+    phones.set(memberId, { at: now, phone });
     return phone;
   } catch {
     return hit ? hit.phone : '';
   }
+}
+
+/**
+ * A coach's phone number as it is kept, or '' where there is none — what a
+ * member is shown of their coach's private half: under a lesson that is too
+ * late to cancel in the app, and beside a program they have asked to join,
+ * so that they can reach the coach (V1's pages show it there too). It is
+ * read by itself, only when such a lesson or such a request is on the page,
+ * and kept ten minutes. One that cannot be read just now is none: the line
+ * stands without a number.
+ */
+export function loadCoachPhone(coachId: string, now = Date.now()): Promise<unknown> {
+  return loadPhone(coachId, now);
+}
+
+/**
+ * The phone numbers of the members a coach's own desk names (16d) — those
+ * who booked a lesson still to come, and those who asked to join one of the
+ * coach's programs — each as it is kept, '' where there is none: so that
+ * the coach can reach them (V1's desk shows them there too). Each is read
+ * by itself, only while the desk is looked at, and kept ten minutes; one
+ * that cannot be read just now is none, and its row stands without a
+ * number. An id that cannot stand in an address is asked nothing about.
+ */
+export function loadPlayerPhones(ids: string[], now = Date.now()): Promise<Record<string, unknown>> {
+  const want = [...new Set(ids.filter(id => isAddress(id)))];
+  return Promise.all(want.map(id => loadPhone(id, now))).then(read => Object.fromEntries(want.map((id, i) => [id, read[i]])));
 }
 
 // How long the records for a booking are waited for before the sending is given up.
