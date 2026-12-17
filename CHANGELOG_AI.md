@@ -1,5 +1,40 @@
 # CHANGELOG_AI.md
 
+## 2026-12-17 (V2 app: the home's weather, ways out and last game)
+
+- **`apps/mobile`: the home has the weather, three ways out and the
+  last game** — the owner's choice of 2026-12-17, all three of what was
+  offered beside the banners. The weather now stands at the end of the
+  date's line, over the greeting — the sky, the temperature and the
+  wind — and opens under the greeting when pressed: where it is the
+  weather of, what it feels like, the day's range, the wind, the chance
+  of rain, and the forecast's source with a link. It is the weather of
+  the member's next game's course, the club's own with none. Under the
+  sponsor's strip, three ways out: «Тоглолт үүсгэх», «Хоолны цэс»,
+  «Дасгалжуулагч». Before the handicap, «Сүүлийн тоглолт»: the strokes
+  on the member's card in their last played game, the course, the day
+  and the strokes to par; it opens that game's card, and «Бүгд» the
+  games list.
+- **What is read**: the forecast, by the game page's own request
+  (`src/data/weather.ts`), once the games have been read, while the
+  home is in front, and again when the hour turns — a course's place is
+  all that is sent. And **the home asks for the newest eight pieces of
+  news by their keys** (`src/data/club.ts`: `onLatestNews`), no longer
+  every piece the club keeps with the picture stored in each; the hub
+  reads every piece, as before. Nothing is written.
+- **New in the app**: `src/home/home-weather.ts` and
+  `src/home/last-round.ts` (what the weather and the last game show,
+  apart from any screen, with 30 tests) and `src/home/home-extras.tsx`
+  (`WeatherChip`, `WeatherFold`, `QuickLinks`, `LastRoundTile`); one
+  new word, `lastRound`. No new package.
+- Where they part from V1's home and from the design, and what they
+  were tried on, is in `apps/mobile/README.md`, «The home's weather,
+  ways out and last game».
+- Nothing of V1 or the console changes — no file of `src/`,
+  `functions/`, `apps/admin`, `packages/core` or `database.rules.json`.
+- For the owner: `TASKS.md`, «V2, the home's weather, ways out and last
+  game».
+
 ## 2026-12-17 (V2 app: the home's banners)
 
 - **`apps/mobile`: the home has the club's news in a banner and the

@@ -1462,16 +1462,15 @@
       - **A tournament's sponsors turn every 3.5 seconds on an iPhone
         now**; they missed every second turn (read in the phone's own
         code, not yet seen on a phone).
-      - **The home reads every piece of news the club keeps**, as
+      - **The home read every piece of news the club keeps**, as
         V1's home and the hub do, with the pictures stored in them,
-        and shows six. Where many pieces are kept, reading only the
-        newest by their keys spares a phone's data: to be done with
-        the next step on the home.
+        and showed six. Since the step after it the home asks for the
+        newest eight by their keys (the entry below).
       - **What else the home should hold** — the weather, quick
         buttons («Тоглолт үүсгэх», «Хоолны цэс», «Дасгалжуулагч»), the
         last game with its score — was asked on 2026-12-17, with a
         picture of each, and the owner chose all three the same day:
-        the next step.
+        built in the step after (the entry below).
       - On a real phone, still to try: the banner turning by itself
         and under a finger, on an iPhone above all; a picture uploaded
         on the console, and one dragged off its middle there; the
@@ -1479,6 +1478,53 @@
         and what VoiceOver and TalkBack say of a piece and of the
         strip. What to look at first is listed at the end of the
         README's section.
+- [ ] V2, the home's weather, ways out and last game — for the owner
+      to decide (2026-12-17; see `apps/mobile/README.md`, «The home's
+      weather, ways out and last game»). By the owner's choice of
+      2026-12-17 — all three of what was offered — the home has the
+      weather beside the greeting, three ways out under the sponsor's
+      strip, and the last played game before the handicap. Nothing is
+      written. The choices below are the builder's, for a yes or a no:
+      - **The weather is folded**: the sky, the temperature and the
+        wind at the end of the date's line; the place, what it feels
+        like, the day's range, the chance of rain and the source open
+        under the greeting at a press. Open from the start instead?
+      - **Whose weather**: the next game's course — the club's own
+        with no game ahead, and for a course typed by hand (V1 shows
+        the weather of Ulaanbaatar's centre for one). Right?
+      - **«18°», with no plus sign**, as on a game's page; the picture
+        the choice was made from had «+18°». A plus wanted?
+      - **The forecast's source is named in the fold**, with a link,
+        as its licence asks. The home's weather also means more calls
+        to the free service: up to one an hour from a phone that has
+        the home open, where there was one for a game's page looked
+        at. The free service is for non-commercial use, under 10,000
+        calls a day (the entry «Weather source (Open-Meteo)» above):
+        a paid plan is the owner's decision before the store release.
+      - **Three ways out**: «Тоглолт үүсгэх», «Хоолны цэс»,
+        «Дасгалжуулагч», as chosen. «Тоглолт үүсгэх» does what the
+        bottom bar's «+» does. Others in their place, or a fourth?
+      - **«Сүүлийн тоглолт» stays for as long as it is the last
+        game**; V1 shows it for seven days. It shows the strokes and
+        the strokes to par — no net, no place among the players: V2
+        works out no handicap. Seven days instead? More on it?
+      - **The last game stands after the games to come**, before the
+        handicap; V1 has it right under the next game. Higher?
+      - **The home asks for the newest eight pieces of news**, by the
+        keys the admin pages give them, and no longer every piece
+        with its picture. A piece stands by the moment it was made: a
+        date written over by hand does not move it into the banner.
+      - On a real phone, still to try: the weather's row under a
+        finger, the fold opening and the greeting standing where it
+        stood; the letters made larger in the phone's settings — the
+        date then gives way to the weather beside it, on its one line
+        in smaller letters, and so does a one-word name of a way out
+        on a narrow phone (a browser cannot draw letters smaller to
+        fit: there the date's end and the word's sides are cut, on a
+        screen under some 300 points wide only); the three ways out
+        and the last game opening their screens, and «back» from
+        each; and what VoiceOver and TalkBack say of the weather, open
+        and shut.
 - [ ] V2, the members' list — for the owner to decide (2026-12-10; see
       `apps/mobile/README.md`, «The members' list»). One screen under
       the «Клуб» tab, which the hub's «Гишүүд» row opens, with a panel

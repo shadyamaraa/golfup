@@ -767,6 +767,26 @@ Everything is in `docs/course-map.md`.
   an iPhone's track does not move back by itself when what it holds
   grows shorter, so the app puts it there (`apps/mobile/README.md`,
   «The home's banners»).
+- The home's weather, its three ways out and the last game go, in V2,
+  by `apps/mobile/src/home/home-weather.ts` and
+  `apps/mobile/src/home/last-round.ts` (the screen's part is
+  `src/home/home-extras.tsx`) — the owner's choice of 2026-12-17. The
+  weather is the next game's course's — the club's own with none, and
+  for a course typed by hand — read for the hour it is now on the
+  forecast's clock, by V1's shared rules
+  (`packages/core/src/weather.js`) and the game page's request; it is
+  asked for once the games are read, while the home is in front, and
+  when the hour turns; with no forecast there is no weather. The last
+  game is the newest played game the member is in a flight of with a
+  hole on the card, for as long as it is the last (V1: seven days),
+  gross and to par — no net: V2 works out no handicap. **The home asks
+  for the newest eight pieces of news by key**
+  (`src/data/club.ts`: `onLatestNews`), which needs no index in the
+  rules: a piece's key begins with the moment it was made, on both
+  admin pages. **A page that writes news must keep its keys so**, or
+  its pieces will not reach the home's banner
+  (`apps/mobile/README.md`, «The home's weather, ways out and last
+  game»).
 - The club's members as a list shows them go, in V2, by
   `packages/core/src/member-list.js`: who is listed, the circles the list
   is cut by and how many members each holds, a member's own circles by

@@ -94,12 +94,15 @@ a tournament is read»).
   the member stays signed in. As in V1, the «SMS илгээх» button goes the
   moment the server has the SMS, and a code that has run out says not to
   send it — every SMS to the short code is charged to the member.
-- 01 · Нүүр: greeting, the club's news in a banner from side to side
-  and the sponsor's strip under it (see «The home's banners» below),
-  next game (or «Оноо руу» while it is played), invitations, the
-  tournaments being played, near or just over (the design's «ШУУД»
-  block: see «The home's tournaments» below), upcoming games, Handicap
-  Index® with the last 20 scores.
+- 01 · Нүүр: greeting, with the weather now at its side; the club's
+  news in a banner from side to side and the sponsor's strip under it
+  (see «The home's banners» below); three ways out — to making a game,
+  the menu and the coaches; next game (or «Оноо руу» while it is
+  played), invitations, the tournaments being played, near or just over
+  (the design's «ШУУД» block: see «The home's tournaments» below),
+  upcoming games, the member's last played game, Handicap Index® with
+  the last 20 scores. The weather, the ways out and the last game: see
+  «The home's weather, ways out and last game» below.
 - 02 · Мэдэгдэл (`/account/notices`, the first row of Account): the
   invitations still waiting for an answer, then everything the member was
   told, a day at a time, one row a game; what is unread, «Бүгдийг уншсан»,
@@ -727,7 +730,7 @@ leads to it, in the browser inside the app.
 | `src/home/banner-model.ts` | What the two banners show, worked out from the data alone: which news takes the banner (`bannerSlides`), how tall the banner is (`bannerHeight`), whose turn is next (`nextSlide`), a title as the banner draws it (`joined`), where a picture stands in a box that is not its own shape (`coverBox`), the sponsor's record read soundly (`sponsorStrip`) and how tall the strip is (`stripHeight`). With tests. |
 | `src/home/home-banner.tsx` | `NewsBanner` and `SponsorStrip`. |
 | `src/club/club-model.ts` | `newsRows`, which the hub's «Мэдээ» goes by too: it now reads an uploaded picture (`pictureAddress`) and the part of a picture the admin chose (`positionOf`), and takes no more than 200 letters of a title. With tests. |
-| `src/data/club.ts` | `onNews`, and `onSponsor` for the sponsor's record. |
+| `src/data/club.ts` | `onLatestNews` for the home's news (the newest by key; until the step after this one the home read `onNews`, every piece), and `onSponsor` for the sponsor's record. |
 | `src/app/(tabs)/index.tsx` | The home: it listens for both and lays them under the greeting. |
 
 **The news banner** begins right under the greeting — the two are one
@@ -791,11 +794,12 @@ browser says nothing, and the picture is asked for its size.)
 **What is read.** `news/` and `sponsor`, listened to for as long as the
 home is there, in front or not: a few records that change seldom, and
 what a phone has read stays read. (The hub asks for the news itself
-while it is looked at.) The news is read whole, as V1's home and the
-hub read it — every piece the club keeps, with the pictures stored in
-them, of which the banner shows six; reading only the newest, by their
-keys, is left for the step that next changes the home. Each is read
-soundly:
+while it is looked at.) As this step left it the news was read whole,
+as V1's home and the hub read it — every piece the club keeps, with
+the pictures stored in them, of which the banner shows six. **Since
+the step after it the home asks for the newest eight by their keys**
+(see «The home's weather, ways out and last game», «What is read»).
+Each is read soundly:
 
 - a picture's address is a web address, read as a link's is, or an
   uploaded picture as the admin pages store one — the picture itself
@@ -955,6 +959,326 @@ middle; the title's three lines and the shade on a real picture; the
 sponsor's strip coming under the banner once its picture is read; the
 letters made larger in the phone's settings; «Reduce Motion» on; and
 what VoiceOver and TalkBack say of a piece and of the strip.
+
+## The home's weather, ways out and last game (01)
+
+Beside the banners, since 2026-12-17, by the owner's choice of that day
+— all three of what was offered, from a picture of the home with them:
+the weather at the greeting's side, three ways out under the sponsor's
+strip, and the member's last played game before the handicap. Nothing
+here writes.
+
+| File | What it is |
+|---|---|
+| `src/home/home-weather.ts` | The weather, worked out from a forecast alone: where it is the weather of (`weatherPlace`), which hour is «now» on the forecast's clock (`forecastNow`), what is shown (`homeWeather`), and how far the date's row reaches out of its line (`rowReach`). With tests. |
+| `src/home/last-round.ts` | `lastRound`: the member's last played game, from the games alone. With tests. |
+| `src/home/home-extras.tsx` | `WeatherChip`, `WeatherFold`, `QuickLinks`, `LastRoundTile`. |
+| `src/data/club.ts` | `onLatestNews`: the newest so many pieces of news by key, which the home asks for now. |
+| `src/app/(tabs)/index.tsx` | The home: it asks for the forecast and lays the pieces out. |
+
+**The weather** stands at the end of the date's line, over the
+greeting: the sky as a sign, the temperature («18°»), the wind («4 м/с»)
+and a small arrow, for it is pressed. Pressed, it opens under the
+greeting: where it is the weather of («Sky Resort Golf Club»); the sky
+in a word with what it feels like and the day's range («Үүлэрхэг ·
+Мэдрэгдэх 16° · Өдөртөө ↑22° ↓9°»); the wind and the chance of rain;
+and the forecast's source, «Цаг агаарын мэдээ: Open-Meteo.com», which
+leads to its site in the browser inside the app — its licence asks to
+be named wherever its forecast is shown (see «Weather»). Pressed again,
+it folds.
+
+- **Whose weather.** The course of the member's next game — or of the
+  one being played — where the app knows that course's place
+  (`COURSE_GEO` in `packages/core/src/weather.js`: five courses today);
+  the club's own course otherwise, for a member with no game ahead and
+  for a game at a course typed by hand.
+- **Now, on the forecast's own clock**: the hour it is where the
+  forecast's hours are written — the answer says what that clock is
+  ahead of UTC by; Ulaanbaatar's eight hours where it does not. Which
+  hour of a forecast is read and how, what a sky is called and the wind
+  in metres a second are V1's rules, shared
+  (`packages/core/src/weather.js`); the request is the one a game's
+  page makes (`src/data/weather.ts`).
+- **When it is asked for.** Once the games have been read — before
+  that the next game is not known, and a member who plays elsewhere
+  next would be shown the club's weather for a moment, with a request
+  made for nothing; while the home is in front; and again when the
+  hour turns. What a phone holds of a forecast is fresh for an hour, so
+  most askings are answered by the phone itself, and when the service
+  does not answer a forecast up to six hours old is used. A forecast
+  is shown for the place it is of and no other: while the forecast of
+  a new place is on its way there is no weather, and an answer that
+  comes after its place was left is dropped.
+- **No weather rather than a wrong one.** With no forecast, an hour the
+  forecast does not reach, or one it has no temperature for, the home
+  shows no weather and says nothing of it: the date stands alone in
+  its line. What a forecast lacks for the hour is left out — the wind,
+  what it feels like, the day's range, the chance of rain.
+- **The greeting stands where it stood.** The date's row is as tall as
+  a finger needs (44 points) and takes the room of the one line of
+  words the date is: what it is taller by reaches into the room over it
+  and under it (`rowReach`). The greeting's block is as tall with the
+  weather folded as with none.
+- **The date gives way to the weather.** The weather keeps its size at
+  the row's end, 12 points from the date at the least. Where the two do
+  not fit side by side — a phone under some 300 points wide with the
+  date in Mongolian, or one set to very large text — the date stays on
+  its one line and a phone draws its letters as much smaller as it
+  takes (`adjustsFontSizeToFit`); it is told to give way
+  (`flexShrink`), which React Native does not do unasked. A browser
+  gives way unasked and cannot draw the letters smaller: there the
+  line's end is cut.
+- **What is sent** to the forecast's service is a course's place — its
+  latitude and longitude — and nothing of the member: no name, no
+  number, and not where the phone is (the home asks the phone for no
+  location).
+- A temperature has no plus sign («18°», «-12°»), as on a game's page.
+- Aloud: a button, «Цаг агаар: 18°, Үүлэрхэг, Салхи 4 м/с», open or
+  shut; the source is a link.
+
+**The three ways out** stand under the sponsor's strip — under the
+banner where there is no strip — and over the main card: «Тоглолт
+үүсгэх», «Хоолны цэс», «Дасгалжуулагч», from side to side, a third of
+the phone each with 8 points between, each a link with its sign over
+its name.
+
+- «Тоглолт үүсгэх» opens the wizard (05, `/new-game`), as the bottom
+  bar's «+» does, and «Хоолны цэс» the restaurant's menu (14, `/menu`):
+  from both, «back» leads to the home.
+- «Дасгалжуулагч» opens the coaches' page (16) in the «Бусад» tab, over
+  the hub: «back» leads to the hub, as from the hub's own row.
+- A name of several words that is too long for its third goes on to a
+  second line at a space, and the three stay one height (76 points at
+  the least). A name of one word is never broken in two: it stays on
+  its line, and a phone draws its letters smaller where it would not
+  fit (`adjustsFontSizeToFit` — «Дасгалжуулагч» needs it under some 310
+  points of width). No floor is set for that: React Native 0.88 takes
+  `minimumFontScale` in and reads it in no layout code on either
+  platform, so the letters stop only at its own 4 points. The names
+  grow with the text size the phone is set to, to 1.3 times and no
+  further, as the bottom bar's do: a third of a phone has no more room.
+
+**«Сүүлийн тоглолт»** is a tile before the Handicap Index®: the strokes
+on the member's card in the large figures, the course, and a line — the
+day («5-р сарын 10», with its year when that is another one), the format
+when it is not plain stroke play, the strokes to par where the app
+holds the course's card («+14»), and «12 нүх» at the end for a card that
+was not entered to its last hole. The row opens that game's card (12),
+in the «Тоглох» tab over the list — «back» leads to the games list —
+and «Бүгд» opens the games list, where every played game is.
+
+- **Which game**: the newest game that is over in which the member is
+  in a flight and has a hole on their card — in scramble and foursome
+  their team's one ball. Not a game they only made or wait for a place
+  in, and not one with nothing entered. With no such game there is no
+  tile.
+- **For as long as it is the last**, whatever its age.
+- **Gross, and to par.** No net and no place among the players: the
+  app works out no handicap of its own (see «Handicaps»). It is the
+  score the games list shows on a played game's row.
+
+**What is read.** The forecast, by the game page's own request, for the
+weather's place. The games the home already listens to. And **the news
+by its last keys**: the home asks for the newest eight pieces
+(`onLatestNews`, `MOST_ASKED`) — the six the banner shows and two more,
+for a record among them that is no news (one with no title, which
+neither of the admin's pages will store). Until this step it read
+every piece the club keeps, with the picture stored in each, as V1's
+home does. A piece's key begins with the moment it was made — V1's
+admin page and the console's both write it so — and the database hands
+over the last so many by key with no index added to its rules. The hub
+reads every piece, as before, while it is looked at.
+
+- **A piece stands by its key.** One whose date was written over by
+  hand to be the newest is among the home's eight only if its key is
+  among the newest eight; the hub lists it by its date, as before.
+- **A key the pages did not make** — a whole number, or a word that
+  sorts before «n_…» — counts as older than every piece they made. No
+  page writes such a key.
+- **A read the rules refuse gives none**, as before, and that read is
+  over: the home asks once for as long as it is there. Under the
+  repository's rules the news and the sponsor's record are readable by
+  everyone, so this does not arise.
+
+### Where they part from V1's home
+
+1. **The weather is at the greeting's side**, folded to a sign, the
+   temperature and the wind, with the rest behind a press. V1 has a
+   strip of its own under the greeting: the sky in a word, the
+   temperature, the day's range, and the chance of rain when it is over
+   20 in a hundred — no wind, and nothing of what it feels like.
+2. **It names its place**, and for a course typed by hand it is the
+   club's weather. V1's strip names no place, and shows the weather of
+   Ulaanbaatar's centre for such a course.
+3. **Of the game being played too.** V1 takes the next game that has
+   not begun.
+4. **The chance of rain is said whenever the forecast gives one.**
+5. **The forecast's source is named**, with a link. V1's strip names
+   none.
+6. **Asked for again when the hour turns**, while the home is open. V1
+   asks when its home is drawn.
+7. **Three ways out.** V1's home has no such row.
+8. **The last game stays for as long as it is the last.** V1 shows it
+   for the seven days a played game stays in its history.
+9. **Gross and to par only.** V1 adds the net that counts («Нет +6»),
+   the two nines of Competition 9/9, and the member's place among the
+   players of a stroke game.
+10. **The last game opens its card**, and has «Бүгд». V1's opens the
+    game's page, at its board.
+11. **The last game stands after the games to come**, before the
+    handicap. V1 has it right under the next game.
+12. **The newest eight pieces of news are read.** V1's home reads
+    every piece.
+
+Kept as V1 has them: the weather of the member's next game's course,
+the club's with none; the hour read on Ulaanbaatar's clock; the sky's
+names and signs; no weather where there is no forecast; the last game
+as the newest played game the member is in a flight of, with a hole on
+the card; its title, «Сүүлийн тоглолт».
+
+### Where they part from the design (01)
+
+The design's home has none of the three: under its greeting stand the
+next game, an invitation, the tournament being played, the Handicap
+Index® and the games to come. They are the owner's choice of
+2026-12-17, from a picture of the home with each of them drawn on it;
+the last game had been moved off the home to the «Тоглох» tab when the
+home was first built, and is on both now.
+
+### What they were tried on (01)
+
+On stand-in games, news and forecasts, never the club's own: nothing was
+read from or written to the real database, and the weather service was
+never asked — in a browser the run itself answers the forecast's
+address. The two models have 30 tests of their own among the app's 1,237
+— where the weather is of, the hour it is now on the forecast's clock,
+every figure whole, what is left out when the forecast has it not, an
+answer whose hours or days are no list; which game is the last one
+played, whose it is, what its line says in each format and for a card
+not entered to its end. The models were changed on purpose 135 times:
+128 changes fail a test, and the 7 left make no difference, each for a
+reason written beside it (the shared rule hands whole degrees already; a
+number that is none is refused by the next test). What the home asks the
+database for — the newest eight pieces of news by their keys — was run
+against a stand-in database (11 tests; 31 changes made to it on purpose,
+each caught) and against the real database's own emulator (10 tests: of
+30 pieces kept, eight are sent to the phone; the order of keys is whole
+numbers first, then words): 16 changes made on purpose, 15 caught, and
+the one left is the same on the real database. The stand-in database was
+then held to what the emulator had handed over, scene by scene: the same
+in all 62 (and of 19 changes made to the stand-in on purpose, 18 fail
+that comparison and the one left makes no difference).
+
+In a browser, in Mongolian and in English: 67,609 checks in Mongolian
+and 67,511 in English, all met.
+
+- **The weather** (24,946 checks in Mongolian, 24,926 in English):
+  folded and opened at five widths from 320 to 768 points, by a finger
+  at its middle, its top and its foot, and by a keyboard; on a phone of
+  280 points, where the date gives way; ten kinds of forecast — with
+  nothing but the sky and the temperature, a cold one, one written on
+  UTC's clock, one that does not say its clock, no chance of rain, no
+  wind, a chance of rain in tenths, a chance of rain of nought, a wind
+  of nought, four tenths under nought — each held to the model and, in
+  Mongolian, to plain words written by hand; no forecast in seven ways
+  (the service not reached, a fault, words, an empty answer, an answer
+  that is nothing, a forecast with no temperature for the hour, one that
+  does not reach the hour): no weather, nothing moves, and nothing is
+  asked twice; an answer that comes late, and one that comes after the
+  app gave up; the member's game moved from course to course — another
+  course the app knows, one typed by hand, one abroad written with
+  blanks round it, its neighbour at the same place on the map, and the
+  game deleted — each course's forecast asked for once, by its place;
+  the game moved while a forecast is on its way, and an answer that
+  comes for a course that was left; seven other members, with greetings
+  of two and three lines; a member whose next game is at another course,
+  for whom that course's forecast alone is asked for; the games not
+  read, when none is; the hours passing, six times — the next hour read
+  from the forecast the phone holds, a new one asked for when the hour
+  turns and not before, the old one standing when the service is not
+  reached; another tab in front, for an hour; what the phone keeps of a
+  forecast — fresh, three hours old, seven, renewed, and four things
+  that are no forecast. The request is held word for word: a course's
+  place and nothing else, no cookie, no key. The source pressed opens
+  its own site, once, and is pressed on its words alone.
+- **The three ways out** (2,387 checks in each language): at five widths
+  and at 280 points, where the name of two words takes a second line
+  whole and the name of one word stays on its one; each pressed at 390
+  and at 320 — its page comes, its own way back leads where it should
+  (the coaches' page lies over the hub), nothing is written; each
+  reached by a keyboard.
+- **The last game** (4,840 checks): at three widths; its row pressed —
+  that game's card, whose way back is the games list — and «Бүгд»; a
+  Stableford game, a game with no course written, a course with a long
+  name at two widths; seven members, three of whom have no played game
+  with a card; the next year, when its day says its year; and while the
+  home is open — a stroke changed on that card from another phone, a
+  game still to come with strokes on its card, a newer game over with
+  nothing on the member's card, the same finished with two holes, and
+  the games deleted one after another.
+- **The news the home asks for** (11,696 checks): twelve pieces kept,
+  ten with the two oldest dated the newest by hand, ten with two that
+  are no news, keys that are whole numbers — the last eight by key are
+  handed over and the newest six of them shown; the hub lists every
+  piece, and stops listening when it is left; the sets changed under the
+  open home.
+- **The banner's and the strip's own scenes** (23,740 checks in
+  Mongolian, 23,662 in English: what is drawn, the presses, pictures
+  that come late, changes while the home is open, the turns, the shade)
+  were run again with the weather, the ways out and the last game on the
+  page, each held on every screen of them.
+
+That the run can fail was tried with 202 faults planted in the app's
+code one at a time — when the weather is asked for and of where, what it
+shows folded and opened, every size, colour and distance of it, the ways
+out and where they lead, the last game and what its row says, the news
+asked for, the models and the words. As it first stood (186 faults) the
+run caught 146. The 40 it let through showed what it did not try: an
+hour that passes with another tab in front; a forecast still on its way
+for the course a game was moved to, and an answer that comes for a
+course that was left; a forecast with no wind, with no chance of rain,
+with a chance in tenths, and with a wind, a chance of rain or a
+temperature of nought; a phone of 280 points; what a phone is told of
+each line of words — its lines, its fitted letters, how far it grows,
+that it gives way; how far from its words the source is pressed; a
+course with a long name, a game with no course, a format in the last
+game's line; and a game still to come, or over with an empty card, while
+the home is open. With twelve scenes and thirteen lines more, and
+sixteen faults more, the run catches 201 of the 202; the one left
+changes nothing on the page (the shared rule hands the home whole
+degrees, so rounding them again shows the same). With nothing planted it
+is met.
+
+The screens that were there before the step were set beside themselves
+as the commit before draws them: 257 screens in each language, 3,502
+checks — every word, every element with its attributes where it stands,
+and the picture — the same, but for the step's own on the 47 that show
+the home: the weather, the ways out and the last game, taken out before
+the rest is compared, after the date was held to where the commit before
+draws it. That comparison was put to the test too: each build beside
+itself is the same (47 screens, 611 checks in each language); with the
+step's own left in, every one of those homes fails (all 47); and one dot
+of a picture drawn off fails each of the 26 screens it was tried on, by
+its picture alone.
+
+What a browser cannot show, and what was held instead. The build a
+browser draws is not told three things a phone is: to draw a line's
+letters smaller where it does not fit (`adjustsFontSizeToFit`), how far
+letters may grow with the phone's text size (`maxFontSizeMultiplier`),
+and that a line of words in a row gives way only where it is told to
+(`flexShrink`; a browser lets it give way unasked). For those the run
+reads what the app hands to each line of words — the date, the place, a
+way out's name, the last game's course — and holds it; what a phone then
+draws of it is to be seen on a phone.
+
+Still to be seen on a phone, first: the weather coming a moment after
+the home, and opening under a finger; the date beside it on a narrow
+phone and with the letters made larger in the phone's settings (the
+date's letters are drawn smaller there, which no browser shows); the
+one-word name «Дасгалжуулагч» on a narrow phone; the source's link
+opening the browser inside the app; the last game's row opening its card
+and the way back from it; and what VoiceOver and TalkBack say of the
+weather, folded and opened, of a way out and of the last game's row.
 
 ## The tournaments list (03b)
 
@@ -10397,8 +10721,15 @@ than an error. Two things about the source, read on its site on 2026-12-07:
   address and the key change: `forecastUrl` in
   `packages/core/src/weather.js`.
 - **The data is CC BY 4.0** and asks for a link beside it wherever it is
-  shown. V2 has it under the hours («Цаг агаарын мэдээ: Open-Meteo.com»).
+  shown. V2 has it under the hours («Цаг агаарын мэдээ: Open-Meteo.com»)
+  on a game's page, and in the home's weather once that is opened.
   V1's home strip and game page have none; `TASKS.md` has a line for it.
+
+The home shows the weather too, since 2026-12-17 (see «The home's
+weather, ways out and last game»): a phone with the home open asks for
+its course's forecast up to once an hour, where until then a forecast
+was asked for only on a game's page. That counts toward the free
+service's calls.
 
 ## Lint
 

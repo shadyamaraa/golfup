@@ -16,6 +16,13 @@ import { pictureAddress, positionOf, webAddress, type NewsRow } from '../club/cl
  * piece is listed on the club's hub («Бусад»), whatever its age.
  */
 export const MOST_SLIDES = 6;
+/**
+ * How many pieces of news the home asks for, the newest by their keys
+ * (data/club.ts: onLatestNews): the six, and two more for a record among
+ * them that is no news — one with no title, which neither of the admin's
+ * pages will store.
+ */
+export const MOST_ASKED = MOST_SLIDES + 2;
 
 /** The news that takes the banner in turn, from the club's news newest first (club-model.ts: newsRows). */
 export function bannerSlides(rows: NewsRow[]): NewsRow[] {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { newsRows } from '../src/club/club-model.ts';
 import {
-  BANNER_LOWEST, BANNER_TALLEST, MOST_SLIDES, STRIP_SHAPE,
+  BANNER_LOWEST, BANNER_TALLEST, MOST_ASKED, MOST_SLIDES, STRIP_SHAPE,
   bannerHeight, bannerSlides, coverBox, fromMiddle, joined, nextSlide, ratioOf, sponsorStrip, stripHeight,
 } from '../src/home/banner-model.ts';
 
@@ -16,6 +16,15 @@ test('the banner takes the newest pieces of news, in their order, and no more th
   const slides = bannerSlides(newsRows(news, SITE));
   assert.equal(MOST_SLIDES, 6);
   assert.deepEqual(slides.map(s => s.id), ['n_9', 'n_8', 'n_7', 'n_6', 'n_5', 'n_4']);
+});
+
+test('the home asks for the six the banner shows and two more: a record or two among the newest that is no news leaves the banner its six', () => {
+  assert.equal(MOST_ASKED, 8);
+  // The newest eight by their keys, as the database hands them over; two of them are no news.
+  const asked = Array.from({ length: MOST_ASKED }, (_, i) => ({ id: `n_${i + 1}`, title: `Мэдээ ${i + 1}`, createdAt: 100 + i }));
+  const odd = asked.map((n, i) => (i === 7 ? { id: n.id, createdAt: n.createdAt } : i === 4 ? { ...n, title: '   ' } : n));
+  assert.deepEqual(bannerSlides(newsRows(asked, SITE)).map(s => s.id), ['n_8', 'n_7', 'n_6', 'n_5', 'n_4', 'n_3']);
+  assert.deepEqual(bannerSlides(newsRows(odd, SITE)).map(s => s.id), ['n_7', 'n_6', 'n_4', 'n_3', 'n_2', 'n_1']);
 });
 
 test('the banner: fewer pieces than the most are all taken, and none makes none', () => {

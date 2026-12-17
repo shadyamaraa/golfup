@@ -1,22 +1,34 @@
-// What the club hub reads of its own: the news (news/, a handful of items
-// an admin writes). The member's food order on the hub is read with the
-// other orders (data/orders.ts). The home reads the news too, for its
+// What the club hub reads of its own: the news (news/, the items an admin
+// writes). The member's food order on the hub is read with the other orders
+// (data/orders.ts). The home reads the newest of the news too, for its
 // banner, and the sponsor's banner (sponsor, one record an admin writes).
-import { onValue, ref } from 'firebase/database';
+import { limitToLast, onValue, orderByKey, query, ref } from 'firebase/database';
 import type { NewsItem } from '../club/club-model';
 import { db } from './firebase';
 
-/** The club's news, live. */
+/** The news as it is kept, each piece with the key it is kept under. */
+const itemsOf = (kept: unknown) => Object.entries((kept as Record<string, object> | null) || {}).map(([id, v]) => ({ ...(v as object), id }) as NewsItem);
+
+/** The club's news, every piece of it, live. */
 export function onNews(cb: (items: NewsItem[]) => void) {
   return onValue(
     ref(db, 'news'),
-    (snap) => {
-      const data = (snap.val() as Record<string, object> | null) || {};
-      cb(Object.entries(data).map(([id, v]) => ({ ...(v as object), id }) as NewsItem));
-    },
+    snap => cb(itemsOf(snap.val())),
     // Not readable just now: the hub shows what it has (nothing, at first).
     () => cb([]),
   );
+}
+
+/**
+ * The newest `count` pieces of the club's news, live — for the home's
+ * banner, which shows a few and need not be sent every piece the club
+ * keeps, with the picture stored in each. The newest are the last by their
+ * keys: a piece's key begins with the moment it was made (V1's admin page
+ * and the console's both write it so), and the database hands over the last
+ * so many by key with no index to add. Not readable just now: none.
+ */
+export function onLatestNews(count: number, cb: (items: NewsItem[]) => void) {
+  return onValue(query(ref(db, 'news'), orderByKey(), limitToLast(count)), snap => cb(itemsOf(snap.val())), () => cb([]));
 }
 
 /**

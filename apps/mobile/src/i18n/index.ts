@@ -65,6 +65,8 @@ const mn = {
   decline: 'Татгалзах',
   upcoming: 'Удахгүй болох',
   viewAllShort: 'Бүгд',
+  // The home's «Сүүлийн тоглолт»: V1's own words for the same block.
+  lastRound: 'Сүүлийн тоглолт',
   noGames: 'Удахгүй болох тоглолт алга. Доод цэсний «+» товчоор тоглолт үүсгэнэ.',
   // Handicap marks: the mark itself comes from i18n/marks.ts, never translated.
   hiCountedFrom: 'Сүүлийн {n} оноо · өнгөтэй нь тооцогдсон',
@@ -1286,6 +1288,7 @@ const en: Dict = {
   decline: 'Decline',
   upcoming: 'Upcoming',
   viewAllShort: 'All',
+  lastRound: 'Last round',
   noGames: 'No games coming up. Start one with the «+» button below.',
   hiCountedFrom: 'Last {n} scores · shaded ones count',
   hiCellHint: 'Score above, Score Differential™ below',
