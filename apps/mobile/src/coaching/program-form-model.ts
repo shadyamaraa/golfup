@@ -14,7 +14,7 @@ import { formMissing, programRecord, storedProgram, takesBookings } from '@ubgol
 import { MOST_SUMMARY, soundPoster } from '@ubgolf/core/program-joining';
 import type { T } from '../play/list-model.ts';
 import { drawable } from '../play/tournament-model.ts';
-import { bioLines, noteLine } from './coach-model.ts';
+import { amountFigures, bioLines, noteLine } from './coach-model.ts';
 import { levelWord, type Level } from './coaching-model.ts';
 import { peopleLine, priceRows, type PriceRow } from './program-model.ts';
 
@@ -51,9 +51,9 @@ export const PRICE_FIGURES = 9;
  * dropped from it — the field's own limit, which the phone keeps: the name,
  * the words about the program and a price's name as long as the database
  * holds them, a price twice its nine figures. A price pasted with its
- * commas, its spaces or the currency's name has to reach `withPrice` whole:
- * cut short by the phone first, it would lose its last figures and be left
- * a smaller price that looks right.
+ * commas, its spaces, its möngö or the currency's name has to reach
+ * `withPrice` whole: cut short by the phone first, it would lose its last
+ * figures and be left a smaller price that looks right.
  */
 export const TYPED_MOST = { title: MOST_TITLE, summary: MOST_SUMMARY, label: MOST_LABEL, price: PRICE_FIGURES * 2 } as const;
 
@@ -140,9 +140,13 @@ export const withLabel = (draft: Draft, at: number, text: string): Draft => (
   withRow(draft, at, { label: cut(noteLine(text), TYPED_MOST.label), price: draft.rows[at]?.price ?? '' })
 );
 
-/** The amount in row `at`, typed or pasted: its figures and nothing else, nine of them at most. */
+/**
+ * The amount in row `at`, typed or pasted: its figures in whole tögrög and
+ * nothing else — a part of a tögrög pasted with it is left out
+ * (`amountFigures`) — nine of them at most.
+ */
 export const withPrice = (draft: Draft, at: number, text: string): Draft => (
-  withRow(draft, at, { label: draft.rows[at]?.label ?? '', price: text.replace(/\D/g, '').slice(0, PRICE_FIGURES) })
+  withRow(draft, at, { label: draft.rows[at]?.label ?? '', price: amountFigures(text).slice(0, PRICE_FIGURES) })
 );
 
 // ---- The rows of prices ----

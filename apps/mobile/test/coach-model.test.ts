@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { slotId } from '@ubgolf/core/coaching';
+import { cleanProfile, slotId } from '@ubgolf/core/coaching';
+import { cleanProgram } from '@ubgolf/core/coaching-programs';
 import {
-  bioLines, coachState, dayTitle, noteLine, pricesLine, wholeMoment, type CoachRead, type CoachView, type Ctx,
+  amountFigures, bioLines, coachState, dayTitle, noteLine, pricesLine, wholeMoment, type CoachRead, type CoachView, type Ctx,
 } from '../src/coaching/coach-model.ts';
 import { setLang, t } from '../src/i18n/index.ts';
 
@@ -100,6 +101,46 @@ test('a note is sent on one line: a line\'s end, with the space around it, becom
   // Space inside a line is the member's own, and stays.
   assert.equal(noteLine('Нэг  хоёр'), 'Нэг  хоёр');
   assert.equal(noteLine(''), '');
+});
+
+test('the figures of an amount typed or pasted: whole tögrög — a part of one is left out, the marks between thousands are not', () => {
+  const each = (cases: [string, string][]) => { for (const [text, figures] of cases) assert.equal(amountFigures(text), figures, JSON.stringify(text)); };
+  // As it is typed: its figures, a nought before them too.
+  each([['450000', '450000'], ['', ''], ['0', '0'], ['080000', '080000']]);
+  // Pasted with its commas, its spaces, the currency's sign or its name.
+  each([
+    ['1,200,000₮', '1200000'], [' 1 200 000 төг', '1200000'], ['MNT 1,500,000', '1500000'], ['₮ 10,000,000 MNT', '10000000'], ["1'200'000", '1200000'],
+    ['үнэгүй', ''], ['-90000', '90000'],
+  ]);
+  // Figures are the ten of the number pad: another script's are not read as an amount (nor does V1 read them).
+  each([['٣٤٥', ''], ['１２３', ''], ['5٠٠٠', '5']]);
+  // A part of a tögrög — the one or two figures after the last dot or comma — is no part of the amount.
+  each([
+    ['50,000.00₮', '50000'], ['50000.5', '50000'], ['1,200,000.00', '1200000'], ['1 200 000,00 ₮', '1200000'], ['50.000,00', '50000'], ['1200,50', '1200'],
+    ['-90000.50', '90000'], ['480000.00 төгрөг', '480000'], ['50,000.00.', '50000'], ['.5', ''], ['0.99', '0'], ['12,5', '12'],
+    // What a field of sixteen letters leaves of «MNT 10,000,000.00»: one figure of the part.
+    ['MNT 10,000,000.0', '10000000'],
+  ]);
+  // Three figures after a dot or a comma are thousands, and a dot or a comma with no figure after it is nothing.
+  each([
+    ['1.200.000', '1200000'], ['1,234', '1234'], ['12.345', '12345'], ['50.000', '50000'], ['1,00,000', '100000'], ['5000.', '5000'], ['5000,', '5000'],
+    ['50,000.-', '50000'],
+  ]);
+  // Only what ends the amount is a part of a tögrög: a dot that figures follow further on is not.
+  each([['1.50 2000', '1502000'], ['12.5.2026', '1252026']]);
+  // Nothing is put in that was not typed: what is kept is the figures typed, in their order, some of them left out.
+  for (const text of ['50,000.00₮', '1,999.99', '99.9', '9,99', '0.5', '1.200.000', '-90000.50', '12,5', '٣٤٥', '１２３']) {
+    let from = 0;
+    for (const figure of amountFigures(text)) {
+      from = text.indexOf(figure, from) + 1;
+      assert.ok(from > 0, `${JSON.stringify(text)} → ${amountFigures(text)}`);
+    }
+  }
+  // V1 keeps the same of an amount written with its möngö, a coach's own price and a program's alike.
+  for (const text of ['50,000.00₮', '1,200,000.00', '480000.00', '50000.4', '₮ 90,000.00', '90,000₮', ' 9 0 0 0 0 ']) {
+    assert.equal(Number(amountFigures(text)), cleanProfile({ price60: text }).price60, text);
+    assert.equal(Number(amountFigures(text)), cleanProgram({ title: 'x', options: [{ label: 'a', price: text }] }).options[0].price, text);
+  }
 });
 
 test('the prices a coach names, or that the price is to be asked', () => {

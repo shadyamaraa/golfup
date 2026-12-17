@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   PRICE_FIGURES, TYPED_MOST, isChanged, openForm, readWords, withChange, wordsOf, wordsTrouble, type Words, type WordsForm, type WordsWhy,
 } from '../src/coaching/own-words-model.ts';
+import { cleanProfile } from '@ubgolf/core/coaching';
 import { setLang, t } from '../src/i18n/index.ts';
 
 const NOW = new Date(2026, 4, 15, 13, 30).getTime();
@@ -45,7 +46,13 @@ test('a field typed into: a price keeps its figures, the place its one line, and
   // A price: figures only, however it is typed or pasted, and eight of them at most.
   assert.equal(withChange(FORM, { price60: '90,000₮' }).price60, '90000');
   assert.equal(withChange(FORM, { price60: ' 9 0 0 0 0 ' }).price60, '90000');
-  assert.equal(withChange(FORM, { price60: '-90000.50' }).price60, '9000050');
+  assert.equal(withChange(FORM, { price60: '-90000' }).price60, '90000');
+  // A part of a tögrög pasted with the amount is left out: eighty thousand, as V1 keeps it, and not eight million.
+  assert.equal(withChange(FORM, { price60: '80,000.00₮' }).price60, '80000');
+  assert.equal(withChange(FORM, { price60: '-90000.50' }).price60, '90000');
+  assert.equal(withChange(FORM, { price30: '50 000,00 ₮' }).price30, '50000');
+  assert.equal(withChange(FORM, { price30: '1.500.000' }).price30, '1500000', 'dots between the thousands are no part of the amount');
+  for (const pasted of ['80,000.00₮', '1,500,000.00', '50000.00']) assert.equal(Number(withChange(FORM, { price60: pasted }).price60), cleanProfile({ price60: pasted }).price60, pasted);
   assert.equal(withChange(FORM, { price30: 'үнэгүй' }).price30, '');
   assert.equal(withChange(FORM, { price30: '123456789012' }).price30, '12345678');
   assert.equal(withChange(FORM, { price30: '' }).price30, '');
@@ -66,6 +73,10 @@ test('a field typed into: a price keeps its figures, the place its one line, and
   assert.equal(withChange(FORM, { price60: 'MNT 1,500,000' }).price60, '1500000');
   assert.equal(withChange(FORM, { price60: '₮ 10,000,000 MNT' }).price60, '10000000');
   assert.ok('₮ 10,000,000 MNT'.length <= TYPED_MOST.price, 'the largest price, written out with its commas and the currency twice, fits its field');
+  // With its möngö too — and where the currency's name before it leaves the last figure of the möngö no room, the price is still whole.
+  assert.equal(withChange(FORM, { price60: '₮ 10,000,000.00' }).price60, '10000000');
+  assert.ok('₮ 10,000,000.00'.length <= TYPED_MOST.price);
+  assert.equal(withChange(FORM, { price60: 'MNT 10,000,000.00'.slice(0, TYPED_MOST.price) }).price60, '10000000');
 });
 
 test('what a save would keep, and whether that is anything other than what is kept', () => {

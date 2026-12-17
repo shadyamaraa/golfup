@@ -113,7 +113,7 @@ test('a level is one of the four and the people on a fee from one to ten; anythi
   assert.equal(PEOPLE_MAX, 10);
 });
 
-test('a price\'s name stays on one line; its amount keeps its figures, nine of them at most', () => {
+test('a price\'s name stays on one line; its amount keeps its figures in whole tögrög, nine of them at most', () => {
   const three = { ...NEW, rows: rowsOf(3) };
   assert.deepEqual(withLabel(three, 1, '5 хичээл').rows, [three.rows[0], { label: '5 хичээл', price: '2000' }, three.rows[2]]);
   assert.equal(withLabel(three, 0, 'Туршилтын\nхичээл').rows[0].label, 'Туршилтын хичээл');
@@ -123,6 +123,15 @@ test('a price\'s name stays on one line; its amount keeps its figures, nine of t
   assert.equal(withPrice(three, 0, '1,200,000₮').rows[0].price, '1200000');
   assert.equal(withPrice(three, 0, ' 1 200 000 төг').rows[0].price, '1200000');
   assert.equal(withPrice(three, 0, '1.200.000').rows[0].price, '1200000', 'dots between the thousands are no part of the amount');
+  // A part of a tögrög pasted with the amount is left out: fifty thousand, as V1 keeps it, and not five million.
+  assert.equal(withPrice(three, 0, '50,000.00₮').rows[0].price, '50000');
+  assert.equal(withPrice(three, 0, '1 200 000,00 ₮').rows[0].price, '1200000');
+  assert.equal(withPrice(three, 0, '1200.5').rows[0].price, '1200');
+  assert.equal(withPrice(three, 0, '100,000,000.00 MNT').rows[0].price, '100000000');
+  assert.ok('100,000,000.00 MNT'.length <= TYPED_MOST.price, 'the largest price, pasted with its möngö and the currency\'s name, fits its field');
+  for (const pasted of ['50,000.00₮', '1,200,000.00', '480000.00']) {
+    assert.equal(Number(withPrice(three, 0, pasted).rows[0].price), cleanProgram({ title: 'x', options: [{ label: 'a', price: pasted }] }).options[0].price, pasted);
+  }
   assert.equal(withPrice(three, 0, 'үнэгүй').rows[0].price, '');
   assert.equal(withPrice(three, 0, '').rows[0].price, '');
   assert.equal(withPrice(three, 0, '1234567890123').rows[0].price, '123456789');

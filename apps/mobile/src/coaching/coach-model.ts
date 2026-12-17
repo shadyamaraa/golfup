@@ -49,6 +49,17 @@ export const wholeMoment = (ms: number, now: number, lang: Lang) => dayAndHour(m
  */
 export const noteLine = (text: string) => text.replace(/\s*[\r\n]+\s*/g, ' ');
 
+/**
+ * The figures of an amount of money as it is typed or pasted — whole
+ * tögrög, as a price is kept. A part of a tögrög, the one or two figures
+ * after the last dot or comma («50,000.00»), is left out before the commas,
+ * the spaces and the currency's name are: fifty thousand pasted with its
+ * möngö is fifty thousand, as V1 keeps it, and not five million. Three
+ * figures after a dot or a comma are thousands («1.200.000»). Nothing is
+ * ever put in that was not typed.
+ */
+export const amountFigures = (text: string) => text.replace(/[.,]\d{1,2}(?=\D*$)/, '').replace(/\D/g, '');
+
 /** «30 мин 50,000₮ · 60 мин 80,000₮», or that the price is to be asked. */
 export const pricesLine = (prices: { minutes: number; price: number }[], t: T) => prices.map(p => `${p.minutes} ${t('coMin')} ${money(p.price)}`).join(' · ') || t('coPriceAsk');
 

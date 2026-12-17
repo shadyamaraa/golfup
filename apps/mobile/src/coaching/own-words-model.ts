@@ -10,7 +10,7 @@ import { cleanProfile } from '@ubgolf/core/coaching';
 import { MOST_BIO } from '@ubgolf/core/lesson-booking';
 import { MOST_PLACE } from '@ubgolf/core/member-coaching';
 import type { T } from '../play/list-model.ts';
-import { noteLine } from './coach-model.ts';
+import { amountFigures, noteLine } from './coach-model.ts';
 
 /** What a coach says of themselves as their record keeps it: a price is 0 where none is set. */
 export type Words = { bio: string; place: string; price30: number; price60: number };
@@ -26,9 +26,9 @@ export const PRICE_FIGURES = 8;
  * dropped from it — the field's own limit, which the phone keeps: the
  * coach's own words and the place as long as the database holds them, a
  * price twice its eight figures. A price pasted with its commas, its
- * spaces or the currency's name has to reach `withChange` whole: cut short
- * by the phone first, it would lose its last figures and be left a smaller
- * price that looks right.
+ * spaces, its möngö or the currency's name has to reach `withChange` whole:
+ * cut short by the phone first, it would lose its last figures and be left
+ * a smaller price that looks right.
  */
 export const TYPED_MOST = { bio: MOST_BIO, place: MOST_PLACE, price: PRICE_FIGURES * 2 } as const;
 
@@ -51,9 +51,10 @@ export const openForm = (base: Words): WordsForm => ({
 
 /**
  * A field typed into, or pasted into: the place stays on one line — a
- * line's end becomes a space — and a price keeps its figures and nothing
- * else, eight of them at most. The words and the place are held to the
- * most their fields let in, a letter never cut in two.
+ * line's end becomes a space — and a price keeps its figures in whole
+ * tögrög and nothing else (a part of a tögrög pasted with it is left out:
+ * `amountFigures`), eight of them at most. The words and the place are
+ * held to the most their fields let in, a letter never cut in two.
  */
 export function withChange(form: WordsForm, part: Partial<WordsForm>): WordsForm {
   const next = { ...form, ...part };
@@ -65,7 +66,7 @@ export function withChange(form: WordsForm, part: Partial<WordsForm>): WordsForm
     }
     return out;
   };
-  const figures = (text: string) => text.replace(/\D/g, '').slice(0, PRICE_FIGURES);
+  const figures = (text: string) => amountFigures(text).slice(0, PRICE_FIGURES);
   return {
     bio: cut(next.bio, TYPED_MOST.bio), place: cut(noteLine(next.place), TYPED_MOST.place),
     price60: figures(next.price60), price30: figures(next.price30),
