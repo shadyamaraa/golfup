@@ -1426,6 +1426,59 @@
         on the smallest phone, and what VoiceOver and TalkBack say of a
         row. What to look at first is listed at the end of the README's
         section.
+- [ ] V2, the home's banners — for the owner to decide (2026-12-17;
+      see `apps/mobile/README.md`, «The home's banners»). By the
+      owner's word of 2026-12-17 the home has a large banner at its
+      top, a thin sponsor's banner and the news: the club's news in a
+      banner under the greeting, and the sponsor's strip under it —
+      what the console's «Мэдээ» page keeps. Nothing is written. The
+      choices below are the builder's, for a yes or a no:
+      - **The news is the banner.** The newest six pieces with a
+        title, each over the whole width, 16 to 9 (219 points tall on
+        a phone 390 wide); several take it in turn every five
+        seconds, as on V1's home. Six, or every piece as in V1? Five
+        seconds?
+      - **The home has no list of news**; every piece is on the hub's
+        «Мэдээ». The design draws a list on the home, with «Бүгд».
+        Wanted on the home too?
+      - **A title on three lines at most**, then «…»; the hub shows
+        two. Enough?
+      - **The sponsor's strip is as tall as its picture makes it**, to
+        the design's 358 by 100 at most (109 points on a phone 390
+        wide): a banner of 4 to 1 is 98 points tall, one of 8 to 1 is
+        49. A fixed height instead?
+      - **The strip is on the home only.** V1 shows the sponsor's
+        banner under the header of every page. On other pages of the
+        app too?
+      - **The banner first, the strip under it.** The other way
+        round — the strip right under the greeting — is a line to
+        change.
+      - **No «Presented by» line** and no box round the sponsor's
+        banner, which the design draws: the strip is the admin's own
+        picture. Wanted?
+      - **An uploaded picture is drawn on the hub's «Мэдээ» now** — a
+        row showed the club's mark in its place — and a title is
+        taken to its 200th letter (the console stores none longer).
+      - **A tournament's sponsors turn every 3.5 seconds on an iPhone
+        now**; they missed every second turn (read in the phone's own
+        code, not yet seen on a phone).
+      - **The home reads every piece of news the club keeps**, as
+        V1's home and the hub do, with the pictures stored in them,
+        and shows six. Where many pieces are kept, reading only the
+        newest by their keys spares a phone's data: to be done with
+        the next step on the home.
+      - **What else the home should hold** — the weather, quick
+        buttons («Тоглолт үүсгэх», «Хоолны цэс», «Дасгалжуулагч»), the
+        last game with its score — was asked on 2026-12-17, with a
+        picture of each, and the owner chose all three the same day:
+        the next step.
+      - On a real phone, still to try: the banner turning by itself
+        and under a finger, on an iPhone above all; a picture uploaded
+        on the console, and one dragged off its middle there; the
+        sponsor's strip coming under the banner; «Reduce Motion» on;
+        and what VoiceOver and TalkBack say of a piece and of the
+        strip. What to look at first is listed at the end of the
+        README's section.
 - [ ] V2, the members' list — for the owner to decide (2026-12-10; see
       `apps/mobile/README.md`, «The members' list»). One screen under
       the «Клуб» tab, which the hub's «Гишүүд» row opens, with a panel

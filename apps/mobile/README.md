@@ -21,7 +21,7 @@ No developer account is needed to run it in Expo Go or a simulator.
 |---|---|
 | `src/app/` | Routes only (Expo Router): `sign-in`, `welcome` (the screen a phone shows once, after the sign-in and before the tabs), the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), `join-program/[coach]/[id]` (the step that asks to join a program), `open-times` (the step a coach opens times with), and `new-program` and `edit-program/[id]` (the form a coach makes a program with, and the same form opened on a program of their own). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and over it their notices, their own page (`profile`) and the form for their own details (`settings`). And so is «Бусад» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`), a program's (`coaching/p/[coach]/[id]`), a coach's own desk (`coaching/desk`) and the form for their own words (`coaching/words`), the members' list (`members`) and the ranking (`ranking`) |
 | `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»), and so is a game (`game-read.ts`, with tests; see «How a game is read»), and the member's notices (`notifications.ts`; see «How the notices are read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; what a coach reads of their own besides — the bookings of their times, the requests to move a lesson that wait on them, and who asked to join each of their programs — is in `coaching.ts` too, what a coach changes on their own desk — times opened, a time taken back, a lesson cancelled, a request to move one granted or turned down, their own words saved, a program made or changed with its poster, a program shown, hidden or removed, and a request to join one taken off — is `desk-changes.ts`, and what a phone keeps of the day its coach opened last `coach-form.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, the numbers of the members a coach's own desk names, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again and the one that has it look a number up, is in `ghin.ts`, and the member's own record read afresh in `members.ts`; what the form for a member's own details reads and sends — both halves of their record, everybody's public record at a save that changes a username, the one write of the changed places, and the server setting the member's password — is `settings.ts`; and the member the session holds is read, kept as the phone's identity changes and read again when a screen asks by `session-watch.ts`, apart from React and from Firebase, with tests, which `session.ts` and `use-session.tsx` hand to the screens; and the phone's own mark that the welcome was shown is read and kept by `welcome.ts` |
-| `src/home/` | The home screen's rules, as plain functions with tests; the tournaments it shows as rows (`home-tournaments.ts`, with tests) and their bands (`home-tournaments-view.tsx`) |
+| `src/home/` | The home screen's rules, as plain functions with tests; the tournaments it shows as rows (`home-tournaments.ts`, with tests) and their bands (`home-tournaments-view.tsx`); what its news banner and its sponsor's strip show (`banner-model.ts`, with tests) and the two themselves (`home-banner.tsx`) |
 | `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); the results as a picture to share — what stands on it (`results-picture-model.ts`, with tests), the picture itself (`results-picture.tsx`), the phone making an image of it and handing it to the share sheet, with a browser's twin that makes none (`results-picture-run.ts`, `results-picture-run.web.ts`), and the panel that shows it (`use-picture.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets, and the six other formats' reading of the strokes under the rows with what its two presses write and a flight's teams of one ball (`format-model.ts`, with tests) and the tile and sheet that draw it (`format-panels.tsx`); a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`); and the hole's map in a frame inside the app, for all three — the row that opens it (`hole-map.tsx`), the frame (`hole-map-frame.tsx`), the map's page on a phone and in a browser (`hole-map-page.tsx`, `hole-map-page.web.tsx`), and the frame's rules (`hole-map-model.ts`, with tests) |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
@@ -94,10 +94,12 @@ a tournament is read»).
   the member stays signed in. As in V1, the «SMS илгээх» button goes the
   moment the server has the SMS, and a code that has run out says not to
   send it — every SMS to the short code is charged to the member.
-- 01 · Нүүр: greeting, next game (or «Оноо руу» while it is played),
-  invitations, the tournaments being played, near or just over (the
-  design's «ШУУД» block: see «The home's tournaments» below), upcoming
-  games, Handicap Index® with the last 20 scores.
+- 01 · Нүүр: greeting, the club's news in a banner from side to side
+  and the sponsor's strip under it (see «The home's banners» below),
+  next game (or «Оноо руу» while it is played), invitations, the
+  tournaments being played, near or just over (the design's «ШУУД»
+  block: see «The home's tournaments» below), upcoming games, Handicap
+  Index® with the last 20 scores.
 - 02 · Мэдэгдэл (`/account/notices`, the first row of Account): the
   invitations still waiting for an answer, then everything the member was
   told, a day at a time, one row a game; what is unread, «Бүгдийг уншсан»,
@@ -710,6 +712,249 @@ on this one: 1,488 pairs of pictures, of which 1,352 are the same, 84 differ
 by what differs from run to run (the bar's band, a few pixels), and 52 are
 the home with its new block. The pages' own words, reads and writes: 740
 cases, 709 the same, 29 the home's new block, 2 a run's own moment.
+
+## The home's banners (01)
+
+Under the greeting, since 2026-12-17: the club's news in a banner from
+side to side — V1's home carousel, as large as the phone is wide — and
+under it the sponsor's strip, V1's banner. Both are what an admin keeps
+on the console's «Мэдээ» page (`news/` and `sponsor`). Nothing here
+writes: a piece of news, or the sponsor's banner, that has an address
+leads to it, in the browser inside the app.
+
+| File | What it is |
+|---|---|
+| `src/home/banner-model.ts` | What the two banners show, worked out from the data alone: which news takes the banner (`bannerSlides`), how tall the banner is (`bannerHeight`), whose turn is next (`nextSlide`), a title as the banner draws it (`joined`), where a picture stands in a box that is not its own shape (`coverBox`), the sponsor's record read soundly (`sponsorStrip`) and how tall the strip is (`stripHeight`). With tests. |
+| `src/home/home-banner.tsx` | `NewsBanner` and `SponsorStrip`. |
+| `src/club/club-model.ts` | `newsRows`, which the hub's «Мэдээ» goes by too: it now reads an uploaded picture (`pictureAddress`) and the part of a picture the admin chose (`positionOf`), and takes no more than 200 letters of a title. With tests. |
+| `src/data/club.ts` | `onNews`, and `onSponsor` for the sponsor's record. |
+| `src/app/(tabs)/index.tsx` | The home: it listens for both and lays them under the greeting. |
+
+**The news banner** begins right under the greeting — the two are one
+block, with no gap of the page's ground between them — and is 16 to 9 of
+the phone's width, never lower than 160 points nor taller than 280: 219
+on a phone 390 wide, 180 on one of 320, 280 on a tablet. It is that tall
+with a picture or without, and before the news has been read, so nothing
+under it moves as the news comes.
+
+- **A piece of news** fills the banner: its picture, the tag «МЭДЭЭ» at
+  the top left, and its title at the foot, in the large letters, on three
+  lines at most. The picture covers the piece, and where it does not fit,
+  the part the admin chose by dragging it shows (`posX`, `posY`, as a web
+  page's «object-position» — what V1's home and the console's preview go
+  by). A piece with no picture, or one whose picture will not draw,
+  stands on a panel a shade lighter than the greeting's.
+- **The title stands on a shade**, where there is a picture: clear at
+  its top, and from 56 points down ink at 0.76 — on it white letters
+  stand over seven to one against any picture, a white one too, and the
+  picture still shows through. The shade is under the title alone, not
+  over the whole picture.
+- **A number and its ending stay on one line.** «23-нд», «5-р», «18-р»:
+  left alone, a line may end at the hyphen and the next begin with the
+  ending. A word joiner, which draws nothing, is set after such a
+  hyphen; what a screen reader is told is the title as written.
+- **The newest six** take the banner. One piece is the banner. Two or
+  more take it in turn: swiped by hand, and moving on by themselves
+  every five seconds, as on V1's home — but not while a finger is on
+  them nor for five seconds after, not with another tab in front, and
+  not at all when the phone asks for the screen to keep still («Reduce
+  Motion», or a screen reader: `src/ui/use-still.ts`). Under the title a
+  dot for each piece, the one in view whole and wider.
+- **With no news** the banner says what V1's home says then, «UB Golf
+  клубт тавтай морилно уу». Until the news has been read it is the
+  greeting's own colour, empty.
+- **A piece with an address** is a link, called «Мэдээ: » and its title,
+  and opens the address as the hub's row does (`webAddress`: `http` and
+  `https` as they stand, a path against V1's site, anything else — no
+  link). A piece without one is not pressed.
+- **Every piece of news**, whatever its age, is on the hub («Бусад»,
+  «Мэдээ»); the home has no list of its own.
+
+**The sponsor's strip** stands 8 points under the banner, from side to
+side: the picture whole, in its own shape at the phone's width, as V1
+shows it — so a flat banner makes a thin strip (one of 4 to 1 is 98
+points tall on a phone 390 wide, one of 8 to 1 is 49). A picture taller
+than the design's banner (358 by 100: 109 points at 390) is cut to that,
+from the top and the bottom, the part the admin chose showing. With an
+address it is a link called «Ивээн тэтгэгч»; without, a picture of that
+name. There is no strip where no banner is kept, where the record names
+no picture, and where the picture is not one a phone may draw or will
+not draw: a banner is its picture.
+
+Until the strip's picture has been read the strip takes no room: the
+picture is read unseen, off the page's flow, and the same piece of the
+screen then becomes the strip — the picture is asked for once, and what
+stands under the strip moves once, when it comes, and never again. (The
+picture's shape is what a phone says of it as it hands it over; a
+browser says nothing, and the picture is asked for its size.)
+
+**What is read.** `news/` and `sponsor`, listened to for as long as the
+home is there, in front or not: a few records that change seldom, and
+what a phone has read stays read. (The hub asks for the news itself
+while it is looked at.) The news is read whole, as V1's home and the
+hub read it — every piece the club keeps, with the pictures stored in
+them, of which the banner shows six; reading only the newest, by their
+keys, is left for the step that next changes the home. Each is read
+soundly:
+
+- a picture's address is a web address, read as a link's is, or an
+  uploaded picture as the admin pages store one — the picture itself
+  written out as a «data:» address — of the four kinds they store (JPEG,
+  PNG, WebP, GIF) and no longer than 4,000,000 letters; any other
+  «data:» address is dropped. **The hub's rows draw an uploaded picture
+  now too**: until this step they showed the club's mark in its place;
+- a position is a number from 0 to 100, and the middle for anything
+  else;
+- a title is taken to its 200th letter — the console stores none longer
+  — and never to half of a sign that is written in two;
+- the sponsor's record goes by what the record itself says: a list, a
+  word or a number there is no banner.
+
+**The sponsors of a tournament turn as they should on an iPhone.** An
+iPhone ends every move of a track it was asked to make — the card's own
+turn too — by saying its glide came to rest, and the card counted that
+as a finger lifted and passed its next turn: every second turn was
+missed, 7 seconds between two plaques instead of 3.5. The news banner,
+written after it, had the same fault before it was sent. Where a glide
+comes to rest is looked at now, and is nobody's finger
+(`src/play/tournament-under.tsx`).
+
+A window made wider or narrower, or news taken away while a later piece
+is in view: the piece in view stays the piece in view — the last, where
+there are now fewer — and the track is put there by the app, for an
+iPhone's does not move by itself when what it holds grows shorter, and
+would show nothing.
+
+### Where the banners part from V1's home
+
+1. **From side to side, and 16 to 9.** V1's card stands inside the
+   page's margins and is as tall as its title makes it, 150 at least.
+2. **The newest six.** V1's carousel has every piece.
+3. **A title on three lines at most**, cut with «…». V1's runs as long
+   as it is written.
+4. **The shade under the title alone.** V1 darkens the whole picture.
+5. **The dots are not pressed**; the banner is swiped. V1's are buttons.
+6. **Still when the phone asks for stillness.** V1's moves on.
+7. **A number and its ending are kept together.**
+8. **The sponsor's strip is on the home only**, from side to side, and
+   109 points at its tallest on a phone 390 wide. V1 shows its banner
+   under the header of every page, with rounded corners inside the
+   page's margins, 140 at its tallest.
+9. **A piece of news with no title is left out**, as on the hub.
+10. **A title is taken to its 200th letter.** V1 shows whatever is kept.
+
+Kept as V1 has them: a turn every five seconds; the banner stopped
+under a finger; the part of a picture the admin chose; the welcome line
+with no news; the sponsor's banner whole in its own shape; no banner
+where none is kept.
+
+### Where the banners part from the design (01)
+
+The design draws, under the greeting's cards, a line «Presented by», a
+block «Ивээн тэтгэгч» 358 by 100 and a «Мэдээ» list with «Бүгд». By the
+owner's word of 2026-12-17 the home has a large banner at its top
+instead — as V1's home, and as the GHIN app's — with a thin sponsor's
+banner and the news in it:
+
+- **The news is the banner**, not a list; the list is the hub's.
+- **No «Presented by» line**, and no box drawn round the sponsor's
+  banner: the strip is the admin's own picture.
+- **The strip is as tall as its picture makes it**, to the design's 358
+  by 100 at most; the design draws every banner that tall.
+
+### What the banners were tried on (01)
+
+On stand-in news and banners, never the club's own: nothing was read
+from or written to the real database. The model has 25 tests of its
+own among the app's 1,206 — which news takes the banner, the heights at
+every width, a title's joiners, a picture's place for every shape and
+position, the sponsor's record in every state it can be kept in — and
+the reading of a picture's address, a position and a title seven more. The
+two models were changed on purpose 155 times: 143 changes fail a test,
+and the 12 left make no difference (they were set beside the models
+over a grid of values: nothing differs). What the home asks the
+database for was run against a stand-in database: 6 tests, and 18
+changes to it made on purpose, each caught.
+
+In a browser, in Mongolian and in English: 14,472 checks in each
+language, and 76 more on the turns, all met.
+
+- **What is drawn** (8,556 checks): thirteen sets of news and banner
+  on 25 screens from 320 to 768 points wide — four pieces with every
+  kind of picture, one piece, no news, news not read yet, nine pieces,
+  pictures flatter and taller than the banner set to their ends, titles
+  of four lines and of one long word, titles longer than 200 letters,
+  pictures that will not draw, records that are no records, a white
+  picture; and the sponsor's banner flat, thin, square, with no
+  address, with a picture no phone may draw, as a bare word, as a
+  record that names no picture, and none. Every piece moved to in turn.
+  Held to the model, asked apart from the app, and to plain numbers
+  written by hand: where the banner, each piece, its tag, its title, its
+  shade, its picture and the dots stand, to the point; the letters; what
+  each is called aloud and whether it is a link; the strip's height and
+  its picture's place; what stands under them; that nothing is wider
+  than the phone; that the news and the sponsor's record are each asked
+  for once.
+- **The presses** (125 checks): every piece and the strip pressed, each
+  address opened once, nothing opened where there is none, an address
+  kept as a path of the club's own site opened on that site, nothing
+  written.
+- **Pictures that come late** (1,654 checks): pictures kept as web
+  addresses, held back, handed over one at a time, and refused — the
+  strip takes no room until its picture is read, a picture that is set
+  off its middle is unseen until it can be placed, each picture that
+  comes is asked for once, and one that will not come leaves no strip
+  and no shade. And a phone's own way: the picture handed the sizes a
+  phone says of it, as a phone hands them.
+- **While the home is open** (4,119 checks): the news and the sponsor's
+  record changed under it fifteen times — one piece, several, one and
+  then fewer while a later piece is in view, more, none, news again;
+  another banner, a tall one, none, one that leads nowhere, one no
+  phone may draw, a record that is no record — each listened to once
+  all the while; the hub and the games looked at and left; the window
+  made wider and narrower with the third piece in view.
+- **The turns** (76 checks, Mongolian, on a build in which a browser is
+  let to slide what a phone slides): a turn every five seconds, to the
+  next piece and after the last the first; told its glide came to rest
+  after every turn, as an iPhone tells it, it still turns every five
+  seconds — and so do a tournament's sponsors every 3.5; a finger on the
+  track, lifted, dragged, taken away by the phone; a phone that asks for
+  stillness; one piece, none; another tab in front; a wider window; the
+  news changed; fewer pieces with a later one in view; and the dot that
+  is lit, half way between two pieces and pulled past either end, with
+  the turn that follows from there.
+- **The shade, by its pixels** (18 checks): on a white picture, white
+  letters stand over seven to one against every point of the title's
+  ground and no more than 8.2 — the picture shows through — and every
+  dot over three to one.
+
+That the run can fail was tried with 163 faults planted in the app's
+code one at a time — when the banner turns, what it shows, a piece, a
+picture's place, the shade, the strip, how each is set, the home's own
+wiring, the models and the words. As it first stood the run caught 161.
+The two it let through showed what it did not try — the turn that
+follows a track pulled past its last piece, and a press of an address
+kept as a path of the club's own site — and with those two tried it
+catches all 163; with nothing planted it is met.
+
+The screens that were there before the step were set beside themselves
+as the commit before draws them: 243 screens in each language, 3,500
+checks — every word, every element with its attributes where it stands,
+and the picture — the same, but for the step's own: the banner and the strip on
+the 33 that show the home, and on 8 of the hub's an uploaded picture
+drawn or a title cut at its 200th letter. That comparison was put to
+the test too: each build beside itself is the same (54 screens, 756
+checks in each language); with the step's own left in, all 41 of those
+screens fail; and one dot of a picture drawn off fails each of the 17
+screens it was tried on, by its picture alone.
+
+Still to be seen on a phone, first: the banner turning by itself and
+under a finger, on an iPhone above all (the turn is the part a browser
+shows least of); a picture uploaded on the console, and one set off its
+middle; the title's three lines and the shade on a real picture; the
+sponsor's strip coming under the banner once its picture is read; the
+letters made larger in the phone's settings; «Reduce Motion» on; and
+what VoiceOver and TalkBack say of a piece and of the strip.
 
 ## The tournaments list (03b)
 
@@ -4536,7 +4781,9 @@ From the top:
 - **«Мэдээ»**: the club's news (`news/`), newest first — a picture, a title
   on two lines at most, and the «leaves the app» arrow on a piece that has a
   link, which opens in the in-app browser. With no news it shows V1's own
-  line for that, «UB Golf клубт тавтай морилно уу».
+  line for that, «UB Golf клубт тавтай морилно уу». The newest of the same
+  news is the home's banner (see «The home's banners»); every piece,
+  whatever its age, is listed here.
 - **«Тун удахгүй»**: the four services V1's page lists the same way. They
   are named and cannot be pressed.
 
@@ -4556,8 +4803,13 @@ An address an admin typed for a piece of news is opened only if it is a web
 address (`webAddress`): `http` and `https` as they stand; one with no scheme
 is read against V1's site, the way V1's own page reads it («#/tournament/…»
 is that page of V1); `javascript:`, `data:`, `tel:` and the like are
-dropped, and such a piece of news has no link. A picture that does not load
-leaves the club's mark in its box.
+dropped, and such a piece of news has no link. A picture's address is read
+the same way, or is a picture uploaded on the admin page, which is kept
+written out as a «data:» address of a picture (`pictureAddress`; see «The
+home's banners», «What is read»): since the home's banners were built a
+row draws an uploaded picture, where it showed the club's mark before. A
+title is taken to its 200th letter. A picture that does not load leaves
+the club's mark in its box.
 
 Where it parts from the design (13):
 

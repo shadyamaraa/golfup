@@ -67,7 +67,9 @@ export function Sponsors({ list, width, live }: { list: Sponsor[]; width: number
       <Text style={s.caption}>{t('tnSponsors')}</Text>
       <ScrollView
         ref={track} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={32}
-        onScroll={see} onMomentumScrollEnd={(e) => { see(e); lift(); }}
+        // Where a glide comes to rest is looked at, and is nobody's finger: an iPhone ends the card's own
+        // move the same way, and a finger counted there would make the card miss its next turn.
+        onScroll={see} onMomentumScrollEnd={see}
         onTouchStart={hold} onTouchEnd={lift} onTouchCancel={lift} onScrollBeginDrag={hold} onScrollEndDrag={lift}
       >
         {list.map(sponsor => <View key={sponsor.key} style={{ width: page }}><Plaque sponsor={sponsor} /></View>)}

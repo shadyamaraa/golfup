@@ -1,5 +1,48 @@
 # CHANGELOG_AI.md
 
+## 2026-12-17 (V2 app: the home's banners)
+
+- **`apps/mobile`: the home has the club's news in a banner and the
+  sponsor's strip** — the owner's word of 2026-12-17: a large banner at
+  the top, as V1's home and the GHIN app have, a thin sponsor's banner,
+  and the news. Under the greeting, one block with it: the newest six
+  pieces of news with a title, each over the whole width of the phone,
+  16 to 9 — its picture, the tag «МЭДЭЭ», its title on three lines at
+  most, on a shade that keeps white letters readable on any picture.
+  Several take the banner in turn every five seconds, as on V1's home,
+  and are swiped by hand; they keep still under a finger, with another
+  tab in front, and on a phone that asks for stillness. Under it the
+  sponsor's banner from side to side, in its own shape, to the design's
+  358 by 100 at most. A piece of news, or the banner, that has an
+  address opens it in the browser inside the app. Until this step the
+  home showed neither.
+- **What is read**: `news/` and `sponsor` — what the console's «Мэдээ»
+  page keeps — by the home, for as long as it is there
+  (`src/data/club.ts`: `onNews`, and the new `onSponsor`). Nothing is
+  written.
+- **New in the app**: `src/home/banner-model.ts` (what the two show,
+  apart from any screen, with 25 tests) and `src/home/home-banner.tsx`
+  (`NewsBanner`, `SponsorStrip`); one new word, `sponsorLabel`. No new
+  package.
+- **`newsRows` reads more** (`src/club/club-model.ts`), for the hub's
+  «Мэдээ» too: a picture uploaded on the admin page — kept as a
+  «data:» address of a JPEG, PNG, WebP or GIF — is a picture now, so
+  **the hub's rows draw an uploaded picture** where they showed the
+  club's mark; the part of a picture the admin chose (`posX`, `posY`)
+  is read; and a title is taken to its 200th letter.
+- **A fault on an iPhone, found and fixed: a tournament's sponsors
+  missed every second turn** (`src/play/tournament-under.tsx`). An
+  iPhone ends every move of a track it was asked to make by saying its
+  glide came to rest, and the card took that for a finger lifted: 7
+  seconds between two plaques instead of 3.5. Where a glide comes to
+  rest is only looked at now. (Read in React Native's own iPhone code;
+  not yet seen on a phone.)
+- Where the banner parts from V1's home and from the design, and what
+  it was tried on, is in `apps/mobile/README.md`, «The home's banners».
+- Nothing of V1 or the console changes — no file of `src/`,
+  `functions/`, `apps/admin`, `packages/core` or `database.rules.json`.
+- For the owner: `TASKS.md`, «V2, the home's banners».
+
 ## 2026-12-17 (V2 app: the formats' rulebooks)
 
 - **`apps/mobile`: «Форматын дүрэм» is in the app.** On a tournament's

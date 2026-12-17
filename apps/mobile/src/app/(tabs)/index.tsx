@@ -1,19 +1,26 @@
 // 01 · Нүүр — the member's home. Blocks, in order (screen decisions):
-// navy greeting; the main card (next game, or «Оноо руу» while it is being
-// played); invitations waiting for an answer; the tournaments being played,
-// near or just over (the design's «ШУУД» block, V1's strip); the next games; the
-// Handicap Index® with the scores it is worked out from — GHIN®'s, for a
-// member who has a GHIN® number: the app works out no handicap of its own.
-// Moved off the home to other tabs: notifications (Account), eagles and
+// navy greeting; the club's news in a banner from side to side (V1's home
+// carousel) and the sponsor's strip under it (V1's banner) — the owner's
+// word of 2026-12-17; the main card (next game, or «Оноо руу» while it is
+// being played); invitations waiting for an answer; the tournaments being
+// played, near or just over (the design's «ШУУД» block, V1's strip); the next
+// games; the Handicap Index® with the scores it is worked out from — GHIN®'s,
+// for a member who has a GHIN® number: the app works out no handicap of its
+// own. Moved off the home to other tabs: notifications (Account), eagles and
 // birdies and the ranking (Club), the last round (Play).
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { newsRows, type NewsItem } from '../../club/club-model';
+import { onNews, onSponsor } from '../../data/club';
 import { onGames, type Game } from '../../data/games';
 import { loadGhinFor } from '../../data/ghin';
 import { watchTournaments, type Tournament } from '../../data/tournaments';
 import { useSession } from '../../data/use-session';
+import { V1_URL } from '../../data/web';
+import { sponsorStrip } from '../../home/banner-model';
+import { NewsBanner, SponsorStrip } from '../../home/home-banner';
 import { homeTournaments } from '../../home/home-tournaments';
 import { HomeTournaments } from '../../home/home-tournaments-view';
 import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, scoreTarget, seesHandicapIndex, upcoming } from '../../home/home-model';
@@ -46,6 +53,17 @@ export default function Home() {
   useEffect(() => (focused ? watchTournaments(setTournaments) : undefined), [focused]);
 
   useEffect(() => onGames(setGames), []);
+  // The club's news and the sponsor's banner, for as long as the home is
+  // there, in front or not: both change seldom and are a few records, and
+  // what is read stays read — the club's hub asks for the same news when it
+  // is looked at, and is answered with what the phone already holds.
+  const { width } = useWindowDimensions();
+  const [news, setNews] = useState<NewsItem[] | null>(null);
+  const [sponsor, setSponsor] = useState<unknown>(null);
+  useEffect(() => onNews(setNews), []);
+  useEffect(() => onSponsor(setSponsor), []);
+  const banner = useMemo(() => (news ? newsRows(news, V1_URL) : null), [news]);
+  const strip = useMemo(() => sponsorStrip(sponsor, V1_URL), [sponsor]);
   // GHIN® is read only for a member who is shown it (the trial switch, a
   // GHIN® number). What was read is kept with whose it is — the member and
   // the number they have now — so it is never shown for anyone else.
@@ -96,10 +114,15 @@ export default function Home() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: color.ground }} contentContainerStyle={{ gap: 8, paddingBottom: 24 + UNDER_BAR }}>
-      <View style={[s.header, { paddingTop: top + 16 }]}>
-        <Text style={s.date}>{dayLabel(localDay(new Date(now)), new Date(now), words, lang)}</Text>
-        <Text style={s.hello} accessibilityRole="header">{`${t(greetingKey(new Date(now)))}, ${firstName}`}</Text>
+      {/* The greeting and the news are one block: no gap of the page's ground between them. */}
+      <View>
+        <View style={[s.header, { paddingTop: top + 16 }]}>
+          <Text style={s.date}>{dayLabel(localDay(new Date(now)), new Date(now), words, lang)}</Text>
+          <Text style={s.hello} accessibilityRole="header">{`${t(greetingKey(new Date(now)))}, ${firstName}`}</Text>
+        </View>
+        <NewsBanner rows={banner} width={width} live={focused} />
       </View>
+      {strip && <SponsorStrip strip={strip} width={width} />}
 
       {card ? (
         <Tile title={card.live ? t('liveNow') : t('nextGame')}>

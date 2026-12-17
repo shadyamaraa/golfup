@@ -747,6 +747,26 @@ Everything is in `docs/course-map.md`.
   the page of a game played two a side (`apps/mobile/README.md`, «The
   format's rulebook»). Nothing is read from or written to the database
   for it.
+- The home's banners go, in V2, by `apps/mobile/src/home/banner-model.ts`
+  (with `newsRows` of `src/club/club-model.ts`, which the hub's «Мэдээ»
+  goes by too): which news takes the banner — the newest six with a
+  title — how tall the banner is (16 to 9 of the phone's width, 160 to
+  280 points), whose turn is next, where a picture stands in a box that
+  is not its own shape (the part the admin chose: `posX`, `posY`, as a
+  web page's «object-position»), and the sponsor's record read soundly,
+  with the strip's height (the picture's own shape, to 358 by 100 at
+  most). The screen's part is `src/home/home-banner.tsx`. They show
+  what the console's «Мэдээ» page keeps — `news/` and `sponsor` — by
+  the owner's word of 2026-12-17: a large banner at the top of the
+  home, a thin sponsor's banner, and the news. A picture is a web
+  address, or an upload kept as a «data:» address of a JPEG, PNG, WebP
+  or GIF; any other «data:» address is dropped. Nothing is written.
+  **A track the app moves by itself must not take the end of a glide
+  for a finger**: an iPhone ends the app's own move that way too — the
+  fault that made a tournament's sponsors miss every second turn — and
+  an iPhone's track does not move back by itself when what it holds
+  grows shorter, so the app puts it there (`apps/mobile/README.md`,
+  «The home's banners»).
 - The club's members as a list shows them go, in V2, by
   `packages/core/src/member-list.js`: who is listed, the circles the list
   is cut by and how many members each holds, a member's own circles by

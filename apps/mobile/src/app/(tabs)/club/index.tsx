@@ -100,7 +100,7 @@ export default function Club() {
           <View>
             {/* Until the news is read the tile holds its place with an empty row; with none, V1's own welcome line. */}
             {rows === null ? <View style={s.newsRow} />
-              : rows.length === 0 ? <NewsLine row={{ id: 'welcome', title: t('newsWelcomeTitle'), image: null, link: null }} />
+              : rows.length === 0 ? <NewsLine row={{ id: 'welcome', title: t('newsWelcomeTitle'), image: null, link: null, posX: 50, posY: 50 }} />
                 : rows.map(row => <NewsLine key={row.id} row={row} />)}
           </View>
         </Tile>
