@@ -71,6 +71,7 @@ export function StatsPage() {
             <Stat n={stats.active30} words={t('statsActive30')} />
             <Stat n={stats.booked} words={t('statsBooked')} />
           </section>
+          <div className="wide-cols">
           {stats.places.length ? (
             <section className="card">
               <h2>{t('statsPlaces')}</h2>
@@ -106,6 +107,7 @@ export function StatsPage() {
             )}
             {stats.deleted ? <p className="muted pad">{t('statsDeleted', { n: stats.deleted })}</p> : null}
           </section>
+          </div>
         </>
       )}
     </>

@@ -22,6 +22,8 @@ Second part, at the owner's word. Lists: a column head orders its list when pres
 
 Third part: the home page lists every page of the member's role as tiles under the menu's groups (`pages/home.tsx`), in place of two bulleted lists of links; main merged in (step 51 of the app).
 
+Fourth part, the owner's choice by card («Desktop zagvaryg güitseekh»): cards stand beside each other where the page has room (`.wide-cols`; `.lead` gives a list the larger share): on «Цаг захиалга» the day's games and the club's free tee times, on «Хуваарь» the games and the tournaments, on «Статистик» the places and the players, on «Чансаа» a chosen file and the present ranking. With a panel open or a narrow window they stand one under the other as before. On «Цаг захиалга» the day's buttons and «Өөр өдөр» share a line (`.daybar`). Markup wrappers only in `tee-times.tsx`, `schedule.tsx`, `stats.tsx`, `ranking.tsx`.
+
 ### Verification
 `npm run build` and `npm test` in `apps/admin` (224 pass, 5 new in `test/list.test.ts`). The second part in a browser on the same emulator: search and sort on «Мэдээ», Tab kept inside the window, Escape closing it with the keyboard back on «Мэдээ нэмэх», the four windows, the phone. Every page pictured before and after at 1440px on a local database emulator with made-up data; side panels of «Мэдээ», «Гишүүд, эрх», «Цаг захиалга», «Меню»; «Мэдээ» at 1100px and on an emulated phone.
 

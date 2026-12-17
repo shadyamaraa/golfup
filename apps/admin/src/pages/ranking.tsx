@@ -185,7 +185,7 @@ export function RankingPage() {
       </div>
       {failed ? <p className="error" role="alert">{t('rkReadFailed')}</p> : null}
       {!read || !ranking ? (failed ? null : <p className="muted" role="status">{t(slow ? 'slowRead' : 'loading')}</p>) : (
-        <>
+        <div className="wide-cols">
           {picked ? (
             <UploadCard headId={panelId} picked={picked} folded={folded} locked={locked} saving={saving} said={said} onSave={save} onChoose={choose} onClose={close} />
           ) : null}
@@ -215,7 +215,7 @@ export function RankingPage() {
               </>
             )}
           </section>
-        </>
+        </div>
       )}
     </>
   );

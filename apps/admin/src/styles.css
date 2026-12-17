@@ -377,3 +377,12 @@ a.tile .ico { flex: none; fill: none; stroke: var(--navy); stroke-width: 1.7; st
 a.tile .lbl { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 a.tile .tag { font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 a.tile.out { background: #F6F8FA; }
+/* At a desk: cards beside each other where the page has room for two, one under the other where it has not (a narrow window, a panel open beside the page); and a day's buttons on one line with the field that takes any other day. */
+.wide-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(520px, 100%), 1fr)); gap: 14px; align-items: start; }
+.wide-cols > * { min-width: 0; }
+/* A list with what goes with it: the list takes the larger share, and stands above where it would get too little to show its rows whole. */
+.wide-cols.lead { display: flex; flex-wrap: wrap; align-items: flex-start; }
+.wide-cols.lead > * { flex: 1 1 320px; }
+.wide-cols.lead > :first-child { flex: 1.8 1 620px; }
+.daybar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.daybar label.other-day { align-self: center; }
