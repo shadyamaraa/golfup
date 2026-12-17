@@ -223,7 +223,8 @@ Everything is in `docs/course-map.md`.
   asks to join it (`/join-program/[coach]/[id]`), a coach's own desk
   (`/club/coaching/desk`) with the step that opens times (`/open-times`)
   and the form for a coach's own words (`/club/coaching/words`), the
-  members' list
+  form a coach makes a program with and changes one with
+  (`/new-program`, `/edit-program/[id]`), the members' list
   (`/club/members`), the club's ranking, with a season's eagles and
   birdies and its figures on the same screen's two other tabs
   (`/club/ranking`, read only), Account, the member's notices
@@ -699,8 +700,33 @@ Everything is in `docs/course-map.md`.
   nine changes are real** — a time opened can be booked at once, and a
   cancel, an answer to a request, a program removed and a request taken
   off each send a member a notice — and the club's real coaching was
-  neither read nor written while the screens were built. The form that
-  makes a program and changes one is not in the app yet.
+  neither read nor written while the screens were built.
+- A coach's program form goes, in V2, by
+  `packages/core/src/program-form.js`: who has the form, what it opens
+  on — a program as it is kept, read as far as it can be, or an empty
+  one — what is kept of what was typed, what a step still lacks, the
+  sizes and the plainness a picture is tried at for the poster and its
+  small picture, and the save, checked at the press: V1's form
+  (`src/coaching-program-page.js`: `renderProgramWizard`, `newDraft`,
+  `shrink`, `saveDraft`), the picture it reads (`src/media.js`:
+  `readImageFile`) and the write of V1's store it calls
+  (`saveCoachProgram`), written out apart from any screen over the
+  shapes and the write both run (`coaching-programs.js`), beside
+  `program-joining.js` and `coach-desk.js`. V1's form still runs on its
+  own lines: change one, change the other —
+  `scripts/test-program-form.mjs` keeps V1's lines beside the file, and
+  fails when V1's three files no longer have them. V2 parts from V1 on
+  purpose in ten places, which the head of the file names
+  (`apps/mobile/README.md`, «A coach's program form», has them with the
+  screen's own): among them, a save is checked before it is sent,
+  against the coach's record and the program's place as they are read
+  at the press; a new program has one key, given as the form opens, so
+  that a second press never makes a second program; and a program is
+  stamped by the database's clock. **The two saves are real** — a
+  program that is shown is what every member reads from that moment —
+  and the club's real coaching was neither read nor written while the
+  form was built. With it nothing of coaching opens V1's page from the
+  app.
 - The club's members as a list shows them go, in V2, by
   `packages/core/src/member-list.js`: who is listed, the circles the list
   is cut by and how many members each holds, a member's own circles by

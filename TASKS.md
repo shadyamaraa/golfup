@@ -1027,14 +1027,13 @@
         are the second (16b, built 2026-12-10: the next entry), a
         program's page with joining and leaving the third (16c, built
         2026-12-10: the entry after it). A coach's «Миний хуваарь» is the
-        app's own since 2026-12-16 (16d: the entry after those). «Засах»
-        on a program of their own, and «Сургалт нэмэх», still open V1's
-        form in the in-app browser, where the member signs in once more
-        — until the form is built in the app (the next point).
-      - **The form a coach makes and edits a program on goes in the
-        app**, as the desk did: the owner's decision of 2026-12-16 (in
-        the app, not on the web console). It is the app's next step; not
-        built yet.
+        app's own since 2026-12-16 (16d: the entry after those), and
+        the form behind «Сургалт нэмэх» and «Засах» since 2026-12-17
+        (16d too: the entry after the desk's). Nothing of coaching
+        opens V1's page from the app any more.
+      - **The form a coach makes and edits a program on is in the
+        app**, as the desk is: the owner's decision of 2026-12-16 (in
+        the app, not on the web console), built 2026-12-17.
       - **A cancel has been made against no real lesson.** The first
         real one sends a real coach a notice: tell that coach first.
       - **The notice says the day whole** («Тэмүүлэн Бат · 5-р сарын 18 ·
@@ -1223,9 +1222,9 @@
         чадсангүй. Дахин оролдоно уу.» and, under «Засах», «Нэр,
         тайлбар, үнэ, зурагт хуудас». The others are V1's.
       - **A coach looking at their own program** is shown «Засах»,
-        which opens V1's form in the in-app browser — until the form is
-        built in the app, where the owner put it on 2026-12-16 — and
-        «Миний хуваарь», their desk in the app (16d).
+        which opens the program's form in the app (16d; V1's form in
+        the in-app browser until 2026-12-17), and «Миний хуваарь»,
+        their desk in the app (16d).
       - **«Миний бүртгүүлсэн сургалт» on coaching's first page does not
         say what was asked for**; the program's page does. In the row
         too?
@@ -1316,9 +1315,89 @@
         button, the calendar and the clocks on the step and its buttons
         held at the bottom edge, the keyboard over the form's fields,
         the question about leaving it unsaved, the phone keeping a day's
-        hours, V1's form opened from «Сургалт нэмэх» and «Засах», and
-        each of the nine changes with the member told first. What to
-        look at first is listed at the end of the README's section.
+        hours, and each of the nine changes with the member told first.
+        («Сургалт нэмэх» and «Засах» open the app's own form since
+        2026-12-17: the next entry.) What to look at first is listed at
+        the end of the README's section.
+- [ ] V2, a coach's program form — for the owner to decide (2026-12-17;
+      see `apps/mobile/README.md`, «A coach's program form»). One form
+      over the tabs, in V1's four steps — «Зурагт хуудас», «Тухай»,
+      «Үнэ», «Нийтлэх» — which «Сургалт нэмэх» and «Засах» open. **Its
+      two buttons are real**: «Нийтлэх» and «Нууцалж хадгалах» write the
+      program whole, with its poster, where the members read it. Nobody
+      is told.
+      - **The design does not draw the form.** It stands in the frame
+        of the wizard a game is made with, and holds what V1's four
+        steps hold, under V1's words. Go on from what is built, or draw
+        it first?
+      - **Neither button has been pressed against a real coach's
+        programs.** A save tells nobody, but a program that is shown is
+        what every member reads from that moment: make the first one
+        for the trial, and save it hidden.
+      - **Two packages are new** — one opens the phone's own list of
+        pictures, the other makes the poster from the picture chosen.
+        Both are in Expo Go. `npm install` in `apps/mobile` after
+        pulling.
+      - **The picture comes from the phone's pictures; the camera is
+        not offered.** V1's box for a file offers the camera too on a
+        phone. The camera as a second way?
+      - **A build of the app's own would carry two sentences for an
+        iPhone**: «Сургалтын зурагт хуудсанд зураг сонгоход ашиглана.»
+        for the pictures and «Сургалтын зурагт хуудсанд зураг авахад
+        ашиглана.» for the camera, each with its English. As the form
+        is built it asks neither: the phone's own list hands over the
+        one picture that was chosen. No leave for the microphone is
+        named, and on Android the camera's is kept out of the app. As
+        it should be?
+      - **An amount is whole tögrög.** Pasted with its möngö
+        («50,000.00₮») it is 50000, as V1 keeps it. Two things are not
+        V1's: a part of a tögrög is left out where V1 counts it to the
+        nearest whole one («1200.50» is 1200 here, 1201 there), and
+        «1.200.000» is 1200000 where V1 keeps no price. The same holds
+        from this step for a coach's own two prices on «Миний
+        танилцуулга», where «80,000.00₮» was kept as eight million. As
+        it should be?
+      - **A price with an amount and no name is not kept**, as in V1:
+        the last step does not list it. Say so on the third step too?
+      - **There is no «Болих», and a form that was left is gone.** The
+        header's arrow goes a step back and, from the first step, out;
+        leaving with something changed is asked about first. V1 keeps
+        what was typed until «Болих», a save, or its form opened for
+        another program. Enough?
+      - **Once a program is saved the form closes**, and the page it
+        was opened from — the desk, or the program's own page — says
+        «Нийтлэгдлээ» or «Хадгалагдлаа — гишүүдэд харагдахгүй» at its
+        top. V1 opens the program's page after every save. Which?
+      - **The first step waits while a poster is made.** V1 lets the
+        step be left meanwhile, and a save pressed before the picture
+        is ready is made without it. As it should be?
+      - **A poster another phone removed stays drawn in a form that
+        was open**; left alone, the program is saved with none, as it
+        stood by then. Rare. Enough for now?
+      - **«Засах» can be pressed while another change of the desk is
+        on its way.** The form opens, and a save made before that
+        change has ended is told to wait. Enough?
+      - **Words that are new**, for a look: «Зургийг бэлтгэж байна…»
+        and «Зурагт хуудсыг харуулж чадсангүй». The others are V1's,
+        and the app's own for a form («Өөрчлөлт хадгалагдаагүй байна»,
+        «Сүлжээ удаан байна. Түр хүлээнэ үү…»).
+      - **A save that is slow can be left after eight seconds**, as on
+        the desk: it is then made, or not, with nobody told on the
+        form; the desk shows the program as it then is.
+      - **Where words do not fit**: on a phone narrower than 350 points
+        «Буцах» is drawn narrower, so that «Нийтэлж байна…» beside it
+        is whole. Nothing that is a fact is cut short.
+      - On a real phone, still to try: all of it — the phone's list of
+        pictures and what it hands over (a picture an iPhone keeps as
+        HEIC, a very large one, one taken on its side), how long a
+        poster takes to make and which kind it is written as, the
+        keyboard over the fields and the number keys on an amount, the
+        buttons held at the bottom edge, the list for how many learn
+        on one fee, the question about leaving with the phone's back
+        button and the swipe, the poster over the whole phone, a save
+        with the connection off, and each of the two saves on a
+        program made for the trial. What to look at first is listed at
+        the end of the README's section.
 - [ ] V2, the members' list — for the owner to decide (2026-12-10; see
       `apps/mobile/README.md`, «The members' list»). One screen under
       the «Клуб» tab, which the hub's «Гишүүд» row opens, with a panel

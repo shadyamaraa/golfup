@@ -19,15 +19,15 @@ No developer account is needed to run it in Expo Go or a simulator.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes only (Expo Router): `sign-in`, `welcome` (the screen a phone shows once, after the sign-in and before the tabs), the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), `join-program/[coach]/[id]` (the step that asks to join a program), and `open-times` (the step a coach opens times with). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and over it their notices, their own page (`profile`) and the form for their own details (`settings`). And so is «Бусад» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`), a program's (`coaching/p/[coach]/[id]`), a coach's own desk (`coaching/desk`) and the form for their own words (`coaching/words`), the members' list (`members`) and the ranking (`ranking`) |
-| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»), and so is a game (`game-read.ts`, with tests; see «How a game is read»), and the member's notices (`notifications.ts`; see «How the notices are read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; what a coach reads of their own besides — the bookings of their times, the requests to move a lesson that wait on them, and who asked to join each of their programs — is in `coaching.ts` too, what a coach changes on their own desk — times opened, a time taken back, a lesson cancelled, a request to move one granted or turned down, their own words saved, a program shown, hidden or removed, and a request to join one taken off — is `desk-changes.ts`, and what a phone keeps of the day its coach opened last `coach-form.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, the numbers of the members a coach's own desk names, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again and the one that has it look a number up, is in `ghin.ts`, and the member's own record read afresh in `members.ts`; what the form for a member's own details reads and sends — both halves of their record, everybody's public record at a save that changes a username, the one write of the changed places, and the server setting the member's password — is `settings.ts`; and the member the session holds is read, kept as the phone's identity changes and read again when a screen asks by `session-watch.ts`, apart from React and from Firebase, with tests, which `session.ts` and `use-session.tsx` hand to the screens; and the phone's own mark that the welcome was shown is read and kept by `welcome.ts` |
+| `src/app/` | Routes only (Expo Router): `sign-in`, `welcome` (the screen a phone shows once, after the sign-in and before the tabs), the five tabs in `(tabs)/`, and, over the tabs with no bottom bar, `new-game` (the wizard), `edit-game/[id]` (the wizard opened on a game that is made, to edit it or delete it), `join/[id]` (the step before joining a booked tee time), `score/[id]` (score entry), `scorecard/[id]` (the card, when score entry opens it), `tournament-score/[id]` (a tournament's score entry), `tournament-flight/[id]` and `tournament-card/[id]` (a flight's card and a player's, when a tournament's score entry opens them), `match-score/[id]` (a match's score entry), `menu` and `checkout` (the restaurant's menu, and the step that sends an order), `book-lesson/[coach]/[slot]` and `move-lesson/[coach]/[slot]` (the step that books one of a coach's times, and the step that moves a lesson to another time), `join-program/[coach]/[id]` (the step that asks to join a program), `open-times` (the step a coach opens times with), and `new-program` and `edit-program/[id]` (the form a coach makes a program with, and the same form opened on a program of their own). «Тоглох» is a stack of its own (`(tabs)/play/`): the games list, a game's page over it, a game's scorecard (`scorecard/[id]`), a tournament's page (`tournament/[id]`), the page of one of its flights (`flight/[id]`), a card in it (`card/[id]`), the page of one of its matches (`match/[id]`) and its results (`results/[id]`). So is Account (`(tabs)/account/`): the member's screen, and over it their notices, their own page (`profile`) and the form for their own details (`settings`). And so is «Бусад» (`(tabs)/club/`): the hub, the member's food orders over it (`orders`), one order's own page (`orders/[id]`), coaching (`coaching`), a coach's own page over it (`coaching/c/[id]`), a program's (`coaching/p/[coach]/[id]`), a coach's own desk (`coaching/desk`) and the form for their own words (`coaching/words`), the members' list (`members`) and the ranking (`ranking`) |
+| `src/data/` | Everything that talks to Firebase or the functions. Screens never import `firebase/*`. A tournament is read soundly on its way in (`tournament-read.ts`, with tests; see «How a tournament is read»), and so is a game (`game-read.ts`, with tests; see «How a game is read»), and the member's notices (`notifications.ts`; see «How the notices are read»). The phone's place in the club's list of devices is `device.ts`, and its steps — apart from the database and the phone's storage — `listed-device.ts`, with tests. A match's holes are `match-scores.ts`; the restaurant's menu, its tables and the order the checkout sends are `food.ts`; the food orders as they are read — the newest of them, the last hours' and one by its key — are `orders.ts`; coaching as it is read — the coaches and one coach by themselves, their times and one time asked after alone, the member's lessons and the request to move one, the programs and one coach's own, and one program by itself with the member's request to join it, its place on their own list and its poster — is `coaching.ts`, and what a member changes there — a lesson cancelled, a request taken back, a withdrawn lesson dropped, a time booked, a lesson moved or asked to be moved, a program asked for and that request taken back — `coaching-changes.ts`; what a coach reads of their own besides — the bookings of their times, the requests to move a lesson that wait on them, and who asked to join each of their programs — is in `coaching.ts` too, what a coach changes on their own desk — times opened, a time taken back, a lesson cancelled, a request to move one granted or turned down, their own words saved, a program made or changed with its poster, a program shown, hidden or removed, and a request to join one taken off — is `desk-changes.ts`, and what a phone keeps of the day its coach opened last `coach-form.ts`; other members as far as a screen needs them — the public list, whom the member follows and the write that follows a member or stops, the numbers of the members a coach's own desk names, and one member's bank details — are `members.ts`, and the phone's clipboard, which the app writes a line to and never reads, `clipboard.ts`; the club's ranking as it is read — the moment it was uploaded, and its rows from the first on — is `ranking.ts`; and what the server keeps of the member at GHIN® — the golfer with their index, and the scoring record — with the two askings that have the server read GHIN® again and the one that has it look a number up, is in `ghin.ts`, and the member's own record read afresh in `members.ts`; what the form for a member's own details reads and sends — both halves of their record, everybody's public record at a save that changes a username, the one write of the changed places, and the server setting the member's password — is `settings.ts`; and the member the session holds is read, kept as the phone's identity changes and read again when a screen asks by `session-watch.ts`, apart from React and from Firebase, with tests, which `session.ts` and `use-session.tsx` hand to the screens; and the phone's own mark that the welcome was shown is read and kept by `welcome.ts` |
 | `src/home/` | The home screen's rules, as plain functions with tests; the tournaments it shows as rows (`home-tournaments.ts`, with tests) and their bands (`home-tournaments-view.tsx`) |
 | `src/play/` | The games list's, the tournaments list's, the game page's, the join step's and the scorecard's rules: what a row, a page, the step and a card show, worked out from the data alone, with tests; what an organiser is told about a player they add, remove or invite (`manage-model.ts`, with tests); the tournaments list's screen (`tournament-list.tsx`), which is the other half of the «Тоглох» tab; a tournament's page — what it shows (`tournament-model.ts`, with tests) and its screen (`tournament-screen.tsx`); its «Флайтууд» tab and the page of one flight — what they show (`flights-model.ts`, with tests), the tab (`flights-view.tsx`) and the page (`flight-screen.tsx`); a card in a tournament — what it shows (`player-card-model.ts`, with tests) and its screen (`player-card-screen.tsx`); a match-play tournament's Match Center, its draw and the page of one match — what they show (`match-model.ts`, with tests), the two tabs (`match-view.tsx`) and the page (`match-screen.tsx`); a tournament's results — what they show (`results-model.ts`, with tests) and their screen (`results-screen.tsx`); the results as a picture to share — what stands on it (`results-picture-model.ts`, with tests), the picture itself (`results-picture.tsx`), the phone making an image of it and handing it to the share sheet, with a browser's twin that makes none (`results-picture-run.ts`, `results-picture-run.web.ts`), and the panel that shows it (`use-picture.tsx`); what stands under a board and under the matches alike, the partners and the wish to be told (`tournament-under.tsx`); the scorecard's screen, which two routes show, and the table of a card's holes that it and a flight's page both draw, with the marks a tournament card draws too (`card-grid.tsx`); and `use-booking-money.ts`, with which a game's page keeps its tee-time booking's money fresh |
 | `src/score/` | Score entry: what the screen shows and what a tap writes (`score-model.ts`, with tests), its parts and its sheets, and the six other formats' reading of the strokes under the rows with what its two presses write and a flight's teams of one ball (`format-model.ts`, with tests) and the tile and sheet that draw it (`format-panels.tsx`); a tournament's score entry — what it shows and what a tap writes (`tournament-score-model.ts`, with tests), its screen (`tournament-score-screen.tsx`), its parts and its sheets, whether the phone is on the club's list of devices (`use-device.ts`) and for how long a place that moved says so (`use-place-moves.ts`); a match's score entry — what it shows and what a tap writes (`match-score-model.ts`, with tests), its screen (`match-score-screen.tsx`), its parts and its sheets, and the rest after a hole that came in from another phone (`use-rest.ts`); and the hole's map in a frame inside the app, for all three — the row that opens it (`hole-map.tsx`), the frame (`hole-map-frame.tsx`), the map's page on a phone and in a browser (`hole-map-page.tsx`, `hole-map-page.web.tsx`), and the frame's rules (`hole-map-model.ts`, with tests) |
 | `src/create/` | Making a game: the draft the three steps edit and what they show (`wizard-model.ts`, with tests), the steps, the pickers and their parts |
 | `src/edit/` | Editing a game and deleting it: the draft the three steps edit, which of its fields the organiser changed, what the save will change and what a delete takes with it (`edit-model.ts`, with tests), and the steps, drawn with the wizard's parts |
 | `src/club/` | The club hub's rules (`club-model.ts`, with tests): the member's food order that is on its way, and the news; the member's orders and an order's own page — what they show (`orders-model.ts`, with tests), their screens (`orders-screen.tsx`, `order-screen.tsx`) and the parts both are drawn from (`order-parts.tsx`) |
-| `src/coaching/` | Coaching's first page: what it has to read and what it shows (`coaching-model.ts`, with tests), what it reads and when (`use-coaching.ts`), its screen (`coaching-screen.tsx`) and the parts it is drawn from (`coaching-parts.tsx`); a coach's own page, the step that books a time and the step that moves a lesson — what each shows (`coach-model.ts`, `book-model.ts`, `move-model.ts`, all with tests), what the three read and when (`use-coach.ts`), their screens (`coach-screen.tsx`, `book-screen.tsx`, `move-screen.tsx`), the parts they share (`coach-parts.tsx`), and the word the booking step leaves for the first page, that a lesson was just booked (`lesson-booked.ts`); a program's own page and the step that asks to join it — what each shows (`program-model.ts`, `join-program-model.ts`, both with tests), what the two read and when (`use-program.ts`), their screens (`program-screen.tsx`, `join-program-screen.tsx`), the parts they are drawn from (`program-parts.tsx`), and the word the step leaves for the page, that a request was just made (`program-joined.ts`); and a coach's own desk, the step that opens times and the form for their own words — what each shows (`desk-model.ts`, `open-times-model.ts`, `own-words-model.ts`, all with tests), what the desk and the form read and when (`use-desk.ts`, `use-own-words.ts`), their screens (`desk-screen.tsx`, `open-times-screen.tsx`, `own-words-screen.tsx`), the parts the desk is drawn from (`desk-parts.tsx`), and the word the step leaves for the desk, what it opened (`desk-news.ts`, with a test) |
+| `src/coaching/` | Coaching's first page: what it has to read and what it shows (`coaching-model.ts`, with tests), what it reads and when (`use-coaching.ts`), its screen (`coaching-screen.tsx`) and the parts it is drawn from (`coaching-parts.tsx`); a coach's own page, the step that books a time and the step that moves a lesson — what each shows (`coach-model.ts`, `book-model.ts`, `move-model.ts`, all with tests), what the three read and when (`use-coach.ts`), their screens (`coach-screen.tsx`, `book-screen.tsx`, `move-screen.tsx`), the parts they share (`coach-parts.tsx`), and the word the booking step leaves for the first page, that a lesson was just booked (`lesson-booked.ts`); a program's own page and the step that asks to join it — what each shows (`program-model.ts`, `join-program-model.ts`, both with tests), what the two read and when (`use-program.ts`), their screens (`program-screen.tsx`, `join-program-screen.tsx`), the parts they are drawn from (`program-parts.tsx`), and the word the step leaves for the page, that a request was just made (`program-joined.ts`); and a coach's own desk, the step that opens times and the form for their own words — what each shows (`desk-model.ts`, `open-times-model.ts`, `own-words-model.ts`, all with tests), what the desk and the form read and when (`use-desk.ts`, `use-own-words.ts`), their screens (`desk-screen.tsx`, `open-times-screen.tsx`, `own-words-screen.tsx`), the parts the desk is drawn from (`desk-parts.tsx`), and the word a step leaves for the page under it, what it opened or saved (`desk-news.ts`, with a test); and the form a coach makes a program with and changes one — what it holds and shows (`program-form-model.ts`, with tests), how a picture is drawn down to a poster (`poster-draw.ts`, with tests), the choosing of one from the phone's pictures (`poster-pick.ts`), what the form reads and sends, and when (`use-program-form.ts`), its screen (`program-form-screen.tsx`) and its four steps (`program-form-parts.tsx`) |
 | `src/food/` | Ordering food: what the menu and the checkout show (`food-model.ts`, with tests), the cart the two screens share (`cart-store.ts`, with tests, and `use-cart.ts`), the screens (`menu-screen.tsx`, `checkout-screen.tsx`), their parts and their sheets |
 | `src/members/` | The members' list: what the list, its tabs, a search and a member's panel show (`members-model.ts`, with tests), what it reads and when (`use-members.ts`), its screen (`members-screen.tsx`) and the parts it is drawn from (`members-parts.tsx`) |
 | `src/ranking/` | The ranking: what its page shows (`ranking-model.ts`, with tests), what it reads and when (`use-ranking.ts`), its screen (`ranking-screen.tsx`) and the parts it is drawn from (`ranking-parts.tsx`); and a season's two tabs — what they show (`season-model.ts`, with tests), the tabs (`season-views.tsx`) and their parts (`season-parts.tsx`) |
@@ -61,7 +61,8 @@ food orders are a member's own and where each of them stands, what a
 member is shown of coaching and may change there, what a coach's own
 page shows and how a lesson is booked and moved, what a program's own
 page shows and how a member asks to join it and takes that back, what
-a coach's own desk shows and what a coach changes there, who
+a coach's own desk shows and what a coach changes there, what the form
+for a program opens on, keeps of what was typed and writes, who
 is listed among the club's members, in which circles, and how a member's
 index and bank details are shown, how the club's ranking is read and
 which of its rows is a member's own, what a season of the club's
@@ -70,14 +71,14 @@ reads it, how a year of an index is drawn, who a member is on their own
 page with the figures it counts, who a phone is signed in as, and what the
 form for a member's own details takes, changes and writes)
 comes from `packages/core` as `@ubgolf/core/<module>`. V1 runs on the same
-files, but for thirty-three the app alone uses so far: `qr.js`;
+files, but for thirty-four the app alone uses so far: `qr.js`;
 `game-create.js`, `game-join.js`, `game-manage.js`, `game-edit.js`,
 `booking-money.js`, `tournament-list.js`, `tournament-page.js`,
 `tournament-flights.js`, `tournament-card.js`, `tournament-match.js`,
 `tournament-results.js`, `tournament-score.js`, `match-score.js`,
 `device-access.js`, `food-order.js`, `member-orders.js`,
 `member-coaching.js`, `lesson-booking.js`, `program-joining.js`,
-`coach-desk.js`,
+`coach-desk.js`, `program-form.js`,
 `member-list.js`, `club-ranking.js`, `club-seasons.js`, `ghin-record.js`,
 `index-history.js`, `member-profile.js`, `member-session.js` and
 `member-settings.js`, which hold
@@ -275,8 +276,16 @@ a tournament is read»).
   granted or turned down, a program shown, hidden or removed, a request
   to join one taken off, and the coach's words saved — and the member
   whose lesson, request or program it was is sent a notice** — see «A
-  coach's own desk» below. Adding a program and changing one are still
-  V1's form.
+  coach's own desk» below.
+- 16d · Сургалт нэмэх, Засах (`/new-program` and `/edit-program/{id}`,
+  over the tabs): the form a coach makes a program with, and changes one
+  of their own, in four steps — the poster, chosen from the pictures on
+  the phone and made small enough to keep; the name, the level and what
+  the program says of itself; its prices, and how many learn on one fee;
+  and the program read back as the members will see it. **«Нийтлэх» and
+  «Нууцалж хадгалах» are real: either writes the program, and its poster
+  where that changes, for every member to read from then on** — see «A
+  coach's program form» below.
 - 17 · Гишүүд (`/club/members`, under the «Бусад» tab): everyone in the
   club by name, a tab for each of the viewer's circles with how many it
   holds, a search over every member, a member's Handicap Index® for a
@@ -337,14 +346,14 @@ is ordered from the restaurant's menu in it, the member's food orders
 are read in it, and so are coaching's first page, where a lesson is
 cancelled, a coach's own, from where a lesson is booked and moved, a
 program's, which a member asks to join there, a coach's own desk, with
-the step that opens times and the form for their own words, the members'
+the step that opens times, the form for their own words and the form a
+program is made and changed with, the members'
 list, the club's ranking and a season's figures, the member's own page with
 their handicap, and the form a member sets their own details on. The
 cards are printed by the app itself (in a browser, «Хэвлэх / PDF» opens
 V1's printable page). What a tournament's page, a
 flight's, a card's, a match's and the results still lead to outside the
-app, what a coach's own desk leads on to,
-a piece of the hub's news that has a link, and the admin console the
+app, a piece of the hub's news that has a link, and the admin console the
 Account screen leads an admin to, until each part is rebuilt:
 
 | On the screen | Opens in V1 |
@@ -355,8 +364,6 @@ Account screen leads an admin to, until each part is rebuilt:
 | A card in a tournament: the link a shared card carries | `#/spcard/{id}/{player}`, for whoever opens it |
 | A tournament's results: «Вебээр нээх», «Хэвлэх / PDF» in a browser only (on a phone the app prints them), and the link shared results carry — in words, or as the QR code on the shared picture | `#/tnresult/{id}`, for whoever opens it |
 | A tournament's page: a partner's plaque | the partner's own address |
-| A coach's own desk: «Сургалт нэмэх» | `#/coaching/new` |
-| A coach's own desk and a program of the coach's own: «Засах» | `#/coaching/edit/{program}` |
 | Клуб: a piece of news with a link | the link itself |
 | Мэдэгдэл: a notice that names a page under coaching's first other than a coach's desk — none that V1 or the app sends | that page |
 | Account: «Удирдлага» (admins) | `#/admin`, in the phone's own browser |
@@ -365,6 +372,11 @@ Account screen leads an admin to, until each part is rebuilt:
 own and on a program of their own — was in this table until 2026-12-16
 too, with the notices that name the desk: a coach's own desk is the
 app's now — «A coach's own desk», below.
+
+«Сургалт нэмэх» on a coach's own desk, and «Засах» there and on a program
+of the coach's own, were in this table until 2026-12-17: the form a
+program is made and changed with is the app's now — «A coach's program
+form», below.
 
 «2D» and «3D» on score entry were in this table until 2026-12-16: the hole
 on the course's map (`course.ubgolf.club`, a site of its own, not V1's)
@@ -5854,8 +5866,8 @@ coaching's first page and on a coach's page opens it. And a step over the
 whole phone, with no bottom bar: `/join-program/{coach}/{program}`, which
 «Бүртгүүлэх» on the page opens. Until this step both were V1's page and
 its dialog, opened over the app. It is the third of coaching's three
-steps for a member. A coach's own desk came after them (16d, below);
-what is still V1's is the form that makes a program and changes it.
+steps for a member. A coach's own desk came after them, and after it
+the form that makes a program and changes one (16d, both below).
 
 **Two presses are real.** There is no test system behind the app.
 «Бүртгүүлэх» on the step asks to join: the request is kept for the coach
@@ -5951,9 +5963,12 @@ nothing is asked about it.
   хүртэл хүн хамт суралцана.» Then «Төлбөрийг дасгалжуулагчид шууд төлнө
   — аппаар төлөхгүй.», and **«Бүртгүүлэх»** where the member can ask.
 - **For the program's own coach**: «Энэ бол таны сургалт.», and two rows
-  — «Засах», which opens V1's form for the program in the in-app browser,
-  and «Миний хуваарь», the coach's own desk (16d). Nobody asks to join
-  their own.
+  — «Засах», which opens the form the program is changed with (16d, «A
+  coach's program form»), and «Миний хуваарь», the coach's own desk
+  (16d). Nobody asks to join their own. Back from that form with the
+  program saved, the page says at its top what the save came to
+  («Нийтлэгдлээ», or «Хадгалагдлаа — гишүүдэд харагдахгүй») until it is
+  left.
 
 The page is live while it is looked at: a program published or hidden,
 its name, words and prices changed, its coach switched on or off, and a
@@ -6266,9 +6281,9 @@ themselves, under the tab too, at `/club/coaching/words`: «Засах» under
 «Миний танилцуулга» on the desk opens it. And a step over the whole
 phone, with no bottom bar: `/open-times`, which «Цаг нээх» on the desk
 opens. Until this step the three were one page of V1's, opened over the
-app. What is still V1's is the form that makes a program and changes
-one: «Сургалт нэмэх» and «Засах» on the desk, and «Засах» on a program's
-page, open it over the app.
+app. The form that makes a program and changes one — «Сургалт нэмэх» and
+«Засах» on the desk, and «Засах» on a program's page — was V1's for one
+step more, and is the app's since: «A coach's program form», below.
 
 **Nine changes are real.** There is no test system behind the app. «Цаг
 нээх» on the step opens times, and each can be booked by any member from
@@ -6383,11 +6398,12 @@ number that cannot be read is none, and its row stands without.
   moment asked for said whole («5-р сарын 19 · Мягмар 14:00»), what they
   wrote with it, «Зөвшөөрөх» and «Татгалзах». With no time to come:
   «Нээсэн цаг алга. Дээрээс цагаа нээнэ үү.»
-- **«Миний сургалтууд»**: «Сургалт нэмэх», which opens V1's form in the
-  in-app browser; then each program — its small picture, its title,
-  «Нийтлэгдсэн» or «Нуусан» and how many asked to join it («3 хүн
-  бүртгүүлсэн»), a row that opens the program's own page (16c) — with
-  «Засах» (V1's form), «Нуух» or «Нийтлэх», and «Устгах» under it; and
+- **«Миний сургалтууд»**: «Сургалт нэмэх», which opens the form a
+  program is made with («A coach's program form», below); then each
+  program — its small picture, its title, «Нийтлэгдсэн» or «Нуусан» and
+  how many asked to join it («3 хүн бүртгүүлсэн»), a row that opens the
+  program's own page (16c) — with «Засах» (the same form, opened on the
+  program), «Нуух» or «Нийтлэх», and «Устгах» under it; and
   under those everybody who asked to join: their whole name, the price
   they asked for and the day they asked («10 хичээл · 1,200,000₮ · 5-р
   сарын 14»), what they wrote, their number, and the ✕ that takes the
@@ -6402,8 +6418,11 @@ number that cannot be read is none, and its row stands without.
 The desk is live while it is looked at: a time booked by a member, a
 lesson cancelled or moved by one, a request made or taken back, a member
 asking to join a program or leaving it, and a program added or changed
-on V1's form, each show by themselves; and a time leaves the desk the
-minute it begins. A member who is switched off as a coach while they
+on another phone or on V1's form, each show by themselves; and a time
+leaves the desk the minute it begins. Back from the form with a program
+saved, the desk says so at its top («Нийтлэгдлээ», or «Хадгалагдлаа —
+гишүүдэд харагдахгүй»), as it says what «Цаг нээх» opened. A member who
+is switched off as a coach while they
 look is told that they are not registered as one. A desk that cannot be
 read says so («Дасгалжуулагчийн мэдээлэл уншигдсангүй. Холболтоо шалгаад
 дахин оролдоно уу.») with «Дахин оролдох»; a read that takes long says
@@ -6417,8 +6436,7 @@ back («Цагийг хаах: Маргааш · Бямба, 10:00»); a lesson 
 day, the hour, who, how long and what they wrote — and its request as
 another; a program as its title, whether the members see it and how many
 asked; and the ✕ of a request by whose it is («Бүртгэлээс хасах:
-Тэмүүлэн Бат»). «Сургалт нэмэх» and a program's «Засах» say that they
-open in the browser («Хөтөч дээр нээгдэнэ»). A button whose change is on
+Тэмүүлэн Бат»). A button whose change is on
 its way says so («Цуцалж байна…»), and what a change came to is read out
 when it is said.
 
@@ -6578,8 +6596,8 @@ opened («12 цаг нээгдлээ. 3 нь өнгөрсөн эсвэл дав�
 coach's own words, several lines of them, to six hundred letters;
 **«Хаана заадаг»**, one line to a hundred and twenty («Жишээ нь: MT
 Bogd, driving range»); **«60 мин (₮)»** and **«30 мин (₮)»** side by
-side, what a lesson of each length costs, in figures and nothing else,
-eight of them at most; and «Үнэ нь шинээр нээх цагт хамаарна. Нээсэн
+side, what a lesson of each length costs, in whole tögrög — figures and
+nothing else, eight of them at most; and «Үнэ нь шинээр нээх цагт хамаарна. Нээсэн
 цагийн үнэ өөрчлөгдөхгүй.» **«Хадгалах»** is in the header, as on the
 form for a member's own details (20), whose pieces these are, and can be
 pressed only while a save would change something.
@@ -6600,7 +6618,14 @@ pressed only while a save would change something.
   letters and keeps the figures of them, eight at most: "MNT 1,500,000"
   is 1500000. (A field's own limit cuts a paste before the app sees it:
   with a limit of eight the same paste was left 150, a smaller price
-  that looks like one.)
+  that looks like one.) A part of a tögrög pasted with a price — the one
+  or two figures after the last dot or comma — is left out first:
+  "80,000.00₮" is 80000, as V1 keeps it. (Until the step after this one
+  the form kept every figure, and that paste was 8000000.) Three figures
+  after a dot or a comma are thousands ("1.500.000" is 1500000). Typed
+  key by key, a dot or a comma never shows, and the figures typed after
+  it are figures. The rule is one for every amount a coach types
+  (`coach-model.ts`: `amountFigures`), a program's prices too.
 - **Leaving with something unsaved is asked about** — by the arrow, the
   phone's back button, a swipe from the edge or the tab pressed again:
   «Өөрчлөлт хадгалагдаагүй байна», «Гарвал энд хийсэн өөрчлөлт
@@ -6672,7 +6697,10 @@ And the screens' own:
 - **«Хадгалах» can be pressed only while a save would change
   something**, a price's field takes figures alone, and leaving with
   something unsaved is asked about. V1's button always saves what its
-  card holds, and its page is left without a word.
+  card holds, and its page is left without a word; and its price's field
+  takes anything, of which the figures and the dots are read at the save
+  — "1.500.000" is no price there, and a part of a tögrög is counted to
+  the nearest whole one, where the form leaves it out.
 - **The questions name what they are about**, in the app's own dialog:
   the lesson, with who booked it and when, and what the cancel does; a
   program's requests only where there are some. V1 asks in the browser's
@@ -6720,8 +6748,6 @@ Known, and left as it is for now:
   in the way of a new time**: a shape that names its hour says that one
   time is left out.
 - **The phone keeps one day's shape**, whoever is signed in on it.
-- **«Сургалт нэмэх» and «Засах» open V1's form** in the in-app browser.
-  What is made or changed there shows on the desk by itself.
 - **A desk opened by its address alone, or by a notice,** has the hub
   under it, not coaching's first page.
 
@@ -6805,7 +6831,8 @@ holding the next. The ways in and out: the row on coaching's first page
 for a coach and for nobody else, on the coach's own page and their own
 program; a notice that names the desk, one that names coaching's first
 page and one that names another page under coaching; the desk's rows that
-lead elsewhere — V1's two forms, a program's page, a call, and a call on
+lead elsewhere — V1's two forms, which they opened then, a program's
+page, a call, and a call on
 a phone with no dialler; what the desk says was done, forgotten once it
 is left; and back from each. The reads: any of the six places refused,
 any of them slow, the database's hour not heard; the members' records
@@ -6846,9 +6873,514 @@ and what it leaves of the form; the day's and the clocks' sheets under a
 thumb; a number pressed to the dialler; the back gesture and Android's
 back key on the form with something unsaved, on a question, and on the
 step while it is slow; the day's shape kept from one opening of the app
-to the next; sixty days of times scrolled; V1's two forms in the in-app
-browser and what the desk shows on the way back; and VoiceOver and
+to the next; sixty days of times scrolled; and VoiceOver and
 TalkBack on the rows, the chips and a button that waits.
+
+## A coach's program form (16d)
+
+One form at two addresses, over the whole phone with no bottom bar:
+`/new-program`, which «Сургалт нэмэх» on a coach's own desk opens, and
+`/edit-program/{program}`, which «Засах» opens — under a program on the
+desk, and on a program's own page for the coach whose it is. Until this
+step the three opened V1's form over the app. With it, nothing of
+coaching is V1's page any more.
+
+It is a wizard of four steps, in V1's order and under V1's names. The
+header says «Шинэ сургалт» or «Сургалт засах» and counts the steps («2 /
+4»); under it four segments fill, and the step is named («2-р алхам ·
+Тухай»). Along the bottom stand «Буцах», from the second step on, and
+«Үргэлжлүүлэх»; on the last step «Буцах» and «Нийтлэх», with «Нууцалж
+хадгалах» under them.
+
+1. **«Зурагт хуудас»** — «Сургалтын зурагт хуудсаа оруулна. Заавал биш —
+   зураггүй ч нийтэлж болно.», then the poster as the program would be
+   saved with it, or in its place a dashed box that says «Зурагт
+   хуудасгүй»; **«Зураг сонгох»** — «Зураг солих» where there is a
+   poster — and, where there is one, «Зургийг хасах».
+2. **«Тухай»** — **«Сургалтын нэр»**, which a program must have, one
+   line of eighty letters at most («Жишээ нь: Анхан шатны сургалт»);
+   **«Түвшин»**, one of four — «Бүх түвшин», «Анхан шат», «Дунд шат»,
+   «Ахисан шат»; and **«Тайлбар»**, several lines, a thousand letters at
+   most («Юу заах, хэнд зориулсан, хаана, хэдий хугацаанд…»).
+3. **«Үнэ»** — «Багц бүрийг нэг мөрөнд бичнэ: 10 хичээл, 1 сар,
+   туршилтын хичээл гэх мэт. Үнээ хоосон орхивол «Тохирно» гэж
+   харагдана.», then a row for each price: its name («Багц (жишээ нь: 10
+   хичээл)», forty letters at most), its amount («Үнэ ₮», in whole
+   tögrög, nine figures at most) and the ✕ that takes the row out. Under
+   the rows stand the names a press begins a row with — «+ Туршилтын
+   хичээл», «+ 3 хичээл», «+ 5 хичээл», «+ 10 хичээл», «+ 1 сар» — and
+   «+ Мөр нэмэх»; at six rows «Дээд тал нь 6 мөр.» stands in their
+   place. Then **«Нэг төлбөрөөр хэдэн хүн»**, from one to ten, chosen
+   from a list.
+4. **«Нийтлэх»** — «Гишүүдэд ингэж харагдана. Бүх зүйл зөв бол нийтэлнэ
+   үү.», and the program read back as a save would keep it and as its
+   own page (16c) would show it: the poster, the name with its level,
+   what it says of itself under «Танилцуулга», and under «Үнэ» each
+   price that would be kept — «Тохирно» where no amount is set — with
+   «Нэг төлбөрөөр 2 хүртэл хүн хамт суралцана.» where more than one
+   learn on a fee.
+
+**«Нийтлэх» and «Нууцалж хадгалах» are real.** There is no test system
+behind the app. Either writes the program whole to
+`coachPrograms/{coach}/{program}`, in the database V1 uses — its name,
+its level, its words, its prices, how many learn on one fee, whether it
+has a poster and the small picture of it, whether the members are shown
+it, the moment it was made and the moment of the save — and, where the
+poster changes, the poster to `coachPosters/{coach}/{program}`, the two
+in one write. From then on that is what every member reads of the
+program where it is shown, and what stood there before is not kept.
+Nobody is told, as in V1. Nothing is written before the press: a picture
+that was chosen stays in the form until then. The form was tried with
+the data layer replaced, and the save as it is written against a local
+emulator that holds the database's own rules and nothing real — never
+against a coach's own programs.
+
+The rules are those of V1's form (`src/coaching-program-page.js`:
+`renderProgramWizard`, `newDraft`, `shrink`, `saveDraft`;
+`src/media.js`: `readImageFile`; `src/store.js`: `saveCoachProgram`),
+written out once in `packages/core/src/program-form.js`, apart from any
+screen, over the shapes and the write V1 runs too
+(`coaching-programs.js`: `cleanProgram`, `programWrites`) and beside the
+rules of a program's page (`program-joining.js`) and of the desk
+(`coach-desk.js`). V1's form is not rewired to it.
+`scripts/test-program-form.mjs` keeps V1's own lines as they stood on
+2026-12-16 — what its form opens on, how it tries a picture, what its
+two buttons write — and holds the shared file to them; its first test
+reads V1's three files and fails when one of those lines is no longer
+there. The ten points where the shared rules are not V1's stand at the
+head of the file, and under «Where it parts from V1's form» below.
+
+What the form holds and shows is worked out in
+`src/coaching/program-form-model.ts`, with tests; how a picture is drawn
+down to a poster, in `poster-draw.ts`, with tests, by the library that
+`poster-pick.ts` hands it; what is read and sent, and when, is in
+`use-program-form.ts`; the readings are `src/data/coaching.ts`'s and the
+save `src/data/desk-changes.ts`'s (`saveProgram`).
+
+| What | Where | When |
+|---|---|---|
+| The member's own record among the coaches | `coaches/{id}` | live for as long as the form is in front. Its first answer, with the program's, opens the form; every later one tells whether the member is still a coach taking bookings, and is what a save is checked against |
+| What is kept at the program's place | `coachPrograms/{id}/{program}` | live likewise. Its first answer is what the form opens on — for a new program nothing, whatever the place holds; every later one is what a save is checked against, and never read over what was typed |
+| The program's poster | `coachPosters/{id}/{program}` | once, where the program the form opened on says it has one; waited for thirty seconds |
+| How far the database's clock is ahead of the phone's | the database client's own word | while the form is open: a save is stamped by it |
+| Whether the phone reaches the database | the database client's own word | at a press of either button; waited for three seconds |
+| The program whole and, where the poster changes, the poster | one write to `coachPrograms/{id}/{program}` and `coachPosters/{id}/{program}` | at a press of «Нийтлэх» or «Нууцалж хадгалах», once the checks under «A save» let it through |
+
+### A picture for the poster
+
+«Зураг сонгох» opens the phone's own list of pictures
+(`expo-image-picker`: `launchImageLibraryAsync`, pictures only). The
+list is the phone's and not the app's: the app is handed the one picture
+that was chosen, and asks for no leave to read the others. The camera is
+not offered.
+
+From the picture chosen, the poster and the small picture a program's
+row shows are made on the phone (`expo-image-manipulator`), by V1's
+steps: the poster with its longer side 1400 dots at most, then 1200,
+1000 and 800, each written a little plainer, until it is no longer than
+the 600,000 letters the database keeps a poster in; the small picture at
+360, 280 and 200 dots, until it is under 60,000. Each is tried as WebP
+first, which keeps what a picture lets show through, and then as JPEG; a
+phone that cannot write one of the two goes on to the other. A picture
+is never made larger than it is, and one the phone took on its side is
+set upright. In a browser, white is put under a picture written as JPEG,
+as V1 does.
+
+- **While it is made** the button says «Зургийг бэлтгэж байна…» and
+  turns, «Зургийг хасах» is not offered, and «Үргэлжлүүлэх» waits.
+- **Both pictures or neither.** Where either cannot be made the form
+  keeps the poster it had, and says why under the button: «Зураг хэт том
+  байна. Жижигрүүлээд дахин оруулна уу» where no try came out small
+  enough, «Зургийг уншиж чадсангүй. Өөр зураг сонгоно уу» where what was
+  chosen is no picture the phone can read and write — in a browser any
+  file can be chosen. The line goes at the next change to the form.
+- **The list closed with nothing chosen** changes nothing.
+- **«Зургийг хасах»** takes the poster away: a program that has one is
+  saved without it, and its poster is removed by that save; a picture
+  just chosen for a program that has none is dropped. Until the save
+  nothing changes for the members.
+- **A program's own poster is read once**, when its form opens, and
+  shown. Until it has come the program's small picture stands in its
+  place, softened; a poster that cannot be read leaves the small
+  picture, plain; and where neither will draw, a box says «Зурагт
+  хуудсыг харуулж чадсангүй». The program has its poster all the same: a
+  save leaves it as it is kept unless another is chosen or it is taken
+  away.
+- **The poster, once drawn, is a button** («Зурагт хуудас», «Томруулж
+  харах») that shows it over the whole phone, on the first step and on
+  the last.
+
+`app.json` names the picker among the plugins, for a build of the app's
+own: the words an iPhone would ask with before the pictures or the
+camera (`photosPermission`, `cameraPermission`, in both languages — the
+list as the form opens it asks neither, and the camera is not used), no
+leave for the microphone, and on Android the camera's leave kept out of
+the app (`blockedPermissions`). Expo Go reads none of that.
+`expo-image-picker` (58.0.10) and `expo-image-manipulator` (58.0.16),
+the versions Expo SDK 58 names, came with this step, and
+`expo-image-loader` with them; both are in Expo Go. `npm install` in
+`apps/mobile` again after pulling.
+
+### A step, a field, a row
+
+- **A step is not left without what the next needs**: the second without
+  a name («Сургалтын нэрээ оруулна уу»), the third without a price that
+  has a name («Дор хаяж нэг багц оруулна уу»). The line stands over the
+  buttons until the form is changed. The first step asks for nothing — a
+  program may have no poster — but waits while a poster is being made.
+- **The name and a price's name are one line**: a line's end pasted with
+  them becomes a space. Each field takes no more than the database keeps
+  of it — eighty letters, forty, and a thousand for «Тайлбар», which
+  keeps its lines — and a letter is never cut in two.
+- **An amount is figures, in whole tögrög, nine at most.** Pasted with
+  its commas, its spaces or the currency's sign it is whole
+  («1,200,000₮» is 1200000). A part of a tögrög pasted with it — the one
+  or two figures after the last dot or comma — is left out first:
+  «50,000.00₮» is 50000, as V1 keeps it, and not five million; three
+  figures after a dot or a comma are thousands («1.200.000» is 1200000).
+  Typed key by key, a dot or a comma never shows — an iPhone's keyboard
+  for the field has neither — and the figures typed after it are
+  figures. Nothing is ever put in that was not typed. The field itself
+  lets in eighteen letters, so that an amount written out with its marks
+  reaches the form whole. An empty amount is «Тохирно»; one above
+  100,000,000 is kept as that, and the last step reads it back so.
+- **A row with no name is not kept**, whatever amount it has: the last
+  step does not list it, and it does not count as the price a program
+  must have.
+- **A name pressed under the rows** fills the first row that has nothing
+  in it, or begins a new one while there is room, and the typing goes on
+  in that row's amount; «+ Мөр нэмэх» adds a row, and the typing goes on
+  in its name. The last row taken out leaves an empty one.
+- **The last step reads back what would be kept**, not what was typed:
+  the name and the words with no space around them, the prices that have
+  a name, an amount with its commas.
+
+### A save
+
+Both buttons save the program whole, as the form holds it — «Нийтлэх»
+for the members to see, «Нууцалж хадгалах» out of their sight — and
+either can be pressed on a program that is shown and on one that is
+hidden.
+
+- **The connection first**, waited for three seconds, and one change of
+  coaching at a time from a phone: with none, or with another still on
+  its way, nothing is sent.
+- **It is checked at the press**, against the coach's record and the
+  program's place as they are read then: nothing is written for a member
+  who is no longer a coach taking bookings, nor for a change to a
+  program that is no longer there.
+- **What a save keeps beside what was typed** — whether the program has
+  a poster, its small picture, the moment it was made — is taken from
+  the program as it is read at the press. A poster that is left alone is
+  left alone in the database too; a new one is written with its small
+  picture; one taken away is removed, and no small picture is kept
+  without a poster.
+- **A new program is given its key as the form opens.** A second press,
+  after one that was not let through or whose answer never came, writes
+  the same place — never a second program — and keeps the moment the
+  first was made at.
+- **The moment is the database's clock's**, as far as the phone has
+  heard it.
+- **While it is on its way** the button says «Нийтэлж байна…» — «Хадгалж
+  байна…» for a hidden save — the step is on grey and nothing in it can
+  be changed, and nothing leaves the form. After eight seconds the form
+  says that the network is slow and where to look («Сүлжээ удаан байна.
+  Түр хүлээнэ үү… Гарвал хадгалагдсан эсэхийг дараа нь «Миний
+  хуваарь»-аас шалгана уу.») and lets go: the save is made or not all
+  the same.
+- **Once it is saved the form closes**, and the page under it — the
+  desk, or the program's own page — says at its top «Нийтлэгдлээ», or
+  «Хадгалагдлаа — гишүүдэд харагдахгүй», until it is left.
+- **Why nothing was saved is said** over the buttons, and the form stays
+  as it is: no connection, a change still on its way, the program
+  removed meanwhile («Энэ сургалт аль хэдийн устгагдсан байна.»), a
+  poster that cannot be kept, or that it did not go through («Хадгалж
+  чадсангүй»).
+
+### Leaving, and what the form reads
+
+The header's arrow goes a step back, and from the first step out of the
+form; the phone's own back button does the same, and a swipe from the
+edge leaves only where the arrow would, on the first step. **Leaving
+with anything changed is asked about first**: «Өөрчлөлт хадгалагдаагүй
+байна», «Гарвал энд хийсэн өөрчлөлт хадгалагдахгүй.», «Үргэлжлүүлэн
+засах» and «Хадгалахгүй гарах». A form that was left is gone: opened
+again, it begins on the program as it is kept, or empty for a new one.
+Out of the form is back to the page it was opened from; opened by its
+address alone, to the desk.
+
+- **The form opens once**, on the first answers of the coach's record
+  and of the program's place — a program as it is kept, read as its own
+  page reads it; a new one empty, with one row for a price. What the
+  coach has typed since is never read over: a program changed on another
+  phone while its form is open does not move the form, and the save
+  writes the form over it whole.
+- **A member who is no coach taking bookings**, or stops being one while
+  the form is open, is told «Та дасгалжуулагчаар бүртгэгдээгүй байна.
+  Админд хандана уу.», whatever the form held.
+- **A program that is not there** when its form would open — removed,
+  never made, or an address that names none — «Ийм сургалт олдсонгүй».
+  One removed while its form is open leaves the form as it is, and the
+  save says that it is gone.
+- **A reading that fails** says «Дасгалжуулагчийн мэдээлэл уншигдсангүй.
+  Холболтоо шалгаад дахин оролдоно уу.» with «Дахин оролдох». Where the
+  form was open already, «Дахин оролдох» brings it back as it was typed.
+  One that takes long says «Сүлжээ удаан байна. Түр хүлээнэ үү…» in
+  place of «Ачаалж байна…».
+
+A screen reader is told the header and the step's name as headings; the
+name's field as «Сургалтын нэр, заавал бөглөнө»; the four levels as one
+choice among four; a row's two fields by its number («Багц (жишээ нь: 10
+хичээл), 2», «Үнэ ₮, 2») and its ✕ by what it takes out («Устгах: 10
+хичээл»); how many learn on one fee as a button with its number; the
+poster as a button, and the small picture that stands in for it not at
+all; and the last step's head as the name and the level in one. What
+stands in the way of a step, why a picture was not taken and why a save
+was not made are read out when they are said, and a button whose work is
+on its way says so.
+
+### Where it parts from V1's form
+
+The first ten are the shared rule's own (the head of
+`packages/core/src/program-form.js`), each with a test:
+
+- **The program a form opens on is read as far as it can be**, and
+  copied before a rule reads it, as a program's own page reads one: its
+  name, its level, its words and its prices cut to the lengths the
+  database holds them to, a price with no name left out, how many learn
+  on one fee held to one to ten. V1's form takes whatever is written.
+- **A save is checked before it is sent**, as above. V1 sends what its
+  form held when it opened, and so writes a program that was removed
+  since anew.
+- **What a save keeps of the program beside what was typed is taken as
+  the program stands at the press**; V1 takes it as it was when the form
+  opened. A small picture the database would not take again is left out,
+  so that the rest can be saved.
+- **A new program has one key**, given as the form opens. V1 makes the
+  key at the press, so a second press there makes a second program.
+- **A poster the coach took away is removed whatever the form opened
+  on**, and no small picture is kept without a poster. V1 leaves the
+  poster's place alone where its form opened on a program that had none.
+- **Words are cut between two letters**, never inside one. V1 cuts at
+  the length wherever that falls.
+- **A new picture is handed on only as the steps here make one**:
+  written as WebP or as JPEG, and no longer than a poster, or a small
+  picture, may be. Any other is told as one that was not saved, and
+  nothing is sent.
+- **A phone that cannot write one kind of picture goes on to the
+  other**, and what is drawn has to be of the kind asked for. V1's
+  browser writes a PNG in place of a kind it cannot write, and keeps it
+  where it fits.
+- **A program is stamped by the database's clock**; V1 by the phone's
+  own.
+- **When nothing was saved, why is told**, as above. V1 has one line for
+  all («Хадгалж чадсангүй»).
+
+And the screen's own:
+
+- **There is no «Болих».** V1 draws it on every step: it drops what was
+  typed with no question, and leads to the desk. Here the arrow goes a
+  step back and from the first step out, and leaving with something
+  changed is asked about.
+- **A form that was left is gone.** V1 keeps what was typed until
+  «Болих», a save, or its form opened for another program, and shows it
+  again when the same form is next opened.
+- **Who has the form is read live.** V1 looks once, as its page opens.
+- **The first step waits for the poster.** V1 lets the step be left
+  while the picture is still being made, and a save pressed before it is
+  ready is made without it.
+- **What stands in the way of a step is said over the buttons** and
+  stays until the form is changed; why a picture was not taken, under
+  its button. V1 says each for a moment over its page.
+- **Once a program is saved the form closes**, and the page it was
+  opened from says so. V1 opens the program's own page.
+- **One change of coaching at a time, the connection first, and a slow
+  save can be left**, as everywhere in the app. V1 sends at once, and
+  its buttons wait for as long as the answer does.
+- **An amount's field takes figures alone.** V1's takes anything, and
+  reads the figures and the dots of it at the save: «1.200.000» is no
+  price there, and a part of a tögrög is counted to the nearest whole
+  one («1200.50» is 1201), where the form leaves it out (1200).
+- **The picture is chosen from the phone's own list of pictures.** V1
+  opens the browser's box for a file, which on a phone offers the camera
+  too.
+- **The small picture is softened** while the poster it stands in for is
+  on its way; V1 shows it as it is.
+- **The poster can be looked at over the whole phone** from the form.
+  V1's form draws it and no more.
+- **How many learn on one fee is chosen in the app's own sheet**, and
+  the four levels are the wizard's own choices; V1 has a browser's list
+  and four chips.
+
+Kept from V1 as it is: the four steps, their order, their names and
+their words; who has the form; what is kept of what was typed — the
+lengths, a row with no name left out, six prices at most, an empty
+amount as «Тохирно», the most an amount may be; that the second step
+asks for a name and the third for a price with a name, and the first for
+nothing; the names that begin a row, which row takes one and where the
+typing goes on; that the last row taken out leaves an empty one, and
+that nothing more is offered at six; the sizes and the plainness a
+picture is tried at, the poster first and its small picture after, both
+or neither, and the two lines for a picture that was not taken; «Зургийг
+хасах»; the write itself; that either button saves the program whole,
+shown or hidden, whichever it was; and that nobody is told.
+
+Known, and left as it is for now:
+
+- **A poster another phone removed stays drawn in a form that was
+  open.** The save goes by the program as it is read at the press: left
+  alone, the program is saved with no poster, as it stood by then.
+- **Where a page stands in the form's place** — a reading failed, the
+  member is no coach, there is no such program — the arrow leaves with
+  no question, though something was typed. After a reading that failed,
+  «Дахин оролдох» brings what was typed back.
+- **A paste longer than a field lets in is cut by the phone first.** An
+  amount's field lets in eighteen letters: one pasted after more words
+  than that leave room for is left a smaller amount, which the field and
+  the last step show.
+- **Typed key by key, the figures after a dot are figures**: «5000.00»
+  typed is 500000 as it shows, where the same pasted is 5000.
+- **«Засах» can be pressed while another change of the desk is on its
+  way.** The form opens; a save made before that change has ended is
+  told to wait.
+- **What a choosing leaves in the app's temporary place on a phone** —
+  the picture chosen, and each try at writing it out — is the phone's to
+  clear.
+- **On a phone, what a picture lets show through is the phone's to fill
+  where it is written as JPEG**; white is put under it only in a
+  browser, where the library has the means. WebP, which is tried first,
+  keeps it.
+
+### Where it parts from the design (16d)
+
+The design canvas does not draw the form. It has the frame of the wizard
+a game is made with (05): the navy header with the step counted, the
+segments and the step's name under it, the steps scrolled between them
+and the buttons along the bottom edge, over the whole phone with no
+bottom bar. Its pieces are the app's own — the wizard's fields, choices
+and buttons, a program page's poster and price lines, the sheet a list
+is chosen from. On a phone narrower than 350 dots «Буцах» is drawn
+narrower, so that «Нийтэлж байна…» beside it is whole.
+
+Checked in a browser only, with stand-in data; no save was tried against
+a real database. The stand-in coach has seven programs — one that says
+everything a program can, with a tall poster and two members who asked
+to join; one that says the least; a hidden one; one with six prices and
+ten who learn on a fee; one with a wide poster; one with the longest of
+everything the database lets in, and a poster that is a strip; and one
+that holds what a program should not — and two records that are no
+program at all. What a step shows is held, line for line, against what
+the form's own model says of the same program and the same typing, asked
+outside the browser; what a save sends, against what the shared rule
+writes from the same readings at the same moment; and the poster made of
+a picture, against what V1's own source makes of the same file in the
+same page. Eight parts, 3,646 checks in each language, all met: what the
+form says, step by step, for a new program and for each of the set
+(440); typing (223); the poster (846); the save (324); leaving (151);
+what the form reads, and when (491); the ways in and out (275); and how
+it is laid out (896).
+
+Among them — typing: the name and the words typed, pasted with their
+line ends and pasted longer than they may be, a letter of two halves at
+the edge; an amount typed, and pasted with its commas, its spaces, the
+currency's sign and a part of a tögrög; the names that begin a row in
+each state of the rows, «+ Мөр нэмэх», a name typed into the row it
+adds, the ✕, six rows; and the list of one to ten. The poster: ten files
+chosen through the browser's own box — a photograph larger than a
+poster, a picture that lets show through, a tall one, a wide one, a tiny
+one, one of a single dot, one taken on its side, one too large at every
+try, a moving one and a drawing — each poster and small picture held to
+V1's by kind, shape and dots; a browser that writes no WebP; a file that
+is no picture; what the form says while a poster is made, a save pressed
+meanwhile, and the poster that still stands looked at until the other
+comes; the box closed with nothing chosen, and one that never answers; a
+poster taken away, kept and replaced, each as the save then writes it,
+shown and hidden; one picked and taken away again, and the form left
+with no question; and every address made for a file or a picture given
+back. The save: a new program from the desk and by its address alone, a
+change from the desk and from the program's page; refused by the
+database, with no connection, with another change on its way, slow and
+left while slow; a program removed and a coach switched off since the
+form opened; another phone's change under an open form; the database's
+clock ahead of the phone's; two presses at once; and a press on the step
+while a save is on its way. Leaving: every way out with nothing changed,
+and with something unsaved — asked, stayed in, and left —, and the arrow
+a step at a time. The readings: either place refused, slow and never
+answered; a member who is no coach; a program that is not there, and one
+that is no program; the poster slow, unread, gone and not a picture, and
+a small picture that will not draw; a reading the database stops under
+an open form, and «Дахин оролдох»; and that the form reads its two
+places for as long as it is looked at and no longer. The ways in: the
+desk's row and each program's «Засах», the row on a program's own page;
+that none leads to a page of V1's; and that nothing of one program's
+form is carried into the next, each new form with a key of its own. The
+layout: each step, each line the form can say and each panel over it at
+320, 360 and 390 points and on a tablet — nothing past the screen's
+sides, nothing to press smaller than 44 points or lying over another, no
+word cut short.
+
+The runs found two faults in the form, both put right. On a phone 320
+points wide «Нийтэлж байна…» was cut short beside «Буцах»: under 350
+points «Буцах» is now drawn narrower. And an amount pasted with a part
+of a tögrög was taken figure for figure — «50,000.00» as five million.
+The same was true of the two prices of a coach's own words («Миний
+танилцуулга», above), which this step puts right with it: one rule
+(`coach-model.ts`: `amountFigures`) now reads a pasted amount for both.
+Two cases of such an amount were added to that form's run: on the build
+before this step it fails in those two and in none of its 466 others.
+
+That the checks can fail was tried with faults planted one at a time:
+186 in the screens and what they are made of, of which the run catches
+181. The five left make no difference a built app shows: each is a
+second guard behind one that is caught (a second press while a save is
+on its way, a poster taken away while another is being made), or behind
+what the router and React do themselves (the question answered with
+«Хадгалахгүй гарах», an answer that comes for a form that was left), or
+stands for what no page reaches (a last step with no name). Six of the
+faults showed a check that was missing, and each was added — a press
+where the poster stands while a save is on its way, the poster looked at
+while another is made, a save pressed while a poster is being made, a
+name typed into a later row, a second new form's key, and leaving once a
+poster was picked and taken away again. And 219 in the form's model
+(108), the shared rule (74), the drawing of a poster (22) and what is
+kept of an amount (15), of which their tests catch 218 — the one left
+makes no difference (a second check of a small picture's length, which
+the reading has already held). The save was put to the database's own
+rules in the local emulator and to the database in memory that the
+rule's tests use, side by side: 35 saves as the form makes them — made,
+not sent by the rule, and turned away by the database — and 78 whole
+records written straight to the two places, 27 that are let through and
+51 that are turned away: what each answered, and the tree each left,
+were the same. The screens that were there before the step were set
+beside themselves as the commit before draws them — 143 screens and
+1,606 checks in each language, every word, every element with every
+attribute where it stands, and the picture: the same, but that the rows
+«Сургалт нэмэх» and «Засах» were named to a screen reader as opening in
+a browser and are now named by their own words; pressed, they opened
+V1's form before and open the app's own now. A picture is held to the
+byte. One and the same build draws some screens in one of two ways from
+one opening to the next, a few dots of an icon's or a poster's edge
+apart — counted on two of them, 24 openings of each build: each build
+drew both pictures, and a picture stayed as it was for as long as its
+page was open — so a pair whose pictures differ is opened again, and the
+two builds draw the same where a picture of the one is, to the byte, a
+picture of the other; one dot of a page drawn five levels of 255 off
+still fails it, on each of the 52 screens it was tried on. Each build
+set beside itself is the same as well (1,572 checks in each language).
+And the desk's whole run (above) was made again on this step's build,
+with the two rows as they now are: 3,062 checks in each language, all
+met.
+
+Still to be seen on a phone, first: the phone's own list of pictures —
+what it asks, what it shows, and a picture chosen from a cloud library;
+how long a large photograph takes to become a poster, and the poster of
+one taken on its side; a picture that lets show through written as JPEG;
+the keyboard over the name, the words and a row's two fields, and the
+field the typing goes on in after a name is pressed; the back gesture
+and Android's back key on each step, with something unsaved and while a
+save is on its way; the poster over the whole phone; the form on the
+smallest phone; and VoiceOver and TalkBack on the rows, the levels and a
+button that waits.
 
 ## The members' list (17)
 
@@ -9364,6 +9896,14 @@ admin console. V1's calculation is still in `packages/core` for V1; a test
   a phone still has to show first, is listed at the end of «A coach's
   own desk». The club's real coaching was neither read nor written from
   here, and no member was sent a notice.
+- **A coach's program form has read no real program, saved none, and was
+  not tried on a phone.** It was driven in a browser with the data layer
+  replaced — the same stand-in, which takes a save as the database's
+  client does and refuses what the club's rules would — and with the
+  browser's box for a file in place of a phone's list of pictures; what
+  it was tried on, and what a phone still has to show first, is listed
+  at the end of «A coach's program form». The club's real coaching was
+  neither read nor written from here.
 - **The members' list has read no real member, followed and unfollowed
   none, and was not tried on a phone.** It was driven in a browser with
   the data layer replaced — a stand-in that keeps the members, the
