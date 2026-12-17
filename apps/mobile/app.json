@@ -26,6 +26,9 @@
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "blockedPermissions": [
+        "android.permission.CAMERA"
       ]
     },
     "web": {
@@ -43,7 +46,15 @@
           "imageWidth": 160
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Сургалтын зурагт хуудсанд зураг сонгоход ашиглана. Used to choose a picture for a coaching program's poster.",
+          "cameraPermission": "Сургалтын зурагт хуудсанд зураг авахад ашиглана. Used to take a picture for a coaching program's poster.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

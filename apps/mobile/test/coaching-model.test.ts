@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { lessonKey, slotId } from '@ubgolf/core/coaching';
 import { enrollKey } from '@ubgolf/core/coaching-programs';
 import {
-  COACHING_PAGES, COACHING_ROUTES, LISTS, NOTHING_READ, cancelAskText, cancelNotice, coachingState, phoneOf, prune, troubleOf,
+  COACHING_ROUTES, LISTS, NOTHING_READ, cancelAskText, cancelNotice, coachingState, phoneOf, prune, troubleOf,
   type Act, type LessonRow, type Page, type Read, type Why,
 } from '../src/coaching/coaching-model.ts';
 import { setLang, t } from '../src/i18n/index.ts';
@@ -586,28 +586,42 @@ test('why a change was not made, as the line beside its button says it', () => {
 
 // ---- Where the rows lead ----
 
-test('the app\'s own screens of coaching, each by its address: a coach\'s page and a program\'s, and the three steps over the tabs', () => {
+test('the app\'s own screens of coaching, each by its address: a coach\'s page, a program\'s, a coach\'s own desk and the form for their words, the four steps over the tabs and the form of a program', () => {
   assert.deepEqual(COACHING_ROUTES.coach(BAYAR), { pathname: '/club/coaching/c/[id]', params: { id: BAYAR } });
   assert.deepEqual(COACHING_ROUTES.book(BAYAR, slotId(at(16, 10))), { pathname: '/book-lesson/[coach]/[slot]', params: { coach: BAYAR, slot: slotId(at(16, 10)) } });
   assert.deepEqual(COACHING_ROUTES.move(ALTAN, slotId(at(18, 9))), { pathname: '/move-lesson/[coach]/[slot]', params: { coach: ALTAN, slot: slotId(at(18, 9)) } });
   assert.deepEqual(COACHING_ROUTES.program(ALTAN, 'p_short'), { pathname: '/club/coaching/p/[coach]/[id]', params: { coach: ALTAN, id: 'p_short' } });
   assert.deepEqual(COACHING_ROUTES.join(ALTAN, 'p_short'), { pathname: '/join-program/[coach]/[id]', params: { coach: ALTAN, id: 'p_short' } });
+  // A coach's own desk, the form for their own words and the step that opens times (16d) name nobody: each is the member's own.
+  assert.equal(COACHING_ROUTES.desk, '/club/coaching/desk');
+  assert.equal(COACHING_ROUTES.words, '/club/coaching/words');
+  assert.equal(COACHING_ROUTES.openTimes, '/open-times');
+  // The form a program is added with names nobody either; the one it is changed with names the program, among the member's own.
+  assert.equal(COACHING_ROUTES.newProgram, '/new-program');
+  assert.deepEqual(COACHING_ROUTES.editProgram('p_short'), { pathname: '/edit-program/[id]', params: { id: 'p_short' } });
+  // An id is handed over as it is, to be put into the address as one part of it: it is never joined into a path here.
+  assert.deepEqual(COACHING_ROUTES.editProgram('../me'), { pathname: '/edit-program/[id]', params: { id: '../me' } });
   // Each of them is a file under src/app: an address that names none would open nothing.
   const file = (pathname: string) => new URL(`../src/app${pathname.startsWith('/club/') ? '/(tabs)' : ''}${pathname}.tsx`, import.meta.url);
   const routes = [
-    COACHING_ROUTES.coach(BAYAR), COACHING_ROUTES.book(BAYAR, 's1'), COACHING_ROUTES.move(BAYAR, 's1'),
-    COACHING_ROUTES.program(BAYAR, 'p1'), COACHING_ROUTES.join(BAYAR, 'p1'),
+    COACHING_ROUTES.coach(BAYAR).pathname, COACHING_ROUTES.book(BAYAR, 's1').pathname, COACHING_ROUTES.move(BAYAR, 's1').pathname,
+    COACHING_ROUTES.program(BAYAR, 'p1').pathname, COACHING_ROUTES.join(BAYAR, 'p1').pathname,
+    COACHING_ROUTES.desk, COACHING_ROUTES.words, COACHING_ROUTES.openTimes,
+    COACHING_ROUTES.newProgram, COACHING_ROUTES.editProgram('p1').pathname,
   ];
   assert.equal(routes.length, Object.keys(COACHING_ROUTES).length);
-  for (const route of routes) {
-    assert.ok(existsSync(file(route.pathname)), route.pathname);
+  for (const pathname of routes) {
+    assert.ok(existsSync(file(pathname)), pathname);
   }
 });
 
-test('V1\'s pages for what the app has not rebuilt: an id is put into an address as one part of it', () => {
-  // A coach's own page and the moving of a lesson (16b), and a program's page (16c), are the app's now: V1's are opened for none of them.
-  assert.deepEqual(Object.keys(COACHING_PAGES).sort(), ['desk', 'edit']);
-  assert.equal(COACHING_PAGES.desk, '/coaching/me');
-  assert.equal(COACHING_PAGES.edit('p_short'), '/coaching/edit/p_short');
-  assert.equal(COACHING_PAGES.edit('../me'), '/coaching/edit/..%2Fme');
+test('no part of coaching opens a page of V1\'s any more: the form a program is added and changed with was the last', async () => {
+  const model = await import('../src/coaching/coaching-model.ts');
+  assert.equal('COACHING_PAGES' in model, false);
+  // Nothing under src/coaching hands a page to the browser: what leaves the app from there is a number to dial.
+  const dir = new URL('../src/coaching/', import.meta.url);
+  for (const name of readdirSync(dir)) {
+    const source = readFileSync(new URL(name, dir), 'utf8');
+    assert.equal(/\bopenV1\b/.test(source), false, name);
+  }
 });
