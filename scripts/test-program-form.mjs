@@ -347,6 +347,9 @@ test('the program a form opens on, soundly read', () => {
   assert.equal(storedProgram({ coachId: BAYAR, programId: 'a.b', program: PROGRAMS.p_kids }), null);
   assert.equal(storedProgram({ coachId: 'a/b', programId: 'p_kids', program: PROGRAMS.p_kids }), null);
   assert.equal(storedProgram({ coachId: BAYAR, programId: '__proto__', program: PROGRAMS.p_kids }), null);
+  // A key that is no word is none, though it would be read as one.
+  assert.equal(storedProgram({ coachId: BAYAR, programId: 7, program: PROGRAMS.p_kids }), null);
+  assert.equal(storedProgram({ coachId: 7, programId: 'p_kids', program: PROGRAMS.p_kids }), null);
 });
 
 test('what a program should not hold is read as far as it can be', () => {
@@ -613,6 +616,14 @@ test('a new program saved: V1\'s one write, the program whole, and nobody is tol
   assert.deepEqual(db.notices, []);
   // It is there for the members, and for the coach's desk.
   assert.equal(programList(valueAt(db.tree, `coachPrograms/${BAYAR}`)).some(p => p.id === NEW_ID), true);
+  // The name is told as it was saved: without the spaces typed around it, and no longer than a name is kept.
+  const long = database(club());
+  const kept = 'Ө'.repeat(MOST_TITLE);
+  assert.deepEqual(
+    await saveProgram({ ...readOf(long, NEW_ID), fresh: true, input: typed({ title: `  ${kept}өө  ` }), show: false }),
+    { ok: true, active: false, title: kept },
+  );
+  assert.equal(valueAt(long.tree, `coachPrograms/${BAYAR}/${NEW_ID}/title`), kept);
 });
 
 test('a new program with a poster: the program and the poster in one write, as V1 writes them', async () => {
