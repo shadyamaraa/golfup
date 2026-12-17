@@ -18,6 +18,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { changeRanking, readRanking } from '../data/ranking';
 import { getLang, t, type Key } from '../i18n';
 import { momentWords } from '../model/course-map';
+import { found } from '../model/list';
 import { ifSeen } from '../model/news';
 import { MOST_NAME, MOST_PLACE, MOST_POINTS_WORD, MOST_RANKED, namedTwice, rankingOf, uploadErrors, uploadOf, type Move, type Moves, type Ranking, type Row, type Upload, type UploadError } from '../model/ranking';
 import { MOST_COLUMNS, MOST_FILE, MOST_ROWS, columnName, entriesOf, type Parsed } from '../model/ranking-file';
@@ -52,6 +53,8 @@ const anyMove = (m: Moves) => m.up + m.down + m.same + m.fresh > 0;
 export function RankingPage() {
   const [read, setRead] = useState<Read | null>(null);
   const [reading, setReading] = useState(true);
+  // What is typed to find a name in the ranking.
+  const [query, setQuery] = useState('');
   // Could not be read the last time it was asked for: nothing can be stored until it is asked for again.
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -182,7 +185,7 @@ export function RankingPage() {
       </div>
       {failed ? <p className="error" role="alert">{t('rkReadFailed')}</p> : null}
       {!read || !ranking ? (failed ? null : <p className="muted" role="status">{t(slow ? 'slowRead' : 'loading')}</p>) : (
-        <>
+        <div className="wide-cols">
           {picked ? (
             <UploadCard headId={panelId} picked={picked} folded={folded} locked={locked} saving={saving} said={said} onSave={save} onChoose={choose} onClose={close} />
           ) : null}
@@ -201,10 +204,18 @@ export function RankingPage() {
             <Facts ranking={ranking} now={read.at} />
             {ranking.more ? <p className="quiet">{t('rkMore', { n: MOST_RANKED })}</p> : null}
             {ranking.rows.length === 0 ? <p className="muted pad">{t('rkEmpty')}</p> : (
-              <div className="scroll"><RankingTable rows={ranking.rows} label={t('rkCurrent')} /></div>
+              <>
+                <div className="filters">
+                  <input type="search" aria-label={t('findInList')} placeholder={t('findInList')} value={query} onChange={e => setQuery(e.target.value)} maxLength={80} />
+                </div>
+                <div className="scroll">
+                  <RankingTable rows={ranking.rows.filter(r => found(query, r.name))} label={t('rkCurrent')} />
+                  {ranking.rows.some(r => found(query, r.name)) ? null : <p className="muted pad">{t('nothingFound')}</p>}
+                </div>
+              </>
             )}
           </section>
-        </>
+        </div>
       )}
     </>
   );

@@ -187,6 +187,7 @@ export function TeeTimesPage({ member }: { member: Member }) {
           <button type="button" onClick={() => open(null)} disabled={!board || !members || making}>{t('ttAdd')}</button>
         </div>
         <p className="muted">{t('ttLead')}</p>
+        <div className="daybar">
         <div className="days" role="group" aria-label={t('ttDay')}>
           {days.map(d => (
             <button key={d} type="button" aria-pressed={d === day} onClick={() => setDay(d)}>
@@ -199,11 +200,12 @@ export function TeeTimesPage({ member }: { member: Member }) {
           <span>{t('ttOtherDay')}</span>
           <input type="date" value={day} onChange={e => { if (isDay(e.target.value)) setDay(e.target.value); }} />
         </label>
+        </div>
         {failed ? <p className="error" role="alert">{failed}</p> : null}
         {told ? <p className={told.error ? 'error' : 'done'} role={told.error ? 'alert' : 'status'}>{told.text}</p> : null}
         {tee.flying > 0 && !opening ? <p className="muted" role="status">{t('ttStillMaking')}</p> : null}
         {!board ? (failed ? null : <p className="muted">{t('loading')}</p>) : (
-          <>
+          <div className="wide-cols lead">
             <section className="card">
               <div className="head">
                 <h2>{dayWord(day)}</h2>
@@ -267,7 +269,8 @@ export function TeeTimesPage({ member }: { member: Member }) {
               ) : null}
             </section>
             {board.left.length ? (
-              <section className="card">
+              // Its rows end in the buttons that retry a cancel: it keeps the page's whole width, so that they are in sight.
+              <section className="card full">
                 <div className="head"><h2>{t('ttLeft')}</h2><span className="count">{board.left.length}</span></div>
                 <p className="muted pad">{t('ttLeftLead')}</p>
                 <div className="scroll">
@@ -333,7 +336,7 @@ export function TeeTimesPage({ member }: { member: Member }) {
                   )}
               </section>
             ) : null}
-          </>
+          </div>
         )}
       </div>
       {opening && board && members ? (
