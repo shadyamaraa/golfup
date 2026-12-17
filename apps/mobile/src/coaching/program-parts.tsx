@@ -9,7 +9,7 @@
 // short: a price's name goes on to as many lines as it needs, beside its
 // amount, which stays whole. Only the coach's name ends in «…», and only
 // past its second line.
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, type ImageLoadEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '../i18n';
@@ -45,16 +45,18 @@ function shapeFrom(uri: string, event: ImageLoadEvent, then: (shape: Shape) => v
  * whole inside it. Until the poster has been read and drawn, the small
  * picture stands in its place, softened while the poster is on its way. A
  * picture that will not draw gives way: the poster to the small one, the
- * small one to nothing.
+ * small one to nothing — or to `otherwise`, where the screen has something
+ * to put in the poster's place.
  *
  * Only the poster itself can be pressed, to see it over the whole phone
  * (`onOpen` is handed the picture that is drawn); the small one says
  * nothing the title does not, and a screen reader passes it by.
  */
-export function Poster({ picture, width, onOpen }: {
+export function Poster({ picture, width, onOpen, otherwise = null }: {
   picture: { whole: string | null; small: string | null; coming: boolean };
   width: number;
   onOpen: (uri: string) => void;
+  otherwise?: ReactNode;
 }) {
   // The pictures that would not draw: another picture of the same program is tried afresh.
   const [failed, setFailed] = useState<string[]>([]);
@@ -64,7 +66,7 @@ export function Poster({ picture, width, onOpen }: {
 
   const whole = picture.whole && !failed.includes(picture.whole) ? picture.whole : null;
   const small = picture.small && !failed.includes(picture.small) ? picture.small : null;
-  if (!whole && !small && !picture.coming) return null;
+  if (!whole && !small && !picture.coming) return otherwise;
 
   const fail = (uri: string) => setFailed(list => (list.includes(uri) ? list : [...list, uri]));
   const there = whole !== null && drawn === whole;

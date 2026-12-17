@@ -30,21 +30,25 @@ type Shown = { has: boolean; picture: PosterShown | null; unread: boolean };
 /**
  * 1 · Зурагт хуудас — the poster as the program would be saved with it,
  * and under it the way to choose a picture from those on the phone, or to
- * take the poster away. `making`: a picture was chosen and the poster is
- * being made of it. `refused`: why the last one chosen was not taken.
+ * take the poster away. Where there is none, a box in its place says so;
+ * and where the program has one that cannot be shown — it could not be
+ * read, or will not draw — the box says that. `making`: a picture was
+ * chosen and the poster is being made of it. `refused`: why the last one
+ * chosen was not taken.
  */
 export function StepPoster({ shown, width, making, refused, onPick, onRemove, onOpen }: {
   shown: Shown; width: number; making: boolean; refused: string | null;
   onPick: () => void; onRemove: () => void; onOpen: (uri: string) => void;
 }) {
+  const none = (unread: boolean) => (
+    <View style={[s.noPoster, { width }]}>
+      <Text style={s.noPosterText}>{t(unread ? 'cwPosterUnread' : 'cwNoPoster')}</Text>
+    </View>
+  );
   return (
     <Tile style={s.section}>
       <T kind="muted">{t('cwPosterHint')}</T>
-      {shown.picture ? <Poster picture={shown.picture} width={width} onOpen={onOpen} /> : (
-        <View style={[s.noPoster, { width }]}>
-          <Text style={s.noPosterText}>{t(shown.unread ? 'cwPosterUnread' : 'cwNoPoster')}</Text>
-        </View>
-      )}
+      {shown.picture ? <Poster picture={shown.picture} width={width} onOpen={onOpen} otherwise={none(true)} /> : none(shown.unread)}
       <Button kind="outline" label={t(making ? 'cwPosterMaking' : shown.has ? 'cwChange' : 'cwPick')} busy={making} onPress={onPick} />
       {shown.has && !making ? <View style={s.linkLeft}><LinkWord label={t('cwRemovePoster')} size={13} onPress={onRemove} /></View> : null}
       {refused ? <Trouble text={refused} /> : null}

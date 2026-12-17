@@ -47,6 +47,11 @@ import { POSTER_WIDEST } from './program-model';
 import { PosterView } from './program-parts';
 import { useProgramForm } from './use-program-form';
 
+// A phone narrower than this has «Буцах» drawn narrower, so that the button beside it has room for what it says
+// while a save is on its way.
+const NARROW_UNDER = 350;
+const BACK_NARROW = 88;
+
 /** The form for a new program (`programId` null), or for the signed-in coach's own program kept under `programId`. */
 export default function ProgramFormScreen({ programId }: { programId: string | null }) {
   const { member } = useSession();
@@ -57,8 +62,10 @@ export default function ProgramFormScreen({ programId }: { programId: string | n
 function ProgramForm({ memberId, programId }: { memberId: string; programId: string | null }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const windowWidth = useWindowDimensions().width;
   // The poster is as wide as a tile's words are, and no wider than V1 draws it.
-  const posterWidth = Math.min(useWindowDimensions().width - 2 * space.padX, POSTER_WIDEST);
+  const posterWidth = Math.min(windowWidth - 2 * space.padX, POSTER_WIDEST);
+  const narrow = windowWidth < NARROW_UNDER;
   const form = useProgramForm(memberId, programId);
   const { state, stored, draft, busy, slow, making, done } = form;
   const [step, setStep] = useState<Step>(1);
@@ -222,7 +229,7 @@ function ProgramForm({ memberId, programId }: { memberId: string; programId: str
           {/* A save that was sent is made or refused whatever the coach does next: leaving the form does not take it back. */}
           {busy && slow ? <Text style={s.slow} accessibilityLiveRegion="polite">{`${t('slowNetwork')} ${t('coProfileSlowLeave')}`}</Text> : null}
           <View style={s.buttons}>
-            {step > 1 ? <SideButton label={t('back')} onPress={back} disabled={!!busy} /> : null}
+            {step > 1 ? <SideButton label={t('back')} onPress={back} disabled={!!busy} width={narrow ? BACK_NARROW : undefined} /> : null}
             <View style={{ flex: 1, minWidth: 0 }}>
               {step < 4
                 ? <MainButton label={t('svContinue')} onPress={next} disabled={making} />
