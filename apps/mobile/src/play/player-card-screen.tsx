@@ -22,11 +22,16 @@
 // «Оноо оруулах» opens score entry (10: src/score/tournament-score-screen.tsx).
 // «Хэвлэх / PDF» prints the card's flight as the flight's own page does
 // (src/play/card-print: flightSheet); in a browser it opens V1's sheet.
+// The button that shares opens, on a phone, a panel with the card as a
+// picture — of the round it is open on — and the two ways to share it
+// (src/play/use-picture.tsx; what stands on the picture:
+// src/play/card-picture-model.ts); in a browser, and of a card there is no
+// picture to make of, it shares the words and the link at once.
 //
 // The words are the language's the app was opened in: a change of language
 // builds every screen anew (src/app/_layout.tsx).
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensions, type ColorValue } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ColorValue } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../data/use-session';
@@ -41,6 +46,7 @@ import { UNDER_BAR } from '../ui/tab-bar-model';
 import { useSlow } from '../ui/use-slow';
 import { useStill } from '../ui/use-still';
 import { Legend, Mark, PAD_X, markScaleOf } from './card-grid';
+import { cardPicture } from './card-picture-model';
 import { flightSheet } from './card-print';
 import { flightOver, flightPage, type FlightRoute } from './flights-model';
 import {
@@ -51,6 +57,7 @@ import { You } from './tournament-list';
 import { cardAsk, cardOver, type CardRoute, type ScoreRoute } from './tournament-model';
 import type { Tone } from './tournaments-model';
 import { usePaper } from './use-paper';
+import { usePicture } from './use-picture';
 import { useTournament } from './use-tournament';
 
 type Ask = NonNullable<ReturnType<typeof cardAsk>>;
@@ -108,6 +115,12 @@ function CardPage({ ask, toEdge }: { ask: Ask | null; toEdge: boolean }) {
     const fp = tn && at ? flightPage(tn, { viewer: member, round: at.round, gid: at.gid, t, lang }) : null;
     return fp ? flightSheet(fp, { t, lang, link: fp.printPath ? `${V1_URL}/#${fp.printPath}` : '' }) : null;
   }, card?.printPath ?? null);
+  // «Миний үр дүн», «Хуваалцах»: the card as a picture, of the round it is open on, where there is one to make; else the
+  // words and the link. The results it stands on are read as they are at that moment.
+  const picture = usePicture(
+    () => (tn && ask && card ? cardPicture(tn, ask.pid, V1_URL, { round: card.round, now: Date.now(), t, lang }) : null),
+    () => (tn && ask ? cardShare(tn, ask.pid, V1_URL, t) : null),
+  );
   // A pair's card has no «Статистик»: its members' cards have.
   const tab: TabKey = card?.stats ? chosenTab : 'card';
   const scope = choice === 'all' ? 'all' : card?.round ?? null;
@@ -149,10 +162,6 @@ function CardPage({ ask, toEdge }: { ask: Ask | null; toEdge: boolean }) {
     );
   }
 
-  const share = () => {
-    const message = cardShare(tn, ask.pid, V1_URL, t);
-    if (message) Share.share({ message }).catch(() => {});
-  };
   // Over the tabs, what a row leads to opens over them as well.
   const open = (route: CardRoute) => router.push(toEdge ? cardOver(route) : route);
   const openFlight = (route: FlightRoute) => router.push(toEdge ? flightOver(route) : route);
@@ -193,7 +202,7 @@ function CardPage({ ask, toEdge }: { ask: Ask | null; toEdge: boolean }) {
 
       <View style={s.tools}>
         {choices.length > 0 ? <Choices items={choices} onChoose={setChoice} /> : <View />}
-        <Pressable accessibilityRole="button" onPress={share} style={({ pressed }) => [s.share, pressed && { opacity: 0.7 }]}>
+        <Pressable accessibilityRole="button" onPress={picture.start} style={({ pressed }) => [s.share, pressed && { opacity: 0.7 }]}>
           <ShareIcon size={18} color={color.navy} />
           <Text style={s.shareText} numberOfLines={1}>{card.shareLabel}</Text>
         </Pressable>
@@ -209,7 +218,7 @@ function CardPage({ ask, toEdge }: { ask: Ask | null; toEdge: boolean }) {
           <CardTab card={card} width={width} enter={enter} onEnter={route => router.push(route)} onOpen={open} onFlight={openFlight} onPrint={paper.start} />
         </ScrollView>
       )}
-      <Overlay onClose={paper.close}>{paper.sheet}</Overlay>
+      <Overlay onClose={() => { paper.close(); picture.close(); }}>{paper.sheet ?? picture.sheet}</Overlay>
     </View>
   );
 }

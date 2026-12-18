@@ -1,10 +1,12 @@
-// «Хуваалцах» on a tournament's results (08) and on a game's Scorecard (12):
+// «Хуваалцах» on a tournament's results (08), on a game's Scorecard (12) and
+// on a card of a tournament (07, where the member's own says «Миний үр дүн»):
 // on a phone, a panel with the results as a picture — as it will be shared —
 // and the two ways to share: the picture, handed to the phone's share sheet,
 // or the words and the link, which is what the button shared before there
 // was a picture. In a browser the words and the link at once: a browser
 // makes no picture here (src/play/results-picture-run.web.ts). So it is
-// where there is nothing to make a picture of yet — a game with no hole in.
+// where there is nothing to make a picture of — a game with no hole in, a
+// card that has no line of its own on the board.
 //
 // The picture and the words are what they were when the panel was opened: a
 // score that comes in while the panel is up changes neither under the

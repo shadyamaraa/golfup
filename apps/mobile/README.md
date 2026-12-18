@@ -2469,7 +2469,10 @@ The page, from the top:
 - Nothing played yet: «Оноо ороогүй байна.» On a course with no par for
   each hole the tab says why so little is counted.
 
-**Sharing** hands the phone's own share sheet a few lines: whose card it is
+**Sharing**, on a phone, opens the panel with the card **as a picture**
+(«A card of a tournament as a picture (07)» below); where there is no
+picture to make, and in a browser, it hands the phone's own share sheet a
+few lines at once: whose card it is
 and in which tournament; the place on the board and the total, with the
 strokes of the finished rounds; the tournament's hashtags; and the link that
 opens the card for anyone, on V1's site (`#/spcard/{id}/{player}`). The
@@ -2518,9 +2521,10 @@ Where it parts from V1's card, on purpose:
   left on its record.
 - **A round asked for that the tournament does not have** is not asked for:
   the card opens on its own round.
-- **Sharing is words and a link.** V1 draws a picture of the result and
-  shares that, and tells of a failure where the card has no line on the
-  board; here such a card still shares its name, the hashtags and the link.
+- **Sharing has words and a link beside the picture.** V1 draws a picture
+  of the result and shares that, and tells of a failure where the card has
+  no line on the board; here such a card shares its name, the hashtags and
+  the link.
   The line shared is the board as it is read by itself — gross, or in
   points, said as points — whatever reading the card was opened in, and one
   who is out shares their status with no place. A Four-Ball player shares
@@ -2543,8 +2547,8 @@ status where the holes would be; on a card the holes are the shown round's
 own. Who may go on to enter a card's strokes, the round a card opens on,
 and the net while a round is being played — the board's own — are V1's too.
 
-Not in it: the picture V1 shares; the hole's map. (The sheet to print is
-the app's own since 2026-12-14.)
+Not in it: the hole's map. (The sheet to print is the app's own since
+2026-12-14, and the picture since 2026-12-18.)
 
 Score entry (10) opens the same page over the tabs
 (`/tournament-card/[id]`) — as the «SCORECARD» of a card entered on its
@@ -5487,6 +5491,90 @@ iPhone and on Android; the line of the nines, whose width was worked out
 from the font's file and held against a browser's drawing, not a phone's;
 and the panel opening from the Scorecard reached from score entry, over
 the whole phone.
+
+## A card of a tournament as a picture (07)
+
+«Миний үр дүн» on a card of a tournament — «Хуваалцах» on anybody else's —
+opens, on a phone, the panel the results have since 2026-12-18 («The
+results as a picture (08)» above: its buttons, its sizes, a picture that
+could not be made, what a screen reader is given). V1 has such a picture
+(`src/results-image.js`: `drawPersonal`).
+
+| | |
+|---|---|
+| `src/play/card-picture-model.ts` | What stands on a card's picture, worked out from the tournament alone, with tests (`test/card-picture-model.test.ts`). |
+| `src/play/results-picture-model.ts` | The measures and the shape of a card's body, and how tall it is. |
+| `src/play/results-picture.tsx` | The card's body: the panel, the tiles, the round hole by hole. |
+| `src/play/player-card-screen.tsx` | Holds the panel (`src/play/use-picture.tsx`) in its one overlay, beside the print's. |
+
+The picture is the results' own — the same head, the same sponsors (four
+at most), the same foot, whose QR code is the card's page on V1's site
+(`#/spcard/{id}/{player}`; a pair's, which V1 has none of, the
+tournament's) — with the card between them:
+
+- **Whose card it is**, in the panel a board's leader is named in: the
+  place, the division and how many the board holds («БАЙР T6 · ЭРЭГТЭЙ · 9
+  ТОГЛОГЧ»; «CUT» for one who missed the cut; nothing for one who withdrew
+  or was disqualified, whose status stands where the total would); the
+  name; a team's members or a player's «HCP»; the rounds once the field is
+  into a second («R1 −2 · R2 −4 · R3 −1»); and at the end the total over
+  the strokes of the rounds finished — or how far round the card is while
+  its round is played («12 нүх»), or «оноо» in Stableford. The card that
+  stands first has the cup beside its place, and once the tournament is
+  over the panel's frame in the accent.
+- **How its holes read**, every round together, a tile each: an eagle where
+  there is one, birdies, pars, bogeys and anything worse, each tile with
+  the mark a card draws round such a hole. None on a course whose pars the
+  app does not hold.
+- **The round the card is open on**, hole by hole in two nines: the holes'
+  numbers, their pars (only where the picture has no sponsors' strip: it
+  has not the room for both), the strokes, each with its mark, and each
+  nine's sum; beside the round's name what it came to, where the
+  tournament has more rounds than one.
+- **A line of what stood out**, again only without the sponsors' strip:
+  the best of the card's finished rounds once there are two, and how much
+  of the field with a place stands below the card («оролцогчдын 85%-иас
+  дээр»; never said of the one who leads alone, and at most 99).
+
+The place, the total and the rounds are the board's own line, read gross —
+or in points — with nobody looking, whatever reading the card was opened
+in: the picture says what the results say, and what the words the same
+button shares say.
+
+**No picture, and the words at once** — as before the step — for a card
+with no hole in, a tournament with no results to show yet, and a Four-Ball
+pair's player, who has no line of their own (their pair's card has a
+picture). In a browser, always the words.
+
+Where it parts from V1's picture, on purpose: the round drawn is the one
+the card is open on, with the holes' numbers and pars (V1: the latest, the
+strokes alone); the holes are counted in five tiles that are the marks'
+legend too (V1: a tile for the birdies, and badges); the share of the field
+is not said of the one who leads alone (V1 says 100%); no picture is made
+of a card with nothing on it (V1 draws one) nor of a pair's player (V1
+fails and says so); nobody's photograph, no story of 1080 by 1920.
+
+A line of nine rounds is wider than the panel and is cut short, as on the
+results' own picture; so is a name of great length («Christopher
+Montgomery-Hamilto…», 42 letters), in the smaller letters a long name has
+there.
+
+**What it was tried on** — stand-in tournaments only, in a browser at
+three pixels to the point, both languages. The model: 23 tests, and 51
+faults planted in it one at a time (48 fail a test; 3 change nothing the
+picture can show). The screen: «Миний үр дүн» or «Хуваалцах» pressed on
+175 cards a language (118 with a picture, 45 with the words at once, 12
+keys that open no card), the panel and the picture held to the model —
+the words in order and each in its colour, the frame, the marks' rings
+and squares, the cup, the body's height to the unit, nothing outside or
+astray, nothing cut but a line of nine rounds and a name of 42 letters —
+5,258 checks, all met; a browser's own build shares the words. 21 faults
+planted in the views and the screen, every one caught. The commit before
+beside this one: 256 screens of the browser's builds and 46 results
+pictures at full size the same; a game's picture's own run 22,016 checks
+on the new builds, all met.
+
+**Not tried on a phone.**
 
 ## The club hub (13)
 

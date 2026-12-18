@@ -1,5 +1,25 @@
 # CHANGELOG_AI.md
 
+## 2026-12-18 (V2 app: a player's tournament card as a picture)
+
+- **`apps/mobile`: «Миний үр дүн» (or «Хуваалцах») on a card of a
+  tournament shares the card as a picture** — the next of the results'
+  pictures named to the owner on 2026-12-17. On a phone the button opens
+  the panel the results have: the results' own picture (head, sponsors,
+  foot with the card's QR code) with the card in its body — the place,
+  the name, the rounds and the total in a leader's panel; how the holes
+  read against par in five tiles; the round the card is open on, hole by
+  hole; and, where the sponsors leave the room, the pars and a line with
+  the best round and how much of the field stands below. Until now the
+  button shared words and the card's link, which «Холбоос хуваалцах»
+  still does, and the button does at once where there is no picture to
+  make (no hole in, no results yet, a Four-Ball pair's player) and in a
+  browser.
+- **New**: `src/play/card-picture-model.ts` with 23 tests; the picture's
+  measures and views gained a body of kind `card`; one new word in both
+  languages (`tnPicBeat`). Nothing new is read, nothing is written; no
+  file of V1, the console, `packages/core` or the rules changes.
+
 ## 2026-12-18 (V2 app: a game's result as a picture)
 
 - **`apps/mobile`: «Хуваалцах» on a game's Scorecard shares the result
