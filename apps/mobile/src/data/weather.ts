@@ -13,6 +13,8 @@ import { forecastUrl, geoForLocation } from '@ubgolf/core/weather';
 
 /** The part of Open-Meteo's answer the app reads. */
 export type Forecast = {
+  /** What the clock the hours are written on is ahead of UTC by, in seconds: the home reads «now» off it. */
+  utc_offset_seconds?: number;
   hourly?: {
     time?: string[];
     temperature_2m?: (number | null)[];

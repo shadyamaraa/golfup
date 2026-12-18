@@ -534,8 +534,9 @@
         line, V1's beside every player — is not built: the results are
         shared whole, in words. A player's own result too, and as a
         picture?
-      - **Each format's rules** are on V1's page alone; «Мэдээлэл» says so
-        on «Вебээр нээх». In the app as well?
+      - **Each format's rules** were on V1's page alone, and «Мэдээлэл»
+        said so on «Вебээр нээх». They are in the app since 2026-12-17:
+        the entry «V2, the format's rulebook» below.
       - **«Өмнөх тэмцээнүүд»** stands under a cup only — a draw of singles
         has none — and where the app does not hold the list of every
         tournament yet it is asked for first («Өмнөх тэмцээнүүдийг харах»):
@@ -626,12 +627,10 @@
       - **The legend** under the card has the Scorecard's five marks; the
         design lists three. Five?
       - **«Вебээр нээх» on a tournament's «Мэдээлэл»** named the players'
-        cards and the format's rules. The cards are the app's now, so it
-        names «Форматын дүрэм» alone, and only where V1's page has them: a
-        cup, match play, a Scramble, a Four-Ball, a Foursome. For a
-        tournament of players each on their own ball V1's page holds
-        nothing the app's does not, and the row stands with no second
-        line. Drop the row there?
+        cards and the format's rules. The cards are the app's since this
+        step and the rules since 2026-12-17, so the row names nothing on
+        any tournament, and leads to V1's page as before. Whether to
+        drop it is asked in the entry «V2, the format's rulebook» below.
       - **Nine rounds on a phone.** The rounds do not fit beside the share
         button from five or so, and on a phone 320 points wide the three
         choices of the statistics tab already do not: the row slides
@@ -1398,6 +1397,167 @@
         with the connection off, and each of the two saves on a
         program made for the trial. What to look at first is listed at
         the end of the README's section.
+- [ ] V2, the format's rulebook — for the owner to decide (2026-12-17;
+      see `apps/mobile/README.md`, «The format's rulebook»). «Форматын
+      дүрэм» is in the app: a tile on a tournament's «Мэдээлэл» — a
+      cup's own document, a plain draw's primer of match play, a
+      Scramble's, a Four-Ball's and a Foursome's part — and one row on
+      the page of a game played two a side. The words are V1's own,
+      read from the file V1 shows; nothing is read from or written to
+      the database for it.
+      - **«Вебээр нээх» on «Мэдээлэл» names nothing now.** V1's page of
+        a tournament holds nothing on its «Мэдээлэл» that the app's
+        does not. Keep the row as a way to the web page, or drop it?
+      - **The rulebook is Mongolian in English too**, as in V1: it is
+        the club's text. An English one would be new text to write.
+      - **A team tournament has the rulebook once**, on «Мэдээлэл»; V1
+        repeats it folded under the board. Under the board too?
+      - **A game's rulebook folds once**: the row opens the line on how
+        a group plays the format and the format's part together. V1
+        folds the part a second time inside. Enough?
+      - **A cup's Match Center has no «Форматын дүрэм» button**; V1's
+        leads to «Мэдээлэл». Wanted there too?
+      - **After a change of the rulebook's text** (in
+        `packages/core/src/mcup-rules.js`), `npm run test:mp` says
+        whether the app can still show it: a tag the reading does not
+        know fails the test instead of reaching a phone.
+      - On a real phone, still to try: a part opened and folded under a
+        finger, a cup's document with every part open, the long titles
+        on the smallest phone, and what VoiceOver and TalkBack say of a
+        row. What to look at first is listed at the end of the README's
+        section.
+- [ ] V2, the home's banners — for the owner to decide (2026-12-17;
+      see `apps/mobile/README.md`, «The home's banners»). By the
+      owner's word of 2026-12-17 the home has a large banner at its
+      top, a thin sponsor's banner and the news: the club's news in a
+      banner under the greeting, and the sponsor's strip under it —
+      what the console's «Мэдээ» page keeps. Nothing is written. The
+      choices below are the builder's, for a yes or a no:
+      - **The news is the banner.** The newest six pieces with a
+        title, each over the whole width, 16 to 9 (219 points tall on
+        a phone 390 wide); several take it in turn every five
+        seconds, as on V1's home. Six, or every piece as in V1? Five
+        seconds?
+      - **The home has no list of news**; every piece is on the hub's
+        «Мэдээ». The design draws a list on the home, with «Бүгд».
+        Wanted on the home too?
+      - **A title on three lines at most**, then «…»; the hub shows
+        two. Enough?
+      - **The sponsor's strip is as tall as its picture makes it**, to
+        the design's 358 by 100 at most (109 points on a phone 390
+        wide): a banner of 4 to 1 is 98 points tall, one of 8 to 1 is
+        49. A fixed height instead?
+      - **The strip is on the home only.** V1 shows the sponsor's
+        banner under the header of every page. On other pages of the
+        app too?
+      - **The banner first, the strip under it.** The other way
+        round — the strip right under the greeting — is a line to
+        change.
+      - **No «Presented by» line** and no box round the sponsor's
+        banner, which the design draws: the strip is the admin's own
+        picture. Wanted?
+      - **An uploaded picture is drawn on the hub's «Мэдээ» now** — a
+        row showed the club's mark in its place — and a title is
+        taken to its 200th letter (the console stores none longer).
+      - **A tournament's sponsors turn every 3.5 seconds on an iPhone
+        now**; they missed every second turn (read in the phone's own
+        code, not yet seen on a phone).
+      - **The home read every piece of news the club keeps**, as
+        V1's home and the hub do, with the pictures stored in them,
+        and showed six. Since the step after it the home asks for the
+        newest eight by their keys (the entry below).
+      - **What else the home should hold** — the weather, quick
+        buttons («Тоглолт үүсгэх», «Хоолны цэс», «Дасгалжуулагч»), the
+        last game with its score — was asked on 2026-12-17, with a
+        picture of each, and the owner chose all three the same day:
+        built in the step after (the entry below).
+      - On a real phone, still to try: the banner turning by itself
+        and under a finger, on an iPhone above all; a picture uploaded
+        on the console, and one dragged off its middle there; the
+        sponsor's strip coming under the banner; «Reduce Motion» on;
+        and what VoiceOver and TalkBack say of a piece and of the
+        strip. What to look at first is listed at the end of the
+        README's section.
+- [ ] V2, the home's weather, ways out and last game — for the owner
+      to decide (2026-12-17; see `apps/mobile/README.md`, «The home's
+      weather, ways out and last game»). By the owner's choice of
+      2026-12-17 — all three of what was offered — the home has the
+      weather beside the greeting, three ways out under the sponsor's
+      strip, and the last played game before the handicap. Nothing is
+      written. The choices below are the builder's, for a yes or a no:
+      - **The weather is folded**: the sky, the temperature and the
+        wind at the end of the date's line; the place, what it feels
+        like, the day's range, the chance of rain and the source open
+        under the greeting at a press. Open from the start instead?
+      - **Whose weather**: the next game's course — the club's own
+        with no game ahead, and for a course typed by hand (V1 shows
+        the weather of Ulaanbaatar's centre for one). Right?
+      - **«18°», with no plus sign**, as on a game's page; the picture
+        the choice was made from had «+18°». A plus wanted?
+      - **The forecast's source is named in the fold**, with a link,
+        as its licence asks. The home's weather also means more calls
+        to the free service: up to one an hour from a phone that has
+        the home open, where there was one for a game's page looked
+        at. The free service is for non-commercial use, under 10,000
+        calls a day (the entry «Weather source (Open-Meteo)» above):
+        a paid plan is the owner's decision before the store release.
+      - **Three ways out**: «Тоглолт үүсгэх», «Хоолны цэс»,
+        «Дасгалжуулагч», as chosen. «Тоглолт үүсгэх» does what the
+        bottom bar's «+» does. Others in their place, or a fourth?
+      - **«Сүүлийн тоглолт» stays for as long as it is the last
+        game**; V1 shows it for seven days. It shows the strokes and
+        the strokes to par — no net, no place among the players: V2
+        works out no handicap. Seven days instead? More on it?
+      - **The last game stands after the games to come**, before the
+        handicap; V1 has it right under the next game. Higher?
+      - **The home asks for the newest eight pieces of news**, by the
+        keys the admin pages give them, and no longer every piece
+        with its picture. A piece stands by the moment it was made: a
+        date written over by hand does not move it into the banner.
+      - On a real phone, still to try: the weather's row under a
+        finger, the fold opening and the greeting standing where it
+        stood; the letters made larger in the phone's settings — the
+        date then gives way to the weather beside it, on its one line
+        in smaller letters, and so does a one-word name of a way out
+        on a narrow phone (a browser cannot draw letters smaller to
+        fit: there the date's end and the word's sides are cut, on a
+        screen under some 300 points wide only); the three ways out
+        and the last game opening their screens, and «back» from
+        each; and what VoiceOver and TalkBack say of the weather, open
+        and shut.
+- [ ] V2, the score card's nines under a finger — for the owner to
+      decide (2026-12-17; see `apps/mobile/README.md`, «The flight's
+      card under the rows»). By the owner's word from the phone
+      (2026-12-17: the eighteen holes still looked as they had, and the
+      two nines ought to slide sideways), the flight's card under the
+      rows of score entry has its two nines side by side: a finger
+      slides it from one to the other, the arrows under it step it as
+      before, and the dots follow. Nothing new is read or written. The
+      choices below are the builder's, for a yes or a no:
+      - **The arrows are kept** beside the finger, as V1's scorer has
+        both. Arrows no longer wanted?
+      - **A nine put in sight by hand stays** while strokes are entered
+        and holes of the same nine are stepped through; the card goes
+        back to the hole's nine when the hole on the screen crosses to
+        the other nine. V1's card goes back at the next stroke, from
+        any phone. As V1 instead?
+      - **Pressing the card opens the holes** to step to, as it did
+        before the step. V1 steps to the hole whose number is pressed
+        at the card's head. That instead?
+      - **On a phone asked to keep the screen still** (Reduce Motion)
+        the arrows and the hole put the card on a nine at once; a
+        finger slides it all the same.
+      - **The other cards are as they were**: a tournament's score
+        entry shows its strip of holes, and the Scorecard its two nines
+        one under the other. The same sliding card wanted there?
+      - On a real phone, still to try — it was tried in a browser,
+        whose sliding is not a phone's: the card opening on the back
+        nine with the hole on it (hole 10 and on), without being seen
+        to slide there; a swipe sideways on the card, and a swipe up
+        and down begun on it, which is to move the screen and not the
+        card; a tap on it; the card going with «Дараагийн нүх» from
+        the 9th to the 10th; «Reduce Motion» on; and what VoiceOver
+        and TalkBack say of the card and of its arrows.
 - [ ] V2, the members' list — for the owner to decide (2026-12-10; see
       `apps/mobile/README.md`, «The members' list»). One screen under
       the «Клуб» tab, which the hub's «Гишүүд» row opens, with a panel

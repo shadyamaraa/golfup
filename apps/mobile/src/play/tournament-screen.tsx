@@ -16,7 +16,8 @@
 //     opens its own page, the card hole by hole (src/play/flight-screen.tsx).
 //   «Хуваарь»: a round's flights, a card for each; in match play the
 //     sessions, each with its matches.
-//   «Мэдээлэл»: the facts, the description and the «Удирдамж».
+//   «Мэдээлэл»: the facts, the description, the «Удирдамж» and the format's
+//     rulebook, «Форматын дүрэм» (src/play/format-rules.tsx).
 //
 // Everything on it is worked out in src/play/tournament-model.ts and
 // src/play/match-model.ts, by V1's rules (@ubgolf/core/tournament-page,
@@ -59,6 +60,7 @@ import { useSlow } from '../ui/use-slow';
 import { useStill } from '../ui/use-still';
 import { FlightHead, FlightLink, flightFrame } from './flight-card';
 import { FlightsView } from './flights-view';
+import { RulesTile } from './format-rules';
 import { MatchCenterView, MatchScheduleView } from './match-view';
 import { You } from './tournament-list';
 import {
@@ -674,9 +676,10 @@ const InfoView = memo(function InfoView({ tn, now, lang }: ViewProps) {
           {info.guide.image && <Picture uri={info.guide.image} label={t('tnGuide')} />}
         </Tile>
       )}
+      {info.rules && <RulesTile doc={info.rules} />}
       {web && (
         <View style={s.rows}>
-          <NavRow first leaves title={t('openInWeb')} sub={web.sub ?? undefined} onPress={() => openOnV1(web.path)} />
+          <NavRow first leaves title={t('openInWeb')} onPress={() => openOnV1(web.path)} />
         </View>
       )}
       {info.updated && <Text style={[s.updated, { paddingTop: 4 }]}>{info.updated}</Text>}

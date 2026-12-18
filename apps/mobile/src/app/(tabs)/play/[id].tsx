@@ -54,6 +54,7 @@ import { V1_URL, openWeb } from '../../../data/web';
 import { getLang, t } from '../../../i18n';
 import { dayHeading, dayLine } from '../../../i18n/dates';
 import { money } from '../../../i18n/money';
+import { RulesShelf } from '../../../play/format-rules';
 import { gamePage, memberIdsOf, removal, shareText, type Flight, type PlayerRow } from '../../../play/game-model';
 import { refusalText } from '../../../play/join-model';
 import { manageRefusalText, removeAskText, type ManageRefusal } from '../../../play/manage-model';
@@ -533,6 +534,8 @@ export default function GameScreen() {
         {page.description && (
           <Tile title={t('description')}><T>{page.description}</T></Tile>
         )}
+
+        {page.rules && <RulesShelf doc={page.rules} />}
 
         {(page.invites || page.can.invite) && (
           <View style={s.shelf}>

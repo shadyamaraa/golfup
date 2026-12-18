@@ -1,5 +1,155 @@
 # CHANGELOG_AI.md
 
+## 2026-12-17 (V2 app: the score card's nines slide under a finger)
+
+- **`apps/mobile`: score entry's card slides from one nine to the
+  other under a finger**, as V1's scorer's does — the owner's word from
+  the phone, 2026-12-17: the eighteen holes still looked as they had, and
+  the two nines ought to slide sideways. In a game of eighteen holes the
+  flight's card under the rows now has its two nines side by side on a
+  track as wide as the screen: a finger slides it, it comes to rest on a
+  nine, the arrows under it step it as before, and the dots say which
+  nine is in sight. Until now the arrows swapped one nine for the other,
+  and a finger did nothing.
+- **What stays as it was**: the card opens on the nine of the hole on
+  the screen and goes with that hole when it crosses to the other nine; a
+  nine put in sight by hand stays until then; pressing the card opens the
+  holes to step to; a game of nine holes has one nine and nothing slides.
+  Nothing new is read or written.
+- **For a phone asked to keep the screen still** (Reduce Motion, or a
+  screen reader on) the arrows and the hole put the card on a nine at
+  once, with no slide. The nine out of sight is not read out, and a
+  keyboard does not stop at it.
+- **New in the app**: `src/score/card-pages.ts` (which nine a hole is
+  on, and which nine is in sight on a track slid so far — apart from any
+  screen, with 7 tests). `src/score/flight-card.tsx` is written anew
+  around the track, and the score screen hands it the screen's width. No
+  new word, no new package.
+- What it does is in `apps/mobile/README.md`, «The flight's card under
+  the rows»; what it was tried on, and what is still to be seen on a
+  phone, in «What the flight's card was tried on» after it.
+- Nothing of V1 or the console changes — no file of `src/`,
+  `functions/`, `apps/admin`, `packages/core` or `database.rules.json`.
+- For the owner: `TASKS.md`, «V2, the score card's nines under a
+  finger».
+
+## 2026-12-17 (V2 app: the home's weather, ways out and last game)
+
+- **`apps/mobile`: the home has the weather, three ways out and the
+  last game** — the owner's choice of 2026-12-17, all three of what was
+  offered beside the banners. The weather now stands at the end of the
+  date's line, over the greeting — the sky, the temperature and the
+  wind — and opens under the greeting when pressed: where it is the
+  weather of, what it feels like, the day's range, the wind, the chance
+  of rain, and the forecast's source with a link. It is the weather of
+  the member's next game's course, the club's own with none. Under the
+  sponsor's strip, three ways out: «Тоглолт үүсгэх», «Хоолны цэс»,
+  «Дасгалжуулагч». Before the handicap, «Сүүлийн тоглолт»: the strokes
+  on the member's card in their last played game, the course, the day
+  and the strokes to par; it opens that game's card, and «Бүгд» the
+  games list.
+- **What is read**: the forecast, by the game page's own request
+  (`src/data/weather.ts`), once the games have been read, while the
+  home is in front, and again when the hour turns — a course's place is
+  all that is sent. And **the home asks for the newest eight pieces of
+  news by their keys** (`src/data/club.ts`: `onLatestNews`), no longer
+  every piece the club keeps with the picture stored in each; the hub
+  reads every piece, as before. Nothing is written.
+- **New in the app**: `src/home/home-weather.ts` and
+  `src/home/last-round.ts` (what the weather and the last game show,
+  apart from any screen, with 30 tests) and `src/home/home-extras.tsx`
+  (`WeatherChip`, `WeatherFold`, `QuickLinks`, `LastRoundTile`); one
+  new word, `lastRound`. No new package.
+- Where they part from V1's home and from the design, and what they
+  were tried on, is in `apps/mobile/README.md`, «The home's weather,
+  ways out and last game».
+- Nothing of V1 or the console changes — no file of `src/`,
+  `functions/`, `apps/admin`, `packages/core` or `database.rules.json`.
+- For the owner: `TASKS.md`, «V2, the home's weather, ways out and last
+  game».
+
+## 2026-12-17 (V2 app: the home's banners)
+
+- **`apps/mobile`: the home has the club's news in a banner and the
+  sponsor's strip** — the owner's word of 2026-12-17: a large banner at
+  the top, as V1's home and the GHIN app have, a thin sponsor's banner,
+  and the news. Under the greeting, one block with it: the newest six
+  pieces of news with a title, each over the whole width of the phone,
+  16 to 9 — its picture, the tag «МЭДЭЭ», its title on three lines at
+  most, on a shade that keeps white letters readable on any picture.
+  Several take the banner in turn every five seconds, as on V1's home,
+  and are swiped by hand; they keep still under a finger, with another
+  tab in front, and on a phone that asks for stillness. Under it the
+  sponsor's banner from side to side, in its own shape, to the design's
+  358 by 100 at most. A piece of news, or the banner, that has an
+  address opens it in the browser inside the app. Until this step the
+  home showed neither.
+- **What is read**: `news/` and `sponsor` — what the console's «Мэдээ»
+  page keeps — by the home, for as long as it is there
+  (`src/data/club.ts`: `onNews`, and the new `onSponsor`). Nothing is
+  written.
+- **New in the app**: `src/home/banner-model.ts` (what the two show,
+  apart from any screen, with 25 tests) and `src/home/home-banner.tsx`
+  (`NewsBanner`, `SponsorStrip`); one new word, `sponsorLabel`. No new
+  package.
+- **`newsRows` reads more** (`src/club/club-model.ts`), for the hub's
+  «Мэдээ» too: a picture uploaded on the admin page — kept as a
+  «data:» address of a JPEG, PNG, WebP or GIF — is a picture now, so
+  **the hub's rows draw an uploaded picture** where they showed the
+  club's mark; the part of a picture the admin chose (`posX`, `posY`)
+  is read; and a title is taken to its 200th letter.
+- **A fault on an iPhone, found and fixed: a tournament's sponsors
+  missed every second turn** (`src/play/tournament-under.tsx`). An
+  iPhone ends every move of a track it was asked to make by saying its
+  glide came to rest, and the card took that for a finger lifted: 7
+  seconds between two plaques instead of 3.5. Where a glide comes to
+  rest is only looked at now. (Read in React Native's own iPhone code;
+  not yet seen on a phone.)
+- Where the banner parts from V1's home and from the design, and what
+  it was tried on, is in `apps/mobile/README.md`, «The home's banners».
+- Nothing of V1 or the console changes — no file of `src/`,
+  `functions/`, `apps/admin`, `packages/core` or `database.rules.json`.
+- For the owner: `TASKS.md`, «V2, the home's banners».
+
+## 2026-12-17 (V2 app: the formats' rulebooks)
+
+- **`apps/mobile`: «Форматын дүрэм» is in the app.** On a tournament's
+  «Мэдээлэл» (06, 06b), a tile under the «Удирдамж»: a cup has the M
+  Cup's own document — its opening lines and six parts, each folded
+  behind its title — a plain draw of singles the primer of match play,
+  and a Scramble, a Four-Ball and a Foursome their format's part. On the
+  page of a game played two a side (04), one row after the notes that
+  opens the format's rulebook. Until this step the app sent the member
+  to V1's page for them.
+- **The words are V1's, kept once.** `packages/core/src/mcup-rules.js` —
+  the HTML V1 shows letter for letter — is not touched. **New in
+  `packages/core`: `src/format-rules.js`**, which reads that HTML into
+  what a screen without HTML draws (opening blocks and folded parts; a
+  paragraph, a line of a list, a worked example, a key line; bold words
+  and line breaks) and says which rulebook a tournament has and which a
+  game has, by V1's own choice. It reads a closed set of tags and
+  attributes and throws on anything else, so an edit of the rulebook
+  that the app would show wrongly fails `scripts/test-format-rules.mjs`
+  (20 tests, in `npm run test:mp`) instead. V1 is not rewired to it: the
+  test keeps V1's three lines beside the file, and fails when
+  `src/app.js` no longer has them.
+- **New in the app**: `src/play/format-rules-model.ts` and
+  `src/play/format-rules.tsx` (`RulesTile`, `RulesShelf`); `infoTab` and
+  `gamePage` carry the rulebook to the screens. No new word, no new
+  package, and nothing read from or written to the database.
+- **«Вебээр нээх» on «Мэдээлэл» names nothing now.** It named the
+  format's rules, as what V1's page held that the app's did not; it
+  leads to V1's page of the tournament as before.
+- The rulebook is Mongolian in both languages, as in V1. Where the app
+  parts from V1 on purpose — a game's rulebook folds once, a team
+  tournament has one copy of it, no button to it under a cup's Match
+  Center, no book sign before the heading — is in
+  `apps/mobile/README.md`, «The format's rulebook».
+- Nothing of V1 changes — no file of `src/`, `functions/` or
+  `database.rules.json`. The root `package.json` names the new test file
+  in `test:mp`.
+- For the owner: `TASKS.md`, «V2, the format's rulebook».
+
 ## 2026-12-17 (V2 app: a coach's program form)
 
 - **`apps/mobile`: the form a coach makes a program with, and changes

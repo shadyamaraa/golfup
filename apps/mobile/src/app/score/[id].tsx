@@ -4,8 +4,9 @@
 // holes either side, and the hole's map, flat and as terrain, where the
 // course has one, opened over the screen in a frame
 // (src/score/hole-map-frame); a row a player, with the stepper; the flight's
-// card, nine holes a page as V1's scorer has it (src/score/flight-card); the
-// line that says the strokes are saved, and ending the round for whoever
+// card, nine holes a page as V1's scorer has it, its two nines slid from one
+// to the other by a finger or stepped by the arrows (src/score/flight-card);
+// the line that says the strokes are saved, and ending the round for whoever
 // may; and, held at the bottom edge, the card, the next hole and the game's
 // standing. The screen stands over the tabs, with no bottom bar.
 //
@@ -288,12 +289,12 @@ export default function ScoreScreen() {
           <PlayerRow key={row.id} row={row} fit={fit} onStep={dir => step(row.id, dir)} onHcp={() => setOver({ kind: 'hcp', playerId: row.id })} />
         )))}
 
-        {/* The flight's card, nine holes a page, as V1's scorer has it (the owner's choice, 2026.12.13). */}
+        {/* The flight's card, nine holes a page, as V1's scorer has it (the owner's choice, 2026.12.13); a nine is as wide as the screen. */}
         {card ? (
           <View style={s.cardGap}>
             <FlightCard
               tables={card.tables} hole={entry.hole} current={entry.strip[entry.hole - 1]?.label ?? entry.hole}
-              markScale={markScaleFor(width)} onPick={() => setOver({ kind: 'holes' })}
+              width={width} markScale={markScaleFor(width)} onPick={() => setOver({ kind: 'holes' })}
             />
           </View>
         ) : null}

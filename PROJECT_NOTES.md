@@ -727,6 +727,66 @@ Everything is in `docs/course-map.md`.
   and the club's real coaching was neither read nor written while the
   form was built. With it nothing of coaching opens V1's page from the
   app.
+- The formats' rulebooks go, in V2, by
+  `packages/core/src/format-rules.js`. The words stay where V1 has them:
+  `packages/core/src/mcup-rules.js`, HTML, which V1 shows letter for
+  letter and which is not to be reshaped for the app. The new file
+  *reads* that HTML into a document a screen without HTML draws —
+  opening blocks and folded parts; a paragraph, a line of a list, a
+  worked example, a key line; bold words and line breaks — and names
+  which rulebook a tournament has (V1's `tnInfoHTML`,
+  `tnTeamRulesHTML`) and which a game has (V1's game page,
+  `casualTeamRulesHTML`). It reads a closed set of tags and attributes
+  and throws on anything else. **After an edit of `mcup-rules.js`, run
+  `npm run test:mp`**: `scripts/test-format-rules.mjs` fails where the
+  app would show the edit wrongly, holds every word of every rulebook
+  to the HTML, and keeps V1's three choosing lines beside the file,
+  failing when `src/app.js` no longer has them. V1 is not rewired to
+  it. In the app: `src/play/format-rules-model.ts` and
+  `format-rules.tsx` — a tile on a tournament's «Мэдээлэл», a row on
+  the page of a game played two a side (`apps/mobile/README.md`, «The
+  format's rulebook»). Nothing is read from or written to the database
+  for it.
+- The home's banners go, in V2, by `apps/mobile/src/home/banner-model.ts`
+  (with `newsRows` of `src/club/club-model.ts`, which the hub's «Мэдээ»
+  goes by too): which news takes the banner — the newest six with a
+  title — how tall the banner is (16 to 9 of the phone's width, 160 to
+  280 points), whose turn is next, where a picture stands in a box that
+  is not its own shape (the part the admin chose: `posX`, `posY`, as a
+  web page's «object-position»), and the sponsor's record read soundly,
+  with the strip's height (the picture's own shape, to 358 by 100 at
+  most). The screen's part is `src/home/home-banner.tsx`. They show
+  what the console's «Мэдээ» page keeps — `news/` and `sponsor` — by
+  the owner's word of 2026-12-17: a large banner at the top of the
+  home, a thin sponsor's banner, and the news. A picture is a web
+  address, or an upload kept as a «data:» address of a JPEG, PNG, WebP
+  or GIF; any other «data:» address is dropped. Nothing is written.
+  **A track the app moves by itself must not take the end of a glide
+  for a finger**: an iPhone ends the app's own move that way too — the
+  fault that made a tournament's sponsors miss every second turn — and
+  an iPhone's track does not move back by itself when what it holds
+  grows shorter, so the app puts it there (`apps/mobile/README.md`,
+  «The home's banners»).
+- The home's weather, its three ways out and the last game go, in V2,
+  by `apps/mobile/src/home/home-weather.ts` and
+  `apps/mobile/src/home/last-round.ts` (the screen's part is
+  `src/home/home-extras.tsx`) — the owner's choice of 2026-12-17. The
+  weather is the next game's course's — the club's own with none, and
+  for a course typed by hand — read for the hour it is now on the
+  forecast's clock, by V1's shared rules
+  (`packages/core/src/weather.js`) and the game page's request; it is
+  asked for once the games are read, while the home is in front, and
+  when the hour turns; with no forecast there is no weather. The last
+  game is the newest played game the member is in a flight of with a
+  hole on the card, for as long as it is the last (V1: seven days),
+  gross and to par — no net: V2 works out no handicap. **The home asks
+  for the newest eight pieces of news by key**
+  (`src/data/club.ts`: `onLatestNews`), which needs no index in the
+  rules: a piece's key begins with the moment it was made, on both
+  admin pages. **A page that writes news must keep its keys so**, or
+  its pieces will not reach the home's banner
+  (`apps/mobile/README.md`, «The home's weather, ways out and last
+  game»).
 - The club's members as a list shows them go, in V2, by
   `packages/core/src/member-list.js`: who is listed, the circles the list
   is cut by and how many members each holds, a member's own circles by

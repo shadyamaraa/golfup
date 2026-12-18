@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ON_WAY_BACK_MS, ON_WAY_MS, orderKeyFrom } from '@ubgolf/core/member-orders';
-import { ORDER_WINDOW_MS, myOrder, newsRows, webAddress } from '../src/club/club-model.ts';
+import { MOST_TITLE, MOST_UPLOAD, ORDER_WINDOW_MS, myOrder, newsRows, pictureAddress, webAddress } from '../src/club/club-model.ts';
 
 const SITE = 'https://ubgolf.club';
 // 12:40 on the phone's own clock, whatever zone the test runs in.
@@ -154,9 +154,9 @@ test('news: newest first, with the picture and the link each has', () => {
     { id: 'n_3', title: 'Хаврын цом', imageUrl: 'img/cup.jpg', link: '#/tournament/t_1', createdAt: 200 },
   ], SITE);
   assert.deepEqual(rows, [
-    { id: 'n_2', title: 'M CUP 2026 баримтат нэвтрүүлэг', image: 'https://example.com/mcup.jpg', link: 'https://example.com/watch' },
-    { id: 'n_3', title: 'Хаврын цом', image: 'https://ubgolf.club/img/cup.jpg', link: 'https://ubgolf.club/#/tournament/t_1' },
-    { id: 'n_1', title: 'UB Golf клубт тавтай морилно уу', image: null, link: null },
+    { id: 'n_2', title: 'M CUP 2026 баримтат нэвтрүүлэг', image: 'https://example.com/mcup.jpg', link: 'https://example.com/watch', posX: 50, posY: 50 },
+    { id: 'n_3', title: 'Хаврын цом', image: 'https://ubgolf.club/img/cup.jpg', link: 'https://ubgolf.club/#/tournament/t_1', posX: 50, posY: 50 },
+    { id: 'n_1', title: 'UB Golf клубт тавтай морилно уу', image: null, link: null, posX: 50, posY: 50 },
   ]);
 });
 
@@ -172,13 +172,100 @@ test('news: an item with no title is not news; one with no date goes last', () =
 });
 
 test('news: an address that is not one leaves the row without it', () => {
-  const [row] = newsRows([{ id: 'n_1', title: 'Мэдээ', imageUrl: 'data:image/png;base64,AAAA', link: 'javascript:alert(1)', createdAt: 1 }], SITE);
-  assert.deepEqual(row, { id: 'n_1', title: 'Мэдээ', image: null, link: null });
+  const [row] = newsRows([{ id: 'n_1', title: 'Мэдээ', imageUrl: 'data:text/html;base64,AAAA', link: 'javascript:alert(1)', createdAt: 1 }], SITE);
+  assert.deepEqual(row, { id: 'n_1', title: 'Мэдээ', image: null, link: null, posX: 50, posY: 50 });
+});
+
+test('news: a picture an admin uploaded is drawn, and it is never a link', () => {
+  const upload = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==';
+  const [row] = newsRows([{ id: 'n_1', title: 'Мэдээ', imageUrl: upload, link: upload, createdAt: 1 }], SITE);
+  assert.deepEqual(row, { id: 'n_1', title: 'Мэдээ', image: upload, link: null, posX: 50, posY: 50 });
+});
+
+test('news: the part of the picture the admin chose, and the middle where the record says nothing sound', () => {
+  const at = (posX: unknown, posY: unknown) => {
+    const [row] = newsRows([{ id: 'n_1', title: 'Мэдээ', posX, posY, createdAt: 1 }], SITE);
+    return [row.posX, row.posY];
+  };
+  assert.deepEqual(at(0, 100), [0, 100]);
+  assert.deepEqual(at(12.5, 87), [12.5, 87]);
+  assert.deepEqual(at(undefined, null), [50, 50]);
+  assert.deepEqual(at(-1, 100.5), [50, 50]);
+  assert.deepEqual(at('30', NaN), [50, 50]);
+  assert.deepEqual(at(Infinity, {}), [50, 50]);
+});
+
+// ---- A picture's address ----
+
+test('a picture: a web address as any other address is read', () => {
+  assert.equal(pictureAddress('https://example.com/a.jpg', SITE), 'https://example.com/a.jpg');
+  assert.equal(pictureAddress('/img/news.jpg', SITE), 'https://ubgolf.club/img/news.jpg');
+  assert.equal(pictureAddress('img/my photo.jpg', SITE), 'https://ubgolf.club/img/my%20photo.jpg');
+  for (const v of ['javascript:alert(1)', 'file:///etc/passwd', 'blob:https://example.com/1', 'https://example.com/a\nb', '', '   ', null, undefined, 42, {}, []]) {
+    assert.equal(pictureAddress(v, SITE), null, String(v));
+  }
+});
+
+test('a picture: an upload of the four kinds the admin pages store, as it stands', () => {
+  for (const kind of ['jpeg', 'png', 'webp', 'gif']) {
+    const upload = `data:image/${kind};base64,AAAA`;
+    assert.equal(pictureAddress(upload, SITE), upload);
+    assert.equal(pictureAddress(`  ${upload}\n`, SITE), upload);
+  }
+  assert.equal(pictureAddress('data:image/png;base64,AAA=', SITE), 'data:image/png;base64,AAA=');
+  assert.equal(pictureAddress('data:image/png;base64,AA==', SITE), 'data:image/png;base64,AA==');
+  assert.equal(pictureAddress('data:image/png;base64,ab+/09AZ', SITE), 'data:image/png;base64,ab+/09AZ');
+});
+
+test('a picture: any other «data:» address is dropped, and never read as a path of the site', () => {
+  for (const v of [
+    'data:image/svg+xml;base64,AAAA',          // a drawing that can carry a script
+    'data:text/html;base64,AAAA',
+    'data:image/png,AAAA',                      // not written out in base64
+    'data:image/png;base64,',                   // nothing in it
+    'data:image/png;base64,AA AA',              // a gap
+    'data:image/png;base64,AAAA===',
+    'data:image/png;base64,AA=A',
+    'data:image/png;base64,AAAA"onerror="x',
+    'data:image/png;charset=utf-8;base64,AAAA',
+    'DATA:image/png;base64,AAAA',
+    'data:IMAGE/PNG;base64,AAAA',
+    'data:image/jpg;base64,AAAA',
+    'data:text/jpeg;base64,AAAA',              // a picture's name on what is no picture
+    'data:video/gif;base64,AAAA',
+    'data:image/png;base64,AA-A',              // letters that are not base64's own
+    'data:image/png;base64,AA_A',
+    'data:',
+    'data:image/png;base64,AAAA\ndata:image/png;base64,AAAA',
+  ]) assert.equal(pictureAddress(v, SITE), null, v);
+});
+
+test('a picture: an upload is drawn up to the most letters, and not one letter past it', () => {
+  assert.equal(MOST_UPLOAD, 4_000_000);
+  const head = 'data:image/jpeg;base64,';
+  const whole = head + 'A'.repeat(MOST_UPLOAD - head.length);
+  assert.equal(whole.length, MOST_UPLOAD);
+  assert.equal(pictureAddress(whole, SITE), whole);
+  assert.equal(pictureAddress(`${whole}A`, SITE), null);
 });
 
 test('news: a title is plain text, as the admin typed it', () => {
   const [row] = newsRows([{ id: 'n_1', title: 'Eagle & Birdie <2026>', createdAt: 1 }], SITE);
   assert.equal(row.title, 'Eagle & Birdie <2026>');
+});
+
+test('news: a title is taken up to the most letters the console stores, and no half of a letter', () => {
+  const title = (t: string) => newsRows([{ id: 'n_1', title: t, createdAt: 1 }], SITE)[0].title;
+  assert.equal(MOST_TITLE, 200);
+  assert.equal(title('а'.repeat(200)), 'а'.repeat(200));
+  assert.equal(title('а'.repeat(201)), 'а'.repeat(200));
+  assert.equal(title(`  ${'а'.repeat(5000)}  `), 'а'.repeat(200));
+  // A letter written in two (a flag, a sign) is kept whole or left out, never halved.
+  assert.equal(title(`${'а'.repeat(199)}⛳`), `${'а'.repeat(199)}⛳`);
+  assert.equal(title(`${'а'.repeat(199)}🏌`), 'а'.repeat(199));
+  assert.equal(title(`${'а'.repeat(198)}🏌б`), `${'а'.repeat(198)}🏌`);
+  // Cut at a gap, the title does not end in one.
+  assert.equal(title(`${'а'.repeat(199)} бб`), 'а'.repeat(199));
 });
 
 test('nothing at all: no rows', () => {

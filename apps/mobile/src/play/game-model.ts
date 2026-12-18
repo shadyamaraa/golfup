@@ -27,6 +27,7 @@ import type { Game, Player } from '../data/games.ts';
 import type { MoneyAsk } from '../data/money-asks.ts';
 import type { Key } from '../i18n/index.ts';
 import { money } from '../i18n/money.ts';
+import { rulesOfGame, type RulesDoc } from './format-rules-model.ts';
 import { audienceLabel, type Circle, type T, type Viewer } from './list-model.ts';
 import { initials, shortName, type Named } from './names.ts';
 
@@ -72,6 +73,8 @@ export type GamePage = {
   /** Who was invited and what became of it: the organiser's own list, null for anyone else. */
   invites: InviteRow[] | null;
   description: string | null;
+  /** «Форматын дүрэм»: the rulebook of a game played two a side (a Scramble, a Four-Ball, a Foursome). null for every other game. */
+  rules: RulesDoc | null;
   joined: boolean;
   /**
    * The member looking may change who plays: the game's organiser or an
@@ -272,6 +275,7 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
     waitingPos: waitingIdx >= 0 ? waitingIdx + 1 : null,
     invites,
     description: typeof game.description === 'string' && game.description.trim() ? game.description.trim() : null,
+    rules: rulesOfGame(game),
     joined,
     manages,
     can: {
