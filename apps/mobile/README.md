@@ -2949,10 +2949,11 @@ pulling.
 Where it parts from V1's picture (`src/results-image.js`, the feed card),
 on purpose:
 
-- **One picture, of one shape.** V1 draws a story (9:16) and a carousel as
-  well, and sets them over the tournament's cover photo; they are on V1's
-  page behind «Вебээр нээх» («Story, carousel зураг»). A player's own
-  card, which V1 has beside a player's line, is not drawn here either.
+- **One picture, in two shapes** (since 2026-12-18: «A picture as a story
+  (08, 12, 07)» below). V1 draws its story anew and a carousel as well,
+  and sets them over the tournament's cover photo; the carousel is on V1's
+  page behind «Вебээр нээх» («Story, carousel зураг»). A player's own card
+  is drawn since 2026-12-18 («A card of a tournament as a picture (07)»).
 - **This app's colours and letters**; V1's picture has its own.
 - **The picture goes by itself**, with no caption: the QR code on it leads
   to the results. V1 hands its picture over with a caption.
@@ -5395,8 +5396,9 @@ Where it parts from V1's picture, on purpose:
   row is taller for it; V1 writes them on one line, with a plus between.
 - **Lines and matches the picture has no room for are counted**; V1 stops
   without a word.
-- **One picture, of one shape.** V1 offers a story (9:16) and the result as
-  text for a chat as well. Neither is in the app.
+- **One picture.** V1 offers the result as text for a chat as well; that
+  is not in the app. The picture is shared as a story too, since
+  2026-12-18 («A picture as a story (08, 12, 07)»).
 - **With nothing scored**, V1 says that sharing failed; here the link is
   shared.
 
@@ -5552,7 +5554,8 @@ strokes alone); the holes are counted in five tiles that are the marks'
 legend too (V1: a tile for the birdies, and badges); the share of the field
 is not said of the one who leads alone (V1 says 100%); no picture is made
 of a card with nothing on it (V1 draws one) nor of a pair's player (V1
-fails and says so); nobody's photograph, no story of 1080 by 1920.
+fails and says so); nobody's photograph. A story of 1080 by 1920 is the
+same picture since 2026-12-18 («A picture as a story (08, 12, 07)»).
 
 A line of nine rounds is wider than the panel and is cut short, as on the
 results' own picture; so is a name of great length («Christopher
@@ -5575,6 +5578,65 @@ pictures at full size the same; a game's picture's own run 22,016 checks
 on the new builds, all met.
 
 **Not tried on a phone.**
+
+## A picture as a story (08, 12, 07)
+
+Since 2026-12-18 the share panel of the results (08), of a game's Scorecard
+(12) and of a card of a tournament (07) has two chips over the picture:
+**«Пост 4:5»**, the picture as it was, 1080 by 1350 pixels, and **"Story
+9:16"** (V1's own words for the two), the same picture 1080 by 1920 — a
+phone's whole screen, as a story is shown. The chip chosen is what the panel
+shows and what «Зураг хуваалцах» shares.
+
+- **The story is the picture, unchanged**, line for line, with a band of
+  its own navy over it and under it, 285 pixels each. A story's app lays
+  its buttons over the top and the foot of a story — V1 keeps 250 pixels
+  clear at each end — so the picture stands clear of them, and with those
+  bands kept clear a story has, near enough, the picture's own height to
+  show: drawn anew it would hold no more.
+- **The shape chosen last is kept** for the next panel while the app runs,
+  on all three screens; a new start of the app begins with «Пост 4:5».
+- **While the picture is being made** neither chip answers; choosing a
+  shape after a picture could not be made takes the words that said so
+  away.
+- **The panel** keeps the room the chips take: the picture, either shape,
+  stands whole under them and over the buttons, nothing scrolls.
+- **A browser** makes no picture, as before: the words and the link at
+  once.
+
+| | |
+|---|---|
+| `src/play/results-picture-model.ts` | `PictureShape`, `STORY` (1080 by 1920, 640 units tall, a band of 95), `STORY_COVERED` (250), `shapeTall`, and `previewFit` for either shape, with tests. |
+| `src/play/results-picture.tsx` | `PictureFrame`: the picture alone, or in the story's frame; the phone makes its image of that view. |
+| `src/play/use-picture.tsx` | The two chips, the shape kept while the app runs. |
+| `src/i18n/index.ts` | `tnPicFeed`, `tnPicStory`. |
+
+Not as V1:
+
+- **V1 draws its story anew**, in larger letters and with fewer lines (six
+  on a board), and sets it over the tournament's cover photo where the
+  admin has given one. Here a story is the picture, every line of it.
+- **V1 asks for the shape among more** (the carousel, «Миний үр дүн», a
+  cover photo or navy); here the two shapes alone.
+
+What it was tried on (a browser, stand-in data, the phone's own run file
+over a stand-in of the two packages): eleven pictures on the three screens
+in both languages — the two chips and the one chosen, the story's view 360
+by 640 points at three pixels to the point (1080 by 1920), the picture in
+it 95 points down, its two bands nothing but navy, the picture taken out of
+the story the feed's pixel for pixel, in the story the same but for a round
+edge's anti-aliasing, which a browser draws a level or more apart inside
+another view; the image asked for of the story and of the feed; twelve
+screen sizes; the shape kept and a fresh start; the chips while a picture is
+made and after it failed: 1,578 checks, none failed. Of seventeen faults
+planted in the page, sixteen were caught; the seventeenth (the panel's own
+guard against a shape chosen while a picture is made) changes nothing while
+the chips cannot be pressed then. The results' pictures of the step before,
+46 of them, are the same to the dot, and the runs of the three pictures'
+own steps pass on the new build, the chips set aside.
+
+Not tried on a phone: the image made by the phone of the story's view, and
+the story handed to Instagram, Facebook or Messenger.
 
 ## The club hub (13)
 

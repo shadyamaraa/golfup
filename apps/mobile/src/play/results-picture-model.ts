@@ -25,8 +25,11 @@
 //   - a cup's sessions stand closer together where they would not all fit,
 //     and the playoff has no row: what it settled is said under the teams;
 //   - four sponsors at the most, one with no mark a phone can draw by name.
-// V1's other pictures — the story, the carousel, a cover photo behind — are
-// not drawn here; they are on V1's page.
+// Each is shared as it is, or as a story (STORY): the same picture on a
+// phone's whole screen. V1's story is drawn anew, in larger letters and with
+// fewer lines; here it is this picture, line for line. V1's other pictures —
+// the carousel, a cover photo behind — are not drawn here; they are on V1's
+// page.
 //
 // A casual game's result is the same picture (12 · «Хуваалцах»): what stands
 // on it is chosen in game-picture-model.ts, from the parts and by the
@@ -121,6 +124,22 @@ export const PICTURE = {
 } as const;
 
 /**
+ * The two shapes a picture is shared in: `feed`, the picture alone, 1080 by
+ * 1350; and `story`, 1080 by 1920 — nine to sixteen, a phone's whole screen,
+ * as a story is shown. A story is the same picture, unchanged, with a band of
+ * its own navy over it and under it (`band` units each): a story's app lays
+ * its own buttons over the top and the foot of a story (V1 keeps 250 pixels
+ * clear at each end), so what is not under them is the picture's own height,
+ * near enough, and no line of it is lost there.
+ */
+export type PictureShape = 'feed' | 'story';
+export const STORY = { width: 1080, height: 1920, tall: 640, band: 95 } as const;
+/** What a story's app lays its own buttons over, at the top of a story and at its foot, in pixels (V1: SAFE). */
+export const STORY_COVERED = 250;
+/** How tall a picture of this shape is, in units. */
+export const shapeTall = (shape: PictureShape): number => (shape === 'story' ? STORY.tall : PICTURE.tall);
+
+/**
  * The room the line under a leader's name is sure of, beside this total: the
  * total's column is as wide as its figures or as the words under them,
  * whichever is the wider, and a sign or a point is taken for a figure.
@@ -139,9 +158,11 @@ export const pictureUnit = (ratio: number): number => (PICTURE.width / PICTURE.w
  * most phones that is smaller than it is laid out; on a screen of very many
  * pixels to the point, where 1080 of them are narrower than the room, larger.
  */
-export function previewFit(room: { width: number; height: number }, unit: number): { width: number; height: number; scale: number } {
+export function previewFit(
+  room: { width: number; height: number }, unit: number, shape: PictureShape = 'feed',
+): { width: number; height: number; scale: number } {
   const width = PICTURE.wide * unit;
-  const height = PICTURE.tall * unit;
+  const height = shapeTall(shape) * unit;
   const scale = Math.max(0, Math.min(room.width / width, room.height / height));
   return { width: width * scale, height: height * scale, scale };
 }

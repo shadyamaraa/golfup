@@ -1,5 +1,23 @@
 # CHANGELOG_AI.md
 
+## 2026-12-18 (V2 app: a picture shared as a story)
+
+- **What**: the share panel of the results (08), of a game's Scorecard (12)
+  and of a card of a tournament (07) has two chips over the picture,
+  «Пост 4:5» and "Story 9:16". A story is the same picture, 1080 by 1920,
+  between two bands of navy that keep it clear of a story's own buttons.
+  The shape chosen last is kept while the app runs.
+- **Files**: `apps/mobile/src/play/results-picture-model.ts` (`STORY`,
+  `PictureShape`, `shapeTall`, `previewFit` for either shape),
+  `results-picture.tsx` (`PictureFrame`), `use-picture.tsx` (the chips),
+  `src/i18n/index.ts` (`tnPicFeed`, `tnPicStory`), tests in
+  `test/results-picture-model.test.ts`; `apps/mobile/README.md` («A picture
+  as a story (08, 12, 07)»), `TASKS.md`.
+- **Checked**: app tests, type check, lint, the Android export; a browser
+  run of the panel on the three screens in both languages over stand-in
+  data and the phone's own run file; planted faults; the screens of the
+  step before compared. Not tried on a phone.
+
 ## 2026-12-18 (V2 app: a player's tournament card as a picture)
 
 - **`apps/mobile`: «Миний үр дүн» (or «Хуваалцах») on a card of a

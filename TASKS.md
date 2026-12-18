@@ -1558,6 +1558,28 @@
         card; a tap on it; the card going with «Дараагийн нүх» from
         the 9th to the 10th; «Reduce Motion» on; and what VoiceOver
         and TalkBack say of the card and of its arrows.
+- [ ] V2, a picture shared as a story — for the owner to decide
+      (2026-12-18; see `apps/mobile/README.md`, «A picture as a story (08,
+      12, 07)»). The share panel of the results, of a game's Scorecard and
+      of a card of a tournament has two chips over the picture, «Пост 4:5»
+      and "Story 9:16" (V1's words); the story is shared 1080 by 1920.
+      Named to the owner on 2026-12-17 among the results' other pictures.
+      Nothing new is read or written. The builder's choices, for a yes or a
+      no:
+      - **The story is the same picture**, every line of it, between two
+        bands of navy (285 pixels each, where a story's app lays its
+        buttons). V1 draws its story anew, larger, with six lines of a
+        board and the cover photo behind. Larger letters and fewer lines
+        instead?
+      - **The bands are plain navy.** The club's mark, the tournament's
+        cover photo or the hashtags in them?
+      - **The shape chosen last is kept** while the app runs, and a new
+        start begins with «Пост 4:5». Kept for good on the phone instead?
+      - **"Story 9:16"** is V1's word, in Latin letters in the Mongolian
+        app too. «Стори 9:16»?
+      - **On a phone**: «Хуваалцах» on finished results, "Story 9:16",
+        «Зураг хуваалцах» into Instagram's story — the picture clear of
+        its buttons at the top and the foot?
 - [ ] V2, a player's tournament card as a picture — for the owner to
       decide (2026-12-18; see `apps/mobile/README.md`, «A card of a
       tournament as a picture (07)»). «Миний үр дүн» on a card of a
@@ -1587,8 +1609,9 @@
         pair's player. A line that says why?
       - **A line of nine rounds** is cut short, as on the results' own
         picture. A smaller letter, or the last rounds only?
-      - **Not drawn**: the player's photograph (the app holds none), a
-        story of 9:16, badges. Wanted?
+      - **Not drawn**: the player's photograph (the app holds none),
+        badges. Wanted? (A story of 9:16 is the same picture since
+        2026-12-18: the entry above.)
       - On a real phone, still to try: a finished card, a card mid-round
         («12 нүх» under the total), a team's card, a tournament with
         sponsors, sharing it into a chat as an image.

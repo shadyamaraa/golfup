@@ -242,6 +242,8 @@ const mn = {
   tnPicSessionsN: '{n} session',
   // A card as a picture (07): how much of the field stands behind the card, on the line of what stood out.
   tnPicBeat: 'оролцогчдын {n}%-иас дээр',
+  tnPicFeed: 'Пост 4:5',
+  tnPicStory: 'Story 9:16',
   mpMatches: 'Матчууд',
   // Play: a match-play tournament's Match Center and a match's own page (06b). V1's keys and words where V1 says the
   // same — but a match is «матч» here, as the rest of the app writes it. Golf's own writing of a match stays as it
@@ -1456,6 +1458,8 @@ const en: Dict = {
   tnPicScan: 'Scan for the full results',
   tnPicSessionsN: '{n} sessions',
   tnPicBeat: 'ahead of {n}% of the field',
+  tnPicFeed: 'Post 4:5',
+  tnPicStory: 'Story 9:16',
   mpMatches: 'Matches',
   mpMatchCenter: 'Match Center',
   fmtSingles: 'Singles',

@@ -14,7 +14,8 @@
 // under it the card's own — its holes counted, and a round hole by hole.
 //
 // It is laid out in units of three pixels (pictureUnit), at its full size:
-// 1080 by 1350 pixels on every phone, whatever the phone's own screen. The
+// 1080 by 1350 pixels on every phone, whatever the phone's own screen; a
+// story is the same picture in a frame 1920 tall (PictureFrame). The
 // panel that shows it scales it down (src/play/use-picture.tsx). The words
 // keep their size whatever size of letters the phone is set to: it is a
 // picture, not a page to read in the app.
@@ -30,9 +31,9 @@ import { color, font } from '../theme/tokens';
 import { TrophyIcon } from '../ui/icons';
 import type { CupTeam } from './results-model';
 import {
-  PICTURE,
+  PICTURE, STORY,
   type PictureBoard, type PictureBody, type PictureChampion, type PictureLine, type PictureMatch, type PictureNine, type PictureRound,
-  type PictureSession, type PictureSide, type PictureStanding, type PictureTile, type ResultsPicture,
+  type PictureSession, type PictureShape, type PictureSide, type PictureStanding, type PictureTile, type ResultsPicture,
 } from './results-picture-model';
 import type { Mark } from './scorecard-model';
 import { LONG_NAME, type Cell, type Sponsor } from './tournament-model';
@@ -102,6 +103,24 @@ export function ResultsPictureView({ picture, unit, ref }: { picture: ResultsPic
       )}
 
       <Foot picture={picture} s={s} unit={unit} />
+    </View>
+  );
+}
+
+/**
+ * The picture in the shape it is shared in (PictureShape): alone, or as a story — the same picture, unchanged, in a
+ * navy of its own a phone's screen tall. The phone makes its image of the view `ref` is given: the whole story.
+ */
+export function PictureFrame({ picture, unit, shape, ref }: {
+  picture: ResultsPicture; unit: number; shape: PictureShape; ref?: Ref<ComponentRef<typeof View>>;
+}) {
+  if (shape === 'feed') return <ResultsPictureView ref={ref} picture={picture} unit={unit} />;
+  return (
+    <View
+      ref={ref} collapsable={false}
+      style={{ width: PICTURE.wide * unit, height: STORY.tall * unit, paddingTop: STORY.band * unit, backgroundColor: color.navy, overflow: 'hidden' }}
+    >
+      <ResultsPictureView picture={picture} unit={unit} />
     </View>
   );
 }

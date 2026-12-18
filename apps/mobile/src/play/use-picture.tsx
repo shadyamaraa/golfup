@@ -12,6 +12,11 @@
 // score that comes in while the panel is up changes neither under the
 // member's finger.
 //
+// Over the picture, its two shapes (PictureShape): «Пост 4:5», the picture
+// alone, and "Story 9:16", the same picture a phone's screen tall. The one
+// chosen is shown, and is what is shared; the app keeps the last one chosen
+// while it runs, for the next panel.
+//
 // The screen holds the panel (`sheet`) in its one <Overlay> and calls `close`
 // when the overlay is closed: the panel stays up while a picture is being
 // made and shared.
@@ -20,21 +25,31 @@ import { PixelRatio, Share, StyleSheet, Text, View, useWindowDimensions } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '../i18n';
 import { color, font } from '../theme/tokens';
-import { Button } from '../ui/kit';
+import { Button, Chip } from '../ui/kit';
 import { Sheet } from '../ui/sheet';
-import { ResultsPictureView } from './results-picture';
-import { PICTURE, pictureUnit, previewFit, type ResultsPicture } from './results-picture-model';
+import { PictureFrame } from './results-picture';
+import { PICTURE, pictureUnit, previewFit, shapeTall, type PictureShape, type ResultsPicture } from './results-picture-model';
 import { PICTURE_HERE, sharePicture } from './results-picture-run';
 
 // The panel is at most this much of the screen's height (src/ui/sheet: short), and what it holds beside the picture
 // takes this many points: its head, the two buttons with the room around them, and a line for what went wrong.
 const PANEL = 0.88;
 const AROUND = 200;
+// The row of the two shapes over the picture: a chip, and the room under it.
+const CHOICE = 54;
 // The picture is not shown wider than this, on a screen that has the room.
 const WIDEST = 420;
 
+// The shape chosen last, while the app runs.
+const last: { shape: PictureShape } = { shape: 'feed' };
+const remember = (shape: PictureShape) => { last.shape = shape; };
+const SHAPES: { shape: PictureShape; label: 'tnPicFeed' | 'tnPicStory' }[] = [
+  { shape: 'feed', label: 'tnPicFeed' }, { shape: 'story', label: 'tnPicStory' },
+];
+
 export function usePicture(make: () => ResultsPicture | null, words: () => string | null) {
   const [open, setOpen] = useState<{ picture: ResultsPicture; words: string | null } | null>(null);
+  const [shape, setShape] = useState<PictureShape>(last.shape);
   const [busy, setBusy] = useState<'picture' | 'words' | null>(null);
   const [failed, setFailed] = useState(false);
   const shot = useRef<ComponentRef<typeof View>>(null);
@@ -50,9 +65,16 @@ export function usePicture(make: () => ResultsPicture | null, words: () => strin
     const made = PICTURE_HERE ? make() : null;
     if (!made) { shareWords(message); return; }
     setFailed(false);
+    setShape(last.shape);
     setOpen({ picture: made, words: message });
   };
   const close = () => { if (!busy) setOpen(null); };
+  const choose = (next: PictureShape) => {
+    if (busy) return;
+    remember(next);
+    setShape(next);
+    setFailed(false);
+  };
   const done = () => { setBusy(null); setOpen(null); };
   const asPicture = () => {
     if (busy) return;
@@ -72,11 +94,18 @@ export function usePicture(make: () => ResultsPicture | null, words: () => strin
     const { picture } = open;
     // The picture at its full size — 1080 pixels wide, whatever the screen — and scaled to stand whole in the panel.
     const unit = pictureUnit(PixelRatio.get());
-    const full = { width: PICTURE.wide * unit, height: PICTURE.tall * unit };
-    const fit = previewFit({ width: Math.min(screen.width - 32, WIDEST), height: screen.height * PANEL - AROUND - bottom }, unit);
+    const full = { width: PICTURE.wide * unit, height: shapeTall(shape) * unit };
+    const fit = previewFit({ width: Math.min(screen.width - 32, WIDEST), height: screen.height * PANEL - AROUND - CHOICE - bottom }, unit, shape);
     sheet = (
       <Sheet
         title={t('share')} onClose={close}
+        top={(
+          <View style={s.shapes}>
+            {SHAPES.map(({ shape: one, label }) => (
+              <Chip key={one} label={t(label)} on={one === shape} disabled={!!busy} onPress={() => choose(one)} />
+            ))}
+          </View>
+        )}
         footer={(
           <>
             {failed ? <Text style={s.failed} accessibilityLiveRegion="polite">{t('tnPicFailed')}</Text> : null}
@@ -96,7 +125,7 @@ export function usePicture(make: () => ResultsPicture | null, words: () => strin
             }}
             aria-hidden
           >
-            <ResultsPictureView ref={shot} picture={picture} unit={unit} />
+            <PictureFrame ref={shot} picture={picture} unit={unit} shape={shape} />
           </View>
         </View>
       </Sheet>
@@ -106,6 +135,7 @@ export function usePicture(make: () => ResultsPicture | null, words: () => strin
 }
 
 const s = StyleSheet.create({
+  shapes: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingHorizontal: 16, paddingBottom: 10 },
   frame: { alignSelf: 'center', overflow: 'hidden', borderRadius: 6, backgroundColor: color.navy },
   failed: { fontFamily: font.text, fontSize: 13, lineHeight: 18, color: color.red },
 });
