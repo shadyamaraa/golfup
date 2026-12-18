@@ -4,7 +4,7 @@ import { coursePars } from '@ubgolf/core/courses';
 import type { Tournament } from '../src/data/tournaments.ts';
 import { setLang, t } from '../src/i18n/index.ts';
 import {
-  PICTURE, bodyHeight, pictureRoom, pictureUnit, previewFit, resultsPicture,
+  PICTURE, bodyHeight, leaderLineRoom, pictureRoom, pictureUnit, previewFit, resultsPicture,
   type PictureBoard, type PictureBody, type ResultsPicture,
 } from '../src/play/results-picture-model.ts';
 
@@ -227,6 +227,22 @@ test('the picture is 1080 by 1350, laid out on 360 units by 450: a unit is three
   for (const ratio of [1.5, 2.625, 2.75, 3.5, 4]) assert.ok(Math.abs(PICTURE.wide * pictureUnit(ratio) * ratio - 1080) < 1e-9, `ratio ${ratio}`);
   // A ratio that is no ratio is taken as one.
   for (const ratio of [0, -2, NaN, Infinity]) assert.equal(pictureUnit(ratio), 3, `ratio ${ratio}`);
+});
+
+test('the room the line under a leader\'s name is sure of: the panel\'s row less the total\'s column and what is kept back', () => {
+  // The panel is the picture's width less its sides; the row is that less the frame (two pixels a side, two
+  // thirds of a unit), the padding (12 a side) and the gap between the words and the total (10), rounded down.
+  const panel = PICTURE.wide - 2 * PICTURE.padX;
+  assert.equal(panel, 320);
+  assert.equal(PICTURE.subRow, Math.floor(panel - 2 * (2 / 3) - 2 * 12 - 10));
+  // A total of one figure or two is narrower than the widest words under it, 50: 284 − 50 − 4.
+  for (const total of ['E', '−5', '67']) assert.equal(leaderLineRoom(total), 230, total);
+  // Three figures are 54.6 wide, 18.2 each, and a sign counts as one.
+  assert.ok(Math.abs(leaderLineRoom('−12') - 225.4) < 1e-9);
+  assert.equal(leaderLineRoom('−12'), leaderLineRoom('104'));
+  // A total said to a tenth is wider still: a point is taken for a figure.
+  assert.ok(Math.abs(leaderLineRoom('−4.5') - 207.2) < 1e-9);
+  assert.ok(Math.abs(leaderLineRoom('−12.5') - 189) < 1e-9);
 });
 
 test('the preview is the picture whole, as large as its room lets it stand', () => {

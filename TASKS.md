@@ -1558,6 +1558,57 @@
         card; a tap on it; the card going with «Дараагийн нүх» from
         the 9th to the 10th; «Reduce Motion» on; and what VoiceOver
         and TalkBack say of the card and of its arrows.
+- [ ] V2, a game's result as a picture — for the owner to decide
+      (2026-12-18; see `apps/mobile/README.md`, «A game's result as a
+      picture»). «Хуваалцах» on a game's Scorecard opens, on a phone,
+      the panel a tournament's results have: the game's result as a
+      picture, 1080 pixels by 1350, to share as an image — or the link,
+      as before. It was named to the owner on 2026-12-17 among the
+      results' other pictures. Nothing new is read or written. The
+      choices below are the builder's, for a yes or a no:
+      - **The whole game is on it, every flight**, as on V1's picture —
+        not the flight the card has on the screen. The flight alone
+        instead, or a choice of the two?
+      - **Names are the card's**: the given name («Тэмүүлэн»), with
+        the father's initial where two share it. V1's board writes the
+        nickname. As it should be?
+      - **Stroke play stands by net** only when everyone on the board
+        has a handicap entered for the game (V2 works out none), and
+        the whole handicap is then taken off from the first hole, as
+        on V1's board and on score entry's own line: a card one hole
+        in, a bogey off 22, stands at −21 on a picture shared mid-round.
+        As V1 — or should a card still out stand by its strokes so far?
+      - **The nines of the 9/9** are named under the leader only where
+        everyone has a handicap, and only once somebody has finished
+        the nine; V1 names whoever stands best part of the way round.
+        As it should be?
+      - **Two level on a nine** are both named while the line has room
+        («F9: Ганзориг, Билгүүн −3 · B9: Ганзориг −2»), and counted
+        where it has not («F9: 2 тоглогч тэнцсэн −3 · …»), so that the
+        back nine's figure is never the part cut off. More than two
+        are always counted. Two names of great length with nobody
+        level still end in an ellipsis. Counted — or a smaller letter,
+        or a second line, instead?
+      - **Skins**: a board for each flight where a skin has been
+        taken, two side by side at the most; a third flight and on are
+        counted («+1 флайт»). On one of two side by side a name of
+        seventeen letters is cut short. A picture a flight instead?
+      - **Matches**: four with a frame each fit; more stand closer
+        (seven, or six of teams); past that the rest are counted («+3
+        матч»). A team's two players stand one under the other. A name
+        of up to seventeen letters stands whole in a match's row; a
+        longer one is cut short.
+      - **One picture, four to five.** V1 also offers a story (9:16)
+        and the result as text for a chat. Wanted in the app?
+      - **Until something counts** — a hole, a skin, a match begun —
+        the button shares the link alone, as before, and says nothing
+        of why there is no picture. A line that says so?
+      - On a real phone, still to try — it was tried in a browser:
+        the picture of a game in each format the club plays, as an
+        image in the share sheet (its letters, its frames, the QR
+        code); a 9/9 game's line of the nines, that it ends with the
+        back nine's figure; the panel on the Scorecard opened from
+        score entry; a game of matches with long names.
 - [ ] V2, the members' list — for the owner to decide (2026-12-10; see
       `apps/mobile/README.md`, «The members' list»). One screen under
       the «Клуб» tab, which the hub's «Гишүүд» row opens, with a panel
