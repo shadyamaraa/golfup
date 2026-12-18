@@ -27,6 +27,12 @@
 //   - four sponsors at the most, one with no mark a phone can draw by name.
 // V1's other pictures — the story, the carousel, a cover photo behind, a
 // player's own card — are not drawn here; they are on V1's page.
+//
+// A casual game's result is the same picture (12 · «Хуваалцах»): what stands
+// on it is chosen in game-picture-model.ts, from the parts and by the
+// measures here. A game played as matches has a body of its own — its
+// matches, a row each — and a game of skins in more flights than the picture
+// has boards for says how many it leaves out.
 import { tnIsTeam } from '@ubgolf/core/strokeplay';
 import { tnHashtags } from '@ubgolf/core/tournament-page';
 import type { Tournament } from '../data/tournaments.ts';
@@ -60,6 +66,24 @@ import type { Cell, Sponsor } from './tournament-model.ts';
  * `longName`, `longNameNarrow`: a name of more letters than this in a
  * champion's panel is set smaller; `longShort`: so is a team's short name,
  * on two lines.
+ *
+ * A casual game's matches: `matchTall`, a match where they are few enough to
+ * stand tall, each in its frame with `matchGap` between two of them; `match`,
+ * a match where they are not, one under another. Where a side is a team's two
+ * players, a name a line with the team's ball under them, a match is taller:
+ * `matchTallPairs`, `matchPairs`. `flight`: the line that names a flight over
+ * its matches, with `flightGap` between two flights. A lone player's name of
+ * more letters than `sideLong` is set smaller in a tall match, and any name
+ * of more than `sideLonger` smaller still. `rest`: the line under two boards
+ * that counts the flights the picture has no room for.
+ *
+ * The line under a leader's name, where it must not lose its end (a game's
+ * nines): `subSize`, the size of its letters; `subRow`, what the panel has
+ * for its words and its total together — its width less the frame, the
+ * padding and the gap between the two; `totalFigure`, a figure of the total;
+ * `underTotal`, the widest words that stand under a total, «12/18 holes»;
+ * `subSpare`, what is kept back, for a phone may draw its letters a shade
+ * wider than they were measured (leaderLineRoom).
  */
 export const PICTURE = {
   width: 1080, height: 1350,
@@ -71,7 +95,19 @@ export const PICTURE = {
   columnGap: 12, championNarrow: 88, lineNarrow: 17, moreNarrow: 13,
   teams: 96, teamName: 10, note: 16, session: 18, sessionLeast: 13,
   longName: 20, longNameNarrow: 16, longShort: 12,
+  matchTall: 48, matchTallPairs: 56, matchGap: 6, match: 32, matchPairs: 40, flight: 14, flightGap: 6, rest: 13,
+  sideLong: 11, sideLonger: 13,
+  subSize: 8.5, subRow: 284, totalFigure: 18.2, underTotal: 50, subSpare: 4,
 } as const;
+
+/**
+ * The room the line under a leader's name is sure of, beside this total: the
+ * total's column is as wide as its figures or as the words under them,
+ * whichever is the wider, and a sign or a point is taken for a figure.
+ */
+export const leaderLineRoom = (total: string): number => (
+  PICTURE.subRow - Math.max(PICTURE.underTotal, PICTURE.totalFigure * [...total].length) - PICTURE.subSpare
+);
 
 /** How many points of the screen a unit of the picture is, on a phone of this pixel ratio: three pixels. */
 export const pictureUnit = (ratio: number): number => (PICTURE.width / PICTURE.wide) / (Number.isFinite(ratio) && ratio > 0 ? ratio : 1);
@@ -116,7 +152,7 @@ export type PictureBoard = {
   key: string;
   champion: PictureChampion | null;
   lines: PictureLine[];
-  /** «+12 тоглогч», «+3 баг»: those of the board that are not on the picture. */
+  /** «+12 тоглогч», «+3 баг»: those of the board that are not on the picture; in a game of skins, with what still rides: «Дамжсан 2». */
   more: string | null;
 };
 
@@ -126,11 +162,38 @@ export type PictureStanding = { key: string; pos: string; name: string; wlh: str
 /** A session of a cup, and the points the two teams took in it, in the order the teams stand over it. */
 export type PictureSession = { key: string; title: string; a: string; b: string };
 
+/**
+ * One side of a casual game's match: its players — one, or a team's two;
+ * whether it won the match or is up in it; and a team's own ball, «32 (+3)»,
+ * where the team plays one.
+ */
+export type PictureSide = { names: string[]; up: boolean; ball: string | null };
+/**
+ * A match of a casual game: the two sides, how it stands between them
+ * («2 UP», «AS», «4 & 3», «Тэнцсэн»), how far it has got («Thru 7», «Дууссан»),
+ * and whether it is over.
+ */
+export type PictureMatch = { key: string; a: PictureSide; b: PictureSide; result: string; sub: string; decided: boolean };
+/** A flight's matches, under its number where the game has more flights than one. */
+export type PictureFlight = { key: string; label: string | null; matches: PictureMatch[] };
+
 export type PictureBody =
   | {
     kind: 'board';
     /** One, or two side by side. */
     boards: PictureBoard[];
+    /** «+1 флайт»: a game of skins' flights that have no board here. A tournament has none. */
+    rest?: string | null;
+  }
+  | {
+    kind: 'matches';
+    flights: PictureFlight[];
+    /** Few enough to stand tall, each match in its frame; otherwise close, one under another. */
+    tall: boolean;
+    /** A side is a team's two players: a name a line, and a taller match. */
+    pairs: boolean;
+    /** «+3 матч»: the matches the picture has no room for. */
+    more: string | null;
   }
   | {
     kind: 'cup';
@@ -187,16 +250,34 @@ export type ResultsPicture = {
 const isRow = (r: ResultsRow | ResultsCut): r is ResultsRow => r.kind === 'row';
 
 /** What stands between the head and the foot has this much room, in units. */
-const bodyRoom = (sponsors: boolean) => PICTURE.tall - PICTURE.head - PICTURE.foot - (sponsors ? PICTURE.sponsors : 0) - 2 * PICTURE.bodyPad;
+export const bodyRoom = (sponsors: boolean) => PICTURE.tall - PICTURE.head - PICTURE.foot - (sponsors ? PICTURE.sponsors : 0) - 2 * PICTURE.bodyPad;
 
 /**
  * How many of `lines` stand in `room`: all of them, where they fit and
  * nobody else is left to count; otherwise as many as leave room for the line
  * that counts the rest.
  */
-function fit(lines: number, others: number, room: number, line: number, more: number): number {
+export function fit(lines: number, others: number, room: number, line: number, more: number): number {
   if (others === 0 && lines * line <= room) return lines;
   return Math.max(0, Math.min(lines, Math.floor((room - more) / line)));
+}
+
+/** How tall one match of a casual game stands, in units. */
+export const matchRow = (tall: boolean, pairs: boolean): number => (
+  tall ? (pairs ? PICTURE.matchTallPairs : PICTURE.matchTall) : pairs ? PICTURE.matchPairs : PICTURE.match
+);
+
+/**
+ * How tall a casual game's matches stand, in units: a flight's number over
+ * its matches where it is said, the matches — with room between them where
+ * they stand tall — and the room between two flights.
+ */
+export function matchesHeight(flights: { label: string | null; matches: unknown[] }[], tall: boolean, pairs: boolean): number {
+  const row = matchRow(tall, pairs);
+  const gap = tall ? PICTURE.matchGap : 0;
+  return flights.reduce((sum, f, i) => (
+    sum + (i > 0 ? PICTURE.flightGap : 0) + (f.label ? PICTURE.flight : 0) + f.matches.length * row + Math.max(0, f.matches.length - 1) * gap
+  ), 0);
 }
 
 const championOf = (c: Champion): PictureChampion => ({
@@ -218,6 +299,7 @@ export function bodyHeight(body: PictureBody): number {
     return PICTURE.teams + (body.names ? PICTURE.teamName : 0) + (body.note ? PICTURE.note : 0)
       + (body.sessions.length || body.more ? PICTURE.gap : 0) + body.sessions.length * body.rowHeight + (body.more ? PICTURE.more : 0);
   }
+  if (body.kind === 'matches') return matchesHeight(body.flights, body.tall, body.pairs) + (body.more ? PICTURE.more : 0);
   const narrow = body.kind === 'board' && body.boards.length > 1;
   const m = narrow
     ? { champion: PICTURE.championNarrow, line: PICTURE.lineNarrow, more: PICTURE.moreNarrow }
@@ -227,7 +309,7 @@ export function bodyHeight(body: PictureBody): number {
   );
   return body.kind === 'singles'
     ? column(body.champion, body.lines.length, body.more)
-    : Math.max(0, ...body.boards.map(b => column(b.champion, b.lines.length, b.more)));
+    : Math.max(0, ...body.boards.map(b => column(b.champion, b.lines.length, b.more))) + (body.rest ? PICTURE.rest : 0);
 }
 
 /** The room the picture has between the head and the foot, in units: less where the sponsors have their strip. */

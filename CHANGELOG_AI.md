@@ -1,5 +1,43 @@
 # CHANGELOG_AI.md
 
+## 2026-12-18 (V2 app: a game's result as a picture)
+
+- **`apps/mobile`: «Хуваалцах» on a game's Scorecard shares the result
+  as a picture** — the next of the results' pictures named to the owner
+  on 2026-12-17, after the tournament's own (2026-12-16). On a phone
+  the button now opens the panel a tournament's results have: the
+  picture, 1080 pixels by 1350, over «Зураг хуваалцах» and «Холбоос
+  хуваалцах». It is of the whole game: stroke play and Stableford as
+  one board of everyone, skins as a board a flight, match play and the
+  team formats as a row a match. Until now the button shared the
+  course, the day and the card's link — which is what «Холбоос
+  хуваалцах» still does, and what the button does at once where the
+  game has nothing to show yet, and in a browser.
+- **What it goes by**: only the handicap entered for the game (the app
+  works out none); the names the card writes; «Дууссан» by the card's
+  own rule. Nothing new is read, nothing is written.
+- **The line of the nines is fitted before it is drawn.** In the club's
+  9/9 the leader's panel says who took each nine; two who are level on
+  one are named while the line has room and counted where it has not,
+  so that the line never loses its end. For that the app works out a
+  line's width from its letters (`src/play/picture-letters.ts`: Inter's
+  own advances, held to the font's file by a test).
+- **New in the app**: `src/play/game-picture-model.ts` (what stands on
+  the picture, apart from any screen) and `src/play/picture-letters.ts`,
+  with 41 tests between them. The picture's measures and views
+  (`results-picture-model.ts`, `results-picture.tsx`) gained a body of
+  matches and a line that counts the flights left out; a tournament's
+  picture is as it was. Three things the app's own models already
+  worked out are handed on, not changed (`src/score/format-model.ts`: a
+  side's players and a flight's matches; `src/play/scorecard-model.ts`:
+  the par of the holes played). No new word, no new package.
+- What it shows is in `apps/mobile/README.md`, «A game's result as a
+  picture (12)», with what it was tried on and what is still to be
+  seen on a phone.
+- Nothing of V1 or the console changes — no file of `src/`,
+  `functions/`, `apps/admin`, `packages/core` or `database.rules.json`.
+- For the owner: `TASKS.md`, «V2, a game's result as a picture».
+
 ## 2026-12-17 (V2 app: the score card's nines slide under a finger)
 
 - **`apps/mobile`: score entry's card slides from one nine to the

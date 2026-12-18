@@ -6,6 +6,10 @@
 // every block has its height, every word its one line — two for the
 // tournament's name — and what does not fit is cut short.
 //
+// A casual game's result is drawn by the same views (12 · «Хуваалцах»; what
+// stands on it: src/play/game-picture-model.ts): its boards are a
+// tournament's, and a game played as matches has a row a match.
+//
 // It is laid out in units of three pixels (pictureUnit), at its full size:
 // 1080 by 1350 pixels on every phone, whatever the phone's own screen. The
 // panel that shows it scales it down (src/play/use-picture.tsx). The words
@@ -24,7 +28,8 @@ import { TrophyIcon } from '../ui/icons';
 import type { CupTeam } from './results-model';
 import {
   PICTURE,
-  type PictureBoard, type PictureBody, type PictureChampion, type PictureLine, type PictureSession, type PictureStanding, type ResultsPicture,
+  type PictureBoard, type PictureBody, type PictureChampion, type PictureLine, type PictureMatch, type PictureSession, type PictureSide,
+  type PictureStanding, type ResultsPicture,
 } from './results-picture-model';
 import { LONG_NAME, type Cell, type Sponsor } from './tournament-model';
 
@@ -73,6 +78,7 @@ export function ResultsPictureView({ picture, unit, ref }: { picture: ResultsPic
       <View style={s.body}>
         {body.kind === 'board' && <Boards body={body} final={picture.final} s={s} unit={unit} />}
         {body.kind === 'cup' && <Cup body={body} s={s} unit={unit} />}
+        {body.kind === 'matches' && <Matches body={body} s={s} />}
         {body.kind === 'singles' && (
           <View>
             {body.champion && <ChampionPanel champion={body.champion} final={picture.final} s={s} unit={unit} />}
@@ -99,11 +105,13 @@ export function ResultsPictureView({ picture, unit, ref }: { picture: ResultsPic
 
 function Boards({ body, final, s, unit }: { body: Extract<PictureBody, { kind: 'board' }>; final: boolean; s: Styles; unit: number }) {
   if (body.boards.length > 1) {
-    return (
+    const columns = (
       <View style={s.columns}>
         {body.boards.map(board => <Board key={board.key} board={board} final={final} narrow s={s} unit={unit} />)}
       </View>
     );
+    // A game of skins in more flights than two: the line under the boards counts the others.
+    return body.rest ? <View>{columns}<P style={s.rest}>{body.rest}</P></View> : columns;
   }
   return <>{body.boards.map(board => <Board key={board.key} board={board} final={final} narrow={false} s={s} unit={unit} />)}</>;
 }
@@ -258,6 +266,72 @@ function SessionLine({ session, height, odd, s }: { session: PictureSession; hei
   );
 }
 
+// ---- A casual game's matches ----
+
+function Matches({ body, s }: { body: Extract<PictureBody, { kind: 'matches' }>; s: Styles }) {
+  // Every tall match of the picture has its names in one size: the largest in which the longest of them has room.
+  const most = Math.max(0, ...body.flights.flatMap(f => f.matches.flatMap(m => [...m.a.names, ...m.b.names].map(letters))));
+  const name = !body.pairs && most <= PICTURE.sideLong ? s.nameSolo : most <= PICTURE.sideLonger ? s.nameTall : s.nameTallLong;
+  return (
+    <View>
+      {body.flights.map((flight, i) => (
+        <View key={flight.key} style={i > 0 ? s.flightNext : undefined}>
+          {flight.label ? <P style={s.flight}>{flight.label.toUpperCase()}</P> : null}
+          {flight.matches.map((match, j) => (body.tall
+            ? <MatchTall key={match.key} match={match} first={j === 0} pairs={body.pairs} name={name} s={s} />
+            : <MatchLine key={match.key} match={match} odd={j % 2 === 0} pairs={body.pairs} s={s} />))}
+        </View>
+      ))}
+      {body.more ? <P style={s.matchMore}>{body.more}</P> : null}
+    </View>
+  );
+}
+
+/**
+ * A match with room to itself: the side named first at the left, the other
+ * at the right — a team's two players one under the other, its one ball
+ * under them — and between them how the match stands, over how far it has
+ * got. The side that won it, or is up in it, is in the accent; so are the
+ * result and the frame once the match is over.
+ */
+function MatchTall({ match, first, pairs, name, s }: { match: PictureMatch; first: boolean; pairs: boolean; name: StyleProp<TextStyle>; s: Styles }) {
+  return (
+    <View style={[s.matchTall, pairs && s.matchTallPairs, !first && s.matchTallNext, match.decided && s.won]}>
+      <Side side={match.a} end={false} name={name} ball={s.ballTall} s={s} />
+      <View style={s.standTall}>
+        <P style={[s.resultTall, match.decided && s.up]}>{match.result}</P>
+        <P style={s.subTall}>{match.sub.toUpperCase()}</P>
+      </View>
+      <Side side={match.b} end name={name} ball={s.ballTall} s={s} />
+    </View>
+  );
+}
+
+/** The same close, where the matches are many: one under another, every other one shaded as a board's lines are. */
+function MatchLine({ match, odd, pairs, s }: { match: PictureMatch; odd: boolean; pairs: boolean; s: Styles }) {
+  const name = pairs ? s.namePair : s.nameLine;
+  return (
+    <View style={[s.match, pairs && s.matchPairs, odd && s.odd]}>
+      <Side side={match.a} end={false} name={name} ball={s.ballLine} s={s} />
+      <View style={s.stand}>
+        <P style={[s.result, match.decided && s.up]}>{match.result}</P>
+        <P style={s.sub}>{match.sub.toUpperCase()}</P>
+      </View>
+      <Side side={match.b} end name={name} ball={s.ballLine} s={s} />
+    </View>
+  );
+}
+
+/** A side of a match: its players, a name a line, and under them the team's ball where it plays one. */
+function Side({ side, end, name, ball, s }: { side: PictureSide; end: boolean; name: StyleProp<TextStyle>; ball: StyleProp<TextStyle>; s: Styles }) {
+  return (
+    <View style={s.side}>
+      {side.names.map((player, i) => <P key={i} style={[name, side.up && s.up, end && s.right]}>{player}</P>)}
+      {side.ball ? <P style={[ball, end && s.right]}>{side.ball}</P> : null}
+    </View>
+  );
+}
+
 // ---- The sponsors, the foot ----
 
 /** A sponsor on a white tile: its mark, or its name where it has none a phone can draw. */
@@ -349,7 +423,7 @@ function styles(unit: number) {
     caption: { ...text(font.textBold, 8, 12, color.accent), flexShrink: 1, minWidth: 0, letterSpacing: u(0.6) },
     championName: display(21, 25),
     championNameLong: { fontSize: u(17) },
-    championSub: { ...text(font.text, 8.5, 12, color.onNavyMuted), ...numbers },
+    championSub: { ...text(font.text, PICTURE.subSize, 12, color.onNavyMuted), ...numbers },
     championEnd: { flexShrink: 0, alignItems: 'flex-end' },
     figure: { ...display(36, 43), ...numbers },
     under: { ...text(font.textMedium, 8.5, 11, color.onNavyMuted), ...numbers },
@@ -380,6 +454,7 @@ function styles(unit: number) {
     whoNarrow: { ...text(font.textMedium, 10, 14), flex: 1, minWidth: 0 },
     totalCellNarrow: { ...display(13, 17), width: u(30), textAlign: 'right', ...numbers },
     moreNarrow: { ...text(font.textMedium, 8, PICTURE.moreNarrow, color.onNavyMuted), height: u(PICTURE.moreNarrow), paddingLeft: u(30), ...numbers },
+    rest: { ...text(font.textMedium, 8, PICTURE.rest, color.onNavyMuted), height: u(PICTURE.rest), textAlign: 'center', ...numbers },
 
     // A cup: the two teams side by side, the line under them, a row for each session.
     teams: { flexDirection: 'row', gap: u(PICTURE.columnGap) },
@@ -401,6 +476,38 @@ function styles(unit: number) {
     session: { borderRadius: u(3), paddingHorizontal: u(8), flexDirection: 'row', alignItems: 'center', gap: u(8) },
     sessionTitle: { ...text(font.textMedium, 9.5, 13), flex: 1, minWidth: 0, ...numbers },
     sessionPoints: { ...display(12, 15), flexShrink: 0, ...numbers },
+
+    // A casual game's matches: a flight's number over its own, and a match a row — tall, in a frame, where they are few;
+    // close, shaded as a board's lines are, where they are many. A side's words fill its half, so that the side at the
+    // right can stand against the right edge. Whoever is up is in the accent: the weight of the letters does not change
+    // with it, so that a name takes the same room whoever leads.
+    flight: { ...text(font.textBold, 8, 12, color.accent), height: u(PICTURE.flight), letterSpacing: u(0.6), ...numbers },
+    flightNext: { marginTop: u(PICTURE.flightGap) },
+    up: { color: color.accent },
+    right: { textAlign: 'right' },
+    side: { flex: 1, minWidth: 0 },
+    matchTall: {
+      height: u(PICTURE.matchTall), borderWidth: 2 * px, borderColor: color.onNavyLine, borderRadius: u(6), paddingHorizontal: u(10),
+      flexDirection: 'row', alignItems: 'center', gap: u(6),
+    },
+    matchTallPairs: { height: u(PICTURE.matchTallPairs) },
+    matchTallNext: { marginTop: u(PICTURE.matchGap) },
+    nameSolo: display(17, 21),
+    nameTall: display(14, 17),
+    nameTallLong: display(12, 15),
+    ballTall: { ...text(font.textMedium, 8, 10, color.onNavyMuted), ...numbers },
+    standTall: { flexShrink: 0, width: u(80) },
+    resultTall: { ...display(19, 23), textAlign: 'center', ...numbers },
+    subTall: { ...text(font.textBold, 7, 10, color.onNavyMuted), textAlign: 'center', letterSpacing: u(0.5), ...numbers },
+    match: { height: u(PICTURE.match), borderRadius: u(3), paddingHorizontal: u(8), flexDirection: 'row', alignItems: 'center', gap: u(6) },
+    matchPairs: { height: u(PICTURE.matchPairs) },
+    nameLine: text(font.textSemi, 10.5, 14),
+    namePair: text(font.textSemi, 10, 12.5),
+    ballLine: { ...text(font.textMedium, 7.5, 10, color.onNavyMuted), ...numbers },
+    stand: { flexShrink: 0, width: u(72) },
+    result: { ...display(14, 17), textAlign: 'center', ...numbers },
+    sub: { ...text(font.textBold, 6.5, 9, color.onNavyMuted), textAlign: 'center', letterSpacing: u(0.4), ...numbers },
+    matchMore: { ...text(font.textMedium, 8.5, PICTURE.more, color.onNavyMuted), height: u(PICTURE.more), paddingLeft: u(8), ...numbers },
 
     // The sponsors' strip: what it is, and a white tile for each.
     sponsors: { height: u(PICTURE.sponsors), paddingHorizontal: padX, flexDirection: 'row', alignItems: 'center', gap: u(8) },
