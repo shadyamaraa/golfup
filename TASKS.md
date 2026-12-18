@@ -1558,6 +1558,40 @@
         card; a tap on it; the card going with «Дараагийн нүх» from
         the 9th to the 10th; «Reduce Motion» on; and what VoiceOver
         and TalkBack say of the card and of its arrows.
+- [ ] V2, a player's tournament card as a picture — for the owner to
+      decide (2026-12-18; see `apps/mobile/README.md`, «A card of a
+      tournament as a picture (07)»). «Миний үр дүн» on a card of a
+      tournament («Хуваалцах» on anybody else's) opens, on a phone, the
+      panel the results have, with the card as a picture. Named to the
+      owner on 2026-12-17 among the results' other pictures. Nothing new
+      is read or written. The builder's choices, for a yes or a no:
+      - **The place and the total are the board's, read gross** (or in
+        points) with nobody looking, whatever the card was opened in —
+        as the words the button shares. A net picture where the card was
+        opened net?
+      - **The round drawn hole by hole is the one the card is open on**;
+        V1 draws the latest. As it should be?
+      - **The pars' rows and the line of what stood out** (the best
+        round, and how much of the field stands below) stand only where
+        the tournament has no sponsors on the picture: there is not the
+        room for both. Sponsors first — or the card first, and the
+        sponsors' strip left out of a card's picture?
+      - **The share of the field** («оролцогчдын 85%-иас дээр») is of
+        those with a place on the card's board; never said of the one
+        who leads alone (V1 says 100%), at most 99. V1 says «талбайн»:
+        «оролцогчдын» was chosen since «талбай» is the course. As it
+        should be?
+      - **No picture** — the words at once, as before — for a card with
+        no hole in, and for a Four-Ball pair's player (their pair's card
+        has one). V1 draws a card with nothing on it, and fails for a
+        pair's player. A line that says why?
+      - **A line of nine rounds** is cut short, as on the results' own
+        picture. A smaller letter, or the last rounds only?
+      - **Not drawn**: the player's photograph (the app holds none), a
+        story of 9:16, badges. Wanted?
+      - On a real phone, still to try: a finished card, a card mid-round
+        («12 нүх» under the total), a team's card, a tournament with
+        sponsors, sharing it into a chat as an image.
 - [ ] V2, a game's result as a picture — for the owner to decide
       (2026-12-18; see `apps/mobile/README.md`, «A game's result as a
       picture»). «Хуваалцах» on a game's Scorecard opens, on a phone,

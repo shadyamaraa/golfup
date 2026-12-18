@@ -25,20 +25,27 @@
 //   - a cup's sessions stand closer together where they would not all fit,
 //     and the playoff has no row: what it settled is said under the teams;
 //   - four sponsors at the most, one with no mark a phone can draw by name.
-// V1's other pictures — the story, the carousel, a cover photo behind, a
-// player's own card — are not drawn here; they are on V1's page.
+// V1's other pictures — the story, the carousel, a cover photo behind — are
+// not drawn here; they are on V1's page.
 //
 // A casual game's result is the same picture (12 · «Хуваалцах»): what stands
 // on it is chosen in game-picture-model.ts, from the parts and by the
 // measures here. A game played as matches has a body of its own — its
 // matches, a row each — and a game of skins in more flights than the picture
 // has boards for says how many it leaves out.
+//
+// A card of a tournament is the same picture too (07 · «Миний үр дүн»,
+// «Хуваалцах»): what stands on it is chosen in card-picture-model.ts. Its
+// body is the card's own: whose it is, as a board's leader is named; how its
+// holes read against par, counted; a round hole by hole; and a line of what
+// stood out.
 import { tnIsTeam } from '@ubgolf/core/strokeplay';
 import { tnHashtags } from '@ubgolf/core/tournament-page';
 import type { Tournament } from '../data/tournaments.ts';
 import type { Lang } from '../i18n/dates.ts';
 import type { T } from './list-model.ts';
 import { resultsPage, type Champion, type CupTeam, type ResultsCut, type ResultsRow } from './results-model.ts';
+import type { Mark } from './scorecard-model.ts';
 import type { Cell, Sponsor } from './tournament-model.ts';
 
 /**
@@ -84,6 +91,17 @@ import type { Cell, Sponsor } from './tournament-model.ts';
  * `underTotal`, the widest words that stand under a total, «12/18 holes»;
  * `subSpare`, what is kept back, for a phone may draw its letters a shade
  * wider than they were measured (leaderLineRoom).
+ *
+ * A card of a tournament: under the panel of whose it is (`champion`),
+ * `cardTiles`, the row of tiles that count how its holes read against par,
+ * `cardTileGap` between two of them; then the round hole by hole —
+ * `cardCaption`, the line that names the round; for each nine `cardHoles`,
+ * the row of the holes' numbers, `cardPars`, the row of their pars where the
+ * picture has the room, and `cardCells`, the row of the strokes, with
+ * `cardNineGap` between the two nines; a row begins with what it is, in
+ * `cardLabel`, a hole's column is `cardCell` wide with `cardCellGap` after
+ * it, and the nine's sum has `cardSum`; `cardNote`: the line under them all,
+ * with the room over it.
  */
 export const PICTURE = {
   width: 1080, height: 1350,
@@ -98,6 +116,8 @@ export const PICTURE = {
   matchTall: 48, matchTallPairs: 56, matchGap: 6, match: 32, matchPairs: 40, flight: 14, flightGap: 6, rest: 13,
   sideLong: 11, sideLonger: 13,
   subSize: 8.5, subRow: 284, totalFigure: 18.2, underTotal: 50, subSpare: 4,
+  cardTiles: 36, cardTileGap: 6, cardCaption: 12, cardHoles: 9, cardPars: 9, cardCells: 26, cardNineGap: 4, cardNote: 16,
+  cardLabel: 24, cardCell: 26, cardCellGap: 2, cardSum: 44,
 } as const;
 
 /**
@@ -177,7 +197,49 @@ export type PictureMatch = { key: string; a: PictureSide; b: PictureSide; result
 /** A flight's matches, under its number where the game has more flights than one. */
 export type PictureFlight = { key: string; label: string | null; matches: PictureMatch[] };
 
+/**
+ * How many of a card's holes read as one thing against par: «4» over
+ * «Birdie», the word beside the mark a card draws round such a hole.
+ * `under`: better than par, and so the accent's.
+ */
+export type PictureTile = { key: string; mark: Mark | null; word: string; count: string; under: boolean };
+/**
+ * A nine of a round, hole by hole: the holes' numbers, their pars — said or
+ * not, as the round has the room — the strokes, each with the mark of what it
+ * is against par, and at the end what the nine is called («OUT», «IN»), its
+ * par and its strokes. A hole with no stroke in is an empty cell.
+ */
+export type PictureNine = {
+  key: 'front' | 'back'; label: string; holes: number[]; pars: string[]; parTotal: string;
+  cells: { strokes: string; mark: Mark | null }[]; total: string;
+};
+/**
+ * A round of a card: what it is («R2 · Scorecard»); what it came to, where
+ * the panel over it does not say so already («71 · −1»); what the rows of
+ * the holes' numbers and of their pars are called («Нүх», «Пар»); whether
+ * the pars have a row; and the two nines.
+ */
+export type PictureRound = { caption: string; sum: string | null; holeWord: string; parWord: string; pars: boolean; nines: PictureNine[] };
+
 export type PictureBody =
+  | {
+    kind: 'card';
+    /**
+     * Whose card it is, named as a board's leader is: the place, the board
+     * and how many stand on it over the name; a team's members or a player's
+     * handicap, and the rounds, under it; the total at the end, over the
+     * strokes or how far round the card is.
+     */
+    who: PictureChampion;
+    /** The card's line is first on its board: the cup stands beside its place, and once the tournament is over the frame is the accent's. */
+    first: boolean;
+    /** Every round's holes together. None on a course the app holds no par for each hole of. */
+    tiles: PictureTile[];
+    /** The round the card was open on, where it has a hole in. */
+    round: PictureRound | null;
+    /** «Шилдэг тойрог: R2 −4 · талбайн 85%-иас дээр», where the picture has the room. */
+    note: string | null;
+  }
   | {
     kind: 'board';
     /** One, or two side by side. */
@@ -290,11 +352,20 @@ const championOf = (c: Champion): PictureChampion => ({
   under: c.under,
 });
 
+/** How tall a round of a card stands hole by hole, in units: the line that names it and its two nines, with their pars' rows or without. */
+export const cardRoundHeight = (pars: boolean): number => (
+  PICTURE.cardCaption + 2 * (PICTURE.cardHoles + (pars ? PICTURE.cardPars : 0) + PICTURE.cardCells) + PICTURE.cardNineGap
+);
+
 /**
  * How tall what stands between the head and the foot is, in units, by the
  * measures it is drawn with: never more than the room it has.
  */
 export function bodyHeight(body: PictureBody): number {
+  if (body.kind === 'card') {
+    return PICTURE.champion + (body.tiles.length > 0 ? PICTURE.gap + PICTURE.cardTiles : 0)
+      + (body.round ? PICTURE.gap + cardRoundHeight(body.round.pars) : 0) + (body.note ? PICTURE.cardNote : 0);
+  }
   if (body.kind === 'cup') {
     return PICTURE.teams + (body.names ? PICTURE.teamName : 0) + (body.note ? PICTURE.note : 0)
       + (body.sessions.length || body.more ? PICTURE.gap : 0) + body.sessions.length * body.rowHeight + (body.more ? PICTURE.more : 0);
