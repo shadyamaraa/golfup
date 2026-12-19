@@ -3,10 +3,11 @@
 // a yellow tile only for what waits on the member, navy only for live play.
 import type { ReactNode } from 'react';
 import {
-  ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle,
+  ActivityIndicator, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, font, radius, space, touch } from '../theme/tokens';
+import { Press } from './press';
 
 /**
  * The navy band a tab opens with: its name, under the phone's status bar.
@@ -48,20 +49,21 @@ export function T({ style, kind = 'body', ...rest }: TextProps & { kind?: 'body'
  * `off`: something else on the screen is on its way, and until it is done
  * this button is not to be pressed — and looks it.
  */
-export function Button({ label, kind = 'primary', busy = false, off = false, ...rest }: PressableProps & {
-  label: string; kind?: 'primary' | 'outline' | 'link' | 'danger'; busy?: boolean; off?: boolean;
+export function Button({ label, kind = 'primary', busy = false, off = false, style, ...rest }: Omit<PressableProps, 'style'> & {
+  label: string; kind?: 'primary' | 'outline' | 'link' | 'danger'; busy?: boolean; off?: boolean; style?: StyleProp<ViewStyle>;
 }) {
   const ink = kind === 'primary' ? color.white : kind === 'link' ? color.navy : kind === 'danger' ? color.red : color.ink;
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
+      haptic={kind === 'link' ? false : 'tap'} dim={kind === 'link'}
       {...rest}
       {...(busy ? { disabled: true, accessibilityState: { disabled: true, busy: true } } : off ? { disabled: true, accessibilityState: { disabled: true } } : null)}
-      style={({ pressed }) => [s.btn, (kind === 'outline' || kind === 'danger') && s.btnOutline, kind === 'danger' && { borderColor: color.red }, kind === 'link' && s.btnLink, busy && s.btnBusy, off && !busy && s.btnOff, pressed && { opacity: 0.8 }]}
+      style={[s.btn, (kind === 'outline' || kind === 'danger') && s.btnOutline, kind === 'danger' && { borderColor: color.red }, kind === 'link' && s.btnLink, busy && s.btnBusy, off && !busy && s.btnOff, style]}
     >
       {busy ? <ActivityIndicator color={ink} /> : null}
       <Text style={[s.btnText, { color: ink }, busy && { flexShrink: 1 }]} numberOfLines={busy ? 1 : undefined}>{label}</Text>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -76,20 +78,20 @@ export function Tag({ label, tone = 'plain' }: { label: string; tone?: 'live' | 
 }
 
 /** A filter chip: one of a row, the chosen one filled. */
-export function Chip({ label, on, ...rest }: PressableProps & { label: string; on: boolean }) {
+export function Chip({ label, on, ...rest }: Omit<PressableProps, 'style'> & { label: string; on: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} {...rest} style={[s.chip, on && s.chipOn]}>
+    <Press accessibilityRole="button" accessibilityState={{ selected: on }} haptic={on ? false : 'select'} scaleTo={0.94} {...rest} style={[s.chip, on && s.chipOn]}>
       <Text style={[s.chipText, on && { color: color.white }]}>{label}</Text>
-    </Pressable>
+    </Press>
   );
 }
 
 /** A 44 px touch target around an icon; the label is what a screen reader says. */
-export function IconButton({ label, children, ...rest }: PressableProps & { label: string; children: ReactNode }) {
+export function IconButton({ label, children, ...rest }: Omit<PressableProps, 'style'> & { label: string; children: ReactNode }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={2} {...rest} style={({ pressed }) => [s.iconBtn, pressed && { opacity: 0.6 }]}>
+    <Press accessibilityRole="button" accessibilityLabel={label} hitSlop={2} scaleTo={0.88} dim {...rest} style={s.iconBtn}>
       {children}
-    </Pressable>
+    </Press>
   );
 }
 

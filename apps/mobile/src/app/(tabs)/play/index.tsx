@@ -20,6 +20,7 @@ import { color, font } from '../../../theme/tokens';
 import { ArchiveIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, LockIcon } from '../../../ui/icons';
 import { Button, Chip, T, TabHeader, Tag, Tile } from '../../../ui/kit';
 import { UNDER_BAR } from '../../../ui/tab-bar-model';
+import { Arrive, Skeleton } from '../../../ui/skeleton';
 
 // The archive grows for ever: it is drawn a page at a time.
 const ARCHIVE_PAGE = 30;
@@ -107,17 +108,17 @@ export default function Play() {
 
         <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR }}>
           {games === null ? (
-            <Tile><T kind="muted">{t('loading')}</T></Tile>
+            <Skeleton rows={4} />
           ) : list.days.length === 0 ? (
             <Tile><T kind="muted">{t(filter === 'all' ? 'noGames' : 'noGamesInFilter')}</T></Tile>
           ) : list.days.map(day => (
-            <View key={day.date} style={s.shelf}>
+            <Arrive key={day.date} style={s.shelf}>
               <View style={s.dayHead}>
                 <Text style={s.dayTitle} accessibilityRole="header">{dayHeading(day.date, new Date(now), words, lang)}</Text>
                 {day.rows.length > 1 && <Text style={s.dayCount}>{t('gamesCount', { n: day.rows.length })}</Text>}
               </View>
               {day.rows.map(row => <ActiveRow key={row.id} row={row} onPress={() => openGame(row.id)} />)}
-            </View>
+            </Arrive>
           ))}
 
           {games !== null && (

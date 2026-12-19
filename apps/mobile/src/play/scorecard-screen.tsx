@@ -52,6 +52,7 @@ import {
   cardMemberIds, scorecard, scorecardPath, scorecardShare,
   type Report, type ReportKey, type ReportRow,
 } from './scorecard-model';
+import { Skeleton } from '../ui/skeleton';
 
 // The report's columns as the design draws them, and closed up for a phone narrower than the design.
 const COLS = { place: 28, gross: 46, toPar: 40, hcp: 36, net: 42, gap: 6 };
@@ -124,10 +125,12 @@ export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }
       <View style={{ flex: 1, backgroundColor: color.ground }}>
         {header}
         <View style={{ paddingTop: 8 }}>
-          <Tile>
-            <T kind="muted">{game === undefined ? t('loading') : t('gameNotFound')}</T>
-            {game === null && <Button kind="outline" label={t('toGamesList')} onPress={back} />}
-          </Tile>
+          {game === undefined ? <Skeleton page /> : (
+            <Tile>
+              <T kind="muted">{t('gameNotFound')}</T>
+              {game === null && <Button kind="outline" label={t('toGamesList')} onPress={back} />}
+            </Tile>
+          )}
         </View>
       </View>
     );
