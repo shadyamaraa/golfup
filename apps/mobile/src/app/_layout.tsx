@@ -23,6 +23,7 @@ import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { RobotoCondensed_600SemiBold, RobotoCondensed_700Bold } from '@expo-google-fonts/roboto-condensed';
 import { loadLang } from '../data/lang';
@@ -102,8 +103,11 @@ function Gate() {
 
 export default function RootLayout() {
   return (
-    <SessionProvider>
-      <Gate />
-    </SessionProvider>
+    // A finger's pulls and drags (a panel pulled down to close) are read from the root.
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SessionProvider>
+        <Gate />
+      </SessionProvider>
+    </GestureHandlerRootView>
   );
 }
