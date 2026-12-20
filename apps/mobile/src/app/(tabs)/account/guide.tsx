@@ -11,7 +11,7 @@ import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GUIDE, guideTopic, type GuideTopic, type GuideTopicId } from '../../../guide/guide-content';
 import { getLang, t } from '../../../i18n';
-import { color, font, touch } from '../../../theme/tokens';
+import { cardBox, color, font, touch } from '../../../theme/tokens';
 import { BackIcon, ChevronDownIcon, ChevronUpIcon } from '../../../ui/icons';
 import { Button, IconButton } from '../../../ui/kit';
 import { UNDER_BAR } from '../../../ui/tab-bar-model';
@@ -86,7 +86,7 @@ const s = StyleSheet.create({
   bar: { height: 56, flexDirection: 'row', alignItems: 'center', gap: 2 },
   title: { flex: 1, minWidth: 0, fontFamily: font.display, fontSize: 20, lineHeight: 24, letterSpacing: 0.4, textTransform: 'uppercase', color: color.white },
   lead: { paddingHorizontal: 16, fontFamily: font.text, fontSize: 13, lineHeight: 18, color: color.muted },
-  tile: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
+  tile: { ...cardBox },
   head: { minHeight: touch, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
   topic: { fontFamily: font.textBold, fontSize: 15, lineHeight: 20, color: color.ink },
   sub: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, marginTop: 2 },

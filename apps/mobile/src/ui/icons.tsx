@@ -117,6 +117,10 @@ export const ChartIcon = ({ size = 20, color }: P) => (
 export const CardIcon = ({ size = 20, color }: P) => (
   <Svg {...base(size)} aria-hidden><Rect x={3} y={6} width={18} height={13} rx={2} {...line(color, 1.75)} /><Path d="M3 10.5h18M7 15h4" {...line(color, 1.75)} /></Svg>
 );
+// «Заавар»: an open book.
+export const GuideIcon = ({ size = 20, color }: P) => (
+  <Svg {...base(size)} aria-hidden><Path d="M12 6.5C10.3 5.3 7.9 4.8 4 5v13c3.9-.2 6.3.3 8 1.5 1.7-1.2 4.1-1.7 8-1.5V5c-3.9-.2-6.3.3-8 1.5z" {...line(color, 1.75)} /><Path d="M12 6.5v13" {...line(color, 1.75)} /></Svg>
+);
 export const ExternalIcon = ({ size = 18, color }: P) => (
   <Svg {...base(size)} aria-hidden><Path d="M14 5h5v5" {...line(color, 1.75)} /><Path d="M19 5l-8 8" {...line(color, 1.75)} /><Path d="M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" {...line(color, 1.75)} /></Svg>
 );

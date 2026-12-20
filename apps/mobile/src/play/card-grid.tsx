@@ -10,7 +10,7 @@
 // game, src/play/flights-model.ts for a flight), never a record.
 import { StyleSheet, Text, View } from 'react-native';
 import { t } from '../i18n';
-import { color, font } from '../theme/tokens';
+import { cardBox, color, font } from '../theme/tokens';
 import type { CardRow, CardTable, Cell } from './scorecard-model';
 
 // The card's columns: the player's name, nine holes sharing what is left, the nine's total.
@@ -142,7 +142,7 @@ export function Legend() {
 
 const numbers = { fontVariant: ['tabular-nums' as const] };
 const s = StyleSheet.create({
-  section: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
+  section: { ...cardBox },
   h2: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   tableHead: { height: 48, paddingHorizontal: PAD_X, justifyContent: 'center' },
   gridRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: PAD_X, borderTopWidth: 1, borderTopColor: color.line },

@@ -1,5 +1,29 @@
 # CHANGELOG_AI.md
 
+## 2026-12-20 (V2 app: the home's new order, the card look on every page — step 74)
+
+- **What**: the owner asked (2026-12-20) for the home in this order:
+  banners, making a game, the member's games, news; «Заавар» on the home;
+  the Handicap Index® beside or under the name; and the new card look,
+  which they liked, on the tournament pages and every page it fits. The
+  quick links are four (making a game first, on navy; «Заавар»; the menu;
+  «Сургалт») and stand with «Слот захиалах» right under the name; the
+  member's games and invitations follow; then «Мэдээ», the three newest
+  pieces. The index is a pill under the name. Every full-width white
+  block with lines over and under it is now a card (`cardBox` in
+  `theme/tokens.ts`): the tournaments list, a tournament's page, results,
+  flights, a match, a player's card, a scorecard, the ranking and season
+  tabs, the profile, the menu's summary, checkout, joining, the guide, a
+  game's page, the wizard's review, notices, an order, the club's hub, the
+  home's tournaments. What is measured by the phone's width inside a card
+  is measured by the card's (`cardWidth`). Score entry, tab bars, bottom
+  button bars and long lists stay edge to edge.
+- **Files**: `apps/mobile/src/theme/tokens.ts`, `src/app/(tabs)/index.tsx`,
+  `src/home/home-extras.tsx`, `src/home/home-tournaments-view.tsx`,
+  `src/club/news-line.tsx` (new), `src/app/(tabs)/club/index.tsx`,
+  `src/ui/icons.tsx` (`GuideIcon`), i18n `quickCoach`, `hiAddGhin`, and
+  the style blocks of the pages named above.
+
 ## 2026-12-20 (V2 app: tiles as lifted cards, the next game as a navy card — step 73)
 
 - **What**: the owner said (2026-12-20) the app is "neg l tegsh

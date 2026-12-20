@@ -13,7 +13,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { t } from '../i18n';
-import { color, font } from '../theme/tokens';
+import { cardBox, color, font } from '../theme/tokens';
 import { ChevronDownIcon, ChevronUpIcon } from '../ui/icons';
 import { Tile } from '../ui/kit';
 import type { RulesBlock, RulesDoc, RulesSection } from './format-rules-model';
@@ -117,7 +117,7 @@ const s = StyleSheet.create({
   fold: { minHeight: 48, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 8 },
   foldTitle: { flex: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 14, lineHeight: 20, color: color.ink },
   unfolded: { paddingBottom: 14 },
-  shelf: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16 },
+  shelf: { ...cardBox, paddingHorizontal: 16 },
   shelfHead: { height: 52, flexDirection: 'row', alignItems: 'center', gap: 8 },
   shelfTitle: { flex: 1, minWidth: 0, fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   shelfBody: { gap: 12, paddingTop: 2, paddingBottom: 14 },

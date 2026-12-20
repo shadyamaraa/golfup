@@ -8,7 +8,7 @@ import { Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'r
 import Svg, { Circle, Path } from 'react-native-svg';
 import { t } from '../i18n';
 import type { Lang } from '../i18n/dates';
-import { color, font, radius, space } from '../theme/tokens';
+import { cardBox, color, font, radius, space } from '../theme/tokens';
 import { ChevronDownIcon, ChevronUpIcon } from '../ui/icons';
 import { Button, Tag } from '../ui/kit';
 import {
@@ -325,7 +325,7 @@ export function StatsBlock({ title, cells }: { title: string; cells: StatCell[] 
 const SCORE_COL = 46;
 
 const s = StyleSheet.create({
-  block: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: space.padX, paddingVertical: space.padY, gap: 10 },
+  block: { ...cardBox, paddingHorizontal: space.padX, paddingVertical: space.padY, gap: 10 },
   flush: { paddingHorizontal: 0, paddingVertical: 0, gap: 0 },
   head: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
   headWords: { flex: 1, minWidth: 0, gap: 2 },

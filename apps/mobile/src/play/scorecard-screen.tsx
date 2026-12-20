@@ -37,7 +37,7 @@ import { loadMembers, type PublicMember } from '../data/members';
 import { useSession } from '../data/use-session';
 import { V1_URL } from '../data/web';
 import { getLang, t } from '../i18n';
-import { color, font, touch } from '../theme/tokens';
+import { cardBox, cardWidth, color, font, touch } from '../theme/tokens';
 import { BackIcon } from '../ui/icons';
 import { Button, Chip, IconButton, T, Tag, Tile } from '../ui/kit';
 import { Overlay, Sheet } from '../ui/sheet';
@@ -137,7 +137,7 @@ export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }
   }
 
   const report = card.reports.find(r => r.key === tab) ?? card.reports[0];
-  const markScale = markScaleFor(width);
+  const markScale = markScaleFor(cardWidth(width));
   // The design is drawn 390 wide: on a narrower phone the report's number columns close up, so a name keeps its room.
   const tight = width < 380;
   // The code drawn on whole pixels, so its modules keep sharp edges: about 240 wide, light border included.
@@ -306,7 +306,7 @@ const s = StyleSheet.create({
   header: { backgroundColor: color.navy, paddingHorizontal: 4 },
   bar: { height: 56, flexDirection: 'row', alignItems: 'center' },
   title: { flex: 1, minWidth: 0, fontFamily: font.display, fontSize: 20, lineHeight: 24, letterSpacing: 0.4, textTransform: 'uppercase', color: color.white },
-  section: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
+  section: { ...cardBox },
   h2: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   game: { paddingHorizontal: PAD_X, paddingVertical: 14, gap: 10 },
   gameHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },

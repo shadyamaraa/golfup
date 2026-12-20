@@ -987,17 +987,23 @@ booked by the wizard's last button.
 | `src/app/new-game.tsx` | Opened with a day, a round and a tee time: it looks the tee time up and goes on to its second step. |
 | `src/create/steps.tsx` | `Lost.taken`: the second step's note for a tee time taken meanwhile. |
 
-**The order**: 1 the club's news from side to side, under the phone's
-status bar, and the sponsor's strip; 2 on navy, right under them, the
-day with the weather, the greeting and the member's name, and at its
-side the Handicap Index® that GHIN® gives (only for a member who sees
-GHIN®, as before; «—» while GHIN® has none). The name and the index
-open the member's page (19); 3 «Миний тоглолтууд»: the next game as the
-main card was, then three more, each with «Үүсгэсэн», «Нэгдсэн» or
+**The order** (step 74, the owner's word of 2026-12-20: banner, making a
+game, the member's games, news): 1 the club's news from side to side,
+under the phone's status bar, and the sponsor's strip; 2 on navy, right
+under them, the day with the weather, the greeting and the member's
+name, and under the name, as a pill, the Handicap Index® that GHIN®
+gives (only for a member who sees GHIN®, as before; «…» while it is
+read, «—» where GHIN® has none; a member who would see GHIN® but has
+given no number gets «GHIN® дугаараа нэмэх», which opens the settings).
+The name and the index open the member's page (19); 3 making a game:
+four ways out — «Тоглолт үүсгэх» on navy, «Заавар», «Хоолны цэс»,
+«Сургалт» — and «Слот захиалах»; 4 «Миний тоглолтууд»: the next game as
+the main card was, then three more, each with «Үүсгэсэн», «Нэгдсэн» or
 «Хүлээлгэд», and «+N тоглолт» for the rest; «Бүгд» leads to the games
 list. While the first is being played the tile is titled «Явагдаж
-байна», as before. The invitations follow; 4 «Слот захиалах»; then the
-three ways out, the tournaments, the last game and the handicap's
+байна», as before. The invitations follow; 5 «Мэдээ», the club's three
+newest pieces (`club/news-line.tsx`, shared with the club's hub), «Бүгд»
+to the hub; then the tournaments, the last game and the handicap's
 scores. The blocks stand 12 points apart (8 before).
 
 **«Слот захиалах»**: the course first, as chips (step 72, the owner's

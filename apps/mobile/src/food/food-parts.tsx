@@ -8,7 +8,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinkWord } from '../create/parts';
 import { t } from '../i18n';
-import { color, font, radius, touch } from '../theme/tokens';
+import { cardBox, color, font, radius, touch } from '../theme/tokens';
 import { AddIcon, ArrowRightIcon, BackIcon, CalendarIcon, CloseIcon, FoodIcon, MinusIcon, SearchIcon, StarIcon } from '../ui/icons';
 import { IconButton } from '../ui/kit';
 import { useStill } from '../ui/use-still';
@@ -271,7 +271,7 @@ const s = StyleSheet.create({
   order: { flexGrow: 1, flexShrink: 0, height: 50, borderRadius: radius.button, backgroundColor: color.navy, paddingHorizontal: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   orderText: { fontFamily: font.textBold, fontSize: 14, letterSpacing: 0.56, color: color.white, textTransform: 'uppercase' },
   // 44 px for «Засах» to be pressed in: the title stands where the canvas puts it, 14 px down.
-  summary: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingTop: 14 },
+  summary: { ...cardBox, paddingHorizontal: 16, paddingTop: 14 },
   summaryHead: { height: 22, marginBottom: 8, justifyContent: 'center' },
   summaryBesideEdit: { marginRight: 76 },
   summaryEdit: { position: 'absolute', top: 14 + 11 - touch / 2, right: 8 },

@@ -11,9 +11,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { WEATHER_SOURCE } from '@ubgolf/core/weather';
 import { openWeb } from '../data/web';
 import { t } from '../i18n';
-import { color, font, touch } from '../theme/tokens';
+import { color, font, radius, shadow, touch } from '../theme/tokens';
 import {
-  ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, CoachIcon, DropIcon, FoodIcon, PlusIcon, SkyIcon, WindIcon,
+  ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, CoachIcon, DropIcon, FoodIcon, GuideIcon, PlusIcon, SkyIcon, WindIcon,
 } from '../ui/icons';
 import { Button, DotLine, Tile } from '../ui/kit';
 import type { HomeWeather } from './home-weather';
@@ -66,29 +66,32 @@ export function WeatherFold({ w }: { w: HomeWeather }) {
 }
 
 /**
- * Three ways out, side by side under the banners: to making a game, to the
- * restaurant's menu and to the coaches. Each leads to a screen of the app,
- * and is told so. A name of several words that is too long for its third of
- * the phone goes on to a second line at a space, and the three stay one
- * height. A name of one word is never broken in two: it stays on its line,
- * and a phone draws its letters smaller where it would not fit. The names
- * grow with the text size the phone is set to, to 1.3 times and no further,
- * as the bottom bar's do: a third of a phone has no more room.
+ * Four ways out, side by side right under the member's name (the owner's
+ * word of 2026-12-20: making a game comes before the member's games):
+ * making a game — the first, on navy, the one most asked for — the app's
+ * «Заавар», the restaurant's menu and the coaching. Each leads to a screen
+ * of the app, and is told so. A name of several words that is too long for
+ * its quarter of the phone goes on to a second line at a space, and the four
+ * stay one height. A name of one word is never broken in two: it stays on
+ * its line, and a phone draws its letters smaller where it would not fit.
+ * The names grow with the text size the phone is set to, to 1.3 times and
+ * no further, as the bottom bar's do: a quarter of a phone has no more room.
  */
-export function QuickLinks({ onCreate, onMenu, onCoach }: { onCreate: () => void; onMenu: () => void; onCoach: () => void }) {
+export function QuickLinks({ onCreate, onGuide, onMenu, onCoach }: { onCreate: () => void; onGuide: () => void; onMenu: () => void; onCoach: () => void }) {
   const links = [
-    { key: 'create', label: t('createGame'), icon: <PlusIcon size={22} color={color.navy} />, onPress: onCreate },
-    { key: 'menu', label: t('foodMenu'), icon: <FoodIcon size={22} color={color.navy} />, onPress: onMenu },
-    { key: 'coach', label: t('svCoach'), icon: <CoachIcon size={22} color={color.navy} />, onPress: onCoach },
+    { key: 'create', label: t('createGame'), icon: <PlusIcon size={22} color={color.white} />, onPress: onCreate, lead: true },
+    { key: 'guide', label: t('guide'), icon: <GuideIcon size={22} color={color.navy} />, onPress: onGuide, lead: false },
+    { key: 'menu', label: t('foodMenu'), icon: <FoodIcon size={22} color={color.navy} />, onPress: onMenu, lead: false },
+    { key: 'coach', label: t('quickCoach'), icon: <CoachIcon size={22} color={color.navy} />, onPress: onCoach, lead: false },
   ];
   return (
     <View style={s.quick}>
       {links.map(link => (
-        <Pressable key={link.key} accessibilityRole="link" onPress={link.onPress} style={({ pressed }) => [s.quickTile, pressed && { opacity: 0.6 }]}>
-          <View style={s.quickIcon}>{link.icon}</View>
+        <Pressable key={link.key} accessibilityRole="link" onPress={link.onPress} style={({ pressed }) => [s.quickTile, link.lead && s.quickLead, pressed && { opacity: 0.6 }]}>
+          <View style={[s.quickIcon, link.lead && s.quickIconLead]}>{link.icon}</View>
           {/\s/.test(link.label)
-            ? <Text style={s.quickLabel} numberOfLines={2} maxFontSizeMultiplier={1.3}>{link.label}</Text>
-            : <Text style={s.quickLabel} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>{link.label}</Text>}
+            ? <Text style={[s.quickLabel, link.lead && s.quickLabelLead]} numberOfLines={2} maxFontSizeMultiplier={1.3}>{link.label}</Text>
+            : <Text style={[s.quickLabel, link.lead && s.quickLabelLead]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>{link.label}</Text>}
         </Pressable>
       ))}
     </View>
@@ -133,11 +136,14 @@ const s = StyleSheet.create({
   sourceText: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.onNavyMuted, textDecorationLine: 'underline' },
   quick: { flexDirection: 'row', gap: 8, marginHorizontal: 12 },
   quickTile: {
-    flex: 1, minWidth: 0, minHeight: 92, paddingHorizontal: 4, paddingVertical: 12, gap: 8, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: color.tile, borderRadius: 16, boxShadow: '0px 3px 12px rgba(11, 31, 51, 0.07)',
+    flex: 1, minWidth: 0, minHeight: 92, paddingHorizontal: 4, paddingVertical: 12, gap: 8, alignItems: 'center', justifyContent: 'flex-start',
+    backgroundColor: color.tile, borderRadius: radius.card, boxShadow: shadow.card,
   },
+  quickLead: { backgroundColor: color.navy },
   quickIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: color.ground, alignItems: 'center', justifyContent: 'center' },
+  quickIconLead: { backgroundColor: color.navyRaised },
   quickLabel: { fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.ink, textAlign: 'center' },
+  quickLabelLead: { color: color.white },
   round: { minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: 14 },
   roundTotal: { fontFamily: font.display, fontSize: 42, lineHeight: 44, color: color.ink, paddingRight: 14, borderRightWidth: 1, borderRightColor: color.line, fontVariant: ['tabular-nums'] },
   roundWords: { flex: 1, minWidth: 0, gap: 2 },

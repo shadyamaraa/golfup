@@ -12,7 +12,7 @@ import { useState, type ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { t } from '../i18n';
 import { ResultLine } from '../play/tournament-list';
-import { color, font } from '../theme/tokens';
+import { cardBox, color, font } from '../theme/tokens';
 import { ChevronRightIcon, TrophyIcon } from '../ui/icons';
 import { Button, Chip, DotLine, Tag } from '../ui/kit';
 import { many, type Best, type Champion, type HoleCourse, type HoleNine, type SeasonTile } from './season-model';
@@ -243,7 +243,7 @@ const s = StyleSheet.create({
   years: { backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
   yearsRow: { paddingHorizontal: PAD_X, paddingTop: 5, paddingBottom: 6, gap: 6 },
 
-  section: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
+  section: { ...cardBox },
   head: { minHeight: 48, paddingHorizontal: PAD_X, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   title: { flexShrink: 1, minWidth: 0, fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   aside: { flexShrink: 0, fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.muted, ...numbers },

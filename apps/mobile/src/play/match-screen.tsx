@@ -18,7 +18,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../data/use-session';
 import { getLang, t } from '../i18n';
-import { color, font } from '../theme/tokens';
+import { cardBox, cardWidth, color, font } from '../theme/tokens';
 import { BackIcon } from '../ui/icons';
 import { Button, DotLine, IconButton, T, Tag, Tile } from '../ui/kit';
 import { UNDER_BAR } from '../ui/tab-bar-model';
@@ -113,7 +113,7 @@ export default function MatchScreen() {
             </View>
           )}
         </View>
-        {page.holes.length > 0 && <Holes page={page} size={cellSizeFor(width)} />}
+        {page.holes.length > 0 && <Holes page={page} size={cellSizeFor(cardWidth(width))} />}
       </ScrollView>
     </View>
   );
@@ -164,7 +164,7 @@ const s = StyleSheet.create({
   header: { backgroundColor: color.navy, paddingHorizontal: 4 },
   bar: { height: 56, flexDirection: 'row', alignItems: 'center' },
   title: { flex: 1, minWidth: 0, fontFamily: font.display, fontSize: 20, lineHeight: 24, letterSpacing: 0.4, textTransform: 'uppercase', color: color.white },
-  section: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
+  section: { ...cardBox },
   h2: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
 
   head: { paddingHorizontal: PAD_X, paddingTop: 14, paddingBottom: 12, gap: 2 },

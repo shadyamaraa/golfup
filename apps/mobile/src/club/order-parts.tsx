@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { LinkWord } from '../create/parts';
 import { t } from '../i18n';
-import { color, font, touch } from '../theme/tokens';
+import { cardBox, color, font, touch } from '../theme/tokens';
 import { ChevronRightIcon } from '../ui/icons';
 import type { Fact, HistoryRow, OrderCard, TrackStep } from './orders-model';
 
@@ -131,9 +131,9 @@ export function HistoryLine({ row, onPress }: { row: HistoryRow; onPress?: () =>
 }
 
 const s = StyleSheet.create({
-  card: { paddingHorizontal: 16, paddingVertical: 14, gap: 10, borderTopWidth: 1, borderBottomWidth: 1 },
+  card: { ...cardBox, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 14, gap: 10 },
   onWay: { backgroundColor: color.ask, borderColor: color.askLine },
-  plain: { backgroundColor: color.tile, borderColor: color.line },
+  plain: { backgroundColor: color.tile, borderColor: color.tile },
   head: { height: 22, justifyContent: 'center' },
   title: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   // Room for «Дэлгэрэнгүй» at the line's end.

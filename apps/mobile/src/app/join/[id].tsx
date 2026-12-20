@@ -30,7 +30,7 @@ import { briefDay } from '../../i18n/dates';
 import { money } from '../../i18n/money';
 import { memberIdsOf } from '../../play/game-model';
 import { feeOf, joinPage, refusalText, type JoinPage } from '../../play/join-model';
-import { color, font } from '../../theme/tokens';
+import { cardBox, color, font } from '../../theme/tokens';
 import { BackIcon } from '../../ui/icons';
 import { Button, IconButton, Initials, T, Tag, Tile } from '../../ui/kit';
 import { useSlow } from '../../ui/use-slow';
@@ -300,7 +300,7 @@ const s = StyleSheet.create({
   header: { backgroundColor: color.navy },
   bar: { height: 56, flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 4 },
   title: { flex: 1, minWidth: 0, fontFamily: font.display, fontSize: 20, lineHeight: 24, letterSpacing: 0.4, color: color.white, textTransform: 'uppercase' },
-  summary: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  summary: { ...cardBox, paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   when: { fontFamily: font.display, fontSize: 20, lineHeight: 24, color: color.ink, fontVariant: ['tabular-nums'] },
   place: { fontFamily: font.textSemi, fontSize: 14, lineHeight: 20, color: color.ink },
   facts: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },

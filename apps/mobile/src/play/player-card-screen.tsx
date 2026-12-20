@@ -37,7 +37,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../data/use-session';
 import { V1_URL } from '../data/web';
 import { getLang, t } from '../i18n';
-import { color, font, radius, touch } from '../theme/tokens';
+import { cardBox, cardWidth, color, font, radius, touch } from '../theme/tokens';
 import { BackIcon, ChevronRightIcon, ShareIcon } from '../ui/icons';
 import { Button, IconButton, T, Tile } from '../ui/kit';
 import { NavRow } from '../ui/rows';
@@ -215,7 +215,7 @@ function CardPage({ ask, toEdge }: { ask: Ask | null; toEdge: boolean }) {
         </ScrollView>
       ) : (
         <ScrollView key="card" contentContainerStyle={page}>
-          <CardTab card={card} width={width} enter={enter} onEnter={route => router.push(route)} onOpen={open} onFlight={openFlight} onPrint={paper.start} />
+          <CardTab card={card} width={cardWidth(width)} enter={enter} onEnter={route => router.push(route)} onOpen={open} onFlight={openFlight} onPrint={paper.start} />
         </ScrollView>
       )}
       <Overlay onClose={() => { paper.close(); picture.close(); }}>{paper.sheet ?? picture.sheet}</Overlay>
@@ -559,7 +559,7 @@ const s = StyleSheet.create({
   },
   shareText: { fontFamily: font.textBold, fontSize: 13, color: color.navy },
 
-  nine: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: PAD_X, paddingVertical: 14, gap: GAP },
+  nine: { ...cardBox, paddingHorizontal: PAD_X, paddingVertical: 14, gap: GAP },
   gridRow: { flexDirection: 'row', gap: GAP },
   labelCol: { width: LABEL_W, justifyContent: 'center' },
   gridCell: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center' },
@@ -578,16 +578,16 @@ const s = StyleSheet.create({
   pointsNo: { fontFamily: font.displaySemi, fontSize: 13, lineHeight: 16, color: color.ink, ...numbers },
   pointsSum: { fontFamily: font.display, fontSize: 13, lineHeight: 16, color: color.ink, ...numbers },
 
-  sums: { height: 66, flexDirection: 'row', backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
+  sums: { height: 66, flexDirection: 'row', ...cardBox },
   sumCell: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   sumLine: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
   sumValue: { fontFamily: font.display, fontSize: 24, lineHeight: 28, color: color.ink, ...numbers },
   sumToPar: { fontFamily: font.textBold, fontSize: 12, lineHeight: 16, ...numbers },
 
   // A list under a title: a line across the tile between its rows.
-  section: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
+  section: { ...cardBox },
   sectionTitle: { paddingHorizontal: PAD_X, paddingTop: 14, paddingBottom: 10, fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
-  rows: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: PAD_X },
+  rows: { ...cardBox, paddingHorizontal: PAD_X },
   row: { minHeight: touch, paddingHorizontal: PAD_X, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: color.line },
   rowFirst: { borderTopWidth: 0 },
   mine: { backgroundColor: color.ask },

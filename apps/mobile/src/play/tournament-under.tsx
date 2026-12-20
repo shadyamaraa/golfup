@@ -11,7 +11,7 @@ import {
 import { setSubscribed, watchSubscribed } from '../data/tournaments';
 import { openWeb } from '../data/web';
 import { t } from '../i18n';
-import { color, font } from '../theme/tokens';
+import { cardBox, color, font } from '../theme/tokens';
 import { useStill } from '../ui/use-still';
 import type { Sponsor } from './tournament-model';
 
@@ -159,7 +159,7 @@ export function Subscribe({ tournamentId: tnId, memberId, watching, first, sub }
 
 const s = StyleSheet.create({
   rule: { borderTopWidth: 1, borderTopColor: color.line },
-  sponsors: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: PAD_X, paddingTop: 12, paddingBottom: 14, gap: 6 },
+  sponsors: { ...cardBox, paddingHorizontal: PAD_X, paddingTop: 12, paddingBottom: 14, gap: 6 },
   caption: { fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.muted },
   plaque: { height: 100, borderRadius: 8, borderWidth: 1, borderColor: color.line, backgroundColor: color.white, paddingHorizontal: 12, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   plaqueLogo: { width: '100%', height: '100%' },
