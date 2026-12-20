@@ -1,5 +1,18 @@
 # CHANGELOG_AI.md
 
+## 2026-12-21 (flights: V1's web reads the flights set, a player swaps flights — step 82)
+
+- **V1 web** (`src/app.js`): the empty flights a V2 organiser set
+  (`flightCount`) are drawn on the game page and the edit page, counted in
+  the seat totals of Home, the next game and the list, and can be added to
+  («+ Нэмэх» on an empty flight no longer says the group is full). Reaches
+  ubgolf.club only with a `[deploy]` merge.
+- **Swap** (`packages/core/src/game-manage.js`, `moveVerdict` / `movePlayer`
+  `swapId`): a seated player goes to a full flight in exchange for one of its
+  players; both keep their seats, so a booked tee time is told nothing. The
+  app's «Өөр флайт руу шилжүүлэх» lists a full flight's players as «Солих: …».
+- Tests: `apps/mobile/test/flights.test.ts` (swap), app 1,356, root 1,772.
+
 ## 2026-12-21 (V2 app: brand bar, loading page, thin banners — step 81)
 
 - **What** (the owner's word of 2026-12-21, after GHIN's app): UB Golf's logo

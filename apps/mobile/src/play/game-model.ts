@@ -358,7 +358,8 @@ export function moveTargets(page: GamePage, playerId: string): { name: string; f
   const own = page.flights.find(f => f.players.some(p => p.id === playerId));
   const them = own?.players.find(p => p.id === playerId) || page.waiting.find(p => p.id === playerId);
   if (!them || !them.canMove) return null;
-  const to = page.flights.filter(f => f.n !== own?.n && f.free > 0).sort((a, b) => a.n - b.n);
+  // A seated player may go to a full flight too, in exchange for one of its players; one waiting needs a free seat.
+  const to = page.flights.filter(f => f.n !== own?.n && (f.free > 0 || !!own)).sort((a, b) => a.n - b.n);
   return to.length ? { name: them.name, from: own ? own.n : 'waiting', to } : null;
 }
 

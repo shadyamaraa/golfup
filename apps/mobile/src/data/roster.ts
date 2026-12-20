@@ -123,7 +123,7 @@ export function removeFromGame({ onSaved, ...input }: { me: Member; game: Game; 
  * tee-time booking. `onSaved` as in addToFlight.
  */
 export function moveInGame({ onSaved, ...input }: {
-  me: Member; game: Game; playerId: string; flight: number; beside: string[]; onSaved?: () => void;
+  me: Member; game: Game; playerId: string; flight: number; beside: string[]; swapId?: string | null; onSaved?: () => void;
 }): Promise<Moved> {
   return oneAtATime(input.game.id, written => movePlayer({ io, ...input, onSaved: () => { written(); onSaved?.(); } }));
 }

@@ -262,7 +262,7 @@ export default function GameScreen() {
       if (!alive.current || out.ok) return;
       const text = manageRefusalText(what, out, t, name);
       if (text) setTrouble({ at, text });
-      if (out.why === 'locked' || out.why === 'closed') setNow(Date.now());
+      if (out.why === 'locked' || out.why === 'closed') setNow(() => Date.now());
     } catch {
       // The database could not be reached, or the member's other games could not be read: nothing was written.
       if (alive.current && !written) setTrouble({ at, text: t('svErrNetwork') });
@@ -283,12 +283,13 @@ export default function GameScreen() {
     manage('remove', ask.from === 'seat' ? 'flights' : 'waiting', { id }, ask.name, saved => removeFromGame({ me: member, game, playerId: id, onSaved: saved }));
   };
   // A player put into another flight, or off the waiting list into one with a free seat.
-  const moveChosen = (id: string, name: string, from: number | 'waiting', to: Flight) => {
+  // With `swapId`, they change places with that player of a full flight.
+  const moveChosen = (id: string, name: string, from: number | 'waiting', to: Flight, swapId: string | null = null) => {
     closePanel();
     if (!member) return;
     const beside = to.players.map(p => p.id);
     manage('move', from === 'waiting' ? 'waiting' : 'flights', { id, flight: to.n }, name,
-      saved => moveInGame({ me: member, game, playerId: id, flight: to.n, beside, onSaved: saved }));
+      saved => moveInGame({ me: member, game, playerId: id, flight: to.n, beside, swapId, onSaved: saved }));
   };
   // A flight added to the game, or its empty last one taken away.
   const changeFlightCount = (what: 'add' | 'drop') => {
@@ -672,9 +673,9 @@ export default function GameScreen() {
             )}
           </Sheet>
         ) : moveOf && panel?.kind === 'move' ? (
-          // The flights with a free seat, but the player's own: one press moves them.
+          // The other flights: one with a free seat moves them at a press; a full one offers its players to swap with.
           <Sheet title={t('moveWhere', { name: moveOf.name })} onClose={closePanel}>
-            {moveOf.to.map(f => (
+            {moveOf.to.map(f => (f.free > 0 ? (
               <Pressable
                 key={f.n} accessibilityRole="button" onPress={() => moveChosen(panel.id, moveOf.name, moveOf.from, f)}
                 style={({ pressed }) => [s.menuRow, { gap: 10 }, pressed && { opacity: 0.7 }]}
@@ -682,7 +683,22 @@ export default function GameScreen() {
                 <Text style={[s.menuPlain, { flex: 1 }]}>{t('flightN', { n: f.n })}</Text>
                 <Text style={s.small}>{f.count}</Text>
               </Pressable>
-            ))}
+            ) : (
+              <View key={f.n}>
+                <View style={[s.menuRow, { gap: 10 }]}>
+                  <Text style={[s.menuPlain, { flex: 1 }]}>{t('flightN', { n: f.n })}</Text>
+                  <Text style={s.small}>{f.count}</Text>
+                </View>
+                {f.players.map(o => (
+                  <Pressable
+                    key={o.id} accessibilityRole="button" onPress={() => moveChosen(panel.id, moveOf.name, moveOf.from, f, o.id)}
+                    style={({ pressed }) => [s.menuRow, { paddingLeft: 16 }, pressed && { opacity: 0.7 }]}
+                  >
+                    <Text style={s.menuPlain}>{t('swapWith', { name: o.name })}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            )))}
           </Sheet>
         ) : removeOf && panel?.kind === 'remove' ? (
           <Dialog title={t('removeAsk')} text={removeAskText(removeOf, page.booked, t)} onClose={closePanel}>

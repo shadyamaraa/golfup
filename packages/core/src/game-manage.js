@@ -214,10 +214,13 @@ export const flightsFixed = (game) => isBookableCourse(game?.location);
  *   'same'    they sit in that flight already
  *   'full'    the flight has no free seat, or is not there any more
  * `from` says where they were: a flight's number, or 'waiting'.
+ * With `swapId`, a seated player changes places with that player of the
+ * other flight, full or not: both keep a seat, so a booking is told nothing
+ * ('out' when either of them is not where the page saw them).
  * @param {any} game
  * @param {any} viewer
  * @param {string} playerId
- * @param {{ flight: number, beside?: string[] }} target
+ * @param {{ flight: number, beside?: string[], swapId?: string | null }} target
  * @returns {{ ok: false, why: 'gone' | 'denied' | 'closed' | 'out' | 'same' | 'full' }
  *   | { ok: true, groups: any[][], waitingList: any[], from: number | 'waiting', flight: number }}
  */
@@ -233,6 +236,14 @@ export function moveVerdict(game, viewer, playerId, target, now = Date.now()) {
   if (at < 0) return { ok: false, why: 'full' };
   const fromAt = groups.findIndex(grp => grp.some(them));
   if (fromAt === at) return { ok: false, why: 'same' };
+  if (target?.swapId) {
+    const other = groups[at].findIndex(p => p.id === target.swapId);
+    if (fromAt < 0 || other < 0) return { ok: false, why: 'out' };
+    const mine = groups[fromAt].findIndex(them);
+    const swapped = groups.map(grp => grp.slice());
+    [swapped[fromAt][mine], swapped[at][other]] = [swapped[at][other], swapped[fromAt][mine]];
+    return { ok: true, groups: swapped, waitingList, from: fromAt + 1, flight: at + 1 };
+  }
   if (groups[at].length >= flightSize(game)) return { ok: false, why: 'full' };
   const player = fromAt >= 0 ? groups[fromAt].find(them) : waitingList.find(them);
   // Taken out everywhere they are (two joins that crossed), then seated once.
@@ -411,14 +422,15 @@ export async function removePlayer({ io, me, game, playerId, now = Date.now(), o
  * now, so a booked tee time is given the game's players; a move between
  * flights changes nobody's seat on the booking.
  *
- * @param {{ io: ManageIo, me: any, game: any, playerId: string, flight: number, beside?: string[], now?: number, onSaved?: (game: any) => void }} input
+ * `swapId`: changes places with that player of the flight instead (moveVerdict).
+ * @param {{ io: ManageIo, me: any, game: any, playerId: string, flight: number, beside?: string[], swapId?: string | null, now?: number, onSaved?: (game: any) => void }} input
  * @returns {Promise<
  *   { ok: true, game: any, from: number | 'waiting', flight: number, sync: BookingSync }
  *   | { ok: false, why: 'gone' | 'denied' | 'closed' | 'out' | 'same' | 'full' }
  * >}
  */
-export async function movePlayer({ io, me, game, playerId, flight, beside = [], now = Date.now(), onSaved }) {
-  const target = { flight, beside };
+export async function movePlayer({ io, me, game, playerId, flight, beside = [], swapId = null, now = Date.now(), onSaved }) {
+  const target = { flight, beside, swapId };
   const seen = moveVerdict(game, me, playerId, target, now);
   if (!seen.ok) return { ok: false, why: seen.why };
 

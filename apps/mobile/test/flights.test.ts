@@ -116,6 +116,10 @@ test('the organiser\'s page: empty flights shown, the tools, and where a player 
   assert.deepEqual(p.flightTools, { add: true, drop: true });
   assert.deepEqual(playerMenu(p, 'a'), { name: p.flights[0].players[1].name, remove: true, move: true });
   assert.deepEqual(moveTargets(p, 'a')?.to.map(f => f.n), [2, 3]);
+  // A seated player is offered a full flight too, to swap with one of its players; one waiting is not.
+  const full = gamePage(game({ groups: [[P('org'), P('a')], [P('b'), P('c')]], waitingList: [P('w')] }), { viewer: org, now: before, t });
+  assert.deepEqual(moveTargets(full, 'a')?.to.map(f => [f.n, f.free]), [[2, 0], [3, 2]]);
+  assert.deepEqual(moveTargets(full, 'w')?.to.map(f => f.n), [3]);
   assert.deepEqual(moveTargets(p, 'w')?.to.map(f => f.n), [2, 3]);
   assert.equal(moveTargets(p, 'w')?.from, 'waiting');
   // The organiser may move themselves, though not remove themselves.
@@ -124,4 +128,19 @@ test('the organiser\'s page: empty flights shown, the tools, and where a player 
   const other = gamePage(g, { viewer: { id: 'b', role: 'member' }, now: before, t });
   assert.equal(other.flightTools, null);
   assert.equal(playerMenu(other, 'a'), null);
+});
+
+test('a player changes places with one of a full flight; both keep their seats', () => {
+  const g = game({ groups: [[P('org'), P('a')], [P('b'), P('c')]], waitingList: [P('w')] });
+  const swapped = moveVerdict(g, org, 'a', { flight: 2, beside: ['b', 'c'], swapId: 'c' }, before);
+  assert.ok(swapped.ok);
+  assert.deepEqual(swapped.groups.map(x => x.map(p => p.id)), [['org', 'c'], ['b', 'a'], []]);
+  assert.deepEqual(swapped.waitingList.map(p => p.id), ['w']);
+  assert.equal(swapped.from, 1);
+  assert.equal(swapped.flight, 2);
+  // The one to swap with is no longer there, or the one moved waits for a seat: nothing changes.
+  assert.deepEqual(moveVerdict(g, org, 'a', { flight: 2, beside: ['b', 'c'], swapId: 'x' }, before), { ok: false, why: 'out' });
+  assert.deepEqual(moveVerdict(g, org, 'w', { flight: 2, beside: ['b', 'c'], swapId: 'c' }, before), { ok: false, why: 'out' });
+  // Without a swap a full flight still refuses.
+  assert.deepEqual(moveVerdict(g, org, 'a', { flight: 2, beside: ['b', 'c'] }, before), { ok: false, why: 'full' });
 });
