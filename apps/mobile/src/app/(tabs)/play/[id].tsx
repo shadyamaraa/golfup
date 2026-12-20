@@ -34,7 +34,8 @@
 //
 // The pencil opens the game in the wizard's three steps, to be edited or
 // deleted (/edit-game/[id]). «Хоол захиалах» opens the restaurant's menu
-// with this game named as the one the food is for (14, /menu). «Оноо
+// with this game named as the one the food is for (14, /menu), for a game at
+// the restaurant's course only. «Оноо
 // оруулах» opens a flight's score entry (09), in every format.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
@@ -56,6 +57,7 @@ import { dayHeading, dayLine } from '../../../i18n/dates';
 import { money } from '../../../i18n/money';
 import { RulesShelf } from '../../../play/format-rules';
 import { gamePage, memberIdsOf, removal, shareText, type Flight, type PlayerRow } from '../../../play/game-model';
+import { foodAtCourse } from '../../../food/food-model';
 import { refusalText } from '../../../play/join-model';
 import { manageRefusalText, removeAskText, type ManageRefusal } from '../../../play/manage-model';
 import { shortName } from '../../../play/names';
@@ -565,18 +567,23 @@ export default function GameScreen() {
           </View>
         )}
 
-        <View style={[s.shelf, { paddingTop: 0 }]}>
-          {page.scorecard && (
-            <LinkRow
-              label={t('scorecard')} first
-              onPress={() => router.push({ pathname: '/play/scorecard/[id]', params: { id: game.id } })}
-            />
-          )}
-          <LinkRow
-            label={t('orderFood')} first={!page.scorecard} icon={<FoodIcon color={color.muted} />}
-            onPress={() => router.push({ pathname: '/menu', params: { game: game.id } })}
-          />
-        </View>
+        {(page.scorecard || foodAtCourse(game.location)) && (
+          <View style={[s.shelf, { paddingTop: 0 }]}>
+            {page.scorecard && (
+              <LinkRow
+                label={t('scorecard')} first
+                onPress={() => router.push({ pathname: '/play/scorecard/[id]', params: { id: game.id } })}
+              />
+            )}
+            {/* Food only for a game at the restaurant's course (the owner's word of 2026-12-20). */}
+            {foodAtCourse(game.location) && (
+              <LinkRow
+                label={t('orderFood')} first={!page.scorecard} icon={<FoodIcon color={color.muted} />}
+                onPress={() => router.push({ pathname: '/menu', params: { game: game.id } })}
+              />
+            )}
+          </View>
+        )}
 
         {leaveTile && (
           <Tile>

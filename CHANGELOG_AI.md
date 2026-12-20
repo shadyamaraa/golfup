@@ -1,5 +1,35 @@
 # CHANGELOG_AI.md
 
+## 2026-12-20 (V2 app: booking asked where then when, stats tabs, food only at Sky Resort — steps 77–79)
+
+- **Booking on the home** (step 77, the owner's word: ask "where" and
+  "when" apart, our own way): «Хаана тоглох вэ?», «Хэзээ тоглох вэ?», then
+  the club's tee times or «Тоглолт үүсгэх». `src/home/home-book-view.tsx`.
+- **Stats tabs** (step 78, the owner's word: like GHIN®'s stats, not a
+  copy): «Тойм», «Оноо», «Хандикап», «Нүх бүрээр», «Талбай», sliding.
+  `courseRows`, `holeRows`, `parAverages` in `src/stats/player-stats.ts`.
+- **Food** (step 79, the owner's word): «Хоол захиалах» on a game's page
+  and the order's game choice only for games at Sky Resort
+  (`foodAtCourse` in `src/food/food-model.ts`).
+
+## 2026-12-20 (V2 app: the member's stats in place of the menu on the home — step 75)
+
+- **What**: the owner said the restaurant's menu is one club's and the home
+  must not hang on one club; they chose a «Статистик» link and page. The
+  home's third quick link is now «Статистик», opening «Миний статистик»
+  (`/account/stats`): rounds, the 18-hole average, the best round, the
+  holes' results and the last five rounds, from the member's own games.
+  The menu stays in the club's hub.
+- **Files**: `apps/mobile/src/stats/player-stats.ts` (new, with
+  `test/player-stats.test.ts`), `src/app/(tabs)/account/stats.tsx` (new),
+  `src/home/home-extras.tsx`, `src/app/(tabs)/index.tsx`, i18n `stats*`.
+- **Players on the next game's card** (the owner's comment the same day:
+  show the names as V1 does; a press on the seats opens the card to who
+  has joined): initials, given names and seats on one line; a press opens
+  each flight's players with the game's handicap and the open seats.
+  `src/home/hero-roster.tsx` (new), `heroRoster` in `home-model.ts` (with
+  its test), i18n `hero*`.
+
 ## 2026-12-20 (V2 app: the home's new order, the card look on every page — step 74)
 
 - **What**: the owner asked (2026-12-20) for the home in this order:

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GHIN_STAGE, ghinVisibleTo } from '@ubgolf/core/ghin';
-import { greetingKey, dayLabel, mainCard, upcoming, handicapBlock, scoreTarget, seesHandicapIndex } from '../src/home/home-model.ts';
+import { greetingKey, dayLabel, mainCard, upcoming, handicapBlock, scoreTarget, seesHandicapIndex, heroRoster } from '../src/home/home-model.ts';
 
 const words = { today: 'Өнөөдөр', tomorrow: 'Маргааш' };
 const now = new Date('2026-05-15T08:00:00');
@@ -78,4 +78,21 @@ test('the Handicap Index block is shown to whoever V1 shows GHIN to, with a GHIN
 test('local day is the phone calendar day', async () => {
   const { localDay } = await import('../src/home/home-model.ts');
   assert.equal(localDay(new Date('2026-05-15T23:30:00')), '2026-05-15');
+});
+
+test('the next game\'s players: names as the game carries them, the member\'s flight first', () => {
+  const g = {
+    id: 'g', groupSize: 4, hcp: { b: 14, c: NaN },
+    groups: [[{ id: 'a', name: 'Энхбат Д.' }, { id: 'b', name: 'Номин &amp; Co' }], { 0: { id: 'me', name: 'Тэмүүлэн' }, 1: { id: 'c', name: '' } }],
+    waitingList: [{ id: 'w' }, null],
+  };
+  const r = heroRoster(g, 'me');
+  assert.equal(r.waiting, 1);
+  assert.deepEqual(r.flights.map(f => [f.n, f.free, f.players.map(p => p.id)]), [[2, 2, ['me', 'c']], [1, 2, ['a', 'b']]]);
+  const [me, c] = r.flights[0].players;
+  assert.equal(me.you, true); assert.equal(me.name, 'Тэмүүлэн'); assert.equal(me.initials, 'Т');
+  assert.equal(c.name, '—'); assert.equal(c.hcp, null);
+  const b = r.flights[1].players[1];
+  assert.equal(b.name, 'Номин & Co'); assert.equal(b.hcp, 14); assert.equal(b.you, false);
+  assert.deepEqual(heroRoster({ id: 'x' }, 'me'), { flights: [{ n: 1, players: [], free: 4 }], waiting: 0 });
 });

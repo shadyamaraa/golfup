@@ -13,7 +13,7 @@ import { openWeb } from '../data/web';
 import { t } from '../i18n';
 import { color, font, radius, shadow, touch } from '../theme/tokens';
 import {
-  ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, CoachIcon, DropIcon, FoodIcon, GuideIcon, PlusIcon, SkyIcon, WindIcon,
+  ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, ChartIcon, CoachIcon, DropIcon, GuideIcon, PlusIcon, SkyIcon, WindIcon,
 } from '../ui/icons';
 import { Button, DotLine, Tile } from '../ui/kit';
 import type { HomeWeather } from './home-weather';
@@ -69,7 +69,9 @@ export function WeatherFold({ w }: { w: HomeWeather }) {
  * Four ways out, side by side right under the member's name (the owner's
  * word of 2026-12-20: making a game comes before the member's games):
  * making a game — the first, on navy, the one most asked for — the app's
- * «Заавар», the restaurant's menu and the coaching. Each leads to a screen
+ * «Заавар», the member's own stats and the coaching. The restaurant's menu
+ * is not here (the owner's word of 2026-12-20: the menu is one club's, and
+ * the home must not hang on one club); it stays in the club's hub. Each leads to a screen
  * of the app, and is told so. A name of several words that is too long for
  * its quarter of the phone goes on to a second line at a space, and the four
  * stay one height. A name of one word is never broken in two: it stays on
@@ -77,11 +79,11 @@ export function WeatherFold({ w }: { w: HomeWeather }) {
  * The names grow with the text size the phone is set to, to 1.3 times and
  * no further, as the bottom bar's do: a quarter of a phone has no more room.
  */
-export function QuickLinks({ onCreate, onGuide, onMenu, onCoach }: { onCreate: () => void; onGuide: () => void; onMenu: () => void; onCoach: () => void }) {
+export function QuickLinks({ onCreate, onGuide, onStats, onCoach }: { onCreate: () => void; onGuide: () => void; onStats: () => void; onCoach: () => void }) {
   const links = [
     { key: 'create', label: t('createGame'), icon: <PlusIcon size={22} color={color.white} />, onPress: onCreate, lead: true },
     { key: 'guide', label: t('guide'), icon: <GuideIcon size={22} color={color.navy} />, onPress: onGuide, lead: false },
-    { key: 'menu', label: t('foodMenu'), icon: <FoodIcon size={22} color={color.navy} />, onPress: onMenu, lead: false },
+    { key: 'stats', label: t('statsLink'), icon: <ChartIcon size={22} color={color.navy} />, onPress: onStats, lead: false },
     { key: 'coach', label: t('quickCoach'), icon: <CoachIcon size={22} color={color.navy} />, onPress: onCoach, lead: false },
   ];
   return (
