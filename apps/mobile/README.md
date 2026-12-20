@@ -10900,6 +10900,30 @@ Where it parts from the design (22):
 - **The version** reads 0.1.0 until it is raised for a release; the design
   writes 2.0.0.
 
+## «Заавар», how the app is used (22)
+
+The owner's ask of 2026-12-20 ("how it works zaavar app deerh"): a row
+«Заавар» under «Тохиргоо» on the Account screen opens `/account/guide`.
+Nine topics, each a tile with its name and one line on what it is for:
+«Цаг захиалах», «Тоглолт үүсгэх», «Тоглолтод нэгдэх», «Оноо оруулах»,
+«Тэмцээн», «Хоол захиалах», «Дасгалжуулагч», «Гандикап ба GHIN®»,
+«Мэдэгдэл». Pressed, a tile shows its steps, numbered, and «Нээх» where
+the app does it in one place (Home, «Тоглох», the wizard, the menu,
+coaching, «Тохиргоо», «Мэдэгдэл»); «Оноо оруулах» has none, since it
+needs a game of the member's own. One topic is open at a time; a second
+press closes it. `?topic=<id>` opens the page on a topic (for the
+first-run setup to point at); an id that is not a topic opens it all
+closed. Nothing is read or written.
+
+- **The words** are in `src/guide/guide-content.ts`, Mongolian and
+  English side by side. A step names a button or a row by the words on
+  the screen, in «»; `test/guide.test.ts` holds every quoted word to the
+  i18n key that puts it there, in the same language (the bottom bar's
+  «+» and the map's «2D», «3D» are the only words that are not keys), and
+  every «Нээх» to a screen that exists.
+- **Not V1's**: V1 has no guide; its three-card onboarding is the
+  welcome's (21b).
+
 ## The bottom bar
 
 `src/ui/tab-bar.tsx`, which the tabs are given as their bar

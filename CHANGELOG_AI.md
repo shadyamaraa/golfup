@@ -1,5 +1,16 @@
 # CHANGELOG_AI.md
 
+## 2026-12-20 (V2 app: «Заавар», how the app is used — step 67)
+
+- **What**: a row «Заавар» on the Account screen (22) opens a guide of
+  nine topics (booking, making and joining a game, scores, tournaments,
+  food, coaching, handicap, notices): steps in order and «Нээх» to the
+  screen that does it. `?topic=<id>` opens one topic.
+- **Files**: `apps/mobile/src/guide/guide-content.ts`,
+  `apps/mobile/src/app/(tabs)/account/guide.tsx`, the Account screen and
+  its stack's comment, i18n (`guide`, `guideDesc`, `guideLead`,
+  `guideOpen`), `apps/mobile/test/guide.test.ts`; README, TASKS.md.
+
 ## 2026-12-20 (V2 app: no «ТА» on a game's page; the map from the game's tee)
 
 - **What**: a game's page (04) no longer tags the member's own row «ТА»

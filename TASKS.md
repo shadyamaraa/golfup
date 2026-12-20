@@ -1558,6 +1558,12 @@
         card; a tap on it; the card going with «Дараагийн нүх» from
         the 9th to the 10th; «Reduce Motion» on; and what VoiceOver
         and TalkBack say of the card and of its arrows.
+- [ ] V2, «Заавар» (how the app is used) — for the owner to read
+      (2026-12-20, step 67; see `apps/mobile/README.md`, ««Заавар», how
+      the app is used (22)»). Nine topics written by the builder from the
+      screens as they are: the owner reads the words, adds or drops topics.
+      Pictures in the steps were left out (each would go stale with any
+      change of a screen).
 - [ ] V2, «ТА» off a game's page and the map from the game's tee — for the owner to decide
       (2026-12-20, steps 63 and 65; see `apps/mobile/README.md`, «The
       game's page without «ТА», the map from the game's tee (04, 09)»).
