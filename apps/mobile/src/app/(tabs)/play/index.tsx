@@ -108,7 +108,7 @@ export default function Play() {
           ) : list.days.length === 0 ? (
             <Tile><T kind="muted">{t(filter === 'all' ? 'noGames' : 'noGamesInFilter')}</T></Tile>
           ) : list.days.map(day => (
-            <Arrive key={day.date} style={s.shelf}>
+            <Arrive key={day.date} style={s.dayShelf}>
               <View style={s.dayHead}>
                 <Text style={s.dayTitle} accessibilityRole="header">{dayHeading(day.date, new Date(now), words, lang)}</Text>
                 {day.rows.length > 1 && <Text style={s.dayCount}>{t('gamesCount', { n: day.rows.length })}</Text>}
@@ -201,7 +201,9 @@ const s = StyleSheet.create({
   sectionLine: { position: 'absolute', left: 16, right: 16, bottom: 0, height: 3, backgroundColor: color.accent },
   filters: { backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
   filterRow: { paddingHorizontal: 16, paddingTop: 5, paddingBottom: 6, gap: 6 },
-  shelf: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingTop: 14 },
+  shelf: { backgroundColor: color.tile, marginHorizontal: 12, borderRadius: 16, boxShadow: '0px 3px 12px rgba(11, 31, 51, 0.07)', overflow: 'hidden', paddingHorizontal: 16, paddingTop: 14 },
+  // A day's games stand on the ground, each card lifted on its own: no box round them.
+  dayShelf: { paddingHorizontal: 16, paddingTop: 6 },
   dayHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 },
   dayTitle: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   dayCount: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 22, color: color.muted, fontVariant: ['tabular-nums'] },

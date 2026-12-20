@@ -44,6 +44,7 @@ import type { InviteCard } from '../../notices/notices-model';
 import { useNotices } from '../../notices/use-notices';
 import { color, font, touch } from '../../theme/tokens';
 import { Button, T, Tag, Tile } from '../../ui/kit';
+import { Press } from '../../ui/press';
 import { CloseIcon, PeopleIcon } from '../../ui/icons';
 import { tournamentId, type TournamentRow } from '../../play/tournaments-model';
 import { UNDER_BAR } from '../../ui/tab-bar-model';
@@ -191,20 +192,25 @@ export default function Home() {
       <Tile title={card?.live ? t('liveNow') : t('myGames')} aside={<Button kind="link" label={t('viewAllShort')} onPress={() => router.navigate('/play')} />}>
         {card ? (
           <>
-            <View style={s.row}>
-              <Text style={s.time}>{card.game.time}</Text>
-              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                <T kind="strong" numberOfLines={1}>{card.game.location || '—'}</T>
-                <T kind="muted">{dayLabel(card.game.date!, new Date(now), words, lang)}</T>
+            {/* The next game leads as a navy card of its own (the owner's word of 2026-12-20: less flat). */}
+            <View style={s.hero}>
+              <View style={s.heroTop}>
+                <Text style={s.heroDay} numberOfLines={1}>{dayLabel(card.game.date!, new Date(now), words, lang)}</Text>
+                <Text style={s.heroRole} numberOfLines={1}>{t(ROLE_WORD[roleIn(card.game, id)])}</Text>
               </View>
-              <Tag label={t(ROLE_WORD[roleIn(card.game, id)])} tone={roleIn(card.game, id) === 'created' ? 'navy' : 'plain'} />
-            </View>
-            <View style={[s.row, { justifyContent: 'space-between' }]}>
-              <View style={[s.row, { gap: 6 }]}>
-                <PeopleIcon color={color.muted} />
-                <T kind="muted">{`${card.players}/${card.slots} ${t('players')}`}</T>
+              <Text style={s.heroTime}>{card.game.time}</Text>
+              <Text style={s.heroPlace} numberOfLines={2}>{card.game.location || '—'}</Text>
+              <View style={s.heroFoot}>
+                <View style={[s.row, { gap: 5, flexShrink: 1 }]} accessibilityLabel={`${card.players}/${card.slots} ${t('players')}`}>
+                  {card.slots <= 8
+                    ? Array.from({ length: card.slots }, (_, i) => <View key={i} style={[s.seat, i < card.players ? s.seatOn : s.seatOff]} />)
+                    : <PeopleIcon color={color.onNavyMuted} />}
+                  <Text style={s.heroCount}>{`${card.players}/${card.slots}`}</Text>
+                </View>
+                <Press accessibilityRole="button" haptic="tap" onPress={openCard} style={s.heroBtn}>
+                  <Text style={s.heroBtnText}>{card.live ? t('toScore') : t('toGame')}</Text>
+                </Press>
               </View>
-              <Button label={card.live ? t('toScore') : t('toGame')} onPress={openCard} />
             </View>
             {next.map(({ game: g, role }) => (
               <Pressable key={g.id} accessibilityRole="link" onPress={() => openGame(g.id)} style={[s.row, s.listRow]}>
@@ -312,7 +318,19 @@ const s = StyleSheet.create({
   hiMark: { fontFamily: font.textSemi, fontSize: 11, lineHeight: 14, color: color.onNavyMuted },
   hiValue: { fontFamily: font.display, fontSize: 34, lineHeight: 38, color: color.white, fontVariant: ['tabular-nums'] },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  time: { fontFamily: font.display, fontSize: 42, lineHeight: 44, color: color.ink, paddingRight: 14, borderRightWidth: 1, borderRightColor: color.line, fontVariant: ['tabular-nums'] },
+  hero: { backgroundColor: color.navy, borderRadius: 14, padding: 16, gap: 4 },
+  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  heroDay: { flexShrink: 1, fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.onNavyMuted },
+  heroRole: { fontFamily: font.textBold, fontSize: 11, letterSpacing: 0.6, color: color.white, textTransform: 'uppercase', borderWidth: 1, borderColor: color.onNavyLine, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 2 },
+  heroTime: { fontFamily: font.display, fontSize: 52, lineHeight: 56, color: color.white, fontVariant: ['tabular-nums'] },
+  heroPlace: { fontFamily: font.textSemi, fontSize: 16, lineHeight: 22, color: color.white },
+  heroFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 10 },
+  seat: { width: 12, height: 12, borderRadius: 6 },
+  seatOn: { backgroundColor: color.white },
+  seatOff: { borderWidth: 1.5, borderColor: color.onNavyLine },
+  heroCount: { fontFamily: font.textSemi, fontSize: 13, color: color.onNavyMuted, marginLeft: 4, fontVariant: ['tabular-nums'] },
+  heroBtn: { minHeight: touch, borderRadius: 22, backgroundColor: color.white, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },
+  heroBtnText: { fontFamily: font.textBold, fontSize: 14, color: color.navy },
   listRow: { minHeight: 44, borderTopWidth: 1, borderTopColor: color.line, paddingTop: 8 },
   rowTime: { fontFamily: font.display, fontSize: 20, color: color.ink, width: 56, fontVariant: ['tabular-nums'] },
   iconBtn: { width: 44, height: 44, borderRadius: 6, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },

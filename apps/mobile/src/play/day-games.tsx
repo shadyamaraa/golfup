@@ -83,11 +83,12 @@ function GameCard({ row, width, place, onPress }: { row: GameRow; width: number;
 }
 
 const s = StyleSheet.create({
-  single: { paddingBottom: 14 },
-  carousel: { marginHorizontal: -16, paddingBottom: 10 },
-  track: { paddingHorizontal: 16, gap: CARD_GAP },
+  single: { paddingBottom: 6 },
+  carousel: { marginHorizontal: -16, paddingBottom: 2 },
+  // Room above and below for the cards' shadow, which a scrolling row would cut.
+  track: { paddingHorizontal: 16, paddingVertical: 6, gap: CARD_GAP },
   card: {
-    backgroundColor: color.white, borderRadius: 14, borderWidth: 1, borderColor: color.line,
+    backgroundColor: color.white, borderRadius: 16, boxShadow: '0px 3px 12px rgba(11, 31, 51, 0.08)',
     paddingVertical: 12, paddingLeft: 18, paddingRight: 14, gap: 6, overflow: 'hidden',
   },
   edge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },

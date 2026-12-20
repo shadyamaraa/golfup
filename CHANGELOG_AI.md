@@ -1,5 +1,20 @@
 # CHANGELOG_AI.md
 
+## 2026-12-20 (V2 app: tiles as lifted cards, the next game as a navy card — step 73)
+
+- **What**: the owner said (2026-12-20) the app is "neg l tegsh
+  durwuljin" (all the same flat boxes). Every `Tile` is now a card inset
+  12 from the edges, 16 round, with a soft shadow; chips and buttons are
+  rounder (10); the home's next game is a navy card of its own (big time,
+  the course, a dot per seat, a white round button); the quick links have
+  round icons; on «Тоглох» a day's game cards stand on the ground, each
+  lifted. Shown to the owner as before/after pictures first.
+- **Files**: `apps/mobile/src/theme/tokens.ts` (`space.inset`,
+  `radius.card`, `radius.chip`, `shadow`), `src/ui/kit.tsx`,
+  `src/app/(tabs)/index.tsx`, `src/home/home-extras.tsx`,
+  `src/home/home-book-view.tsx`, `src/play/day-games.tsx`,
+  `src/app/(tabs)/play/index.tsx`.
+
 ## 2026-12-20 (V2 app: the home's booking chooses its course — step 72)
 
 - **What**: the owner asked (2026-12-20) that the home's booking choose

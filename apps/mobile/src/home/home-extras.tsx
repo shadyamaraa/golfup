@@ -85,7 +85,7 @@ export function QuickLinks({ onCreate, onMenu, onCoach }: { onCreate: () => void
     <View style={s.quick}>
       {links.map(link => (
         <Pressable key={link.key} accessibilityRole="link" onPress={link.onPress} style={({ pressed }) => [s.quickTile, pressed && { opacity: 0.6 }]}>
-          {link.icon}
+          <View style={s.quickIcon}>{link.icon}</View>
           {/\s/.test(link.label)
             ? <Text style={s.quickLabel} numberOfLines={2} maxFontSizeMultiplier={1.3}>{link.label}</Text>
             : <Text style={s.quickLabel} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>{link.label}</Text>}
@@ -131,11 +131,12 @@ const s = StyleSheet.create({
   // A finger's height round one line of words: it reaches into the room over it and into the greeting's own under it.
   source: { alignSelf: 'flex-start', minHeight: touch, justifyContent: 'center', marginTop: -6, marginBottom: -14 },
   sourceText: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.onNavyMuted, textDecorationLine: 'underline' },
-  quick: { flexDirection: 'row', gap: 8 },
+  quick: { flexDirection: 'row', gap: 8, marginHorizontal: 12 },
   quickTile: {
-    flex: 1, minWidth: 0, minHeight: 76, paddingHorizontal: 2, paddingVertical: 10, gap: 6, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line,
+    flex: 1, minWidth: 0, minHeight: 92, paddingHorizontal: 4, paddingVertical: 12, gap: 8, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: color.tile, borderRadius: 16, boxShadow: '0px 3px 12px rgba(11, 31, 51, 0.07)',
   },
+  quickIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: color.ground, alignItems: 'center', justifyContent: 'center' },
   quickLabel: { fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.ink, textAlign: 'center' },
   round: { minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: 14 },
   roundTotal: { fontFamily: font.display, fontSize: 42, lineHeight: 44, color: color.ink, paddingRight: 14, borderRightWidth: 1, borderRightColor: color.line, fontVariant: ['tabular-nums'] },

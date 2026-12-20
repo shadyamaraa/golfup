@@ -112,7 +112,7 @@ const s = StyleSheet.create({
   bleed: { marginHorizontal: -space.padX },
   chips: { flexDirection: 'row', gap: 8, paddingHorizontal: space.padX },
   holes: { flexDirection: 'row', gap: 8 },
-  slot: { width: 112, minHeight: 76, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 10, paddingVertical: 8, gap: 2 },
+  slot: { width: 112, minHeight: 76, borderRadius: 12, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 10, paddingVertical: 8, gap: 2 },
   waiting: { backgroundColor: color.cell, borderColor: color.cell },
   time: { fontFamily: font.display, fontSize: 22, lineHeight: 26, color: color.ink, fontVariant: ['tabular-nums'] },
   tee: { fontFamily: font.textBold, fontSize: 12, lineHeight: 16, color: color.ink },
