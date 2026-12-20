@@ -1,5 +1,15 @@
 # CHANGELOG_AI.md
 
+## 2026-12-20 (V2 app: a day's games as a carousel — step 71)
+
+- **What**: the owner asked (2026-12-20) that a day with more than one
+  game scroll sideways. On «Тоглох» each game is now a card; a day with
+  more than one scrolls its cards sideways and stops on each, with dots
+  (or «3/28») under it. Seats are drawn as dots.
+- **Files**: `apps/mobile/src/play/day-games.tsx` (new),
+  `src/play/list-model.ts` (`seats`, `cardWidth`, `cardAt`),
+  `src/app/(tabs)/play/index.tsx`, i18n `cardOf`, `test/list-model.test.ts`.
+
 ## 2026-12-20 (V2 app: a private game, invited only — step 70)
 
 - **What**: the owner asked (2026-12-20) for a private game. The create

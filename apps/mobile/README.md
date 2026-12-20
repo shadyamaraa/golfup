@@ -400,6 +400,15 @@ opens in a frame inside the app now — «The hole's map in a frame», below.
 
 ## Where the list and the page part from V1, on purpose
 
+- **A day's games are cards** (the owner, 2026-12-20): a day's only game
+  is a card the width of the screen; a day with more scrolls its cards
+  sideways, each most of the width so the next shows at the edge, the
+  shelf stopping on a card, with dots under it (a count «3/28» past
+  seven). A card has the time, the tag, the course on up to two lines, the
+  line under it, a dot for each seat (full for a player) and the count; a
+  coloured edge on its left says the tag (live red, invited amber, full
+  grey, open navy). `src/play/day-games.tsx`; `cardWidth`, `cardAt` in
+  `list-model.ts`.
 - **«Дүүрсэн».** V1 calls a game full when its *first* flight is full, and
   writes the count with the waiting list in it («6 / 4»). V2 counts seats:
   taken in the flights of all there are («4/4»), full when none is left
