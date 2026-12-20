@@ -962,6 +962,64 @@ sponsor's strip coming under the banner once its picture is read; the
 letters made larger in the phone's settings; «Reduce Motion» on; and
 what VoiceOver and TalkBack say of a piece and of the strip.
 
+## The home's order and a tee time from the home (01)
+
+Since 2026-12-20 (step 62), by the owner's word of that day ("Home deer
+shuud booking hiideg bolgoy", with a list of what the home leads with:
+banner first, then the name and the Handicap Index, then the games the
+member joined or made). Nothing new is written here: a tee time is still
+booked by the wizard's last button.
+
+| File | What it is |
+|---|---|
+| `src/home/home-book.ts` | Worked out from the data alone: the days the row offers (`bookDays`, a week from today), the free tee times of a day (`freeTimes`: free on the club's sheet and not started, soonest first), why a day has none (`emptyWhy`), what the wizard is opened with and how it reads it back (`bookParams`, `readBookParams`), the member's part in a game (`roleIn`: made it, plays in it, waits for a place), the games after the first (`myGameRows`, three) and how many more (`moreGames`). With tests. |
+| `src/home/home-book-view.tsx` | `HomeBook`: the «Цаг захиалах» tile. |
+| `src/app/(tabs)/index.tsx` | The home, in its new order. |
+| `src/app/new-game.tsx` | Opened with a day, a round and a tee time: it looks the tee time up and goes on to its second step. |
+| `src/create/steps.tsx` | `Lost.taken`: the second step's note for a tee time taken meanwhile. |
+
+**The order**: 1 the club's news from side to side, under the phone's
+status bar, and the sponsor's strip; 2 on navy, right under them, the
+day with the weather, the greeting and the member's name, and at its
+side the Handicap Index® that GHIN® gives (only for a member who sees
+GHIN®, as before; «—» while GHIN® has none). The name and the index
+open the member's page (19); 3 «Миний тоглолтууд»: the next game as the
+main card was, then three more, each with «Үүсгэсэн», «Нэгдсэн» or
+«Хүлээлгэд», and «+N тоглолт» for the rest; «Бүгд» leads to the games
+list. While the first is being played the tile is titled «Явагдаж
+байна», as before. The invitations follow; 4 «Цаг захиалах»; then the
+three ways out, the tournaments, the last game and the handicap's
+scores. The blocks stand 12 points apart (8 before).
+
+**«Цаг захиалах»**: the club's own course (the first of the course list,
+the only one with a sheet). Seven days from today as chips, «18 нүх» and
+«9 нүх», and the free tee times of that day in a row that slides: the
+time, the tee and the seats left, one player's green fee. A tee time
+that has started is not shown. The sheet is the wizard's own reader:
+asked while the home is in front, once a minute at most for a day and a
+round. Waiting: three grey boxes. A sheet that could not be read says
+so with «Дахин оролдох». A day with none says why, in the wizard's own
+words, or «Энэ өдрийн сул цагууд өнгөрчээ» when all of them have
+started.
+
+**A time pressed** opens the wizard with the day, the round (9 = the
+front nine) and that tee time, at its second step; going back shows the
+first step filled in. The wizard reads the day's sheet again: a tee
+time taken meanwhile is said on the second step («… цагийг энэ хооронд
+өөр хүн авчээ») with «Цаг дахин сонгох»; a sheet that cannot be read,
+by the note it already had. The tee time is booked only by the last
+button, as any other. An address typed by hand with a part missing or
+malformed opens the wizard as it always opens.
+
+**Tried on** stand-in data in a browser only, never against the club:
+801 checks a language, 0 failed (the order at 320, 390 and 430 points
+for three members, no gap under the banners, no page wider than the
+screen; every day and round of the row against the stand-in's sheet;
+the wizard opened on 18 and on 9; taken meanwhile; a sheet that fails
+and is tried again; none free; the evening; addresses typed by hand;
+nothing but sheets asked from the home). Twelve planted faults, all
+caught. Not tried on a phone.
+
 ## The home's weather, ways out and last game (01)
 
 Beside the banners, since 2026-12-17, by the owner's choice of that day

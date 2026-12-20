@@ -1558,6 +1558,26 @@
         card; a tap on it; the card going with «Дараагийн нүх» from
         the 9th to the 10th; «Reduce Motion» on; and what VoiceOver
         and TalkBack say of the card and of its arrows.
+- [ ] V2, the home's order and a tee time from the home — for the owner to decide
+      (2026-12-20, step 62; see `apps/mobile/README.md`, «The home's order
+      and a tee time from the home (01)»; the plan of the day's feedback,
+      steps 62–66, is the owner's plan document). The builder's choices,
+      for a yes or a no:
+      - **A time pressed opens the wizard** at its second step, not a
+        booking at once: players, format and payment are still asked.
+      - **Seven days**, the club's course only, 18 or 9 (9 = the front
+        nine). Further days by the wizard's calendar.
+      - **The sheet is asked whenever the home is in front** (once a
+        minute at most): more requests to the club than before. Only
+        once the row is in sight instead?
+      - **The Handicap Index at the name's side** for the members who see
+        GHIN® today (the trial switch); «—» while GHIN® has none. A
+        member with no GHIN® number sees no handicap (the app works out
+        none).
+      - **«Миний тоглолтууд»**: the next game and three more, «+N
+        тоглолт» for the rest; the invitations under it. The tile is
+        titled «Явагдаж байна» while a game is being played.
+      - **The name opens the member's own page** (19).
 - [ ] V2, a picture shared as a story — for the owner to decide
       (2026-12-18; see `apps/mobile/README.md`, «A picture as a story (08,
       12, 07)»). The share panel of the results, of a game's Scorecard and

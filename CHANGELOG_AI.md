@@ -1,5 +1,22 @@
 # CHANGELOG_AI.md
 
+## 2026-12-20 (V2 app: the home's order, a tee time from the home)
+
+- **What**: the home (01) leads with the banners, then the member's name
+  with the Handicap Index® at its side, then «Миний тоглолтууд» (the next
+  game and three more, each marked «Үүсгэсэн», «Нэгдсэн» or «Хүлээлгэд»),
+  then a new «Цаг захиалах» tile: seven days, 18 or 9 holes, the club's
+  free tee times in a row that slides. A time pressed opens the wizard
+  (05) at its second step with the day, the round and that tee time; a
+  tee time taken meanwhile is said there. Booking is still the wizard's
+  last button.
+- **Files**: `apps/mobile/src/home/home-book.ts` (new, with
+  `test/home-book.test.ts`), `src/home/home-book-view.tsx` (new),
+  `src/app/(tabs)/index.tsx`, `src/app/new-game.tsx`,
+  `src/create/steps.tsx`, `src/i18n/index.ts`; README and TASKS.md.
+- **Checked**: app tests, tsc, lint; a browser run on stand-in data (801
+  checks a language, 0 failed; 12 planted faults caught). Not on a phone.
+
 ## 2026-12-18 (V2 app: a picture shared as a story)
 
 - **What**: the share panel of the results (08), of a game's Scorecard (12)
