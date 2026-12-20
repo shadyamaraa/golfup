@@ -9,6 +9,7 @@ import { gameSeats } from '@ubgolf/core/game-list';
 import { GHIN_STAGE, ghinDigits, ghinDiffText, ghinScoreRows, ghinVisibleTo } from '@ubgolf/core/ghin';
 import { WEEKDAY_SHORT } from '../i18n/dates.ts';
 import { formatHandicapIndex } from '../i18n/marks.ts';
+import { givenName, initials, shortName } from '../play/names.ts';
 
 type AnyGame = { id: string; date?: string; time?: string; location?: string; groupSize?: number; [k: string]: any };
 
@@ -46,6 +47,33 @@ export function mainCard(games: AnyGame[], memberId: string, now = Date.now()): 
   // Seats as the games list counts them: taken in the flights, of all there are.
   const seats = gameSeats(g);
   return { game: g, live: isGameLive(g, now), players: seats.taken, slots: seats.slots };
+}
+
+export type HeroPlayer = { id: string; name: string; given: string; initials: string; you: boolean; hcp: number | null };
+export type HeroFlight = { n: number; players: HeroPlayer[]; free: number };
+/**
+ * Who plays in the next game, as its card on the home shows them (the
+ * owner's word of 2026-12-20: the names, as V1 shows them, and the card
+ * opens to the list). Names as the game carries them: the home reads no
+ * member records. The member's own flight leads; `waiting` is the waiting
+ * list's length.
+ */
+export function heroRoster(game: AnyGame, memberId: string): { flights: HeroFlight[]; waiting: number } {
+  const size = Number(game.groupSize) || 4;
+  const flights = (groupsOf(game) as { id?: string; name?: string }[][]).map((players, i) => ({
+    n: i + 1,
+    players: players.map(p => {
+      const id = String(p.id || '');
+      const hcp = typeof game.hcp?.[id] === 'number' && isFinite(game.hcp[id]) ? game.hcp[id] : null;
+      return { id, name: shortName(null, p.name), given: givenName(null, p.name), initials: initials(null, p.name), you: !!memberId && id === memberId, hcp };
+    }),
+    free: Math.max(0, size - players.length),
+  }));
+  const mine = flights.filter(f => f.players.some(p => p.you));
+  const list = [...mine, ...flights.filter(f => !mine.includes(f))];
+  const waiting = Array.isArray(game.waitingList) ? game.waitingList.filter(Boolean).length
+    : game.waitingList && typeof game.waitingList === 'object' ? Object.values(game.waitingList).filter(Boolean).length : 0;
+  return { flights: list, waiting };
 }
 
 /**

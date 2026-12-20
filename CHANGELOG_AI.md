@@ -11,6 +11,12 @@
 - **Files**: `apps/mobile/src/stats/player-stats.ts` (new, with
   `test/player-stats.test.ts`), `src/app/(tabs)/account/stats.tsx` (new),
   `src/home/home-extras.tsx`, `src/app/(tabs)/index.tsx`, i18n `stats*`.
+- **Players on the next game's card** (the owner's comment the same day:
+  show the names as V1 does; a press on the seats opens the card to who
+  has joined): initials, given names and seats on one line; a press opens
+  each flight's players with the game's handicap and the open seats.
+  `src/home/hero-roster.tsx` (new), `heroRoster` in `home-model.ts` (with
+  its test), i18n `hero*`.
 
 ## 2026-12-20 (V2 app: the home's new order, the card look on every page — step 74)
 

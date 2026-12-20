@@ -39,7 +39,8 @@ import { DATE_LINE, homeWeather, rowReach, weatherPlace } from '../../home/home-
 import { lastRound } from '../../home/last-round';
 import { homeTournaments } from '../../home/home-tournaments';
 import { HomeTournaments } from '../../home/home-tournaments-view';
-import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, scoreTarget, seesHandicapIndex } from '../../home/home-model';
+import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, scoreTarget, seesHandicapIndex, heroRoster } from '../../home/home-model';
+import { HeroRoster } from '../../home/hero-roster';
 import { moreGames, myGameRows, roleIn } from '../../home/home-book';
 import { HomeBook } from '../../home/home-book-view';
 import { getLang, t } from '../../i18n';
@@ -49,7 +50,7 @@ import { useNotices } from '../../notices/use-notices';
 import { color, font, touch } from '../../theme/tokens';
 import { Button, T, Tag, Tile } from '../../ui/kit';
 import { Press } from '../../ui/press';
-import { CloseIcon, PeopleIcon } from '../../ui/icons';
+import { CloseIcon } from '../../ui/icons';
 import { tournamentId, type TournamentRow } from '../../play/tournaments-model';
 import { UNDER_BAR } from '../../ui/tab-bar-model';
 
@@ -108,6 +109,7 @@ export default function Home() {
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(id); }, []);
 
   const card = useMemo(() => mainCard(games, id, now), [games, id, now]);
+  const roster = useMemo(() => (card ? heroRoster(card.game, id) : null), [card, id]);
   const next = useMemo(() => myGameRows(games, id, now), [games, id, now]);
   const more = useMemo(() => moreGames(games, id, now), [games, id, now]);
   const lang = getLang();
@@ -232,19 +234,15 @@ export default function Home() {
                 <Text style={s.heroDay} numberOfLines={1}>{dayLabel(card.game.date!, new Date(now), words, lang)}</Text>
                 <Text style={s.heroRole} numberOfLines={1}>{t(ROLE_WORD[roleIn(card.game, id)])}</Text>
               </View>
-              <Text style={s.heroTime}>{card.game.time}</Text>
-              <Text style={s.heroPlace} numberOfLines={2}>{card.game.location || '—'}</Text>
-              <View style={s.heroFoot}>
-                <View style={[s.row, { gap: 5, flexShrink: 1 }]} accessibilityLabel={`${card.players}/${card.slots} ${t('players')}`}>
-                  {card.slots <= 8
-                    ? Array.from({ length: card.slots }, (_, i) => <View key={i} style={[s.seat, i < card.players ? s.seatOn : s.seatOff]} />)
-                    : <PeopleIcon color={color.onNavyMuted} />}
-                  <Text style={s.heroCount}>{`${card.players}/${card.slots}`}</Text>
-                </View>
+              <View style={s.heroMid}>
+                <Text style={s.heroTime}>{card.game.time}</Text>
                 <Press accessibilityRole="button" haptic="tap" onPress={openCard} style={s.heroBtn}>
                   <Text style={s.heroBtnText}>{card.live ? t('toScore') : t('toGame')}</Text>
                 </Press>
               </View>
+              <Text style={s.heroPlace} numberOfLines={2}>{card.game.location || '—'}</Text>
+              {/* Who plays: their initials and names; a press opens the card to the list (the owner's word of 2026-12-20). */}
+              {roster && <HeroRoster key={card.game.id} flights={roster.flights} waiting={roster.waiting} players={card.players} slots={card.slots} />}
             </View>
             {next.map(({ game: g, role }) => (
               <Pressable key={g.id} accessibilityRole="link" onPress={() => openGame(g.id)} style={[s.row, s.listRow]}>
@@ -363,11 +361,7 @@ const s = StyleSheet.create({
   heroRole: { fontFamily: font.textBold, fontSize: 11, letterSpacing: 0.6, color: color.white, textTransform: 'uppercase', borderWidth: 1, borderColor: color.onNavyLine, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 2 },
   heroTime: { fontFamily: font.display, fontSize: 52, lineHeight: 56, color: color.white, fontVariant: ['tabular-nums'] },
   heroPlace: { fontFamily: font.textSemi, fontSize: 16, lineHeight: 22, color: color.white },
-  heroFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 10 },
-  seat: { width: 12, height: 12, borderRadius: 6 },
-  seatOn: { backgroundColor: color.white },
-  seatOff: { borderWidth: 1.5, borderColor: color.onNavyLine },
-  heroCount: { fontFamily: font.textSemi, fontSize: 13, color: color.onNavyMuted, marginLeft: 4, fontVariant: ['tabular-nums'] },
+  heroMid: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   heroBtn: { minHeight: touch, borderRadius: 22, backgroundColor: color.white, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },
   heroBtnText: { fontFamily: font.textBold, fontSize: 14, color: color.navy },
   listRow: { minHeight: 44, borderTopWidth: 1, borderTopColor: color.line, paddingTop: 8 },

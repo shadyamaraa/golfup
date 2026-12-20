@@ -1013,7 +1013,11 @@ given no number gets «GHIN® дугаараа нэмэх», which opens the set
 The name and the index open the member's page (19); 3 making a game:
 four ways out — «Тоглолт үүсгэх» on navy, «Заавар», «Статистик»,
 «Сургалт» — and «Слот захиалах»; 4 «Миний тоглолтууд»: the next game as
-the main card was, then three more, each with «Үүсгэсэн», «Нэгдсэн» or
+the main card was («Оноо руу» beside the time; under the place, who plays:
+their initials side by side, an open seat an empty ring, their given names
+on one line and the seats taken; a press opens the card to each flight's
+players by name with the game's handicap and the open seats, the
+member's own flight first: `home/hero-roster.tsx`, `heroRoster`), then three more, each with «Үүсгэсэн», «Нэгдсэн» or
 «Хүлээлгэд», and «+N тоглолт» for the rest; «Бүгд» leads to the games
 list. While the first is being played the tile is titled «Явагдаж
 байна», as before. The invitations follow; 5 «Мэдээ», the club's three
