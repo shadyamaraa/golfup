@@ -209,12 +209,12 @@ export default function Home() {
       </View>
 
       {/* 3 · Making a game (the owner's word of 2026-12-20: right after the banners and the name): four ways out, making
-          a game the first, and a tee time of the club's taken straight from the home. The guide and the coaches' page
+          a game the first, and a tee time of the club's taken straight from the home. The guide, the stats and the coaches' page
           live in their tabs («Account», «Бусад»): each opens there, over its tab's first screen, so «back» leads to it. */}
       <QuickLinks
         onCreate={() => router.push('/new-game')}
         onGuide={() => router.push('/account/guide', { withAnchor: true })}
-        onMenu={() => router.push('/menu')}
+        onStats={() => router.push('/account/stats', { withAnchor: true })}
         onCoach={() => router.push('/club/coaching', { withAnchor: true })}
       />
 

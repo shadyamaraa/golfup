@@ -311,6 +311,16 @@ a tournament is read»).
   figures, its lowest round and its champions («Статистик»). It only
   reads. See «The ranking» and «A season's eagles and birdies, and its
   figures» below.
+- 19b · Миний статистик (`/account/stats`, under the Account tab; step 75,
+  2026-12-20, in place of «Хоолны цэс» on the home: the menu is one club's,
+  and the home must not hang on one club): the member's own rounds from
+  their games (`src/stats/player-stats.ts`): every finished game they
+  played in with a whole card, of any club, by their own card's strokes
+  (scramble and foursome, one ball for a team, are left out). Year chips
+  and «Бүгд»; three figures (rounds, the 18-hole average, the best 18 to
+  par, which opens its card); «Нүхний дүн» (eagle or better, birdie, par,
+  bogey, double+ as shares of the holes played); the last five 18-hole
+  rounds, each opening its card. It reads nothing new and writes nothing.
 - 19 · Профайл ба хандикап (`/account/profile`, under the Account tab):
   the member's own page — their card; for a member who is shown GHIN® the
   Handicap Index® card, the Course Handicap™ from each tee of the club's
@@ -1001,7 +1011,7 @@ gives (only for a member who sees GHIN®, as before; «…» while it is
 read, «—» where GHIN® has none; a member who would see GHIN® but has
 given no number gets «GHIN® дугаараа нэмэх», which opens the settings).
 The name and the index open the member's page (19); 3 making a game:
-four ways out — «Тоглолт үүсгэх» on navy, «Заавар», «Хоолны цэс»,
+four ways out — «Тоглолт үүсгэх» on navy, «Заавар», «Статистик»,
 «Сургалт» — and «Слот захиалах»; 4 «Миний тоглолтууд»: the next game as
 the main card was, then three more, each with «Үүсгэсэн», «Нэгдсэн» or
 «Хүлээлгэд», and «+N тоглолт» for the rest; «Бүгд» leads to the games

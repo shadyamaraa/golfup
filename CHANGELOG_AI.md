@@ -1,5 +1,17 @@
 # CHANGELOG_AI.md
 
+## 2026-12-20 (V2 app: the member's stats in place of the menu on the home — step 75)
+
+- **What**: the owner said the restaurant's menu is one club's and the home
+  must not hang on one club; they chose a «Статистик» link and page. The
+  home's third quick link is now «Статистик», opening «Миний статистик»
+  (`/account/stats`): rounds, the 18-hole average, the best round, the
+  holes' results and the last five rounds, from the member's own games.
+  The menu stays in the club's hub.
+- **Files**: `apps/mobile/src/stats/player-stats.ts` (new, with
+  `test/player-stats.test.ts`), `src/app/(tabs)/account/stats.tsx` (new),
+  `src/home/home-extras.tsx`, `src/app/(tabs)/index.tsx`, i18n `stats*`.
+
 ## 2026-12-20 (V2 app: the home's new order, the card look on every page — step 74)
 
 - **What**: the owner asked (2026-12-20) for the home in this order:
