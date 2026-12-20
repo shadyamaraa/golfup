@@ -53,7 +53,7 @@ test('the welcome tells three things, numbered in order, each with words of its 
 // the app keeps V1's keys and words: both dictionaries, letter for letter.
 test('the words are V1\'s own, in Mongolian and in English', () => {
   const v1 = read('../../../src/i18n.js');
-  const keys: Key[] = ['onboardWelcome', 'onboardDone', ...WELCOME_POINTS.flatMap(point => [point.title, point.body])];
+  const keys: Key[] = ['onboardWelcome', 'onboardDone', 'onboardNext', 'onboardSkip', ...WELCOME_POINTS.flatMap(point => [point.title, point.body])];
   for (const key of keys) {
     const found = [...v1.matchAll(new RegExp(`\\b${key}: '((?:[^'\\\\]|\\\\.)*)'`, 'g'))].map(m => m[1]);
     // V1 has three dictionaries, in this order: Mongolian, English, Korean.
@@ -63,9 +63,7 @@ test('the words are V1\'s own, in Mongolian and in English', () => {
     setLang('en');
     try { assert.equal(t(key), found[1], key); } finally { setLang('mn'); }
   }
-  // V1's card also has «Алгасах» and «Цааш»: one screen has neither.
-  const app = read('../src/i18n/index.ts');
-  assert.doesNotMatch(app, /onboardSkip|onboardNext/);
+  // «Цааш» and «Алгасах», which V1's card has too, came with the first-run setup (step 68).
 });
 
 test('an English welcome says nothing in Mongolian', () => {
@@ -263,10 +261,15 @@ test('the root opens one door at a time, as doorOf says', () => {
   assert.equal([...root.matchAll(/<Stack\.Screen /g)].length, groups.reduce((n, [, names]) => n + names.length, 0));
 });
 
-test('the welcome reads no database and no member: its files take nothing but the phone\'s mark', () => {
-  const files = ['../src/welcome/welcome-model.ts', '../src/welcome/use-welcome.ts', '../src/welcome/welcome-screen.tsx', '../src/app/welcome.tsx', '../src/data/welcome.ts'];
+test('the welcome\'s mark reads no database and no member: its files take nothing but the phone\'s mark', () => {
+  const files = ['../src/welcome/welcome-model.ts', '../src/welcome/use-welcome.ts', '../src/app/welcome.tsx', '../src/data/welcome.ts', '../src/welcome/setup-model.ts'];
   const taken = files.flatMap(file => [...read(file).matchAll(/from '([^']+)'/g)].map(m => m[1]));
   for (const from of taken) assert.doesNotMatch(from, /firebase|use-session|\/data\/(?!welcome'?$|within'?$)/, from);
+  // The setup's screen (step 68) takes the member, the phone's language and the one write of the member's own details, and no more.
+  const screen = [...read('../src/welcome/welcome-screen.tsx').matchAll(/from '([^']+)'/g)].map(m => m[1]);
+  assert.deepEqual(screen.filter(from => /data\/|firebase/.test(from)).sort(), ['../data/lang', '../data/settings', '../data/use-session', '../data/within']);
+  assert.match(read('../src/welcome/welcome-screen.tsx'), /import \{ writeOwnHalves \} from '\.\.\/data\/settings';/);
+  assert.equal([...read('../src/welcome/welcome-screen.tsx').matchAll(/writeOwnHalves/g)].length, 2, 'imported, and handed to saveCountry once');
   const store = read('../src/data/welcome.ts');
   assert.match(store, /const KEY = 'ubgolf_welcomed';/);
   // One key, read and written through the phone's own store and nothing else.
@@ -288,10 +291,14 @@ test('the keeping of the mark is tied to the phone\'s store, and the screen\'s b
   assert.match(hooks, /useEffect\(\(\) => \{ welcome\.read\(\); \}, \[\]\);\n {2}return useSyncExternalStore\(welcome\.watch, welcome\.get, welcome\.get\);/);
   assert.match(hooks, /export const finishWelcome = \(\) => welcome\.done\(\);/);
   const screen = read('../src/welcome/welcome-screen.tsx');
-  assert.match(screen, /<MainButton label=\{t\('onboardDone'\)\} onPress=\{finishWelcome\} \/>/);
-  assert.equal([...screen.matchAll(/onPress=/g)].length, 1);
+  // Since step 68: every way on from the setup — «Эхлэх» once the country is written or said not to be, «Алгасах» — is
+  // `open`, the one place the screen goes on (finishWelcome).
+  assert.equal([...screen.matchAll(/finishWelcome\(\)/g)].length, 1);
+  assert.match(screen, /const open = \(\) => \{ keep\(\{ step: 'points', country: HOME_COUNTRY \}\); finishWelcome\(\); \};/);
+  assert.match(screen, /<MainButton label=\{failed \? t\('setupGoOn'\) : t\('onboardDone'\)\} busy=\{saving\} onPress=\{start\} \/>/);
+  assert.match(screen, /<SideButton wide quiet label=\{t\('onboardSkip'\)\} disabled=\{saving\} onPress=\{open\} \/>/);
   assert.match(screen, /\{WELCOME_POINTS\.map\(\(point, i\) => \(/);
-  assert.match(screen, /\{t\('onboardWelcome'\)\}/);
+  assert.match(screen, /const title = step === 'points' \? t\('onboardWelcome'\) : step === 'language' \? t\('setupLangTitle'\) : t\('setupCountryTitle'\);/);
   assert.match(screen, /\{t\(point\.title\)\}[\s\S]*\{t\(point\.body\)\}/);
   // The figure beside a line is not read out: the line's own words are.
   assert.match(screen, /<Text style=\{s\.figure\} accessibilityElementsHidden importantForAccessibility="no" aria-hidden>\{point\.n\}<\/Text>/);

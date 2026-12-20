@@ -72,7 +72,7 @@ test('another day or another course drops the tee time, and the group is four at
 });
 
 test('the time field: the tee time, the clock\'s time, or the ask to pick one', () => {
-  assert.equal(timeLabel(draft(), t), 'Цаг сонгох');
+  assert.equal(timeLabel(draft(), t), 'Слот сонгох');
   assert.equal(timeLabel(pickSlot(draft(), T1, 18), t), '10:10 · T1');
   assert.equal(timeLabel(pickSlot(draft(), { ...LATE, teeLabel: undefined }, 18), t), '16:20 · T1');
   assert.equal(timeLabel(pickCourse(draft(), CK), t), '08:00');

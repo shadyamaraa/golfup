@@ -1,6 +1,6 @@
 // 20 · Тохиргоо — the member's own details, under the Account tab with the
 // bottom bar. Sections, in order (design canvas, 20): «Профайл» — the
-// username, the two names, the gender, and the circles an admin put the
+// username, the two names, the gender, the country (step 68; V2's own), and the circles an admin put the
 // member in; «Нэвтрэлт» — the phone number they sign in with, and a new
 // password; «Дансны мэдээлэл»; «Клубын гишүүнчлэл» — the club's code and
 // the GHIN® number, with the button that looks the number up for a member
@@ -20,6 +20,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { usePreventRemove, useRouter } from 'expo-router';
+import { countryOf } from '@ubgolf/core/countries';
 import { Choice, Choices, MainButton, Named, PickField, SideButton } from '../create/parts';
 import { useSession } from '../data/use-session';
 import { TopBar } from '../food/food-parts';
@@ -28,6 +29,7 @@ import { getLang, t } from '../i18n';
 import { color } from '../theme/tokens';
 import { ChevronDownIcon } from '../ui/icons';
 import { Button, T, Tile } from '../ui/kit';
+import { CountrySheet } from '../ui/country-sheet';
 import { Dialog, Overlay } from '../ui/sheet';
 import { UNDER_BAR } from '../ui/tab-bar-model';
 import { TYPED_MOST, settingsPage } from './settings-model';
@@ -48,7 +50,7 @@ function SettingsForm({ memberId, refresh }: { memberId: string; refresh: () => 
   const router = useRouter();
   const narrow = useWindowDimensions().width < NARROW_UNDER;
   const { state, slowRead, again, base, form, circles, change, save, busy, slow, refused, saved, check, askCheck } = useSettings(memberId, refresh);
-  const [over, setOver] = useState<'bank' | 'leave' | null>(null);
+  const [over, setOver] = useState<'bank' | 'country' | 'leave' | null>(null);
   // The member chose to leave with the form unsaved: nothing holds the page any more.
   const [leaving, setLeaving] = useState(false);
   // The way out that was held, to be taken if they say so.
@@ -141,6 +143,13 @@ function SettingsForm({ memberId, refresh }: { memberId: string; refresh: () => 
                   <Choice label={t('genderFemale')} on={form.gender === 'female'} onPress={() => change({ gender: 'female' })} />
                 </Choices>
               </Named>
+              <Named label={t('country')}>
+                <PickField
+                  label={t('country')} value={countryOf(form.country)?.[getLang()] ?? t('countryUnset')}
+                  icon={<ChevronDownIcon size={18} color={color.muted} />}
+                  onPress={() => { Keyboard.dismiss(); setOver('country'); }}
+                />
+              </Named>
               <Fixed label={t('communities')} value={page.circles} />
             </Tile>
 
@@ -199,6 +208,12 @@ function SettingsForm({ memberId, refresh }: { memberId: string; refresh: () => 
               if (row) change({ bankName: row.name });
               setOver(null);
             }}
+            onClose={() => setOver(null)}
+          />
+        ) : over === 'country' ? (
+          <CountrySheet
+            title={t('country')} value={form.country || null} dial={false}
+            onPick={(country) => { change({ country }); setOver(null); }}
             onClose={() => setOver(null)}
           />
         ) : over === 'leave' ? (

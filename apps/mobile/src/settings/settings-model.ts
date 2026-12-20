@@ -36,6 +36,7 @@
 //     it says that no SMS notice is sent yet, which is so in V1 as well;
 //   · each mark is written with its symbol where the page first names it,
 //     and bare after that, whatever the page happens to hold.
+import { isCountry } from '@ubgolf/core/countries';
 import { GHIN_STAGE, ghinDigits, ghinErrorKey, ghinVisibleTo } from '@ubgolf/core/ghin';
 import { soundGolfer } from '@ubgolf/core/ghin-record';
 import { BANKS, MOST_ACCOUNT, MOST_NAME, bankLabel, circleNames, soundCircles } from '@ubgolf/core/member-list';
@@ -54,7 +55,7 @@ import { namedRefusal, whyWords } from '../profile/profile-model.ts';
 export type Gender = '' | 'male' | 'female';
 
 /** A member's record as their form reads it (member-settings.js: soundSettings). */
-export type Settings = Member & { bankName: string; bankAccount: string; bankIban: string; notifyWeb: boolean; notifySms: boolean };
+export type Settings = Member & { bankName: string; bankAccount: string; bankIban: string; notifyWeb: boolean; notifySms: boolean; country: string };
 
 /** The form: every field as it stands on the page. */
 export type Form = {
@@ -65,6 +66,8 @@ export type Form = {
   bankName: string;
   bankAccount: string; bankIban: string; mtbogdCode: string; ghinNumber: string;
   notifyWeb: boolean; notifySms: boolean;
+  /** A country of @ubgolf/core/countries by its code, '' for none (step 68). */
+  country: string;
 };
 
 /**
@@ -154,6 +157,7 @@ export function withChange(form: Form, part: Partial<Form>): Form {
   if (typeof part.bankName === 'string') next.bankName = part.bankName;
   if (typeof part.notifyWeb === 'boolean') next.notifyWeb = part.notifyWeb;
   if (typeof part.notifySms === 'boolean') next.notifySms = part.notifySms;
+  if (part.country === '' || isCountry(part.country)) next.country = part.country as string;
   return next;
 }
 

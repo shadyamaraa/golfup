@@ -231,14 +231,14 @@ test('a season in numbers, worked by hand: the summer of 2026', () => {
   assert.deepEqual(p.tiles, [
     { key: 'tournaments', label: 'Тэмцээн', value: '5', sub: '5 дууссан' },
     { key: 'players', label: 'Оролцогч', value: '7', sub: null },
-    { key: 'rounds', label: 'Тойрог', value: '9', sub: '5 матч' },
+    { key: 'rounds', label: 'Раунд', value: '9', sub: '5 матч' },
   ]);
   assert.deepEqual(p.low, {
-    caption: 'Шилдэг тойрог',
+    caption: 'Шилдэг раунд',
     figure: '66',
     line: '(−6) · Ганболд / Тэмүүлэн · R1 · Scramble Day',
     route: { pathname: '/play/results/[id]', params: { id: 't_scr' } },
-    label: 'Шилдэг тойрог 66 (−6), Ганболд / Тэмүүлэн, R1, Scramble Day',
+    label: 'Шилдэг раунд 66 (−6), Ганболд / Тэмүүлэн, R1, Scramble Day',
   });
   assert.deepEqual(p.formats, [
     { key: 'stroke', label: 'Stroke play · 1' }, { key: 'team', label: 'Багийн тэмцээн · 2' },
@@ -331,11 +331,11 @@ test('the lowest round: who shot it, where, and how many other rounds are level 
   // earliest, and of them Тэмүүлэн stands higher on the board.
   const three = stats(handed(OPEN()));
   assert.equal(three.low?.figure, '69');
-  assert.equal(three.low?.line, '(−3) · Тэмүүлэн Дорж · R1 · UB Open · өөр 2 тойрог тэнцсэн');
-  assert.equal(three.low?.label, 'Шилдэг тойрог 69 (−3), Тэмүүлэн Дорж, R1, UB Open, өөр 2 тойрог тэнцсэн');
+  assert.equal(three.low?.line, '(−3) · Тэмүүлэн Дорж · R1 · UB Open · өөр 2 раунд тэнцсэн');
+  assert.equal(three.low?.label, 'Шилдэг раунд 69 (−3), Тэмүүлэн Дорж, R1, UB Open, өөр 2 раунд тэнцсэн');
   // Two level.
   const two = stats(handed(OPEN({ scores: { ...ALL_IN(), p_guest: { 1: card(-2), 2: card(1) } } })));
-  assert.equal(two.low?.line, '(−3) · Тэмүүлэн Дорж · R1 · UB Open · өөр 1 тойрог тэнцсэн');
+  assert.equal(two.low?.line, '(−3) · Тэмүүлэн Дорж · R1 · UB Open · өөр 1 раунд тэнцсэн');
   // One alone: nothing is added.
   const one = stats(handed(OPEN({ scores: { ...ALL_IN(), u_gan: { 1: card(-2), 2: card(-2) }, p_guest: { 1: card(-2), 2: card(1) } } })));
   assert.equal(one.low?.line, '(−3) · Тэмүүлэн Дорж · R1 · UB Open');
@@ -356,7 +356,7 @@ test('a row leads to the tournament only by an id that can stand in an address',
   const odd = stats(handed(OPEN({ id: 'нээлттэй тэмцээн' })));
   assert.deepEqual(odd.champions.map(c => [c.id, c.opens]), [['нээлттэй тэмцээн', false]]);
   assert.equal(odd.low?.route, null);
-  assert.equal(odd.low?.line, '(−3) · Тэмүүлэн Дорж · R1 · UB Open · өөр 2 тойрог тэнцсэн');
+  assert.equal(odd.low?.line, '(−3) · Тэмүүлэн Дорж · R1 · UB Open · өөр 2 раунд тэнцсэн');
   const plain = stats(handed(OPEN()));
   assert.deepEqual(plain.champions.map(c => [c.id, c.opens]), [['t_open', true]]);
   assert.deepEqual(plain.low?.route, { pathname: '/play/results/[id]', params: { id: 't_open' } });
@@ -694,7 +694,7 @@ test('a count written out has its thousands apart wherever it stands: tournament
   assert.deepEqual([p.courses[0].cellLetters, p.courses[0].sumLetters], [4, 4]);
   const low = stats(crowd).low;
   assert.equal(low?.figure, '70');
-  assert.match(low?.line ?? '', /^\(−2\) · Тоглогч u_\d+ · R1 · UB Open · өөр 1,999 тойрог тэнцсэн$/);
+  assert.match(low?.line ?? '', /^\(−2\) · Тоглогч u_\d+ · R1 · UB Open · өөр 1,999 раунд тэнцсэн$/);
   inEnglish(() => assert.match(stats(crowd).low?.line ?? '', / · 1,999 more rounds tied$/));
 });
 

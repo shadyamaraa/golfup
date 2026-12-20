@@ -66,7 +66,7 @@ test('the form opens on the record: every field as it is kept, no new password',
   assert.deepEqual(FORM, {
     username: 'temka', firstName: 'Тэмүүлэн', lastName: 'Бат', gender: 'male', password: '',
     bankName: 'Хаан банк', bankAccount: '5012345678', bankIban: 'MN120005005012345678', mtbogdCode: 'MB-0042', ghinNumber: '1234567',
-    notifyWeb: true, notifySms: false,
+    notifyWeb: true, notifySms: false, country: '',
   });
   assert.equal(BASE.id, ME, 'the member is who the phone is signed in as, whatever the record says of itself');
   assert.equal(BASE.phone, '99112233');
@@ -615,4 +615,14 @@ test('what the page is given is not changed', () => {
   assert.doesNotThrow(() => settingsPage({ base, form, circles, check, refused, lang: 'mn', t }));
   assert.doesNotThrow(() => savedSettings(base, withChange(form, { firstName: 'А' })));
   assert.doesNotThrow(() => openForm(base));
+});
+
+test('the country (step 68): one of the list by its code, or none; the change writes users/{id}/country alone', () => {
+  assert.equal(withChange(FORM, { country: 'KR' }).country, 'KR');
+  assert.equal(withChange(withChange(FORM, { country: 'KR' }), { country: '' }).country, '');
+  // A value that is no country's changes nothing.
+  for (const v of ['kr', 'XX', 'Korea', 7 as unknown as string]) assert.equal(withChange(withChange(FORM, { country: 'KR' }), { country: v }).country, 'KR', String(v));
+  assert.equal(isChanged(BASE, withChange(FORM, { country: 'JP' })), true);
+  assert.equal(readSettings({ ...PUB, country: 'JP' }, PRIV, ME)?.country, 'JP');
+  assert.equal(readSettings({ ...PUB, country: 'jp' }, PRIV, ME)?.country, '');
 });

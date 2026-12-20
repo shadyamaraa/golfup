@@ -140,9 +140,9 @@ test('a key that goes into an address of V1’s: these letters and nothing more'
 // ---- The line under the name ----
 
 test('being played, a board: the round where there is more than one, the course, the field', () => {
-  assert.equal(rowLine(OPEN(), 'live', t), '2-р тойрог · Sky Resort Golf Club · 4 тоглогч');
+  assert.equal(rowLine(OPEN(), 'live', t), '2-р раунд · Sky Resort Golf Club · 4 тоглогч');
   // Nobody out in the second round yet: the first.
-  assert.equal(rowLine(OPEN({ scores: { u_gan: { 1: card(0, 3) } } }), 'live', t), '1-р тойрог · Sky Resort Golf Club · 4 тоглогч');
+  assert.equal(rowLine(OPEN({ scores: { u_gan: { 1: card(0, 3) } } }), 'live', t), '1-р раунд · Sky Resort Golf Club · 4 тоглогч');
   // One round has no number to tell.
   assert.equal(rowLine(OPEN({ rounds: 1 }), 'live', t), 'Sky Resort Golf Club · 4 тоглогч');
   // What the record does not say is left out.
@@ -380,7 +380,7 @@ test('a row: the name, the mark, where it opens', () => {
   const ctx = { viewer: GAN, t };
   assert.deepEqual(tournamentRow(OPEN(), 'live', ctx), {
     id: 'tn_open', opens: true, name: 'UB Open', mark: 'live',
-    line: '2-р тойрог · Sky Resort Golf Club · 4 тоглогч',
+    line: '2-р раунд · Sky Resort Golf Club · 4 тоглогч',
     results: [{
       kind: 'board', caption: 'Тэргүүлж байна', division: null,
       names: [{ text: 'John Smith', mine: false }, { text: 'Тэмүүлэн Дорж', mine: false }], tied: null, score: '−3', tone: 'under',

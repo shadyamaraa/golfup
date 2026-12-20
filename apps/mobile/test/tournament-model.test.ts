@@ -327,7 +327,7 @@ test('the line under the name: a team event says its size, anything but stroke p
   assert.equal(pageHead(SCRAMBLE({ format: 'fourball' }), { now: 0, t }).facts, '7-р сарын 11 · Four-Ball · 2 хүний баг · 18 нүх');
   assert.equal(pageHead(SCRAMBLE({ format: 'foursome' }), { now: 0, t }).facts, '7-р сарын 11 · Foursomes · 2 хүний баг · 18 нүх');
   assert.equal(pageHead(SCRAMBLE({ spTeamSize: 4 }), { now: 0, t }).facts, '7-р сарын 11 · Scramble · 4 хүний баг · 18 нүх');
-  assert.equal(pageHead(DRAW({ rounds: 3 }), { now: 0, t }).facts, '9-р сарын 5–6 · Match play · 3 тойрог');
+  assert.equal(pageHead(DRAW({ rounds: 3 }), { now: 0, t }).facts, '9-р сарын 5–6 · Match play · 3 раунд');
   // A format the app has no word for is written as the record has it; what the record lacks is left out.
   assert.equal(pageHead({ id: 'tn_x', format: 'texas', rounds: 1, startDate: '2026-08-21' }, { now: 0, t }).facts, '8-р сарын 21 · texas · 18 нүх');
   assert.equal(pageHead({ id: 'tn_x', startDate: '2026-08-21' }, { now: 0, t }).facts, '8-р сарын 21');
@@ -471,7 +471,7 @@ test('beside a cup’s mark: the session, what settles a level cup, and who took
 test('a draw of singles: the board’s two lines under the name, no scoreboard, and the Match Center first', () => {
   assert.deepEqual(pageHead(DRAW({ rounds: 3, city: 'Улаанбаатар' }), { now: CUP_DAY, t }), {
     state: 'live', kind: 'singles', mark: 'live', status: 'Явагдаж байна', name: 'Match Play Championship',
-    where: 'Chinggis Khaan Golf Course · Улаанбаатар', facts: '9-р сарын 5–6 · Match play · 3 тойрог',
+    where: 'Chinggis Khaan Golf Course · Улаанбаатар', facts: '9-р сарын 5–6 · Match play · 3 раунд',
     logo: null, scoreboard: null, tabs: ['match', 'schedule', 'info'],
   });
   // Rounds are not what match play is counted in: no «R1» beside the mark.
@@ -1124,7 +1124,7 @@ test('the sponsors: the organiser’s order, a mark a phone can draw or the name
 test('the way to the results: once there is somebody to name, saying how far the tournament has got', () => {
   // The app's own page of results (08).
   const open = { pathname: '/play/results/[id]', params: { id: 'tn_open' } };
-  assert.deepEqual(underBoard(OPEN(), 'live', { t }).results, { route: open, sub: '2-р тойргийн байдлаар · хуваалцах' });
+  assert.deepEqual(underBoard(OPEN(), 'live', { t }).results, { route: open, sub: '2-р раундын байдлаар · хуваалцах' });
   assert.deepEqual(underBoard(OPEN({ scores: ALL_IN() }), 'final', { t }).results, { route: open, sub: 'Албан ёсны дүн · хуваалцах' });
   // Over with nobody on the board: the page of results is still the place to look.
   assert.deepEqual(underBoard(OPEN({ scores: {} }), 'final', { t }).results?.sub, 'Албан ёсны дүн · хуваалцах');
@@ -1138,8 +1138,8 @@ test('the way to the results: once there is somebody to name, saying how far the
 
 test('how far the results have got, in a word: the round a board is at, and no round where there is none to count', () => {
   // A board over more rounds than one is at a round while it is played: the one the field is in.
-  assert.equal(resultsStage(OPEN(), 'live', true, t), '2-р тойргийн байдлаар');
-  assert.equal(resultsStage(OPEN({ scores: { u_gan: { 1: card(0, 9) } } }), 'live', true, t), '1-р тойргийн байдлаар');
+  assert.equal(resultsStage(OPEN(), 'live', true, t), '2-р раундын байдлаар');
+  assert.equal(resultsStage(OPEN({ scores: { u_gan: { 1: card(0, 9) } } }), 'live', true, t), '1-р раундын байдлаар');
   // One round has none to count, and matches have no rounds at all — whatever number their record names.
   assert.equal(resultsStage(SCRAMBLE(), 'live', true, t), 'Явагдаж байна');
   assert.equal(resultsStage(OPEN(), 'live', false, t), 'Явагдаж байна');
@@ -1384,7 +1384,7 @@ test('the facts of a tournament with everything filled in', () => {
     ['Пар', '72'],
     ['Нүх', '36'],
     ['Онооны систем', 'Цохилт (пар харьцангуй)'],
-    ['Cut хийх тойрог', '1-р тойрог · эхний 2'],
+    ['Cut хийх раунд', '1-р раунд · эхний 2'],
     ['Ангилал', 'Эрэгтэй / Эмэгтэй'],
     ['Тоглогчид', '4'],
   ]);
@@ -1461,9 +1461,9 @@ test('what the kind adds: Stableford, the women on the main tee, a cut with no s
   assert.equal(rowOf(OPEN({ tee: 'blue' }), 'Эмэгтэй tee'), undefined);
   // A tee the tournament has no numbers of its own for is the course list's.
   assert.equal(rowOf(OPEN({ tee: 'white' }), 'Tee'), 'White · 69.4/127');
-  assert.equal(rowOf(OPEN({ cutAfterRound: 1 }), 'Cut хийх тойрог'), '1-р тойрог');
-  assert.equal(rowOf(OPEN({ cutSize: 8 }), 'Cut хийх тойрог'), undefined);
-  assert.equal(rowOf(OPEN({ cutAfterRound: 'x', cutSize: 8 }), 'Cut хийх тойрог'), undefined);
+  assert.equal(rowOf(OPEN({ cutAfterRound: 1 }), 'Cut хийх раунд'), '1-р раунд');
+  assert.equal(rowOf(OPEN({ cutSize: 8 }), 'Cut хийх раунд'), undefined);
+  assert.equal(rowOf(OPEN({ cutAfterRound: 'x', cutSize: 8 }), 'Cut хийх раунд'), undefined);
   // Match play is not scored in strokes or points.
   assert.equal(rowOf(CUP(), 'Онооны систем'), undefined);
   assert.equal(rowOf(SCRAMBLE(), 'Багийн хэмжээ'), '2 хүн');
@@ -1477,12 +1477,12 @@ test('what the kind adds: Stableford, the women on the main tee, a cut with no s
 
 test('match play’s facts: counted in rounds, with the cup’s city, and the format’s rulebook', () => {
   const rowOf = (tn: Tournament, label: string) => infoTab(tn, { now: CUP_DAY, t }).rows.find(r => r.label === label)?.value;
-  assert.equal(rowOf(DRAW({ rounds: 3 }), 'Тойрог'), '3');
-  assert.equal(rowOf(CUP({ rounds: 2 }), 'Тойрог'), '2');
+  assert.equal(rowOf(DRAW({ rounds: 3 }), 'Раунд'), '3');
+  assert.equal(rowOf(CUP({ rounds: 2 }), 'Раунд'), '2');
   assert.equal(rowOf(DRAW({ rounds: 3 }), 'Нүх'), undefined);
   // A record that keeps no count of rounds has no row; stroke play is counted in holes.
-  assert.equal(rowOf(DRAW(), 'Тойрог'), undefined);
-  assert.equal(rowOf(OPEN(), 'Тойрог'), undefined);
+  assert.equal(rowOf(DRAW(), 'Раунд'), undefined);
+  assert.equal(rowOf(OPEN(), 'Раунд'), undefined);
   assert.equal(rowOf(CUP(), 'Хэлбэр'), 'Ryder Cup');
   assert.equal(rowOf(DRAW(), 'Хэлбэр'), 'Match play');
   // The city a cup's head has no room for.

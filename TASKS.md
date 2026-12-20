@@ -1558,6 +1558,110 @@
         card; a tap on it; the card going with «Дараагийн нүх» from
         the 9th to the 10th; «Reduce Motion» on; and what VoiceOver
         and TalkBack say of the card and of its arrows.
+- [ ] V2, the first-run setup and the country — for the owner to decide
+      (2026-12-20, step 68; see `apps/mobile/README.md`, «The first-run
+      setup, a member's country, the phone's country code (step 68)»).
+      - **The list of 44 countries** was chosen by the builder. All the
+        world's, or add as asked?
+      - **The setup's steps**: language and country only. A profile
+        picture, the GHIN® number and notices could follow; the GHIN®
+        check asks the real GHIN service, so it stays in «Тохиргоо».
+      - **A phone of another country** signs in with the password until a
+        sign-in by a code sent to the phone is built (Firebase Phone Auth,
+        a development build; plan step 69 and the sign-in methods).
+- [ ] V2, «Заавар» (how the app is used) — for the owner to read
+      (2026-12-20, step 67; see `apps/mobile/README.md`, ««Заавар», how
+      the app is used (22)»). Nine topics written by the builder from the
+      screens as they are: the owner reads the words, adds or drops topics.
+      Pictures in the steps were left out (each would go stale with any
+      change of a screen).
+- [ ] V2, «ТА» off a game's page and the map from the game's tee — for the owner to decide
+      (2026-12-20, steps 63 and 65; see `apps/mobile/README.md`, «The
+      game's page without «ТА», the map from the game's tee (04, 09)»).
+      - **Only «ТА» on a game's page went.** The flight's «ТАНЫХ» and «ТА»
+        on the tournaments' pages stay. Those too?
+      - ~~**Gold**: is the course list's Gold the map's yellow tee box?~~
+        Answered 2026-12-20 by the owner: yes; a game on Gold asks the map
+        for `yellow`.
+      - **The map from the tee** waits on the owner publishing map v33
+        (golfup-course-map PR #24) from the PC.
+- [ ] V2, the home's order and a tee time from the home — for the owner to decide
+      (2026-12-20, step 62; see `apps/mobile/README.md`, «The home's order
+      and a tee time from the home (01)»; the plan of the day's feedback,
+      steps 62–66, is the owner's plan document). The builder's choices,
+      for a yes or a no:
+      - **A time pressed opens the wizard** at its second step, not a
+        booking at once: players, format and payment are still asked.
+      - **Seven days**, the club's course only, 18 or 9 (9 = the front
+        nine). Further days by the wizard's calendar.
+      - **The sheet is asked whenever the home is in front** (once a
+        minute at most): more requests to the club than before. Only
+        once the row is in sight instead?
+      - **The Handicap Index at the name's side** for the members who see
+        GHIN® today (the trial switch); «—» while GHIN® has none. A
+        member with no GHIN® number sees no handicap (the app works out
+        none).
+      - **«Миний тоглолтууд»**: the next game and three more, «+N
+        тоглолт» for the rest; the invitations under it. The tile is
+        titled «Явагдаж байна» while a game is being played.
+      - **The name opens the member's own page** (19).
+- [ ] V2, a picture shared as a story — for the owner to decide
+      (2026-12-18; see `apps/mobile/README.md`, «A picture as a story (08,
+      12, 07)»). The share panel of the results, of a game's Scorecard and
+      of a card of a tournament has two chips over the picture, «Пост 4:5»
+      and "Story 9:16" (V1's words); the story is shared 1080 by 1920.
+      Named to the owner on 2026-12-17 among the results' other pictures.
+      Nothing new is read or written. The builder's choices, for a yes or a
+      no:
+      - **The story is the same picture**, every line of it, between two
+        bands of navy (285 pixels each, where a story's app lays its
+        buttons). V1 draws its story anew, larger, with six lines of a
+        board and the cover photo behind. Larger letters and fewer lines
+        instead?
+      - **The bands are plain navy.** The club's mark, the tournament's
+        cover photo or the hashtags in them?
+      - **The shape chosen last is kept** while the app runs, and a new
+        start begins with «Пост 4:5». Kept for good on the phone instead?
+      - **"Story 9:16"** is V1's word, in Latin letters in the Mongolian
+        app too. «Стори 9:16»?
+      - **On a phone**: «Хуваалцах» on finished results, "Story 9:16",
+        «Зураг хуваалцах» into Instagram's story — the picture clear of
+        its buttons at the top and the foot?
+- [ ] V2, a player's tournament card as a picture — for the owner to
+      decide (2026-12-18; see `apps/mobile/README.md`, «A card of a
+      tournament as a picture (07)»). «Миний үр дүн» on a card of a
+      tournament («Хуваалцах» on anybody else's) opens, on a phone, the
+      panel the results have, with the card as a picture. Named to the
+      owner on 2026-12-17 among the results' other pictures. Nothing new
+      is read or written. The builder's choices, for a yes or a no:
+      - **The place and the total are the board's, read gross** (or in
+        points) with nobody looking, whatever the card was opened in —
+        as the words the button shares. A net picture where the card was
+        opened net?
+      - **The round drawn hole by hole is the one the card is open on**;
+        V1 draws the latest. As it should be?
+      - **The pars' rows and the line of what stood out** (the best
+        round, and how much of the field stands below) stand only where
+        the tournament has no sponsors on the picture: there is not the
+        room for both. Sponsors first — or the card first, and the
+        sponsors' strip left out of a card's picture?
+      - **The share of the field** («оролцогчдын 85%-иас дээр») is of
+        those with a place on the card's board; never said of the one
+        who leads alone (V1 says 100%), at most 99. V1 says «талбайн»:
+        «оролцогчдын» was chosen since «талбай» is the course. As it
+        should be?
+      - **No picture** — the words at once, as before — for a card with
+        no hole in, and for a Four-Ball pair's player (their pair's card
+        has one). V1 draws a card with nothing on it, and fails for a
+        pair's player. A line that says why?
+      - **A line of nine rounds** is cut short, as on the results' own
+        picture. A smaller letter, or the last rounds only?
+      - **Not drawn**: the player's photograph (the app holds none),
+        badges. Wanted? (A story of 9:16 is the same picture since
+        2026-12-18: the entry above.)
+      - On a real phone, still to try: a finished card, a card mid-round
+        («12 нүх» under the total), a team's card, a tournament with
+        sponsors, sharing it into a chat as an image.
 - [ ] V2, a game's result as a picture — for the owner to decide
       (2026-12-18; see `apps/mobile/README.md`, «A game's result as a
       picture»). «Хуваалцах» on a game's Scorecard opens, on a phone,
