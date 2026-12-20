@@ -5060,6 +5060,28 @@ thumb at 320 points, and with the phone's type set larger; the rest, as
 it feels under a finger; a step made with no signal and sent when it is
 back; the two sheets over the screen and the phone's back gesture on each.
 
+## The game's page without «ТА», the map from the game's tee (04, 09)
+
+Since 2026-12-20 (steps 63 and 65 of the owner's feedback of that day).
+
+- **«ТА» is gone from a game's page** ("game dotor TA geh hereggui"): the
+  member's own row, in a flight and on the waiting list, is told by its
+  navy initials (and in a flight by the bolder name) alone. A screen
+  reader still hears «…, Та» after the name. The flight's «ТАНЫХ» stays,
+  and so does «ТА» on the tournaments' pages: only a game was named.
+- **The map measures from the game's tee** ("tee ground songoson ni map
+  deer sync hiigdeegvi"): «2D» and «3D» on a game's score entry add
+  `&tee=<colour>` to the map's address — the tee the game was set up on
+  (`game.course.tee`), as the map names its tees: black, blue, white,
+  yellow, red (a women's rating of a colour and the men's Red stand on the
+  same box; the list's Gold is the map's yellow, the owner's word of
+  2026-12-20). A tee with no colour, or none: no `&tee`. `packages/core`
+  `courseMapTee`, `withMapTee` (V1's frame does not ask for it). The map
+  reads it from v33 (golfup-course-map PR #24: this visit only, the
+  member's saved choice kept); until the owner publishes that version,
+  the live map ignores it. A tournament's and a match's map have no tee
+  of the game's to say.
+
 ## The hole's map in a frame (09, 10, 11)
 
 «2D» and «3D» under a hole's name — on a game's score entry, a

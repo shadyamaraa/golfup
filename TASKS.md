@@ -1558,6 +1558,16 @@
         card; a tap on it; the card going with «Дараагийн нүх» from
         the 9th to the 10th; «Reduce Motion» on; and what VoiceOver
         and TalkBack say of the card and of its arrows.
+- [ ] V2, «ТА» off a game's page and the map from the game's tee — for the owner to decide
+      (2026-12-20, steps 63 and 65; see `apps/mobile/README.md`, «The
+      game's page without «ТА», the map from the game's tee (04, 09)»).
+      - **Only «ТА» on a game's page went.** The flight's «ТАНЫХ» and «ТА»
+        on the tournaments' pages stay. Those too?
+      - ~~**Gold**: is the course list's Gold the map's yellow tee box?~~
+        Answered 2026-12-20 by the owner: yes; a game on Gold asks the map
+        for `yellow`.
+      - **The map from the tee** waits on the owner publishing map v33
+        (golfup-course-map PR #24) from the PC.
 - [ ] V2, the home's order and a tee time from the home — for the owner to decide
       (2026-12-20, step 62; see `apps/mobile/README.md`, «The home's order
       and a tee time from the home (01)»; the plan of the day's feedback,

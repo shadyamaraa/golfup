@@ -110,6 +110,10 @@ test('the hole\'s map: where the course has one', () => {
   assert.deepEqual(entry(game(), { hole: 7 }).map, { flat: 'https://course.ubgolf.club/?hole=7&view=2d', terrain: 'https://course.ubgolf.club/?hole=7&view=3d' });
   assert.equal(entry(game({ location: 'Chinggis Khaan Golf Course' }), { hole: 7 }).map, null);
   assert.equal(entry(game({ location: 'Хаа нэг газар' }), { hole: 7 }).map, null);
+  // The tee the game was set up on goes with the map's address (step 65); a women's rating of a colour is that colour's tee.
+  const teed = (tee: string) => entry(game({ course: { name: 'Sky Resort Golf Club', tee, rating: 70.1, slope: 125, par: 72 } }), { hole: 7 }).map;
+  assert.deepEqual(teed('blueLadies'), { flat: 'https://course.ubgolf.club/?hole=7&view=2d&tee=blue', terrain: 'https://course.ubgolf.club/?hole=7&view=3d&tee=blue' });
+  assert.deepEqual(teed('regular'), { flat: 'https://course.ubgolf.club/?hole=7&view=2d', terrain: 'https://course.ubgolf.club/?hole=7&view=3d' });
 });
 
 test('a course the app holds no card for: strokes alone', () => {

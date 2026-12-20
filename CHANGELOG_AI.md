@@ -1,5 +1,18 @@
 # CHANGELOG_AI.md
 
+## 2026-12-20 (V2 app: no «ТА» on a game's page; the map from the game's tee)
+
+- **What**: a game's page (04) no longer tags the member's own row «ТА»
+  (the navy initials say it). The hole's map on a game's score entry (09)
+  is asked for the tee the game was set up on (`&tee=<colour>`), which
+  the course map reads from v33 (golfup-course-map PR #24). The course
+  list's Gold is asked as `yellow`, the map's name of that box (the
+  owner's word of 2026-12-20).
+- **Files**: `apps/mobile/src/app/(tabs)/play/[id].tsx`,
+  `apps/mobile/src/score/score-model.ts`, `packages/core/src/course-map.js`
+  (`courseMapTee`, `withMapTee`; V1 does not call them), tests
+  `apps/mobile/test/map-tee.test.ts`, `score-model.test.ts`; README, TASKS.md.
+
 ## 2026-12-20 (V2 app: the home's order, a tee time from the home)
 
 - **What**: the home (01) leads with the banners, then the member's name

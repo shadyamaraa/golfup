@@ -516,8 +516,8 @@ export default function GameScreen() {
               <View key={p.id} style={s.player}>
                 <Text style={[s.count, { width: 16 }]}>{i + 1}</Text>
                 <Initials text={p.initials} tone={p.you ? 'navy' : 'plain'} />
-                <Text style={[s.name, { flex: 1 }]} numberOfLines={1}>{p.name}</Text>
-                {p.you && <Tag label={t('you')} tone="navy" />}
+                {/* The member's own row: the navy initials and the name alone (the owner's word of 2026-12-20: no «ТА» in a game). */}
+                <Text style={[s.name, { flex: 1 }]} numberOfLines={1} accessibilityLabel={p.you ? `${p.name}, ${t('you')}` : undefined}>{p.name}</Text>
                 {p.canRemove && (
                   <View style={s.rowEnd}>
                     <MoreButton name={p.name} off={busy !== null} turning={busy === 'remove' && busyOn?.id === p.id} onPress={() => setPanel({ kind: 'player', id: p.id })} />
@@ -645,8 +645,8 @@ function PlayerLine({ p, onFollow, more, moreOff, removing, onMore }: {
       <Initials text={p.initials} tone={p.you ? 'navy' : 'plain'} />
       <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Text style={[s.name, { flexShrink: 1 }, !p.you && { fontFamily: font.textSemi }]} numberOfLines={1}>{p.name}</Text>
-          {p.you && <Tag label={t('you')} tone="navy" />}
+          {/* The member's own row: the navy initials and the bolder name alone (the owner's word of 2026-12-20: no «ТА» in a game). */}
+          <Text style={[s.name, { flexShrink: 1 }, !p.you && { fontFamily: font.textSemi }]} numberOfLines={1} accessibilityLabel={p.you ? `${p.name}, ${t('you')}` : undefined}>{p.name}</Text>
         </View>
         {sub ? <Text style={s.sub} numberOfLines={1}>{sub}</Text> : null}
       </View>
