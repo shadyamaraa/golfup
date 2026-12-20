@@ -27,16 +27,16 @@ export type GuideTopic = {
 export const GUIDE: readonly GuideTopic[] = [
   {
     id: 'book',
-    title: { mn: 'Цаг захиалах', en: 'Book a tee time' },
+    title: { mn: 'Слот захиалах', en: 'Book a tee time' },
     lead: {
-      mn: 'Клубын сул цагийг Нүүрээс шууд сонгоод тоглолтоо үүсгэнэ.',
+      mn: 'Клубын сул слотыг Нүүрээс шууд сонгоод тоглолтоо үүсгэнэ.',
       en: 'Pick a free time at the club straight from Home and make your game.',
     },
     steps: [
-      { mn: '«Нүүр»-ийн «Цаг захиалах» хэсгээс өдөр, 18 эсвэл 9 нүхээ сонгоно.', en: 'In «Book a tee time» on «Home», choose the day and 18 or 9 holes.' },
-      { mn: 'Сул цагаа дарна. Тоглолт үүсгэх хуудас тэр цагтайгаа нээгдэнэ.', en: 'Tap a free time. Making a game opens with that time in it.' },
+      { mn: '«Нүүр»-ийн «Слот захиалах» хэсгээс өдөр, 18 эсвэл 9 нүхээ сонгоно.', en: 'In «Book a tee time» on «Home», choose the day and 18 or 9 holes.' },
+      { mn: 'Сул слотоо дарна. Тоглолт үүсгэх хуудас тэр слоттойгоо нээгдэнэ.', en: 'Tap a free time. Making a game opens with that time in it.' },
       { mn: 'Хэлбэр, тоглогчдоо сонгоод «Үргэлжлүүлэх».', en: 'Choose the format and players, then «Continue».' },
-      { mn: '«Тоглолт үүсгэх» дарахад цаг клубт захиалагдана. Төлбөрөө clubhouse дээр төлнө.', en: '«Create game» books the time at the club. You pay at the clubhouse.' },
+      { mn: '«Тоглолт үүсгэх» дарахад слот клубт захиалагдана. Төлбөрөө clubhouse дээр төлнө.', en: '«Create game» books the time at the club. You pay at the clubhouse.' },
     ],
     go: '/',
   },
@@ -132,7 +132,7 @@ export const GUIDE: readonly GuideTopic[] = [
   },
   {
     id: 'handicap',
-    title: { mn: `Гандикап ба ${MARK.ghin}`, en: `Handicap and ${MARK.ghin}` },
+    title: { mn: `Хандикап ба ${MARK.ghin}`, en: `Handicap and ${MARK.ghin}` },
     lead: {
       mn: `Таны ${MARK.handicapIndex}-ийг ${MARK.ghin}-ээс уншина; апп өөрөө тооцдоггүй.`,
       en: `Your ${MARK.handicapIndex} is read from ${MARK.ghin}; the app does not work one out itself.`,
@@ -140,7 +140,7 @@ export const GUIDE: readonly GuideTopic[] = [
     steps: [
       { mn: '«Account» табын «Тохиргоо»-г нээнэ.', en: 'Open «Settings» in the «Account» tab.' },
       { mn: `${MARK.ghin} дугаараа оруулаад «Хадгалах».`, en: `Enter your ${MARK.ghin} number and «Save».` },
-      { mn: `«Профайл ба гандикап»-аас ${MARK.handicapIndex} болон сүүлийн оноонуудаа харна.`, en: `See your ${MARK.handicapIndex} and latest scores in «Profile and handicap».` },
+      { mn: `«Профайл ба хандикап»-аас ${MARK.handicapIndex} болон сүүлийн оноонуудаа харна.`, en: `See your ${MARK.handicapIndex} and latest scores in «Profile and handicap».` },
     ],
     go: '/account/settings',
   },

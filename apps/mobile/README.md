@@ -311,7 +311,7 @@ a tournament is read»).
   figures, its lowest round and its champions («Статистик»). It only
   reads. See «The ranking» and «A season's eagles and birdies, and its
   figures» below.
-- 19 · Профайл ба гандикап (`/account/profile`, under the Account tab):
+- 19 · Профайл ба хандикап (`/account/profile`, under the Account tab):
   the member's own page — their card; for a member who is shown GHIN® the
   Handicap Index® card, the Course Handicap™ from each tee of the club's
   courses, the scores the index is worked out from, and how the index
@@ -973,7 +973,7 @@ booked by the wizard's last button.
 | File | What it is |
 |---|---|
 | `src/home/home-book.ts` | Worked out from the data alone: the days the row offers (`bookDays`, a week from today), the free tee times of a day (`freeTimes`: free on the club's sheet and not started, soonest first), why a day has none (`emptyWhy`), what the wizard is opened with and how it reads it back (`bookParams`, `readBookParams`), the member's part in a game (`roleIn`: made it, plays in it, waits for a place), the games after the first (`myGameRows`, three) and how many more (`moreGames`). With tests. |
-| `src/home/home-book-view.tsx` | `HomeBook`: the «Цаг захиалах» tile. |
+| `src/home/home-book-view.tsx` | `HomeBook`: the «Слот захиалах» tile. |
 | `src/app/(tabs)/index.tsx` | The home, in its new order. |
 | `src/app/new-game.tsx` | Opened with a day, a round and a tee time: it looks the tee time up and goes on to its second step. |
 | `src/create/steps.tsx` | `Lost.taken`: the second step's note for a tee time taken meanwhile. |
@@ -987,11 +987,11 @@ open the member's page (19); 3 «Миний тоглолтууд»: the next gam
 main card was, then three more, each with «Үүсгэсэн», «Нэгдсэн» or
 «Хүлээлгэд», and «+N тоглолт» for the rest; «Бүгд» leads to the games
 list. While the first is being played the tile is titled «Явагдаж
-байна», as before. The invitations follow; 4 «Цаг захиалах»; then the
+байна», as before. The invitations follow; 4 «Слот захиалах»; then the
 three ways out, the tournaments, the last game and the handicap's
 scores. The blocks stand 12 points apart (8 before).
 
-**«Цаг захиалах»**: the club's own course (the first of the course list,
+**«Слот захиалах»**: the club's own course (the first of the course list,
 the only one with a sheet). Seven days from today as chips, «18 нүх» and
 «9 нүх», and the free tee times of that day in a row that slides: the
 time, the tee and the seats left, one player's green fee. A tee time
@@ -1352,7 +1352,7 @@ From the top:
 
 - **«Явагдаж байна»**: the tournaments on the course, the one that began
   first on top. Under a name stands the round, where the tournament has
-  more than one («2-р тойрог»), the course and the field («42 тоглогч»);
+  more than one («2-р раунд»), the course and the field («42 тоглогч»);
   for match play the day («1 дэх өдөр», or «Playoff»), how many matches
   are out («5 матч явагдаж байна», or the course when none is) and the
   field. Then who leads: «Тэргүүлж байна Б. Ганзориг −6», a score under
@@ -1574,7 +1574,7 @@ not drawn says «Флайт хуваарилаагүй байна.»
 «Мэдээлэл»: the facts V1's tab gives — the place, the days, the format,
 the course, the tee with its two ratings («Blue · 71.4/131») and, in a
 tournament run in divisions, the women's, par, the holes, how it is
-scored, the cut («1-р тойрог · эхний 8»), the divisions, a team's size, the
+scored, the cut («1-р раунд · эхний 8»), the divisions, a team's size, the
 field — then the description, the «Удирдамж» with its text and its picture
 at the picture's own shape, the format's rulebook where the tournament has
 one («Форматын дүрэм»: a Scramble's, a Four-Ball's, a Foursome's — «The
@@ -1644,7 +1644,7 @@ Where it parts from V1's page, on purpose:
   of an older one; V1, and the design after it, say how long ago («2m»,
   «3h», «2d»).
 - **«Үр дүн»** says how far the results have got, and that they can be
-  shared: «2-р тойргийн байдлаар · хуваалцах»; «Явагдаж байна · хуваалцах»
+  shared: «2-р раундын байдлаар · хуваалцах»; «Явагдаж байна · хуваалцах»
   in a tournament of one round, which has no round to count; «Албан ёсны
   дүн · хуваалцах» once it is over.
 - **Whose line is the member's** is told as on the tournaments list: by
@@ -1678,7 +1678,7 @@ Where it parts from the design (06):
   narrow phone and while it has the tee time to say.
 - **The partners** are plaques that take turns, with dots under them; the
   design draws one banner.
-- **«Үр дүн»** reads «2-р тойргийн байдлаар» (the design: «R2-ийн дараах
+- **«Үр дүн»** reads «2-р раундын байдлаар» (the design: «R2-ийн дараах
   байдал»).
 - **«Сүүлд шинэчилсэн»**, as above.
 - **The phone's own switch**, in the brand's colours, for «Мэдэгдэл авах»;
@@ -2510,7 +2510,7 @@ The page, from the top:
 
 «Статистик», over the round shown or over every round together:
 
-- **«Тоглосон тойрог»**: a row for each round — its strokes, how it stands
+- **«Тоглосон раунд»**: a row for each round — its strokes, how it stands
   against par, how far it has got. A row opens that round's card.
 - **«Онооны тархалт»**: how many holes were an eagle or better, a birdie,
   a par, a bogey, a double bogey or worse, each with a bar.
@@ -2625,7 +2625,7 @@ and 320 points wide in Mongolian and at 390 and 320 in English, as the
 member whose card it is, a member who is not in the field and an admin. With
 them: a card opened from the board, read gross and net, and from a flight's
 page, and the way back; a round chosen, and one chosen from «Тоглосон
-тойрог»; every round counted together; a pair's card opened from its
+раунд»; every round counted together; a pair's card opened from its
 player's and from the board, and a member's from the pair's; a card opened
 by each hand-written key, pressed and by its address; a stroke coming in on
 the card and on its statistics, with the round the member chose kept; what
@@ -4567,7 +4567,7 @@ From the top:
   every card is in. Pressing it opens the holes larger, to step to any.
 - **«✓ Хадгалагдсан»**, or that the strokes are on their way; and beside
   it who marks («Маркер: флайтын гишүүд», «Маркер: тоглогч өөрөө») — or,
-  once every card is in, **«Тойргийн дүн»**, which brings up the round's
+  once every card is in, **«Раундын дүн»**, which brings up the round's
   summary: each card's score, how it stands to par and its place, and the
   way to the board. It writes nothing.
 - **The bottom bar**: «SCORECARD» and «Дараагийн нүх»; on the last hole of
@@ -4626,7 +4626,7 @@ Where it parts from V1's pages:
   board, and no line. The whole board comes up as V1's sheet does, but a
   hundred lines of a table at a time, and it does not move to the flight's
   own lines by itself.
-- **«Тойргийн дүн» stands where V1 has «✓ Дуусгах»**. Both only bring up
+- **«Раундын дүн» stands where V1 has «✓ Дуусгах»**. Both only bring up
   the round's summary; here one who left the tournament is marked in it.
 - **Before a match's first hole** its second line says only what it is
   played off; V1 writes «THRU 0».
@@ -9530,8 +9530,8 @@ From the top:
   played, else «5 дууссан»; **«ОРОЛЦОГЧ 9»**, each person once however
   many tournaments they were in; **«ТОЙРОГ 16»**, the rounds finished on
   a board, and under it «5 матч», the matches decided.
-- **«Шилдэг тойрог»**: the season's lowest round — «66», and beside it
-  «(−6) · Ганболд / Тэмүүлэн · R1 · Scramble Day», with «өөр 2 тойрог
+- **«Шилдэг раунд»**: the season's lowest round — «66», and beside it
+  «(−6) · Ганболд / Тэмүүлэн · R1 · Scramble Day», with «өөр 2 раунд
   тэнцсэн» where other rounds are level on it. A press opens that
   tournament's results.
 - **The formats** the season has, each with its count: «STROKE PLAY · 3»,
@@ -9609,7 +9609,7 @@ The pages' own (`src/ranking/season-model.ts`):
   list**, with the member's own name marked on it.
 - **The lowest round stands once**, as a row that opens that tournament's
   results; V1 has it in a tile and again as a line under the tiles. How
-  many other rounds are level on it is said in words — «өөр 2 тойрог
+  many other rounds are level on it is said in words — «өөр 2 раунд
   тэнцсэн» — where V1's tile writes «(+2)» after the name.
 - **A course's eagles and birdies stand in a table of two nines over
   their pars**, each nine with its total, as a card has them, in place of
@@ -9747,7 +9747,7 @@ tournament's page opened here.
 
 ## The member's own page (19)
 
-«Профайл ба гандикап» — the member's own page, at `/account/profile`, under
+«Профайл ба хандикап» — the member's own page, at `/account/profile`, under
 the Account tab with the bottom bar. Account's row of the same name opens
 it. Until this step the row opened V1's profile over the app.
 
@@ -10909,7 +10909,7 @@ and the form for their own details; the admin console alone is V1's still
   Account tab of the bottom bar: the invitations and rows not read yet, none
   for a game that has started, so it drops by itself when a game begins.
   Past 99 it reads «99+».
-- **«Профайл ба гандикап»** opens the member's own page (19) over this
+- **«Профайл ба хандикап»** opens the member's own page (19) over this
   screen — see «The member's own page». Its second line says what the
   member will find there: «Course Handicap™ · сүүлийн 20 оноо · статистик»
   for a member who is shown GHIN®, «Статистик» for anyone else — the page
@@ -10943,7 +10943,7 @@ Where it parts from the design (22):
 The owner's ask of 2026-12-20 ("how it works zaavar app deerh"): a row
 «Заавар» under «Тохиргоо» on the Account screen opens `/account/guide`.
 Nine topics, each a tile with its name and one line on what it is for:
-«Цаг захиалах», «Тоглолт үүсгэх», «Тоглолтод нэгдэх», «Оноо оруулах»,
+«Слот захиалах», «Тоглолт үүсгэх», «Тоглолтод нэгдэх», «Оноо оруулах»,
 «Тэмцээн», «Хоол захиалах», «Дасгалжуулагч», «Гандикап ба GHIN®»,
 «Мэдэгдэл». Pressed, a tile shows its steps, numbered, and «Нээх» where
 the app does it in one place (Home, «Тоглох», the wizard, the menu,

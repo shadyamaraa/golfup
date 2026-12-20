@@ -179,7 +179,7 @@ test('a card: whose it is, how its holes read, the round hole by hole, what stoo
   assert.deepEqual([back.pars, back.parTotal, back.total], [['4', '4', '5', '3', '4', '4', '4', '3', '5'], '36', '36']);
   assert.equal(strokes(back), '4 4 5 3 4 4 4 3 5');
   // The best of his three rounds; and of the two other men with a place, one stands below him.
-  assert.equal(b.note, 'Шилдэг тойрог: R1 −3 · оролцогчдын 50%-иас дээр');
+  assert.equal(b.note, 'Шилдэг раунд: R1 −3 · оролцогчдын 50%-иас дээр');
   assert.equal(p.spoken, 'Хан-Уул аварга 2026, Үр дүн · Албан ёсны дүн, Тэмүүлэн Дорж, Байр 2 · Эрэгтэй · 4 тоглогч, HCP 12, R1 −3 · R2 −1 · R3 E, −4, 212 цохилт');
 });
 
@@ -204,7 +204,7 @@ test('the one who leads has the cup; the frame is the accent\'s once the tournam
   assert.deepEqual([body(won).first, won.final], [true, true]);
   assert.deepEqual(who(body(won)), ['Байр 1 · Эрэгтэй · 4 тоглогч', 'Ганболд Бат', 'HCP 8', 'R1 −2 · R2 −4 · R3 −1', '−7 (under)', '209 цохилт']);
   // Everybody else stands below the one who leads alone: the line names the best round, and no share of the field.
-  assert.equal(body(won).note, 'Шилдэг тойрог: R2 −4');
+  assert.equal(body(won).note, 'Шилдэг раунд: R2 −4');
   // The panel is the one the results' own picture names the leader in.
   const whole = resultsPicture(THREE(), V1, { now: AFTER_THREE, t });
   assert.ok(whole && whole.body.kind === 'board');
@@ -249,7 +249,7 @@ test('ahead of how much of the field: those with a place who stand below, of the
   // One who holds no place is ahead of nobody: the one who withdrew stands on the board, and is not counted.
   const gone = THREE({}, { ...LAST_DAY(), u_bat: { 1: card(-9) } });
   assert.equal(bodyOf(gone, 'u_bat', ON_THREE).note, null);
-  assert.equal(bodyOf(gone, 'u_tem', ON_THREE).note, 'Шилдэг тойрог: R1 −3 · оролцогчдын 50%-иас дээр');
+  assert.equal(bodyOf(gone, 'u_tem', ON_THREE).note, 'Шилдэг раунд: R1 −3 · оролцогчдын 50%-иас дээр');
 });
 
 test('the best round is named once two are finished: the lowest, and the earlier of two the same', () => {
@@ -259,11 +259,11 @@ test('the best round is named once two are finished: the lowest, and the earlier
   const one = THREE({}, { u_gan: { 1: card(-2), 2: card(-1, 9) }, u_tem: { 1: card(-3) } });
   assert.equal(bodyOf(one, 'u_gan', day('2026-08-22') + 12 * HOUR).note, null);
   // Two finished, the third on the course: the better of the two — the round being played is not one to choose.
-  assert.equal(bodyOf(THREE({}, LAST_DAY()), 'u_gan', ON_THREE).note, 'Шилдэг тойрог: R2 −4');
+  assert.equal(bodyOf(THREE({}, LAST_DAY()), 'u_gan', ON_THREE).note, 'Шилдэг раунд: R2 −4');
   // Two the same: the earlier.
   const same = THREE({}, { u_gan: { 1: card(-2), 2: card(-2), 3: card(1) }, u_tem: { 1: card(0), 2: card(0), 3: card(0) } });
-  assert.equal(bodyOf(same, 'u_gan', AFTER_THREE).note, 'Шилдэг тойрог: R1 −2');
-  assert.equal(bodyOf(same, 'u_tem', AFTER_THREE).note, 'Шилдэг тойрог: R1 E');
+  assert.equal(bodyOf(same, 'u_gan', AFTER_THREE).note, 'Шилдэг раунд: R1 −2');
+  assert.equal(bodyOf(same, 'u_tem', AFTER_THREE).note, 'Шилдэг раунд: R1 E');
 });
 
 // ---- The place a line has ----
@@ -296,12 +296,12 @@ test('one who withdrew or was disqualified says so where the total would be', ()
   const b = body(p);
   assert.deepEqual(who(b), ['Эрэгтэй · 4 тоглогч', 'Бат Болд', 'HCP 10', 'R1 +3 · R2 – · R3 –', 'WD (none)', null]);
   assert.deepEqual([b.first, b.note, tiles(b)], [false, null, 'Birdie 0 · Par 4 · Bogey 3 · Double+ 0']);
-  assert.equal(p.spoken, 'Хан-Уул аварга 2026, Үр дүн · 3-р тойргийн байдлаар, Бат Болд, Эрэгтэй · 4 тоглогч, HCP 10, R1 +3 · R2 – · R3 –, WD');
+  assert.equal(p.spoken, 'Хан-Уул аварга 2026, Үр дүн · 3-р раундын байдлаар, Бат Болд, Эрэгтэй · 4 тоглогч, HCP 10, R1 +3 · R2 – · R3 –, WD');
   const dq = THREE({}, LAST_DAY());
   (dq.sp!.players as Roster).p_guest = { name: 'John Smith', division: 'male', status: 'dq' };
   assert.deepEqual(who(bodyOf(dq, 'p_guest', ON_THREE)).slice(4), ['DQ (none)', null]);
   // Out after two rounds finished: the better of them is still the card's to name; a share of the field is not.
-  assert.equal(bodyOf(dq, 'p_guest', ON_THREE).note, 'Шилдэг тойрог: R2 +1');
+  assert.equal(bodyOf(dq, 'p_guest', ON_THREE).note, 'Шилдэг раунд: R2 +1');
   // A board nobody holds a place on still says whose it is and how many it holds, as the results' table of it does:
   // of the two women one withdrew on the first day's ninth, and the other has not played.
   const lone = THREE({}, { ...LAST_DAY(), u_enkh: { 1: card(-1, 9) }, u_nar: {} });
@@ -445,7 +445,7 @@ test('the pars have their rows, and what stood out its line, where the sponsors 
   assert.ok(bodyHeight(third.body) <= pictureRoom(third));
   // With no round to draw, the pars have nothing to stand over.
   const tn = THREE({}, LAST_DAY());
-  assert.equal(bodyOf(tn, 'p_guest', ON_THREE, { round: 3 }).note, 'Шилдэг тойрог: R2 +1');
+  assert.equal(bodyOf(tn, 'p_guest', ON_THREE, { round: 3 }).note, 'Шилдэг раунд: R2 +1');
 });
 
 test('whatever the field, the rounds and the sponsors, the body never stands taller than its room', () => {
@@ -543,8 +543,8 @@ test('Stableford: the points, the word under them, a round in points, and the be
   // 35 and 39 are 74: level with Ганболд's 38 and 36.
   assert.deepEqual(who(b), ['Байр T1 · 2 тоглогч', 'Тэмүүлэн Дорж', 'HCP 0', 'R1 35 · R2 39', '74', 'оноо']);
   assert.deepEqual([b.first, b.round?.caption, b.round?.sum], [true, 'R2 · Scorecard', '69 · 39 оноо']);
-  assert.equal(b.note, 'Шилдэг тойрог: R2 39 оноо');
-  assert.equal(bodyOf(POINTS(), 'u_gan', AFTER_POINTS).note, 'Шилдэг тойрог: R1 38 оноо');
+  assert.equal(b.note, 'Шилдэг раунд: R2 39 оноо');
+  assert.equal(bodyOf(POINTS(), 'u_gan', AFTER_POINTS).note, 'Шилдэг раунд: R1 38 оноо');
   assert.equal(p.spoken, 'Stableford Days, Үр дүн · Албан ёсны дүн, Тэмүүлэн Дорж, Байр T1 · 2 тоглогч, HCP 0, R1 35 · R2 39, 74 оноо');
   // The strokes and their marks are the card's own, whatever the tournament is played for.
   assert.equal(strokes(b.round!.nines[0]), '4:birdie 3:birdie 3:birdie 3 5 4 4 3 4');

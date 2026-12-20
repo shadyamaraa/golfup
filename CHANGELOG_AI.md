@@ -1,5 +1,19 @@
 # CHANGELOG_AI.md
 
+## 2026-12-20 (V2 app: «слот», «раунд», «хандикап» in Mongolian)
+
+- **What**: the owner asked (2026-12-20) that slot, round and handicap be
+  written as golfers say them, not translated: «слот» where the app said
+  «цаг» for a club tee-time slot (Home's «Слот захиалах», the wizard's
+  picker and its messages), «раунд» where it said «тойрог» for a round
+  («2-р раунд», «Шилдэг раунд», «Раундын дүн»), «хандикап» for
+  «гандикап». «Тойрог» for a member's circles, «цаг» for a clock time
+  and the coach's lesson times are unchanged. English is unchanged.
+- **Files**: `apps/mobile/src/i18n/index.ts` (28 Mongolian values),
+  `apps/mobile/src/guide/guide-content.ts`, the tests that read those
+  words, `apps/mobile/README.md` (quoted words).
+- **Checks**: app tests, tsc, lint, Android export.
+
 ## 2026-12-20 (V2 app: the first-run setup, a member's country, the phone's country code — step 68)
 
 - **What**: the welcome (21b) is the first of three steps (language,
