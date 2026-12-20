@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Game } from '../src/data/games.ts';
 import { t } from '../src/i18n/index.ts';
-import { FILTERS, audienceLabel, feed, flightOf, formatLabel, gameRow, pastRow } from '../src/play/list-model.ts';
+import { FILTERS, audienceLabel, cardAt, cardWidth, feed, flightOf, formatLabel, gameRow, pastRow } from '../src/play/list-model.ts';
 
 const now = new Date('2026-05-15T08:00:00').getTime();   // a Friday morning
 const me = { id: 'me', role: 'member', communities: ['eagle'] };
@@ -22,7 +22,7 @@ test('the six filters, in V1\'s order and with V1\'s names', () => {
 
 test('a game someone else organises: their name, the seats, «open»', () => {
   assert.deepEqual(gameRow(game(), ctx), {
-    id: 'g1', time: '09:20', location: 'Sky Resort Golf Club', sub: 'Ганзориг', locked: false, tag: 'open', count: '1/4',
+    id: 'g1', time: '09:20', location: 'Sky Resort Golf Club', sub: 'Ганзориг', locked: false, tag: 'open', count: '1/4', seats: { taken: 1, slots: 4 },
   });
 });
 
@@ -198,7 +198,7 @@ test('the list as the screen draws it: days soonest first, the last 7 days, the 
   assert.deepEqual(all.past.map(r => r.id), ['yesterday']);
   assert.deepEqual(all.archive.map(r => r.id), ['old']);
   // Rows are the screen's rows, not games.
-  assert.deepEqual(Object.keys(all.days[0].rows[0]).sort(), ['count', 'id', 'location', 'locked', 'sub', 'tag', 'time']);
+  assert.deepEqual(Object.keys(all.days[0].rows[0]).sort(), ['count', 'id', 'location', 'locked', 'seats', 'sub', 'tag', 'time']);
   assert.deepEqual(Object.keys(all.past[0]).sort(), ['card', 'count', 'date', 'id', 'location', 'score', 'time', 'who']);
 });
 
@@ -218,4 +218,18 @@ test('«Миний тоглолт» and «Дагаж байгаа» keep what th
   assert.deepEqual(ids('mine'), ['in']);
   assert.deepEqual(ids('joined'), ['in']);
   assert.deepEqual(ids('following'), ['followed']);
+});
+
+test('a day\'s cards: the whole width alone, most of it with others, and the one in front', () => {
+  assert.equal(cardWidth(390, 1), 358);
+  assert.equal(cardWidth(390, 2), 301);
+  assert.equal(cardWidth(320, 3), 242);
+  assert.equal(cardWidth(1024, 2), 320, 'never wider than a card reads well');
+  assert.equal(cardWidth(10, 1), 0);
+  assert.equal(cardAt(0, 301, 3), 0);
+  assert.equal(cardAt(150, 301, 3), 0);
+  assert.equal(cardAt(160, 301, 3), 1);
+  assert.equal(cardAt(311, 301, 3), 1);
+  assert.equal(cardAt(5000, 301, 3), 2);
+  assert.equal(cardAt(-40, 301, 3), 0);
 });

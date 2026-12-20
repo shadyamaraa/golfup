@@ -1,5 +1,40 @@
 # CHANGELOG_AI.md
 
+## 2026-12-20 (V2 app: the home's booking chooses its course — step 72)
+
+- **What**: the owner asked (2026-12-20) that the home's booking choose
+  its course. «Слот захиалах» starts with the courses as chips. The club's
+  course works as before (its free tee times, booked by the wizard).
+  Another course is not booked through the app: the day and holes are
+  chosen and «Тоглолт үүсгэх» opens the wizard on that course and day,
+  the time set there.
+- **Files**: `apps/mobile/src/home/home-book.ts` (`courseParams`,
+  `readCourseParams`), `home-book-view.tsx`, `src/app/new-game.tsx`, i18n
+  `homeBookOther`, `test/home-book.test.ts`.
+
+## 2026-12-20 (V2 app: a day's games as a carousel — step 71)
+
+- **What**: the owner asked (2026-12-20) that a day with more than one
+  game scroll sideways. On «Тоглох» each game is now a card; a day with
+  more than one scrolls its cards sideways and stops on each, with dots
+  (or «3/28») under it. Seats are drawn as dots.
+- **Files**: `apps/mobile/src/play/day-games.tsx` (new),
+  `src/play/list-model.ts` (`seats`, `cardWidth`, `cardAt`),
+  `src/app/(tabs)/play/index.tsx`, i18n `cardOf`, `test/list-model.test.ts`.
+
+## 2026-12-20 (V2 app: a private game, invited only — step 70)
+
+- **What**: the owner asked (2026-12-20) for a private game. The create
+  wizard (05) and the edit wizard offer a third audience, «Private»: V1's
+  own «Зөвхөн урьсан» (`isPrivate: true`), seen only by the invited, the
+  players, admins and marshals; the followers get no notice. V1 already
+  honours the field, so nothing on the server changes.
+- **Files**: `packages/core/src/game-edit.js` (`visibility: 'private'`),
+  `apps/mobile/src/create/wizard-model.ts`, `create/steps.tsx`,
+  `edit/edit-model.ts`, i18n `visPrivate`, `visPrivateSub`; tests in
+  `scripts/test-game-edit.mjs`, `test/edit-model.test.ts`,
+  `test/wizard-model.test.ts`.
+
 ## 2026-12-20 (V2 app: «слот», «раунд», «хандикап» in Mongolian)
 
 - **What**: the owner asked (2026-12-20) that slot, round and handicap be

@@ -658,6 +658,18 @@ test('who may see the game: everyone or the followers, and V1\'s line when it ch
   // The same audience again is no change.
   assert.equal(editVerdict(followers, org, { visibility: 'followers' }, NOW).nothing, true);
   assert.equal(editVerdict(game(), org, { visibility: 'public' }, NOW).nothing, true);
+
+  // The invited only (the owner's word of 2026-12-20): V1's own «Зөвхөн урьсан», the same record V1's form writes.
+  out = sameAsV1(game(), org, { visibility: 'private' }, { visibility: 'private' }, 'everyone → invited only');
+  assert.deepEqual(out.mine.changes, ['Харагдах хүрээ өөрчлөгдлөө']);
+  const shut = afterEdit(game(), out.mine);
+  assert.equal(visibilityOf(shut), 'private');
+  assert.equal(canSeeGame(shut, other, {}), false, 'a member not in it and not invited no longer sees it');
+  assert.equal(canSeeGame({ ...shut, invitedIds: [other.id] }, other, {}), true, 'an invited member does');
+  out = sameAsV1(followers, org, { visibility: 'private' }, { visibility: 'private' }, 'followers → invited only');
+  assert.equal(visibilityOf(afterEdit(followers, out.mine)), 'private');
+  assert.equal(afterEdit(followers, out.mine).audience, undefined);
+  assert.equal(editVerdict(game({ isPrivate: true }), org, { visibility: 'private' }, NOW).nothing, true);
 });
 
 test('a game for circles set to everyone loses its circles — the older single one too — and the players are told', () => {
@@ -758,7 +770,7 @@ test('who is refused, and a change that asks for what a game cannot be', () => {
     { date: '8 December' }, { date: 20261208 }, { date: ['2026-12-09'] }, { date: '2026-12-09T10:00' }, { date: 'on 2026-12-09' },
     { time: '9:00' }, { time: '25' }, { time: ['11:30'] }, { time: '11:30:00' }, { time: 'at 11:30' }, { location: '   ' }, { location: 5 },
     { groupSize: 0 }, { groupSize: 9 }, { groupSize: 2.5 }, { groupSize: 'many' }, { description: 5 },
-    { format: 'best-ball' }, { scoreMode: 'nine' }, { visibility: 'private' }, { visibility: 'circles' }, { course: 'white' },
+    { format: 'best-ball' }, { scoreMode: 'nine' }, { visibility: 'invited' }, { visibility: 'circles' }, { course: 'white' },
   ];
   for (const patch of bad) assert.deepEqual(editVerdict(game(), org, patch, NOW), { ok: false, why: 'invalid' }, JSON.stringify(patch));
   // A field given as nothing is a field left alone.

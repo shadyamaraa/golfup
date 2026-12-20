@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BOOK_DAYS, bookDays, bookParams, emptyWhy, freeTimes, moreGames, myGameRows, readBookParams, roleIn } from '../src/home/home-book.ts';
+import { BOOK_DAYS, bookDays, bookParams, courseParams, emptyWhy, freeTimes, moreGames, myGameRows, readBookParams, readCourseParams, roleIn } from '../src/home/home-book.ts';
 
 const words = { today: 'Өнөөдөр', tomorrow: 'Маргааш' };
 const at = (s: string) => new Date(s).getTime();
@@ -87,4 +87,15 @@ test('«Миний тоглолтууд»: the games after the first, three at m
   assert.equal(moreGames(games, 'me', now), 2);
   assert.equal(moreGames(games.slice(0, 2), 'me', now), 0);
   assert.deepEqual(myGameRows([], 'me', now), []);
+});
+
+test('another course: the wizard is sent the course, the day and the round, and reads them back only when sound', () => {
+  const list = [{ name: 'Sky Resort Golf Club' }, { name: 'Forest City Legacy Golf Course' }];
+  assert.deepEqual(courseParams('Forest City Legacy Golf Course', '2026-12-24', 9), { course: 'Forest City Legacy Golf Course', date: '2026-12-24', holes: '9' });
+  assert.deepEqual(readCourseParams(courseParams('Forest City Legacy Golf Course', '2026-12-24', 18), list), { course: 'Forest City Legacy Golf Course', date: '2026-12-24', holes: 18 });
+  assert.deepEqual(readCourseParams({ course: ['Forest City Legacy Golf Course'], date: ['2026-12-24'], holes: ['9'] }, list)?.holes, 9);
+  assert.equal(readCourseParams({ course: 'Somewhere Else', date: '2026-12-24', holes: '18' }, list), null);
+  assert.equal(readCourseParams({ course: 'Forest City Legacy Golf Course', date: '24 Dec', holes: '18' }, list), null);
+  assert.equal(readCourseParams({ course: 'Forest City Legacy Golf Course', date: '2026-12-24', holes: '27' }, list), null);
+  assert.equal(readCourseParams({}, list), null);
 });
