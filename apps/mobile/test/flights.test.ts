@@ -144,3 +144,13 @@ test('a player changes places with one of a full flight; both keep their seats',
   // Without a swap a full flight still refuses.
   assert.deepEqual(moveVerdict(g, org, 'a', { flight: 2, beside: ['b', 'c'] }, before), { ok: false, why: 'full' });
 });
+
+test('every flight full: a seated player can still swap', () => {
+  const g = game({ flightCount: undefined, groups: [[P('org'), P('a')], [P('b'), P('c')]] });
+  const p = gamePage(g, { viewer: org, now: before, t });
+  assert.equal(playerMenu(p, 'a')?.move, true);
+  assert.deepEqual(moveTargets(p, 'a')?.to.map(f => [f.n, f.free]), [[2, 0]]);
+  // One flight alone: nowhere to go.
+  const one = gamePage(game({ flightCount: undefined, groups: [[P('org'), P('a')]] }), { viewer: org, now: before, t });
+  assert.equal(playerMenu(one, 'a')?.move, false);
+});
