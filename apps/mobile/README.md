@@ -1000,8 +1000,13 @@ list. While the first is being played the tile is titled «Явагдаж
 three ways out, the tournaments, the last game and the handicap's
 scores. The blocks stand 12 points apart (8 before).
 
-**«Слот захиалах»**: the club's own course (the first of the course list,
-the only one with a sheet). Seven days from today as chips, «18 нүх» and
+**«Слот захиалах»**: the course first, as chips (step 72, the owner's
+word of 2026-12-20), the club's own to begin with and kept while the app
+runs. Another course is not booked through the app: its day and round are
+chosen, «Энэ талбайн цагийг апп-аар захиалдаггүй…» says so, and «Тоглолт
+үүсгэх» opens the wizard with `?course&date&holes` (`readCourseParams`) on
+its first step, the time to be set there. The club's own course (the only
+one with a sheet): seven days from today as chips, «18 нүх» and
 «9 нүх», and the free tee times of that day in a row that slides: the
 time, the tee and the seats left, one player's green fee. A tee time
 that has started is not shown. The sheet is the wizard's own reader:

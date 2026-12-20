@@ -1,5 +1,17 @@
 # CHANGELOG_AI.md
 
+## 2026-12-20 (V2 app: the home's booking chooses its course — step 72)
+
+- **What**: the owner asked (2026-12-20) that the home's booking choose
+  its course. «Слот захиалах» starts with the courses as chips. The club's
+  course works as before (its free tee times, booked by the wizard).
+  Another course is not booked through the app: the day and holes are
+  chosen and «Тоглолт үүсгэх» opens the wizard on that course and day,
+  the time set there.
+- **Files**: `apps/mobile/src/home/home-book.ts` (`courseParams`,
+  `readCourseParams`), `home-book-view.tsx`, `src/app/new-game.tsx`, i18n
+  `homeBookOther`, `test/home-book.test.ts`.
+
 ## 2026-12-20 (V2 app: a day's games as a carousel — step 71)
 
 - **What**: the owner asked (2026-12-20) that a day with more than one

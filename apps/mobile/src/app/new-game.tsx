@@ -19,12 +19,12 @@ import { loadTeeSheet } from '../data/booking';
 import { makeGame, type Resume } from '../data/create-game';
 import type { PublicMember } from '../data/members';
 import { useSession } from '../data/use-session';
-import { readBookParams } from '../home/home-book';
+import { readBookParams, readCourseParams } from '../home/home-book';
 import { MainButton, SideButton, Trouble } from '../create/parts';
 import { ClockSheet, CourseTeeSheet, DateSheet, FormatSheet, PlayersSheet, TeeTimeSheet } from '../create/sheets';
 import { StepFormat, StepReview, StepWhere, type Lost, type Picker } from '../create/steps';
 import {
-  bookable, clearSlot, clearTee, courseProblem, courseWords, dayOf, needsReprice, newDraft, pickAudience, pickCourse, pickDate,
+  COURSES, bookable, clearSlot, clearTee, courseProblem, courseWords, dayOf, needsReprice, newDraft, pickAudience, pickCourse, pickDate,
   pickFormat, pickHoles, pickSize, pickSlot, pickStrokeMode, pickTee, pickTime, repriced, setInvited, sheetHoles, skipBooking,
   submitLabel, toForm, troubleOf, typeCourse, wantBooking, whereProblem, type Draft,
 } from '../create/wizard-model';
@@ -50,10 +50,15 @@ export default function NewGameScreen() {
   // just read it, so the phone holds it) and, still free, taken, and the
   // wizard goes on to its second step. Taken by someone else meanwhile, the
   // first step says so, as it says it of any tee time lost.
-  const given = readBookParams(useLocalSearchParams());
+  // Or with another course (step 72): the course, the day and the round, the time to be set here.
+  const params = useLocalSearchParams();
+  const given = readBookParams(params);
+  const away = given ? null : readCourseParams(params, COURSES);
   const [draft, setDraft] = useState(() => {
     const d = newDraft(Date.now());
-    return given ? pickHoles(pickDate(d, given.date), given.holes === 9 ? 'front9' : 'full18') : d;
+    if (given) return pickHoles(pickDate(d, given.date), given.holes === 9 ? 'front9' : 'full18');
+    if (away) return pickHoles(pickDate(pickCourse(d, away.course), away.date), away.holes === 9 ? 'front9' : 'full18');
+    return d;
   });
   const [step, setStep] = useState<Step>(1);
   const [picker, setPicker] = useState<Picker | null>(null);

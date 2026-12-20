@@ -75,6 +75,26 @@ export function readBookParams(p: { date?: unknown; holes?: unknown; slot?: unkn
   return { date, holes: holes === '9' ? 9 : 18, slot, time };
 }
 
+/**
+ * Another course than the club's (the owner's word of 2026-12-20: the
+ * booking on the home chooses its course). Only the club's own course is
+ * booked through the app; for another, the home sends the course, the day
+ * and the round, and the wizard opens on them with the time to be set by
+ * hand, as for any game away.
+ */
+export type CourseParams = { course: string; date: string; holes: '18' | '9' };
+export const courseParams = (course: string, date: string, holes: 18 | 9): CourseParams => ({ course, date, holes: holes === 9 ? '9' : '18' });
+
+/** The wizard's reading of a course sent by the home: null unless it is a course of the list, with a day and a round. */
+export function readCourseParams(p: { course?: unknown; date?: unknown; holes?: unknown }, courses: { name: string }[]): { course: string; date: string; holes: 18 | 9 } | null {
+  const one = (v: unknown) => (Array.isArray(v) ? v[0] : v);
+  const course = one(p.course), date = one(p.date), holes = one(p.holes);
+  if (typeof course !== 'string' || !courses.some(c => c.name === course)) return null;
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  if (holes !== '18' && holes !== '9') return null;
+  return { course, date, holes: holes === '9' ? 9 : 18 };
+}
+
 // ---- «Миний тоглолтууд» ----
 
 /** The member's part in a game: made it, plays in it, or waits for a place. */
