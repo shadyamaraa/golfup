@@ -10,7 +10,7 @@ import { isBookableCourse } from '@ubgolf/core/game-create';
 import type { PublicMember } from '../data/members';
 import { t } from '../i18n';
 import { briefDay, type Lang } from '../i18n/dates';
-import { color, font, radius, touch } from '../theme/tokens';
+import { cardBox, color, font, radius, touch } from '../theme/tokens';
 import { CalendarIcon, ChevronDownIcon, PlusIcon } from '../ui/icons';
 import { Initials, Tile } from '../ui/kit';
 import { Choice, Choices, LinkWord, Named, NoteBox, OptionRow, PickField, Trouble } from './parts';
@@ -270,7 +270,7 @@ const s = StyleSheet.create({
   invitedCount: { marginLeft: 5, fontFamily: font.textSemi, fontSize: 12, color: color.muted },
   inviteBtn: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6 },
   inviteBtnText: { fontFamily: font.textSemi, fontSize: 13, color: color.ink },
-  review: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingBottom: 12 },
+  review: { ...cardBox, paddingHorizontal: 16, paddingBottom: 12 },
   group: { paddingTop: 12, gap: 2 },
   groupLine: { borderTopWidth: 1, borderTopColor: color.line, marginTop: 8 },
   groupTitle: { fontFamily: font.textBold, fontSize: 14, lineHeight: 20, color: color.ink, marginBottom: 2, paddingRight: 64 },

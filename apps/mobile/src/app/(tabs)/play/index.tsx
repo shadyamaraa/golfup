@@ -19,7 +19,7 @@ import { dayHeading, shortDay } from '../../../i18n/dates';
 import { FILTERS, feed, type Filter, type PastRow } from '../../../play/list-model';
 import { DayGames } from '../../../play/day-games';
 import { TournamentList } from '../../../play/tournament-list';
-import { color, font } from '../../../theme/tokens';
+import { cardBox, color, font } from '../../../theme/tokens';
 import { ArchiveIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon } from '../../../ui/icons';
 import { Button, Chip, T, TabHeader, Tag, Tile } from '../../../ui/kit';
 import { UNDER_BAR } from '../../../ui/tab-bar-model';
@@ -201,7 +201,7 @@ const s = StyleSheet.create({
   sectionLine: { position: 'absolute', left: 16, right: 16, bottom: 0, height: 3, backgroundColor: color.accent },
   filters: { backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
   filterRow: { paddingHorizontal: 16, paddingTop: 5, paddingBottom: 6, gap: 6 },
-  shelf: { backgroundColor: color.tile, marginHorizontal: 12, borderRadius: 16, boxShadow: '0px 3px 12px rgba(11, 31, 51, 0.07)', overflow: 'hidden', paddingHorizontal: 16, paddingTop: 14 },
+  shelf: { ...cardBox, paddingHorizontal: 16, paddingTop: 14 },
   // A day's games stand on the ground, each card lifted on its own: no box round them.
   dayShelf: { paddingHorizontal: 16, paddingTop: 6 },
   dayHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 },

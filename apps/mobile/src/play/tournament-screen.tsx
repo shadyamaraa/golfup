@@ -50,7 +50,7 @@ import type { Tournament } from '../data/tournaments';
 import { useSession } from '../data/use-session';
 import { openV1 } from '../data/web';
 import { getLang, t, type Key, type Lang } from '../i18n';
-import { color, font, radius, touch } from '../theme/tokens';
+import { cardBox, cardWidth, color, font, radius, touch } from '../theme/tokens';
 import { BackIcon, CloseIcon, SearchIcon } from '../ui/icons';
 import { Button, IconButton, T, Tag, Tile } from '../ui/kit';
 import { NavRow } from '../ui/rows';
@@ -193,7 +193,7 @@ export default function TournamentScreen() {
     setOpened(o => (o[next] && o[tab] ? o : { ...o, [tab]: true, [next]: true }));
   };
   const match = head.kind !== 'board';
-  const shared = { tn, state: head.state, viewer: member, now, lang, width, focused };
+  const shared = { tn, state: head.state, viewer: member, now, lang, width: cardWidth(width), focused };
   return (
     <View style={s.screen}>
       <Head head={head} top={top} width={width} onBack={back} />
@@ -785,7 +785,7 @@ const s = StyleSheet.create({
   search: { flex: 1, minWidth: 0, height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchInput: { flex: 1, minWidth: 0, height: 42, fontFamily: font.text, fontSize: 15, color: color.ink, padding: 0 },
 
-  table: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
+  table: { ...cardBox },
   tableHeading: { paddingHorizontal: PAD_X, paddingTop: 12, paddingBottom: 8, fontFamily: font.textBold, fontSize: 14, lineHeight: 20, color: color.ink },
   thead: { height: 30, paddingHorizontal: PAD_X, backgroundColor: color.cell, flexDirection: 'row', alignItems: 'center', gap: 6 },
   th: { fontFamily: font.textBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66, color: color.muted },
@@ -818,9 +818,9 @@ const s = StyleSheet.create({
   tableFoot: { paddingHorizontal: PAD_X, paddingTop: 12, paddingBottom: 14, gap: 10, borderTopWidth: 1, borderTopColor: color.line },
   updated: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, textAlign: 'center' },
 
-  rows: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: PAD_X },
+  rows: { ...cardBox, paddingHorizontal: PAD_X },
 
-  shelf: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: PAD_X, paddingTop: 14, paddingBottom: 6 },
+  shelf: { ...cardBox, paddingHorizontal: PAD_X, paddingTop: 14, paddingBottom: 6 },
   shelfHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 },
   shelfTitle: { flexShrink: 1, fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   roundPicks: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 2, marginRight: -6 },

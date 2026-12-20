@@ -18,7 +18,7 @@ import { useRouter } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 import { tournamentsHeld, watchTournaments, type Tournament } from '../data/tournaments';
 import { t, type Lang } from '../i18n';
-import { color, font, touch } from '../theme/tokens';
+import { cardBox, color, font, touch } from '../theme/tokens';
 import { ChevronDownIcon, ChevronRightIcon, ChevronUpIcon } from '../ui/icons';
 import { Button, DotLine, T, Tag, Tile } from '../ui/kit';
 import { NavRow } from '../ui/rows';
@@ -492,7 +492,7 @@ const s = StyleSheet.create({
   // The screen reaches under the bottom bar: what it scrolls ends clear of the part of the bar that lies over it.
   page: { gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR },
   // A white block from edge to edge. Its rows reach the edges too, so each keeps the side padding itself.
-  section: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
+  section: { ...cardBox },
   padded: { paddingHorizontal: PAD_X },
   rule: { borderTopWidth: 1, borderTopColor: color.line },
   sectionTitle: { paddingHorizontal: PAD_X, paddingTop: 14, paddingBottom: 10, fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },

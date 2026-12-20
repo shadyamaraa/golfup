@@ -8,7 +8,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { t } from '../i18n';
 import type { BoardLine, CupLine, Mark, MineLine, Tone, TournamentRow } from '../play/tournaments-model';
-import { color, font, radius } from '../theme/tokens';
+import { cardBox, color, font, radius } from '../theme/tokens';
 
 // The marks as the list words them, drawn to be read on navy.
 const MARK: Record<Mark, { key: 'tagLive' | 'tnRegOpen' | 'tnSoon' | 'tnFinal'; box: object; ink: string }> = {
@@ -102,7 +102,7 @@ function Mine({ line }: { line: MineLine }) {
 }
 
 const s = StyleSheet.create({
-  band: { backgroundColor: color.navy, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, gap: 10 },
+  band: { ...cardBox, backgroundColor: color.navy, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, gap: 10 },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   mark: { flexShrink: 0, marginTop: 1, borderRadius: radius.tag, paddingHorizontal: 6, paddingVertical: 2 },
   markText: { fontFamily: font.textBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66 },

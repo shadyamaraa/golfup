@@ -130,3 +130,23 @@ export function stripHeight(width: number, ratio: number | null): number {
   if (ratio === null || !(ratio > 0) || !Number.isFinite(ratio)) return most;
   return Math.max(1, Math.min(most, Math.round(width / ratio)));
 }
+
+// ---- The sponsor's banner as the home's cover ----
+
+/** The flattest the cover is drawn: four times as wide as it is tall. A flatter banner is cut to that. */
+export const COVER_FLATTEST = 4;
+
+/**
+ * How tall the sponsor's cover is on a phone `width` wide, for a picture of
+ * shape `ratio` (its width over its height): the picture's own height at
+ * that width, so the whole banner shows, but never taller than the news
+ * banner (bannerHeight: 16 to 9) nor flatter than COVER_FLATTEST. A picture
+ * whose shape nobody can say (null) has the tallest.
+ */
+export function coverHeight(width: number, ratio: number | null): number {
+  const most = bannerHeight(width);
+  if (ratio === null || !(ratio > 0) || !Number.isFinite(ratio)) return most;
+  const page = Number.isFinite(width) && width > 0 ? width : most * BANNER_SHAPE;
+  const least = Math.max(1, Math.round(page / COVER_FLATTEST));
+  return Math.max(least, Math.min(most, Math.round(page / ratio)));
+}

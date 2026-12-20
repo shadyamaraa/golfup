@@ -1,35 +1,39 @@
 // 01 · Нүүр — the member's home. Blocks, in order — the owner's word of
-// 2026-12-20 (step 62): 1 the banners, the club's news from side to side
-// (V1's home carousel) and the sponsor's strip under it (V1's banner); 2 the
-// member, on navy: the day with the weather at its side, the greeting with
-// their name, and the Handicap Index® GHIN® gives, for a member who has a
-// GHIN® number (the app works out no handicap of its own); the block opens
-// their profile (19); 3 «Миний тоглолтууд»: the next game (or «Оноо руу»
-// while it is being played) and the next few, each with the member's part in
-// it — made it, plays in it, waits for a place; then the invitations waiting
-// for an answer; 4 «Цаг захиалах»: the club's free tee times of a day of the
-// coming week, a time pressed opens the wizard with it filled in
-// (home/home-book-view.tsx); then three ways out — to making a game, the
-// menu, the coaches; the tournaments being played, near or just over (the
-// design's «ШУУД» block, V1's strip); the member's last played game; the
-// Handicap Index® with the scores it is worked out from. The weather, the
-// ways out and the last game are the owner's choice of 2026-12-17
-// (home/home-extras.tsx). Moved off the home to other tabs: notifications
-// (Account), eagles and birdies and the ranking (Club).
+// 2026-12-20 (step 74: "banner hamgiin deeree, daraa ni toglolt uusgeh daraa
+// ni joined, created toglolt daraa ni news"): 1 the cover, the sponsor's big
+// banner from side to side (the owner's word of the same day: "tom sponsor
+// banner, cover oor"), the club's news carousel in its place only where
+// there is no sponsor's banner; 2 the member, on navy: the day with the weather at its side,
+// the greeting with their name, and under the name the Handicap Index® GHIN®
+// gives, for a member who has a GHIN® number (the app works out no handicap
+// of its own); the block opens their profile (19); 3 making a game: four ways
+// out — making a game, the app's «Заавар», the menu, the coaching — and
+// «Слот захиалах», the club's free tee times of a day of the coming week, a
+// time pressed opening the wizard with it filled in (home/home-book-view.tsx);
+// 4 «Миний тоглолтууд»: the next game (or «Оноо руу» while it is being
+// played) and the next few, each with the member's part in it — made it,
+// plays in it, waits for a place; then the invitations waiting for an answer;
+// 5 «Мэдээ», the club's newest few pieces; then the tournaments being played,
+// near or just over (the design's «ШУУД» block, V1's strip); the member's last
+// played game; the Handicap Index® with the scores it is worked out from.
+// Moved off the home to other tabs: notifications (Account), eagles and
+// birdies and the ranking (Club).
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { newsRows, type NewsItem } from '../../club/club-model';
+import { NewsLine } from '../../club/news-line';
 import { onLatestNews, onSponsor } from '../../data/club';
 import { onGames, type Game } from '../../data/games';
 import { loadGhinFor } from '../../data/ghin';
 import { watchTournaments, type Tournament } from '../../data/tournaments';
 import { useSession } from '../../data/use-session';
+import { GHIN_STAGE, ghinVisibleTo } from '@ubgolf/core/ghin';
 import { getForecast, type Forecast } from '../../data/weather';
 import { V1_URL } from '../../data/web';
-import { MOST_ASKED, sponsorStrip } from '../../home/banner-model';
-import { NewsBanner, SponsorStrip } from '../../home/home-banner';
+import { MOST_ASKED, bannerHeight, sponsorStrip } from '../../home/banner-model';
+import { NewsBanner, SponsorCover } from '../../home/home-banner';
 import { LastRoundTile, QuickLinks, WeatherChip, WeatherFold } from '../../home/home-extras';
 import { DATE_LINE, homeWeather, rowReach, weatherPlace } from '../../home/home-weather';
 import { lastRound } from '../../home/last-round';
@@ -78,11 +82,15 @@ export default function Home() {
   // piece is listed, on the club's hub, while that is looked at.
   const { width, fontScale } = useWindowDimensions();
   const [news, setNews] = useState<NewsItem[] | null>(null);
-  const [sponsor, setSponsor] = useState<unknown>(null);
+  // undefined until the sponsor's banner has been read: the cover's place is held, and the news is not shown for a moment.
+  const [sponsor, setSponsor] = useState<unknown>(undefined);
+  // The sponsor's picture that would not draw: the news takes the cover's place.
+  const [coverFailed, setCoverFailed] = useState<string | null>(null);
   useEffect(() => onLatestNews(MOST_ASKED, setNews), []);
   useEffect(() => onSponsor(setSponsor), []);
   const banner = useMemo(() => (news ? newsRows(news, V1_URL) : null), [news]);
-  const strip = useMemo(() => sponsorStrip(sponsor, V1_URL), [sponsor]);
+  const strip = useMemo(() => (sponsor === undefined ? null : sponsorStrip(sponsor, V1_URL)), [sponsor]);
+  const cover = strip && strip.image !== coverFailed ? strip : null;
   // GHIN® is read only for a member who is shown it (the trial switch, a
   // GHIN® number). What was read is kept with whose it is — the member and
   // the number they have now — so it is never shown for anyone else.
@@ -125,6 +133,9 @@ export default function Home() {
   const weather = forecast && forecast.of === place ? homeWeather(forecast.data, place, now, t) : null;
   const featured = useMemo(() => homeTournaments(tournaments, { viewer: member, now, t, lang }), [tournaments, member, now, lang]);
   const hcp = ghin && ghin.of === ghinOf ? handicapBlock(ghin.hi, ghin.scores) : null;
+  const hiValue = hcp ? hcp.index : '…';
+  const offersGhin = ghinVisibleTo(GHIN_STAGE, member);
+  const newsList = banner ? banner.slice(0, HOME_NEWS) : null;
   const words = { today: t('today'), tomorrow: t('tomorrow') };
   const firstName = member?.firstName || member?.username || member?.name || '';
   // A game's page lives in the «Тоглох» tab: it opens there, over the list, so «back» leads to the list.
@@ -154,12 +165,14 @@ export default function Home() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: color.ground }} contentContainerStyle={{ gap: 12, paddingBottom: 24 + UNDER_BAR }}>
-      {/* 1 · The banners lead (the owner's word of 2026-12-20): the club's news from side to side, under the
-          phone's status bar, and the sponsor's strip under it. */}
+      {/* 1 · The cover leads (the owner's word of 2026-12-20: the sponsor's big banner, not the news): the
+          sponsor's banner from side to side, under the phone's status bar; with none, the club's news in its
+          place. The news itself is listed further down («Мэдээ»). */}
       <View>
         <View style={{ height: top, backgroundColor: color.navy }} />
-        <NewsBanner rows={banner} width={width} live={focused} />
-        {strip && <SponsorStrip strip={strip} width={width} />}
+        {cover ? <SponsorCover strip={cover} width={width} onFail={setCoverFailed} />
+          : sponsor === undefined ? <View style={{ height: bannerHeight(width), backgroundColor: color.navy }} />
+            : <NewsBanner rows={banner} width={width} live={focused} />}
 
         {/* 2 · The member: the day and the weather, the greeting with their name, and the Handicap Index® GHIN® gives.
             It stands right under the banners: no gap of the page's ground between them. */}
@@ -170,25 +183,46 @@ export default function Home() {
           </View>
           {/* The name and the Handicap Index® open the member's profile (19), where both come from. */}
           <Pressable
-            accessibilityRole="link" accessibilityLabel={[`${t(greetingKey(new Date(now)))}, ${firstName}`, seesHi && hcp ? `${MARK.handicapIndex} ${hcp.index}` : null].filter(Boolean).join(', ')}
-            onPress={() => router.push('/account/profile', { withAnchor: true })} style={({ pressed }) => [s.meRow, pressed && { opacity: 0.7 }]}
+            accessibilityRole="link" accessibilityLabel={[`${t(greetingKey(new Date(now)))}, ${firstName}`, seesHi ? `${MARK.handicapIndex} ${hiValue}` : null].filter(Boolean).join(', ')}
+            onPress={() => router.push('/account/profile', { withAnchor: true })} style={({ pressed }) => [s.me, pressed && { opacity: 0.7 }]}
           >
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={s.helloWord} numberOfLines={1}>{t(greetingKey(new Date(now)))}</Text>
-              <Text style={s.hello} accessibilityRole="header" numberOfLines={2}>{firstName}</Text>
-            </View>
-            {seesHi && hcp && (
-              <View style={s.hiBox}>
+            <Text style={s.helloWord} numberOfLines={1}>{t(greetingKey(new Date(now)))}</Text>
+            <Text style={s.hello} accessibilityRole="header" numberOfLines={2}>{firstName}</Text>
+            {/* The Handicap Index® right under the name (the owner's word of 2026-12-20), as soon as GHIN® is read:
+                «…» while it is being read, «—» where GHIN® has none. */}
+            {seesHi && (
+              <View style={s.hi}>
                 <Text style={s.hiMark} numberOfLines={1}>{MARK.handicapIndex}</Text>
-                <Text style={s.hiValue}>{hcp.index}</Text>
+                <Text style={s.hiValue}>{hiValue}</Text>
               </View>
             )}
           </Pressable>
+          {/* A member who would be shown GHIN® but has given no number is led to where it is given. */}
+          {!seesHi && offersGhin && (
+            <Pressable accessibilityRole="link" onPress={() => router.push('/account/settings', { withAnchor: true })} style={({ pressed }) => [s.hi, s.hiAdd, pressed && { opacity: 0.7 }]}>
+              <Text style={s.hiMark} numberOfLines={1}>{MARK.handicapIndex}</Text>
+              <Text style={s.hiAddText} numberOfLines={1}>{t('hiAddGhin', { ghin: MARK.ghin })}</Text>
+            </Pressable>
+          )}
           {weather && weatherOpen && <WeatherFold w={weather} />}
         </View>
       </View>
 
-      {/* 3 · The member's games: the ones they play in and the ones they made, the next one first. */}
+      {/* 3 · Making a game (the owner's word of 2026-12-20: right after the banners and the name): four ways out, making
+          a game the first, and a tee time of the club's taken straight from the home. The guide and the coaches' page
+          live in their tabs («Account», «Бусад»): each opens there, over its tab's first screen, so «back» leads to it. */}
+      <QuickLinks
+        onCreate={() => router.push('/new-game')}
+        onGuide={() => router.push('/account/guide', { withAnchor: true })}
+        onMenu={() => router.push('/menu')}
+        onCoach={() => router.push('/club/coaching', { withAnchor: true })}
+      />
+
+      {/* A tee time straight from the home: a time pressed opens the wizard with it filled in. */}
+      <HomeBook now={now} live={focused} onPick={(params) => router.push({ pathname: '/new-game', params })} />
+
+
+      {/* 4 · The member's games: the ones they play in and the ones they made, the next one first. */}
       <Tile title={card?.live ? t('liveNow') : t('myGames')} aside={<Button kind="link" label={t('viewAllShort')} onPress={() => router.navigate('/play')} />}>
         {card ? (
           <>
@@ -247,15 +281,12 @@ export default function Home() {
         </Tile>
       ))}
 
-      {/* 4 · A tee time straight from the home: a time pressed opens the wizard with it filled in. */}
-      <HomeBook now={now} live={focused} onPick={(params) => router.push({ pathname: '/new-game', params })} />
-
-      {/* The coaches' page lives in the «Бусад» tab: it opens there, over the hub, so «back» leads to the hub. */}
-      <QuickLinks
-        onCreate={() => router.push('/new-game')}
-        onMenu={() => router.push('/menu')}
-        onCoach={() => router.push('/club/coaching', { withAnchor: true })}
-      />
+      {/* 5 · The club's news, the newest few: a piece opens its page; «Бүгд» the club's hub, where every piece is. */}
+      {newsList && newsList.length > 0 && (
+        <Tile title={t('newsTag')} aside={<Button kind="link" label={t('viewAllShort')} onPress={() => router.navigate('/club')} />} style={{ paddingBottom: 0, gap: 8 }}>
+          <View>{newsList.map(row => <NewsLine key={row.id} row={row} />)}</View>
+        </Tile>
+      )}
 
       <HomeTournaments rows={featured} onOpen={openTournament} />
 
@@ -295,6 +326,9 @@ export default function Home() {
   );
 }
 
+// The newest pieces of news listed under the member's games; the rest are on the club's hub.
+const HOME_NEWS = 3;
+
 const ROLE_WORD = { created: 'roleCreated', joined: 'roleJoined', waiting: 'roleWaiting' } as const;
 
 const s = StyleSheet.create({
@@ -312,11 +346,16 @@ const s = StyleSheet.create({
   dateWords: { flexShrink: 1 },
   hello: { fontFamily: font.display, fontSize: 24, lineHeight: 28, color: color.white, textTransform: 'uppercase', letterSpacing: 0.4 },
   helloWord: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.onNavyMuted },
-  meRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
-  // The Handicap Index® at the name's side: the mark over the number, as GHIN® writes it.
-  hiBox: { alignItems: 'flex-end', paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: color.onNavyLine },
-  hiMark: { fontFamily: font.textSemi, fontSize: 11, lineHeight: 14, color: color.onNavyMuted },
-  hiValue: { fontFamily: font.display, fontSize: 34, lineHeight: 38, color: color.white, fontVariant: ['tabular-nums'] },
+  me: { gap: 0 },
+  // The Handicap Index® under the name: a pill of its own, the mark and the number on one line.
+  hi: {
+    alignSelf: 'flex-start', marginTop: 8, minHeight: 36, paddingLeft: 12, paddingRight: 14, borderRadius: 18,
+    backgroundColor: color.navyRaised, flexDirection: 'row', alignItems: 'center', gap: 10,
+  },
+  hiAdd: { minHeight: touch, borderWidth: 1, borderColor: color.onNavyLine, backgroundColor: 'transparent' },
+  hiMark: { fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.onNavyMuted },
+  hiValue: { fontFamily: font.display, fontSize: 22, lineHeight: 26, color: color.white, fontVariant: ['tabular-nums'] },
+  hiAddText: { flexShrink: 1, fontFamily: font.textBold, fontSize: 13, lineHeight: 18, color: color.white },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   hero: { backgroundColor: color.navy, borderRadius: 14, padding: 16, gap: 4 },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },

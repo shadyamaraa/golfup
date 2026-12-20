@@ -23,6 +23,7 @@ import { t } from '../i18n';
 import type { Lang } from '../i18n/dates';
 import { tournamentId } from '../play/tournaments-model';
 import { T, Tile } from '../ui/kit';
+import { cardWidth } from '../theme/tokens';
 import { UNDER_BAR } from '../ui/tab-bar-model';
 import { CHAMPIONS_PAGE, holesPage, many, statsPage, type Champion, type SeasonViewer } from './season-model';
 import { BestRow, ChampionRow, CourseTable, Formats, More, Note, Section, SectionHead, Tiles } from './season-parts';
@@ -74,7 +75,7 @@ export const HolesView = memo(function HolesView({ all, year, now, width, slow }
         <Tiles tiles={page.tiles} />
         {page.best ? <BestRow best={page.best} /> : null}
       </Section>
-      {page.courses.map(course => <CourseTable key={course.key} course={course} width={width} />)}
+      {page.courses.map(course => <CourseTable key={course.key} course={course} width={cardWidth(width)} />)}
     </ScrollView>
   );
 }, asLeft);

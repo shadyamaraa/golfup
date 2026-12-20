@@ -61,7 +61,7 @@ import { manageRefusalText, removeAskText, type ManageRefusal } from '../../../p
 import { shortName } from '../../../play/names';
 import { useBookingMoney } from '../../../play/use-booking-money';
 import { wantsWeather, weatherBlock, type WeatherBlock } from '../../../play/weather-model';
-import { color, font, touch } from '../../../theme/tokens';
+import { cardBox, color, font, touch } from '../../../theme/tokens';
 import { BackIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, DropIcon, EditIcon, FoodIcon, LockIcon, MoreIcon, PlusIcon, ShareIcon, SkyIcon, StarIcon, WindIcon } from '../../../ui/icons';
 import { Button, IconButton, Initials, T, Tag, Tile } from '../../../ui/kit';
 import { Dialog, Overlay, Sheet } from '../../../ui/sheet';
@@ -801,7 +801,7 @@ const s = StyleSheet.create({
   feeState: { fontFamily: font.textMedium, fontSize: 13, lineHeight: 18, color: color.ink },
   totalLabel: { fontFamily: font.textSemi, fontSize: 14, lineHeight: 20, color: color.ink },
   total: { fontFamily: font.display, fontSize: 20, lineHeight: 24, color: color.ink, fontVariant: ['tabular-nums'] },
-  shelf: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingTop: 14 },
+  shelf: { ...cardBox, paddingHorizontal: 16, paddingTop: 14 },
   shelfHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 },
   count: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 22, color: color.muted, fontVariant: ['tabular-nums'] },
   card: { borderWidth: 1, borderColor: color.line, borderRadius: 8, paddingHorizontal: 12, marginBottom: 8 },

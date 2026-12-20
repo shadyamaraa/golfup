@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { newsRows } from '../src/club/club-model.ts';
 import {
   BANNER_LOWEST, BANNER_TALLEST, MOST_ASKED, MOST_SLIDES, STRIP_SHAPE,
-  bannerHeight, bannerSlides, coverBox, fromMiddle, joined, nextSlide, ratioOf, sponsorStrip, stripHeight,
+  bannerHeight, bannerSlides, coverBox, coverHeight, fromMiddle, joined, nextSlide, ratioOf, sponsorStrip, stripHeight,
 } from '../src/home/banner-model.ts';
 
 const SITE = 'https://ubgolf.club';
@@ -242,4 +242,16 @@ test('the strip\'s picture, drawn by its shape, fills the strip exactly where it
   assert.equal(height, 98);
   assert.ok(b.left <= 0 && b.top <= 0 && b.left + b.width >= 390 && b.top + b.height >= height);
   assert.ok(b.width - 390 <= 2 && b.height - height <= 2, 'no more than a rounding is cut');
+});
+
+test('the sponsor cover is its picture\'s own height, between a quarter of the width and 16 to 9', () => {
+  assert.equal(coverHeight(390, 16 / 9), 219);   // a cover-shaped picture: the whole of it
+  assert.equal(coverHeight(390, 1), 219);        // a square one: cut to 16 to 9
+  assert.equal(coverHeight(390, 1200 / 300), 98); // a flat 4:1 banner: whole, 98 tall
+  assert.equal(coverHeight(390, 10), 98);        // flatter still: cut to 4:1
+  assert.equal(coverHeight(390, 2), 195);        // between: its own height
+  assert.equal(coverHeight(390, null), 219);     // shape unknown: the tallest
+  assert.equal(coverHeight(390, 0), 219);
+  assert.equal(coverHeight(390, Number.NaN), 219);
+  assert.equal(coverHeight(390, Number.POSITIVE_INFINITY), 219);
 });

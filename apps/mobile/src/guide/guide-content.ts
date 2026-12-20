@@ -33,7 +33,7 @@ export const GUIDE: readonly GuideTopic[] = [
       en: 'Pick a free time at the club straight from Home and make your game.',
     },
     steps: [
-      { mn: '«Нүүр»-ийн «Слот захиалах» хэсгээс өдөр, 18 эсвэл 9 нүхээ сонгоно.', en: 'In «Book a tee time» on «Home», choose the day and 18 or 9 holes.' },
+      { mn: '«Нүүр»-ийн «Слот захиалах» хэсгээс талбай, өдөр, 18 эсвэл 9 нүхээ сонгоно.', en: 'In «Book a tee time» on «Home», choose the course, the day and 18 or 9 holes.' },
       { mn: 'Сул слотоо дарна. Тоглолт үүсгэх хуудас тэр слоттойгоо нээгдэнэ.', en: 'Tap a free time. Making a game opens with that time in it.' },
       { mn: 'Хэлбэр, тоглогчдоо сонгоод «Үргэлжлүүлэх».', en: 'Choose the format and players, then «Continue».' },
       { mn: '«Тоглолт үүсгэх» дарахад слот клубт захиалагдана. Төлбөрөө clubhouse дээр төлнө.', en: '«Create game» books the time at the club. You pay at the clubhouse.' },

@@ -1,6 +1,7 @@
-// The home's two banners (01 · Нүүр): the club's news in a banner under the
-// greeting — V1's home carousel, as large as the phone is wide — and the
-// sponsor's strip under it, which V1 shows under the header of every page.
+// The home's banners (01 · Нүүр): the sponsor's banner as the home's cover
+// (since step 75); where there is none, the club's news in its place — V1's
+// home carousel, as large as the phone is wide. The sponsor's strip, which
+// V1 shows under the header of every page, is kept for other pages.
 // What each shows is worked out in banner-model.ts.
 //
 // Nothing is written here. A piece of news, or the sponsor's banner, that
@@ -15,7 +16,7 @@ import { openWeb } from '../data/web';
 import { t } from '../i18n';
 import { color, font, radius, touch } from '../theme/tokens';
 import { useStill } from '../ui/use-still';
-import { bannerHeight, bannerSlides, coverBox, fromMiddle, joined, nextSlide, ratioOf, stripHeight, type Strip } from './banner-model';
+import { bannerHeight, bannerSlides, coverBox, coverHeight, fromMiddle, joined, nextSlide, ratioOf, stripHeight, type Strip } from './banner-model';
 
 // The pieces of news take the banner in turn: one gives way after this long,
 // as on V1's home, and waits this long after a finger was last on it.
@@ -207,6 +208,44 @@ function Shade() {
 }
 
 /**
+ * The sponsor's banner as the home's cover (the owner's word of 2026-12-20:
+ * "tom sponsor banner, cover oor ashiglana"): from side to side right under
+ * the phone's status bar. It is as tall as its picture at the phone's width,
+ * so the whole banner shows: at most as tall as the news banner was (16 to
+ * 9, banner-model.ts: coverHeight), a taller picture cut to that, the part
+ * the admin chose showing; a flat one shown whole, down to a quarter of the
+ * width. Until the picture has been read it holds the tallest place, unseen.
+ * A banner with an address leads to it. One whose picture will not draw
+ * tells the home (`onFail`), which shows the news there instead.
+ */
+export function SponsorCover({ strip, width, onFail }: { strip: Strip; width: number; onFail: (image: string) => void }) {
+  const [shape, learn] = useShape(strip.image);
+  const page = Math.max(1, width);
+  const ratio = shape ? shape.ratio : null;
+  const height = coverHeight(page, ratio);
+  const box = ratio !== null ? coverBox(page, height, ratio, strip.posX, strip.posY) : null;
+  const picture = (
+    <Image
+      source={{ uri: strip.image }} resizeMode="cover" accessible={false} onError={() => onFail(strip.image)}
+      style={box ? [s.placed, box] : shape ? s.fill : [s.fill, s.unseen]}
+      onLoad={shape ? undefined : learn}
+    />
+  );
+  const frame = [s.cover, { width: page, height }];
+  const link = strip.link;
+  if (!link) return <View style={frame} accessible accessibilityRole="image" accessibilityLabel={t('sponsorLabel')}>{picture}</View>;
+  return (
+    <Pressable
+      accessibilityRole="link" accessibilityLabel={t('sponsorLabel')} accessibilityHint={t('opensInBrowser')}
+      onPress={() => { openWeb(link).catch(() => {}); }}
+      style={({ pressed }) => [frame, pressed && s.pressed]}
+    >
+      {picture}
+    </Pressable>
+  );
+}
+
+/**
  * The sponsor's banner, from side to side: the picture whole, in its own
  * shape — a flat banner makes a thin strip — and one taller than the
  * design's banner cut to that, the part the admin chose showing
@@ -272,5 +311,6 @@ const s = StyleSheet.create({
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.white, opacity: 0.5 },
   dotOn: { width: 16, opacity: 1 },
   strip: { overflow: 'hidden' },
+  cover: { backgroundColor: color.navy, overflow: 'hidden' },
   waiting: { position: 'absolute', left: 0, top: 0, opacity: 0, pointerEvents: 'none' },
 });

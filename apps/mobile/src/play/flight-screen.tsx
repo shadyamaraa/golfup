@@ -23,7 +23,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../data/use-session';
 import { V1_URL } from '../data/web';
 import { getLang, t } from '../i18n';
-import { color, font } from '../theme/tokens';
+import { cardBox, cardWidth, color, font } from '../theme/tokens';
 import { BackIcon } from '../ui/icons';
 import { Overlay } from '../ui/sheet';
 import { Button, IconButton, T, Tag, Tile } from '../ui/kit';
@@ -106,7 +106,7 @@ export default function FlightScreen({ toEdge = false }: { toEdge?: boolean }) {
   const enter = toEdge ? null : page.enter;
   const printPath = page.printPath;
   const openCard = (route: CardRoute) => router.push(toEdge ? cardOver(route) : route);
-  const markScale = markScaleFor(width);
+  const markScale = markScaleFor(cardWidth(width));
   return (
     <View style={s.screen}>
       {header}
@@ -184,8 +184,8 @@ const s = StyleSheet.create({
   header: { backgroundColor: color.navy, paddingHorizontal: 4 },
   bar: { height: 56, flexDirection: 'row', alignItems: 'center' },
   title: { flex: 1, minWidth: 0, fontFamily: font.display, fontSize: 20, lineHeight: 24, letterSpacing: 0.4, textTransform: 'uppercase', color: color.white },
-  section: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
-  rows: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: PAD_X },
+  section: { ...cardBox },
+  rows: { ...cardBox, paddingHorizontal: PAD_X },
   h2: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   head: { paddingHorizontal: PAD_X, paddingVertical: 14, gap: 12 },
   headTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },

@@ -35,3 +35,8 @@ export const radius = { button: 6, tag: 3, card: 16, chip: 10 } as const;
 // A card's lift off the ground: soft, and the same on every card.
 export const shadow = { card: '0px 3px 12px rgba(11, 31, 51, 0.07)', raised: '0px 8px 24px rgba(11, 31, 51, 0.16)' } as const;
 export const touch = 44;
+// A block of a screen as a card: inset from the screen's edges, round-cornered, lifted off the ground — the
+// look the owner chose on 2026-12-20 for every screen. What is measured by the phone's width inside one is
+// measured by the card's (`cardWidth`).
+export const cardBox = { marginHorizontal: space.inset, borderRadius: radius.card, backgroundColor: color.tile, boxShadow: shadow.card, overflow: 'hidden' } as const;
+export const cardWidth = (screen: number) => screen - 2 * space.inset;

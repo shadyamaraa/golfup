@@ -24,7 +24,7 @@ import { briefDay, pastDayLine, type Lang } from '../../../i18n/dates';
 import { inviteSaid, inviteWords, noticeSaid, noticeWords } from '../../../notices/notice-words';
 import { KEEP_READ_MS, dayOf, type InviteCard, type NoticeRow, type NoticeTarget } from '../../../notices/notices-model';
 import { useNotices } from '../../../notices/use-notices';
-import { color, font, radius, touch } from '../../../theme/tokens';
+import { cardBox, color, font, radius, touch } from '../../../theme/tokens';
 import { BackIcon } from '../../../ui/icons';
 import { IconButton } from '../../../ui/kit';
 import { UNDER_BAR } from '../../../ui/tab-bar-model';
@@ -209,8 +209,8 @@ const s = StyleSheet.create({
   title: { flex: 1, minWidth: 0, fontFamily: font.display, fontSize: 20, lineHeight: 24, letterSpacing: 0.4, textTransform: 'uppercase', color: color.white },
   all: { height: touch, paddingHorizontal: 12, justifyContent: 'center' },
   allText: { fontFamily: font.textBold, fontSize: 12, color: color.white },
-  block: { paddingHorizontal: 16, paddingTop: 14, gap: 8, borderTopWidth: 1, borderBottomWidth: 1 },
-  plain: { backgroundColor: color.tile, borderColor: color.line },
+  block: { ...cardBox, borderWidth: 1, paddingHorizontal: 16, paddingTop: 14, gap: 8 },
+  plain: { backgroundColor: color.tile, borderColor: color.tile },
   ask: { backgroundColor: color.ask, borderColor: color.askLine, paddingBottom: 14, gap: 10 },
   blockHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   blockTitle: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },

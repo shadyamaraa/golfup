@@ -9,7 +9,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { t } from '../i18n';
 import { You } from '../play/tournament-list';
-import { color, font } from '../theme/tokens';
+import { cardBox, color, font } from '../theme/tokens';
 import { Button, Tag } from '../ui/kit';
 import { useStill } from '../ui/use-still';
 import { RANK_TABS, type Move, type MyRank, type RankRow, type RankTab, type RankingPage } from './ranking-model';
@@ -188,7 +188,7 @@ const s = StyleSheet.create({
   bandValue: { fontFamily: font.display, fontSize: 30, lineHeight: 32, color: color.ink, fontVariant: ['tabular-nums'] },
   bandUnit: { fontFamily: font.textBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66, color: color.muted },
 
-  table: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
+  table: { ...cardBox },
   thead: { height: 30, paddingHorizontal: PAD_X, backgroundColor: color.cell, flexDirection: 'row', alignItems: 'center', gap: 6 },
   th: { fontFamily: font.textBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66, color: color.muted },
   cName: { flex: 1, minWidth: 0 },

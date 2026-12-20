@@ -33,7 +33,7 @@ import { TN_PAGE_SIZE } from '@ubgolf/core/tournament-page';
 import { useSession } from '../data/use-session';
 import { V1_URL, openV1 } from '../data/web';
 import { getLang, t } from '../i18n';
-import { color, font, radius, touch } from '../theme/tokens';
+import { cardBox, cardWidth, color, font, radius, touch } from '../theme/tokens';
 import { BackIcon, ShareIcon, TrophyIcon } from '../ui/icons';
 import { Button, IconButton, T, Tile } from '../ui/kit';
 import { NavRow } from '../ui/rows';
@@ -92,7 +92,7 @@ function Results({ id }: { id: string | null }) {
   const [limit, setLimit] = useState<number>(TN_PAGE_SIZE);
   const lang = getLang();
   const page = useMemo(
-    () => (tn ? resultsPage(tn, { viewer: member, now, t, lang, width, limit }) : null),
+    () => (tn ? resultsPage(tn, { viewer: member, now, t, lang, width: cardWidth(width), limit }) : null),
     [tn, member, now, lang, width, limit],
   );
   // The results on paper: every line of every table, and a column for every round.
@@ -172,7 +172,7 @@ function Results({ id }: { id: string | null }) {
         {page.stats && <Statistics stats={page.stats} />}
         {page.sessions.map(session => <Session key={session.key} session={session} onOpen={open} />)}
         {page.standings.length > 0 && <Standings rows={page.standings} />}
-        {page.sponsors.length > 0 && <Sponsors list={page.sponsors} width={width} live={focused} />}
+        {page.sponsors.length > 0 && <Sponsors list={page.sponsors} width={cardWidth(width)} live={focused} />}
         {web && (
           <View style={s.rows}>
             <NavRow first role="button" title={t('scPrint')} onPress={paper.start} />
@@ -473,7 +473,7 @@ const s = StyleSheet.create({
   logo: { width: '100%', height: '100%' },
 
   // Who won or leads, and the button that shares: one tile, a line between its rows.
-  lead: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: PAD_X, paddingBottom: 14 },
+  lead: { ...cardBox, paddingHorizontal: PAD_X, paddingBottom: 14 },
   champion: { minHeight: 72, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 10 },
   trophy: { flexShrink: 0, width: 22, height: 22 },
   championWords: { flex: 1, minWidth: 0, gap: 1 },
@@ -494,8 +494,8 @@ const s = StyleSheet.create({
   shareText: { flexShrink: 1, fontFamily: font.textBold, fontSize: 14, color: color.white },
 
   // A list under a title: a line across the tile between its rows.
-  section: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
-  rows: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: PAD_X },
+  section: { ...cardBox },
+  rows: { ...cardBox, paddingHorizontal: PAD_X },
   tableHead: { minHeight: 48, paddingHorizontal: PAD_X, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   title: { flexShrink: 1, minWidth: 0, fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   count: { flexShrink: 0, fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.muted, ...numbers },

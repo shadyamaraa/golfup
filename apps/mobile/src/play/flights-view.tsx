@@ -11,7 +11,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type ColorValue } from '
 import { useRouter } from 'expo-router';
 import type { Tournament } from '../data/tournaments';
 import { t, type Lang } from '../i18n';
-import { color, font, touch } from '../theme/tokens';
+import { cardBox, color, font, touch } from '../theme/tokens';
 import { ChevronDownIcon, ChevronRightIcon, ChevronUpIcon } from '../ui/icons';
 import { T, Tag, Tile } from '../ui/kit';
 import { UNDER_BAR } from '../ui/tab-bar-model';
@@ -154,7 +154,7 @@ function Row({ row, far }: { row: FlightRow; far: boolean }) {
 const numbers = { fontVariant: ['tabular-nums' as const] };
 const s = StyleSheet.create({
   page: { gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR },
-  shelf: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: PAD_X, paddingBottom: 6 },
+  shelf: { ...cardBox, paddingHorizontal: PAD_X, paddingBottom: 6 },
   shelfHead: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   shelfTitle: { flexShrink: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
   count: { flexShrink: 1, fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
