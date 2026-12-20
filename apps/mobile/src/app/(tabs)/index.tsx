@@ -1,8 +1,9 @@
 // 01 · Нүүр — the member's home. Blocks, in order — the owner's word of
 // 2026-12-20 (step 74: "banner hamgiin deeree, daraa ni toglolt uusgeh daraa
-// ni joined, created toglolt daraa ni news"): 1 the banners, the club's news
-// from side to side (V1's home carousel) and the sponsor's strip under it
-// (V1's banner); 2 the member, on navy: the day with the weather at its side,
+// ni joined, created toglolt daraa ni news"): 1 the cover, the sponsor's big
+// banner from side to side (the owner's word of the same day: "tom sponsor
+// banner, cover oor"), the club's news carousel in its place only where
+// there is no sponsor's banner; 2 the member, on navy: the day with the weather at its side,
 // the greeting with their name, and under the name the Handicap Index® GHIN®
 // gives, for a member who has a GHIN® number (the app works out no handicap
 // of its own); the block opens their profile (19); 3 making a game: four ways
@@ -31,8 +32,8 @@ import { useSession } from '../../data/use-session';
 import { GHIN_STAGE, ghinVisibleTo } from '@ubgolf/core/ghin';
 import { getForecast, type Forecast } from '../../data/weather';
 import { V1_URL } from '../../data/web';
-import { MOST_ASKED, sponsorStrip } from '../../home/banner-model';
-import { NewsBanner, SponsorStrip } from '../../home/home-banner';
+import { MOST_ASKED, bannerHeight, sponsorStrip } from '../../home/banner-model';
+import { NewsBanner, SponsorCover } from '../../home/home-banner';
 import { LastRoundTile, QuickLinks, WeatherChip, WeatherFold } from '../../home/home-extras';
 import { DATE_LINE, homeWeather, rowReach, weatherPlace } from '../../home/home-weather';
 import { lastRound } from '../../home/last-round';
@@ -81,11 +82,15 @@ export default function Home() {
   // piece is listed, on the club's hub, while that is looked at.
   const { width, fontScale } = useWindowDimensions();
   const [news, setNews] = useState<NewsItem[] | null>(null);
-  const [sponsor, setSponsor] = useState<unknown>(null);
+  // undefined until the sponsor's banner has been read: the cover's place is held, and the news is not shown for a moment.
+  const [sponsor, setSponsor] = useState<unknown>(undefined);
+  // The sponsor's picture that would not draw: the news takes the cover's place.
+  const [coverFailed, setCoverFailed] = useState<string | null>(null);
   useEffect(() => onLatestNews(MOST_ASKED, setNews), []);
   useEffect(() => onSponsor(setSponsor), []);
   const banner = useMemo(() => (news ? newsRows(news, V1_URL) : null), [news]);
-  const strip = useMemo(() => sponsorStrip(sponsor, V1_URL), [sponsor]);
+  const strip = useMemo(() => (sponsor === undefined ? null : sponsorStrip(sponsor, V1_URL)), [sponsor]);
+  const cover = strip && strip.image !== coverFailed ? strip : null;
   // GHIN® is read only for a member who is shown it (the trial switch, a
   // GHIN® number). What was read is kept with whose it is — the member and
   // the number they have now — so it is never shown for anyone else.
@@ -160,12 +165,14 @@ export default function Home() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: color.ground }} contentContainerStyle={{ gap: 12, paddingBottom: 24 + UNDER_BAR }}>
-      {/* 1 · The banners lead (the owner's word of 2026-12-20): the club's news from side to side, under the
-          phone's status bar, and the sponsor's strip under it. */}
+      {/* 1 · The cover leads (the owner's word of 2026-12-20: the sponsor's big banner, not the news): the
+          sponsor's banner from side to side, under the phone's status bar; with none, the club's news in its
+          place. The news itself is listed further down («Мэдээ»). */}
       <View>
         <View style={{ height: top, backgroundColor: color.navy }} />
-        <NewsBanner rows={banner} width={width} live={focused} />
-        {strip && <SponsorStrip strip={strip} width={width} />}
+        {cover ? <SponsorCover strip={cover} width={width} onFail={setCoverFailed} />
+          : sponsor === undefined ? <View style={{ height: bannerHeight(width), backgroundColor: color.navy }} />
+            : <NewsBanner rows={banner} width={width} live={focused} />}
 
         {/* 2 · The member: the day and the weather, the greeting with their name, and the Handicap Index® GHIN® gives.
             It stands right under the banners: no gap of the page's ground between them. */}

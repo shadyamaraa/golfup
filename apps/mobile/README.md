@@ -988,8 +988,13 @@ booked by the wizard's last button.
 | `src/create/steps.tsx` | `Lost.taken`: the second step's note for a tee time taken meanwhile. |
 
 **The order** (step 74, the owner's word of 2026-12-20: banner, making a
-game, the member's games, news): 1 the club's news from side to side,
-under the phone's status bar, and the sponsor's strip; 2 on navy, right
+game, the member's games, news): 1 the cover: the sponsor's banner
+from side to side under the phone's status bar (the owner's word of the
+same day: "tom sponsor banner, cover oor"), as tall as its picture at the
+phone's width, between a quarter of the width and 16:9 (`coverHeight`),
+a taller or flatter one cut, the part the admin chose showing; only with
+no sponsor's banner (or one that will not draw) the news carousel stands
+there; 2 on navy, right
 under them, the day with the weather, the greeting and the member's
 name, and under the name, as a pill, the Handicap Index® that GHIN®
 gives (only for a member who sees GHIN®, as before; «…» while it is

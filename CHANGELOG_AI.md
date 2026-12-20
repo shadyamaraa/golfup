@@ -18,6 +18,11 @@
   home's tournaments. What is measured by the phone's width inside a card
   is measured by the card's (`cardWidth`). Score entry, tab bars, bottom
   button bars and long lists stay edge to edge.
+- **Cover**: the owner then said (same day) the top is for the sponsor's
+  big banner as a cover, not the news. The sponsor's banner is now the
+  home's cover (`SponsorCover`, `coverHeight` in `banner-model.ts`); the
+  news carousel stands there only when there is no sponsor's banner, and
+  the news is listed in «Мэдээ» further down.
 - **Files**: `apps/mobile/src/theme/tokens.ts`, `src/app/(tabs)/index.tsx`,
   `src/home/home-extras.tsx`, `src/home/home-tournaments-view.tsx`,
   `src/club/news-line.tsx` (new), `src/app/(tabs)/club/index.tsx`,
