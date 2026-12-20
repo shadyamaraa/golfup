@@ -1,5 +1,23 @@
 # CHANGELOG_AI.md
 
+## 2026-12-21 (V2 app: brand bar, loading page, thin banners — step 81)
+
+- **What** (the owner's word of 2026-12-21, after GHIN's app): UB Golf's logo
+  at the top left of every signed-in page and «Presented by» with the
+  sponsor's logo at the top right; the same on a loading page; thin sponsor
+  banners between a page's blocks, rounded like every card.
+- **Record**: `sponsor/brand: { name, logoUrl }`. The console's banner save
+  and delete keep it (`sponsorRecord(d, seen)`, `sponsorCleared`); V1 never
+  reads it. The `sponsor` node's rules are open already: no rules change.
+- **Console**: «Мэдээ» gets a «Presented by» card (name + logo, preview).
+- **App**: `ui/brand-bar.tsx` (`BrandBar`, `WithBrandBar`, `LoadingScreen`),
+  `data/use-sponsor.ts` (one live read for the app), `brandOf` in
+  `home/banner-model.ts`, `PageBanner` in `home/home-banner.tsx` on Play,
+  Club and Account. The bar takes the status bar room; pages under it get a
+  top inset of 0. Logos: V1's `public/logo-cream.svg` / `logo-v-cream.svg`
+  copied into `ui/logo-svg.ts`.
+- **Tests**: mobile banner-model +2, admin news +2.
+
 ## 2026-12-21 (V2 app: several flights in one game off Sky Resort — step 80)
 
 - **What** (the owner's word of 2026-12-21): on a course whose tee times are

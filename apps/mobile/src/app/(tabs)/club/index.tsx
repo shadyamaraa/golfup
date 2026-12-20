@@ -17,6 +17,7 @@ import { useSession } from '../../../data/use-session';
 import { V1_URL } from '../../../data/web';
 import { t } from '../../../i18n';
 import { money } from '../../../i18n/money';
+import { PageBanner } from '../../../home/home-banner';
 import { cardBox, color, font } from '../../../theme/tokens';
 import { ChartIcon, ChevronRightIcon, CoachIcon, MembersIcon } from '../../../ui/icons';
 import { Button, TabHeader, Tag, Tile } from '../../../ui/kit';
@@ -96,6 +97,8 @@ export default function Club() {
           <NavRow icon={<MembersIcon color={color.navy} />} title={t('clubMembers')} sub={t('clubMembersDesc')} onPress={() => router.push('/club/members')} />
           <NavRow icon={<ChartIcon color={color.navy} />} title={t('clubRanking')} sub={t('clubRankingDesc')} onPress={() => router.push('/club/ranking')} />
         </Tile>
+
+        <PageBanner />
 
         <Tile title={t('newsTag')} style={s.news}>
           <View>

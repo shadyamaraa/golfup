@@ -8,15 +8,18 @@
 // has an address leads to it, in the browser inside the app.
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
-  Image, Pressable, ScrollView, StyleSheet, Text, View, type ImageLoadEvent, type NativeScrollEvent, type NativeSyntheticEvent,
+  Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ImageLoadEvent, type NativeScrollEvent, type NativeSyntheticEvent,
 } from 'react-native';
+import { useSponsor } from '../data/use-sponsor';
+import { V1_URL } from '../data/web';
+import { cardBox, cardWidth } from '../theme/tokens';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import type { NewsRow } from '../club/club-model';
 import { openWeb } from '../data/web';
 import { t } from '../i18n';
 import { color, font, radius, touch } from '../theme/tokens';
 import { useStill } from '../ui/use-still';
-import { bannerHeight, bannerSlides, coverBox, coverHeight, fromMiddle, joined, nextSlide, ratioOf, stripHeight, type Strip } from './banner-model';
+import { bannerHeight, bannerSlides, coverBox, coverHeight, fromMiddle, joined, nextSlide, ratioOf, sponsorStrip, stripHeight, type Strip } from './banner-model';
 
 // The pieces of news take the banner in turn: one gives way after this long,
 // as on V1's home, and waits this long after a finger was last on it.
@@ -292,7 +295,26 @@ export function SponsorStrip({ strip, width }: { strip: Strip; width: number }) 
   );
 }
 
+/**
+ * The sponsor's thin banner between a page's blocks (the owner's word of
+ * 2026-12-21): the sponsor's strip, as a card — inset from the screen's
+ * edges and round-cornered like every block of a page (theme: cardBox) — so
+ * it sits among them as one of them. Nothing where no banner is kept.
+ */
+export function PageBanner() {
+  const raw = useSponsor();
+  const { width } = useWindowDimensions();
+  const strip = raw === undefined ? null : sponsorStrip(raw, V1_URL);
+  if (!strip) return null;
+  return (
+    <View style={s.pageBanner}>
+      <SponsorStrip strip={strip} width={cardWidth(width)} />
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  pageBanner: { ...cardBox, backgroundColor: color.navy },
   // The banner's own ground is the header's: until the news is read it is the header, a little taller.
   banner: { backgroundColor: color.navy, overflow: 'hidden' },
   // A piece with no picture stands on a panel a shade lighter than the header over it.

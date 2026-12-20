@@ -131,6 +131,27 @@ export function stripHeight(width: number, ratio: number | null): number {
   return Math.max(1, Math.min(most, Math.round(width / ratio)));
 }
 
+// ---- «Presented by»: the sponsor's name and logo (the owner's word of 2026-12-21) ----
+
+export type Brand = { name: string; logo: string };
+
+/** The most letters of the company's name that are taken: the console stores none longer. */
+export const MOST_BRAND_NAME = 40;
+
+/**
+ * The sponsor's «presented by» brand, from sponsor/brand: { name, logoUrl }
+ * (apps/admin/src/model/news.ts: brandOf). null where there is none: nothing
+ * kept, or no logo a phone can draw — the brand is its logo, its name only
+ * said beside it to those who cannot see it.
+ */
+export function brandOf(raw: unknown, site: string): Brand | null {
+  const b = own(raw, 'brand');
+  const logo = pictureAddress(own(b, 'logoUrl'), site);
+  if (!logo) return null;
+  const name = own(b, 'name');
+  return { logo, name: typeof name === 'string' ? name.trim().slice(0, MOST_BRAND_NAME) : '' };
+}
+
 // ---- The sponsor's banner as the home's cover ----
 
 /** The flattest the cover is drawn: four times as wide as it is tall. A flatter banner is cut to that. */

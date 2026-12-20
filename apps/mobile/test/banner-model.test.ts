@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { newsRows } from '../src/club/club-model.ts';
 import {
   BANNER_LOWEST, BANNER_TALLEST, MOST_ASKED, MOST_SLIDES, STRIP_SHAPE,
-  bannerHeight, bannerSlides, coverBox, coverHeight, fromMiddle, joined, nextSlide, ratioOf, sponsorStrip, stripHeight,
+  bannerHeight, bannerSlides, brandOf, coverBox, coverHeight, fromMiddle, joined, nextSlide, ratioOf, sponsorStrip, stripHeight,
 } from '../src/home/banner-model.ts';
 
 const SITE = 'https://ubgolf.club';
@@ -254,4 +254,19 @@ test('the sponsor cover is its picture\'s own height, between a quarter of the w
   assert.equal(coverHeight(390, 0), 219);
   assert.equal(coverHeight(390, Number.NaN), 219);
   assert.equal(coverHeight(390, Number.POSITIVE_INFINITY), 219);
+});
+
+// ---- «Presented by» ----
+
+test('the brand is its logo: none kept, or a logo a phone cannot draw, is no brand', () => {
+  assert.equal(brandOf(null, SITE), null);
+  assert.equal(brandOf({ imageUrl: 'https://x.mn/a.jpg' }, SITE), null);
+  assert.equal(brandOf({ brand: { name: 'Khan Bank' } }, SITE), null);
+  assert.equal(brandOf({ brand: { name: 'Khan Bank', logoUrl: 'javascript:alert(1)' } }, SITE), null);
+});
+
+test('the brand gives its logo and its name, the name trimmed and cut to forty letters', () => {
+  assert.deepEqual(brandOf({ brand: { name: '  Khan Bank ', logoUrl: 'https://x.mn/logo.png' } }, SITE), { logo: 'https://x.mn/logo.png', name: 'Khan Bank' });
+  assert.deepEqual(brandOf({ brand: { logoUrl: UPLOAD } }, SITE), { logo: UPLOAD, name: '' });
+  assert.equal(brandOf({ brand: { name: 'x'.repeat(60), logoUrl: UPLOAD } }, SITE)?.name.length, 40);
 });

@@ -15,13 +15,14 @@
 // write wait for it (src/data/news.ts), and the page says so once it has
 // waited a while.
 import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode, type SyntheticEvent } from 'react';
-import { changeNewsItem, changeSponsor, readNews, type Changed } from '../data/news';
+import { changeBrand, changeNewsItem, changeSponsor, readNews, type Changed } from '../data/news';
 import { getLang, t, type Key } from '../i18n';
 import { momentWords } from '../model/course-map';
 import {
   MIDDLE, MOST_ADDRESS, MOST_LISTED, MOST_PICTURE, MOST_TITLE,
   bannerCuts, dragged, ifSeen, newsDraft, newsForm, newsKey, newsOf, newsRecord, overflowOf, pictureForm, pictureSrc,
-  soundLink, soundPicture, sponsorDraft, sponsorOf, sponsorRecord, uploadKB, withItem,
+  soundLink, soundPicture, sponsorCleared, sponsorDraft, sponsorOf, sponsorRecord, uploadKB, withItem,
+  MOST_BRAND_NAME, brandDraft, brandOf, type Brand, type BrandDraft,
   type FormError, type NewsDraft, type NewsForm, type NewsItem, type PictureForm, type Sponsor, type SponsorDraft,
 } from '../model/news';
 import { shown } from '../model/schedule';
@@ -32,7 +33,7 @@ import { SETTLE_MS, SLOW_MS, Thumb, held, keyboardAt, useFocusOn, useSettled } f
 /** The two places as the database had them, and when; `banner` changes each time the banner's form is to start again from what stands there. */
 type Read = { news: unknown; sponsor: unknown; at: number; banner: number };
 /** A write: which of the two places, what it does, and the item where it is one. */
-type Doing = { on: 'sponsor' | 'news'; what: 'save' | 'delete'; key?: string };
+type Doing = { on: 'sponsor' | 'brand' | 'news'; what: 'save' | 'delete'; key?: string };
 /** What the last write came to: stored, refused, or left alone because the record had been changed meanwhile. */
 type Said = { doing: Doing; came: 'stored' | 'refused' | 'changed' };
 /** The item in the form: an old one by its key, or a new one. `from` is the button that opened it. */
@@ -146,12 +147,23 @@ export function NewsPage() {
     if (still) focusOn(addId);
   });
   const saveBanner = (seen: unknown, draft: SponsorDraft) => write(
-    { on: 'sponsor', what: 'save' }, () => changeSponsor(ifSeen(seen, sponsorRecord(draft))), keepBanner(true),
+    { on: 'sponsor', what: 'save' }, () => changeSponsor(ifSeen(seen, sponsorRecord(draft, seen))), keepBanner(true),
     (stored, still) => { if (!stored && still) focusOn(bannerId); },
   );
+  // The banner goes; the «presented by» logo the record holds stays.
   const clearBanner = (seen: unknown) => write(
-    { on: 'sponsor', what: 'delete' }, () => changeSponsor(ifSeen(seen, null)), keepBanner(false), (_stored, still) => { if (still) focusOn(bannerId); },
+    { on: 'sponsor', what: 'delete' }, () => changeSponsor(ifSeen(seen, sponsorCleared(seen))), keepBanner(false), (_stored, still) => { if (still) focusOn(bannerId); },
   );
+  // The brand is a place of the sponsor record: what the server holds there now goes into the record the page shows.
+  const keepBrand = (r: Read, value: unknown): Read => {
+    const rest = r.sponsor !== null && typeof r.sponsor === 'object' ? { ...(r.sponsor as Record<string, unknown>) } : {};
+    if (value === null || value === undefined) delete rest.brand; else rest.brand = value;
+    return { ...r, sponsor: Object.keys(rest).length ? rest : null };
+  };
+  const saveBrand = (seen: unknown, draft: BrandDraft) => write(
+    { on: 'brand', what: 'save' }, () => changeBrand(ifSeen(seen, { name: draft.name, logoUrl: draft.logoUrl })), keepBrand, () => {},
+  );
+  const clearBrand = (seen: unknown) => write({ on: 'brand', what: 'delete' }, () => changeBrand(ifSeen(seen, null)), keepBrand, () => {});
 
   const list = read ? newsOf(read.news) : null;
   const sponsor = read ? sponsorOf(read.sponsor) : null;
@@ -186,6 +198,10 @@ export function NewsPage() {
             <SponsorCard
               key={read.banner} sponsor={sponsor} locked={locked} doing={doing('sponsor')?.what ?? null} said={on('sponsor')} saveId={bannerId}
               onSave={d => saveBanner(sponsor.raw, d)} onClear={() => clearBanner(sponsor.raw)}
+            />
+            <BrandCard
+              key={`brand-${read.banner}`} brand={brandOf(read.sponsor)} locked={locked} doing={doing('brand')?.what ?? null} said={on('brand')}
+              onSave={d => saveBrand(brandOf(read.sponsor).raw, d)} onClear={() => clearBrand(brandOf(read.sponsor).raw)}
             />
             <section className="card" aria-labelledby={`${id}-news`}>
               <div className="head">
@@ -455,6 +471,78 @@ function SponsorCard({ sponsor, locked, doing, said, saveId, onSave, onClear }: 
               <button type="button" className="secondary" autoFocus disabled={doing === 'delete'} onClick={() => { setAsking(false); focusOn(`${id}-clear`); }}>{t('cancel')}</button>
             </span>
           ) : <button id={`${id}-clear`} type="button" className="danger-outline" disabled={locked} onClick={() => setAsking(true)}>{t('sponsorClear')}</button>}
+          <span className="spacer" />
+          <span role="status" className="said">{said?.came === 'stored' ? t(said.doing.what === 'save' ? 'saved' : 'deleted') : ''}</span>
+        </div>
+        {said?.came === 'refused' ? <p className="error" role="alert">{t(said.doing.what === 'save' ? 'saveFailed' : 'deleteFailed')}</p> : null}
+        {said?.came === 'changed' ? <p className="error" role="alert">{t('recordChanged')}</p> : null}
+      </form>
+    </section>
+  );
+}
+
+/**
+ * «Presented by»: the sponsor's name and logo, which the app shows at the
+ * top right of every page and on its loading page (sponsor/brand). The logo
+ * is drawn whole on a white chip, so an uploaded picture — kept as a JPEG,
+ * with no see-through parts — still looks as it should.
+ */
+function BrandCard({ brand, locked, doing, said, onSave, onClear }: {
+  brand: Brand; locked: boolean; doing: Doing['what'] | null; said: Said | null;
+  onSave: (d: BrandDraft) => void; onClear: () => void;
+}) {
+  const [name, setName] = useState(brand.name);
+  const [form, setForm] = useState<PictureForm>(() => pictureForm({ image: brand.logo, link: '', posX: MIDDLE, posY: MIDDLE }));
+  const [refused, setRefused] = useState<FormError[]>([]);
+  const [asking, setAsking] = useState(false);
+  const id = useId();
+  const focusOn = useFocusOn();
+  const set = (patch: Partial<PictureForm>) => { setForm(f => ({ ...f, ...patch })); setRefused(r => stillRefused(r, patch)); };
+  const { src, badPicture } = useAddresses(form);
+  const submit = () => {
+    if (locked) return;
+    const d = brandDraft({ name, upload: form.upload, address: form.address });
+    if (!d.ok) { setRefused(d.errors); focusOn(`${id}-${d.errors[0] === 'title' ? 'name' : 'logo'}`); return; }
+    setRefused([]);
+    setAsking(false);
+    onSave(d.value);
+  };
+  const nameWrong = refused.includes('title') ? [<span key="name" className="error">{t('errBrandName')}</span>] : [];
+
+  return (
+    <section className="card" aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`}>{t('brandManage')}</h2>
+      <p className="muted">{t('brandLead')}</p>
+      <form className="form banner" noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
+        {src ? (
+          <div className="field">
+            <span className="field-label">{t('newsPreview')}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#0C3051', padding: '10px 14px', borderRadius: 8, justifyContent: 'flex-end' }}>
+              <span style={{ color: '#fff', fontSize: 10, letterSpacing: 0.6, opacity: 0.8 }}>PRESENTED BY</span>
+              <span style={{ background: '#fff', borderRadius: 6, padding: '3px 8px', display: 'inline-flex' }}>
+                <img src={src} alt={name} referrerPolicy="no-referrer" style={{ height: 24, maxWidth: 110, objectFit: 'contain' }} />
+              </span>
+            </div>
+          </div>
+        ) : (brand.logo === '' ? <p className="muted">{t('brandNone')}</p> : null)}
+        <label>
+          {t('brandName')}
+          <input
+            id={`${id}-name`} value={name} maxLength={MOST_BRAND_NAME} autoComplete="off"
+            onChange={e => { setName(e.target.value); setRefused(r => r.filter(k => k !== 'title')); }}
+            aria-invalid={nameWrong.length > 0 || undefined}
+          />
+          {nameWrong}
+        </label>
+        <PictureField id={`${id}-logo`} form={form} set={set} errors={fieldErrors(['picture', 'upload', 'picture-needed'], refused, badPicture)} />
+        <div className="head foot">
+          <button type="submit" {...held(locked, doing === 'save')}>{doing === 'save' ? t('saving') : t('save')}</button>
+          {brand.raw === null ? null : asking ? (
+            <span className="ask">
+              <button type="button" className="danger" {...held(locked, doing === 'delete')} onClick={onClear}>{doing === 'delete' ? t('deleting') : t('deleteConfirm')}</button>
+              <button type="button" className="secondary" autoFocus disabled={doing === 'delete'} onClick={() => setAsking(false)}>{t('cancel')}</button>
+            </span>
+          ) : <button type="button" className="danger-outline" disabled={locked} onClick={() => setAsking(true)}>{t('brandClear')}</button>}
           <span className="spacer" />
           <span role="status" className="said">{said?.came === 'stored' ? t(said.doing.what === 'save' ? 'saved' : 'deleted') : ''}</span>
         </div>

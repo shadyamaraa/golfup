@@ -19,6 +19,7 @@ import { dayHeading, shortDay } from '../../../i18n/dates';
 import { FILTERS, feed, type Filter, type PastRow } from '../../../play/list-model';
 import { DayGames } from '../../../play/day-games';
 import { TournamentList } from '../../../play/tournament-list';
+import { PageBanner } from '../../../home/home-banner';
 import { cardBox, color, font } from '../../../theme/tokens';
 import { ArchiveIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon } from '../../../ui/icons';
 import { Button, Chip, T, TabHeader, Tag, Tile } from '../../../ui/kit';
@@ -116,6 +117,8 @@ export default function Play() {
               <DayGames rows={day.rows} onOpen={openGame} />
             </Arrive>
           ))}
+
+          {games !== null && <PageBanner />}
 
           {games !== null && (
             <View style={[s.shelf, { paddingTop: 0 }]}>
