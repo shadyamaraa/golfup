@@ -22,7 +22,8 @@ import {
 
 export type Picker = 'date' | 'teeTime' | 'clock' | 'format' | 'tee' | 'players';
 /** A tee time that went when the round changed: not sold for it, or its sheet could not be read. */
-export type Lost = { time: string; unread: boolean };
+/** A tee time the draft lost. `taken`: pressed on the home's row and gone before the wizard read it (step 62). */
+export type Lost = { time: string; unread: boolean; taken?: boolean };
 
 const chevron = <ChevronDownIcon color={color.muted} />;
 
@@ -101,7 +102,7 @@ export function StepFormat({ draft, people, lost, onHoles, onSize, onStrokeMode,
         {lost ? (
           <View accessibilityRole="alert" accessibilityLiveRegion="polite">
             <NoteBox
-              below tone="ask" text={t(lost.unread ? 'slotUnread' : 'slotGoneForHoles', { time: lost.time })}
+              below tone="ask" text={t(lost.taken ? 'homeSlotTaken' : lost.unread ? 'slotUnread' : 'slotGoneForHoles', { time: lost.time })}
               link={t('pickAgain')} onLink={() => onOpen('teeTime')}
             />
           </View>

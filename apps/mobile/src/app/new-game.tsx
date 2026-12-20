@@ -12,13 +12,14 @@
 // before the last button.
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { BackHandler, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { sameSlot } from '@ubgolf/core/game-create';
+import { sameSlot, startsInPast } from '@ubgolf/core/game-create';
 import { loadTeeSheet } from '../data/booking';
 import { makeGame, type Resume } from '../data/create-game';
 import type { PublicMember } from '../data/members';
 import { useSession } from '../data/use-session';
+import { readBookParams } from '../home/home-book';
 import { MainButton, SideButton, Trouble } from '../create/parts';
 import { ClockSheet, CourseTeeSheet, DateSheet, FormatSheet, PlayersSheet, TeeTimeSheet } from '../create/sheets';
 import { StepFormat, StepReview, StepWhere, type Lost, type Picker } from '../create/steps';
@@ -43,7 +44,17 @@ export default function NewGameScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const lang = getLang();
-  const [draft, setDraft] = useState(() => newDraft(Date.now()));
+  // Opened from the home's «Цаг захиалах» (step 62): the day, the round and
+  // the tee time pressed there. The day and the round are the draft's from
+  // the start; the tee time is looked up on that day's sheet (the home has
+  // just read it, so the phone holds it) and, still free, taken, and the
+  // wizard goes on to its second step. Taken by someone else meanwhile, the
+  // first step says so, as it says it of any tee time lost.
+  const given = readBookParams(useLocalSearchParams());
+  const [draft, setDraft] = useState(() => {
+    const d = newDraft(Date.now());
+    return given ? pickHoles(pickDate(d, given.date), given.holes === 9 ? 'front9' : 'full18') : d;
+  });
   const [step, setStep] = useState<Step>(1);
   const [picker, setPicker] = useState<Picker | null>(null);
   // The question a game at the club's course with no tee time is asked.
@@ -64,6 +75,25 @@ export default function NewGameScreen() {
   const alive = useRef(true);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+
+  // The tee time the home's row was pressed on, looked up once.
+  const asked = useRef(given);
+  useEffect(() => {
+    const want = asked.current;
+    asked.current = null;
+    if (!want) return;
+    const missed = (unread: boolean) => { setLost({ time: want.time, unread, taken: !unread }); setStep(2); };
+    loadTeeSheet(want.date, want.holes).then(
+      (times) => {
+        if (!alive.current) return;
+        const found = (times || []).find(x => x && x.status === 'available' && String(x.slotId) === want.slot);
+        if (!found || startsInPast({ date: want.date, time: found.time }, Date.now())) { missed(false); return; }
+        setDraft(d => (d.date === want.date && sheetHoles(d) === want.holes && !d.slot ? pickSlot(d, found, want.holes) : d));
+        setStep(2);
+      },
+      () => { if (alive.current) missed(true); },
+    );
+  }, []);
 
   const waiting = busy !== null;
   const slow = waiting && slowRun === run;

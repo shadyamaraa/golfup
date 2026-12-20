@@ -48,6 +48,30 @@ export function courseMapUrl(game, hole, view, base = courseMapBase(game)) {
 }
 
 /**
+ * The colour of the tee a game was set up on, as the map names its tees
+ * (`tee_<colour>` in its holes): `black`, `blue`, `white`, `yellow`, `red`.
+ * A game keeps its tee as a key of the course list (courses.js): a women's
+ * rating of a colour (`blueLadies`, `red`) and the men's Red (`redMen`)
+ * stand on the same tee box as the colour; the list's Gold is the map's
+ * yellow box (the owner's word of 2026-12-20). A tee named by no colour
+ * («Regular», «Senior»), or none: null. The V2 app asks the map for this
+ * tee (the owner's word of 2026-12-20: the tee chosen when the game was
+ * made is to be the map's); V1's frame does not, so far.
+ */
+export function courseMapTee(game) {
+  const key = String(game?.course?.tee ?? game?.tee ?? '');
+  const colour = key.replace(/(Ladies|Men)$/, '');
+  if (colour === 'gold') return 'yellow';
+  return ['black', 'blue', 'white', 'red'].includes(colour) ? colour : null;
+}
+
+/** A map's address with the tee to measure from; the address as it was with no tee or no address. */
+export function withMapTee(url, tee) {
+  if (!url || !tee) return url;
+  try { const u = new URL(url); u.searchParams.set('tee', tee); return u.href; } catch (_) { return url; }
+}
+
+/**
  * The map's address for one hole of a tournament, or null when its course has
  * no map. A tournament names its course by `course`, or else by `venue`, as
  * its pars are read (strokeplay.js: tnPars); `hole` is already the hole on the

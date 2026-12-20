@@ -311,7 +311,7 @@ a tournament is read»).
   figures, its lowest round and its champions («Статистик»). It only
   reads. See «The ranking» and «A season's eagles and birdies, and its
   figures» below.
-- 19 · Профайл ба гандикап (`/account/profile`, under the Account tab):
+- 19 · Профайл ба хандикап (`/account/profile`, under the Account tab):
   the member's own page — their card; for a member who is shown GHIN® the
   Handicap Index® card, the Course Handicap™ from each tee of the club's
   courses, the scores the index is worked out from, and how the index
@@ -962,6 +962,64 @@ sponsor's strip coming under the banner once its picture is read; the
 letters made larger in the phone's settings; «Reduce Motion» on; and
 what VoiceOver and TalkBack say of a piece and of the strip.
 
+## The home's order and a tee time from the home (01)
+
+Since 2026-12-20 (step 62), by the owner's word of that day ("Home deer
+shuud booking hiideg bolgoy", with a list of what the home leads with:
+banner first, then the name and the Handicap Index, then the games the
+member joined or made). Nothing new is written here: a tee time is still
+booked by the wizard's last button.
+
+| File | What it is |
+|---|---|
+| `src/home/home-book.ts` | Worked out from the data alone: the days the row offers (`bookDays`, a week from today), the free tee times of a day (`freeTimes`: free on the club's sheet and not started, soonest first), why a day has none (`emptyWhy`), what the wizard is opened with and how it reads it back (`bookParams`, `readBookParams`), the member's part in a game (`roleIn`: made it, plays in it, waits for a place), the games after the first (`myGameRows`, three) and how many more (`moreGames`). With tests. |
+| `src/home/home-book-view.tsx` | `HomeBook`: the «Слот захиалах» tile. |
+| `src/app/(tabs)/index.tsx` | The home, in its new order. |
+| `src/app/new-game.tsx` | Opened with a day, a round and a tee time: it looks the tee time up and goes on to its second step. |
+| `src/create/steps.tsx` | `Lost.taken`: the second step's note for a tee time taken meanwhile. |
+
+**The order**: 1 the club's news from side to side, under the phone's
+status bar, and the sponsor's strip; 2 on navy, right under them, the
+day with the weather, the greeting and the member's name, and at its
+side the Handicap Index® that GHIN® gives (only for a member who sees
+GHIN®, as before; «—» while GHIN® has none). The name and the index
+open the member's page (19); 3 «Миний тоглолтууд»: the next game as the
+main card was, then three more, each with «Үүсгэсэн», «Нэгдсэн» or
+«Хүлээлгэд», and «+N тоглолт» for the rest; «Бүгд» leads to the games
+list. While the first is being played the tile is titled «Явагдаж
+байна», as before. The invitations follow; 4 «Слот захиалах»; then the
+three ways out, the tournaments, the last game and the handicap's
+scores. The blocks stand 12 points apart (8 before).
+
+**«Слот захиалах»**: the club's own course (the first of the course list,
+the only one with a sheet). Seven days from today as chips, «18 нүх» and
+«9 нүх», and the free tee times of that day in a row that slides: the
+time, the tee and the seats left, one player's green fee. A tee time
+that has started is not shown. The sheet is the wizard's own reader:
+asked while the home is in front, once a minute at most for a day and a
+round. Waiting: three grey boxes. A sheet that could not be read says
+so with «Дахин оролдох». A day with none says why, in the wizard's own
+words, or «Энэ өдрийн сул цагууд өнгөрчээ» when all of them have
+started.
+
+**A time pressed** opens the wizard with the day, the round (9 = the
+front nine) and that tee time, at its second step; going back shows the
+first step filled in. The wizard reads the day's sheet again: a tee
+time taken meanwhile is said on the second step («… цагийг энэ хооронд
+өөр хүн авчээ») with «Цаг дахин сонгох»; a sheet that cannot be read,
+by the note it already had. The tee time is booked only by the last
+button, as any other. An address typed by hand with a part missing or
+malformed opens the wizard as it always opens.
+
+**Tried on** stand-in data in a browser only, never against the club:
+801 checks a language, 0 failed (the order at 320, 390 and 430 points
+for three members, no gap under the banners, no page wider than the
+screen; every day and round of the row against the stand-in's sheet;
+the wizard opened on 18 and on 9; taken meanwhile; a sheet that fails
+and is tried again; none free; the evening; addresses typed by hand;
+nothing but sheets asked from the home). Twelve planted faults, all
+caught. Not tried on a phone.
+
 ## The home's weather, ways out and last game (01)
 
 Beside the banners, since 2026-12-17, by the owner's choice of that day
@@ -1294,7 +1352,7 @@ From the top:
 
 - **«Явагдаж байна»**: the tournaments on the course, the one that began
   first on top. Under a name stands the round, where the tournament has
-  more than one («2-р тойрог»), the course and the field («42 тоглогч»);
+  more than one («2-р раунд»), the course and the field («42 тоглогч»);
   for match play the day («1 дэх өдөр», or «Playoff»), how many matches
   are out («5 матч явагдаж байна», or the course when none is) and the
   field. Then who leads: «Тэргүүлж байна Б. Ганзориг −6», a score under
@@ -1516,7 +1574,7 @@ not drawn says «Флайт хуваарилаагүй байна.»
 «Мэдээлэл»: the facts V1's tab gives — the place, the days, the format,
 the course, the tee with its two ratings («Blue · 71.4/131») and, in a
 tournament run in divisions, the women's, par, the holes, how it is
-scored, the cut («1-р тойрог · эхний 8»), the divisions, a team's size, the
+scored, the cut («1-р раунд · эхний 8»), the divisions, a team's size, the
 field — then the description, the «Удирдамж» with its text and its picture
 at the picture's own shape, the format's rulebook where the tournament has
 one («Форматын дүрэм»: a Scramble's, a Four-Ball's, a Foursome's — «The
@@ -1586,7 +1644,7 @@ Where it parts from V1's page, on purpose:
   of an older one; V1, and the design after it, say how long ago («2m»,
   «3h», «2d»).
 - **«Үр дүн»** says how far the results have got, and that they can be
-  shared: «2-р тойргийн байдлаар · хуваалцах»; «Явагдаж байна · хуваалцах»
+  shared: «2-р раундын байдлаар · хуваалцах»; «Явагдаж байна · хуваалцах»
   in a tournament of one round, which has no round to count; «Албан ёсны
   дүн · хуваалцах» once it is over.
 - **Whose line is the member's** is told as on the tournaments list: by
@@ -1620,7 +1678,7 @@ Where it parts from the design (06):
   narrow phone and while it has the tee time to say.
 - **The partners** are plaques that take turns, with dots under them; the
   design draws one banner.
-- **«Үр дүн»** reads «2-р тойргийн байдлаар» (the design: «R2-ийн дараах
+- **«Үр дүн»** reads «2-р раундын байдлаар» (the design: «R2-ийн дараах
   байдал»).
 - **«Сүүлд шинэчилсэн»**, as above.
 - **The phone's own switch**, in the brand's colours, for «Мэдэгдэл авах»;
@@ -2452,7 +2510,7 @@ The page, from the top:
 
 «Статистик», over the round shown or over every round together:
 
-- **«Тоглосон тойрог»**: a row for each round — its strokes, how it stands
+- **«Тоглосон раунд»**: a row for each round — its strokes, how it stands
   against par, how far it has got. A row opens that round's card.
 - **«Онооны тархалт»**: how many holes were an eagle or better, a birdie,
   a par, a bogey, a double bogey or worse, each with a bar.
@@ -2469,7 +2527,10 @@ The page, from the top:
 - Nothing played yet: «Оноо ороогүй байна.» On a course with no par for
   each hole the tab says why so little is counted.
 
-**Sharing** hands the phone's own share sheet a few lines: whose card it is
+**Sharing**, on a phone, opens the panel with the card **as a picture**
+(«A card of a tournament as a picture (07)» below); where there is no
+picture to make, and in a browser, it hands the phone's own share sheet a
+few lines at once: whose card it is
 and in which tournament; the place on the board and the total, with the
 strokes of the finished rounds; the tournament's hashtags; and the link that
 opens the card for anyone, on V1's site (`#/spcard/{id}/{player}`). The
@@ -2518,9 +2579,10 @@ Where it parts from V1's card, on purpose:
   left on its record.
 - **A round asked for that the tournament does not have** is not asked for:
   the card opens on its own round.
-- **Sharing is words and a link.** V1 draws a picture of the result and
-  shares that, and tells of a failure where the card has no line on the
-  board; here such a card still shares its name, the hashtags and the link.
+- **Sharing has words and a link beside the picture.** V1 draws a picture
+  of the result and shares that, and tells of a failure where the card has
+  no line on the board; here such a card shares its name, the hashtags and
+  the link.
   The line shared is the board as it is read by itself — gross, or in
   points, said as points — whatever reading the card was opened in, and one
   who is out shares their status with no place. A Four-Ball player shares
@@ -2543,8 +2605,8 @@ status where the holes would be; on a card the holes are the shown round's
 own. Who may go on to enter a card's strokes, the round a card opens on,
 and the net while a round is being played — the board's own — are V1's too.
 
-Not in it: the picture V1 shares; the hole's map. (The sheet to print is
-the app's own since 2026-12-14.)
+Not in it: the hole's map. (The sheet to print is the app's own since
+2026-12-14, and the picture since 2026-12-18.)
 
 Score entry (10) opens the same page over the tabs
 (`/tournament-card/[id]`) — as the «SCORECARD» of a card entered on its
@@ -2563,7 +2625,7 @@ and 320 points wide in Mongolian and at 390 and 320 in English, as the
 member whose card it is, a member who is not in the field and an admin. With
 them: a card opened from the board, read gross and net, and from a flight's
 page, and the way back; a round chosen, and one chosen from «Тоглосон
-тойрог»; every round counted together; a pair's card opened from its
+раунд»; every round counted together; a pair's card opened from its
 player's and from the board, and a member's from the pair's; a card opened
 by each hand-written key, pressed and by its address; a stroke coming in on
 the card and on its statistics, with the round the member chose kept; what
@@ -2945,10 +3007,11 @@ pulling.
 Where it parts from V1's picture (`src/results-image.js`, the feed card),
 on purpose:
 
-- **One picture, of one shape.** V1 draws a story (9:16) and a carousel as
-  well, and sets them over the tournament's cover photo; they are on V1's
-  page behind «Вебээр нээх» («Story, carousel зураг»). A player's own
-  card, which V1 has beside a player's line, is not drawn here either.
+- **One picture, in two shapes** (since 2026-12-18: «A picture as a story
+  (08, 12, 07)» below). V1 draws its story anew and a carousel as well,
+  and sets them over the tournament's cover photo; the carousel is on V1's
+  page behind «Вебээр нээх» («Story, carousel зураг»). A player's own card
+  is drawn since 2026-12-18 («A card of a tournament as a picture (07)»).
 - **This app's colours and letters**; V1's picture has its own.
 - **The picture goes by itself**, with no caption: the QR code on it leads
   to the results. V1 hands its picture over with a caption.
@@ -4504,7 +4567,7 @@ From the top:
   every card is in. Pressing it opens the holes larger, to step to any.
 - **«✓ Хадгалагдсан»**, or that the strokes are on their way; and beside
   it who marks («Маркер: флайтын гишүүд», «Маркер: тоглогч өөрөө») — or,
-  once every card is in, **«Тойргийн дүн»**, which brings up the round's
+  once every card is in, **«Раундын дүн»**, which brings up the round's
   summary: each card's score, how it stands to par and its place, and the
   way to the board. It writes nothing.
 - **The bottom bar**: «SCORECARD» and «Дараагийн нүх»; on the last hole of
@@ -4563,7 +4626,7 @@ Where it parts from V1's pages:
   board, and no line. The whole board comes up as V1's sheet does, but a
   hundred lines of a table at a time, and it does not move to the flight's
   own lines by itself.
-- **«Тойргийн дүн» stands where V1 has «✓ Дуусгах»**. Both only bring up
+- **«Раундын дүн» stands where V1 has «✓ Дуусгах»**. Both only bring up
   the round's summary; here one who left the tournament is marked in it.
 - **Before a match's first hole** its second line says only what it is
   played off; V1 writes «THRU 0».
@@ -4997,6 +5060,28 @@ thumb at 320 points, and with the phone's type set larger; the rest, as
 it feels under a finger; a step made with no signal and sent when it is
 back; the two sheets over the screen and the phone's back gesture on each.
 
+## The game's page without «ТА», the map from the game's tee (04, 09)
+
+Since 2026-12-20 (steps 63 and 65 of the owner's feedback of that day).
+
+- **«ТА» is gone from a game's page** ("game dotor TA geh hereggui"): the
+  member's own row, in a flight and on the waiting list, is told by its
+  navy initials (and in a flight by the bolder name) alone. A screen
+  reader still hears «…, Та» after the name. The flight's «ТАНЫХ» stays,
+  and so does «ТА» on the tournaments' pages: only a game was named.
+- **The map measures from the game's tee** ("tee ground songoson ni map
+  deer sync hiigdeegvi"): «2D» and «3D» on a game's score entry add
+  `&tee=<colour>` to the map's address — the tee the game was set up on
+  (`game.course.tee`), as the map names its tees: black, blue, white,
+  yellow, red (a women's rating of a colour and the men's Red stand on the
+  same box; the list's Gold is the map's yellow, the owner's word of
+  2026-12-20). A tee with no colour, or none: no `&tee`. `packages/core`
+  `courseMapTee`, `withMapTee` (V1's frame does not ask for it). The map
+  reads it from v33 (golfup-course-map PR #24: this visit only, the
+  member's saved choice kept); until the owner publishes that version,
+  the live map ignores it. A tournament's and a match's map have no tee
+  of the game's to say.
+
 ## The hole's map in a frame (09, 10, 11)
 
 «2D» and «3D» under a hole's name — on a game's score entry, a
@@ -5391,8 +5476,9 @@ Where it parts from V1's picture, on purpose:
   row is taller for it; V1 writes them on one line, with a plus between.
 - **Lines and matches the picture has no room for are counted**; V1 stops
   without a word.
-- **One picture, of one shape.** V1 offers a story (9:16) and the result as
-  text for a chat as well. Neither is in the app.
+- **One picture.** V1 offers the result as text for a chat as well; that
+  is not in the app. The picture is shared as a story too, since
+  2026-12-18 («A picture as a story (08, 12, 07)»).
 - **With nothing scored**, V1 says that sharing failed; here the link is
   shared.
 
@@ -5487,6 +5573,150 @@ iPhone and on Android; the line of the nines, whose width was worked out
 from the font's file and held against a browser's drawing, not a phone's;
 and the panel opening from the Scorecard reached from score entry, over
 the whole phone.
+
+## A card of a tournament as a picture (07)
+
+«Миний үр дүн» on a card of a tournament — «Хуваалцах» on anybody else's —
+opens, on a phone, the panel the results have since 2026-12-18 («The
+results as a picture (08)» above: its buttons, its sizes, a picture that
+could not be made, what a screen reader is given). V1 has such a picture
+(`src/results-image.js`: `drawPersonal`).
+
+| | |
+|---|---|
+| `src/play/card-picture-model.ts` | What stands on a card's picture, worked out from the tournament alone, with tests (`test/card-picture-model.test.ts`). |
+| `src/play/results-picture-model.ts` | The measures and the shape of a card's body, and how tall it is. |
+| `src/play/results-picture.tsx` | The card's body: the panel, the tiles, the round hole by hole. |
+| `src/play/player-card-screen.tsx` | Holds the panel (`src/play/use-picture.tsx`) in its one overlay, beside the print's. |
+
+The picture is the results' own — the same head, the same sponsors (four
+at most), the same foot, whose QR code is the card's page on V1's site
+(`#/spcard/{id}/{player}`; a pair's, which V1 has none of, the
+tournament's) — with the card between them:
+
+- **Whose card it is**, in the panel a board's leader is named in: the
+  place, the division and how many the board holds («БАЙР T6 · ЭРЭГТЭЙ · 9
+  ТОГЛОГЧ»; «CUT» for one who missed the cut; nothing for one who withdrew
+  or was disqualified, whose status stands where the total would); the
+  name; a team's members or a player's «HCP»; the rounds once the field is
+  into a second («R1 −2 · R2 −4 · R3 −1»); and at the end the total over
+  the strokes of the rounds finished — or how far round the card is while
+  its round is played («12 нүх»), or «оноо» in Stableford. The card that
+  stands first has the cup beside its place, and once the tournament is
+  over the panel's frame in the accent.
+- **How its holes read**, every round together, a tile each: an eagle where
+  there is one, birdies, pars, bogeys and anything worse, each tile with
+  the mark a card draws round such a hole. None on a course whose pars the
+  app does not hold.
+- **The round the card is open on**, hole by hole in two nines: the holes'
+  numbers, their pars (only where the picture has no sponsors' strip: it
+  has not the room for both), the strokes, each with its mark, and each
+  nine's sum; beside the round's name what it came to, where the
+  tournament has more rounds than one.
+- **A line of what stood out**, again only without the sponsors' strip:
+  the best of the card's finished rounds once there are two, and how much
+  of the field with a place stands below the card («оролцогчдын 85%-иас
+  дээр»; never said of the one who leads alone, and at most 99).
+
+The place, the total and the rounds are the board's own line, read gross —
+or in points — with nobody looking, whatever reading the card was opened
+in: the picture says what the results say, and what the words the same
+button shares say.
+
+**No picture, and the words at once** — as before the step — for a card
+with no hole in, a tournament with no results to show yet, and a Four-Ball
+pair's player, who has no line of their own (their pair's card has a
+picture). In a browser, always the words.
+
+Where it parts from V1's picture, on purpose: the round drawn is the one
+the card is open on, with the holes' numbers and pars (V1: the latest, the
+strokes alone); the holes are counted in five tiles that are the marks'
+legend too (V1: a tile for the birdies, and badges); the share of the field
+is not said of the one who leads alone (V1 says 100%); no picture is made
+of a card with nothing on it (V1 draws one) nor of a pair's player (V1
+fails and says so); nobody's photograph. A story of 1080 by 1920 is the
+same picture since 2026-12-18 («A picture as a story (08, 12, 07)»).
+
+A line of nine rounds is wider than the panel and is cut short, as on the
+results' own picture; so is a name of great length («Christopher
+Montgomery-Hamilto…», 42 letters), in the smaller letters a long name has
+there.
+
+**What it was tried on** — stand-in tournaments only, in a browser at
+three pixels to the point, both languages. The model: 23 tests, and 51
+faults planted in it one at a time (48 fail a test; 3 change nothing the
+picture can show). The screen: «Миний үр дүн» or «Хуваалцах» pressed on
+175 cards a language (118 with a picture, 45 with the words at once, 12
+keys that open no card), the panel and the picture held to the model —
+the words in order and each in its colour, the frame, the marks' rings
+and squares, the cup, the body's height to the unit, nothing outside or
+astray, nothing cut but a line of nine rounds and a name of 42 letters —
+5,258 checks, all met; a browser's own build shares the words. 21 faults
+planted in the views and the screen, every one caught. The commit before
+beside this one: 256 screens of the browser's builds and 46 results
+pictures at full size the same; a game's picture's own run 22,016 checks
+on the new builds, all met.
+
+**Not tried on a phone.**
+
+## A picture as a story (08, 12, 07)
+
+Since 2026-12-18 the share panel of the results (08), of a game's Scorecard
+(12) and of a card of a tournament (07) has two chips over the picture:
+**«Пост 4:5»**, the picture as it was, 1080 by 1350 pixels, and **"Story
+9:16"** (V1's own words for the two), the same picture 1080 by 1920 — a
+phone's whole screen, as a story is shown. The chip chosen is what the panel
+shows and what «Зураг хуваалцах» shares.
+
+- **The story is the picture, unchanged**, line for line, with a band of
+  its own navy over it and under it, 285 pixels each. A story's app lays
+  its buttons over the top and the foot of a story — V1 keeps 250 pixels
+  clear at each end — so the picture stands clear of them, and with those
+  bands kept clear a story has, near enough, the picture's own height to
+  show: drawn anew it would hold no more.
+- **The shape chosen last is kept** for the next panel while the app runs,
+  on all three screens; a new start of the app begins with «Пост 4:5».
+- **While the picture is being made** neither chip answers; choosing a
+  shape after a picture could not be made takes the words that said so
+  away.
+- **The panel** keeps the room the chips take: the picture, either shape,
+  stands whole under them and over the buttons, nothing scrolls.
+- **A browser** makes no picture, as before: the words and the link at
+  once.
+
+| | |
+|---|---|
+| `src/play/results-picture-model.ts` | `PictureShape`, `STORY` (1080 by 1920, 640 units tall, a band of 95), `STORY_COVERED` (250), `shapeTall`, and `previewFit` for either shape, with tests. |
+| `src/play/results-picture.tsx` | `PictureFrame`: the picture alone, or in the story's frame; the phone makes its image of that view. |
+| `src/play/use-picture.tsx` | The two chips, the shape kept while the app runs. |
+| `src/i18n/index.ts` | `tnPicFeed`, `tnPicStory`. |
+
+Not as V1:
+
+- **V1 draws its story anew**, in larger letters and with fewer lines (six
+  on a board), and sets it over the tournament's cover photo where the
+  admin has given one. Here a story is the picture, every line of it.
+- **V1 asks for the shape among more** (the carousel, «Миний үр дүн», a
+  cover photo or navy); here the two shapes alone.
+
+What it was tried on (a browser, stand-in data, the phone's own run file
+over a stand-in of the two packages): eleven pictures on the three screens
+in both languages — the two chips and the one chosen, the story's view 360
+by 640 points at three pixels to the point (1080 by 1920), the picture in
+it 95 points down, its two bands nothing but navy, the picture taken out of
+the story the feed's pixel for pixel, in the story the same but for a round
+edge's anti-aliasing, which a browser draws a level or more apart inside
+another view; the image asked for of the story and of the feed; twelve
+screen sizes; the shape kept and a fresh start; the chips while a picture is
+made and after it failed: 1,578 checks, none failed. Of seventeen faults
+planted in the page, sixteen were caught; the seventeenth (the panel's own
+guard against a shape chosen while a picture is made) changes nothing while
+the chips cannot be pressed then. The results' pictures of the step before,
+46 of them, are the same to the dot, and the runs of the three pictures'
+own steps pass on the new build, the chips set aside.
+
+Not tried on a phone: the image made by the phone of the story's view, and
+the story handed to Instagram, Facebook or Messenger.
 
 ## The club hub (13)
 
@@ -9300,8 +9530,8 @@ From the top:
   played, else «5 дууссан»; **«ОРОЛЦОГЧ 9»**, each person once however
   many tournaments they were in; **«ТОЙРОГ 16»**, the rounds finished on
   a board, and under it «5 матч», the matches decided.
-- **«Шилдэг тойрог»**: the season's lowest round — «66», and beside it
-  «(−6) · Ганболд / Тэмүүлэн · R1 · Scramble Day», with «өөр 2 тойрог
+- **«Шилдэг раунд»**: the season's lowest round — «66», and beside it
+  «(−6) · Ганболд / Тэмүүлэн · R1 · Scramble Day», with «өөр 2 раунд
   тэнцсэн» where other rounds are level on it. A press opens that
   tournament's results.
 - **The formats** the season has, each with its count: «STROKE PLAY · 3»,
@@ -9379,7 +9609,7 @@ The pages' own (`src/ranking/season-model.ts`):
   list**, with the member's own name marked on it.
 - **The lowest round stands once**, as a row that opens that tournament's
   results; V1 has it in a tile and again as a line under the tiles. How
-  many other rounds are level on it is said in words — «өөр 2 тойрог
+  many other rounds are level on it is said in words — «өөр 2 раунд
   тэнцсэн» — where V1's tile writes «(+2)» after the name.
 - **A course's eagles and birdies stand in a table of two nines over
   their pars**, each nine with its total, as a card has them, in place of
@@ -9517,7 +9747,7 @@ tournament's page opened here.
 
 ## The member's own page (19)
 
-«Профайл ба гандикап» — the member's own page, at `/account/profile`, under
+«Профайл ба хандикап» — the member's own page, at `/account/profile`, under
 the Account tab with the bottom bar. Account's row of the same name opens
 it. Until this step the row opened V1's profile over the app.
 
@@ -10432,7 +10662,9 @@ new password, and a GHIN® number looked up.
 tabs: the navy band with the app's name and «Тавтай морил!», three numbered
 lines that say what the app is for — finding a game and joining it, making
 one, ordering food — and «Эхлэх» at the foot. It is at `/welcome`, with no
-bottom bar and no way back but out of the app.
+bottom bar and no way back but out of the app. Since step 68 it is the
+first of three steps, and «Цааш» stands at its foot (see «The first-run
+setup, a member's country, the phone's country code (step 68)»).
 
 It reads nothing of the club's and writes nothing to it. The one thing it
 keeps is a mark in the phone's own store (`ubgolf_welcomed`) that says the
@@ -10621,6 +10853,42 @@ them, are pixel for pixel what the build before draws.
 
 Not tried on a phone.
 
+## The first-run setup, a member's country, the phone's country code (step 68)
+
+The owner's ask of 2026-12-20: a setup the first time an account is
+opened, and the app ready for players from other countries (a country and
+a phone's country code to pick).
+
+- **The setup** (`/welcome`, `src/welcome/welcome-screen.tsx`,
+  `setup-model.ts`): the welcome (21b) is now the first of three steps,
+  «1/3» in the band. Step 2 picks the language, taken up at once (the
+  phone's own, as Account keeps it). Step 3 picks the member's country,
+  Mongolia to begin with; «Эхлэх» writes it to `users/{id}/country`
+  (REAL, the same write as «Хадгалах» of the settings form), and opens the
+  app. «Буцах» on steps 2 and 3; «Алгасах» on steps 2 and 3 opens the app
+  and writes nothing. A write refused, or with no answer in 15 seconds, is
+  said under the field and the button becomes «Үргэлжлүүлэх»: the member
+  goes on, the country can be set in «Тохиргоо». A new language draws the
+  whole app again (the root's key), so the step and the country picked are
+  kept outside the screen while the app runs. A phone that has shown the
+  welcome before does not show the setup.
+- **The country** (`packages/core/src/countries.js`): 44 countries chosen
+  by the builder (Mongolia, its neighbours, where golfers come from, the
+  big golfing countries), each with its code (ISO 3166-1), calling code and
+  name in both languages. The picker (`src/ui/country-sheet.tsx`) puts
+  Mongolia first and the rest by name, with a search by name in either
+  language, code or calling code. `users/{id}/country` is V2's own place:
+  `member-settings.js` reads it soundly (a code of the list, or none) and
+  writes it when changed; V1's form neither shows nor sets it.
+- **«Тохиргоо»**: «Улс» under the gender, the same picker without calling
+  codes.
+- **The sign-in**: the phone number has its country code before it,
+  «🇲🇳 +976» unless the member picks another. The SMS (verify.mn) works
+  with Mongolian numbers alone, so another country's number signs in with
+  the password: the page says so, and offers no SMS. The number is sent as
+  `+<code><figures>` (a leading 0 dropped), which the server reads as the
+  same phone it keeps however it is written (`toE164`).
+
 ## Account (22)
 
 The «Account» tab. Like the hub, the screen is the app's own. Its first
@@ -10641,7 +10909,7 @@ and the form for their own details; the admin console alone is V1's still
   Account tab of the bottom bar: the invitations and rows not read yet, none
   for a game that has started, so it drops by itself when a game begins.
   Past 99 it reads «99+».
-- **«Профайл ба гандикап»** opens the member's own page (19) over this
+- **«Профайл ба хандикап»** opens the member's own page (19) over this
   screen — see «The member's own page». Its second line says what the
   member will find there: «Course Handicap™ · сүүлийн 20 оноо · статистик»
   for a member who is shown GHIN®, «Статистик» for anyone else — the page
@@ -10669,6 +10937,30 @@ Where it parts from the design (22):
   design draws the GHIN® member's.
 - **The version** reads 0.1.0 until it is raised for a release; the design
   writes 2.0.0.
+
+## «Заавар», how the app is used (22)
+
+The owner's ask of 2026-12-20 ("how it works zaavar app deerh"): a row
+«Заавар» under «Тохиргоо» on the Account screen opens `/account/guide`.
+Nine topics, each a tile with its name and one line on what it is for:
+«Слот захиалах», «Тоглолт үүсгэх», «Тоглолтод нэгдэх», «Оноо оруулах»,
+«Тэмцээн», «Хоол захиалах», «Дасгалжуулагч», «Гандикап ба GHIN®»,
+«Мэдэгдэл». Pressed, a tile shows its steps, numbered, and «Нээх» where
+the app does it in one place (Home, «Тоглох», the wizard, the menu,
+coaching, «Тохиргоо», «Мэдэгдэл»); «Оноо оруулах» has none, since it
+needs a game of the member's own. One topic is open at a time; a second
+press closes it. `?topic=<id>` opens the page on a topic (for the
+first-run setup to point at); an id that is not a topic opens it all
+closed. Nothing is read or written.
+
+- **The words** are in `src/guide/guide-content.ts`, Mongolian and
+  English side by side. A step names a button or a row by the words on
+  the screen, in «»; `test/guide.test.ts` holds every quoted word to the
+  i18n key that puts it there, in the same language (the bottom bar's
+  «+» and the map's «2D», «3D» are the only words that are not keys), and
+  every «Нээх» to a screen that exists.
+- **Not V1's**: V1 has no guide; its three-card onboarding is the
+  welcome's (21b).
 
 ## The bottom bar
 

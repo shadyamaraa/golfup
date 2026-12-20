@@ -1,5 +1,113 @@
 # CHANGELOG_AI.md
 
+## 2026-12-20 (V2 app: «слот», «раунд», «хандикап» in Mongolian)
+
+- **What**: the owner asked (2026-12-20) that slot, round and handicap be
+  written as golfers say them, not translated: «слот» where the app said
+  «цаг» for a club tee-time slot (Home's «Слот захиалах», the wizard's
+  picker and its messages), «раунд» where it said «тойрог» for a round
+  («2-р раунд», «Шилдэг раунд», «Раундын дүн»), «хандикап» for
+  «гандикап». «Тойрог» for a member's circles, «цаг» for a clock time
+  and the coach's lesson times are unchanged. English is unchanged.
+- **Files**: `apps/mobile/src/i18n/index.ts` (28 Mongolian values),
+  `apps/mobile/src/guide/guide-content.ts`, the tests that read those
+  words, `apps/mobile/README.md` (quoted words).
+- **Checks**: app tests, tsc, lint, Android export.
+
+## 2026-12-20 (V2 app: the first-run setup, a member's country, the phone's country code — step 68)
+
+- **What**: the welcome (21b) is the first of three steps (language,
+  country; «Алгасах» on both); the country is written to
+  `users/{id}/country` on «Эхлэх». «Улс» in «Тохиргоо». The sign-in has a
+  country code before the number; another country's number signs in with
+  the password, sent as `+<code><figures>`.
+- **Files**: `packages/core/src/countries.js` (new),
+  `packages/core/src/member-settings.js` (`country`, rule 5),
+  `scripts/test-member-settings.mjs`; `apps/mobile/src/welcome/`
+  (`setup-model.ts` new, `welcome-screen.tsx`, `welcome-model.ts`
+  comment), `src/ui/country-sheet.tsx` (new), `src/app/sign-in.tsx`,
+  `src/settings/settings-model.ts`, `settings-screen.tsx`, i18n, tests
+  `countries.test.ts`, `setup-model.test.ts`, `settings-model.test.ts`;
+  README, TASKS.md.
+
+## 2026-12-20 (V2 app: «Заавар», how the app is used — step 67)
+
+- **What**: a row «Заавар» on the Account screen (22) opens a guide of
+  nine topics (booking, making and joining a game, scores, tournaments,
+  food, coaching, handicap, notices): steps in order and «Нээх» to the
+  screen that does it. `?topic=<id>` opens one topic.
+- **Files**: `apps/mobile/src/guide/guide-content.ts`,
+  `apps/mobile/src/app/(tabs)/account/guide.tsx`, the Account screen and
+  its stack's comment, i18n (`guide`, `guideDesc`, `guideLead`,
+  `guideOpen`), `apps/mobile/test/guide.test.ts`; README, TASKS.md.
+
+## 2026-12-20 (V2 app: no «ТА» on a game's page; the map from the game's tee)
+
+- **What**: a game's page (04) no longer tags the member's own row «ТА»
+  (the navy initials say it). The hole's map on a game's score entry (09)
+  is asked for the tee the game was set up on (`&tee=<colour>`), which
+  the course map reads from v33 (golfup-course-map PR #24). The course
+  list's Gold is asked as `yellow`, the map's name of that box (the
+  owner's word of 2026-12-20).
+- **Files**: `apps/mobile/src/app/(tabs)/play/[id].tsx`,
+  `apps/mobile/src/score/score-model.ts`, `packages/core/src/course-map.js`
+  (`courseMapTee`, `withMapTee`; V1 does not call them), tests
+  `apps/mobile/test/map-tee.test.ts`, `score-model.test.ts`; README, TASKS.md.
+
+## 2026-12-20 (V2 app: the home's order, a tee time from the home)
+
+- **What**: the home (01) leads with the banners, then the member's name
+  with the Handicap Index® at its side, then «Миний тоглолтууд» (the next
+  game and three more, each marked «Үүсгэсэн», «Нэгдсэн» or «Хүлээлгэд»),
+  then a new «Цаг захиалах» tile: seven days, 18 or 9 holes, the club's
+  free tee times in a row that slides. A time pressed opens the wizard
+  (05) at its second step with the day, the round and that tee time; a
+  tee time taken meanwhile is said there. Booking is still the wizard's
+  last button.
+- **Files**: `apps/mobile/src/home/home-book.ts` (new, with
+  `test/home-book.test.ts`), `src/home/home-book-view.tsx` (new),
+  `src/app/(tabs)/index.tsx`, `src/app/new-game.tsx`,
+  `src/create/steps.tsx`, `src/i18n/index.ts`; README and TASKS.md.
+- **Checked**: app tests, tsc, lint; a browser run on stand-in data (801
+  checks a language, 0 failed; 12 planted faults caught). Not on a phone.
+
+## 2026-12-18 (V2 app: a picture shared as a story)
+
+- **What**: the share panel of the results (08), of a game's Scorecard (12)
+  and of a card of a tournament (07) has two chips over the picture,
+  «Пост 4:5» and "Story 9:16". A story is the same picture, 1080 by 1920,
+  between two bands of navy that keep it clear of a story's own buttons.
+  The shape chosen last is kept while the app runs.
+- **Files**: `apps/mobile/src/play/results-picture-model.ts` (`STORY`,
+  `PictureShape`, `shapeTall`, `previewFit` for either shape),
+  `results-picture.tsx` (`PictureFrame`), `use-picture.tsx` (the chips),
+  `src/i18n/index.ts` (`tnPicFeed`, `tnPicStory`), tests in
+  `test/results-picture-model.test.ts`; `apps/mobile/README.md` («A picture
+  as a story (08, 12, 07)»), `TASKS.md`.
+- **Checked**: app tests, type check, lint, the Android export; a browser
+  run of the panel on the three screens in both languages over stand-in
+  data and the phone's own run file; planted faults; the screens of the
+  step before compared. Not tried on a phone.
+
+## 2026-12-18 (V2 app: a player's tournament card as a picture)
+
+- **`apps/mobile`: «Миний үр дүн» (or «Хуваалцах») on a card of a
+  tournament shares the card as a picture** — the next of the results'
+  pictures named to the owner on 2026-12-17. On a phone the button opens
+  the panel the results have: the results' own picture (head, sponsors,
+  foot with the card's QR code) with the card in its body — the place,
+  the name, the rounds and the total in a leader's panel; how the holes
+  read against par in five tiles; the round the card is open on, hole by
+  hole; and, where the sponsors leave the room, the pars and a line with
+  the best round and how much of the field stands below. Until now the
+  button shared words and the card's link, which «Холбоос хуваалцах»
+  still does, and the button does at once where there is no picture to
+  make (no hole in, no results yet, a Four-Ball pair's player) and in a
+  browser.
+- **New**: `src/play/card-picture-model.ts` with 23 tests; the picture's
+  measures and views gained a body of kind `card`; one new word in both
+  languages (`tnPicBeat`). Nothing new is read, nothing is written; no
+  file of V1, the console, `packages/core` or the rules changes.
 ## 2026-12-19 (V2 app: smooth motion, step 1)
 
 - **`apps/mobile`: the app moves like the phone's own apps** — the

@@ -1,16 +1,21 @@
-// 01 · Нүүр — the member's home. Blocks, in order (screen decisions):
-// navy greeting, with the weather now at its side; the club's news in a
-// banner from side to side (V1's home carousel) and the sponsor's strip under
-// it (V1's banner) — the owner's word of 2026-12-17; three ways out — to
-// making a game, the menu, the coaches; the main card (next game, or «Оноо
-// руу» while it is being played); invitations waiting for an answer; the
-// tournaments being played, near or just over (the design's «ШУУД» block,
-// V1's strip); the next games; the member's last played game; the Handicap
-// Index® with the scores it is worked out from — GHIN®'s, for a member who
-// has a GHIN® number: the app works out no handicap of its own. The
-// weather, the ways out and the last game are the owner's choice of
-// 2026-12-17 (home/home-extras.tsx). Moved off the home to other tabs:
-// notifications (Account), eagles and birdies and the ranking (Club).
+// 01 · Нүүр — the member's home. Blocks, in order — the owner's word of
+// 2026-12-20 (step 62): 1 the banners, the club's news from side to side
+// (V1's home carousel) and the sponsor's strip under it (V1's banner); 2 the
+// member, on navy: the day with the weather at its side, the greeting with
+// their name, and the Handicap Index® GHIN® gives, for a member who has a
+// GHIN® number (the app works out no handicap of its own); the block opens
+// their profile (19); 3 «Миний тоглолтууд»: the next game (or «Оноо руу»
+// while it is being played) and the next few, each with the member's part in
+// it — made it, plays in it, waits for a place; then the invitations waiting
+// for an answer; 4 «Цаг захиалах»: the club's free tee times of a day of the
+// coming week, a time pressed opens the wizard with it filled in
+// (home/home-book-view.tsx); then three ways out — to making a game, the
+// menu, the coaches; the tournaments being played, near or just over (the
+// design's «ШУУД» block, V1's strip); the member's last played game; the
+// Handicap Index® with the scores it is worked out from. The weather, the
+// ways out and the last game are the owner's choice of 2026-12-17
+// (home/home-extras.tsx). Moved off the home to other tabs: notifications
+// (Account), eagles and birdies and the ranking (Club).
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
@@ -30,13 +35,15 @@ import { DATE_LINE, homeWeather, rowReach, weatherPlace } from '../../home/home-
 import { lastRound } from '../../home/last-round';
 import { homeTournaments } from '../../home/home-tournaments';
 import { HomeTournaments } from '../../home/home-tournaments-view';
-import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, scoreTarget, seesHandicapIndex, upcoming } from '../../home/home-model';
+import { dayLabel, greetingKey, localDay, handicapBlock, mainCard, scoreTarget, seesHandicapIndex } from '../../home/home-model';
+import { moreGames, myGameRows, roleIn } from '../../home/home-book';
+import { HomeBook } from '../../home/home-book-view';
 import { getLang, t } from '../../i18n';
 import { MARK } from '../../i18n/marks';
 import type { InviteCard } from '../../notices/notices-model';
 import { useNotices } from '../../notices/use-notices';
 import { color, font, touch } from '../../theme/tokens';
-import { Button, T, Tile } from '../../ui/kit';
+import { Button, T, Tag, Tile } from '../../ui/kit';
 import { CloseIcon, PeopleIcon } from '../../ui/icons';
 import { tournamentId, type TournamentRow } from '../../play/tournaments-model';
 import { UNDER_BAR } from '../../ui/tab-bar-model';
@@ -92,7 +99,8 @@ export default function Home() {
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(id); }, []);
 
   const card = useMemo(() => mainCard(games, id, now), [games, id, now]);
-  const next = useMemo(() => upcoming(games, id, now).slice(0, 2), [games, id, now]);
+  const next = useMemo(() => myGameRows(games, id, now), [games, id, now]);
+  const more = useMemo(() => moreGames(games, id, now), [games, id, now]);
   const lang = getLang();
   const last = useMemo(() => lastRound(games, id, { now, t, lang }), [games, id, now, lang]);
   // The weather now, at the course of the member's next game — at the club's
@@ -144,48 +152,76 @@ export default function Home() {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: color.ground }} contentContainerStyle={{ gap: 8, paddingBottom: 24 + UNDER_BAR }}>
-      {/* The greeting and the news are one block: no gap of the page's ground between them. */}
+    <ScrollView style={{ flex: 1, backgroundColor: color.ground }} contentContainerStyle={{ gap: 12, paddingBottom: 24 + UNDER_BAR }}>
+      {/* 1 · The banners lead (the owner's word of 2026-12-20): the club's news from side to side, under the
+          phone's status bar, and the sponsor's strip under it. */}
       <View>
-        <View style={[s.header, { paddingTop: top + 16 }]}>
+        <View style={{ height: top, backgroundColor: color.navy }} />
+        <NewsBanner rows={banner} width={width} live={focused} />
+        {strip && <SponsorStrip strip={strip} width={width} />}
+
+        {/* 2 · The member: the day and the weather, the greeting with their name, and the Handicap Index® GHIN® gives.
+            It stands right under the banners: no gap of the page's ground between them. */}
+        <View style={s.header}>
           <View style={[s.dateRow, { marginVertical: -rowReach(fontScale) }]}>
             <Text style={[s.date, s.dateWords]} numberOfLines={1} adjustsFontSizeToFit>{dayLabel(localDay(new Date(now)), new Date(now), words, lang)}</Text>
             {weather && <WeatherChip w={weather} open={weatherOpen} onPress={() => setWeatherOpen(o => !o)} />}
           </View>
-          <Text style={s.hello} accessibilityRole="header">{`${t(greetingKey(new Date(now)))}, ${firstName}`}</Text>
+          {/* The name and the Handicap Index® open the member's profile (19), where both come from. */}
+          <Pressable
+            accessibilityRole="link" accessibilityLabel={[`${t(greetingKey(new Date(now)))}, ${firstName}`, seesHi && hcp ? `${MARK.handicapIndex} ${hcp.index}` : null].filter(Boolean).join(', ')}
+            onPress={() => router.push('/account/profile', { withAnchor: true })} style={({ pressed }) => [s.meRow, pressed && { opacity: 0.7 }]}
+          >
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={s.helloWord} numberOfLines={1}>{t(greetingKey(new Date(now)))}</Text>
+              <Text style={s.hello} accessibilityRole="header" numberOfLines={2}>{firstName}</Text>
+            </View>
+            {seesHi && hcp && (
+              <View style={s.hiBox}>
+                <Text style={s.hiMark} numberOfLines={1}>{MARK.handicapIndex}</Text>
+                <Text style={s.hiValue}>{hcp.index}</Text>
+              </View>
+            )}
+          </Pressable>
           {weather && weatherOpen && <WeatherFold w={weather} />}
         </View>
-        <NewsBanner rows={banner} width={width} live={focused} />
       </View>
-      {strip && <SponsorStrip strip={strip} width={width} />}
 
-      {/* The coaches' page lives in the «Бусад» tab: it opens there, over the hub, so «back» leads to the hub. */}
-      <QuickLinks
-        onCreate={() => router.push('/new-game')}
-        onMenu={() => router.push('/menu')}
-        onCoach={() => router.push('/club/coaching', { withAnchor: true })}
-      />
-
-      {card ? (
-        <Tile title={card.live ? t('liveNow') : t('nextGame')}>
-          <View style={s.row}>
-            <Text style={s.time}>{card.game.time}</Text>
-            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-              <T kind="strong" numberOfLines={1}>{card.game.location || '—'}</T>
-              <T kind="muted">{dayLabel(card.game.date!, new Date(now), words, lang)}</T>
+      {/* 3 · The member's games: the ones they play in and the ones they made, the next one first. */}
+      <Tile title={card?.live ? t('liveNow') : t('myGames')} aside={<Button kind="link" label={t('viewAllShort')} onPress={() => router.navigate('/play')} />}>
+        {card ? (
+          <>
+            <View style={s.row}>
+              <Text style={s.time}>{card.game.time}</Text>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <T kind="strong" numberOfLines={1}>{card.game.location || '—'}</T>
+                <T kind="muted">{dayLabel(card.game.date!, new Date(now), words, lang)}</T>
+              </View>
+              <Tag label={t(ROLE_WORD[roleIn(card.game, id)])} tone={roleIn(card.game, id) === 'created' ? 'navy' : 'plain'} />
             </View>
-          </View>
-          <View style={[s.row, { justifyContent: 'space-between' }]}>
-            <View style={[s.row, { gap: 6 }]}>
-              <PeopleIcon color={color.muted} />
-              <T kind="muted">{`${card.players}/${card.slots} ${t('players')}`}</T>
+            <View style={[s.row, { justifyContent: 'space-between' }]}>
+              <View style={[s.row, { gap: 6 }]}>
+                <PeopleIcon color={color.muted} />
+                <T kind="muted">{`${card.players}/${card.slots} ${t('players')}`}</T>
+              </View>
+              <Button label={card.live ? t('toScore') : t('toGame')} onPress={openCard} />
             </View>
-            <Button label={card.live ? t('toScore') : t('toGame')} onPress={openCard} />
-          </View>
-        </Tile>
-      ) : (
-        <Tile title={t('nextGame')}><T kind="muted">{t('noGames')}</T></Tile>
-      )}
+            {next.map(({ game: g, role }) => (
+              <Pressable key={g.id} accessibilityRole="link" onPress={() => openGame(g.id)} style={[s.row, s.listRow]}>
+                <Text style={s.rowTime}>{g.time}</Text>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <T style={{ fontFamily: font.textSemi, fontSize: 14 }} numberOfLines={1}>{g.location || '—'}</T>
+                  <T kind="small">{dayLabel(g.date!, new Date(now), words, lang)}</T>
+                </View>
+                <Tag label={t(ROLE_WORD[role])} tone={role === 'created' ? 'navy' : 'plain'} />
+              </Pressable>
+            ))}
+            {more > 0 && <T kind="small">{t('moreGamesN', { n: more })}</T>}
+          </>
+        ) : (
+          <T kind="muted">{t('noGamesBook')}</T>
+        )}
+      </Tile>
 
       {invites.map(card => (
         <Tile key={card.gameId} tone="ask">
@@ -205,21 +241,17 @@ export default function Home() {
         </Tile>
       ))}
 
-      <HomeTournaments rows={featured} onOpen={openTournament} />
+      {/* 4 · A tee time straight from the home: a time pressed opens the wizard with it filled in. */}
+      <HomeBook now={now} live={focused} onPick={(params) => router.push({ pathname: '/new-game', params })} />
 
-      {next.length > 0 && (
-        <Tile title={t('upcoming')} aside={<Button kind="link" label={t('viewAllShort')} onPress={() => router.navigate('/play')} />}>
-          {next.map(g => (
-            <Pressable key={g.id} accessibilityRole="link" onPress={() => openGame(g.id)} style={[s.row, s.listRow]}>
-              <Text style={s.rowTime}>{g.time}</Text>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <T style={{ fontFamily: font.textSemi, fontSize: 14 }} numberOfLines={1}>{g.location || '—'}</T>
-                <T kind="small">{dayLabel(g.date!, new Date(now), words, lang)}</T>
-              </View>
-            </Pressable>
-          ))}
-        </Tile>
-      )}
+      {/* The coaches' page lives in the «Бусад» tab: it opens there, over the hub, so «back» leads to the hub. */}
+      <QuickLinks
+        onCreate={() => router.push('/new-game')}
+        onMenu={() => router.push('/menu')}
+        onCoach={() => router.push('/club/coaching', { withAnchor: true })}
+      />
+
+      <HomeTournaments rows={featured} onOpen={openTournament} />
 
       {/* A played game's card lives in the «Тоглох» tab, over the list, like a game's page. */}
       {last && (
@@ -257,8 +289,10 @@ export default function Home() {
   );
 }
 
+const ROLE_WORD = { created: 'roleCreated', joined: 'roleJoined', waiting: 'roleWaiting' } as const;
+
 const s = StyleSheet.create({
-  header: { backgroundColor: color.navy, paddingHorizontal: 16, paddingBottom: 18, gap: 4 },
+  header: { backgroundColor: color.navy, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 18, gap: 4 },
   // The date's line, with the weather at its end. It is as tall as a finger
   // needs — the weather is pressed — and takes the room of a line of words:
   // what it is taller by reaches into the room over it and under it
@@ -270,7 +304,13 @@ const s = StyleSheet.create({
   dateRow: { minHeight: touch, zIndex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   date: { fontFamily: font.textSemi, fontSize: 13, lineHeight: DATE_LINE, color: color.onNavyMuted },
   dateWords: { flexShrink: 1 },
-  hello: { fontFamily: font.display, fontSize: 22, lineHeight: 26, color: color.white, textTransform: 'uppercase', letterSpacing: 0.4 },
+  hello: { fontFamily: font.display, fontSize: 24, lineHeight: 28, color: color.white, textTransform: 'uppercase', letterSpacing: 0.4 },
+  helloWord: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.onNavyMuted },
+  meRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
+  // The Handicap Index® at the name's side: the mark over the number, as GHIN® writes it.
+  hiBox: { alignItems: 'flex-end', paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: color.onNavyLine },
+  hiMark: { fontFamily: font.textSemi, fontSize: 11, lineHeight: 14, color: color.onNavyMuted },
+  hiValue: { fontFamily: font.display, fontSize: 34, lineHeight: 38, color: color.white, fontVariant: ['tabular-nums'] },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   time: { fontFamily: font.display, fontSize: 42, lineHeight: 44, color: color.ink, paddingRight: 14, borderRightWidth: 1, borderRightColor: color.line, fontVariant: ['tabular-nums'] },
   listRow: { minHeight: 44, borderTopWidth: 1, borderTopColor: color.line, paddingTop: 8 },

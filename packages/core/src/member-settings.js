@@ -28,6 +28,8 @@
 //   4. A name is kept as it is shown: on one line, a run of spaces in it
 //      one space, sixty letters at the most. A username has two letters at
 //      the least (V1: two, of whatever was typed).
+//   5. The member's country (users/{id}/country, a code of countries.js) is
+//      the app's own: V1's form neither shows nor sets it.
 //   5. A username is somebody else's where it reads the same as theirs —
 //      the same words on a line, capitals aside. V1 holds what was typed
 //      against what is kept, space for space. And it is held against the
@@ -71,6 +73,7 @@
 // Pure but for saveSettings, which does its work through the `io` it is
 // handed: nothing here reads a clock or a database by itself, and what it
 // is given is not changed.
+import { isCountry } from './countries.js';
 import { quietly } from './game-join.js';
 import { isGender } from './gender.js';
 import { GHIN_STAGE, ghinVisibleTo } from './ghin.js';
@@ -91,7 +94,7 @@ export const MOST_PASSWORD = 128;
 const GHIN_NUMBER = /^\d{7,8}$/;
 
 /** The places of the public half the form sets, and those of the private half. */
-export const PUBLIC_PLACES = ['username', 'name', 'firstName', 'lastName', 'fullName', 'gender', 'ghinNumber', 'notifyWeb', 'notifySms'];
+export const PUBLIC_PLACES = ['username', 'name', 'firstName', 'lastName', 'fullName', 'gender', 'ghinNumber', 'notifyWeb', 'notifySms', 'country'];
 export const PRIVATE_PLACES = ['bankName', 'bankAccount', 'bankIban', 'mtbogdCode'];
 
 const text = (v) => (typeof v === 'string' ? v : '');
@@ -107,7 +110,8 @@ const figures = (v) => text(v).replace(/\D/g, '');
  *   { …the member as the app reads them (member-session.js: soundMember),
  *     bankName, bankAccount, bankIban,   each '' where there is none to show (member-list.js: soundBank)
  *     notifyWeb,     on unless the record says no
- *     notifySms }    on where the record says yes
+ *     notifySms,     on where the record says yes
+ *     country }      a country of countries.js by its code, '' for none or any other value (V2's own, step 68)
  */
 export function soundSettings(pub, priv, id) {
   if (!isMap(pub)) return null;
@@ -120,6 +124,7 @@ export function soundSettings(pub, priv, id) {
     bankIban: bank.iban,
     notifyWeb: record.notifyWeb !== false,
     notifySms: record.notifySms === true,
+    country: isCountry(record.country) ? record.country : '',
   };
 }
 
@@ -142,6 +147,7 @@ export function settingsForm(settings) {
     ghinNumber: settings.ghinNumber,
     notifyWeb: settings.notifyWeb,
     notifySms: settings.notifySms,
+    country: settings.country ?? '',
   };
 }
 
@@ -168,6 +174,7 @@ export function typedSettings(form, base) {
     ghinNumber: figures(f.ghinNumber),
     notifyWeb: f.notifyWeb === true,
     notifySms: f.notifySms === true,
+    country: isCountry(f.country) ? f.country : '',
   };
 }
 
@@ -220,7 +227,7 @@ export function settingsChanges(base, form) {
   if (now.firstName !== was.firstName) pub.firstName = now.firstName;
   if (now.lastName !== was.lastName) pub.lastName = now.lastName;
   if ('firstName' in pub || 'lastName' in pub) pub.fullName = [now.firstName, now.lastName].filter(Boolean).join(' ');
-  for (const place of ['gender', 'ghinNumber', 'notifyWeb', 'notifySms']) if (now[place] !== was[place]) pub[place] = now[place];
+  for (const place of ['gender', 'ghinNumber', 'notifyWeb', 'notifySms', 'country']) if (now[place] !== was[place]) pub[place] = now[place];
   for (const place of PRIVATE_PLACES) if (now[place] !== was[place]) priv[place] = now[place];
   return { pub, priv, password: now.password };
 }

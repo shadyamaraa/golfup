@@ -246,8 +246,11 @@ test('V1 still has the lines kept here', () => {
 test('soundSettings: a member\'s record, both halves, as their form reads it', () => {
   assert.deepEqual(soundSettings(frozen({ ...PUBLIC }), frozen({ ...PRIVATE }), ME), {
     ...soundMember(mergeMember(PUBLIC, PRIVATE), ME),
-    bankName: 'Хаан банк', bankAccount: '5001234567', bankIban: 'MN120005005001234567', notifyWeb: true, notifySms: false,
+    bankName: 'Хаан банк', bankAccount: '5001234567', bankIban: 'MN120005005001234567', notifyWeb: true, notifySms: false, country: '',
   });
+  // Not V1's, rule 5: the member's country, a code of countries.js as it is kept, and nothing else.
+  assert.equal(soundSettings({ ...PUBLIC, country: 'KR' }, PRIVATE, ME).country, 'KR');
+  for (const v of ['kr', 'XX', 'Korea', ' KR', 7, null, [], {}, true]) assert.equal(soundSettings({ ...PUBLIC, country: v }, PRIVATE, ME).country, '', show(v));
   assert.deepEqual([BASE.id, BASE.phone, BASE.mtbogdCode, BASE.role, BASE.status], [ME, '99119007', 'MB-0042', 'user', 'active']);
   // No record, nothing to set; a record with no private half reads as having none of its places.
   for (const none of [undefined, null, 'x', 7, true, [], [PUBLIC]]) assert.equal(soundSettings(none, PRIVATE, ME), null, show(none));
@@ -278,7 +281,11 @@ test('the two switches: web notices are on unless the record says no; SMS is on 
 
 test('settingsForm: the form opens on a sound record as V1\'s form does', () => {
   const { avatar, ...v1 } = v1Form(mergeMember(PUBLIC, PRIVATE));
-  assert.deepEqual(FORM, v1);
+  // Not V1's, rule 5: the country is the app's own field; V1's form has none.
+  const { country, ...ours } = FORM;
+  assert.deepEqual(ours, v1);
+  assert.equal(country, '');
+  assert.equal(settingsForm(soundSettings({ ...PUBLIC, country: 'JP' }, PRIVATE, ME)).country, 'JP');
   assert.equal(avatar, '⛳');
   // The username's field shows the name the member goes by where they have no username.
   const named = soundSettings({ ...PUBLIC, username: '', name: 'Тэмка' }, PRIVATE, ME);
@@ -295,8 +302,11 @@ test('typedSettings: what was typed, as it would be kept', () => {
   }), BASE);
   assert.deepEqual(typed, {
     username: 'temka', firstName: 'Тэмүү лэн', lastName: 'Бат Эрдэнэ', gender: 'female', password: '  pass word  ',
-    bankName: 'Голомт банк', bankAccount: '5001234567', bankIban: 'mn12 0005', mtbogdCode: 'MB 17', ghinNumber: '1234567', notifyWeb: false, notifySms: true,
+    bankName: 'Голомт банк', bankAccount: '5001234567', bankIban: 'mn12 0005', mtbogdCode: 'MB 17', ghinNumber: '1234567', notifyWeb: false, notifySms: true, country: '',
   });
+  // A country is one of the list's by its code, or none.
+  assert.equal(typedSettings(typing({ country: 'US' }), BASE).country, 'US');
+  for (const v of ['us', 'USA', 'XX', 1, null]) assert.equal(typedSettings(typing({ country: v }), BASE).country, '', show(v));
   // A name is sixty letters at the most, as it is shown; a bank's likewise.
   assert.equal(typedSettings(typing({ firstName: 'Б'.repeat(MOST_NAME + 5), bankName: 'х'.repeat(MOST_BANK + 5) }), BASE).firstName, 'Б'.repeat(MOST_NAME));
   assert.equal(typedSettings(typing({ bankName: 'х'.repeat(MOST_BANK + 5) }), BASE).bankName, 'х'.repeat(MOST_BANK));
@@ -307,8 +317,8 @@ test('typedSettings: what was typed, as it would be kept', () => {
   // … and with a space typed beside it, it stands as the record has it still.
   assert.equal(typedSettings({ ...settingsForm(lettered), bankAccount: '  MN 5001-2345 ' }, lettered).bankAccount, 'MN 5001-2345');
   // What is no word is no word typed; what is no yes is a no.
-  const none = typedSettings({ username: 7, firstName: null, lastName: ['Бат'], gender: 'Male', password: 1234, bankName: {}, bankAccount: 5001, bankIban: true, mtbogdCode: undefined, ghinNumber: 1234567, notifyWeb: 1, notifySms: 'yes' }, BASE);
-  assert.deepEqual(none, { username: '', firstName: '', lastName: '', gender: '', password: '', bankName: '', bankAccount: '', bankIban: '', mtbogdCode: '', ghinNumber: '', notifyWeb: false, notifySms: false });
+  const none = typedSettings({ username: 7, firstName: null, lastName: ['Бат'], gender: 'Male', password: 1234, bankName: {}, bankAccount: 5001, bankIban: true, mtbogdCode: undefined, ghinNumber: 1234567, notifyWeb: 1, notifySms: 'yes', country: ['MN'] }, BASE);
+  assert.deepEqual(none, { username: '', firstName: '', lastName: '', gender: '', password: '', bankName: '', bankAccount: '', bankIban: '', mtbogdCode: '', ghinNumber: '', notifyWeb: false, notifySms: false, country: '' });
   for (const noForm of [undefined, null, 'x', 7, [], Object.assign([], FORM)]) assert.deepEqual(typedSettings(noForm, BASE), none, show(noForm));
 });
 
@@ -403,6 +413,8 @@ test('settingsChanges: the places the member changed, and no others', () => {
   assert.deepEqual(changes({ ghinNumber: '' }), { pub: { ghinNumber: '' }, priv: {} });
   assert.deepEqual(changes({ notifyWeb: false }), { pub: { notifyWeb: false }, priv: {} });
   assert.deepEqual(changes({ notifySms: true }), { pub: { notifySms: true }, priv: {} });
+  assert.deepEqual(changes({ country: 'KR' }), { pub: { country: 'KR' }, priv: {} });
+  assert.deepEqual(changes({ country: 'kr' }), { pub: {}, priv: {} });
   assert.deepEqual(changes({ username: 'temka' }), { pub: { username: 'temka', name: 'temka' }, priv: {} });
   assert.deepEqual(changes({ firstName: 'Тэмка' }), { pub: { firstName: 'Тэмка', fullName: 'Тэмка Бат' }, priv: {} });
   assert.deepEqual(changes({ lastName: 'Болд' }), { pub: { lastName: 'Болд', fullName: 'Тэмүүлэн Болд' }, priv: {} });
@@ -420,10 +432,10 @@ test('settingsChanges: the places the member changed, and no others', () => {
   assert.equal(settingsChanged(BASE, typing({ gender: 'female' })), true);
   assert.equal(settingsChanged(BASE, typing({ bankIban: '' })), true);
   // Every field at once: every place the form sets, and nothing besides.
-  const every = changes({ username: 'u2', firstName: 'A', lastName: 'B', gender: 'female', ghinNumber: '7654321', notifyWeb: false, notifySms: true, bankName: 'М банк', bankAccount: '1', bankIban: 'MN1', mtbogdCode: 'c' });
+  const every = changes({ username: 'u2', firstName: 'A', lastName: 'B', gender: 'female', ghinNumber: '7654321', notifyWeb: false, notifySms: true, country: 'MN', bankName: 'М банк', bankAccount: '1', bankIban: 'MN1', mtbogdCode: 'c' });
   assert.deepEqual(Object.keys(every.pub).sort(), [...PUBLIC_PLACES].sort());
   assert.deepEqual(Object.keys(every.priv).sort(), [...PRIVATE_PLACES].sort());
-  assert.deepEqual([PUBLIC_PLACES, PRIVATE_PLACES], [['username', 'name', 'firstName', 'lastName', 'fullName', 'gender', 'ghinNumber', 'notifyWeb', 'notifySms'], ['bankName', 'bankAccount', 'bankIban', 'mtbogdCode']]);
+  assert.deepEqual([PUBLIC_PLACES, PRIVATE_PLACES], [['username', 'name', 'firstName', 'lastName', 'fullName', 'gender', 'ghinNumber', 'notifyWeb', 'notifySms', 'country'], ['bankName', 'bankAccount', 'bankIban', 'mtbogdCode']]);
 });
 
 test('settingsWrites: one write, each changed place under the member\'s own two records', () => {
@@ -518,7 +530,8 @@ test('on a club of sound records a save leaves the record reading as V1\'s save 
     const base = soundSettings(pub, priv, ME);
     // The two forms open on the same fields.
     const { avatar, ...opened } = v1Form(fresh);
-    assert.deepEqual(settingsForm(base), opened, `run ${run}`);
+    const { country: noCountry, ...shared } = settingsForm(base);
+    assert.deepEqual([shared, noCountry], [opened, ''], `run ${run}`);
     const form = frozen({ ...settingsForm(base), ...edits });
     const v1 = v1Record(fresh, { ...v1Form(fresh), ...edits });
     const said = `run ${run}: ${show(fresh)} + ${show(edits)}`;

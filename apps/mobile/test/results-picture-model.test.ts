@@ -4,7 +4,7 @@ import { coursePars } from '@ubgolf/core/courses';
 import type { Tournament } from '../src/data/tournaments.ts';
 import { setLang, t } from '../src/i18n/index.ts';
 import {
-  PICTURE, bodyHeight, leaderLineRoom, pictureRoom, pictureUnit, previewFit, resultsPicture,
+  PICTURE, STORY, STORY_COVERED, bodyHeight, leaderLineRoom, pictureRoom, pictureUnit, previewFit, resultsPicture, shapeTall,
   type PictureBoard, type PictureBody, type ResultsPicture,
 } from '../src/play/results-picture-model.ts';
 
@@ -262,6 +262,40 @@ test('the preview is the picture whole, as large as its room lets it stand', () 
   for (const room of [{ width: 343, height: 393 }, { width: 361, height: 520 }, { width: 240, height: 700 }]) {
     const fit = previewFit(room, 1.5);
     assert.ok(Math.abs(fit.width / fit.height - 0.8) < 1e-9);
+    assert.ok(fit.width <= room.width + 1e-9 && fit.height <= room.height + 1e-9);
+  }
+});
+
+test('a story is nine to sixteen, 1080 by 1920 on the same unit, and its bands keep the picture out from under a story\'s buttons', () => {
+  assert.deepEqual([STORY.width, STORY.height, STORY.tall], [1080, 1920, 640]);
+  // The same unit: as wide as the picture, three pixels to a unit.
+  assert.equal(STORY.width, PICTURE.width);
+  assert.equal(STORY.width / PICTURE.wide, 3);
+  assert.equal(STORY.height / STORY.tall, 3);
+  assert.equal(STORY.width * 16, STORY.height * 9);
+  // The picture and two bands of the same height fill it.
+  assert.equal(PICTURE.tall + 2 * STORY.band, STORY.tall);
+  // Each band is taller than what a story's app lays its buttons over, at the top and at the foot.
+  assert.equal(STORY_COVERED, 250);
+  assert.ok(STORY.band * 3 >= STORY_COVERED, `band ${STORY.band * 3} px`);
+  assert.equal(shapeTall('feed'), PICTURE.tall);
+  assert.equal(shapeTall('story'), STORY.tall);
+});
+
+test('a story\'s preview is the story whole, nine to sixteen, as large as its room lets it stand', () => {
+  // The height decides: 640 units of a third of a point are 213⅓ points.
+  const tall = previewFit({ width: 300, height: 320 }, 1, 'story');
+  assert.ok(Math.abs(tall.scale - 0.5) < 1e-9);
+  assert.ok(Math.abs(tall.width - 180) < 1e-9 && Math.abs(tall.height - 320) < 1e-9);
+  // The width decides.
+  assert.deepEqual(previewFit({ width: 180, height: 900 }, 1, 'story'), { width: 180, height: 320, scale: 0.5 });
+  // The feed is the default, and the story in the same room is scaled further.
+  assert.deepEqual(previewFit({ width: 300, height: 320 }, 1), previewFit({ width: 300, height: 320 }, 1, 'feed'));
+  assert.ok(previewFit({ width: 300, height: 320 }, 1, 'story').scale < previewFit({ width: 300, height: 320 }, 1).scale);
+  assert.deepEqual(previewFit({ width: 0, height: 400 }, 1, 'story'), { width: 0, height: 0, scale: 0 });
+  for (const room of [{ width: 343, height: 393 }, { width: 361, height: 520 }, { width: 240, height: 700 }]) {
+    const fit = previewFit(room, 1.5, 'story');
+    assert.ok(Math.abs(fit.width / fit.height - 9 / 16) < 1e-9);
     assert.ok(fit.width <= room.width + 1e-9 && fit.height <= room.height + 1e-9);
   }
 });

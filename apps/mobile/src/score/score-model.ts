@@ -20,7 +20,7 @@
 // The screen says a hole by the number it has on the course: a back-nine
 // game's first hole is «10-р нүх», as on its card (12) and its map. What is
 // written is the hole as the game numbers it, 1 to 9: V1 reads the same.
-import { COURSE_MAP_STAGE, courseMapUrl, courseMapVisibleTo } from '@ubgolf/core/course-map';
+import { COURSE_MAP_STAGE, courseMapTee, courseMapUrl, courseMapVisibleTo, withMapTee } from '@ubgolf/core/course-map';
 import { holePar, holeSI, physicalHole } from '@ubgolf/core/courses';
 import {
   GAME_HCP_MAX, MAX_STROKES, canFinishGame, canScoreGamePlayer, firstOpenHole, fmtToPar, gameScoreLine, groupsOf, isCompMode,
@@ -236,8 +236,10 @@ export function scoreEntry(game: Game, { viewer, members = {}, flight = null, ho
   const rows = [...teamRows, ...playerRows];
 
   const stage = courseMapVisibleTo(COURSE_MAP_STAGE, viewer);
-  const flat = stage ? courseMapUrl(game, at, '2d') as string | null : null;
-  const terrain = stage ? courseMapUrl(game, at, '3d') as string | null : null;
+  // The map measures from the tee the game was set up on (step 65), where it has one.
+  const tee = courseMapTee(game) as string | null;
+  const flat = stage ? withMapTee(courseMapUrl(game, at, '2d'), tee) as string | null : null;
+  const terrain = stage ? withMapTee(courseMapUrl(game, at, '3d'), tee) as string | null : null;
 
   return {
     refusal: players.length === 0 ? 'empty' : rows.some(r => r.editable) ? null : 'noAccess',
