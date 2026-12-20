@@ -108,6 +108,27 @@
   measures and views gained a body of kind `card`; one new word in both
   languages (`tnPicBeat`). Nothing new is read, nothing is written; no
   file of V1, the console, `packages/core` or the rules changes.
+## 2026-12-19 (V2 app: smooth motion, step 1)
+
+- **`apps/mobile`: the app moves like the phone's own apps** — the
+  owner's ask of 2026-12-18 (not colours: layout, transitions, gestures).
+  Three libraries from Expo SDK 58's own set, all in Expo Go:
+  `react-native-reanimated` 4.7, `react-native-worklets`,
+  `react-native-gesture-handler` 3.3, and `expo-haptics`.
+- **Panels** (`src/ui/sheet.tsx`, every picker and question in the app):
+  a panel slides up on a spring with the screen behind dimming, slides
+  down when it closes (the overlay keeps what it held until it is out of
+  sight), has a grabber, and is pulled down by its top to close. A
+  question grows in. The API is unchanged, so no screen changed for it.
+- **Presses** (`src/ui/press.tsx`, used by `Button`, `Chip`,
+  `IconButton`, `NavRow`): give a little under the finger and spring
+  back, in place of the fade; buttons and chips tap the phone.
+- **Loading** (`src/ui/skeleton.tsx`): the games list and the game's
+  pages (game, score entry, card, join, edit) show grey rows that
+  breathe in place of «Ачаалж байна…», and the list fades in.
+- Nothing read or written changed. Checks: typecheck, 1286 tests, web
+  and iOS bundles, and a browser run of a scratch page (open, drag to
+  close, question, fade in).
 
 ## 2026-12-18 (V2 app: a game's result as a picture)
 

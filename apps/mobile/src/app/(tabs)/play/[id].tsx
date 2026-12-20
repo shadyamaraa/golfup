@@ -67,6 +67,7 @@ import { Button, IconButton, Initials, T, Tag, Tile } from '../../../ui/kit';
 import { Dialog, Overlay, Sheet } from '../../../ui/sheet';
 import { UNDER_BAR } from '../../../ui/tab-bar-model';
 import { useSlow } from '../../../ui/use-slow';
+import { Skeleton } from '../../../ui/skeleton';
 
 /** A change to who is in the game, made from this page: the member's own, or the organiser's. */
 type Change = 'join' | 'leave' | 'add' | 'remove' | 'invite';
@@ -176,10 +177,12 @@ export default function GameScreen() {
           </View>
         </View>
         <View style={{ paddingTop: 8 }}>
-          <Tile>
-            <T kind="muted">{game === undefined ? t('loading') : t('gameNotFound')}</T>
-            {game === null && <Button kind="outline" label={t('toGamesList')} onPress={back} />}
-          </Tile>
+          {game === undefined ? <Skeleton page /> : (
+            <Tile>
+              <T kind="muted">{t('gameNotFound')}</T>
+              {game === null && <Button kind="outline" label={t('toGamesList')} onPress={back} />}
+            </Tile>
+          )}
         </View>
       </View>
     );

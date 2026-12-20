@@ -34,6 +34,7 @@ import { color, font } from '../../theme/tokens';
 import { BackIcon } from '../../ui/icons';
 import { Button, IconButton, Initials, T, Tag, Tile } from '../../ui/kit';
 import { useSlow } from '../../ui/use-slow';
+import { Skeleton } from '../../ui/skeleton';
 
 // Under this width the longest button's words are set a size smaller and the
 // summary's last line may take a second line (the design is 390 wide).
@@ -183,10 +184,12 @@ export default function JoinScreen() {
       <View style={{ flex: 1, backgroundColor: color.ground }}>
         {header(t('join'))}
         <View style={{ paddingTop: 8 }}>
-          <Tile>
-            <T kind="muted">{game === undefined ? t('loading') : t('gameNotFound')}</T>
-            {game === null && <Button kind="outline" label={t('toGamesList')} onPress={() => router.replace('/play')} />}
-          </Tile>
+          {game === undefined ? <Skeleton page /> : (
+            <Tile>
+              <T kind="muted">{t('gameNotFound')}</T>
+              {game === null && <Button kind="outline" label={t('toGamesList')} onPress={() => router.replace('/play')} />}
+            </Tile>
+          )}
         </View>
       </View>
     );

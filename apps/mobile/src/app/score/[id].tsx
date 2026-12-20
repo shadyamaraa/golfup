@@ -50,6 +50,7 @@ import { color, font, radius, touch } from '../../theme/tokens';
 import { ArrowRightIcon, BackIcon, ChevronRightIcon, PennantIcon } from '../../ui/icons';
 import { Button, IconButton, T, Tag, Tile } from '../../ui/kit';
 import { Dialog, Overlay } from '../../ui/sheet';
+import { Skeleton } from '../../ui/skeleton';
 
 /**
  * What is up over the screen: a player's handicap, a team's two players to
@@ -150,10 +151,12 @@ export default function ScoreScreen() {
       <View style={s.screen}>
         {plainHeader}
         <View style={{ paddingTop: 8 }}>
-          <Tile>
-            <T kind="muted">{game === undefined ? t('loading') : t('gameNotFound')}</T>
-            {game === null && <Button kind="outline" label={t('toGamesList')} onPress={back} />}
-          </Tile>
+          {game === undefined ? <Skeleton page /> : (
+            <Tile>
+              <T kind="muted">{t('gameNotFound')}</T>
+              {game === null && <Button kind="outline" label={t('toGamesList')} onPress={back} />}
+            </Tile>
+          )}
         </View>
       </View>
     );

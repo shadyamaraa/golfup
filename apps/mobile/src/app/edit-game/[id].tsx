@@ -47,6 +47,7 @@ import { BackIcon } from '../../ui/icons';
 import { Button, IconButton, T, Tile } from '../../ui/kit';
 import { Dialog, Overlay } from '../../ui/sheet';
 import { useSlow } from '../../ui/use-slow';
+import { Skeleton } from '../../ui/skeleton';
 
 type Step = 1 | 2 | 3;
 const STEP_TITLE = { 1: 'stepWhere', 2: 'stepFormat', 3: 'stepReviewSave' } as const;
@@ -350,10 +351,12 @@ export default function EditGameScreen() {
     <View style={{ flex: 1 }} />
   ) : !shown ? (
     <View style={{ paddingTop: 8 }}>
-      <Tile>
-        <T kind="muted">{game === undefined ? t('loading') : t('gameNotFound')}</T>
-        {game === null && <Button kind="outline" label={t('toGamesList')} onPress={toList} />}
-      </Tile>
+      {game === undefined ? <Skeleton page /> : (
+        <Tile>
+          <T kind="muted">{t('gameNotFound')}</T>
+          {game === null && <Button kind="outline" label={t('toGamesList')} onPress={toList} />}
+        </Tile>
+      )}
     </View>
   ) : !wizard ? (
     // Not this member's to edit, or closed an hour after its tee time: said, with the way back to the game.
