@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   BANNER_TALLEST, BANNER_WIDEST, MIDDLE, MOST_ADDRESS, MOST_LISTED, MOST_PICTURE, MOST_TITLE,
   bannerCuts, dragged, ifSeen, isUpload, newsDraft, newsForm, newsKey, newsOf, newsRecord, oneLine, overflowOf,
-  pictureForm, pictureSrc, plainKey, sameValue, soundLink, soundPicture, sponsorDraft, sponsorOf, sponsorRecord,
+  pictureForm, pictureSrc, plainKey, sameValue, soundLink, soundPicture, sponsorDraft, sponsorOf, sponsorRecord, sponsorCleared, brandDraft, brandOf,
   uploadKB, withItem, type NewsForm, type PictureForm,
 } from '../src/model/news.ts';
 import { LAST_MOMENT } from '../src/model/course-map.ts';
@@ -408,4 +408,22 @@ test('a list’s cut of a long word takes the length it is given', () => {
   assert.equal(shown('a'.repeat(MOST_TITLE), MOST_TITLE), 'a'.repeat(MOST_TITLE));
   assert.equal(shown('a'.repeat(MOST_TITLE + 1), MOST_TITLE), `${'a'.repeat(MOST_TITLE)}…`);
   assert.equal(shown('abcdef', 3), 'abc…');
+});
+
+// ---- «Presented by» ----
+
+test('saving the banner keeps the brand the record has; taking it away leaves the brand alone', () => {
+  const brand = { name: 'Khan Bank', logoUrl: JPEG };
+  const seen = { imageUrl: JPEG, link: '', posX: 50, posY: 50, brand };
+  assert.deepEqual(sponsorRecord({ imageUrl: JPEG, link: '', posX: 10, posY: 20 }, seen), { imageUrl: JPEG, link: '', posX: 10, posY: 20, brand });
+  assert.deepEqual(sponsorCleared(seen), { brand });
+  assert.equal(sponsorCleared({ imageUrl: JPEG }), null);
+});
+
+test('a brand needs a name and a sound logo', () => {
+  assert.deepEqual(brandDraft({ name: ' Khan Bank ', upload: null, address: JPEG }), { ok: true, value: { name: 'Khan Bank', logoUrl: JPEG } });
+  assert.deepEqual(brandDraft({ name: '', upload: null, address: '' }), { ok: false, errors: ['title', 'picture-needed'] });
+  assert.deepEqual(brandDraft({ name: 'x', upload: null, address: 'javascript:1' }), { ok: false, errors: ['picture'] });
+  assert.deepEqual(brandOf({ brand: { name: 'A', logoUrl: JPEG } }), { name: 'A', logo: JPEG, raw: { name: 'A', logoUrl: JPEG } });
+  assert.deepEqual(brandOf(null), { name: '', logo: '', raw: null });
 });

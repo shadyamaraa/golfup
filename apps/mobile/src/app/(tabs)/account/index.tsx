@@ -25,6 +25,7 @@ import { seesHandicapIndex } from '../../../home/home-model';
 import { LANGS, getLang, setLang, t, type Lang } from '../../../i18n';
 import { MARK } from '../../../i18n/marks';
 import { useNotices } from '../../../notices/use-notices';
+import { PageBanner } from '../../../home/home-banner';
 import { color, font, radius, touch } from '../../../theme/tokens';
 import { SignOutIcon } from '../../../ui/icons';
 import { TabHeader, Tile } from '../../../ui/kit';
@@ -128,6 +129,8 @@ export default function Account() {
             onPress={() => setOver('language')}
           />
         </Tile>
+
+        <PageBanner />
 
         {seesAdmin(member) ? (
           <Tile style={s.admin}>

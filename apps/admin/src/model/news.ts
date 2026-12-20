@@ -261,8 +261,49 @@ export function newsRecord(key: string, d: NewsDraft, seen: unknown, now: number
   };
 }
 
-/** The record the banner is stored as: V1's four fields. */
-export const sponsorRecord = (d: SponsorDraft): SponsorRecord => ({ imageUrl: d.imageUrl, link: d.link, posX: d.posX, posY: d.posY });
+/**
+ * The record the banner is stored as: V1's four fields, and the «presented
+ * by» brand the record already had (`seen`), which the banner's form does not
+ * touch.
+ */
+export const sponsorRecord = (d: SponsorDraft, seen: unknown = null): SponsorRecord & { brand?: unknown } => {
+  const brand = own(seen, 'brand');
+  return { imageUrl: d.imageUrl, link: d.link, posX: d.posX, posY: d.posY, ...(brand ? { brand } : {}) };
+};
+
+/** What is left when the banner is taken away: the brand alone, or nothing. */
+export const sponsorCleared = (seen: unknown): { brand: unknown } | null => {
+  const brand = own(seen, 'brand');
+  return brand ? { brand } : null;
+};
+
+// ---- «Presented by»: the sponsor's name and logo (the owner's word of 2026-12-21) ----
+//
+// Kept at sponsor/brand: { name, logoUrl }. The app shows it at the top
+// right of every page and on its loading page, as «Presented by» and the
+// logo, the way GHIN's app shows its sponsor. V1 does not read it.
+
+/** The most letters of the company's name. */
+export const MOST_BRAND_NAME = 40;
+export type Brand = { name: string; logo: string; raw: unknown };
+export type BrandDraft = { name: string; logoUrl: string };
+
+/** sponsor/brand as the page shows it, from the sponsor record. */
+export function brandOf(sponsorRaw: unknown): Brand {
+  const b = own(sponsorRaw, 'brand');
+  return { name: text(own(b, 'name')), logo: text(own(b, 'logoUrl')), raw: b ?? null };
+}
+
+/** The brand's form, looked at: a logo there must be; the name is for those who cannot see the logo, and is said beside it. */
+export function brandDraft(f: { name: string; upload: string | null; address: string }): Checked<BrandDraft> {
+  const errors: FormError[] = [];
+  const name = f.name.trim();
+  const logoUrl = f.upload ?? f.address.trim();
+  if (name === '' || name.length > MOST_BRAND_NAME) errors.push('title');
+  if (logoUrl === '') errors.push('picture-needed');
+  else if (!soundPicture(logoUrl)) errors.push(f.upload !== null ? 'upload' : 'picture');
+  return errors.length ? { ok: false, errors } : { ok: true, value: { name, logoUrl } };
+}
 
 /** Are two values of the database the same, through and through; the order of an object's keys is nothing. */
 export function sameValue(a: unknown, b: unknown): boolean {
