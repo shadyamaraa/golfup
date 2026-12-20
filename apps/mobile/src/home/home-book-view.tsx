@@ -19,7 +19,7 @@ import { loadTeeSheet, type TeeSlot } from '../data/booking';
 import { isBookableCourse } from '@ubgolf/core/game-create';
 import { COURSES, slotLine, slotParts } from '../create/wizard-model';
 import { getLang, t } from '../i18n';
-import { color, font, radius, space } from '../theme/tokens';
+import { color, font, space } from '../theme/tokens';
 import { Button, Chip, Tile } from '../ui/kit';
 import { bookDays, bookParams, courseParams, emptyWhy, freeTimes, type BookParams, type CourseParams } from './home-book';
 
