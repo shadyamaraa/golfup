@@ -313,14 +313,18 @@ a tournament is read»).
   figures» below.
 - 19b · Миний статистик (`/account/stats`, under the Account tab; step 75,
   2026-12-20, in place of «Хоолны цэс» on the home: the menu is one club's,
-  and the home must not hang on one club): the member's own rounds from
-  their games (`src/stats/player-stats.ts`): every finished game they
-  played in with a whole card, of any club, by their own card's strokes
-  (scramble and foursome, one ball for a team, are left out). Year chips
-  and «Бүгд»; three figures (rounds, the 18-hole average, the best 18 to
-  par, which opens its card); «Нүхний дүн» (eagle or better, birdie, par,
-  bogey, double+ as shares of the holes played); the last five 18-hole
-  rounds, each opening its card. It reads nothing new and writes nothing.
+  and the home must not hang on one club; step 78, the same day: tabs as
+  GHIN®'s stats have, alike but not a copy, that slide like a carousel).
+  The member's own rounds from their games (`src/stats/player-stats.ts`):
+  every finished game they played in with a whole card, of any club, by
+  their own card's strokes (scramble and foursome, one ball for a team, are
+  left out). Year chips and «Бүгд». «Тойм»: rounds, the 18-hole average,
+  the best 18 (opens its card), the par 3/4/5 means, «Нүхний дүн». «Оноо»:
+  the last 20 18-hole rounds as columns and every round. «Хандикап»: the
+  Handicap Index® and its 20 scores for a member shown GHIN®, and the
+  handicap each game carried (none worked out). «Нүх бүрээр»: one course's
+  holes, mean, best, mean to par, times played. «Талбай»: each course
+  played, rounds, mean, best. It reads nothing new and writes nothing.
 - 19 · Профайл ба хандикап (`/account/profile`, under the Account tab):
   the member's own page — their card; for a member who is shown GHIN® the
   Handicap Index® card, the Course Handicap™ from each tee of the club's
@@ -5846,7 +5850,9 @@ order on its own screen afterwards.
 Two screens over the tabs, with no bottom bar: the menu at `/menu`, and on
 top of it the checkout at `/checkout`. Either address may name the game
 the food is for (`?game=…`). The menu opens from «Хоолны цэс» on the club
-hub and from «Хоол захиалах» on a game's page, which names its game; the
+hub and from «Хоол захиалах» on a game's page, which names its game (only
+a game at Sky Resort, the restaurant's course, has it; only such games are
+choices in the order's game field: `foodAtCourse`); the
 checkout from «Захиалах» on the menu. Until this step the two buttons led
 to V1's pages.
 

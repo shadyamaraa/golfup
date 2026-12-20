@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Game } from '../src/data/games.ts';
-import { HOLE_KINDS, playerStats, shareText, statYears } from '../src/stats/player-stats.ts';
+import { HOLE_KINDS, courseRows, holeRows, parAverages, playerStats, shareText, statYears } from '../src/stats/player-stats.ts';
 
 const now = new Date('2026-05-15T08:00:00').getTime();
 const P = (id: string) => ({ id, name: id });
@@ -93,4 +93,29 @@ test('shares', () => {
   assert.equal(shareText(1, 3), '33%');
   assert.equal(shareText(0, 0), '—');
   assert.deepEqual(HOLE_KINDS, ['eagle', 'birdie', 'par', 'bogey', 'other']);
+});
+
+test('par 3, 4, 5 means, the courses, and one course hole by hole (a back nine plays holes 10–18)', () => {
+  const games = [
+    nine('a', '2026-05-10', [-1, 0, 0, 1, 0, 0, 0, 1, 0], { hcp: { me: 14 } }),
+    nine('b', '2026-05-11', zeros(9), { holes: 'back9' }),
+    eighteen('c', '2026-05-12', 4, { location: 'Chinggis Khaan Golf Course' }),
+  ];
+  const st = playerStats(games, 'me', { now });
+  const a = st.rounds.find(r => r.id === 'a')!;
+  assert.equal(a.hcp, 14);
+  assert.equal(st.rounds.find(r => r.id === 'b')!.cells[0].hole, 10);
+  const pa = parAverages(st.rounds.filter(r => r.course === 'Sky Resort Golf Club' && r.id === 'a'));
+  // Front nine: par 3s on 4 and 8 (+1 each) → 4; par 5s on 1 (-1) and 5 → 4.5.
+  assert.equal(pa[3].avg, 4); assert.equal(pa[3].holes, 2);
+  assert.equal(pa[5].avg, 4.5);
+  const courses = courseRows(st.rounds);
+  assert.deepEqual(courses.map(c => [c.course, c.rounds]), [['Sky Resort Golf Club', 2], ['Chinggis Khaan Golf Course', 1]]);
+  assert.equal(courses[0].average, null);
+  assert.equal(courses[1].average, 76);
+  const holes = holeRows(st.rounds, 'Sky Resort Golf Club');
+  assert.equal(holes.length, 18);
+  assert.deepEqual([holes[0].played, holes[0].par, holes[0].average, holes[0].toPar, holes[0].best], [1, 5, 4, -1, 4]);
+  assert.equal(holes[9].played, 1);
+  assert.equal(holeRows(st.rounds, 'Nowhere')[0].average, null);
 });

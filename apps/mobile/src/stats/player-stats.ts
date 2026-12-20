@@ -10,7 +10,7 @@
 //
 // The app works out no handicap (the owner's rule): the Handicap Index® is
 // GHIN®'s, shown by the screen beside these figures.
-import { holePar } from '@ubgolf/core/courses';
+import { holePar, physicalHole, resolveCourse } from '@ubgolf/core/courses';
 import { isOneBallFormat } from '@ubgolf/core/game-formats';
 import { gameStartMs, isGamePast } from '@ubgolf/core/game-time';
 import { holeResult } from '@ubgolf/core/scorecard';
@@ -33,6 +33,12 @@ export type StatRound = {
   total: number;
   /** The strokes to the par of the holes played, where the course's card is held; else null. */
   toPar: number | null;
+  /** The course's own name where the app holds its card (so two spellings of one course are one); else the game's place. */
+  course: string;
+  /** Each hole: the course's hole number (a back nine's are 10–18), its par where known, the strokes. */
+  cells: { hole: number; par: number | null; strokes: number }[];
+  /** The handicap the game carried for the member (its organiser's or V1's), where it has one: not worked out here. */
+  hcp: number | null;
 };
 
 export type PlayerStats = {
@@ -74,17 +80,24 @@ export function playerStats(games: Game[] | null | undefined, memberId: string |
       const card = (g.scores as Record<string, { holes?: Record<string, unknown> }> | undefined)?.[memberId]?.holes;
       const holeCount = gameHoleCount(g);
       let total = 0, thru = 0, parSum = 0, parsKnown = true;
+      const cells: StatRound['cells'] = [];
       for (let n = 1; n <= holeCount; n++) {
         const s = strokesOf(card, n);
         if (s === null) continue;
         total += s; thru += 1;
         const par = holePar(g, n) as number | null;
+        cells.push({ hole: physicalHole(g, n) as number, par: par || null, strokes: s });
         if (par) parSum += par; else parsKnown = false;
         const kind = holeResult(s, par) as HoleKind | null;
         if (kind) holes[kind] += 1;
       }
       if (thru === holeCount && holeCount > 0) {
-        rounds.push({ id: String(g.id), at, location: String(g.location || '—'), holeCount, total, toPar: parsKnown ? total - parSum : null });
+        const hcp = Number((g.hcp as Record<string, unknown> | undefined)?.[memberId]);
+        const course = (resolveCourse(g.location) as { name?: string } | null)?.name || String(g.location || '—');
+        rounds.push({
+          id: String(g.id), at, location: String(g.location || '—'), holeCount, total, toPar: parsKnown ? total - parSum : null,
+          course, cells, hcp: typeof (g.hcp as Record<string, unknown> | undefined)?.[memberId] === 'number' && isFinite(hcp) ? hcp : null,
+        });
       }
     }
   }
@@ -109,4 +122,47 @@ export function shareText(count: number, of: number): string {
 export function statYears(games: Game[] | null | undefined, memberId: string | undefined, now = Date.now()): number[] {
   const years = new Set(playerStats(games, memberId, { now }).rounds.map(r => new Date(r.at).getFullYear()));
   return [...years].sort((a, b) => b - a);
+}
+
+const mean = (xs: number[]): number | null => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 100) / 100 : null);
+
+/** The mean strokes on the par 3s, 4s and 5s of the rounds: how each kind of hole goes. */
+export function parAverages(rounds: StatRound[]): Record<3 | 4 | 5, { avg: number | null; holes: number }> {
+  const by: Record<3 | 4 | 5, number[]> = { 3: [], 4: [], 5: [] };
+  for (const r of rounds) for (const c of r.cells) if (c.par === 3 || c.par === 4 || c.par === 5) by[c.par].push(c.strokes);
+  return { 3: { avg: mean(by[3]), holes: by[3].length }, 4: { avg: mean(by[4]), holes: by[4].length }, 5: { avg: mean(by[5]), holes: by[5].length } };
+}
+
+export type CourseRow = { course: string; rounds: number; average: number | null; best: StatRound | null; lastAt: number };
+
+/** Each course the member has finished a round on: the rounds, the 18-hole mean and best; the most played first. */
+export function courseRows(rounds: StatRound[]): CourseRow[] {
+  const by = new Map<string, StatRound[]>();
+  for (const r of rounds) by.set(r.course, [...(by.get(r.course) || []), r]);
+  return [...by.entries()].map(([course, rs]) => {
+    const full = rs.filter(r => r.holeCount === 18);
+    let best: StatRound | null = null;
+    for (const r of full) if (!best || r.total < best.total || (r.total === best.total && r.at < best.at)) best = r;
+    const avg = mean(full.map(r => r.total));
+    return { course, rounds: rs.length, average: avg === null ? null : Math.round(avg * 10) / 10, best, lastAt: Math.max(...rs.map(r => r.at)) };
+  }).sort((a, b) => b.rounds - a.rounds || b.lastAt - a.lastAt);
+}
+
+export type HoleRow = { hole: number; par: number | null; played: number; average: number | null; best: number | null; toPar: number | null };
+
+/** One course's holes, 1 to 18: how often each was played, its mean and best, and the mean to its par. */
+export function holeRows(rounds: StatRound[], course: string): HoleRow[] {
+  const rows: HoleRow[] = [];
+  const of = rounds.filter(r => r.course === course);
+  for (let hole = 1; hole <= 18; hole++) {
+    const cells = of.flatMap(r => r.cells.filter(c => c.hole === hole));
+    const par = cells.find(c => c.par)?.par ?? null;
+    const avg = mean(cells.map(c => c.strokes));
+    rows.push({
+      hole, par, played: cells.length, average: avg,
+      best: cells.length ? Math.min(...cells.map(c => c.strokes)) : null,
+      toPar: avg === null || par === null ? null : Math.round((avg - par) * 100) / 100,
+    });
+  }
+  return rows;
 }

@@ -1,5 +1,17 @@
 # CHANGELOG_AI.md
 
+## 2026-12-20 (V2 app: booking asked where then when, stats tabs, food only at Sky Resort — steps 77–79)
+
+- **Booking on the home** (step 77, the owner's word: ask "where" and
+  "when" apart, our own way): «Хаана тоглох вэ?», «Хэзээ тоглох вэ?», then
+  the club's tee times or «Тоглолт үүсгэх». `src/home/home-book-view.tsx`.
+- **Stats tabs** (step 78, the owner's word: like GHIN®'s stats, not a
+  copy): «Тойм», «Оноо», «Хандикап», «Нүх бүрээр», «Талбай», sliding.
+  `courseRows`, `holeRows`, `parAverages` in `src/stats/player-stats.ts`.
+- **Food** (step 79, the owner's word): «Хоол захиалах» on a game's page
+  and the order's game choice only for games at Sky Resort
+  (`foodAtCourse` in `src/food/food-model.ts`).
+
 ## 2026-12-20 (V2 app: the member's stats in place of the menu on the home — step 75)
 
 - **What**: the owner said the restaurant's menu is one club's and the home
