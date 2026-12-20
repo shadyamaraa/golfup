@@ -1558,6 +1558,17 @@
         card; a tap on it; the card going with «Дараагийн нүх» from
         the 9th to the 10th; «Reduce Motion» on; and what VoiceOver
         and TalkBack say of the card and of its arrows.
+- [ ] V2, the first-run setup and the country — for the owner to decide
+      (2026-12-20, step 68; see `apps/mobile/README.md`, «The first-run
+      setup, a member's country, the phone's country code (step 68)»).
+      - **The list of 44 countries** was chosen by the builder. All the
+        world's, or add as asked?
+      - **The setup's steps**: language and country only. A profile
+        picture, the GHIN® number and notices could follow; the GHIN®
+        check asks the real GHIN service, so it stays in «Тохиргоо».
+      - **A phone of another country** signs in with the password until a
+        sign-in by a code sent to the phone is built (Firebase Phone Auth,
+        a development build; plan step 69 and the sign-in methods).
 - [ ] V2, «Заавар» (how the app is used) — for the owner to read
       (2026-12-20, step 67; see `apps/mobile/README.md`, ««Заавар», how
       the app is used (22)»). Nine topics written by the builder from the

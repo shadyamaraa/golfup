@@ -5,15 +5,24 @@
 // Each SMS to the short code is charged to the member whether it matches or
 // not, so the send button goes the moment the server has the SMS, and a code
 // that has run out says not to send it. The password is the fallback, one tap away.
+//
+// The country code before the number (step 68): Mongolia's +976 unless the
+// member picks another. The SMS works with Mongolian numbers alone, so a
+// number of another country signs in with the password, which the server
+// finds the member by however the number is written (phone-auth.js).
 import { useEffect, useState } from 'react';
 import { AppState, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { HOME_COUNTRY, countryFlag, countryOf, phoneWithCountry } from '@ubgolf/core/countries';
 import { leftText, passwordErrorKey, verifyErrorKey } from '@ubgolf/core/phone-auth';
 import { checkPhoneVerify, passwordSignIn, startPhoneVerify, takeIdentity } from '../data/session';
-import { t, type Key } from '../i18n';
+import { getLang, t, type Key } from '../i18n';
 import { expiryMs, smsLink, type VerifySession } from '../sign-in/model';
 import { color, font, radius, touch } from '../theme/tokens';
+import { ChevronDownIcon } from '../ui/icons';
+import { CountrySheet } from '../ui/country-sheet';
 import { Button, T, Tile } from '../ui/kit';
+import { Overlay } from '../ui/sheet';
 
 type Mode = 'sms-phone' | 'sms-wait' | 'password';
 // One opened verification. `expAt` is read from the server's date once, so
@@ -38,6 +47,15 @@ export default function SignIn() {
   const [wait, setWait] = useState<Wait | null>(null);
   const [step, setStep] = useState<Step>('sending');
   const [now, setNow] = useState(() => Date.now());
+  const [country, setCountry] = useState(HOME_COUNTRY);
+  const [picking, setPicking] = useState(false);
+  const foreign = country !== HOME_COUNTRY;
+  const dial = countryOf(country)?.dial ?? '976';
+  const pick = (code: string) => {
+    setPicking(false); setCountry(code); setError('');
+    // A number of another country has no SMS: the password is the way in.
+    if (code !== HOME_COUNTRY) setMode('password');
+  };
 
   const fail = (key: string, vars?: Record<string, string | number>) => setError(t(key as Key, vars));
 
@@ -56,7 +74,7 @@ export default function SignIn() {
   async function signInWithPassword() {
     setError(''); setBusy(true);
     try {
-      await passwordSignIn(phone.trim(), password);
+      await passwordSignIn(phoneWithCountry(country, phone), password);
       // The session listener takes the member in from here.
     } catch (e: any) {
       const key = signInErrorKey(e, 'password');
@@ -130,17 +148,28 @@ export default function SignIn() {
         {mode !== 'sms-wait' && (
           <Tile>
             <Text style={s.label} nativeID="phone-label">{t('phone')}</Text>
-            <TextInput
-              accessibilityLabelledBy="phone-label"
-              style={s.input}
-              value={phone}
-              onChangeText={setPhone}
-              keyboardType="phone-pad"
-              autoComplete="tel"
-              textContentType="telephoneNumber"
-              placeholder="9911 2233"
-              placeholderTextColor={color.muted}
-            />
+            <View style={s.phoneRow}>
+              <Pressable
+                accessibilityRole="button" accessibilityLabel={`${t('phoneCountry')}: ${countryOf(country)?.[getLang()] ?? ''}, +${dial}`}
+                onPress={() => setPicking(true)} style={({ pressed }) => [s.dialBox, pressed && { opacity: 0.7 }]}
+              >
+                <Text style={s.dialFlag} aria-hidden>{countryFlag(country)}</Text>
+                <Text style={s.dialText}>{`+${dial}`}</Text>
+                <ChevronDownIcon size={14} color={color.muted} />
+              </Pressable>
+              <TextInput
+                accessibilityLabelledBy="phone-label"
+                style={[s.input, { flex: 1, minWidth: 0 }]}
+                value={phone}
+                onChangeText={setPhone}
+                keyboardType="phone-pad"
+                autoComplete="tel"
+                textContentType="telephoneNumber"
+                placeholder={foreign ? '' : '9911 2233'}
+                placeholderTextColor={color.muted}
+              />
+            </View>
+            {foreign ? <T kind="muted">{t('svForeignPassword')}</T> : null}
             {mode === 'password' && (
               <>
                 <Text style={s.label} nativeID="pw-label">{t('password')}</Text>
@@ -164,8 +193,8 @@ export default function SignIn() {
               </>
             ) : (
               <>
-                <Button label={t('signIn')} disabled={busy || !phone || !password} onPress={signInWithPassword} />
-                <Button kind="link" label={t('svUseSms')} onPress={() => { setError(''); setMode('sms-phone'); }} />
+                <Button label={t('signIn')} disabled={busy || !phoneWithCountry(country, phone) || !password} onPress={signInWithPassword} />
+                {foreign ? null : <Button kind="link" label={t('svUseSms')} onPress={() => { setError(''); setMode('sms-phone'); }} />}
               </>
             )}
           </Tile>
@@ -204,6 +233,9 @@ export default function SignIn() {
           </Tile>
         )}
       </ScrollView>
+      <Overlay onClose={() => setPicking(false)}>
+        {picking ? <CountrySheet title={t('phoneCountry')} value={country} onPick={pick} onClose={() => setPicking(false)} /> : null}
+      </Overlay>
     </KeyboardAvoidingView>
   );
 }
@@ -213,6 +245,10 @@ const s = StyleSheet.create({
   brand: { fontFamily: font.display, fontSize: 28, color: color.white, letterSpacing: 1, textTransform: 'uppercase' },
   title: { fontFamily: font.textSemi, fontSize: 15, color: color.onNavyMuted },
   label: { fontFamily: font.textSemi, fontSize: 13, color: color.ink },
+  phoneRow: { flexDirection: 'row', gap: 8, alignItems: 'stretch' },
+  dialBox: { minHeight: touch, borderWidth: 1, borderColor: color.field, borderRadius: radius.button, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: color.white },
+  dialFlag: { fontSize: 18, lineHeight: 22 },
+  dialText: { fontFamily: font.textSemi, fontSize: 16, color: color.ink, fontVariant: ['tabular-nums'] },
   input: { minHeight: touch, borderWidth: 1, borderColor: color.field, borderRadius: radius.button, paddingHorizontal: 12, fontFamily: font.text, fontSize: 17, color: color.ink, backgroundColor: color.white },
   error: { fontFamily: font.textMedium, fontSize: 14, lineHeight: 20, color: color.red },
   codeBox: { backgroundColor: color.cell, borderRadius: radius.button, padding: 14, gap: 4 },

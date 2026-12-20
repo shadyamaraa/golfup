@@ -6,7 +6,8 @@
 // V1 tells the same three things one at a time, in a card over its home
 // page, the first time a member is signed in on a browser (src/app.js:
 // maybeShowOnboarding, showOnboarding; the browser's mark is
-// `golfup_onboarded`). The design makes one screen of them, with one button.
+// `golfup_onboarded`). The design makes one screen of them, with one button;
+// the first-run setup (step 68) puts the language and the country after it.
 //
 // Kept as V1 has them: the words; once for a phone, whoever signs in on it
 // afterwards; anything kept under the mark says it was seen; the mark is
@@ -17,7 +18,8 @@
 //   1. The welcome is a screen between the sign-in and the tabs: nothing of
 //      the app is behind it, and nothing is read for it. V1 lays it over a
 //      home page that is already there.
-//   2. There is no «Алгасах»: one screen has nothing to pass over.
+//   2. Since step 68 the welcome is the first of three steps (language,
+//      country: setup-model.ts); «Алгасах» on the later two opens the app.
 //   3. A phone that cannot say whether it has shown the welcome — its store
 //      cannot be read, or does not answer in two seconds — is taken as one
 //      that has. The app opens rather than wait, and a member is not shown

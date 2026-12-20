@@ -10662,7 +10662,9 @@ new password, and a GHIN® number looked up.
 tabs: the navy band with the app's name and «Тавтай морил!», three numbered
 lines that say what the app is for — finding a game and joining it, making
 one, ordering food — and «Эхлэх» at the foot. It is at `/welcome`, with no
-bottom bar and no way back but out of the app.
+bottom bar and no way back but out of the app. Since step 68 it is the
+first of three steps, and «Цааш» stands at its foot (see «The first-run
+setup, a member's country, the phone's country code (step 68)»).
 
 It reads nothing of the club's and writes nothing to it. The one thing it
 keeps is a mark in the phone's own store (`ubgolf_welcomed`) that says the
@@ -10850,6 +10852,42 @@ member has no record — and the home screen, as the app's own session draws
 them, are pixel for pixel what the build before draws.
 
 Not tried on a phone.
+
+## The first-run setup, a member's country, the phone's country code (step 68)
+
+The owner's ask of 2026-12-20: a setup the first time an account is
+opened, and the app ready for players from other countries (a country and
+a phone's country code to pick).
+
+- **The setup** (`/welcome`, `src/welcome/welcome-screen.tsx`,
+  `setup-model.ts`): the welcome (21b) is now the first of three steps,
+  «1/3» in the band. Step 2 picks the language, taken up at once (the
+  phone's own, as Account keeps it). Step 3 picks the member's country,
+  Mongolia to begin with; «Эхлэх» writes it to `users/{id}/country`
+  (REAL, the same write as «Хадгалах» of the settings form), and opens the
+  app. «Буцах» on steps 2 and 3; «Алгасах» on steps 2 and 3 opens the app
+  and writes nothing. A write refused, or with no answer in 15 seconds, is
+  said under the field and the button becomes «Үргэлжлүүлэх»: the member
+  goes on, the country can be set in «Тохиргоо». A new language draws the
+  whole app again (the root's key), so the step and the country picked are
+  kept outside the screen while the app runs. A phone that has shown the
+  welcome before does not show the setup.
+- **The country** (`packages/core/src/countries.js`): 44 countries chosen
+  by the builder (Mongolia, its neighbours, where golfers come from, the
+  big golfing countries), each with its code (ISO 3166-1), calling code and
+  name in both languages. The picker (`src/ui/country-sheet.tsx`) puts
+  Mongolia first and the rest by name, with a search by name in either
+  language, code or calling code. `users/{id}/country` is V2's own place:
+  `member-settings.js` reads it soundly (a code of the list, or none) and
+  writes it when changed; V1's form neither shows nor sets it.
+- **«Тохиргоо»**: «Улс» under the gender, the same picker without calling
+  codes.
+- **The sign-in**: the phone number has its country code before it,
+  «🇲🇳 +976» unless the member picks another. The SMS (verify.mn) works
+  with Mongolian numbers alone, so another country's number signs in with
+  the password: the page says so, and offers no SMS. The number is sent as
+  `+<code><figures>` (a leading 0 dropped), which the server reads as the
+  same phone it keeps however it is written (`toE164`).
 
 ## Account (22)
 

@@ -1,5 +1,21 @@
 # CHANGELOG_AI.md
 
+## 2026-12-20 (V2 app: the first-run setup, a member's country, the phone's country code — step 68)
+
+- **What**: the welcome (21b) is the first of three steps (language,
+  country; «Алгасах» on both); the country is written to
+  `users/{id}/country` on «Эхлэх». «Улс» in «Тохиргоо». The sign-in has a
+  country code before the number; another country's number signs in with
+  the password, sent as `+<code><figures>`.
+- **Files**: `packages/core/src/countries.js` (new),
+  `packages/core/src/member-settings.js` (`country`, rule 5),
+  `scripts/test-member-settings.mjs`; `apps/mobile/src/welcome/`
+  (`setup-model.ts` new, `welcome-screen.tsx`, `welcome-model.ts`
+  comment), `src/ui/country-sheet.tsx` (new), `src/app/sign-in.tsx`,
+  `src/settings/settings-model.ts`, `settings-screen.tsx`, i18n, tests
+  `countries.test.ts`, `setup-model.test.ts`, `settings-model.test.ts`;
+  README, TASKS.md.
+
 ## 2026-12-20 (V2 app: «Заавар», how the app is used — step 67)
 
 - **What**: a row «Заавар» on the Account screen (22) opens a guide of
