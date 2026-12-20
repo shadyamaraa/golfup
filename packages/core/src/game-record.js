@@ -23,6 +23,7 @@
 // Pure, and the record it is given is not changed: it gets back a copy.
 
 import { soundCopy } from './sound-copy.js';
+import { FLIGHT_COUNT_MAX } from './game-roster.js';
 import { SP_HOLES } from './strokeplay.js';
 import { MOST_STROKES, MOST_RATING, LAST_MOMENT, MOST_KEY_LETTERS } from './tournament-record.js';
 import { MOST_HCP, isMap, isWord, isShort, isCount, isUpTo, numberOf, keep } from './record-kinds.js';
@@ -211,6 +212,7 @@ export function soundGame(game) {
   BOOKING_IDS.forEach(key => keep(out, key, orNone(isBookingId)));
   keep(out, 'createdBy', isKey);
   keep(out, 'groupSize', isCount(MOST_A_FLIGHT));
+  keep(out, 'flightCount', isCount(FLIGHT_COUNT_MAX));
   keep(out, 'paidAt', orNone(isShort));
   keep(out, 'paidAmount', orNone(isMoney));
   // Whether it is private, cancelled with the club, paid: read for their truth alone, as V1 reads them.

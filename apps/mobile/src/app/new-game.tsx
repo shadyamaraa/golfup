@@ -25,7 +25,7 @@ import { ClockSheet, CourseTeeSheet, DateSheet, FormatSheet, PlayersSheet, TeeTi
 import { StepFormat, StepReview, StepWhere, type Lost, type Picker } from '../create/steps';
 import {
   COURSES, bookable, clearSlot, clearTee, courseProblem, courseWords, dayOf, needsReprice, newDraft, pickAudience, pickCourse, pickDate,
-  pickFormat, pickHoles, pickSize, pickSlot, pickStrokeMode, pickTee, pickTime, repriced, setInvited, sheetHoles, skipBooking,
+  pickFlights, pickFormat, pickHoles, pickSize, pickSlot, pickStrokeMode, pickTee, pickTime, repriced, setInvited, sheetHoles, skipBooking,
   submitLabel, toForm, troubleOf, typeCourse, wantBooking, whereProblem, type Draft,
 } from '../create/wizard-model';
 import { getLang, t } from '../i18n';
@@ -302,6 +302,7 @@ export default function NewGameScreen() {
               <StepFormat
                 draft={draft} people={people} lost={lost}
                 onHoles={holes => change(d => pickHoles(d, holes))} onSize={n => change(d => pickSize(d, n))}
+                onFlights={n => change(d => pickFlights(d, n))}
                 onStrokeMode={mode => change(d => pickStrokeMode(d, mode))} onAudience={audience => change(d => pickAudience(d, audience))}
                 onOpen={setPicker}
               />

@@ -9,7 +9,7 @@ import { gameOf, gamesOf } from './game-read.ts';
 
 export type Player = { id?: string; name?: string; joinedAt?: number; paymentMethod?: string };
 /** Who is in a game: its flights, and those waiting for a seat. */
-export type Roster = { groups: Player[][]; waitingList: Player[] };
+export type Roster = { groups: Player[][]; waitingList: Player[]; flightCount?: number };
 export type Game = {
   id: string;
   date?: string;
@@ -20,6 +20,7 @@ export type Game = {
   createdBy?: string;
   createdAt?: number;
   groupSize?: number;
+  flightCount?: number;     // flights the organiser asked for, empty ones too (@ubgolf/core/game-roster, flightCountOf)
   groups?: Player[][] | Record<string, Player[] | Record<string, Player>>;
   waitingList?: Player[] | Record<string, Player>;
   status?: string;
@@ -119,7 +120,8 @@ export async function changeRoster(gameId: string, change: (game: Game) => Roste
     const game = gameOf(gameId, cur);
     const next = game && change(game);
     if (!next) return undefined;                             // deleted, or refused: nothing is written
-    return { ...cur, groups: next.groups, waitingList: next.waitingList };
+    // The count of flights only when the change says it: a join or a leave leaves it as it was.
+    return { ...cur, groups: next.groups, waitingList: next.waitingList, ...(next.flightCount ? { flightCount: next.flightCount } : {}) };
   }, { applyLocally: false });
   return result.committed ? gameOf(gameId, result.snapshot.val()) : null;
 }

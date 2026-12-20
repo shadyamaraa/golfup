@@ -23,7 +23,7 @@ const draft = (over: Partial<Draft> = {}): Draft => ({ ...newDraft(NOW), ...over
 test('the wizard opens on V1\'s form: the club\'s course, today, 18 holes, stroke play 9/9, four, open to all', () => {
   assert.deepEqual(newDraft(NOW), {
     location: SKY, date: '2026-12-07', time: '08:00', slot: null, slotHoles: null, slotEverPicked: false, noBooking: false,
-    holes: 'full18', groupSize: 4, format: 'stroke', strokeMode: 'comp', audience: 'public', invitedIds: [],
+    holes: 'full18', groupSize: 4, flights: 1, format: 'stroke', strokeMode: 'comp', audience: 'public', invitedIds: [],
     tee: null, rating: '', slope: '', par: '', description: '',
   });
   assert.deepEqual(COURSES.map(c => c.name), [SKY, CK, HORIZON, 'Forest City Classic Golf Course', 'Forest City Legacy Golf Course']);

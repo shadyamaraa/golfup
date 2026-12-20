@@ -4,6 +4,7 @@
 // the viewer, who they follow and the clock are passed in.
 
 import { ARCHIVE_AFTER_MS, gameStartMs, isGamePast, isPlayerInGame, ensureArray, ensureGroups } from './game-time.js';
+import { flightCountOf } from './game-roster.js';
 
 // ---- Circles (communities) ----
 
@@ -169,7 +170,8 @@ export function gameSeats(game) {
   const groups = ensureGroups(game?.groups).map(g => ensureArray(g).filter(Boolean));
   const size = Number(game?.groupSize) || 4;
   const taken = groups.reduce((n, g) => n + g.length, 0);
-  const slots = size * groups.length;
+  // Empty flights the organiser asked for are seats too; the database keeps no empty list (game-roster.js, flightCountOf).
+  const slots = size * Math.max(groups.length, flightCountOf(game));
   return { taken, slots, free: Math.max(0, slots - taken), waiting: ensureArray(game?.waitingList).filter(Boolean).length };
 }
 

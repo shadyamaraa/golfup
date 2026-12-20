@@ -1,5 +1,26 @@
 # CHANGELOG_AI.md
 
+## 2026-12-21 (V2 app: several flights in one game off Sky Resort — step 80)
+
+- **What** (the owner's word of 2026-12-21): on a course whose tee times are
+  synced through the club's API (Sky Resort) the slot's rules stand — one tee
+  time is one flight, each player pays for their own seat. Elsewhere the
+  organiser says how many flights a game has, and moves players between
+  them, adds and removes them.
+- **Record**: `flightCount` on the game (only when above one, never at Sky
+  Resort). The database keeps no empty list, so the count is what keeps an
+  empty flight. `rosterOf` pads to it, `unseatPlayer` keeps those flights,
+  `gameSeats` counts their seats, `soundGame` reads it. V1 ignores the field:
+  a game it touches keeps only its non-empty flights.
+- **Wizard** (step 2): «Флайтын тоо» 1–8 off Sky Resort; at Sky Resort a line
+  says one tee time is one flight and each player pays their own seat.
+- **Game page**: empty flights show with «Нэмэх»; a player's «⋯» has «Өөр
+  флайт руу шилжүүлэх» (also off the waiting list); «+ Флайт нэмэх» and
+  «Сүүлийн хоосон флайтыг хасах» under the flights (`moveVerdict`,
+  `flightsVerdict`, `movePlayer`, `changeFlights` in game-manage.js).
+- Editing a game onto Sky Resort drops its `flightCount`.
+- Tests: `apps/mobile/test/flights.test.ts`.
+
 ## 2026-12-20 (V2 app: booking asked where then when, stats tabs, food only at Sky Resort — steps 77–79)
 
 - **Booking on the home** (step 77, the owner's word: ask "where" and

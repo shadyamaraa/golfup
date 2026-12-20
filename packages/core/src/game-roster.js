@@ -41,6 +41,26 @@ export function rosterLocked(game, now = Date.now()) {
  */
 export const flightSize = (game) => Number(game?.groupSize) || APP_CONFIG.defaultGroupSize;
 
+/** The most flights the organiser can give one game. */
+export const FLIGHT_COUNT_MAX = 8;
+
+/**
+ * How many flights the game keeps open, empty ones included (the owner's
+ * word of 2026-12-21: on a course whose tee times are not booked through the
+ * app, the organiser says how many flights a game has). A game that does not
+ * say — every game V1 made, and every game at the club's own course, where a
+ * booked tee time is one flight — has one; more come only as the roster
+ * outgrows it (game-edit.js, reflowRoster).
+ *
+ * The database keeps no empty list, so an empty flight is known only by this
+ * count: `flightCount` on the game.
+ * @param {{ flightCount?: number | string } | null | undefined} game
+ */
+export function flightCountOf(game) {
+  const n = Math.trunc(Number(game?.flightCount));
+  return n > 1 ? Math.min(n, FLIGHT_COUNT_MAX) : 1;
+}
+
 /**
  * The game's flights and its waiting list as plain lists, whatever shape the
  * database handed them back in. There is always a first flight; a gap in the
@@ -52,7 +72,9 @@ export const flightSize = (game) => Number(game?.groupSize) || APP_CONFIG.defaul
 export function rosterOf(game) {
   // Array.from, not map: map steps over a hole and leaves it a hole.
   const groups = Array.from(ensureGroups(game?.groups), grp => ensureArray(grp).filter(Boolean));
-  return { groups: groups.length ? groups : [[]], waitingList: ensureArray(game?.waitingList).filter(Boolean) };
+  // The flights the organiser asked for are there though nobody sits in them yet.
+  while (groups.length < flightCountOf(game)) groups.push([]);
+  return { groups, waitingList: ensureArray(game?.waitingList).filter(Boolean) };
 }
 
 /** Whether a player who joined now would get a seat, not a place on the waiting list. */
@@ -115,7 +137,8 @@ export function unseatPlayer(game, playerId) {
       promoted.push(next);
     }
   }
-  groups = groups.filter((grp, i) => i === 0 || grp.length > 0);
+  const kept = flightCountOf(game);
+  groups = groups.filter((grp, i) => i < kept || grp.length > 0);
 
   return { groups, waitingList, was: seated ? 'group' : waited ? 'waiting' : null, promoted };
 }
