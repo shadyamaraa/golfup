@@ -49,7 +49,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** The day on this phone's calendar, as a game's date is written. */
 export const dayOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-export const COURSES: { name: string }[] = courseList();
+export const COURSES: { name: string; city?: string }[] = courseList();
 
 /** What the wizard opens on: V1's form — the club's course, today, 18 holes, stroke play 9/9, four to a group, open to all. */
 export function newDraft(now: number): Draft {
