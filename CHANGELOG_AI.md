@@ -1,5 +1,18 @@
 # CHANGELOG_AI.md
 
+## 2026-12-20 (V2 app: a private game, invited only — step 70)
+
+- **What**: the owner asked (2026-12-20) for a private game. The create
+  wizard (05) and the edit wizard offer a third audience, «Private»: V1's
+  own «Зөвхөн урьсан» (`isPrivate: true`), seen only by the invited, the
+  players, admins and marshals; the followers get no notice. V1 already
+  honours the field, so nothing on the server changes.
+- **Files**: `packages/core/src/game-edit.js` (`visibility: 'private'`),
+  `apps/mobile/src/create/wizard-model.ts`, `create/steps.tsx`,
+  `edit/edit-model.ts`, i18n `visPrivate`, `visPrivateSub`; tests in
+  `scripts/test-game-edit.mjs`, `test/edit-model.test.ts`,
+  `test/wizard-model.test.ts`.
+
 ## 2026-12-20 (V2 app: «слот», «раунд», «хандикап» in Mongolian)
 
 - **What**: the owner asked (2026-12-20) that slot, round and handicap be

@@ -3688,13 +3688,15 @@ and the game's page opens in «Тоглох», the list under it.
 
 What the wizard does that V1's page does not:
 
-- **Visibility** has two choices (the owner, 2026-11-29): «Public», or
-  «Followers» — `audience: 'followers'` on the game, which is then shown
+- **Visibility** has three choices: «Public»; «Followers» (the owner,
+  2026-11-29) — `audience: 'followers'` on the game, which is then shown
   only to members who follow the organiser (and to the invited, the
-  players, admins and marshals). V1 hides such a game from everyone else
-  too (`canSeeGame`), and its edit page keeps the choice. The list's row
-  and the game's page say «Дагагчдад» on it. V1's circles and «invited
-  only» are not offered here.
+  players, admins and marshals); and «Private» (the owner, 2026-12-20) —
+  V1's own «Зөвхөн урьсан», `isPrivate: true`, shown only to the invited,
+  the players, admins and marshals, with no notice to the followers. V1
+  hides such games from everyone else too (`canSeeGame`), and its edit
+  page keeps the choice. The list's row and the game's page show a lock
+  on a private game. V1's circles are not offered here.
 - **No tee time at the club's course** is asked about, not assumed: when
   leaving step 1 or step 2 and at the last button — pick one, or
   «Захиалгагүй үүсгэх». The game then records why it has no booking
@@ -3804,11 +3806,11 @@ member is told are in `src/edit/edit-model.ts`; the steps themselves are in
 2. **The format and who sees the game** — the round (18 holes or nine) is
    shown and not changed; the flight size, one to four as for a new game,
    and up to the game's own when V1 made it larger; the format, with what
-   stroke play is scored as; and who sees the game, «Public» or
-   «Followers». A game V1 made for its circles or for the invited only
-   shows that audience as a third row, which stays chosen until the
-   organiser chooses one of the two; choosing one clears the circles and
-   «invited only». Nobody is invited here: that is done on the game's
+   stroke play is scored as; and who sees the game, «Public»,
+   «Followers» or «Private» (the invited only, since 2026-12-20). A game
+   V1 made for its circles shows that audience as a fourth row, which
+   stays chosen until the organiser chooses one of the three; choosing
+   one clears the circles. Nobody is invited here: that is done on the game's
    page.
 3. **Check and save** — first what the save will change, a row for each
    thing («09:00 → 10:30» beside «Цаг»), read off the rule's own verdict on

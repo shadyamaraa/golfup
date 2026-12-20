@@ -54,8 +54,8 @@ test('the wizard opens on the game as it is', () => {
     tee: null, rating: '', slope: '', par: '', description: '',
   });
   assert.equal(draftOf(game({ audience: 'followers' })).visibility, 'followers');
-  // What V1 made for its circles, or for the invited only, is neither of the wizard's two.
-  assert.equal(draftOf(game({ isPrivate: true })).visibility, 'keep');
+  // The invited only is the wizard's third (the owner's word of 2026-12-20); what V1 made for its circles is none of them.
+  assert.equal(draftOf(game({ isPrivate: true })).visibility, 'private');
   assert.equal(draftOf(game({ targetCommunities: ['eagle'] })).visibility, 'keep');
   assert.equal(draftOf(game({ targetCommunity: 'eagle' })).visibility, 'keep');
   // A rating is written to one decimal place; numbers typed by hand have no tee.
@@ -275,20 +275,22 @@ test('the round is shown and not changed', () => {
   assert.equal(roundLabel(old(), t), '18 нүх');
 });
 
-test('who may see the game: the wizard\'s two, and the game\'s own audience when V1 gave it another', () => {
+test('who may see the game: the wizard\'s three, and the game\'s own audience when V1 gave it circles', () => {
   const circles = [{ id: 'eagle', label: 'Eagle' }, { id: 'star', label: 'Star' }];
   assert.deepEqual(visibilityChoices(game(), { viewer: org, circles, t }), [
     { key: 'public', title: 'Public', sub: 'Бүх гишүүнд харагдана' },
     { key: 'followers', title: 'Followers', sub: 'Зөвхөн таныг дагадаг хүмүүст харагдана' },
+    { key: 'private', title: 'Private', sub: 'Зөвхөн урьсан хүмүүс ба тоглогчдод харагдана' },
   ]);
   // An admin edits another member's game: the followers are the organiser's.
   assert.equal(visibilityChoices(game(), { viewer: admin, circles, t })[1].sub, 'Зөвхөн зохион байгуулагчийг дагадаг хүмүүст харагдана');
-  assert.deepEqual(visibilityChoices(game({ isPrivate: true }), { viewer: org, circles, t })[2], { key: 'keep', title: 'Зөвхөн урьсан', sub: 'Одоогийн тохиргоо хэвээр үлдэнэ' });
+  // A private game has no fourth row: it is the third.
+  assert.equal(visibilityChoices(game({ isPrivate: true }), { viewer: org, circles, t }).length, 3);
   assert.deepEqual(
-    visibilityChoices(game({ targetCommunities: ['eagle', 'star'] }), { viewer: org, circles, t })[2],
+    visibilityChoices(game({ targetCommunities: ['eagle', 'star'] }), { viewer: org, circles, t })[3],
     { key: 'keep', title: 'Eagle, Star-ийн гишүүдэд', sub: 'Одоогийн тохиргоо хэвээр үлдэнэ' },
   );
-  assert.equal(visibilityChoices(game({ audience: 'followers' }), { viewer: org, circles, t }).length, 2);
+  assert.equal(visibilityChoices(game({ audience: 'followers' }), { viewer: org, circles, t }).length, 3);
 });
 
 // ---- Step 3 ----
@@ -311,7 +313,8 @@ test('the game read back as it will be', () => {
   const back = game({ holes: 'back9' });
   assert.equal(review(back, draftOf(back), ctx).format[0].value, '9 нүх · Сүүлийн 9');
   const invited = game({ isPrivate: true });
-  assert.equal(review(invited, draftOf(invited), ctx).who[0].value, 'Зөвхөн урьсан');
+  assert.equal(review(invited, draftOf(invited), ctx).who[0].value, 'Private');
+  assert.equal(review(g, { ...d, visibility: 'private' }, ctx).who[0].value, 'Private');
   const circle = game({ targetCommunities: ['eagle'] });
   assert.equal(review(circle, draftOf(circle), { ...ctx, circles: [{ id: 'eagle', label: 'Eagle' }] }).who[0].value, 'Eagle-ийн гишүүдэд');
 });
@@ -360,7 +363,7 @@ test('what the save changes, a row each, in the order of the steps', () => {
   assert.deepEqual(changeRows(sizeless, allowed(sizeless, { ...draftOf(sizeless), groupSize: 3 }), ctx), [{ label: 'Группын хүний тоо', value: '4 → 3' }]);
   // A game opened to everyone says whose it was before.
   const invited = game({ isPrivate: true });
-  assert.deepEqual(changeRows(invited, allowed(invited, { ...draftOf(invited), visibility: 'public' }), ctx), [{ label: 'Харагдах хүрээ', value: 'Зөвхөн урьсан → Public' }]);
+  assert.deepEqual(changeRows(invited, allowed(invited, { ...draftOf(invited), visibility: 'public' }), ctx), [{ label: 'Харагдах хүрээ', value: 'Private → Public' }]);
 });
 
 test('…and what else it does: who is told, the flights dealt again, the club given the players', () => {
@@ -475,7 +478,8 @@ test('the edit mode\'s words in the app\'s language', () => {
     );
     assert.equal(changeNotes(g, allowed(g, pickFormat(draftOf(g), 'match')), org, t)[0], 'Nobody is sent a notice of this change.');
     assert.equal(review(g, d, en).where[1].value, 'Wed 12/9 · 10:10');
-    assert.equal(visibilityChoices(game({ isPrivate: true }), { viewer: admin, t })[2].sub, 'Stays as it is now');
+    assert.equal(visibilityChoices(game({ targetCommunities: ['eagle'] }), { viewer: admin, t })[3].sub, 'Stays as it is now');
+    assert.equal(visibilityChoices(game(), { viewer: admin, t })[2].sub, 'Only the invited and the players see it');
     assert.equal(editRefusalText('past', true, t), 'The game\'s tee time has passed. To save a change, move it to a later time.');
     assert.equal(deleteAskText(g, org, NOW, t), 'The tee-time booking at the club (R4B7Q) is cancelled. A notice goes to everyone else in the game (4). A cancelled booking cannot be brought back.');
     const coded = game({ bookingCode: 'K2M9P' });

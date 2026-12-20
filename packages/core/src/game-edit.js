@@ -206,7 +206,7 @@ const CLOCK = /^\d{2}:\d{2}$/;
  *   date?: string, time?: string, location?: string, description?: string, groupSize?: number,
  *   format?: string, scoreMode?: 'comp' | 'normal',
  *   course?: { rating?: number | string, slope?: number | string, par?: number | string, tee?: string | null } | null,
- *   visibility?: 'public' | 'followers',
+ *   visibility?: 'public' | 'followers' | 'private',
  * }} EditPatch
  *
  * @typedef {'date' | 'time' | 'location' | 'groupSize' | 'description' | 'visibility' | 'format' | 'scoreMode' | 'course'} EditField
@@ -305,12 +305,13 @@ export function editVerdict(game, viewer, patch, now = Date.now()) {
     }
   }
   if (has('visibility')) {
-    if (p.visibility !== 'public' && p.visibility !== 'followers') return invalid;
+    if (p.visibility !== 'public' && p.visibility !== 'followers' && p.visibility !== 'private') return invalid;
     if (p.visibility !== visibilityOf(game)) {
       changes.push('Харагдах хүрээ өөрчлөгдлөө');
       // null, and an empty list, take a key off the record: only a followers' game carries `audience`.
       Object.assign(fields, {
-        isPrivate: false, targetCommunities: [], targetCommunity: null,
+        // «private» (the owner's word of 2026-12-20): the invited and the players only, as V1's «Зөвхөн урьсан».
+        isPrivate: p.visibility === 'private', targetCommunities: [], targetCommunity: null,
         audience: p.visibility === 'followers' ? AUDIENCE_FOLLOWERS : null,
       });
       changed.push('visibility');

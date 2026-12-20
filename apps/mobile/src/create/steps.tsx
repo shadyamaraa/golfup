@@ -128,6 +128,7 @@ export function StepFormat({ draft, people, lost, onHoles, onSize, onStrokeMode,
           <View accessibilityRole="radiogroup" accessibilityLabel={t('gameVisibility')} style={{ gap: 6 }}>
             <OptionRow title={t('visPublic')} sub={t('visPublicSub')} on={draft.audience === 'public'} onPress={() => onAudience('public')} />
             <OptionRow title={t('visFollowers')} sub={t('visFollowersSub')} on={draft.audience === 'followers'} onPress={() => onAudience('followers')} />
+            <OptionRow title={t('visPrivate')} sub={t('visPrivateSub')} on={draft.audience === 'private'} onPress={() => onAudience('private')} />
           </View>
         </Named>
         <Named label={t('invitePlayers')}>

@@ -29,7 +29,7 @@ import type { Circle } from '../play/list-model.ts';
  * followers — or 'keep', for a game V1 made for its circles or for the
  * invited only: it stays as it is unless one of the two is chosen.
  */
-export type Visibility = 'public' | 'followers' | 'keep';
+export type Visibility = 'public' | 'followers' | 'private' | 'keep';
 
 export type EditDraft = FormatFields & CourseFields & {
   date: string;              // 'YYYY-MM-DD'
@@ -62,7 +62,7 @@ export function draftOf(game: Game): EditDraft {
     format: gameFormat(game),
     // What stroke play is scored as: the game's own, which V1's edit form goes by too.
     strokeMode: game.scoreMode === 'comp' ? 'comp' : 'normal',
-    visibility: kind === 'public' || kind === 'followers' ? kind : 'keep',
+    visibility: kind === 'circles' ? 'keep' : kind,
     tee: course && typeof course.tee === 'string' && course.tee ? course.tee : null,
     rating: course ? ratingText(course.rating) : '',
     slope: course ? wholeText(course.slope) : '',
@@ -189,20 +189,18 @@ export function roundLabel(game: Game, t: T): string {
   return holesLong(holes as Holes, t);
 }
 
-/** Who the game is shown to now, when that is neither of the wizard's two: «Зөвхөн урьсан», «Eagle, Star-ийн гишүүдэд». */
+/** Who the game is shown to now, when that is none of the wizard's three: V1's circles, «Eagle, Star-ийн гишүүдэд». */
 function ownAudience(game: Game, circles: Circle[] | undefined, t: T): string | null {
-  const kind = visibilityOf(game);
-  if (kind === 'private') return t('gamePrivate');
-  if (kind !== 'circles') return null;
+  if (visibilityOf(game) !== 'circles') return null;
   return t('audienceOf', { names: (gameCommunityIds(game) as string[]).map(id => communityName(id, circles)).join(', ') });
 }
 
 export type VisibilityChoice = { key: Visibility; title: string; sub: string };
 /**
- * Who may see the game: everyone, or the organiser's followers (the owner's
- * decision, 2026-11-29) — and, for a game V1 made for its circles or for
- * the invited only, that audience as a third row, which is the one chosen
- * until the organiser chooses another.
+ * Who may see the game: everyone, the organiser's followers (the owner's
+ * decision, 2026-11-29), or the invited only (the owner's word of
+ * 2026-12-20) — and, for a game V1 made for its circles, that audience as
+ * a fourth row, which is the one chosen until the organiser chooses another.
  */
 export function visibilityChoices(game: Game, { viewer, circles, t }: { viewer: Viewer; circles?: Circle[]; t: T }): VisibilityChoice[] {
   const own = ownAudience(game, circles, t);
@@ -210,12 +208,14 @@ export function visibilityChoices(game: Game, { viewer, circles, t }: { viewer: 
     { key: 'public', title: t('visPublic'), sub: t('visPublicSub') },
     // An admin edits another member's game: the followers are the organiser's, not theirs.
     { key: 'followers', title: t('visFollowers'), sub: t(game.createdBy === viewer.id ? 'visFollowersSub' : 'visFollowersSubOrg') },
+    { key: 'private', title: t('visPrivate'), sub: t('visPrivateSub') },
     ...(own ? [{ key: 'keep' as const, title: own, sub: t('visKeepSub') }] : []),
   ];
 }
 
+const WORD = { public: 'visPublic', followers: 'visFollowers', private: 'visPrivate' } as const;
 const audienceName = (game: Game, circles: Circle[] | undefined, t: T) =>
-  ownAudience(game, circles, t) || t(visibilityOf(game) === 'followers' ? 'visFollowers' : 'visPublic');
+  ownAudience(game, circles, t) || t(WORD[visibilityOf(game) as keyof typeof WORD] ?? 'visPublic');
 
 // ---- Step 3: what changes, and the game read back ----
 
@@ -223,7 +223,7 @@ const audienceName = (game: Game, circles: Circle[] | undefined, t: T) =>
 export function review(game: Game, draft: EditDraft, { circles, t, lang }: { circles?: Circle[]; t: T; lang: Lang }): {
   where: ReviewRow[]; format: ReviewRow[]; who: ReviewRow[];
 } {
-  const audience = draft.visibility === 'keep' ? audienceName(game, circles, t) : t(draft.visibility === 'followers' ? 'visFollowers' : 'visPublic');
+  const audience = draft.visibility === 'keep' ? audienceName(game, circles, t) : t(WORD[draft.visibility]);
   return {
     where: [
       { label: t('location'), value: draft.location },

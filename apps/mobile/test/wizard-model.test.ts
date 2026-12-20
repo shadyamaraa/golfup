@@ -353,6 +353,10 @@ test('what the wizard hands over becomes the record V1 saves for the same choice
   const forFollowers = newGame({ id: 'g1', now: NOW, organiser: me, form: toForm(pickAudience(away, 'followers')) });
   assert.equal(forFollowers.audience, 'followers');
   assert.equal(forFollowers.isPrivate, false);
+  // For the invited only (the owner's word of 2026-12-20): V1's own `isPrivate`, no `audience`.
+  const forInvited = newGame({ id: 'g1', now: NOW, organiser: me, form: toForm(pickAudience(away, 'private')) });
+  assert.equal(forInvited.isPrivate, true);
+  assert.equal(forInvited.audience, undefined);
 });
 
 // ---- When it could not be made ----

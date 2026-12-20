@@ -21,7 +21,7 @@ import { initials, shortName, type Named } from '../play/names.ts';
 
 export type T = (key: Key, vars?: Record<string, string | number>) => string;
 export type Holes = 'full18' | 'front9' | 'back9';
-export type Audience = 'public' | 'followers';
+export type Audience = 'public' | 'followers' | 'private';
 export type { TeeSlot };
 
 export type Draft = {
@@ -264,6 +264,8 @@ export const pickStrokeMode = <D extends FormatFields>(d: D, mode: 'comp' | 'nor
 export const scoreModeName = (mode: string, t: T) => (mode === 'comp' ? t('gsModeNine') : t('gsModeNormal'));
 
 export const pickAudience = (d: Draft, audience: Audience): Draft => ({ ...d, audience });
+/** The word for each audience, as the wizard's rows and its last step name it. */
+export const AUDIENCE_WORD = { public: 'visPublic', followers: 'visFollowers', private: 'visPrivate' } as const;
 export const setInvited = (d: Draft, ids: string[]): Draft => ({ ...d, invitedIds: [...new Set(ids.filter(Boolean))] });
 
 /** A member as the picker lists them: «Б. Тэмүүлэн», their username under it when it says more. */
@@ -406,7 +408,7 @@ export function review(d: Draft, { members, t, lang }: { members: Record<string,
       ...(hasScoreMode(d) ? [{ label: t('gsMode'), value: scoreModeName(scoreMode(d), t) }] : []),
     ],
     who: [
-      { label: t('gameVisibility'), value: t(d.audience === 'followers' ? 'visFollowers' : 'visPublic') },
+      { label: t('gameVisibility'), value: t(AUDIENCE_WORD[d.audience]) },
       { label: t('inviteShort'), value: invited },
     ],
   };
@@ -418,8 +420,9 @@ export function toForm(d: Draft) {
     date: d.date, time: d.time, location: d.location, description: d.description, groupSize: d.groupSize,
     holes: d.holes, format: d.format, scoreMode: scoreMode(d),
     course: { rating: d.rating, slope: d.slope, par: d.par, tee: d.tee },
-    // V2 has two audiences (the owner's decision, 2026-11-29): everyone, or the organiser's followers.
-    isPrivate: false, targetCommunities: [] as string[], audience: d.audience === 'followers' ? 'followers' : null,
+    // Three audiences: everyone, the organiser's followers (the owner's decision, 2026-11-29), and the invited
+    // only (the owner's word of 2026-12-20; V1's «Зөвхөн урьсан», `isPrivate`, which V1 already honours).
+    isPrivate: d.audience === 'private', targetCommunities: [] as string[], audience: d.audience === 'followers' ? 'followers' : null,
     invitedIds: d.invitedIds,
   };
 }
