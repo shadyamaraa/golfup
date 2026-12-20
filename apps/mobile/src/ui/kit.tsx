@@ -6,7 +6,7 @@ import {
   ActivityIndicator, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { color, font, radius, space, touch } from '../theme/tokens';
+import { color, font, radius, shadow, space, touch } from '../theme/tokens';
 import { Press } from './press';
 
 /**
@@ -143,7 +143,7 @@ const s = StyleSheet.create({
   tagOutline: { borderWidth: 1, borderColor: color.field, paddingHorizontal: 5, paddingVertical: 1 },
   tagWarn: { borderWidth: 1, borderColor: color.red, paddingHorizontal: 5, paddingVertical: 1 },
   tagText: { fontFamily: font.textBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66 },
-  chip: { height: touch, paddingHorizontal: 12, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
+  chip: { height: touch, paddingHorizontal: 12, borderRadius: radius.chip, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
   chipOn: { backgroundColor: color.navy, borderColor: color.navy },
   chipText: { fontFamily: font.textBold, fontSize: 13, color: color.ink },
   iconBtn: { width: touch, height: touch, alignItems: 'center', justifyContent: 'center' },
@@ -152,8 +152,13 @@ const s = StyleSheet.create({
   dotPart: { flexShrink: 1, maxWidth: '100%' },
   initials: { borderRadius: 4, backgroundColor: color.cell, alignItems: 'center', justifyContent: 'center' },
   initialsText: { fontFamily: font.textBold, fontSize: 11, color: color.ink },
-  tile: { paddingHorizontal: space.padX, paddingVertical: space.padY, gap: 12, borderTopWidth: 1, borderBottomWidth: 1 },
-  plain: { backgroundColor: color.tile, borderColor: color.line },
+  // A tile is a card: inset from the screen's edges, round-cornered, lifted off the ground by a soft shadow
+  // (the owner's word of 2026-12-20: the app was "neg l tegsh durwuljin", all flat boxes edge to edge).
+  tile: {
+    marginHorizontal: space.inset, borderRadius: radius.card, paddingHorizontal: space.padX, paddingVertical: space.padY, gap: 12,
+    borderWidth: 1, boxShadow: shadow.card, overflow: 'hidden',
+  },
+  plain: { backgroundColor: color.tile, borderColor: color.tile },
   ask: { backgroundColor: color.ask, borderColor: color.askLine },
   live: { backgroundColor: color.navy, borderColor: color.navy },
   tileHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
@@ -163,7 +168,7 @@ const s = StyleSheet.create({
   muted: { fontFamily: font.textMedium, fontSize: 13, lineHeight: 18, color: color.muted },
   small: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },
   display: { fontFamily: font.display, fontSize: 42, lineHeight: 44, color: color.ink, fontVariant: ['tabular-nums'] },
-  btn: { minHeight: touch, borderRadius: radius.button, backgroundColor: color.navy, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
+  btn: { minHeight: touch, borderRadius: radius.chip, backgroundColor: color.navy, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
   btnOutline: { backgroundColor: color.white, borderWidth: 1, borderColor: color.field },
   btnLink: { backgroundColor: 'transparent', paddingHorizontal: 0 },
   btnBusy: { flexDirection: 'row', gap: 8 },

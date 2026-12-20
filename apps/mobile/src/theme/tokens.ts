@@ -30,6 +30,8 @@ export const font = {
   textBold: 'Inter_700Bold',
 } as const;
 
-export const space = { tileGap: 8, padX: 16, padY: 14 } as const;
-export const radius = { button: 6, tag: 3 } as const;
+export const space = { tileGap: 8, padX: 16, padY: 14, inset: 12 } as const;
+export const radius = { button: 6, tag: 3, card: 16, chip: 10 } as const;
+// A card's lift off the ground: soft, and the same on every card.
+export const shadow = { card: '0px 3px 12px rgba(11, 31, 51, 0.07)', raised: '0px 8px 24px rgba(11, 31, 51, 0.16)' } as const;
 export const touch = 44;
