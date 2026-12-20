@@ -82,8 +82,8 @@ import { gameStartMs } from './game-time.js';
 import { AUDIENCE_FOLLOWERS, gameCommunityIds, isFollowersOnly } from './game-list.js';
 import { FORMATS, gameFormat, gameUntouched } from './game-formats.js';
 import { logEntry } from './booking-sync.js';
-import { storedUsername } from './game-create.js';
-import { flightSize, othersIn, rosterLocked, rosterOf } from './game-roster.js';
+import { isBookableCourse, storedUsername } from './game-create.js';
+import { flightCountOf, flightSize, othersIn, rosterLocked, rosterOf } from './game-roster.js';
 import { hasLiveBooking, quietly, rosterNotice, syncBooking } from './game-join.js';
 import { managesGame } from './game-manage.js';
 
@@ -176,7 +176,8 @@ export function reflowRoster(game, size) {
   /** @type {any[][]} */
   const groups = [];
   for (let i = 0; i < players.length; i += size) groups.push(players.slice(i, i + size));
-  if (!groups.length) groups.push([]);
+  // The flights the organiser asked for stay, empty or not (game-roster.js, flightCountOf).
+  while (groups.length < flightCountOf(game)) groups.push([]);
   const waitingList = roster.waitingList;
   const promoted = [];
   for (const grp of groups) {
@@ -278,6 +279,8 @@ export function editVerdict(game, viewer, patch, now = Date.now()) {
     if (location !== game.location) {
       changes.push(`Байршил: ${game.location} → ${location}`);
       fields.location = location;
+      // At the club's own course a tee time is one flight: the organiser's count of flights goes.
+      if (isBookableCourse(location) && flightCountOf(game) > 1) fields.flightCount = null;
       changed.push('location');
     }
   }

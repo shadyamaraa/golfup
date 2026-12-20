@@ -5,7 +5,7 @@
 // this file keeps the draft the steps edit and turns it into the lines the
 // screens draw.
 import {
-  CREATE_DEFAULTS, groupSizeChoices, groupSizeMax, holesAt, holesChoices, isBookableCourse, sameSlot,
+  CREATE_DEFAULTS, flightCountChoices, flightsAsked, groupSizeChoices, groupSizeMax, holesAt, holesChoices, isBookableCourse, sameSlot,
   scoreModeFor, slotTeeLabel, startsInPast, teeSheetHoles,
 } from '@ubgolf/core/game-create';
 import { courseList, coursePar, courseTees } from '@ubgolf/core/courses';
@@ -34,6 +34,8 @@ export type Draft = {
   noBooking: boolean;        // the organiser said: this game at the club's course gets no tee time booking
   holes: Holes;
   groupSize: number;
+  /** How many flights the game opens with: the organiser's to say on a course not booked through the app, one at the club's. */
+  flights: number;
   format: string;
   strokeMode: 'comp' | 'normal';   // what stroke play is set to, kept while another format is chosen
   audience: Audience;
@@ -60,6 +62,7 @@ export function newDraft(now: number): Draft {
     slot: null, slotHoles: null, slotEverPicked: false, noBooking: false,
     holes: CREATE_DEFAULTS.holes as Holes,
     groupSize: CREATE_DEFAULTS.groupSize,
+    flights: 1,
     format: CREATE_DEFAULTS.format,
     strokeMode: CREATE_DEFAULTS.scoreMode as 'comp',
     audience: 'public',
@@ -79,7 +82,8 @@ const withoutSlot = (d: Draft): Draft => ({ ...d, slot: null, slotHoles: null, g
 /** Another course: its own tee times, and its own tees and ratings. */
 export function pickCourse(d: Draft, location: string): Draft {
   if (location === d.location) return d;
-  return { ...withoutSlot(d), location, noBooking: false, tee: null, rating: '', slope: '', par: '' };
+  // The club's course is one flight a tee time; another keeps the count the organiser chose.
+  return { ...withoutSlot(d), location, noBooking: false, tee: null, rating: '', slope: '', par: '', flights: flightsAsked({ flightCount: d.flights }, location) };
 }
 
 /** Another day: the tee time picked was that day's, so it goes (V1 does the same). */
@@ -249,6 +253,12 @@ export function pickSize(d: Draft, n: number): Draft {
   return sizesOffered(d).includes(n) ? { ...d, groupSize: n } : d;
 }
 
+/** The counts of flights offered: one at the club's course, where a tee time is a flight (the owner's word of 2026-12-21). */
+export const flightsOffered = (d: Draft): number[] => flightCountChoices(d.location);
+export function pickFlights(d: Draft, n: number): Draft {
+  return flightsOffered(d).includes(n) ? { ...d, flights: n } : d;
+}
+
 // The format, the scoring and the tee are chosen the same way when a game is
 // edited (edit/edit-model): these take any draft that holds those fields.
 export type FormatFields = { format: string; strokeMode: 'comp' | 'normal' };
@@ -404,6 +414,7 @@ export function review(d: Draft, { members, t, lang }: { members: Record<string,
     format: [
       { label: t('numHoles'), value: holesLong(d.holes, t) },
       { label: t('groupSize'), value: String(d.groupSize) },
+      ...(flightsAsked({ flightCount: d.flights }, d.location) > 1 ? [{ label: t('flightCount'), value: String(d.flights) }] : []),
       { label: t('gameFormat'), value: formatName(d.format, t) },
       ...(hasScoreMode(d) ? [{ label: t('gsMode'), value: scoreModeName(scoreMode(d), t) }] : []),
     ],
@@ -418,6 +429,7 @@ export function review(d: Draft, { members, t, lang }: { members: Record<string,
 export function toForm(d: Draft) {
   return {
     date: d.date, time: d.time, location: d.location, description: d.description, groupSize: d.groupSize,
+    flightCount: flightsAsked({ flightCount: d.flights }, d.location),
     holes: d.holes, format: d.format, scoreMode: scoreMode(d),
     course: { rating: d.rating, slope: d.slope, par: d.par, tee: d.tee },
     // Three audiences: everyone, the organiser's followers (the owner's decision, 2026-11-29), and the invited

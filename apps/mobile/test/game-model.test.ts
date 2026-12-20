@@ -145,12 +145,12 @@ test('a player\'s row: the member\'s own name, and only the HCP entered by hand 
   const p = page(game({ hcp: { a: 14 } }), { members, follows: { a: true }, followers: { org: true } });
   const flight = (n: number) => p.flights.find(f => f.n === n)!;
   assert.deepEqual(flight(1).players, [
-    { id: 'org', name: 'Д. Ганзориг', initials: 'ДГ', you: false, hcp: null, following: false, followsYou: true, score: null, canRemove: false },
-    { id: 'a', name: 'Б. Анар', initials: 'БА', you: false, hcp: 14, following: true, followsYou: false, score: null, canRemove: false },
+    { id: 'org', name: 'Д. Ганзориг', initials: 'ДГ', you: false, hcp: null, following: false, followsYou: true, score: null, canRemove: false, canMove: false },
+    { id: 'a', name: 'Б. Анар', initials: 'БА', you: false, hcp: 14, following: true, followsYou: false, score: null, canRemove: false, canMove: false },
   ]);
   // A player whose record was not read keeps the name the game carries.
   assert.deepEqual(flight(2).players, [
-    { id: 'me', name: 'Би', initials: 'Б', you: true, hcp: null, following: false, followsYou: false, score: null, canRemove: false },
+    { id: 'me', name: 'Би', initials: 'Б', you: true, hcp: null, following: false, followsYou: false, score: null, canRemove: false, canMove: false },
   ]);
 });
 

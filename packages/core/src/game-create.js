@@ -14,6 +14,7 @@ import { ensureGroups, gameStartMs } from './game-time.js';
 import { AUDIENCE_FOLLOWERS, userCommunityIds } from './game-list.js';
 import { bookingPlayer, bookingReason, logEntry } from './booking-sync.js';
 import { memberName } from './member-record.js';
+import { FLIGHT_COUNT_MAX } from './game-roster.js';
 
 // ---- What the form offers ----
 
@@ -79,6 +80,29 @@ export function groupSizeMax(slot) {
 
 /** @param {{ spotsLeft?: number } | null} [slot] @returns {number[]} */
 export const groupSizeChoices = (slot) => Array.from({ length: groupSizeMax(slot) }, (_, i) => i + 1);
+
+/**
+ * How many flights a new game can be given (the owner's word of 2026-12-21).
+ * At the club's own course the tee sheet decides: a tee time is one flight,
+ * its seats are the flight's, and each player pays for their own seat — so
+ * one. Anywhere else the organiser says: one up to FLIGHT_COUNT_MAX.
+ * @param {string} [location]
+ * @returns {number[]}
+ */
+export const flightCountChoices = (location) => (isBookableCourse(location)
+  ? [1]
+  : Array.from({ length: FLIGHT_COUNT_MAX }, (_, i) => i + 1));
+
+/**
+ * The flights the form asks for, as the record keeps them: one at the club's
+ * course whatever was asked, and never past the limit.
+ * @param {{ flightCount?: number | string }} form
+ * @param {string} location
+ */
+export function flightsAsked(form, location) {
+  const n = Math.trunc(Number(form?.flightCount));
+  return isBookableCourse(location) || !(n > 1) ? 1 : Math.min(n, FLIGHT_COUNT_MAX);
+}
 
 // ---- The tee sheet ----
 
@@ -206,6 +230,7 @@ export const newGameId = (now = Date.now(), random = Math.random) => `g_${now}_$
  *   groupSize: number, holes: string, format: string, scoreMode: string,
  *   course?: { rating?: number | string, slope?: number | string, par?: number | string, tee?: string | null } | null,
  *   isPrivate?: boolean, targetCommunities?: string[], audience?: string | null, invitedIds?: string[],
+ *   flightCount?: number,
  * }} GameForm
  */
 
@@ -238,6 +263,8 @@ export function newGame({ id, now, organiser, form, booked = null, booking = nul
     ...(rating && slope && par ? { course: { name: location, rating, slope, par, tee: form.course?.tee || null } } : {}),
     groups: [[{ id: organiser.id, name, joinedAt: now }]],
     waitingList: [],
+    // Flights the organiser asked for, on a course not booked through the app (game-roster.js, flightCountOf).
+    ...(flightsAsked(form, location) > 1 ? { flightCount: flightsAsked(form, location) } : {}),
     createdAt: now,
     status: 'open',
     isPrivate: !!form.isPrivate,

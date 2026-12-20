@@ -17,8 +17,8 @@ import { bookingMoneyLine, clubToldAt } from '@ubgolf/core/booking-money';
 import { canEditGame } from '@ubgolf/core/game-edit';
 import { bookingSyncFailed, hasLiveBooking } from '@ubgolf/core/game-join';
 import { gameSeats } from '@ubgolf/core/game-list';
-import { canInvite, canManageRoster, invitedIdsOf } from '@ubgolf/core/game-manage';
-import { ROSTER_LOCK_AFTER_MS, hasFreeSeat, rosterLocked } from '@ubgolf/core/game-roster';
+import { canInvite, canManageRoster, flightsFixed, invitedIdsOf } from '@ubgolf/core/game-manage';
+import { FLIGHT_COUNT_MAX, ROSTER_LOCK_AFTER_MS, hasFreeSeat, rosterLocked, rosterOf } from '@ubgolf/core/game-roster';
 import { ensureArray, gameStartMs, isGameLive, isPlayerInGame } from '@ubgolf/core/game-time';
 import { FORMAT_LABEL_KEY, gameFormat, gameHasAnyScore } from '@ubgolf/core/game-formats';
 import { canScoreGamePlayer, fmtToPar, gameScoreLine, groupsOf, isCompMode } from '@ubgolf/core/game-card';
@@ -52,6 +52,12 @@ export type PlayerRow = {
    * the button of their own, which tells the others.
    */
   canRemove: boolean;
+  /**
+   * The member looking may move this player: into another flight with a
+   * free seat, or off the waiting list into one (@ubgolf/core/game-manage,
+   * moveVerdict). Whoever may remove may move, their own row included.
+   */
+  canMove: boolean;
 };
 /**
  * One flight. `n` is its number in the game (1, 2, 3 …), whatever place it
@@ -67,6 +73,13 @@ export type GamePage = {
   notice: 'liveGameNotice' | 'pastGameNotice' | null;
   seats: string;
   flights: Flight[];
+  /**
+   * The organiser's hand on the flights themselves, on a course whose tee
+   * times are not booked through the app (the owner's word of 2026-12-21):
+   * a flight may be added, and the empty last one taken away. null: not the
+   * organiser's to change — the club's own course, or not theirs to manage.
+   */
+  flightTools: { add: boolean; drop: boolean } | null;
   waiting: PlayerRow[];
   /** The member's own place on the waiting list, from 1; null when not on it. */
   waitingPos: number | null;
@@ -197,11 +210,14 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
         ? { total: line.total, toPar: line.toPar === null ? null : fmtToPar(line.toPar), thru: line.thru, done: line.thru >= holeCount }
         : null,
       canRemove: manages && !!id && id !== me,
+      canMove: false,
     };
   };
 
   const size = Number(game.groupSize) || 4;
-  const inOrder: Flight[] = (groupsOf(game) as Player[][]).map((players, i) => ({
+  // The roster's flights, the empty ones the organiser asked for among them (@ubgolf/core/game-roster, flightCountOf).
+  const seated = rosterOf(game).groups as Player[][];
+  const inOrder: Flight[] = seated.map((players, i) => ({
     n: i + 1,
     mine: !!me && players.some(p => p.id === me),
     count: `${players.length}/${size}`,
@@ -210,8 +226,17 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
     canAdd: players.length < size && manages,
     players: players.map(row),
   }));
+  // A seated player moves when another flight has a free seat; one waiting, when any has.
+  for (const f of inOrder) {
+    const elsewhere = inOrder.some(o => o.n !== f.n && o.free > 0);
+    for (const p of f.players) p.canMove = manages && !!p.id && elsewhere;
+  }
   // The member's own flight leads; the others follow in their own order.
   const flights = [...inOrder.filter(f => f.mine), ...inOrder.filter(f => !f.mine)];
+  const lastFlight = seated[seated.length - 1] || [];
+  const flightTools = manages && !flightsFixed(game)
+    ? { add: seated.length < FLIGHT_COUNT_MAX, drop: seated.length > 1 && lastFlight.length === 0 }
+    : null;
 
   const waitingList = (ensureArray(game.waitingList) as Player[]).filter(Boolean);
   const waitingIdx = me ? waitingList.findIndex(p => p.id === me) : -1;
@@ -271,7 +296,8 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
     notice: readOnly ? (live ? 'liveGameNotice' : 'pastGameNotice') : null,
     seats: `${seats.taken}/${seats.slots}`,
     flights,
-    waiting: waitingList.map(row),
+    flightTools,
+    waiting: waitingList.map(p => ({ ...row(p), canMove: manages && !!p.id && inOrder.some(f => f.free > 0) })),
     waitingPos: waitingIdx >= 0 ? waitingIdx + 1 : null,
     invites,
     description: typeof game.description === 'string' && game.description.trim() ? game.description.trim() : null,
@@ -311,6 +337,29 @@ export function removal(page: GamePage, playerId: string): { name: string; from:
   const them = seated || page.waiting.find(p => p.id === playerId);
   if (!them || !them.canRemove) return null;
   return { name: them.name, from: seated ? 'seat' : 'waiting', next: !!seated && page.waiting.length > 0 };
+}
+
+/**
+ * What a player's «⋯» offers the member looking: taking them out of the game,
+ * moving them to another flight — each when it may be done. null: nothing.
+ */
+export function playerMenu(page: GamePage, playerId: string): { name: string; remove: boolean; move: boolean } | null {
+  const them = page.flights.flatMap(f => f.players).find(p => p.id === playerId) || page.waiting.find(p => p.id === playerId);
+  if (!them || !(them.canRemove || them.canMove)) return null;
+  return { name: them.name, remove: them.canRemove, move: them.canMove };
+}
+
+/**
+ * Where a player can be moved: every flight with a free seat but their own,
+ * in the game's order, and where they are now ('waiting', or their flight's
+ * number). null: they cannot be moved.
+ */
+export function moveTargets(page: GamePage, playerId: string): { name: string; from: number | 'waiting'; to: Flight[] } | null {
+  const own = page.flights.find(f => f.players.some(p => p.id === playerId));
+  const them = own?.players.find(p => p.id === playerId) || page.waiting.find(p => p.id === playerId);
+  if (!them || !them.canMove) return null;
+  const to = page.flights.filter(f => f.n !== own?.n && f.free > 0).sort((a, b) => a.n - b.n);
+  return to.length ? { name: them.name, from: own ? own.n : 'waiting', to } : null;
 }
 
 /** Everyone whose name the page writes: the players, the waiting, the organiser — and, for the organiser, the invited. */

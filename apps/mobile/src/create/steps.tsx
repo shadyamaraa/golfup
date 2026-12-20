@@ -16,7 +16,7 @@ import { Initials, Tile } from '../ui/kit';
 import { Choice, Choices, LinkWord, Named, NoteBox, OptionRow, PickField, Trouble } from './parts';
 import {
   COURSES, FORMAT_CHOICES, bookable, courseWords, feeLine, formatName, hasScoreMode, holesChip, holesOffered, invitedInitials,
-  review, scoreMode, sizesOffered, teeChoices, teeLabel, timeLabel, type Audience, type CourseFields, type Draft, type Holes,
+  flightsOffered, review, scoreMode, sizesOffered, teeChoices, teeLabel, timeLabel, type Audience, type CourseFields, type Draft, type Holes,
   type ReviewRow,
 } from './wizard-model';
 
@@ -74,13 +74,14 @@ export function StepWhere({ draft, lang, trouble, onCourse, onOpen, onClearSlot,
 
 // ---- 2 · Хэлбэр, тоглогчид ----
 
-export function StepFormat({ draft, people, lost, onHoles, onSize, onStrokeMode, onAudience, onOpen }: {
+export function StepFormat({ draft, people, lost, onHoles, onSize, onFlights, onStrokeMode, onAudience, onOpen }: {
   draft: Draft; people: Record<string, PublicMember>; lost: Lost | null;
-  onHoles: (holes: Holes) => void; onSize: (n: number) => void; onStrokeMode: (mode: 'comp' | 'normal') => void;
+  onHoles: (holes: Holes) => void; onSize: (n: number) => void; onFlights: (n: number) => void; onStrokeMode: (mode: 'comp' | 'normal') => void;
   onAudience: (audience: Audience) => void; onOpen: (picker: Picker) => void;
 }) {
   const rounds = holesOffered(draft);
   const sizes = sizesOffered(draft);
+  const flights = flightsOffered(draft);
   // Two rounds and four sizes stand side by side, as drawn; with the late back nine or a larger flight each takes its own row.
   const beside = rounds.length <= 2 && sizes.length <= 4;
   const squares = invitedInitials(draft.invitedIds, people);
@@ -99,6 +100,17 @@ export function StepFormat({ draft, people, lost, onHoles, onSize, onStrokeMode,
             </Choices>
           </Named>
         </View>
+        {/* How many flights: the organiser's on a course not booked through the app; the tee time's at the club (the owner's word of 2026-12-21). */}
+        {flights.length > 1 ? (
+          <Named label={t('flightCount')}>
+            <Choices label={t('flightCount')}>
+              {flights.map(n => <Choice key={n} label={String(n)} on={draft.flights === n} onPress={() => onFlights(n)} />)}
+            </Choices>
+            <Text style={s.flightNote}>{t('flightCountNote')}</Text>
+          </Named>
+        ) : (
+          <Text style={s.flightNote}>{t('flightCountFixed')}</Text>
+        )}
         {lost ? (
           <View accessibilityRole="alert" accessibilityLiveRegion="polite">
             <NoteBox
@@ -261,6 +273,7 @@ const NOTES_MAX = 600;
 
 const s = StyleSheet.create({
   tile: { gap: 10 },
+  flightNote: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },
   more: { gap: 8, paddingVertical: 12 },
   half: { flex: 1, minWidth: 0 },
   small: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },
