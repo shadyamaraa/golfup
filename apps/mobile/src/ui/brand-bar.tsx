@@ -41,8 +41,9 @@ function BrandLogo({ brand, height }: { brand: Brand; height: number }) {
   if (failed === brand.logo) {
     return brand.name ? <Text style={[s.name, { lineHeight: height }]} numberOfLines={1}>{brand.name}</Text> : null;
   }
+  // A logo with see-through parts stands on the navy itself; a dark one, kept «on white», on its white chip.
   return (
-    <View style={[s.chip, { height: height + 6 }]}>
+    <View style={brand.onWhite ? [s.chip, { height: height + 6 }] : { height, justifyContent: 'center' }}>
       <Image
         source={{ uri: brand.logo }} resizeMode="contain" accessible={false}
         style={{ height, width: height * 3.6 }} onError={() => setFailed(brand.logo)}

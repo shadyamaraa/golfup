@@ -285,24 +285,25 @@ export const sponsorCleared = (seen: unknown): { brand: unknown } | null => {
 
 /** The most letters of the company's name. */
 export const MOST_BRAND_NAME = 40;
-export type Brand = { name: string; logo: string; raw: unknown };
-export type BrandDraft = { name: string; logoUrl: string };
+export type Brand = { name: string; logo: string; onWhite: boolean; raw: unknown };
+/** onWhite: the logo is drawn on a white chip — for a dark logo, which the navy bar would hide. */
+export type BrandDraft = { name: string; logoUrl: string; onWhite?: true };
 
 /** sponsor/brand as the page shows it, from the sponsor record. */
 export function brandOf(sponsorRaw: unknown): Brand {
   const b = own(sponsorRaw, 'brand');
-  return { name: text(own(b, 'name')), logo: text(own(b, 'logoUrl')), raw: b ?? null };
+  return { name: text(own(b, 'name')), logo: text(own(b, 'logoUrl')), onWhite: own(b, 'onWhite') === true, raw: b ?? null };
 }
 
 /** The brand's form, looked at: a logo there must be; the name is for those who cannot see the logo, and is said beside it. */
-export function brandDraft(f: { name: string; upload: string | null; address: string }): Checked<BrandDraft> {
+export function brandDraft(f: { name: string; upload: string | null; address: string; onWhite?: boolean }): Checked<BrandDraft> {
   const errors: FormError[] = [];
   const name = f.name.trim();
   const logoUrl = f.upload ?? f.address.trim();
   if (name === '' || name.length > MOST_BRAND_NAME) errors.push('title');
   if (logoUrl === '') errors.push('picture-needed');
   else if (!soundPicture(logoUrl)) errors.push(f.upload !== null ? 'upload' : 'picture');
-  return errors.length ? { ok: false, errors } : { ok: true, value: { name, logoUrl } };
+  return errors.length ? { ok: false, errors } : { ok: true, value: { name, logoUrl, ...(f.onWhite ? { onWhite: true as const } : {}) } };
 }
 
 /** Are two values of the database the same, through and through; the order of an object's keys is nothing. */

@@ -266,7 +266,7 @@ test('the brand is its logo: none kept, or a logo a phone cannot draw, is no bra
 });
 
 test('the brand gives its logo and its name, the name trimmed and cut to forty letters', () => {
-  assert.deepEqual(brandOf({ brand: { name: '  Khan Bank ', logoUrl: 'https://x.mn/logo.png' } }, SITE), { logo: 'https://x.mn/logo.png', name: 'Khan Bank' });
-  assert.deepEqual(brandOf({ brand: { logoUrl: UPLOAD } }, SITE), { logo: UPLOAD, name: '' });
+  assert.deepEqual(brandOf({ brand: { name: '  Khan Bank ', logoUrl: 'https://x.mn/logo.png' } }, SITE), { logo: 'https://x.mn/logo.png', name: 'Khan Bank', onWhite: false });
+  assert.deepEqual(brandOf({ brand: { logoUrl: UPLOAD } }, SITE), { logo: UPLOAD, name: '', onWhite: false });
   assert.equal(brandOf({ brand: { name: 'x'.repeat(60), logoUrl: UPLOAD } }, SITE)?.name.length, 40);
 });

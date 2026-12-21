@@ -161,7 +161,7 @@ export function NewsPage() {
     return { ...r, sponsor: Object.keys(rest).length ? rest : null };
   };
   const saveBrand = (seen: unknown, draft: BrandDraft) => write(
-    { on: 'brand', what: 'save' }, () => changeBrand(ifSeen(seen, { name: draft.name, logoUrl: draft.logoUrl })), keepBrand, () => {},
+    { on: 'brand', what: 'save' }, () => changeBrand(ifSeen(seen, { name: draft.name, logoUrl: draft.logoUrl, ...(draft.onWhite ? { onWhite: true } : {}) })), keepBrand, () => {},
   );
   const clearBrand = (seen: unknown) => write({ on: 'brand', what: 'delete' }, () => changeBrand(ifSeen(seen, null)), keepBrand, () => {});
 
@@ -364,7 +364,7 @@ function Slider({ word, value, onChange }: { word: Key; value: number; onChange:
  * place. `id` names where the keyboard goes for what is wrong with the
  * picture: the address, or the button that takes an upload out.
  */
-function PictureField({ id, form, set, errors }: { id: string; form: PictureForm; set: (patch: Partial<PictureForm>) => void; errors: ReactNode[] }) {
+function PictureField({ id, form, set, errors, logo = false }: { id: string; form: PictureForm; set: (patch: Partial<PictureForm>) => void; errors: ReactNode[]; logo?: boolean }) {
   const file = useRef<HTMLInputElement>(null);
   const [failed, setFailed] = useState<'fail' | 'big' | null>(null);
   const focusOn = useFocusOn();
@@ -372,7 +372,7 @@ function PictureField({ id, form, set, errors }: { id: string; form: PictureForm
     if (!picked) return;
     setFailed(null);
     try {
-      const data = await pictureFromFile(picked);
+      const data = await pictureFromFile(picked, logo ? 600 : undefined, logo);
       if (!soundPicture(data)) { setFailed(data.length > MOST_PICTURE ? 'big' : 'fail'); return; }
       // As on V1, a new picture starts from its middle.
       set({ upload: data, address: '', posX: MIDDLE, posY: MIDDLE });
@@ -492,6 +492,7 @@ function BrandCard({ brand, locked, doing, said, onSave, onClear }: {
   onSave: (d: BrandDraft) => void; onClear: () => void;
 }) {
   const [name, setName] = useState(brand.name);
+  const [onWhite, setOnWhite] = useState(brand.onWhite);
   const [form, setForm] = useState<PictureForm>(() => pictureForm({ image: brand.logo, link: '', posX: MIDDLE, posY: MIDDLE }));
   const [refused, setRefused] = useState<FormError[]>([]);
   const [asking, setAsking] = useState(false);
@@ -501,7 +502,7 @@ function BrandCard({ brand, locked, doing, said, onSave, onClear }: {
   const { src, badPicture } = useAddresses(form);
   const submit = () => {
     if (locked) return;
-    const d = brandDraft({ name, upload: form.upload, address: form.address });
+    const d = brandDraft({ name, upload: form.upload, address: form.address, onWhite });
     if (!d.ok) { setRefused(d.errors); focusOn(`${id}-${d.errors[0] === 'title' ? 'name' : 'logo'}`); return; }
     setRefused([]);
     setAsking(false);
@@ -519,7 +520,7 @@ function BrandCard({ brand, locked, doing, said, onSave, onClear }: {
             <span className="field-label">{t('newsPreview')}</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#0C3051', padding: '10px 14px', borderRadius: 8, justifyContent: 'flex-end' }}>
               <span style={{ color: '#fff', fontSize: 10, letterSpacing: 0.6, opacity: 0.8 }}>PRESENTED BY</span>
-              <span style={{ background: '#fff', borderRadius: 6, padding: '3px 8px', display: 'inline-flex' }}>
+              <span style={{ background: onWhite ? '#fff' : 'transparent', borderRadius: 6, padding: onWhite ? '3px 8px' : 0, display: 'inline-flex' }}>
                 <img src={src} alt={name} referrerPolicy="no-referrer" style={{ height: 24, maxWidth: 110, objectFit: 'contain' }} />
               </span>
             </div>
@@ -534,7 +535,12 @@ function BrandCard({ brand, locked, doing, said, onSave, onClear }: {
           />
           {nameWrong}
         </label>
-        <PictureField id={`${id}-logo`} form={form} set={set} errors={fieldErrors(['picture', 'upload', 'picture-needed'], refused, badPicture)} />
+        <PictureField logo id={`${id}-logo`} form={form} set={set} errors={fieldErrors(['picture', 'upload', 'picture-needed'], refused, badPicture)} />
+        <p className="quiet">{t('brandLogoHint')}</p>
+        <label className="check">
+          <input type="checkbox" checked={onWhite} onChange={e => setOnWhite(e.target.checked)} />
+          {t('brandOnWhite')}
+        </label>
         <div className="head foot">
           <button type="submit" {...held(locked, doing === 'save')}>{doing === 'save' ? t('saving') : t('save')}</button>
           {brand.raw === null ? null : asking ? (

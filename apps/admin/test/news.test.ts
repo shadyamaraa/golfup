@@ -424,6 +424,6 @@ test('a brand needs a name and a sound logo', () => {
   assert.deepEqual(brandDraft({ name: ' Khan Bank ', upload: null, address: JPEG }), { ok: true, value: { name: 'Khan Bank', logoUrl: JPEG } });
   assert.deepEqual(brandDraft({ name: '', upload: null, address: '' }), { ok: false, errors: ['title', 'picture-needed'] });
   assert.deepEqual(brandDraft({ name: 'x', upload: null, address: 'javascript:1' }), { ok: false, errors: ['picture'] });
-  assert.deepEqual(brandOf({ brand: { name: 'A', logoUrl: JPEG } }), { name: 'A', logo: JPEG, raw: { name: 'A', logoUrl: JPEG } });
-  assert.deepEqual(brandOf(null), { name: '', logo: '', raw: null });
+  assert.deepEqual(brandOf({ brand: { name: 'A', logoUrl: JPEG } }), { name: 'A', logo: JPEG, onWhite: false, raw: { name: 'A', logoUrl: JPEG } });
+  assert.deepEqual(brandOf(null), { name: '', logo: '', onWhite: false, raw: null });
 });

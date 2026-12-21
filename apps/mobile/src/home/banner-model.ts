@@ -133,7 +133,8 @@ export function stripHeight(width: number, ratio: number | null): number {
 
 // ---- «Presented by»: the sponsor's name and logo (the owner's word of 2026-12-21) ----
 
-export type Brand = { name: string; logo: string };
+/** onWhite: a dark logo, drawn on a white chip so the navy bar does not hide it. */
+export type Brand = { name: string; logo: string; onWhite: boolean };
 
 /** The most letters of the company's name that are taken: the console stores none longer. */
 export const MOST_BRAND_NAME = 40;
@@ -149,7 +150,7 @@ export function brandOf(raw: unknown, site: string): Brand | null {
   const logo = pictureAddress(own(b, 'logoUrl'), site);
   if (!logo) return null;
   const name = own(b, 'name');
-  return { logo, name: typeof name === 'string' ? name.trim().slice(0, MOST_BRAND_NAME) : '' };
+  return { logo, name: typeof name === 'string' ? name.trim().slice(0, MOST_BRAND_NAME) : '', onWhite: own(b, 'onWhite') === true };
 }
 
 // ---- The sponsor's banner as the home's cover ----
