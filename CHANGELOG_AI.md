@@ -1,5 +1,13 @@
 # CHANGELOG_AI.md
 
+## 2026-12-21 (V2 Home: the Handicap Index® once, under the name — step 83)
+
+- The owner's word of 2026-12-21: the Handicap Index® tile (the index and the
+  scores it is worked out from) moves from the bottom of Home to right under
+  the member's name, above «Тоглолт үүсгэх»; the small HI line under the name
+  goes, so it shows once. «…» while GHIN® is read. Same rule for who sees it
+  (`seesHandicapIndex`, GHIN_STAGE).
+
 ## 2026-12-21 (flights: V1's web reads the flights set, a player swaps flights — step 82)
 
 - **V1 web** (`src/app.js`): the empty flights a V2 organiser set

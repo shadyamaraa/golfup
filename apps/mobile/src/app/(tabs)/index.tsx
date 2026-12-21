@@ -183,21 +183,13 @@ export default function Home() {
             <Text style={[s.date, s.dateWords]} numberOfLines={1} adjustsFontSizeToFit>{dayLabel(localDay(new Date(now)), new Date(now), words, lang)}</Text>
             {weather && <WeatherChip w={weather} open={weatherOpen} onPress={() => setWeatherOpen(o => !o)} />}
           </View>
-          {/* The name and the Handicap Index® open the member's profile (19), where both come from. */}
+          {/* The name opens the member's profile (19). */}
           <Pressable
-            accessibilityRole="link" accessibilityLabel={[`${t(greetingKey(new Date(now)))}, ${firstName}`, seesHi ? `${MARK.handicapIndex} ${hiValue}` : null].filter(Boolean).join(', ')}
+            accessibilityRole="link" accessibilityLabel={`${t(greetingKey(new Date(now)))}, ${firstName}`}
             onPress={() => router.push('/account/profile', { withAnchor: true })} style={({ pressed }) => [s.me, pressed && { opacity: 0.7 }]}
           >
             <Text style={s.helloWord} numberOfLines={1}>{t(greetingKey(new Date(now)))}</Text>
             <Text style={s.hello} accessibilityRole="header" numberOfLines={2}>{firstName}</Text>
-            {/* The Handicap Index® right under the name (the owner's word of 2026-12-20), as soon as GHIN® is read:
-                «…» while it is being read, «—» where GHIN® has none. */}
-            {seesHi && (
-              <View style={s.hi}>
-                <Text style={s.hiMark} numberOfLines={1}>{MARK.handicapIndex}</Text>
-                <Text style={s.hiValue}>{hiValue}</Text>
-              </View>
-            )}
           </Pressable>
           {/* A member who would be shown GHIN® but has given no number is led to where it is given. */}
           {!seesHi && offersGhin && (
@@ -209,6 +201,34 @@ export default function Home() {
           {weather && weatherOpen && <WeatherFold w={weather} />}
         </View>
       </View>
+
+      {/* The Handicap Index® once, right under the name and above making a game (the owner's word of 2026-12-21):
+          «…» while GHIN® is being read, «—» where it has none; the scores it is worked out from under it. */}
+      {seesHi && (
+        <Tile>
+          <View style={[s.row, { justifyContent: 'space-between' }]}>
+            <View style={{ gap: 2, flex: 1 }}>
+              <Text style={s.tileTitle} accessibilityRole="header">{MARK.handicapIndex}</Text>
+              {hcp?.trial && <T kind="small" style={{ fontFamily: font.textBold }}>{t('ghinTrial')}</T>}
+              {hcp && hcp.cells.length > 0 && <T kind="small">{t('hiCountedFrom', { n: hcp.cells.length })}</T>}
+            </View>
+            <Text style={s.index}>{hiValue}</Text>
+          </View>
+          {hcp && hcp.cells.length > 0 && (
+            <>
+              <View style={s.grid} accessibilityLabel={t('hiCellHint')}>
+                {hcp.cells.map((c, i) => (
+                  <View key={i} style={[s.cell, c.used && s.cellUsed]}>
+                    <Text style={[s.cellScore, c.used && { color: color.white }]}>{c.score}</Text>
+                    <Text style={[s.cellDiff, c.used && { color: color.onNavyMuted }]}>{c.diff}</Text>
+                  </View>
+                ))}
+              </View>
+              <T kind="small">{t('hiCellHint')}</T>
+            </>
+          )}
+        </Tile>
+      )}
 
       {/* 3 · Making a game (the owner's word of 2026-12-20: right after the banners and the name): four ways out, making
           a game the first, and a tee time of the club's taken straight from the home. The guide, the stats and the coaches' page
@@ -297,29 +317,6 @@ export default function Home() {
         />
       )}
 
-      {seesHi && hcp && (
-        <Tile>
-          <View style={[s.row, { justifyContent: 'space-between' }]}>
-            <View style={{ gap: 2, flex: 1 }}>
-              <Text style={s.tileTitle} accessibilityRole="header">{MARK.handicapIndex}</Text>
-              {hcp.trial && <T kind="small" style={{ fontFamily: font.textBold }}>{t('ghinTrial')}</T>}
-              <T kind="small">{t('hiCountedFrom', { n: hcp.cells.length })}</T>
-            </View>
-            <Text style={s.index}>{hcp.index}</Text>
-          </View>
-          {hcp.cells.length > 0 && (
-            <View style={s.grid} accessibilityLabel={t('hiCellHint')}>
-              {hcp.cells.map((c, i) => (
-                <View key={i} style={[s.cell, c.used && s.cellUsed]}>
-                  <Text style={[s.cellScore, c.used && { color: color.white }]}>{c.score}</Text>
-                  <Text style={[s.cellDiff, c.used && { color: color.onNavyMuted }]}>{c.diff}</Text>
-                </View>
-              ))}
-            </View>
-          )}
-          <T kind="small">{t('hiCellHint')}</T>
-        </Tile>
-      )}
     </ScrollView>
   );
 }
@@ -352,7 +349,6 @@ const s = StyleSheet.create({
   },
   hiAdd: { minHeight: touch, borderWidth: 1, borderColor: color.onNavyLine, backgroundColor: 'transparent' },
   hiMark: { fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.onNavyMuted },
-  hiValue: { fontFamily: font.display, fontSize: 22, lineHeight: 26, color: color.white, fontVariant: ['tabular-nums'] },
   hiAddText: { flexShrink: 1, fontFamily: font.textBold, fontSize: 13, lineHeight: 18, color: color.white },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   hero: { backgroundColor: color.navy, borderRadius: 14, padding: 16, gap: 4 },
