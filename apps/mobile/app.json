@@ -11,7 +11,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "club.ubgolf.app",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Нүхний зураг дээр таны байрлал болон зайг харуулахад ашиглана. Used to show where you are, and the distances, on the hole map."
+        "NSLocationWhenInUseUsageDescription": "Нүхний зураг дээр таны байрлал, зайг харуулах, нүүр хуудсанд таны байгаа газрын цаг агаарыг гаргахад ашиглана. Used to show where you are and the distances on the hole map, and the weather where you are on the home screen."
       }
     },
     "android": {

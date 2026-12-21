@@ -30,12 +30,13 @@ import { loadGhinFor } from '../../data/ghin';
 import { watchTournaments, type Tournament } from '../../data/tournaments';
 import { useSession } from '../../data/use-session';
 import { GHIN_STAGE, ghinVisibleTo } from '@ubgolf/core/ghin';
-import { getForecast, type Forecast } from '../../data/weather';
+import { getForecast, getForecastAt, type Forecast } from '../../data/weather';
+import { whereAmI, type Here } from '../../data/where';
 import { V1_URL } from '../../data/web';
 import { MOST_ASKED, bannerHeight, sponsorStrip } from '../../home/banner-model';
 import { NewsBanner, SponsorCover } from '../../home/home-banner';
 import { LastRoundTile, QuickLinks, WeatherChip, WeatherFold } from '../../home/home-extras';
-import { DATE_LINE, homeWeather, rowReach, weatherPlace } from '../../home/home-weather';
+import { DATE_LINE, herePlace, homeWeather, rowReach, weatherPlace } from '../../home/home-weather';
 import { lastRound } from '../../home/last-round';
 import { homeTournaments } from '../../home/home-tournaments';
 import { HomeTournaments } from '../../home/home-tournaments-view';
@@ -114,24 +115,34 @@ export default function Home() {
   const more = useMemo(() => moreGames(games, id, now), [games, id, now]);
   const lang = getLang();
   const last = useMemo(() => lastRound(games, id, { now, t, lang }), [games, id, now, lang]);
-  // The weather now, at the course of the member's next game — at the club's
-  // own with none. It is asked for once the games have been read (before
-  // that the next game is not known, and the club's weather would be asked
-  // for and shown for a moment to a member who plays elsewhere next), while
-  // the home is in front, and again when the hour turns: what the phone
-  // holds of a forecast is fresh for an hour (data/weather.ts), so most
+  // The weather now, where the phone is (the owner's word of 2026-12-21),
+  // named by the course it is on or the town; where the phone may not or
+  // cannot say, at the course of the member's next game — at the club's own
+  // with none. The course's is asked for once the games have been read
+  // (before that the next game is not known, and the club's weather would be
+  // asked for and shown for a moment to a member who plays elsewhere next).
+  // Asked while the home is in front, and again when the hour turns: what the
+  // phone holds of a forecast is fresh for an hour (data/weather.ts), so most
   // askings are answered by the phone itself. What came is kept with the
   // place it is of, and shown for no other.
-  const place = weatherPlace(card?.game);
   const hour = Math.floor(now / 3_600_000);
+  // undefined while the phone is still asked where it is.
+  const [here, setHere] = useState<Here | null | undefined>(undefined);
+  useEffect(() => {
+    if (!focused) return;
+    let alive = true;
+    whereAmI().then((h) => { if (alive) setHere(h); });
+    return () => { alive = false; };
+  }, [focused, hour]);
+  const place = here ? herePlace(here, t, card?.game) : weatherPlace(card?.game);
   const [forecast, setForecast] = useState<{ of: string; data: Forecast | null } | null>(null);
   const [weatherOpen, setWeatherOpen] = useState(false);
   useEffect(() => {
-    if (!focused || !gamesRead) return;
+    if (!focused || here === undefined || (!here && !gamesRead)) return;
     let alive = true;
-    getForecast(place).then((data) => { if (alive) setForecast({ of: place, data }); });
+    (here ? getForecastAt(here.lat, here.lon) : getForecast(place)).then((data) => { if (alive) setForecast({ of: place, data }); });
     return () => { alive = false; };
-  }, [place, hour, focused, gamesRead]);
+  }, [place, here, hour, focused, gamesRead]);
   const weather = forecast && forecast.of === place ? homeWeather(forecast.data, place, now, t) : null;
   const featured = useMemo(() => homeTournaments(tournaments, { viewer: member, now, t, lang }), [tournaments, member, now, lang]);
   const hcp = ghin && ghin.of === ghinOf ? handicapBlock(ghin.hi, ghin.scores) : null;

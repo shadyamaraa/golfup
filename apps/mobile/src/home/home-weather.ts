@@ -34,6 +34,31 @@ export function weatherPlace(next: { location?: unknown } | null | undefined): s
   return place && Object.hasOwn(COURSE_GEO, place) ? place : MTBOGD_CONFIG.locationName;
 }
 
+/** How near a course the phone must be for the weather to be named by it, in kilometres. */
+export const NEAR_COURSE_KM = 3;
+
+/**
+ * What the home calls the place the phone is at (the owner's word of
+ * 2026-12-21: the weather where the member is): a course the app knows, when
+ * the phone is on or by it; else the town the phone names; else «where you
+ * are». Two courses on one ground (Forest City's) are told apart by the
+ * member's next game where it is at one of them; else the first listed.
+ */
+export function herePlace(here: { lat: number; lon: number; town?: string | null }, t: T, next?: { location?: unknown } | null): string {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const km = (lat: number, lon: number) => {
+    const a = Math.sin(rad(lat - here.lat) / 2) ** 2 + Math.cos(rad(here.lat)) * Math.cos(rad(lat)) * Math.sin(rad(lon - here.lon) / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
+  };
+  const near = Object.entries(COURSE_GEO as Record<string, { lat: number; lon: number }>)
+    .map(([name, geo]) => ({ name, d: km(geo.lat, geo.lon) }))
+    .filter(c => c.d <= NEAR_COURSE_KM);
+  const playing = typeof next?.location === 'string' ? near.find(c => c.name === next.location) : undefined;
+  if (playing) return playing.name;
+  const best = near.reduce<{ name: string; d: number } | null>((a, c) => (!a || c.d < a.d ? c : a), null);
+  return best?.name ?? (here.town?.trim() || t('wxHere'));
+}
+
 /**
  * The day and the hour it is now on the clock a forecast's hours are written
  * on: by what the answer itself says that clock is ahead of UTC, and by

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { COURSE_GEO, geoForLocation } from '@ubgolf/core/weather';
 import type { Forecast } from '../src/data/weather.ts';
-import { DATE_LINE, forecastNow, homeWeather, rowReach, weatherPlace } from '../src/home/home-weather.ts';
+import { DATE_LINE, NEAR_COURSE_KM, forecastNow, herePlace, homeWeather, rowReach, weatherPlace } from '../src/home/home-weather.ts';
 import { setLang, t } from '../src/i18n/index.ts';
 
 const CLUB = 'Sky Resort Golf Club';
@@ -224,4 +224,23 @@ test('in English', () => {
       rain: 'Rain 30%',
     });
   } finally { setLang('mn'); }
+});
+
+test('where the phone is: the course it is on, else the town, else «where you are»', () => {
+  setLang('mn');
+  const sky = COURSE_GEO['Sky Resort Golf Club'];
+  assert.equal(herePlace({ lat: sky.lat + 0.005, lon: sky.lon, town: 'Улаанбаатар' }, t), 'Sky Resort Golf Club');
+  // About 11 km off: past NEAR_COURSE_KM, the town names it.
+  assert.ok(NEAR_COURSE_KM < 11);
+  assert.equal(herePlace({ lat: sky.lat + 0.1, lon: sky.lon, town: ' Улаанбаатар ' }, t), 'Улаанбаатар');
+  assert.equal(herePlace({ lat: 40, lon: -3, town: null }, t), 'Таны байршил');
+  assert.equal(herePlace({ lat: 40, lon: -3, town: '  ' }, t), 'Таны байршил');
+  // Two courses on one ground: the member's next game tells which, else the first listed.
+  const fc = COURSE_GEO['Forest City Legacy Golf Course'];
+  assert.equal(herePlace({ lat: fc.lat, lon: fc.lon }, t, { location: 'Forest City Legacy Golf Course' }), 'Forest City Legacy Golf Course');
+  assert.equal(herePlace({ lat: fc.lat, lon: fc.lon }, t, { location: 'Sky Resort Golf Club' }), 'Forest City Classic Golf Course');
+  assert.equal(herePlace({ lat: fc.lat, lon: fc.lon }, t, null), 'Forest City Classic Golf Course');
+  setLang('en');
+  assert.equal(herePlace({ lat: 40, lon: -3 }, t), 'Where you are');
+  setLang('mn');
 });
