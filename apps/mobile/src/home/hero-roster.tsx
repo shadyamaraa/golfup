@@ -7,6 +7,10 @@
 // opens the card: each flight's players by name (the member's own in bold),
 // the game's handicap where it has one, and the open seats; the member's own
 // flight first, a flight's number only where there is more than one.
+//
+// The same row stands on the «Тоглох» tab's white game cards (the owner's
+// word of 2026-12-21), `tone="light"`: the colours of a white card, nothing
+// else changes.
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
@@ -18,11 +22,14 @@ import type { HeroFlight } from './home-model';
 
 /** As many rings as the closed line has room for; more players are counted, not drawn. */
 const RINGS = 8;
+/** A game card on «Тоглох» is narrower, often a carousel's: fewer rings leave the names room. */
+const RINGS_LIGHT = 5;
 
-export function HeroRoster({ flights, waiting, players, slots }: { flights: HeroFlight[]; waiting: number; players: number; slots: number }) {
+export function HeroRoster({ flights, waiting, players, slots, tone = 'navy' }: { flights: HeroFlight[]; waiting: number; players: number; slots: number; tone?: 'navy' | 'light' }) {
   const [open, setOpen] = useState(false);
+  const s = tone === 'light' ? light : navy;
   const all = flights.flatMap(f => f.players);
-  const rings = [...all.map(p => ({ key: p.id || p.name, text: p.initials, you: p.you })), ...Array.from({ length: Math.max(0, slots - all.length) }, (_, i) => ({ key: `free-${i}`, text: '', you: false }))].slice(0, RINGS);
+  const rings = [...all.map(p => ({ key: p.id || p.name, text: p.initials, you: p.you })), ...Array.from({ length: Math.max(0, slots - all.length) }, (_, i) => ({ key: `free-${i}`, text: '', you: false }))].slice(0, tone === 'light' ? RINGS_LIGHT : RINGS);
   const names = all.map(p => p.given).join(', ');
   const toggle = () => { haptic.select(); setOpen(o => !o); };
   return (
@@ -43,7 +50,7 @@ export function HeroRoster({ flights, waiting, players, slots }: { flights: Hero
         </View>
         <Text style={s.names} numberOfLines={1}>{names || t('heroOpenSeats', { n: slots })}</Text>
         <Text style={s.count}>{`${players}/${slots}`}</Text>
-        {open ? <ChevronUpIcon size={18} color={color.onNavyMuted} /> : <ChevronDownIcon size={18} color={color.onNavyMuted} />}
+        {open ? <ChevronUpIcon size={18} color={s.count.color} /> : <ChevronDownIcon size={18} color={s.count.color} />}
       </Pressable>
       {open && (
         <Animated.View entering={FadeIn.duration(ARRIVE_MS)} exiting={FadeOut.duration(120)} style={s.list}>
@@ -53,7 +60,7 @@ export function HeroRoster({ flights, waiting, players, slots }: { flights: Hero
               {f.players.map(p => (
                 <View key={p.id || p.name} style={s.row}>
                   <View style={[s.ring, s.rowRing, p.you ? s.ringYou : s.ringOn]}>
-                    <Text style={[s.ringText, p.you && { color: color.white }]} numberOfLines={1}>{p.initials}</Text>
+                    <Text style={[s.ringText, p.you && s.ringTextYou]} numberOfLines={1}>{p.initials}</Text>
                   </View>
                   <Text style={[s.name, p.you && s.nameYou]} numberOfLines={1}>{p.name}</Text>
                   {p.hcp !== null && <Text style={s.hcp}>{`HCP ${p.hcp}`}</Text>}
@@ -74,7 +81,7 @@ export function HeroRoster({ flights, waiting, players, slots }: { flights: Hero
   );
 }
 
-const s = StyleSheet.create({
+const navy = StyleSheet.create({
   box: { marginTop: 12, borderTopWidth: 1, borderTopColor: color.onNavyLine },
   line: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 10 },
   rings: { flexDirection: 'row', alignItems: 'center' },
@@ -84,6 +91,7 @@ const s = StyleSheet.create({
   ringYou: { backgroundColor: color.navyRaised, borderWidth: 2, borderColor: color.white },
   ringFree: { borderWidth: 1.5, borderColor: color.onNavyLine, borderStyle: 'dashed', backgroundColor: color.navy },
   ringText: { fontFamily: font.textBold, fontSize: 10, color: color.navy },
+  ringTextYou: { color: color.white },
   names: { flex: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.white },
   count: { fontFamily: font.textSemi, fontSize: 13, color: color.onNavyMuted, fontVariant: ['tabular-nums'] },
   list: { gap: 10, paddingTop: 8 },
@@ -95,4 +103,20 @@ const s = StyleSheet.create({
   nameYou: { fontFamily: font.textBold },
   hcp: { fontFamily: font.textSemi, fontSize: 12, color: color.onNavyMuted, fontVariant: ['tabular-nums'] },
   free: { flex: 1, fontFamily: font.text, fontSize: 14, lineHeight: 20, color: color.onNavyMuted },
+});
+
+// On a white card: the rings' edge is the card's white, the member's own ring navy.
+const light = StyleSheet.create({
+  ...navy,
+  box: { ...navy.box, marginTop: 4, borderTopColor: color.line },
+  line: { ...navy.line, minHeight: 44, paddingTop: 8 },
+  ringOn: { backgroundColor: color.ground, borderWidth: 2, borderColor: color.white },
+  ringYou: { backgroundColor: color.navy, borderWidth: 2, borderColor: color.white },
+  ringFree: { borderWidth: 1.5, borderColor: color.dash, borderStyle: 'dashed', backgroundColor: color.white },
+  names: { ...navy.names, color: color.ink },
+  count: { ...navy.count, color: color.muted },
+  flightName: { ...navy.flightName, color: color.muted },
+  name: { ...navy.name, color: color.ink },
+  hcp: { ...navy.hcp, color: color.muted },
+  free: { ...navy.free, color: color.muted },
 });

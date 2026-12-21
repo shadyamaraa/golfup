@@ -3,14 +3,16 @@
 // only game takes the whole width; with more, each card takes most of it,
 // the next one shows at the edge, the shelf stops on a card, and the dots
 // under it say which of them is in front («3/28» past seven). What a card says is the row's
-// (list-model.ts: gameRow); the seats are drawn as dots, a full one for each
-// player.
+// (list-model.ts: gameRow); under it who plays, as Home's next-game card
+// shows them (the owner's word of 2026-12-21): initials, names, the seats,
+// and a press opens each flight's players with their handicap.
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { t } from '../i18n';
 import { color, font } from '../theme/tokens';
 import { LockIcon } from '../ui/icons';
 import { Tag } from '../ui/kit';
+import { HeroRoster } from '../home/hero-roster';
 import { Press } from '../ui/press';
 import { CARD_GAP, cardAt, cardWidth, type GameRow, type Tag as RowTag } from './list-model';
 
@@ -21,8 +23,6 @@ const TAG: Record<RowTag, { key: 'tagLive' | 'invite' | 'full' | 'open'; tone: '
   open: { key: 'open', tone: 'outline', edge: color.navy },
 };
 
-// Past this many seats the dots would not fit a card: the count alone says it.
-const DOTS_MAX = 8;
 // Past this many cards a day's dots would not fit a line: «3/28» says where the shelf is.
 const DAY_DOTS_MAX = 7;
 
@@ -70,14 +70,7 @@ function GameCard({ row, width, place, onPress }: { row: GameRow; width: number;
         {row.locked && <LockIcon color={color.muted} />}
         <Text style={s.sub} numberOfLines={2}>{row.sub}</Text>
       </View>
-      <View style={s.foot}>
-        {slots > 0 && slots <= DOTS_MAX ? (
-          <View style={s.seats}>
-            {Array.from({ length: slots }, (_, i) => <View key={i} style={[s.seat, i < taken ? s.seatTaken : s.seatFree]} />)}
-          </View>
-        ) : <View />}
-        <Text style={s.count}>{row.count}</Text>
-      </View>
+      <HeroRoster key={row.id} tone="light" flights={row.roster.flights} waiting={row.roster.waiting} players={taken} slots={slots} />
     </Press>
   );
 }
@@ -97,12 +90,6 @@ const s = StyleSheet.create({
   place: { fontFamily: font.textSemi, fontSize: 15, lineHeight: 20, color: color.ink },
   subRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   sub: { flexShrink: 1, fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },
-  foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 2 },
-  seats: { flexDirection: 'row', gap: 5 },
-  seat: { width: 12, height: 12, borderRadius: 6 },
-  seatTaken: { backgroundColor: color.navy },
-  seatFree: { borderWidth: 1.5, borderColor: color.dash, borderStyle: 'dashed' },
-  count: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.muted, fontVariant: ['tabular-nums'] },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, paddingTop: 10 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.field },
   dotOn: { width: 18, backgroundColor: color.navy },
