@@ -1,14 +1,5 @@
 # CHANGELOG_AI.md
 
-## 2026-12-21 (V2 Home: the World Handicap System mark over the Handicap Index® — step 88)
-
-- The owner's word of 2026-12-21: the WHS mark (The R&A, USGA) at the top of
-  Home's Handicap Index® card, on a line of its own. `assets/whs-logo.png`
-  is cut from the picture the owner sent (low resolution: to be swapped for
-  the official file). Shown only where the card is (`seesHandicapIndex`,
-  GHIN_STAGE). WHS marks are for authorized associations' use: the owner
-  confirms the authorization before GHIN goes to every member.
-
 ## 2026-12-21 (V2 «Тоглох» › «Тэмцээн»: each tournament its own card — step 87)
 
 - The owner's word of 2026-12-21: the tournaments did not look like the new

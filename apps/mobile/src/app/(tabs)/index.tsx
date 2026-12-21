@@ -19,7 +19,7 @@
 // Moved off the home to other tabs: notifications (Account), eagles and
 // birdies and the ranking (Club).
 import { useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { newsRows, type NewsItem } from '../../club/club-model';
@@ -54,9 +54,6 @@ import { Press } from '../../ui/press';
 import { CloseIcon } from '../../ui/icons';
 import { tournamentId, type TournamentRow } from '../../play/tournaments-model';
 import { UNDER_BAR } from '../../ui/tab-bar-model';
-// The World Handicap System's mark (The R&A, USGA), over the Handicap Index® (the owner's word of 2026-12-21).
-const WHS_LOGO = require('../../../assets/whs-logo.png');
-const WHS_RATIO = 812 / 288;
 
 export default function Home() {
   const { member } = useSession();
@@ -220,9 +217,6 @@ export default function Home() {
           «…» while GHIN® is being read, «—» where it has none; the scores it is worked out from under it. */}
       {seesHi && (
         <Tile>
-          <View style={s.whs}>
-            <Image source={WHS_LOGO} style={s.whsLogo} resizeMode="contain" accessibilityLabel="World Handicap System, The R&A, USGA" />
-          </View>
           <View style={[s.row, { justifyContent: 'space-between' }]}>
             <View style={{ gap: 2, flex: 1 }}>
               <Text style={s.tileTitle} accessibilityRole="header">{MARK.handicapIndex}</Text>
@@ -381,9 +375,6 @@ const s = StyleSheet.create({
   rowTime: { fontFamily: font.display, fontSize: 20, color: color.ink, width: 56, fontVariant: ['tabular-nums'] },
   iconBtn: { width: 44, height: 44, borderRadius: 6, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
   tileTitle: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
-  // The system's mark over the index, on a line of its own, the card's line under it.
-  whs: { paddingBottom: 10, marginBottom: 2, borderBottomWidth: 1, borderBottomColor: color.line, alignItems: 'flex-start' },
-  whsLogo: { height: 40, width: 40 * WHS_RATIO },
   index: { fontFamily: font.display, fontSize: 44, lineHeight: 46, color: color.ink, fontVariant: ['tabular-nums'] },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
   cell: { width: '9.4%', height: 40, backgroundColor: color.cell, alignItems: 'center', justifyContent: 'center' },
