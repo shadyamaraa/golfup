@@ -1,5 +1,14 @@
 # CHANGELOG_AI.md
 
+## 2026-12-21 (V2 «Тоглох» › «Тэмцээн»: each tournament its own card — step 87)
+
+- The owner's word of 2026-12-21: the tournaments did not look like the new
+  design. The list now looks like the games half: a block's title on the
+  ground, each tournament its own lifted card with its mark's colour down the
+  edge (red live, accent sign-up open, navy soon, grey final), the name in
+  the display face, a press pressed in; a year's button is a white chip.
+  What a row says is unchanged.
+
 ## 2026-12-21 (V2 Home: the weather where the member is — step 86)
 
 - The owner's word of 2026-12-21: Home's weather is of the place the phone is
