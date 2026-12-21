@@ -6,7 +6,7 @@
 // who else to invite, on the game's own page (04).
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { CREATE_HOURS, CREATE_MINUTES, invitableMembers, noSlotsWhy, teeSheet } from '@ubgolf/core/game-create';
+import { CREATE_HOURS, invitableMembers, noSlotsWhy, teeSheet } from '@ubgolf/core/game-create';
 import { loadTeeSheet, type TeeSlot } from '../data/booking';
 import { loadDirectory, loadMembers, onFollows, type PublicMember } from '../data/members';
 import { getLang, t } from '../i18n';
@@ -149,6 +149,9 @@ function SlotChip({ slot, on, onPress }: { slot: TeeSlot; on: boolean; onPress: 
 
 // ---- A start time off the clock ----
 
+/** Every minute of the hour, 00 to 59 (the owner's word of 2026-12-21: any minute, not only the tens). */
+const EVERY_MINUTE = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+
 /**
  * For a game no tee time is booked for: the hour, and the minute in tens.
  * `own` is for a game that has a time already (the edit mode): an hour or a
@@ -165,9 +168,9 @@ export function ClockSheet({ time, hint, own = false, among = CREATE_HOURS, per 
 }) {
   const [h0, m0] = time.split(':');
   const hours = clockChoices(among, own ? h0 : undefined, 23);
-  const minutes = clockChoices(CREATE_MINUTES, own ? m0 : undefined, 59);
+  const minutes = EVERY_MINUTE;
   const [hour, setHour] = useState(hours.includes(h0) ? h0 : among[2]);
-  const [minute, setMinute] = useState(minutes.includes(m0) ? m0 : CREATE_MINUTES[0]);
+  const [minute, setMinute] = useState(minutes.includes(m0) ? m0 : minutes[0]);
   return (
     <Sheet
       title={t('time')} hint={hint} onClose={onClose}
@@ -179,9 +182,9 @@ export function ClockSheet({ time, hint, own = false, among = CREATE_HOURS, per 
         </Grid>
       </Named>
       <Named label={t('minute')}>
-        <Choices label={t('minute')}>
-          {minutes.map(m => <Choice key={m} label={m} big on={m === minute} onPress={() => setMinute(m)} />)}
-        </Choices>
+        <Grid label={t('minute')} per={10}>
+          {minutes.map(m => <Choice key={m} label={m} on={m === minute} onPress={() => setMinute(m)} />)}
+        </Grid>
       </Named>
     </Sheet>
   );
