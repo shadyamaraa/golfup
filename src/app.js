@@ -7922,7 +7922,8 @@ async function handleAddToGroup(game, groupIndex, onSaved = null) {
     people.forEach((u, i) => groups[groupIndex].push({ id: u.id, name: displayFullName(u), joinedAt: now + i }));
     game.groups = groups;
     await store.saveGame(game);
-    people.forEach(u => removeFromConflictingWaitlists(u.id, game));
+    // One after another: each reads the other games afresh, so one cleanup never restores what the last took out.
+    for (const u of people) await removeFromConflictingWaitlists(u.id, game);
     await syncBookingPlayers(game);
     if (onSaved) onSaved();
     else renderGameView(game);
