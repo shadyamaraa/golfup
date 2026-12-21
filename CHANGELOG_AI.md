@@ -1,5 +1,16 @@
 # CHANGELOG_AI.md
 
+## 2026-12-21 (V1 notices: mark all read, delete all)
+
+- The owner's word of 2026-12-21: V1's home «Мэдэгдлүүд» list gets two buttons
+  above the rows: «Бүгдийг уншсан» writes `readAt` on every unread notice (the
+  field the mobile app writes; a transaction that never makes a record, so no
+  push is sent), and «Бүгдийг устгах» removes the member's whole
+  notifications/{id} after a confirm. A read row stays, dimmed; the bell and
+  the list's badge count unread rows only. store.js markNotificationsRead,
+  deleteAllNotifications; i18n markAllRead, deleteAllNotifs,
+  confirmDeleteAllNotifs, notifBulkFailed (mn, en, ko).
+
 ## 2026-12-21 (V2 game page: add several players at once — step 89)
 
 - The owner's word of 2026-12-21: «Нэмэх» on a flight lets the organiser tick

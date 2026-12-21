@@ -3287,7 +3287,13 @@ function coachNotify(memberId, title, body, link = '#/coaching') {
 // game so the bell badge matches the grouped list. The count is the mobile
 // app's too (its Account tab), so the rule lives in packages/core (notices.js).
 function activeNotifCount(notifs) {
-  return activeNoticeCount(notifs);
+  return activeNoticeCount((notifs || []).filter(n => !notifRead(n)));
+}
+
+// A notice the member has read (here or in the mobile app): it stays in the
+// list, dimmed, but no longer counts on the bell.
+function notifRead(n) {
+  return !!n && typeof n.readAt === 'number' && n.readAt > 0;
 }
 
 // Unread badge on the header bell (shown on every page).
@@ -3318,17 +3324,25 @@ function renderNotifications(notifs) {
   // Dismiss clears the whole group — kills follower+circle duplicates and the
   // joined/left/updated flood. The mobile app's notices screen folds its rows by
   // the same order, so the rule lives in packages/core (notices.js).
+  const readIds = new Set(active.filter(notifRead).map(n => n.id));
+  const unreadIds = active.filter(n => !readIds.has(n.id)).map(n => n.id);
   active = noticeGroups(active);
+  const rowRead = (n) => n.groupIds.every(id => readIds.has(id));
+  const unreadRows = active.filter(n => !rowRead(n)).length;
 
   // Collapsed by default — the bell badge shows the count; tap to expand.
   const isOpen = container.dataset.open === 'true';
   container.innerHTML = `
     <div class="section">
       <button id="notif-toggle-btn" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:none;border:none;cursor:pointer;padding:0;margin-bottom:${isOpen ? '10px' : '0'};">
-        <h2 class="section-title" style="margin:0;display:flex;align-items:center;gap:8px;">${icon('alerts', { size: 18 })} ${t('pendingNotifications')} <span class="notif-badge">${active.length}</span></h2>
+        <h2 class="section-title" style="margin:0;display:flex;align-items:center;gap:8px;">${icon('alerts', { size: 18 })} ${t('pendingNotifications')}${unreadRows > 0 ? ` <span class="notif-badge">${unreadRows}</span>` : ''}</h2>
         <span style="color:var(--text-secondary);font-size:0.9rem;">${isOpen ? '▲' : '▼'}</span>
       </button>
       <div id="notif-list-wrap" style="display:${isOpen ? 'block' : 'none'};">
+        <div class="notif-bulk" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px;">
+          <button class="btn btn-ghost btn-sm" id="notif-read-all-btn"${unreadIds.length ? '' : ' disabled'}>${t('markAllRead')}</button>
+          <button class="btn btn-ghost btn-sm" id="notif-delete-all-btn" style="color:var(--danger, #d33);">${t('deleteAllNotifs')}</button>
+        </div>
         <div class="notif-list">
           ${active.map(n => {
             // Tournament notifications — an M Cup result, a stroke play tee
@@ -3344,7 +3358,7 @@ function renderNotifications(notifs) {
               const page = noticePage(n);
               const open = !!n.tnId || !!page;
               return `
-              <div class="notif-item glass-card${open ? ' notif-open' : ''}"${open
+              <div class="notif-item glass-card${open ? ' notif-open' : ''}${rowRead(n) ? ' notif-read' : ''}"${open
                 ? ` data-tn="${esc(n.tnId || '')}" data-page="${esc(page)}" data-ids="${n.groupIds.join(',')}" role="button" tabindex="0" style="cursor:pointer;"`
                 : ''}>
                 <div class="notif-content">
@@ -3376,7 +3390,7 @@ function renderNotifications(notifs) {
               : `${isInviteOrNew ? n.from + ' · ' : ''}${formatDate(n.gameDate)} ${n.gameTime} · ${n.gameLocation}`;
             const isDeleted = n.type === 'game_deleted';
             return `
-            <div class="notif-item glass-card">
+            <div class="notif-item glass-card${rowRead(n) ? ' notif-read' : ''}">
               <div class="notif-content">
                 <span class="notif-icon">${icon(icName, { size: 18 })}</span>
                 <div>
@@ -3403,6 +3417,19 @@ function renderNotifications(notifs) {
     wrap.style.display = open ? 'block' : 'none';
     chevron.textContent = open ? '▲' : '▼';
     container.dataset.open = open ? 'true' : 'false';
+  });
+  container.querySelector('#notif-read-all-btn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try { await store.markNotificationsRead(currentUser.id, unreadIds); }
+    catch (err) { console.error(err); showToast(t('notifBulkFailed'), 'error'); btn.disabled = false; }
+  });
+  container.querySelector('#notif-delete-all-btn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    if (!confirm(t('confirmDeleteAllNotifs'))) return;
+    btn.disabled = true;
+    try { await store.deleteAllNotifications(currentUser.id); }
+    catch (err) { console.error(err); showToast(t('notifBulkFailed'), 'error'); btn.disabled = false; }
   });
   container.querySelectorAll('.join-notif-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
