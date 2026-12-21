@@ -1,5 +1,17 @@
 # CHANGELOG_AI.md
 
+## 2026-12-21 (V2 Home: the weather where the member is — step 86)
+
+- The owner's word of 2026-12-21: Home's weather is of the place the phone is
+  at. `data/where.ts` (new package `expo-location`) asks the phone's leave once
+  per phone, reads the place coarsely and keeps it half an hour; the forecast
+  is asked there (`getForecastAt`, the place's own clock, `timezone=auto`).
+  The place is named by a course within 3 km (the next game's course first,
+  where two share one ground), else the town the phone names, else «Таны
+  байршил». No leave, or no answer: the weather of the next game's course or
+  the club's, as before. iOS's location text now names the weather too.
+- Tests: home-weather (herePlace), app 1,359.
+
 ## 2026-12-21 (V2 «Тоглох»: a game card names who plays — step 85)
 
 - The owner's word of 2026-12-21: the game cards on the «Тоглох» tab show the
