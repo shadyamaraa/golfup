@@ -750,7 +750,8 @@ const s = StyleSheet.create({
   boardBehind: { fontFamily: font.displaySemi, color: color.onNavyMuted },
   toEnd: { textAlign: 'right' },
 
-  tabs: { height: 44, backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
+  // The tabs, the filter and the member's own place stand as cards like every block (the card look, 2026-12-20).
+  tabs: { ...cardBox, height: 44, marginTop: 8 },
   // At least as wide as the row, so that names that fit share it; as wide as the names where they do not.
   tabsRow: { flexGrow: 1 },
   tab: { flexGrow: 1, height: 43, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
@@ -759,7 +760,7 @@ const s = StyleSheet.create({
 
   // The numbers keep their width and take what room there is; the button has what is left, or the row under them.
   strip: {
-    minHeight: 64, paddingHorizontal: PAD_X, paddingVertical: 10, backgroundColor: color.ask, borderBottomWidth: 1, borderBottomColor: color.askLine,
+    ...cardBox, marginTop: 8, minHeight: 64, paddingHorizontal: PAD_X, paddingVertical: 10, backgroundColor: color.ask, borderWidth: 1, borderColor: color.askLine,
     flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 8,
   },
   stripNumbers: { flexGrow: 1000, flexShrink: 0, flexDirection: 'row', alignItems: 'flex-end', gap: 18 },
@@ -769,7 +770,7 @@ const s = StyleSheet.create({
   stripValue: { fontFamily: font.display, fontSize: 26, lineHeight: 28, color: color.ink, fontVariant: ['tabular-nums'] },
 
   filter: {
-    height: 56, paddingLeft: PAD_X, paddingRight: 4, backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line,
+    ...cardBox, marginTop: 8, height: 56, paddingLeft: PAD_X, paddingRight: 4,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4,
   },
   filterEnd: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 2 },

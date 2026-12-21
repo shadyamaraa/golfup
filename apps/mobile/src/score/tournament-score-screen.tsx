@@ -36,7 +36,7 @@ import { useSession } from '../data/use-session';
 import { t } from '../i18n';
 import { scoreAsk } from '../play/tournament-model';
 import { useLiveTournament } from '../play/use-tournament';
-import { color, font, radius, touch } from '../theme/tokens';
+import { cardBox, color, font, radius, touch } from '../theme/tokens';
 import { ArrowRightIcon, BackIcon, ChevronRightIcon, PennantIcon } from '../ui/icons';
 import { Button, IconButton, T, Tag, Tile } from '../ui/kit';
 import { Overlay } from '../ui/sheet';
@@ -345,7 +345,7 @@ const s = StyleSheet.create({
   holeMid: { flex: 1, minWidth: 0, alignItems: 'center' },
   hole: { fontFamily: font.display, letterSpacing: 0.6, color: color.white, includeFontPadding: false },
   facts: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, letterSpacing: 0.52, color: color.onNavyMuted },
-  holes: { marginTop: 8, backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, gap: 10 },
+  holes: { ...cardBox, marginTop: 8, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, gap: 10 },
   holesHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   h2: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   // As high as the design's line; the summary's button, once it stands here, brings its own height.
