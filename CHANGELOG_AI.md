@@ -1,5 +1,20 @@
 # CHANGELOG_AI.md
 
+## 2026-12-21 (V1 web: flights like the V2 app — step 90)
+
+- The owner's word of 2026-12-21: the flight features of the V2 app on the
+  web too. Create form: «Флайтын тоо» 1–8 (`flightCountChoices`; hidden at
+  the club's own course, where a tee time is one flight), written as
+  `flightCount` (`flightsAsked`). Game page, for the organiser or an admin
+  while the roster is open (`canManageRoster`): a ⇅ button on each seated and
+  waiting player opens «Шилжүүлэх»: a flight with a free seat takes them, a
+  full one offers «Солих: {name}» (`moveVerdict`, swapId); «+ Флайт нэмэх» and
+  «Сүүлийн хоосон флайтыг хасах» under the flights (`flightsVerdict`, never at
+  the club's course). «+ Нэмэх» on a flight picks as many members as it has
+  free seats and saves once. Flight cards read «{n}-р флайт». Rules are
+  packages/core/src/game-manage.js, shared with the app. i18n flight*, addN,
+  addedN, addPickMany, addToFlight (mn, en; kr in part).
+
 ## 2026-12-21 (V1 notices: mark all read, delete all)
 
 - The owner's word of 2026-12-21: V1's home «Мэдэгдлүүд» list gets two buttons
