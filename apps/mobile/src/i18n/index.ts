@@ -382,6 +382,8 @@ const mn = {
   // The organiser's hand on the players (04): a member added to a flight, a player removed, members invited.
   addToFlight: '{n}-р флайтад нэмэх',
   addHint: 'Сонгосон гишүүн шууд суудалд орно. Түүнд мэдэгдэл очихгүй.',
+  addHintMany: 'Энэ флайтад {n} хүн хүртэл нэг дор нэмж болно. Сонгосон гишүүд шууд суудалд орно, тэдэнд мэдэгдэл очихгүй.',
+  addN: '{n} хүн нэмэх',
   adding: 'Нэмж байна…',
   addConflict: '{name} {time}-д өөр тоглолттой тул 2 цагийн дотор нэмэх боломжгүй.',
   addAlreadyIn: '{name} энэ тоглолтод аль хэдийн орсон байна.',
@@ -1683,6 +1685,8 @@ const en: Dict = {
   toGamesList: 'To the games list',
   addToFlight: 'Add to Flight {n}',
   addHint: 'The member you choose is seated right away. They are not sent a notice.',
+  addHintMany: 'Add up to {n} people to this flight at once. Those you choose are seated right away and are not sent a notice.',
+  addN: 'Add {n}',
   adding: 'Adding…',
   addConflict: '{name} has another game at {time}, so they cannot be added to one within 2 hours of it.',
   addAlreadyIn: '{name} is already in this game.',

@@ -268,11 +268,12 @@ const OTHERS_SHOWN = 50;
  *                    with nobody chosen invites nobody, which is an answer)
  *   `doneLabel`      the button's words, given the names of the chosen
  */
-export function PlayersSheet({ memberId, invitedIds, known, onDone, onClose, title, hint, among, one = false, must = false, doneLabel }: {
+export function PlayersSheet({ memberId, invitedIds, known, onDone, onClose, title, hint, among, one = false, must = false, most, doneLabel }: {
   memberId: string; invitedIds: string[]; known: Record<string, PublicMember>;
   onDone: (ids: string[], people: Record<string, PublicMember>) => void; onClose: () => void;
   title?: string; hint?: string; among?: (members: PublicMember[]) => PublicMember[];
-  one?: boolean; must?: boolean; doneLabel?: (names: string[]) => string;
+  /** `most`: no more than this many can be ticked (a flight's free seats); a further tick does nothing. */
+  one?: boolean; must?: boolean; most?: number; doneLabel?: (names: string[]) => string;
 }) {
   const [chosen, setChosen] = useState<string[]>(invitedIds);
   const [text, setText] = useState('');
@@ -323,7 +324,7 @@ export function PlayersSheet({ memberId, invitedIds, known, onDone, onClose, tit
     return all;
   }, [known, mine, everyone]);
 
-  const toggle = (id: string) => setChosen(ids => (ids.includes(id) ? ids.filter(x => x !== id) : one ? [id] : [...ids, id]));
+  const toggle = (id: string) => setChosen(ids => (ids.includes(id) ? ids.filter(x => x !== id) : one ? [id] : most !== undefined && ids.length >= most ? ids : [...ids, id]));
   const done = () => onDone(chosen, Object.fromEntries(chosen.filter(id => people[id]).map(id => [id, people[id]])));
   const nobody = !lists.followed.length && !lists.others.length;
   const nameOf = (id: string) => (people[id] ? person(people[id]).name : '?');

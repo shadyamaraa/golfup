@@ -1,5 +1,14 @@
 # CHANGELOG_AI.md
 
+## 2026-12-21 (V2 game page: add several players at once — step 89)
+
+- The owner's word of 2026-12-21: «Нэмэх» on a flight lets the organiser tick
+  as many members as the flight has free seats, and adds them in one press
+  («{n} хүн нэмэх»). They are added one after another, each to the game as the
+  last left it (`addToFlight`, the same rule and club sync as one add); should
+  one not be seated, those before stay and the message names who was not.
+  `PlayersSheet` takes `most`. i18n addHintMany, addN.
+
 ## 2026-12-21 (V2 «Тоглох» › «Тэмцээн»: each tournament its own card — step 87)
 
 - The owner's word of 2026-12-21: the tournaments did not look like the new
