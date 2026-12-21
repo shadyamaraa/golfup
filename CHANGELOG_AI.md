@@ -3,8 +3,11 @@
 ## 2026-12-21 (V1 web: any minute in the clock — step 91)
 
 - The owner's word of 2026-12-21 ("minute 1-60"): V1's create and edit forms
-  offer every minute 00–59, not the tens only. The create form's clock lays
-  the open hour's minutes out six to a row («:07», its label «09:07»).
+  offer every minute 00–59, not the tens only. Then ("zugeer scroll hiideg
+  eswel garaar bichdeg"): the clock window (create and edit) is a typed field
+  («0907», «9:07», «7:5»; a time the form does not offer is refused in red)
+  over two columns that scroll, hours and minutes, kept in step; «Болсон ·
+  09:07» takes it, Enter too. i18n clockType, clockScroll, clockBad, clockDone.
   The app's own clock is PR #215; the console's tee-times list is unchanged.
 
 ## 2026-12-21 (V1 web: flights like the V2 app — step 90)

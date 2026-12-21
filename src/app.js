@@ -3934,68 +3934,85 @@ function openTimePickerShell(title, hint) {
   return { overlay, slotsEl: modal.querySelector('#ttp-slots') };
 }
 
-// The clock as a picker, in the tee-time picker's layout: the hours of the
-// morning and the afternoon, and under the hour tapped its starts. `hourSel`
-// and `minSel` are the form's own (hidden) selects — their options are the
-// times offered, their values what the form holds and what a pick writes.
-// It opens on the time held; `onPick` runs after a pick, for the caller to
-// repaint what shows the time.
+// The clock as a picker: the time typed («0907» or «9:07»), or two columns
+// that scroll, the hours and every minute, as a phone's own time wheel.
+// `hourSel` and `minSel` are the form's own (hidden) selects — their options
+// are the times offered, their values what the form holds and what a pick
+// writes. It opens on the time held; `onPick` runs after a pick, for the
+// caller to repaint what shows the time.
 function openClockPicker({ hourSel, minSel, hint, onPick }) {
   const { overlay, slotsEl } = openTimePickerShell(t('bookSelectSlot'), hint);
   const hours = [...hourSel.options].map(o => o.value);
   const minutes = [...minSel.options].map(o => o.value);
-  const groups = { am: hours.filter(h => +h < 12), pm: hours.filter(h => +h >= 12) };
-  const keyOf = h => (+h < 12 ? 'am' : 'pm');
-  const secOpen = { am: keyOf(hourSel.value) === 'am', pm: keyOf(hourSel.value) === 'pm' };
-  let openHour = hourSel.value;
+  let hour = hourSel.value || hours[0];
+  let minute = minSel.value || minutes[0];
 
-  function pick(h, m) {
-    hourSel.value = h;
-    minSel.value = m;
+  // «907», «0907», «9:07», «9.07» → ['09', '07'] when the form offers it; else null.
+  function readTyped(text) {
+    const digits = String(text).trim().replace(/[.,\s]/g, ':');
+    const m = digits.includes(':') ? digits.match(/^(\d{1,2}):(\d{1,2})$/) : digits.match(/^(\d{1,2})(\d{2})$/);
+    if (!m) return null;
+    const h = m[1].padStart(2, '0');
+    const mm = m[2].padStart(2, '0');
+    return hours.includes(h) && minutes.includes(mm) ? [h, mm] : null;
+  }
+
+  const col = (cls, list, on) => `<div class="${cls}" style="flex:1;max-height:220px;overflow-y:auto;scroll-snap-type:y mandatory;border:1px solid var(--border-color);border-radius:10px;padding:4px;">${
+    list.map(v => `<button type="button" data-v="${v}" style="display:block;width:100%;scroll-snap-align:center;padding:9px 0;margin:2px 0;border:none;border-radius:8px;cursor:pointer;font-size:1.05rem;${v === on ? 'background:var(--color-accent);color:#fff;font-weight:700;' : 'background:none;color:var(--text-primary);'}">${v}</button>`).join('')
+  }</div>`;
+
+  slotsEl.innerHTML = `
+    <label style="display:block;font-size:0.8rem;color:var(--text-secondary);margin-bottom:6px;">${t('clockType')}</label>
+    <input type="text" id="clk-typed" inputmode="numeric" autocomplete="off" maxlength="5" value="${hour}:${minute}"
+      style="width:100%;box-sizing:border-box;padding:12px;font-size:1.3rem;text-align:center;letter-spacing:1px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-color);color:var(--text-primary);">
+    <div id="clk-bad" style="display:none;font-size:0.78rem;color:var(--danger-color);margin-top:4px;">${t('clockBad').replace('{from}', hours[0]).replace('{to}', hours[hours.length - 1])}</div>
+    <div style="font-size:0.8rem;color:var(--text-secondary);margin:14px 0 6px;">${t('clockScroll')}</div>
+    <div style="display:flex;gap:10px;align-items:stretch;">
+      ${col('clk-hours', hours, hour)}
+      <div style="align-self:center;font-size:1.4rem;font-weight:700;">:</div>
+      ${col('clk-mins', minutes, minute)}
+    </div>
+    <button type="button" class="btn btn-primary" id="clk-done" style="width:100%;margin-top:14px;"></button>`;
+
+  const typed = slotsEl.querySelector('#clk-typed');
+  const bad = slotsEl.querySelector('#clk-bad');
+  const done = slotsEl.querySelector('#clk-done');
+  const paint = (scroll) => {
+    for (const [cls, on] of [['.clk-hours', hour], ['.clk-mins', minute]]) {
+      const box = slotsEl.querySelector(cls);
+      box.querySelectorAll('button').forEach(b => {
+        const sel = b.dataset.v === on;
+        b.style.background = sel ? 'var(--color-accent)' : 'none';
+        b.style.color = sel ? '#fff' : 'var(--text-primary)';
+        b.style.fontWeight = sel ? '700' : '400';
+        if (sel && scroll) box.scrollTop = b.offsetTop - box.clientHeight / 2 + b.offsetHeight / 2;
+      });
+    }
+    done.textContent = `${t('clockDone')} · ${hour}:${minute}`;
+  };
+  slotsEl.querySelector('.clk-hours').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    hour = b.dataset.v; typed.value = `${hour}:${minute}`; bad.style.display = 'none'; paint(false);
+  });
+  slotsEl.querySelector('.clk-mins').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    minute = b.dataset.v; typed.value = `${hour}:${minute}`; bad.style.display = 'none'; paint(false);
+  });
+  typed.addEventListener('input', () => {
+    const got = readTyped(typed.value);
+    bad.style.display = got || typed.value.replace(/\D/g, '').length < 3 ? 'none' : '';
+    if (got) { [hour, minute] = got; paint(true); }
+  });
+  typed.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); done.click(); } });
+  done.onclick = () => {
+    const got = readTyped(typed.value);
+    if (!got && typed.value.trim() && typed.value.trim() !== `${hour}:${minute}`) { bad.style.display = ''; return; }
+    hourSel.value = hour;
+    minSel.value = minute;
     onPick?.();
     overlay.remove();
-  }
-
-  function sectionHtml(key, label, arr) {
-    if (arr.length === 0) return '';
-    const body = secOpen[key] ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;">${
-      arr.map(h => {
-        const isOpen = openHour === h;
-        // Every minute of the hour: six to a row, the minute alone, the hour above says which.
-        const minRow = isOpen ? `<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 4px 0;">${
-          minutes.map(m => {
-            const sel = hourSel.value === h && minSel.value === m;
-            return `<button type="button" class="ttp-tee btn btn-sm ${sel ? 'btn-primary' : 'btn-outline'}" data-h="${h}" data-m="${m}" aria-label="${h}:${m}" style="font-size:0.8rem;padding:5px 0;">:${m}</button>`;
-          }).join('')
-        }</div>` : '';
-        return `<div style="${isOpen ? 'grid-column:1/-1;' : ''}">
-          <button type="button" class="ttp-time" data-h="${h}" style="width:100%;padding:9px 4px;border-radius:8px;border:1px solid var(--border-color);background:${isOpen ? 'var(--bg-card-hover)' : 'var(--bg-color)'};color:var(--text-primary);cursor:pointer;font-size:0.9rem;text-align:center;">
-            ${h}:00
-          </button>${minRow}
-        </div>`;
-      }).join('')
-    }</div>` : '';
-    return `<div style="margin-bottom:10px;">
-      <button type="button" class="ttp-sec" data-sec="${key}" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:8px;border:none;background:var(--bg-card-hover);color:var(--text-primary);cursor:pointer;font-size:1rem;font-weight:600;">
-        <span>${label} <span style="color:var(--text-secondary);font-weight:400;font-size:0.85rem;">(${arr.length})</span></span>
-        <span style="color:var(--text-secondary);">${secOpen[key] ? '▲' : '▼'}</span>
-      </button>${body}
-    </div>`;
-  }
-
-  function renderHours() {
-    slotsEl.innerHTML = sectionHtml('am', t('bookAM'), groups.am) + sectionHtml('pm', t('bookPM'), groups.pm);
-    slotsEl.querySelectorAll('.ttp-sec').forEach(b => b.onclick = () => {
-      secOpen[b.dataset.sec] = !secOpen[b.dataset.sec];
-      renderHours();
-    });
-    slotsEl.querySelectorAll('.ttp-time').forEach(b => b.onclick = () => {
-      openHour = openHour === b.dataset.h ? null : b.dataset.h;
-      renderHours();
-    });
-    slotsEl.querySelectorAll('.ttp-tee').forEach(b => b.onclick = () => pick(b.dataset.h, b.dataset.m));
-  }
-  renderHours();
+  };
+  paint(true);
 }
 
 async function renderCreateGame() {
@@ -7833,7 +7850,7 @@ function openPlayerSearchModal(title, availableUsers, onConfirm, most = 1) {
   const confirmBtn = modal.querySelector('#ps-confirm');
   function renderPicked() {
     if (!pickedEl) return;
-    pickedEl.innerHTML = picked.map(u => `<button type="button" class="ps-chip" data-id="${esc(u.id)}" style="font-size:0.85rem;padding:4px 10px;border-radius:14px;border:1px solid var(--accent-color);background:none;color:var(--text-primary);cursor:pointer;">${esc(displayUsername(u))} ×</button>`).join('');
+    pickedEl.innerHTML = picked.map(u => `<button type="button" class="ps-chip" data-id="${esc(u.id)}" style="font-size:0.85rem;padding:4px 10px;border-radius:14px;border:1px solid var(--color-accent);background:none;color:var(--text-primary);cursor:pointer;">${esc(displayUsername(u))} ×</button>`).join('');
     pickedEl.querySelectorAll('.ps-chip').forEach(chip => chip.addEventListener('click', () => {
       const at = picked.findIndex(u => u.id === chip.dataset.id);
       if (at >= 0) picked.splice(at, 1);
