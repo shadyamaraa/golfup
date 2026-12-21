@@ -15,6 +15,7 @@ import { color, font, radius, touch } from '../theme/tokens';
 import { BackIcon, CheckIcon, ChevronRightIcon, CloseIcon, SearchIcon } from '../ui/icons';
 import { IconButton, Initials } from '../ui/kit';
 import { Sheet } from '../ui/sheet';
+import { Wheel } from '../ui/wheel';
 import { Choice, Choices, Grid, LinkWord, MainButton, Named, SideButton } from './parts';
 import {
   FORMAT_CHOICES, canTurn, clockChoices, courseWords, formatName, inviteLists, isSearch, monthGrid, monthShift, monthTitle, person,
@@ -171,21 +172,40 @@ export function ClockSheet({ time, hint, own = false, among = CREATE_HOURS, per 
   const minutes = EVERY_MINUTE;
   const [hour, setHour] = useState(hours.includes(h0) ? h0 : among[2]);
   const [minute, setMinute] = useState(minutes.includes(m0) ? m0 : minutes[0]);
+  // The time as typed: «735», «0735» or «07:35». Taken once it is a whole time the wheels have.
+  const [typed, setTyped] = useState('');
+  const [typedWrong, setTypedWrong] = useState(false);
+  const pickHour = (h: string) => { setHour(h); setTyped(''); setTypedWrong(false); };
+  const pickMinute = (m: string) => { setMinute(m); setTyped(''); setTypedWrong(false); };
+  const type = (text: string) => {
+    const digits = text.replace(/\D/g, '').slice(0, 4);
+    setTyped(digits.length > 2 ? `${digits.slice(0, digits.length - 2)}:${digits.slice(-2)}` : digits);
+    if (digits.length < 3) { setTypedWrong(false); return; }
+    const h = digits.slice(0, digits.length - 2).padStart(2, '0');
+    const m = digits.slice(-2);
+    const ok = hours.includes(h) && minutes.includes(m);
+    setTypedWrong(!ok && digits.length === 4);
+    if (ok) { setHour(h); setMinute(m); }
+  };
   return (
     <Sheet
       title={t('time')} hint={hint} onClose={onClose}
       footer={<MainButton label={`${t('done')} · ${hour}:${minute}`} onPress={() => onPick(`${hour}:${minute}`)} />}
     >
-      <Named label={t('hour')}>
-        <Grid label={t('hour')} per={per}>
-          {hours.map(h => <Choice key={h} label={h} big on={h === hour} onPress={() => setHour(h)} />)}
-        </Grid>
-      </Named>
-      <Named label={t('minute')}>
-        <Grid label={t('minute')} per={10}>
-          {minutes.map(m => <Choice key={m} label={m} on={m === minute} onPress={() => setMinute(m)} />)}
-        </Grid>
-      </Named>
+      {/* The hour and the minute on two wheels, scrolled as a phone's own clock (the owner's word of 2026-12-21); or the time typed. */}
+      <View style={s.wheels}>
+        <Wheel items={hours} value={hour} label={t('hour')} onChange={pickHour} />
+        <Text style={s.wheelColon} aria-hidden>:</Text>
+        <Wheel items={minutes} value={minute} label={t('minute')} onChange={pickMinute} />
+      </View>
+      <View style={s.typedRow}>
+        <Text style={s.typedLabel}>{t('timeTyped')}</Text>
+        <TextInput
+          style={s.typed} value={typed} onChangeText={type} keyboardType="number-pad" maxLength={5}
+          placeholder="07:35" placeholderTextColor={color.muted} accessibilityLabel={t('timeTyped')} selectTextOnFocus
+        />
+      </View>
+      {typedWrong ? <Text style={s.typedWrong}>{t('timeTypedWrong')}</Text> : null}
     </Sheet>
   );
 }
@@ -423,6 +443,15 @@ function PersonRow({ p, on, one = false, first, onPress }: { p: Person; on: bool
 }
 
 const s = StyleSheet.create({
+  wheels: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 4 },
+  wheelColon: { fontFamily: font.display, fontSize: 26, color: color.navy },
+  typedRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  typedLabel: { fontFamily: font.textMedium, fontSize: 13, color: color.muted },
+  typed: {
+    width: 96, height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white,
+    textAlign: 'center', fontFamily: font.textSemi, fontSize: 17, color: color.ink, padding: 0,
+  },
+  typedWrong: { textAlign: 'center', fontFamily: font.text, fontSize: 12, color: color.red },
   muted: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   month: { fontFamily: font.textBold, fontSize: 15, lineHeight: 20, color: color.ink },
