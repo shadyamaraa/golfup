@@ -5,7 +5,7 @@ import * as mtbogd from './booking.js';
 import { mnLocal, leftText, verifyErrorKey, passwordErrorKey } from './phone-auth.js';
 import { GHIN_STAGE, ghinVisibleTo, ghinDigits, ghinFor, ghinHiText, ghinStale, ghinHistoryDue, ghinErrorKey, ghinRoster, ghinLinkWhyKey } from './ghin.js';
 import { ARCHIVE_AFTER_MS, gameStartMs, isGameFinished, isGamePast, isGameLive, ensureArray, ensureGroups, countAllPlayers, isPlayerInGame, isMyGame as isMyGameOf } from '../packages/core/src/game-time.js';
-import { seatPlayer, unseatPlayer } from '../packages/core/src/game-roster.js';
+import { flightCountOf, seatPlayer, unseatPlayer } from '../packages/core/src/game-roster.js';
 import { BUILTIN_COMMUNITIES, communityOptions, userCommunityIds, gameCommunityIds, canSeeGame, gameBuckets, isFollowersOnly, AUDIENCE_FOLLOWERS } from '../packages/core/src/game-list.js';
 import { activeNoticeCount, noticeExpired, noticeGroups, noticeHasOwnWords, noticePage } from '../packages/core/src/notices.js';
 import { ghinScoresHTML, wireGhinScores, ghinHomeStripHTML, ghinHomeBoardHTML } from './ghin-scores.js';
@@ -3144,7 +3144,7 @@ function renderHomeUpcoming(games) {
     return;
   }
   host.innerHTML = up.map(g => {
-    const slots = g.groupSize * ensureGroups(g.groups).length;
+    const slots = g.groupSize * Math.max(ensureGroups(g.groups).length, flightCountOf(g));
     return `
       <a href="#/game/${g.id}" class="list-row">
         <div class="tile-icon">${icon('play', { size: 20 })}</div>
@@ -3643,7 +3643,7 @@ function renderNextGameFeature(games) {
   const live = isGameLive(g, now);
   const groups = ensureGroups(g.groups);
   const totalPlayers = countAllPlayers(g);
-  const totalSlots = g.groupSize * groups.length;
+  const totalSlots = g.groupSize * Math.max(groups.length, flightCountOf(g));
   const players = groups.flatMap(grp => ensureArray(grp)).filter(p => p?.id || p?.name);
   const shown = players.slice(0, 4);
   const more = Math.max(0, totalPlayers - shown.length);
@@ -3819,9 +3819,10 @@ function renderGamesCards(games, isPast = false) {
   return games.map(g => {
     const totalPlayers = countAllPlayers(g);
     const groups = ensureGroups(g.groups);
-    const totalSlots = g.groupSize * groups.length;
-    const firstGroup = groups[0] || [];
-    const spotsLeft = Math.max(0, g.groupSize - (Array.isArray(firstGroup) ? firstGroup.length : Object.values(firstGroup).length));
+    const totalSlots = g.groupSize * Math.max(groups.length, flightCountOf(g));
+    // Free seats in every flight, the empty ones the organiser set included (flightCount).
+    const seated = groups.reduce((n, grp) => n + (Array.isArray(grp) ? grp : Object.values(grp || {})).filter(Boolean).length, 0);
+    const spotsLeft = Math.max(0, totalSlots - seated);
     const isFull = spotsLeft === 0;
     const isLive = isGameLive(g);
     const dateStr = formatDate(g.date);
@@ -4882,7 +4883,9 @@ function renderGameView(game) {
   // Paying one's seat by QPay: while the round is still ahead or under way.
   const canPaySeat = TEE_QPAY_ENABLED && !isReadOnly && !game.bookingCancelled;
 
-  const groups = ensureGroups(game.groups);
+  // The flights the organiser set that nobody sits in yet are drawn with their free seats (flightCount).
+  const groups = Array.from(ensureGroups(game.groups), grp => grp || []);
+  while (groups.length < flightCountOf(game)) groups.push([]);
   const waitingList = ensureArray(game.waitingList);
   const _joinedIdsView = new Set(groups.flatMap(g => ensureArray(g)).map(p => p?.id).filter(Boolean));
   const _waitingIdsView = new Set(waitingList.map(p => p?.id).filter(Boolean));
@@ -7077,7 +7080,9 @@ async function renderEditGame(gameId) {
   const editHours = withOwn([6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map(i => String(i).padStart(2, '0')), hour);
   const editMinutes = withOwn([0, 10, 20, 30, 40, 50].map(i => String(i).padStart(2, '0')), min);
   const isPast = !isNaN(gDate) && gDate < Date.now();
-  const groups = ensureGroups(game.groups);
+  // The flights the organiser set that nobody sits in yet are drawn with their free seats (flightCount).
+  const groups = Array.from(ensureGroups(game.groups), grp => grp || []);
+  while (groups.length < flightCountOf(game)) groups.push([]);
   const waitingList = ensureArray(game.waitingList);
   const myCommunities = userCommunityIds(currentUser);
   const savedTargetCommunities = Array.isArray(game.targetCommunities) ? game.targetCommunities : [];
@@ -7769,7 +7774,9 @@ function openPlayerSearchModal(title, availableUsers, onConfirm) {
 }
 
 async function handleAddToGroup(game, groupIndex, onSaved = null) {
-  const groups = ensureGroups(game.groups);
+  // The flights the organiser set that nobody sits in yet are there to add to (flightCount).
+  const groups = Array.from(ensureGroups(game.groups), grp => ensureArray(grp).filter(Boolean));
+  while (groups.length < flightCountOf(game)) groups.push([]);
   const group = groups[groupIndex];
   if (!group || group.length >= game.groupSize) {
     showToast('Групп дүүрсэн байна', 'error');
@@ -7798,7 +7805,8 @@ async function handleAddToGroup(game, groupIndex, onSaved = null) {
 
   openPlayerSearchModal(`Групп ${groupIndex + 1}-д нэмэх`, availableUsers, async (selectedUser) => {
     const player = { id: selectedUser.id, name: displayFullName(selectedUser), joinedAt: Date.now() };
-    game.groups[groupIndex].push(player);
+    groups[groupIndex].push(player);
+    game.groups = groups;
     await store.saveGame(game);
     removeFromConflictingWaitlists(selectedUser.id, game);
     await syncBookingPlayers(game);

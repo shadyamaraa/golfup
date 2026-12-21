@@ -226,9 +226,10 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
     canAdd: players.length < size && manages,
     players: players.map(row),
   }));
-  // A seated player moves when another flight has a free seat; one waiting, when any has.
+  // A seated player moves when the game has another flight: into a free seat, or in exchange for one of its
+  // players (a flight nobody sits in has neither unless it has seats). One waiting, when any flight has a free seat.
   for (const f of inOrder) {
-    const elsewhere = inOrder.some(o => o.n !== f.n && o.free > 0);
+    const elsewhere = inOrder.some(o => o.n !== f.n && (o.free > 0 || o.players.length > 0));
     for (const p of f.players) p.canMove = manages && !!p.id && elsewhere;
   }
   // The member's own flight leads; the others follow in their own order.
@@ -358,7 +359,8 @@ export function moveTargets(page: GamePage, playerId: string): { name: string; f
   const own = page.flights.find(f => f.players.some(p => p.id === playerId));
   const them = own?.players.find(p => p.id === playerId) || page.waiting.find(p => p.id === playerId);
   if (!them || !them.canMove) return null;
-  const to = page.flights.filter(f => f.n !== own?.n && f.free > 0).sort((a, b) => a.n - b.n);
+  // A seated player may go to a full flight too, in exchange for one of its players; one waiting needs a free seat.
+  const to = page.flights.filter(f => f.n !== own?.n && (f.free > 0 || !!own)).sort((a, b) => a.n - b.n);
   return to.length ? { name: them.name, from: own ? own.n : 'waiting', to } : null;
 }
 
