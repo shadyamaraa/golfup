@@ -1,5 +1,15 @@
 # CHANGELOG_AI.md
 
+## 2026-12-21 (sponsor logo keeps its transparency — step 84)
+
+- The console stored every upload as JPEG, so a logo's see-through corners
+  came out black on the «Presented by» bar. Logo uploads are now PNG (at most
+  600 px wide, `pictureFromFile(file, widest, see)`), drawn straight on the
+  navy bar; a new `sponsor/brand.onWhite` («Цагаан дэвсгэр дээр харуулах»)
+  puts a dark logo on a white chip, in the app's bar and loading page and in
+  the console's preview. Commit 08a1d9f; console 221, app 1,357 tests.
+- A logo uploaded before this must be uploaded again.
+
 ## 2026-12-21 (V2 Home: the Handicap Index® once, under the name — step 83)
 
 - The owner's word of 2026-12-21: the Handicap Index® tile (the index and the
