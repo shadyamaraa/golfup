@@ -79,7 +79,7 @@ type Place = 'join' | 'leave' | 'flights' | 'waiting' | 'invite';
 type Panel =
   | { kind: 'leave'; from: 'seat' | 'waiting' }
   // The flight as the organiser saw it when they pressed: its number, and who sat in it.
-  | { kind: 'add'; flight: number; beside: string[] }
+  | { kind: 'add'; flight: number; beside: string[]; free: number }
   | { kind: 'invite' }
   | { kind: 'player'; id: string }
   | { kind: 'remove'; id: string }
@@ -260,7 +260,8 @@ export default function GameScreen() {
     try {
       const out = await work(saved);
       if (!alive.current || out.ok) return;
-      const text = manageRefusalText(what, out, t, name);
+      // A refusal may name whom it is about (of several added at once, the one who could not be).
+      const text = manageRefusalText(what, out, t, (out as { name?: string }).name ?? name);
       if (text) setTrouble({ at, text });
       if (out.why === 'locked' || out.why === 'closed') setNow(() => Date.now());
     } catch {
@@ -272,10 +273,24 @@ export default function GameScreen() {
     }
   };
   const closePanel = () => setPanel(null);
-  const addChosen = (to: { flight: number; beside: string[] }, them: PublicMember | undefined) => {
+  // Members added to the flight that was pressed — several at once (the owner's word of 2026-12-21), one
+  // after another, each to the game as the last one left it. Should one not be seated, those before stay,
+  // and the refusal names who was not.
+  const addChosen = (to: { flight: number; beside: string[] }, people: PublicMember[]) => {
     closePanel();
-    if (!them || !member) return;
-    manage('add', 'flights', { flight: to.flight }, shortName(them), saved => addToFlight({ me: member, game, member: them, flight: to.flight, beside: to.beside, onSaved: saved }));
+    if (!people.length || !member) return;
+    const name = people.length === 1 ? shortName(people[0]) : t('addN', { n: people.length });
+    manage('add', 'flights', { flight: to.flight }, name, async (saved) => {
+      let now: Game = game;
+      const beside = [...to.beside];
+      for (const [i, them] of people.entries()) {
+        const out = await addToFlight({ me: member, game: now, member: them, flight: to.flight, beside, onSaved: i === people.length - 1 ? saved : undefined });
+        if (!out.ok) return { ...out, name: shortName(them) };
+        if (out.game) now = out.game as Game;
+        beside.push(them.id);
+      }
+      return { ok: true };
+    });
   };
   const removeAsked = (id: string, ask: { name: string; from: 'seat' | 'waiting' }) => {
     closePanel();
@@ -351,7 +366,7 @@ export default function GameScreen() {
     : busy === 'remove' && !removingWaiter ? t('removing')
     : telling > 0 && page.booked ? t('tellingClub')
     : null;
-  const openAdd = (f: Flight) => setPanel({ kind: 'add', flight: f.n, beside: f.players.map(p => p.id) });
+  const openAdd = (f: Flight) => setPanel({ kind: 'add', flight: f.n, beside: f.players.map(p => p.id), free: f.free });
 
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
@@ -640,10 +655,11 @@ export default function GameScreen() {
         ) : adding ? (
           // One member for the flight that was pressed. Nothing is written until the button under the list is.
           <PlayersSheet
-            key="add" one must title={t('addToFlight', { n: adding.flight })} hint={t('addHint')} among={addable}
-            doneLabel={names => (names.length ? `${t('addPlayer')} · ${names[0]}` : t('addPlayer'))}
+            key="add" one={adding.free <= 1} most={adding.free} must title={t('addToFlight', { n: adding.flight })}
+            hint={adding.free > 1 ? t('addHintMany', { n: adding.free }) : t('addHint')} among={addable}
+            doneLabel={names => (names.length > 1 ? t('addN', { n: names.length }) : names.length ? `${t('addPlayer')} · ${names[0]}` : t('addPlayer'))}
             memberId={member.id} invitedIds={NOBODY} known={members}
-            onDone={(ids, people) => addChosen(adding, people[ids[0]])} onClose={closePanel}
+            onDone={(ids, people) => addChosen(adding, ids.map(id => people[id]).filter((p): p is PublicMember => !!p))} onClose={closePanel}
           />
         ) : inviting ? (
           <PlayersSheet

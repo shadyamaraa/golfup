@@ -1,5 +1,23 @@
 # CHANGELOG_AI.md
 
+## 2026-12-21 (V2 game page: add several players at once — step 89)
+
+- The owner's word of 2026-12-21: «Нэмэх» on a flight lets the organiser tick
+  as many members as the flight has free seats, and adds them in one press
+  («{n} хүн нэмэх»). They are added one after another, each to the game as the
+  last left it (`addToFlight`, the same rule and club sync as one add); should
+  one not be seated, those before stay and the message names who was not.
+  `PlayersSheet` takes `most`. i18n addHintMany, addN.
+
+## 2026-12-21 (V2 «Тоглох» › «Тэмцээн»: each tournament its own card — step 87)
+
+- The owner's word of 2026-12-21: the tournaments did not look like the new
+  design. The list now looks like the games half: a block's title on the
+  ground, each tournament its own lifted card with its mark's colour down the
+  edge (red live, accent sign-up open, navy soon, grey final), the name in
+  the display face, a press pressed in; a year's button is a white chip.
+  What a row says is unchanged.
+
 ## 2026-12-21 (V2 Home: the weather where the member is — step 86)
 
 - The owner's word of 2026-12-21: Home's weather is of the place the phone is
