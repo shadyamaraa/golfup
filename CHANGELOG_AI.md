@@ -1,5 +1,15 @@
 # CHANGELOG_AI.md
 
+## 2026-12-21 (V2 «Тоглох»: a game card names who plays — step 85)
+
+- The owner's word of 2026-12-21: the game cards on the «Тоглох» tab show the
+  players as Home's next-game card does: initials, given names and the seats
+  taken; a press on that line opens each flight's players with their HCP and
+  the open seats (a press elsewhere on the card still opens the game).
+  `HeroRoster` takes `tone="light"` for a white card (5 rings, not 8);
+  `gameRow` carries `roster` (home-model `heroRoster`). The seat dots go.
+- Tests: list-model (roster, own flight first), app 1,358.
+
 ## 2026-12-21 (sponsor logo keeps its transparency — step 84)
 
 - The console stored every upload as JPEG, so a logo's see-through corners

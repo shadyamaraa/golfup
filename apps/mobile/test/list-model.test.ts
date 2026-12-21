@@ -21,9 +21,21 @@ test('the six filters, in V1\'s order and with V1\'s names', () => {
 });
 
 test('a game someone else organises: their name, the seats, «open»', () => {
-  assert.deepEqual(gameRow(game(), ctx), {
+  const { roster, ...row } = gameRow(game(), ctx);
+  assert.deepEqual(row, {
     id: 'g1', time: '09:20', location: 'Sky Resort Golf Club', sub: 'Ганзориг', locked: false, tag: 'open', count: '1/4', seats: { taken: 1, slots: 4 },
   });
+  assert.deepEqual(roster.flights.map(f => [f.n, f.players.map(p => p.id), f.free]), [[1, ['org'], 3]]);
+});
+
+test('a card names who plays, the member\'s own flight first, as Home\'s next game does', () => {
+  const g = game({ groups: [[P('org'), P('a')], [P('me'), P('c')]], hcp: { me: 12, c: 7.5 }, waitingList: [P('w')] });
+  const { roster } = gameRow(g, ctx);
+  assert.deepEqual(roster.flights.map(f => [f.n, f.players.map(p => p.id), f.free]), [[2, ['me', 'c'], 2], [1, ['org', 'a'], 2]]);
+  assert.deepEqual(roster.flights[0].players.map(p => [p.you, p.hcp]), [[true, 12], [false, 7.5]]);
+  assert.equal(roster.waiting, 1);
+  // Someone signed out (no member) is no one in the list.
+  assert.equal(gameRow(g, { ...ctx, viewer: null }).roster.flights[0].n, 1);
 });
 
 test('the line under the course: organiser, the member\'s flight, who they follow, the circles, the format', () => {
@@ -198,7 +210,7 @@ test('the list as the screen draws it: days soonest first, the last 7 days, the 
   assert.deepEqual(all.past.map(r => r.id), ['yesterday']);
   assert.deepEqual(all.archive.map(r => r.id), ['old']);
   // Rows are the screen's rows, not games.
-  assert.deepEqual(Object.keys(all.days[0].rows[0]).sort(), ['count', 'id', 'location', 'locked', 'seats', 'sub', 'tag', 'time']);
+  assert.deepEqual(Object.keys(all.days[0].rows[0]).sort(), ['count', 'id', 'location', 'locked', 'roster', 'seats', 'sub', 'tag', 'time']);
   assert.deepEqual(Object.keys(all.past[0]).sort(), ['card', 'count', 'date', 'id', 'location', 'score', 'time', 'who']);
 });
 

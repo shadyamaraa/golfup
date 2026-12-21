@@ -10,6 +10,7 @@ import type { Game } from '../data/games.ts';
 import type { Key } from '../i18n/index.ts';
 import { storedName } from './names.ts';
 import { roundOf } from './scorecard-model.ts';
+import { heroRoster, type HeroFlight } from '../home/home-model.ts';
 
 export type T = (key: Key, vars?: Record<string, string | number>) => string;
 export type Filter = 'all' | 'mine' | 'community' | 'recommended' | 'joined' | 'following';
@@ -24,7 +25,9 @@ const FILTER_LABEL: Record<Filter, Key> = {
 export const FILTERS: { id: Filter; label: Key }[] = (GAME_FILTERS as Filter[]).map(id => ({ id, label: FILTER_LABEL[id] }));
 
 export type Tag = 'live' | 'invite' | 'full' | 'open';
-export type GameRow = { id: string; time: string; location: string; sub: string; locked: boolean; tag: Tag; count: string; seats: { taken: number; slots: number } };
+export type GameRow = { id: string; time: string; location: string; sub: string; locked: boolean; tag: Tag; count: string; seats: { taken: number; slots: number };
+  /** Who plays, by flight, as Home's next-game card shows them (the owner's word of 2026-12-21). */
+  roster: { flights: HeroFlight[]; waiting: number } };
 export type PastRow = {
   id: string; date?: string; time: string; location: string; who: string; count: string;
   /** The member's own card, once they have a hole on it — in scramble and foursome their team's ball: gross and to par. */
@@ -98,6 +101,7 @@ export function gameRow(game: Game, { viewer, follows, circles, now = Date.now()
     tag,
     count: countOf(game),
     seats: (({ taken, slots }) => ({ taken, slots }))(gameSeats(game)),
+    roster: heroRoster(game, id || ''),
   };
 }
 
