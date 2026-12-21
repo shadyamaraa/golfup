@@ -1,5 +1,14 @@
 # CHANGELOG_AI.md
 
+## 2026-12-21 (console: a «Presented by» logo's see-through edges come out white — step 84)
+
+- An uploaded picture is stored as a JPEG (`apps/admin/src/ui/picture.ts`, as
+  V1 does), which turns a PNG's see-through parts black: a logo with
+  transparent rounded corners showed a black frame on its white chip. The
+  logo field of «Presented by» now lays white under the picture first
+  (`pictureFromFile(file, widest, ground)`); banners and news pictures are as
+  before. A logo uploaded before this must be uploaded again.
+
 ## 2026-12-21 (V2 Home: the Handicap Index® once, under the name — step 83)
 
 - The owner's word of 2026-12-21: the Handicap Index® tile (the index and the

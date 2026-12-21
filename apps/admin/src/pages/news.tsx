@@ -364,7 +364,11 @@ function Slider({ word, value, onChange }: { word: Key; value: number; onChange:
  * place. `id` names where the keyboard goes for what is wrong with the
  * picture: the address, or the button that takes an upload out.
  */
-function PictureField({ id, form, set, errors }: { id: string; form: PictureForm; set: (patch: Partial<PictureForm>) => void; errors: ReactNode[] }) {
+function PictureField({ id, form, set, errors, ground = null }: {
+  id: string; form: PictureForm; set: (patch: Partial<PictureForm>) => void; errors: ReactNode[];
+  /** Laid under an uploaded picture's see-through parts, which a JPEG would make black (ui/picture.ts). */
+  ground?: string | null;
+}) {
   const file = useRef<HTMLInputElement>(null);
   const [failed, setFailed] = useState<'fail' | 'big' | null>(null);
   const focusOn = useFocusOn();
@@ -372,7 +376,7 @@ function PictureField({ id, form, set, errors }: { id: string; form: PictureForm
     if (!picked) return;
     setFailed(null);
     try {
-      const data = await pictureFromFile(picked);
+      const data = await pictureFromFile(picked, undefined, ground);
       if (!soundPicture(data)) { setFailed(data.length > MOST_PICTURE ? 'big' : 'fail'); return; }
       // As on V1, a new picture starts from its middle.
       set({ upload: data, address: '', posX: MIDDLE, posY: MIDDLE });
@@ -534,7 +538,8 @@ function BrandCard({ brand, locked, doing, said, onSave, onClear }: {
           />
           {nameWrong}
         </label>
-        <PictureField id={`${id}-logo`} form={form} set={set} errors={fieldErrors(['picture', 'upload', 'picture-needed'], refused, badPicture)} />
+        {/* A logo's see-through edges come out white, as the white chip it is shown on — not black. */}
+        <PictureField id={`${id}-logo`} form={form} set={set} ground="#FFFFFF" errors={fieldErrors(['picture', 'upload', 'picture-needed'], refused, badPicture)} />
         <div className="head foot">
           <button type="submit" {...held(locked, doing === 'save')}>{doing === 'save' ? t('saving') : t('save')}</button>
           {brand.raw === null ? null : asking ? (
