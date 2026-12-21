@@ -3961,10 +3961,11 @@ function openClockPicker({ hourSel, minSel, hint, onPick }) {
     const body = secOpen[key] ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;">${
       arr.map(h => {
         const isOpen = openHour === h;
-        const minRow = isOpen ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px 0;">${
+        // Every minute of the hour: six to a row, the minute alone, the hour above says which.
+        const minRow = isOpen ? `<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 4px 0;">${
           minutes.map(m => {
             const sel = hourSel.value === h && minSel.value === m;
-            return `<button type="button" class="ttp-tee btn btn-sm ${sel ? 'btn-primary' : 'btn-outline'}" data-h="${h}" data-m="${m}" style="font-size:0.8rem;padding:5px 12px;">${h}:${m}</button>`;
+            return `<button type="button" class="ttp-tee btn btn-sm ${sel ? 'btn-primary' : 'btn-outline'}" data-h="${h}" data-m="${m}" aria-label="${h}:${m}" style="font-size:0.8rem;padding:5px 0;">:${m}</button>`;
           }).join('')
         }</div>` : '';
         return `<div style="${isOpen ? 'grid-column:1/-1;' : ''}">
@@ -4056,7 +4057,7 @@ async function renderCreateGame() {
                     <select id="game-hour" required class="dt-sel">
                       ${[6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map(i => `<option value="${i.toString().padStart(2, '0')}" ${i === 8 ? 'selected' : ''}>${i.toString().padStart(2, '0')}</option>`).join('')}
                     </select><span class="dt-colon">:</span><select id="game-minute" required class="dt-sel">
-                      ${[0, 10, 20, 30, 40, 50].map(m => `<option value="${m.toString().padStart(2, '0')}">${m.toString().padStart(2, '0')}</option>`).join('')}
+                      ${Array.from({ length: 60 }, (_, m) => m).map(m => `<option value="${m.toString().padStart(2, '0')}">${m.toString().padStart(2, '0')}</option>`).join('')}
                     </select>
                   </span>
                   <span class="dt-time" id="time-teetime" style="display:none;"><span id="time-teetime-val">${t('bookSelectSlot')}</span></span>
@@ -7159,7 +7160,7 @@ async function renderEditGame(gameId) {
   // start) — so opening the form never moves a time nobody touched.
   const withOwn = (list, v) => (list.includes(v) ? list : [...list, v].sort());
   const editHours = withOwn([6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map(i => String(i).padStart(2, '0')), hour);
-  const editMinutes = withOwn([0, 10, 20, 30, 40, 50].map(i => String(i).padStart(2, '0')), min);
+  const editMinutes = withOwn(Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')), min);
   const isPast = !isNaN(gDate) && gDate < Date.now();
   // The flights the organiser set that nobody sits in yet are drawn with their free seats (flightCount).
   const groups = Array.from(ensureGroups(game.groups), grp => grp || []);

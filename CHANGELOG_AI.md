@@ -1,5 +1,12 @@
 # CHANGELOG_AI.md
 
+## 2026-12-21 (V1 web: any minute in the clock — step 91)
+
+- The owner's word of 2026-12-21 ("minute 1-60"): V1's create and edit forms
+  offer every minute 00–59, not the tens only. The create form's clock lays
+  the open hour's minutes out six to a row («:07», its label «09:07»).
+  The app's own clock is PR #215; the console's tee-times list is unchanged.
+
 ## 2026-12-21 (V1 web: flights like the V2 app — step 90)
 
 - The owner's word of 2026-12-21: the flight features of the V2 app on the
