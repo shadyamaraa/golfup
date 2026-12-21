@@ -13,7 +13,7 @@ import { t } from '../i18n';
 import { unbroken } from '../play/results-model';
 import { You } from '../play/tournament-list';
 import type { Tone } from '../play/tournaments-model';
-import { color, font, radius, touch } from '../theme/tokens';
+import { cardBox, color, font, radius, touch } from '../theme/tokens';
 import { AddIcon, ClockIcon, MinusIcon, TrophyIcon } from '../ui/icons';
 import { Tag } from '../ui/kit';
 import { StrokeMark, type Fit } from './parts';
@@ -236,7 +236,7 @@ const s = StyleSheet.create({
   figureLabel: { fontFamily: font.textBold, fontSize: 11, lineHeight: 13, letterSpacing: 0.66, color: color.muted },
   figureLabelCompact: { fontSize: 10, letterSpacing: 0.3 },
   figureValue: { fontFamily: font.display, fontSize: 20, lineHeight: 22, color: color.ink, ...numbers },
-  block: { marginTop: 8, backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
+  block: { ...cardBox, marginTop: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
   blockHead: { fontFamily: font.textBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66, color: color.muted, paddingBottom: 4 },
   pair: { paddingVertical: 8, gap: 2, borderTopWidth: 1, borderTopColor: color.line },
   pairTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
