@@ -23,13 +23,14 @@
 import { COURSE_MAP_STAGE, courseMapTee, courseMapUrl, courseMapVisibleTo, withMapTee } from '@ubgolf/core/course-map';
 import { holePar, holeSI, physicalHole } from '@ubgolf/core/courses';
 import {
-  GAME_HCP_MAX, MAX_STROKES, canFinishGame, canScoreGamePlayer, firstOpenHole, fmtToPar, gameScoreLine, groupsOf, isCompMode,
+  GAME_HCP_MAX, MAX_STROKES, canFinishGame, canReleaseOwnScore, canScoreGamePlayer, firstOpenHole, ownScoreOf, fmtToPar, gameScoreLine, groupsOf, isCompMode,
   runningFigure, splitHcp, stepStrokes,
 } from '@ubgolf/core/game-card';
 import { isOneBallFormat, isStrokeFormat, teamBallLine, teamHcp, teamStrokesOf } from '@ubgolf/core/game-formats';
 import { isGameFinished } from '@ubgolf/core/game-time';
 import { isKey } from '@ubgolf/core/matchplay';
 import { holeResult } from '@ubgolf/core/scorecard';
+import { shotsMapUrl, shotsOf, strokesOfShots } from '@ubgolf/core/game-shots';
 import { gameHoleCount } from '@ubgolf/core/strokes';
 import type { Game, Player } from '../data/games.ts';
 import type { T, Viewer } from '../play/list-model.ts';
@@ -64,6 +65,10 @@ export type EntryRow = {
   running: Running | null;
   canMinus: boolean;
   canPlus: boolean;
+  /** The player enters their own score alone (step 92): marked by them only. Never on a team's row. */
+  own: boolean;
+  /** Another player's lock the member may take off: they made the game, or are an official. */
+  release: boolean;
 };
 /** One hole of the strip: `n` as the game numbers it, `label` as the course does. */
 export type HoleCell = { n: number; label: number; done: boolean; on: boolean };
@@ -95,6 +100,15 @@ export type ScoreEntry = {
   canFinish: boolean;
   /** The game's standing, everyone in it; null before the first stroke. */
   board: Board | null;
+  /**
+   * The member entering their own score alone (step 92). null where they
+   * have no card of their own here, or in a format of one ball a team.
+   * `on`: they chose it (games/{id}/ownScore): nobody else marks them.
+   * `ask`: others in the flight could mark them, so it is theirs to choose.
+   * `shots`: how many shots on the hole are kept and the map's address to
+   * mark them; null where the course has no map.
+   */
+  own: { on: boolean; ask: boolean; shots: { count: number; url: string } | null } | null;
 };
 
 type Ctx = {
@@ -207,6 +221,8 @@ export function scoreEntry(game: Game, { viewer, members = {}, flight = null, ho
       running: runningOf(runningFigure(line, line.given > 0) as Figure),
       canMinus: editable && strokes !== null,
       canPlus: editable && (strokes === null || strokes < MAX_STROKES),
+      own: false,
+      release: false,
     };
   });
 
@@ -231,6 +247,8 @@ export function scoreEntry(game: Game, { viewer, members = {}, flight = null, ho
       running: runningOf(fig),
       canMinus: editable && strokes !== null,
       canPlus: editable && (strokes === null || strokes < MAX_STROKES),
+      own: ownScoreOf(game, p.id),
+      release: p.id !== me && ownScoreOf(game, p.id) && canReleaseOwnScore(viewer, game, p.id),
     };
   });
   const rows = [...teamRows, ...playerRows];
@@ -240,6 +258,9 @@ export function scoreEntry(game: Game, { viewer, members = {}, flight = null, ho
   const tee = courseMapTee(game) as string | null;
   const flat = stage ? withMapTee(courseMapUrl(game, at, '2d'), tee) as string | null : null;
   const terrain = stage ? withMapTee(courseMapUrl(game, at, '3d'), tee) as string | null : null;
+  const own = isOneBallFormat(game) ? undefined : playerRows.find(r => r.id === me && r.editable);
+  const kept = own ? shotsOf(game, own.id, at) as number[][] : [];
+  const markUrl = own && flat && terrain ? withMapTee(shotsMapUrl(game, at, kept, '2d'), tee) as string | null : null;
 
   return {
     refusal: players.length === 0 ? 'empty' : rows.some(r => r.editable) ? null : 'noAccess',
@@ -260,6 +281,7 @@ export function scoreEntry(game: Game, { viewer, members = {}, flight = null, ho
     canFinish: canFinishGame(viewer, game),
     // Another format's standing is its own, under the rows: places by strokes would say something else.
     board: isStrokeFormat(game) ? board(game, everyone, me, nameOf, t) : null,
+    own: own ? { on: own.own, ask: rows.length > 1, shots: markUrl ? { count: kept.length, url: markUrl } : null } : null,
   };
 }
 
@@ -316,6 +338,25 @@ export function tapScore(game: Game, viewer: Viewer, playerId: string, hole: num
   const prev = strokesOn(game, playerId, hole);
   const strokes = stepStrokes(prev, holePar(game, hole), dir) as number | null;
   return strokes === prev ? null : { strokes, prev };
+}
+
+/**
+ * What the shots marked on the map write for a player's hole (step 92): the
+ * shots, and the hole's strokes they make with what it held before — null
+ * strokes where they already match, or the list is empty (the player took
+ * every shot off: the strokes entered by hand stay). null: not a player of
+ * the game with a card of their own, or not the member's to mark.
+ */
+export function shotsWrite(game: Game, viewer: Viewer, playerId: string, hole: number, list: number[][]):
+  { shots: number[][]; strokes: { strokes: number; prev: number | null } | null } | null {
+  if (!Number.isInteger(hole) || hole < 1 || hole > gameHoleCount(game) || !Array.isArray(list)) return null;
+  const flights = playersOf(game);
+  const at = flights.findIndex(players => players.some(p => p.id === playerId));
+  if (at < 0 || !unitsOf(game, at + 1, flights[at]).alone.some(p => p.id === playerId)) return null;
+  if (!canScoreGamePlayer(viewer, game, playerId)) return null;
+  const strokes = strokesOfShots(list) as number | null;
+  const prev = strokesOn(game, playerId, hole);
+  return { shots: list, strokes: strokes === null || strokes === prev ? null : { strokes, prev } };
 }
 
 /**

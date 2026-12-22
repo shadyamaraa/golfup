@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { Game } from '../src/data/games.ts';
 import { setLang, t } from '../src/i18n/index.ts';
 import {
-  canSetHcp, parseGameHcp, rowNames, saveState, scoreEntry, scoreFlight, tapScore, tapTeamScore,
+  canSetHcp, parseGameHcp, rowNames, saveState, scoreEntry, scoreFlight, shotsWrite, tapScore, tapTeamScore,
 } from '../src/score/score-model.ts';
 
 const P = (id: string, name = id) => ({ id, name });
@@ -429,4 +429,57 @@ test('in English', () => {
   } finally {
     setLang('mn');
   }
+});
+
+// Step 92: a player entering their own score alone, marking each shot on the hole's map.
+const SHOT = [106.9123, 47.8123], SHOT2 = [106.9131, 47.8129];
+
+test('own score: the member\'s own line, the question, the shots on the map', () => {
+  const e = entry(game(), { hole: 7 });
+  assert.equal(e.own?.on, false);
+  assert.equal(e.own?.ask, true, 'others in the flight could mark them');
+  assert.deepEqual(e.own?.shots, { count: 0, url: 'https://course.ubgolf.club/?hole=7&view=2d&mark=1' });
+  const kept = entry(game({ shots: { me: { 7: [SHOT, SHOT2] } } }), { hole: 7 });
+  assert.equal(kept.own?.shots?.count, 2);
+  assert.match(kept.own?.shots?.url ?? '', /[?&]shots=106\.9123%2C47\.8123%3B106\.9131%2C47\.8129/);
+  // No map: still the choice, no shots to mark.
+  const nomap = entry(game({ location: 'Chinggis Khaan Golf Course' }), { hole: 7 });
+  assert.deepEqual(nomap.own, { on: false, ask: true, shots: null });
+  // Alone in the flight: nothing to ask.
+  assert.equal(entry(game({ groups: [[P('me')]] }), { hole: 7 }).own?.ask, false);
+  // The organiser, not playing: no card of their own.
+  assert.equal(entry(game(), { viewer: { id: 'org', role: 'member' }, flight: 3, hole: 7 }).own, null);
+  // One ball a team: no lock, no shots.
+  assert.equal(entry(game({ format: 'scramble' }), { hole: 7 }).own, null);
+});
+
+test('own score: a locked row is the player\'s alone; the organiser may unlock it', () => {
+  const g = game({ ownScore: { gan: 1766380000000 } });
+  const mine = entry(g, { hole: 7 });
+  const gan = mine.rows.find(r => r.id === 'gan')!;
+  assert.equal(gan.own, true);
+  assert.equal(gan.editable, false);
+  assert.equal(gan.canPlus, false);
+  assert.equal(gan.release, false, 'a flight mate cannot unlock it');
+  assert.equal(tapScore(g, me, 'gan', 7, 1), null);
+  assert.ok(tapScore(g, me, 'nom', 7, 1), 'the others stay the member\'s to mark');
+  const org = entry(g, { viewer: { id: 'org', role: 'member' }, flight: 3, hole: 7 });
+  const ganOrg = org.rows.find(r => r.id === 'gan')!;
+  assert.equal(ganOrg.editable, false);
+  assert.equal(ganOrg.release, true);
+  // The player themselves.
+  const self = entry(g, { viewer: { id: 'gan', role: 'member' }, hole: 7 });
+  assert.equal(self.own?.on, true);
+  assert.equal(self.rows.find(r => r.id === 'gan')!.editable, true);
+  assert.equal(self.rows.find(r => r.id === 'gan')!.release, false);
+});
+
+test('own score: the shots marked write the hole\'s strokes', () => {
+  const g = game();
+  assert.deepEqual(shotsWrite(g, me, 'me', 8, [SHOT, SHOT2]), { shots: [SHOT, SHOT2], strokes: { strokes: 2, prev: null } });
+  assert.deepEqual(shotsWrite(g, me, 'me', 7, [SHOT, SHOT2, SHOT, SHOT]), { shots: [SHOT, SHOT2, SHOT, SHOT], strokes: null }, 'already 4');
+  assert.deepEqual(shotsWrite(g, me, 'me', 7, []), { shots: [], strokes: null }, 'every shot taken off: the strokes stay');
+  assert.equal(shotsWrite(game({ ownScore: { gan: 1 } }), me, 'gan', 7, [SHOT]), null, 'locked by another');
+  assert.equal(shotsWrite(g, me, 'a1', 7, [SHOT]), null, 'another flight');
+  assert.equal(shotsWrite(g, me, 'me', 19, [SHOT]), null);
 });

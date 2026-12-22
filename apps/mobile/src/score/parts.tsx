@@ -39,7 +39,11 @@ function runningLabel(kind: Running['kind']): string {
  * off and their strokes so far — one button, which opens the handicap — then
  * «−», the hole's strokes, «+», and the figure they are walking on.
  */
-export function PlayerRow({ row, fit = DESIGN, onStep, onHcp }: { row: EntryRow; fit?: Fit; onStep: (dir: 1 | -1) => void; onHcp: () => void }) {
+export function PlayerRow({ row, fit = DESIGN, onStep, onHcp, onRelease }: {
+  row: EntryRow; fit?: Fit; onStep: (dir: 1 | -1) => void; onHcp: () => void;
+  /** Another player's lock on their own score, for whoever may take it off (step 92). */
+  onRelease?: () => void;
+}) {
   const { tight, compact } = fit;
   const who = (
     <>
@@ -47,15 +51,23 @@ export function PlayerRow({ row, fit = DESIGN, onStep, onHcp }: { row: EntryRow;
       <View style={s.under}>
         <View style={s.chip}><Text style={s.chipText} numberOfLines={1}>{row.hcpLabel}</Text></View>
         {row.totals ? <Text style={s.totals} numberOfLines={1}>{row.totals}</Text> : null}
+        {row.own ? <Text style={s.own} numberOfLines={1}>{t('ownTag')}</Text> : null}
       </View>
     </>
   );
-  const said = [row.name, row.hcpLabel, row.totals].filter(Boolean).join(', ');
+  const said = [row.name, row.hcpLabel, row.totals, row.own ? t('ownTag') : null].filter(Boolean).join(', ');
   return (
     <View style={[s.row, tight && s.rowTight, compact && s.rowCompact]}>
       {row.editable ? (
         <Pressable
           accessibilityRole="button" accessibilityLabel={`${said}: ${t('hcpEdit')}`} onPress={onHcp}
+          style={({ pressed }) => [s.who, tight && s.whoTight, pressed && s.pressed]}
+        >
+          {who}
+        </Pressable>
+      ) : row.release && onRelease ? (
+        <Pressable
+          accessibilityRole="button" accessibilityLabel={`${said}: ${t('ownRelease')}`} onPress={onRelease}
           style={({ pressed }) => [s.who, tight && s.whoTight, pressed && s.pressed]}
         >
           {who}
@@ -226,6 +238,7 @@ const s = StyleSheet.create({
   chip: { maxWidth: '100%', borderWidth: 1, borderColor: color.field, borderRadius: radius.tag, paddingHorizontal: 5, paddingVertical: 1 },
   chipText: { fontFamily: font.textBold, fontSize: 11, lineHeight: 14, color: color.muted, ...numbers },
   totals: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, ...numbers },
+  own: { fontFamily: font.textSemi, fontSize: 11, lineHeight: 14, color: color.navy },
   step: { width: STEP, height: STEP, borderRadius: radius.button, alignItems: 'center', justifyContent: 'center' },
   stepCompact: { width: 44, height: 44 },
   minus: { borderWidth: 1, borderColor: color.field, backgroundColor: color.white },

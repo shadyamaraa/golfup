@@ -702,8 +702,10 @@ export async function saveGame(game) {
     // full record, so the named top-level keys are still replaced wholesale —
     // only the scoring branches are spared.
     // bookingLog is append-only (see appendBookingLog); a full-record save
-    // from a stale copy must never overwrite it either.
-    const { scores, scoreAudit, hcp, pairing, holeOverrides, teamScores, bookingLog, ...rest } = game;
+    // from a stale copy must never overwrite it either. Nor the shots a
+    // player marks on the map from the app (games/{id}/shots), nor the lock
+    // of a player who enters their own score alone (games/{id}/ownScore).
+    const { scores, scoreAudit, hcp, pairing, holeOverrides, teamScores, bookingLog, shots, ownScore, ...rest } = game;
     await update(ref(db, 'games/' + game.id), rest);
   } else {
     const games = getLocalGames();
