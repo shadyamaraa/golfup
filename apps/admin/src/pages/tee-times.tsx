@@ -22,12 +22,12 @@ import {
   COURSES, NOTE_MAX, addDays, clearSlot, courseOf, formOf, freeSlots, gameAt, holesOffered, isDay, newTeeDraft, pickCourse, pickDate,
   pickHoles, pickSize, pickSlot, pickTime, setNoBooking, sheetHoles, sizesOffered, slotLine, slotNow, slotParts, teeChoices, teeDay,
   teeProblems, todayUB, weekday,
-  type Holes, type TeeDraft, type TeeProblem, type TeeRow, type TeeSlot,
+  type Holes, type TeeDraft, type TeeProblem, type TeeRow, type TeeSlot, EVERY_MINUTE,
 } from '../model/tee-times';
 import { SLOW_MS } from '../ui/write';
 import { weekdayKey } from './caddie-common';
 import { BOOKING_TONE, BOOKING_WORD, GamePanel, HOLES_WORD, dayWord } from './tee-game';
-import { CREATE_HOURS, CREATE_MINUTES, noSlotsWhy } from '@ubgolf/core/game-create';
+import { CREATE_HOURS, noSlotsWhy } from '@ubgolf/core/game-create';
 
 const KEPT = 'ubgolf.console.teeCourse';
 const PROBLEM: Record<Exclude<TeeProblem, 'conflict'>, Key> = {
@@ -532,15 +532,15 @@ function TeePanel({ course, day, opening, members, games, adminId, onClose, onDo
           {!c.bookable || draft.noBooking ? (
             <div className="row">
               <label className="narrow">{t('ttHour')}
-                <select value={hour} onChange={e => edit(pickTime(draft, `${e.target.value}:${CREATE_MINUTES.includes(minute) ? minute : '00'}`))}>
+                <select value={hour} onChange={e => edit(pickTime(draft, `${e.target.value}:${EVERY_MINUTE.includes(minute) ? minute : '00'}`))}>
                   {!CREATE_HOURS.includes(hour) ? <option value={hour}>{hour}</option> : null}
                   {CREATE_HOURS.map(h => <option key={h} value={h}>{h}</option>)}
                 </select>
               </label>
               <label className="narrow">{t('ttMinute')}
                 <select value={minute} onChange={e => edit(pickTime(draft, `${CREATE_HOURS.includes(hour) ? hour : '08'}:${e.target.value}`))}>
-                  {!CREATE_MINUTES.includes(minute) ? <option value={minute}>{minute}</option> : null}
-                  {CREATE_MINUTES.map(m => <option key={m} value={m}>{m}</option>)}
+                  {!EVERY_MINUTE.includes(minute) ? <option value={minute}>{minute}</option> : null}
+                  {EVERY_MINUTE.map(m => <option key={m} value={m}>{m}</option>)}
                 </select>
               </label>
             </div>
