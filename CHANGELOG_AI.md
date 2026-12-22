@@ -1,5 +1,26 @@
 # CHANGELOG_AI.md
 
+## 2026-12-22 (Sky Resort: a flight on a tee time of its own — step 93)
+
+- The owner's word of 2026-12-22 ("za 2uulang ni hii"): at the club's own
+  course the organiser adds a flight on a free tee time of the same day for
+  players from the waiting list («+ Флайт нэмэх»). That flight is booked
+  with the club on its own (game.flightBookings, keyed «f2»…) and each
+  player pays their own seat on it. A booking the club refuses adds no
+  flight. The last player leaving such a flight gives its tee time back.
+- packages/core flight-booking.js; syncBooking per flight; deleteGame
+  cancels every booking; addBookedFlight. functions: optional `flight` for
+  syncBookingPlayers and cancelGameBooking (owner deploys functions).
+- Review fixes: an emptied flight comes off the game in one write that
+  finds it still empty, its booking kept aside (releasedBookings, «r…»)
+  until the club has cancelled it, so nobody is seated on a tee time being
+  given back. V1's edit lays flights out again only when their size
+  changed, and refuses a new size while flights hold tee times of their
+  own (i18n flightSizeLocked). V1's seat line and QPay read the player's
+  own flight's booking (store saveBookingQuote / markBookingPaid /
+  markBookingUnpaid take a flight).
+- Tests: scripts/test-flight-booking.mjs (27).
+
 ## 2026-12-22 (green fee as information: Forest City, Horizon Hills)
 
 - The owner's word of 2026-12-22 («info only»): Forest City (both courses)

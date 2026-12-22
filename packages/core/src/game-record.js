@@ -247,5 +247,6 @@ export function soundGame(game) {
   part(out, 'booking', booking);
   part(out, 'bookingLog', (log) => keyed(log, logLine));
   part(out, 'flightBookings', (all) => keyed(all, (rec, key) => /^f[2-9]$/.test(key) && flightBooking(rec)));
+  part(out, 'releasedBookings', (all) => keyed(all, (rec, key) => /^r[\w-]{1,40}$/.test(key) && flightBooking(rec)));
   return out;
 }

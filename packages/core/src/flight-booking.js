@@ -223,16 +223,38 @@ export function withNewFlight(game, { ids, booking, slot }) {
 }
 
 /**
- * The game without one of its flights past the first, whose booking is
- * cancelled: the flights after it move up a place, and their bookings with
- * them. null: there is no such flight, or somebody sits in it.
+ * The key a released booking is kept under until the club has cancelled it
+ * (withoutFlight): «r» and the booking's id, made safe for a database key.
+ * @param {any} bookingId
+ */
+export const releasedKey = (bookingId) => `r${String(bookingId ?? '').replace(/[^\w-]/g, '_').slice(0, 40)}`;
+
+/**
+ * Bookings of flights that came off the game and that the club has not been
+ * got to cancel yet, by key («r…»).
+ * @param {any} game
+ * @returns {[string, any][]}
+ */
+export function releasedBookingsOf(game) {
+  const all = isMap(game?.releasedBookings) ? game.releasedBookings : {};
+  return Object.entries(all).filter(([key, rec]) => /^r[\w-]{1,40}$/.test(key) && isMap(rec) && rec.bookingId != null);
+}
+
+/**
+ * The game without one of its flights past the first, nobody sitting in it:
+ * the flights after it move up a place, and their bookings with them. Its own
+ * booking moves to `releasedBookings`, to be cancelled with the club: the
+ * flight is gone first, in the same write that finds it empty, so nobody can
+ * be seated on a tee time that is being given back. null: there is no such
+ * flight, or somebody sits in it.
  * @param {any} game
  * @param {number} index from 1
- * @returns {{ groups: any[][], flightCount: number, flightBookings: Record<string, any> | null } | null}
+ * @returns {{ groups: any[][], flightCount: number, flightBookings: Record<string, any> | null, releasedBookings?: Record<string, any> } | null}
  */
 export function withoutFlight(game, index) {
   const { groups } = rosterOf(game);
   if (!(index >= 1 && index < groups.length) || groups[index].length) return null;
+  const gone = flightBookingsOf(game).get(index);
   const kept = flightBookingsOf(game);
   /** @type {Record<string, any>} */
   const flightBookings = {};
@@ -245,7 +267,26 @@ export function withoutFlight(game, index) {
     groups: left,
     flightCount: left.length,
     flightBookings: Object.keys(flightBookings).length ? flightBookings : null,
+    ...(liveBooking(gone) ? {
+      releasedBookings: {
+        ...(isMap(game.releasedBookings) ? game.releasedBookings : {}),
+        [releasedKey(gone.bookingId)]: { bookingId: gone.bookingId, ...(gone.bookingCode ? { bookingCode: gone.bookingCode } : {}) },
+      },
+    } : {}),
   };
+}
+
+/**
+ * The game with a released booking no longer kept: the club has cancelled it.
+ * @param {any} game
+ * @param {string} key
+ * @returns {{ releasedBookings: Record<string, any> | null } | null}
+ */
+export function withoutReleased(game, key) {
+  const all = isMap(game?.releasedBookings) ? { ...game.releasedBookings } : {};
+  if (!(key in all)) return null;
+  delete all[key];
+  return { releasedBookings: Object.keys(all).length ? all : null };
 }
 
 /**

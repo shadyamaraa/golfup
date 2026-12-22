@@ -9,7 +9,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   addFlightVerdict, bookingTargets, emptyBookedFlights, flightBookingOf, flightBookingsOf, flightGame,
-  flightIndexOf, flightIndexOfKey, flightKey, flightSlots, flightTimeOf, hasFlightBookings, withNewFlight, withoutFlight,
+  flightIndexOf, flightIndexOfKey, flightKey, flightSlots, flightTimeOf, hasFlightBookings, releasedBookingsOf, releasedKey,
+  withNewFlight, withoutFlight, withoutReleased,
 } from '../packages/core/src/flight-booking.js';
 import { syncBooking } from '../packages/core/src/game-join.js';
 import { addBookedFlight } from '../packages/core/src/game-manage.js';
@@ -155,11 +156,23 @@ test('withoutFlight: an emptied flight comes off and the flights after it move u
   assert.equal(out.flightCount, 2);
   assert.deepEqual(out.groups.map(grp => grp.map(p => p.id)), [['org', 'a', 'b', 'c'], ['x']]);
   assert.deepEqual(out.flightBookings, { f2: { bookingId: 'B3', time: '09:40' } });
+  // Its booking is kept aside, to be cancelled with the club after.
+  assert.deepEqual(out.releasedBookings, { rB2: { bookingId: 'B2', bookingCode: 'C2' } });
   assert.equal(withoutFlight(skyGame(), 1), null, 'somebody sits in it');
   assert.equal(withoutFlight(g, 0), null, 'the first flight stays');
   const last = withoutFlight({ ...skyGame(), groups: [skyGame().groups[0], []] }, 1);
   assert.equal(last.flightBookings, null);
   assert.equal(last.flightCount, 1);
+});
+
+test('a booking kept aside: its key is safe for the database, and it is let go once cancelled', () => {
+  assert.equal(releasedKey('B/2.x'), 'rB_2_x');
+  const g = { ...skyGame({ two: false }), releasedBookings: { rB2: { bookingId: 'B2' }, 'bad key': { bookingId: 'X' }, rNone: {} } };
+  assert.deepEqual(releasedBookingsOf(g).map(([k]) => k), ['rB2']);
+  assert.deepEqual(withoutReleased(g, 'rB2'), { releasedBookings: { 'bad key': { bookingId: 'X' }, rNone: {} } });
+  assert.deepEqual(withoutReleased({ releasedBookings: { rB2: { bookingId: 'B2' } } }, 'rB2'), { releasedBookings: null });
+  assert.equal(withoutReleased(g, 'rB9'), null);
+  assert.deepEqual(soundGame({ ...g, id: 'g1' }).releasedBookings, { rB2: { bookingId: 'B2' } });
 });
 
 // ---- Stand-ins ----
@@ -223,26 +236,49 @@ test('syncBooking: a game with no flight booked apart sends all its players, wit
   assert.deepEqual(w.calls, [['sync', null, ['ORG', 'A', 'B', 'C']]]);
 });
 
-test('syncBooking: an emptied flight gives its tee time back and comes off the game', async () => {
+test('syncBooking: an emptied flight comes off the game first, then gives its tee time back', async () => {
   const g = skyGame({ g2: [] });
+  const order = [];
   const w = world(g);
+  const drop = w.io.dropFlight;
+  w.io.dropFlight = async (id, change) => { order.push('write'); return drop(id, change); };
+  const cancel = w.io.cancelFlight;
+  w.io.cancelFlight = async (id, key) => { order.push('cancel'); return cancel(id, key); };
   const out = await syncBooking(w.io, g, 'org');
   assert.equal(out, 'ok');
-  assert.deepEqual(w.calls, [['cancelFlight', 'f2'], ['sync', null, ['ORG', 'A', 'B', 'C']]]);
+  assert.deepEqual(order, ['write', 'cancel', 'write'], 'off the game before the club is asked');
+  assert.deepEqual(w.calls, [['cancelFlight', 'rB2'], ['sync', null, ['ORG', 'A', 'B', 'C']]]);
   assert.equal(w.db().flightBookings, undefined);
+  assert.equal(w.db().releasedBookings, undefined, 'let go once cancelled');
   assert.equal(w.db().flightCount, 1);
   assert.equal(w.db().groups.length, 1);
-  assert.ok(w.log.some(l => l.event === 'flight_cancel_ok' && l.detail === 'f2'));
+  assert.ok(w.log.some(l => l.event === 'flight_cancel_ok' && l.detail === 'C2'));
 });
 
-test('syncBooking: a tee time the club will not take back keeps its flight, empty, and it is sent nothing', async () => {
+test('syncBooking: a player seated in the flight meanwhile keeps it, and its tee time', async () => {
+  const g = skyGame({ g2: [] });
+  // Somebody joins between the page reading the game and the write.
+  const w = world(g, { onChange: (db) => { if (!db.groups[1].length) db.groups[1].push(P('late')); } });
+  await syncBooking(w.io, g, 'org');
+  assert.ok(!w.calls.some(c => c[0] === 'cancelFlight'), 'the club is not asked to cancel');
+  assert.equal(w.db().flightBookings.f2.bookingId, 'B2');
+  assert.deepEqual(w.db().groups[1].map(p => p.id), ['late']);
+  assert.equal(w.db().releasedBookings, undefined);
+});
+
+test('syncBooking: a tee time the club will not take back stays aside, and is asked about again', async () => {
   const g = skyGame({ g2: [] });
   const w = world(g, { failCancel: true });
   const out = await syncBooking(w.io, g, 'org');
   assert.equal(out, 'ok');
-  assert.deepEqual(w.calls, [['cancelFlight', 'f2'], ['sync', null, ['ORG', 'A', 'B', 'C']]]);
-  assert.equal(w.db().flightBookings.f2.bookingId, 'B2');
+  assert.deepEqual(w.calls, [['cancelFlight', 'rB2'], ['sync', null, ['ORG', 'A', 'B', 'C']]]);
+  assert.equal(w.db().flightBookings, undefined, 'nobody can be seated on it');
+  assert.equal(w.db().releasedBookings.rB2.bookingId, 'B2');
   assert.ok(w.log.some(l => l.event === 'flight_cancel_failed'));
+  const again = world(w.db());
+  await syncBooking(again.io, w.db(), 'org');
+  assert.deepEqual(again.calls[0], ['cancelFlight', 'rB2']);
+  assert.equal(again.db().releasedBookings, undefined);
 });
 
 test('syncBooking: without a way to cancel (V1 before its change) an emptied flight is left as it is', async () => {
@@ -340,6 +376,13 @@ test('deleteGame: a flight\'s booking that would not cancel says failed; retryCa
   const retried = await retryCancel({ io: again.io, me: org, game: { ...g, bookingCancelled: true } });
   assert.equal(retried, 'ok');
   assert.deepEqual(again.calls, [['cancel', 'f2'], ['marked', 'f2']]);
+});
+
+test('deleteGame: a booking kept aside is cancelled too, with no flight record to mark', async () => {
+  const g = { ...skyGame({ two: false }), releasedBookings: { rB2: { bookingId: 'B2' } } };
+  const w = world(g);
+  await deleteGame({ io: w.io, me: org, game: g, now: NOW });
+  assert.deepEqual(w.calls, [['cancel', null], ['marked', null], ['cancel', 'rB2']]);
 });
 
 test('editing: flights on tee times of their own are not dealt again by a new flight size', async () => {

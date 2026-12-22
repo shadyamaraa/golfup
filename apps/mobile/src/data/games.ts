@@ -256,7 +256,7 @@ function at(gameId: string, flight?: string): string {
  * This changes a real game: the app has no test database.
  */
 export async function changeFlights(gameId: string, change: (game: Game) => Record<string, unknown> | null): Promise<Game | null> {
-  const FIELDS = ['groups', 'waitingList', 'flightCount', 'flightBookings'];
+  const FIELDS = ['groups', 'waitingList', 'flightCount', 'flightBookings', 'releasedBookings'];
   const result = await runTransaction(ref(db, `games/${gameId}`), (cur: Game | null) => {
     if (cur === null || cur === undefined) return cur;       // not read yet, or no such game: the database says which
     const game = gameOf(gameId, cur);

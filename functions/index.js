@@ -104,10 +104,13 @@ exports.mtbogdProxy = functions
 // Which booking of a game a request is about: the game's own, or with
 // `flight` («f2» …) the own booking of one of its flights past the first
 // (packages/core/src/flight-booking.js). Read from RTDB, never from the client.
+// A flight that came off the game keeps its booking aside under «r…»
+// (releasedBookings) until it is cancelled.
 function bookingIdOf(game, flight) {
   if (flight === undefined || flight === null || flight === '') return game.bookingId || null;
-  if (!/^f[2-9]$/.test(String(flight))) return null;
-  const rec = game.flightBookings && game.flightBookings[flight];
+  const key = String(flight);
+  const place = /^f[2-9]$/.test(key) ? game.flightBookings : /^r[\w-]{1,40}$/.test(key) ? game.releasedBookings : null;
+  const rec = place && place[key];
   return (rec && rec.bookingId) || null;
 }
 

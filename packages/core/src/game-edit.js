@@ -85,7 +85,7 @@ import { logEntry } from './booking-sync.js';
 import { isBookableCourse, storedUsername } from './game-create.js';
 import { flightCountOf, flightSize, othersIn, rosterLocked, rosterOf } from './game-roster.js';
 import { hasLiveBooking, quietly, rosterNotice, syncBooking } from './game-join.js';
-import { flightBookingsOf, flightKey, liveBooking } from './flight-booking.js';
+import { flightBookingsOf, flightKey, liveBooking, releasedBookingsOf } from './flight-booking.js';
 import { managesGame } from './game-manage.js';
 
 const isGame = (game) => !!game && typeof game === 'object' && game.status !== 'deleted';
@@ -290,7 +290,7 @@ export function editVerdict(game, viewer, patch, now = Date.now()) {
     if (!Number.isInteger(size) || size < 1 || size > EDIT_SIZE_MAX) return invalid;
     const was = flightSize(game);
     // Flights on tee times of their own are each booked for their own players: they are not dealt again.
-    if (size !== was && liveFlightKeys(game).length) return invalid;
+    if (size !== was && [...flightBookingsOf(game).values()].some(liveBooking)) return invalid;
     if (size !== was) {
       changes.push(`Тоглогч: ${was} → ${size}`);
       const roster = reflowRoster(game, size);
@@ -505,14 +505,19 @@ async function cancelAtClub(io, gameId, by, flight = null) {
     quietly(() => io.appendLog(gameId, logEntry('cancel_failed', { by, ...which, error: String(err?.message || err), httpStatus: err?.status ?? null })));
     return 'failed';
   }
-  quietly(() => (flight ? io.markBookingCancelled(gameId, flight) : io.markBookingCancelled(gameId)));
+  // A booking set aside when its flight came off («r…») has no record of its own to mark.
+  if (!flight) quietly(() => io.markBookingCancelled(gameId));
+  else if (flight.startsWith('f')) quietly(() => io.markBookingCancelled(gameId, flight));
   quietly(() => io.appendLog(gameId, logEntry('cancel_ok', { by, ...which })));
   return 'ok';
 }
 
-/** The flights past the first whose own booking the club still holds, by key. */
+/** The flights past the first whose own booking the club still holds, by key, and bookings set aside to cancel («r…»). */
 function liveFlightKeys(game) {
-  return [...flightBookingsOf(game).entries()].filter(([, rec]) => liveBooking(rec)).map(([i]) => flightKey(i));
+  return [
+    ...[...flightBookingsOf(game).entries()].filter(([, rec]) => liveBooking(rec)).map(([i]) => flightKey(i)),
+    ...releasedBookingsOf(game).map(([key]) => key),
+  ];
 }
 
 /**
