@@ -19,7 +19,7 @@ export type MoneyAsk = 'asking' | 'failed';
 /** What putting the question came to (@ubgolf/core/booking-money, refreshBookingMoney). */
 export type MoneyAnswer = 'asked' | 'unanswered' | 'stale';
 
-type AskedGame = { id: string; [k: string]: unknown };
+type AskedGame = { id: string; moneyKey?: unknown; [k: string]: unknown };
 type Asker = { id: string; role?: string };
 
 export type MoneyAsks = {
@@ -70,18 +70,20 @@ export function createMoneyAsks(
       const now = clock();
       if (!asksBookingMoney(game, viewer, now)) return;
       const told = clubTold(game);
-      if (!bookingMoneyDue(last.get(game.id), told, now)) return;
-      last.set(game.id, { told, at: now });
-      const turn = (turns.get(game.id) ?? 0) + 1;
-      turns.set(game.id, turn);
-      const isLatest = () => turns.get(game.id) === turn;
-      put(game.id, 'asking');
+      // One flight's own booking is asked about apart from the game's (@ubgolf/core/flight-booking, flightGame).
+      const key = typeof game.moneyKey === 'string' && game.moneyKey ? game.moneyKey : game.id;
+      if (!bookingMoneyDue(last.get(key), told, now)) return;
+      last.set(key, { told, at: now });
+      const turn = (turns.get(key) ?? 0) + 1;
+      turns.set(key, turn);
+      const isLatest = () => turns.get(key) === turn;
+      put(key, 'asking');
       // Only the latest question speaks for the game: an older one's end is the newer one's to tell.
       const done = (answer: MoneyAnswer | null) => {
         if (!isLatest()) return;
         // The answer tells of the club as it was when asked, at the earliest: that is the time it is good for.
-        if (answer === 'asked') answered.set(game.id, now);
-        put(game.id, answer === 'asked' || answer === 'stale' ? null : 'failed');
+        if (answer === 'asked') answered.set(key, now);
+        put(key, answer === 'asked' || answer === 'stale' ? null : 'failed');
       };
       let asking: Promise<MoneyAnswer>;
       try {

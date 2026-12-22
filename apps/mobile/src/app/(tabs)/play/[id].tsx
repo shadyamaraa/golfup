@@ -47,9 +47,12 @@ import { MainButton, SideButton, Trouble } from '../../../create/parts';
 import { PlayersSheet } from '../../../create/sheets';
 import { courseFeeLine } from '../../../create/wizard-model';
 import { BUILTIN_CIRCLES, loadCircles, type Circle } from '../../../data/circles';
-import { onGame, type Game } from '../../../data/games';
+import { onGame, type Game, type Player } from '../../../data/games';
+import { addFlightVerdict } from '@ubgolf/core/flight-booking';
 import { follow, loadMembers, onFollowers, onFollows, unfollow, type PublicMember } from '../../../data/members';
-import { addToFlight, flightsOfGame, invite, join, leave, moveInGame, removeFromGame, resendPlayers } from '../../../data/roster';
+import { addToFlight, bookFlight, flightsOfGame, invite, join, leave, moveInGame, removeFromGame, resendPlayers } from '../../../data/roster';
+import type { TeeSlot } from '../../../data/booking';
+import { BookFlightSheet } from '../../../play/book-flight-sheet';
 import { useSession } from '../../../data/use-session';
 import { getForecast, type Forecast } from '../../../data/weather';
 import { V1_URL, openWeb } from '../../../data/web';
@@ -85,7 +88,9 @@ type Panel =
   | { kind: 'player'; id: string }
   | { kind: 'remove'; id: string }
   // Where a player goes: a flight with a free seat (the owner's word of 2026-12-21).
-  | { kind: 'move'; id: string };
+  | { kind: 'move'; id: string }
+  // At the club's own course: a flight on a tee time of its own, for players from the waiting list (2026-12-22).
+  | { kind: 'book' };
 
 // The pickers start with nobody chosen.
 const NOBODY: string[] = [];
@@ -312,6 +317,12 @@ export default function GameScreen() {
     if (!member) return;
     manage('flights', 'flights', null, '', () => flightsOfGame({ me: member, game, what }));
   };
+  // A flight booked with the club on its own tee time: a REAL booking.
+  const bookChosen = (slot: TeeSlot, ids: string[]) => {
+    closePanel();
+    if (!member) return;
+    manage('flights', 'flights', null, '', () => bookFlight({ me: member, game, slot, ids }));
+  };
   const inviteChosen = (ids: string[]) => {
     closePanel();
     if (!ids.length || !member) return;
@@ -357,9 +368,11 @@ export default function GameScreen() {
   const menuOf = panel?.kind === 'player' ? playerMenu(page, panel.id) : null;
   const removeOf = panel?.kind === 'remove' ? removal(page, panel.id) : null;
   const moveOf = panel?.kind === 'move' ? moveTargets(page, panel.id) : null;
+  const bookVerdict = panel?.kind === 'book' && member ? addFlightVerdict(game, member, now) : null;
+  const booking = bookVerdict?.ok ? bookVerdict : null;
   // A panel whose subject is gone — the player left, the game closed, the member's place changed — is closed
   // for good: it does not come back up by itself when they return.
-  if (panel && !(leaveAsked || adding || inviting || menuOf || removeOf || moveOf)) setPanel(null);
+  if (panel && !(leaveAsked || adding || inviting || menuOf || removeOf || moveOf || booking)) setPanel(null);
   // What the organiser's change on its way is doing, said in the shelf it was asked in: the flights, or the waiting list.
   const removingWaiter = (busy === 'remove' || busy === 'move') && busyOn?.at === 'waiting';
   const flightsWait = busy === 'add' ? t('adding')
@@ -507,6 +520,7 @@ export default function GameScreen() {
                   />
                 )}
               </View>
+              {f.tee ? <Text style={s.teeLine}>{teeLine(f.tee)}</Text> : null}
               {f.players.map(p => (
                 <PlayerLine
                   key={p.id} p={p} onFollow={() => toggleFollow(p)}
@@ -532,7 +546,7 @@ export default function GameScreen() {
               >
                 <View style={{ width: 74 }}>
                   <Text style={[s.flightName, { fontSize: 15, lineHeight: 18 }]}>{t('flightN', { n: f.n })}</Text>
-                  <Text style={s.small}>{f.count}</Text>
+                  <Text style={s.small}>{f.tee ? `${f.tee.time} · ${f.count}` : f.count}</Text>
                 </View>
                 <View style={{ flex: 1, flexDirection: 'row', gap: 3 }}>
                   {f.players.map(p => <Initials key={p.id} text={p.initials} size={24} tone={p.you ? 'navy' : 'plain'} />)}
@@ -557,6 +571,15 @@ export default function GameScreen() {
               {page.flightTools.drop && (
                 <Button kind="link" label={t('dropFlight')} off={busy !== null} onPress={() => changeFlightCount('drop')} />
               )}
+            </View>
+          ) : null}
+          {/* At the club's own course: another tee time of the day, booked on its own (the owner's word of 2026-12-22). */}
+          {page.bookFlight ? (
+            <View style={s.flightTools}>
+              <Button
+                kind="outline" label={t('addFlight')} busy={busy === 'flights'} off={busy !== null}
+                onPress={() => setPanel({ kind: 'book' })}
+              />
             </View>
           ) : null}
           <View style={{ height: 14 }} />
@@ -722,6 +745,12 @@ export default function GameScreen() {
               </View>
             )))}
           </Sheet>
+        ) : booking ? (
+          <BookFlightSheet
+            game={game} n={booking.index + 1} waiting={booking.waiting as Player[]} most={booking.most}
+            names={p => shortName(members[String(p.id || '')], p.name)}
+            onDone={bookChosen} onClose={closePanel}
+          />
         ) : removeOf && panel?.kind === 'remove' ? (
           <Dialog title={t('removeAsk')} text={removeAskText(removeOf, page.booked, t)} onClose={closePanel}>
             <MainButton label={t('remove')} onPress={() => removeAsked(panel.id, removeOf)} />
@@ -731,6 +760,12 @@ export default function GameScreen() {
       </Overlay>
     </View>
   );
+}
+
+/** A flight's own tee time, and to the organiser its booking's code and what it costs: «09:20 · Код C2 · 760,000₮». */
+function teeLine(tee: NonNullable<Flight['tee']>): string {
+  return [tee.time, tee.code ? t('flightTeeCode', { code: tee.code }) : null, tee.money ? money(tee.money.total) : null, tee.money?.detail ?? null]
+    .filter(Boolean).join(' · ');
 }
 
 /**
@@ -921,6 +956,7 @@ const s = StyleSheet.create({
   menuRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center' },
   menuDanger: { fontFamily: font.textSemi, fontSize: 15, lineHeight: 20, color: color.red },
   menuPlain: { fontFamily: font.textSemi, fontSize: 15, lineHeight: 20, color: color.ink },
+  teeLine: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.navy, marginTop: -8, paddingBottom: 8 },
   flightTools: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10, paddingTop: 2 },
   emptySeat: { width: 28, height: 28, borderRadius: 4, borderWidth: 1, borderStyle: 'dashed', borderColor: color.dash },
   folded: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 4, borderTopWidth: 1, borderTopColor: color.line },

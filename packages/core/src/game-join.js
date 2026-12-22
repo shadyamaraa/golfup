@@ -35,6 +35,7 @@ import { CONFLICT_WINDOW_MS, bookingPlayerOf, escapeHtml, storedUsername, timeCo
 import { logEntry } from './booking-sync.js';
 import { memberName } from './member-record.js';
 import { joinVerdict, leaveVerdict, othersIn, rosterOf, seatedIds } from './game-roster.js';
+import { bookingTargets, emptyBookedFlights, flightBookingOf, flightKey, withoutFlight } from './flight-booking.js';
 
 // ---- What is written ----
 
@@ -150,7 +151,9 @@ export function bookingSyncFailed(game) {
  *   loadGame: (gameId: string) => Promise<any | null>,
  *   changeRoster: (gameId: string, change: (game: any) => { groups: any[][], waitingList: any[], flightCount?: number } | null) => Promise<any | null>,
  *   bookingPeople: (memberIds: string[]) => Promise<Record<string, any>>,
- *   syncPlayers: (gameId: string, players: { name: string, phone?: string }[]) => Promise<any>,
+ *   syncPlayers: (gameId: string, players: { name: string, phone?: string }[], flight?: string) => Promise<any>,
+ *   cancelFlight?: (gameId: string, flight: string) => Promise<any>,
+ *   dropFlight?: (gameId: string, change: (game: any) => Record<string, any> | null) => Promise<any | null>,
  *   appendLog: (gameId: string, entry: any) => Promise<any>,
  *   sendNotice: (memberId: string, notice: any) => Promise<any>,
  *   leaveWaitingList: (gameId: string, memberId: string) => Promise<any>,
@@ -164,6 +167,13 @@ export function bookingSyncFailed(game) {
  *
  * `bookingPeople` reads both halves of each member's record and rejects if
  * one of them could not be read; a member with no record is simply absent.
+ *
+ * `syncPlayers` gives a booking its players: the game's own, or with
+ * `flight` («f2» …) that flight's own (flight-booking.js). `cancelFlight`
+ * asks the club to cancel a flight's own booking. `dropFlight` writes what
+ * `change` answers with over the game as the database holds it, as
+ * `changeRoster` does; null leaves it alone. Without the last two an
+ * emptied flight keeps its booking.
  *
  * What the club's booking was told after a change:
  *   'none'    nothing to tell — no booking, or no seat changed hands
@@ -182,27 +192,71 @@ export function quietly(work) {
 /** How many times the list is sent while the roster keeps changing under it. */
 const SYNC_ROUNDS = 3;
 
-const sameList = (a, b) => a.length === b.length && a.every((id, i) => id === b[i]);
+/** Who sits in which flight: what the club's lists are made from. */
+const flightsKey = (game) => rosterOf(game).groups.map(grp => grp.map(p => p.id).join(',')).join('|');
+
+/**
+ * A flight past the first that nobody sits in any more gives its tee time
+ * back (the owner's word of 2026-12-22): the club is asked to cancel its
+ * booking, and once it has, the flight comes off the game and the flights
+ * after it move up a place. A booking the club would not cancel keeps its
+ * flight, empty, and is tried again at the next change. Answers with the
+ * game as it is after, or as it was when nothing could be done.
+ * @param {Pick<RosterIo, 'loadGame' | 'appendLog' | 'cancelFlight' | 'dropFlight'>} io
+ * @param {any} game
+ * @param {string | null} by
+ */
+async function dropEmptyFlights(io, game, by) {
+  if (!io.cancelFlight || !io.dropFlight) return game;
+  let current = game;
+  for (const index of emptyBookedFlights(game)) {
+    const key = flightKey(index);
+    const bookingId = flightBookingOf(current, index)?.bookingId;
+    try {
+      await io.cancelFlight(game.id, key);
+    } catch (/** @type {any} */ err) {
+      quietly(() => io.appendLog(game.id, logEntry('flight_cancel_failed', { by: by || null, detail: key, error: String(err?.message || err), httpStatus: err?.status ?? null })));
+      continue;
+    }
+    quietly(() => io.appendLog(game.id, logEntry('flight_cancel_ok', { by: by || null, detail: key })));
+    // The flight is taken out only as the database holds it, if it is still that flight and still empty.
+    const saved = await io.dropFlight(game.id, (fresh) => (
+      String(flightBookingOf(fresh, index)?.bookingId) === String(bookingId) ? withoutFlight(fresh, index) : null));
+    if (saved) current = saved;
+  }
+  return current;
+}
 
 /**
  * Give the club's booking the game's players, and write the outcome on the
  * game's booking log as V1 does (players_sync_ok with how many were sent,
- * players_sync_failed with the refusal).
- * @param {Pick<RosterIo, 'loadGame' | 'bookingPeople' | 'syncPlayers' | 'appendLog'>} io
+ * players_sync_failed with the refusal). A game whose flights have tee times
+ * of their own gives each booking the players of its flight
+ * (flight-booking.js), and a flight past the first that has emptied gives
+ * its tee time back first.
+ * @param {Pick<RosterIo, 'loadGame' | 'bookingPeople' | 'syncPlayers' | 'appendLog' | 'cancelFlight' | 'dropFlight'>} io
  * @param {any} game the game as saved
  * @param {string | null} by whose change it is
  * @returns {Promise<BookingSync>}
  */
 export async function syncBooking(io, game, by) {
-  if (!hasLiveBooking(game)) return 'none';
+  if (!hasLiveBooking(game) && !bookingTargets(game).length) return 'none';
   let current = game;
   let count = 0;
   try {
     for (let round = 0; round < SYNC_ROUNDS; round++) {
-      const ids = seatedIds(current);
-      const players = bookingPlayersFor(current, await io.bookingPeople(ids));
-      await io.syncPlayers(game.id, players);
-      count = players.length;
+      current = await dropEmptyFlights(io, current, by);
+      const seen = flightsKey(current);
+      const people = await io.bookingPeople(seatedIds(current));
+      count = 0;
+      for (const target of bookingTargets(current)) {
+        const players = bookingPlayersFor(target.game, people);
+        // An emptied flight that could not give its tee time back is sent nothing: the club holds no booking with nobody.
+        if (target.key && !players.length) continue;
+        if (target.key) await io.syncPlayers(game.id, players, target.key);
+        else await io.syncPlayers(game.id, players);
+        count += players.length;
+      }
       // Was that still the roster when it got there?
       let fresh = null;
       try {
@@ -210,7 +264,7 @@ export async function syncBooking(io, game, by) {
       } catch {
         break;   // not known: what was sent was right when it was made
       }
-      if (!fresh || !hasLiveBooking(fresh) || sameList(seatedIds(fresh), ids)) break;
+      if (!fresh || !bookingTargets(fresh).length || flightsKey(fresh) === seen) break;
       current = fresh;
     }
   } catch (/** @type {any} */ err) {

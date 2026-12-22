@@ -1067,13 +1067,44 @@ export async function attachBooking(id, { bookingId, bookingCode, bookingSlotId 
 }
 
 // Our own cancel request succeeded — mark it so a check does not have to.
-export async function markBookingCancelled(id) {
+// With `flight` («f2» …) it is that flight's own booking (packages/core/src/flight-booking.js).
+export async function markBookingCancelled(id, flight = null) {
   if (useFirebase && db) {
-    await update(ref(db, 'games/' + id), { bookingCancelled: true });
+    const at = flight && /^f[2-9]$/.test(flight) ? `games/${id}/flightBookings/${flight}` : 'games/' + id;
+    await update(ref(db, at), { bookingCancelled: true });
   } else {
     const games = getLocalGames();
     if (games[id]) { games[id].bookingCancelled = true; setLocalGames(games); }
   }
+}
+
+// A game's flights and their own bookings changed on the database's own copy
+// (a transaction): `change` answers with groups / waitingList / flightCount /
+// flightBookings to write (null takes one off), or null to leave the game.
+// Resolves with the game as saved, or null when nothing was written.
+export async function changeGameFlights(id, change) {
+  const FIELDS = ['groups', 'waitingList', 'flightCount', 'flightBookings'];
+  const apply = (cur) => {
+    if (!cur) return cur;
+    const next = change(cur);
+    if (!next) return undefined;
+    const out = { ...cur };
+    for (const key of FIELDS) {
+      if (!(key in next)) continue;
+      if (next[key] === null) delete out[key]; else out[key] = next[key];
+    }
+    return out;
+  };
+  if (useFirebase && db) {
+    const res = await runTransaction(ref(db, 'games/' + id), apply, { applyLocally: false });
+    return res.committed ? res.snapshot.val() : null;
+  }
+  const games = getLocalGames();
+  const next = games[id] ? apply(games[id]) : undefined;
+  if (!next) return null;
+  games[id] = next;
+  setLocalGames(games);
+  return next;
 }
 
 // A hold or confirm that failed BEFORE a game existed has no game to log

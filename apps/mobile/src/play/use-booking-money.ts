@@ -10,7 +10,8 @@
 // club has just been given the game's players. A page that is covered by
 // another screen does not ask — V1's page, which is simply not there while
 // another is shown, does not either.
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { moneyViews } from '@ubgolf/core/flight-booking';
 import { AppState } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { moneyAsks } from '../data/booking-money';
@@ -27,14 +28,18 @@ export type BookingMoneyLook = { ask: MoneyAsk | null; readAt: number | null };
 
 export function useBookingMoney(game: Game | null | undefined, member: { id: string; role?: string } | null | undefined): BookingMoneyLook {
   const focused = useIsFocused();
-  const gameId = game?.id;
+  // A game whose flights have tee times of their own asks about each booking the member's page shows (@ubgolf/core/flight-booking).
+  const views = useMemo(() => (game ? moneyViews(game, member) : null), [game, member]);
+  const main = views?.main as { id: string; moneyKey?: string } | undefined;
+  const gameId = main ? main.moneyKey || main.id : undefined;
   useEffect(() => {
-    if (!focused || !game || !member) return;
-    moneyAsks.look(game, member);
-    const sub = AppState.addEventListener('change', (state) => { if (state === 'active') moneyAsks.look(game, member); });
+    if (!focused || !views || !member) return;
+    const lookAll = () => { for (const view of views.all) moneyAsks.look(view, member); };
+    lookAll();
+    const sub = AppState.addEventListener('change', (state) => { if (state === 'active') lookAll(); });
     // Where a browser cannot tell whether its page is in front, there is nothing to listen to.
     return () => sub?.remove();
-  }, [focused, game, member]);
+  }, [focused, views, member]);
   const read = () => (gameId ? moneyAsks.read(gameId) : null);
   const readAt = () => (gameId ? moneyAsks.readAt(gameId) : null);
   // Two plain values, each read on its own: a snapshot has to be the same thing until it changes.

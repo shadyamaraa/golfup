@@ -11,7 +11,7 @@
 import { deleteGame, editGame, retryCancel } from '@ubgolf/core/game-edit';
 import { cancelTeeTime, forgetTeeSheets, sendBookingPlayers } from './booking';
 import { connectedWithin } from './connection';
-import { appendBookingLog, changeGame, loadGame, markBookingCancelled, markDeleted, saveBookingState, type Game } from './games';
+import { appendBookingLog, changeFlights, changeGame, loadGame, markBookingCancelled, markDeleted, saveBookingState, type Game } from './games';
 import { loadBookingPeople } from './members';
 import { sendNotice } from './notifications';
 import { oneAtATime, type NotNow } from './roster';
@@ -27,6 +27,8 @@ const editIo = {
   changeGame,
   bookingPeople: loadBookingPeople,
   syncPlayers: sendBookingPlayers,
+  cancelFlight: (id: string, flight: string) => cancelTeeTime(id, flight).finally(forgetTeeSheets),
+  dropFlight: changeFlights,
   appendLog: appendBookingLog,
   sendNotice,
 };
@@ -34,7 +36,7 @@ const editIo = {
 const deleteIo = {
   loadGame: (id: string) => within(READ_WAIT_MS, loadGame(id)),
   // Cancelled or refused, the club's sheet for that day is no longer what was read.
-  cancelBooking: (id: string) => cancelTeeTime(id).finally(forgetTeeSheets),
+  cancelBooking: (id: string, flight?: string) => cancelTeeTime(id, flight).finally(forgetTeeSheets),
   markBookingCancelled,
   saveBookingState: (id: string, partial: Record<string, unknown>) => saveBookingState(id, partial),
   appendLog: appendBookingLog,

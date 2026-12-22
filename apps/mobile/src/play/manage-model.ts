@@ -8,8 +8,11 @@ import type { T } from './list-model.ts';
 
 /** Why an add, a removal or an invitation did not happen, as the data layer says it (data/roster.ts). */
 export type ManageRefusal = {
-  why: Refusal['why'] | 'denied' | 'closed' | 'full' | 'same' | 'fixed' | 'most' | 'least' | 'taken';
+  why: Refusal['why'] | 'denied' | 'closed' | 'full' | 'same' | 'fixed' | 'most' | 'least' | 'taken'
+    | 'booking' | 'moved' | 'nobody' | 'noBooking' | 'course';
   game?: { time?: unknown };
+  /** A tee time booked for nobody ('moved'): its code, for the clubhouse. */
+  bookingCode?: string;
 };
 
 /**
@@ -32,6 +35,12 @@ export function manageRefusalText(what: 'add' | 'remove' | 'invite' | 'move' | '
     // In the game already — by their own join a moment ago, as a rule — but not where the organiser meant to put them.
     case 'in': return what === 'add' ? t('addAlreadyIn', { name }) : null;
     case 'out': return null;
+    // A flight on a tee time of its own (@ubgolf/core/game-manage, addBookedFlight).
+    case 'booking': return t('flightBookFailed');
+    case 'moved': return t('flightUnused', { code: out.bookingCode || '—' });
+    case 'nobody': return t('flightNobody');
+    case 'noBooking': return t('flightNoBooking');
+    case 'course': return null;
     default: return refusalText(out as Refusal, t);   // locked, gone, offline, busy: the words a member is given
   }
 }

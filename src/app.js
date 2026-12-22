@@ -7,6 +7,7 @@ import { GHIN_STAGE, ghinVisibleTo, ghinDigits, ghinFor, ghinHiText, ghinStale, 
 import { ARCHIVE_AFTER_MS, gameStartMs, isGameFinished, isGamePast, isGameLive, ensureArray, ensureGroups, countAllPlayers, isPlayerInGame, isMyGame as isMyGameOf } from '../packages/core/src/game-time.js';
 import { flightCountOf, flightSize, rosterOf, seatPlayer, unseatPlayer } from '../packages/core/src/game-roster.js';
 import { canManageRoster, flightsVerdict, moveVerdict } from '../packages/core/src/game-manage.js';
+import { bookingTargets, emptyBookedFlights, flightBookingOf, flightBookingsOf, flightGame, flightKey, flightTimeOf, hasFlightBookings, withoutFlight } from '../packages/core/src/flight-booking.js';
 import { flightCountChoices, flightsAsked } from '../packages/core/src/game-create.js';
 import { BUILTIN_COMMUNITIES, communityOptions, userCommunityIds, gameCommunityIds, canSeeGame, gameBuckets, isFollowersOnly, AUDIENCE_FOLLOWERS } from '../packages/core/src/game-list.js';
 import { activeNoticeCount, noticeExpired, noticeGroups, noticeHasOwnWords, noticePage } from '../packages/core/src/notices.js';
@@ -4911,7 +4912,7 @@ async function refreshBookingMoney(game, canPay = false) {
   // Without the payment status there is nothing new to say about who paid;
   // the booking record alone only fills in a price that is not there yet.
   if (!s && (!b || game.bookingQuote?.amount)) return null;
-  const quote = bookingQuoteOf(b, s, bookingSeatPlayers(game));
+  const quote = bookingQuoteOf(b, s, bookingSeatPlayers(hasFlightBookings(game) ? flightGame(game, 0) : game));
   if (!quote) return null;
   if (s) {
     if (quote.allPaid && !game.bookingPaid) store.markBookingPaid(game.id, s.paidAmount || s.amount).catch(() => {});
@@ -5289,7 +5290,7 @@ function renderGroupCard(players, groupIndex, game, isPast) {
   return `
     <div class="group-card glass-card ${isFull ? 'group-full' : ''}">
       <div class="group-header">
-        <h3 class="group-title" style="display:flex;align-items:center;gap:6px;">${icon('play', { size: 16 })} ${t('flightN').replace('{n}', groupIndex + 1)}</h3>
+        <h3 class="group-title" style="display:flex;align-items:center;gap:6px;">${icon('play', { size: 16 })} ${t('flightN').replace('{n}', groupIndex + 1)}${hasFlightBookings(game) ? ` <span style="font-weight:500;color:var(--text-secondary);">· ${esc(flightTimeOf(game, groupIndex))}</span>` : ''}</h3>
         <div style="display:flex;align-items:center;gap:8px;">
           ${canDirectAdd ? `<button class="add-to-group-btn" data-group="${groupIndex}" style="background:none;border:1px solid var(--accent-color);color:var(--accent-color);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:0.82rem;">+ Нэмэх</button>` : ''}
           <span class="group-count ${isFull ? 'count-full' : ''}">${filledCount}/${groupSize}</span>
@@ -5799,6 +5800,20 @@ async function handleDelete(game) {
       // cancel the MTBogd booking manually so the slot is freed.
       store.saveBookingState(game.id, { status: 'cancel_failed' }).catch(() => {});
       store.appendBookingLog(game.id, logEntry('cancel_failed', { by: currentUser.id, error: String(err?.message || err), httpStatus: err?.status ?? null })).catch(() => {});
+      showToast(t('bookingCancelFailed'), 'warning');
+    }
+  }
+  // Each flight's own tee time, at the club's own course (packages/core/src/flight-booking.js).
+  for (const [index, rec] of flightBookingsOf(game)) {
+    if (!rec.bookingId || rec.bookingCancelled) continue;
+    const key = flightKey(index);
+    try {
+      await mtbogd.cancelBooking(game.id, key);
+      store.markBookingCancelled(game.id, key).catch(() => {});
+      store.appendBookingLog(game.id, logEntry('cancel_ok', { by: currentUser.id, detail: key })).catch(() => {});
+    } catch (err) {
+      store.saveBookingState(game.id, { status: 'cancel_failed' }).catch(() => {});
+      store.appendBookingLog(game.id, logEntry('cancel_failed', { by: currentUser.id, detail: key, error: String(err?.message || err), httpStatus: err?.status ?? null })).catch(() => {});
       showToast(t('bookingCancelFailed'), 'warning');
     }
   }
@@ -8161,14 +8176,47 @@ function bookingPlayersOf(game) {
 }
 
 async function syncBookingPlayers(game) {
-  if (!game.bookingId) return;
+  if (!bookingTargets(game).length) return;
   try {
-    const allPlayers = bookingPlayersOf(game);
-    await mtbogd.updateBookingPlayers(game.id, allPlayers);
-    store.appendBookingLog(game.id, logEntry('players_sync_ok', { by: currentUser?.id || null, detail: allPlayers.length })).catch(() => {});
+    // A flight past the first that nobody sits in any more gives its own tee time back first.
+    await dropEmptyBookedFlights(game);
+    // Each booking is given the players of its own flight (packages/core/src/flight-booking.js);
+    // a game with one tee time, all its players, as before.
+    let sent = 0;
+    for (const target of bookingTargets(game)) {
+      const players = bookingPlayersOf(target.game);
+      if (target.key && !players.length) continue;
+      await mtbogd.updateBookingPlayers(game.id, players, target.key);
+      sent += players.length;
+    }
+    store.appendBookingLog(game.id, logEntry('players_sync_ok', { by: currentUser?.id || null, detail: sent })).catch(() => {});
   } catch (err) {
     store.appendBookingLog(game.id, logEntry('players_sync_failed', { by: currentUser?.id || null, error: String(err?.message || err), httpStatus: err?.status ?? null })).catch(() => {});
     showToast('MTBogd sync амжилтгүй: ' + err.message, 'warning');
+  }
+}
+
+// An emptied flight's own tee time: cancelled at the club, then the flight
+// comes off the game (the flights after it move up a place). `game` is
+// changed to the game as saved. One the club would not cancel stays, empty.
+async function dropEmptyBookedFlights(game) {
+  for (const index of emptyBookedFlights(game)) {
+    const key = flightKey(index);
+    const bookingId = flightBookingOf(game, index)?.bookingId;
+    try {
+      await mtbogd.cancelBooking(game.id, key);
+    } catch (err) {
+      store.appendBookingLog(game.id, logEntry('flight_cancel_failed', { by: currentUser?.id || null, detail: key, error: String(err?.message || err), httpStatus: err?.status ?? null })).catch(() => {});
+      continue;
+    }
+    store.appendBookingLog(game.id, logEntry('flight_cancel_ok', { by: currentUser?.id || null, detail: key })).catch(() => {});
+    const saved = await store.changeGameFlights(game.id, (fresh) => (
+      String(flightBookingOf(fresh, index)?.bookingId) === String(bookingId) ? withoutFlight(fresh, index) : null));
+    if (saved) {
+      game.groups = saved.groups;
+      game.flightCount = saved.flightCount;
+      if (saved.flightBookings) game.flightBookings = saved.flightBookings; else delete game.flightBookings;
+    }
   }
 }
 

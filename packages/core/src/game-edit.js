@@ -85,6 +85,7 @@ import { logEntry } from './booking-sync.js';
 import { isBookableCourse, storedUsername } from './game-create.js';
 import { flightCountOf, flightSize, othersIn, rosterLocked, rosterOf } from './game-roster.js';
 import { hasLiveBooking, quietly, rosterNotice, syncBooking } from './game-join.js';
+import { flightBookingsOf, flightKey, liveBooking } from './flight-booking.js';
 import { managesGame } from './game-manage.js';
 
 const isGame = (game) => !!game && typeof game === 'object' && game.status !== 'deleted';
@@ -288,6 +289,8 @@ export function editVerdict(game, viewer, patch, now = Date.now()) {
     const size = Number(p.groupSize);
     if (!Number.isInteger(size) || size < 1 || size > EDIT_SIZE_MAX) return invalid;
     const was = flightSize(game);
+    // Flights on tee times of their own are each booked for their own players: they are not dealt again.
+    if (size !== was && liveFlightKeys(game).length) return invalid;
     if (size !== was) {
       changes.push(`Тоглогч: ${was} → ${size}`);
       const roster = reflowRoster(game, size);
@@ -452,14 +455,14 @@ export function deleteVerdict(game, viewer, now = Date.now()) {
   if (!managesGame(game, viewer)) return { ok: false, why: 'denied' };
   const past = teedOff(game, now);
   if (past && !(viewer.role === 'admin' && gameUntouched(game))) return { ok: false, why: 'played' };
-  return { ok: true, past, cancels: hasLiveBooking(game), tells: othersIn(game, viewer.id) };
+  return { ok: true, past, cancels: hasLiveBooking(game) || liveFlightKeys(game).length > 0, tells: othersIn(game, viewer.id) };
 }
 
 /**
  * @typedef {{
  *   loadGame: (gameId: string) => Promise<any | null>,
- *   cancelBooking: (gameId: string) => Promise<any>,
- *   markBookingCancelled: (gameId: string) => Promise<any>,
+ *   cancelBooking: (gameId: string, flight?: string) => Promise<any>,
+ *   markBookingCancelled: (gameId: string, flight?: string) => Promise<any>,
  *   saveBookingState: (gameId: string, partial: Record<string, any>) => Promise<any>,
  *   appendLog: (gameId: string, entry: any) => Promise<any>,
  *   markDeleted: (gameId: string) => Promise<any | null>,
@@ -484,22 +487,44 @@ export function deleteVerdict(game, viewer, now = Date.now()) {
  * Ask the club to cancel the game's tee time, and write down how it went
  * where V1 does: cancelled, on the game and its booking log; not cancelled,
  * as the state the admin's list looks for, and on the log with the refusal.
+ * A flight's own booking (`flight`, «f2» …: flight-booking.js) is cancelled
+ * and marked the same way, on its own record; the log line names it.
  * @param {Pick<DeleteIo, 'cancelBooking' | 'markBookingCancelled' | 'saveBookingState' | 'appendLog'>} io
  * @param {string} gameId
  * @param {string | null} by
+ * @param {string | null} [flight]
  * @returns {Promise<'ok' | 'failed'>}
  */
-async function cancelAtClub(io, gameId, by) {
+async function cancelAtClub(io, gameId, by, flight = null) {
+  const which = flight ? { detail: flight } : {};
   try {
-    await io.cancelBooking(gameId);
+    if (flight) await io.cancelBooking(gameId, flight);
+    else await io.cancelBooking(gameId);
   } catch (/** @type {any} */ err) {
     quietly(() => io.saveBookingState(gameId, { status: 'cancel_failed' }));
-    quietly(() => io.appendLog(gameId, logEntry('cancel_failed', { by, error: String(err?.message || err), httpStatus: err?.status ?? null })));
+    quietly(() => io.appendLog(gameId, logEntry('cancel_failed', { by, ...which, error: String(err?.message || err), httpStatus: err?.status ?? null })));
     return 'failed';
   }
-  quietly(() => io.markBookingCancelled(gameId));
-  quietly(() => io.appendLog(gameId, logEntry('cancel_ok', { by })));
+  quietly(() => (flight ? io.markBookingCancelled(gameId, flight) : io.markBookingCancelled(gameId)));
+  quietly(() => io.appendLog(gameId, logEntry('cancel_ok', { by, ...which })));
   return 'ok';
+}
+
+/** The flights past the first whose own booking the club still holds, by key. */
+function liveFlightKeys(game) {
+  return [...flightBookingsOf(game).entries()].filter(([, rec]) => liveBooking(rec)).map(([i]) => flightKey(i));
+}
+
+/**
+ * Cancel every booking of the game the club still holds: the game's own and
+ * each flight's. 'failed' when any one of them was not cancelled.
+ * @returns {Promise<BookingCancel>}
+ */
+async function cancelAllAtClub(io, game, by) {
+  const outcomes = [];
+  if (hasLiveBooking(game)) outcomes.push(await cancelAtClub(io, game.id, by));
+  for (const key of liveFlightKeys(game)) outcomes.push(await cancelAtClub(io, game.id, by, key));
+  return outcomes.includes('failed') ? 'failed' : outcomes.length ? 'ok' : 'none';
 }
 
 /**
@@ -536,7 +561,7 @@ export async function deleteGame({ io, me, game, now = Date.now(), resume = null
     cancel = 'ok';
   } else if (verdict.cancels) {
     if (onStep) quietly(() => onStep('cancel'));
-    cancel = await cancelAtClub(io, fresh.id, me.id);
+    cancel = await cancelAllAtClub(io, fresh, me.id);
   }
 
   if (onStep) quietly(() => onStep('delete'));
@@ -564,8 +589,14 @@ export async function deleteGame({ io, me, game, now = Date.now(), resume = null
  * @returns {Promise<BookingCancel>}
  */
 export async function retryCancel({ io, me, game }) {
-  if (!game?.id || !game.bookingId || !managesGame(game, me)) return 'none';
-  const cancel = await cancelAtClub(io, game.id, me.id);
+  if (!game?.id || !managesGame(game, me)) return 'none';
+  const flights = liveFlightKeys(game);
+  if (!game.bookingId && !flights.length) return 'none';
+  // The game's own booking is asked again unless it is known cancelled; each flight's still held, too.
+  const outcomes = [];
+  if (game.bookingId && (game.bookingCancelled !== true || !flights.length)) outcomes.push(await cancelAtClub(io, game.id, me.id));
+  for (const key of flights) outcomes.push(await cancelAtClub(io, game.id, me.id, key));
+  const cancel = outcomes.includes('failed') ? 'failed' : 'ok';
   // The failed state is what the admin's list goes by, before anything else the game says.
   if (cancel === 'ok') quietly(() => io.saveBookingState(game.id, { status: 'cancelled' }));
   return cancel;

@@ -101,6 +101,16 @@ exports.mtbogdProxy = functions
   }
 });
 
+// Which booking of a game a request is about: the game's own, or with
+// `flight` («f2» …) the own booking of one of its flights past the first
+// (packages/core/src/flight-booking.js). Read from RTDB, never from the client.
+function bookingIdOf(game, flight) {
+  if (flight === undefined || flight === null || flight === '') return game.bookingId || null;
+  if (!/^f[2-9]$/.test(String(flight))) return null;
+  const rec = game.flightBookings && game.flightBookings[flight];
+  return (rec && rec.bookingId) || null;
+}
+
 // Cancel an MTBogd booking by Firebase gameId.
 // bookingId is read from RTDB server-side — client never supplies it directly.
 exports.cancelGameBooking = functions
@@ -112,18 +122,19 @@ exports.cancelGameBooking = functions
   if (req.method === 'OPTIONS') { res.status(204).send(''); return; }
   if (req.method !== 'POST') { res.status(405).json({ error: 'Method not allowed' }); return; }
 
-  const { gameId } = req.body || {};
+  const { gameId, flight } = req.body || {};
   if (!gameId) { res.status(400).json({ error: 'gameId required' }); return; }
 
   const snap = await admin.database().ref(`games/${gameId}`).once('value');
   const game = snap.val();
   if (!game) { res.status(404).json({ error: 'Game not found' }); return; }
-  if (!game.bookingId) { res.status(400).json({ error: 'No booking on this game' }); return; }
+  const bookingId = bookingIdOf(game, flight);
+  if (!bookingId) { res.status(400).json({ error: 'No booking on this game' }); return; }
 
   const apiKey = process.env.MTBOGD_API_KEY;
   const reason = (req.body && req.body.reason) || 'Cancelled from UBGolf';
   try {
-    const upRes = await fetch(`${MTBOGD_BASE}/bookings/${game.bookingId}/cancel`, {
+    const upRes = await fetch(`${MTBOGD_BASE}/bookings/${bookingId}/cancel`, {
       method: 'POST',
       headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({ reason }),
@@ -146,17 +157,18 @@ exports.syncBookingPlayers = functions
   if (req.method === 'OPTIONS') { res.status(204).send(''); return; }
   if (req.method !== 'POST') { res.status(405).json({ error: 'Method not allowed' }); return; }
 
-  const { gameId, players } = req.body || {};
+  const { gameId, players, flight } = req.body || {};
   if (!gameId || !Array.isArray(players)) { res.status(400).json({ error: 'gameId and players required' }); return; }
 
   const snap = await admin.database().ref(`games/${gameId}`).once('value');
   const game = snap.val();
   if (!game) { res.status(404).json({ error: 'Game not found' }); return; }
-  if (!game.bookingId) { res.status(400).json({ error: 'No booking on this game' }); return; }
+  const bookingId = bookingIdOf(game, flight);
+  if (!bookingId) { res.status(400).json({ error: 'No booking on this game' }); return; }
 
   const apiKey = process.env.MTBOGD_API_KEY;
   try {
-    const upRes = await fetch(`${MTBOGD_BASE}/bookings/${game.bookingId}`, {
+    const upRes = await fetch(`${MTBOGD_BASE}/bookings/${bookingId}`, {
       method: 'PATCH',
       headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({ players }),
@@ -322,17 +334,27 @@ exports.mtbogdWebhook = functions
       if (bookingId) {
         const snap = await admin.database().ref('games').orderByChild('bookingId').equalTo(bookingId).once('value');
         const games = snap.val() || {};
-        const gameId = Object.keys(games)[0];
+        let gameId = Object.keys(games)[0];
+        let at = gameId ? `games/${gameId}` : null;
+        // Not a game's own booking: perhaps one flight's own, on a game of that day.
+        if (!gameId && booking.date) {
+          const day = await admin.database().ref('games').orderByChild('date').equalTo(String(booking.date)).once('value');
+          for (const [id, g] of Object.entries(day.val() || {})) {
+            const key = Object.keys((g && g.flightBookings) || {})
+              .find(k => /^f[2-9]$/.test(k) && String(g.flightBookings[k] && g.flightBookings[k].bookingId) === String(bookingId));
+            if (key) { gameId = id; at = `games/${id}/flightBookings/${key}`; break; }
+          }
+        }
         if (gameId) {
           if (event === 'paid') {
-            await admin.database().ref(`games/${gameId}`).update({
+            await admin.database().ref(at).update({
               bookingPaid: true,
               paidAt: new Date().toISOString(),
               paidAmount: booking.paidAmount || null,
               paymentMethod: 'qpay',
             });
           } else if (event === 'cancelled') {
-            await admin.database().ref(`games/${gameId}`).update({ bookingCancelled: true });
+            await admin.database().ref(at).update({ bookingCancelled: true });
           }
         }
       }

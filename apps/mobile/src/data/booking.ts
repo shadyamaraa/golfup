@@ -76,23 +76,25 @@ export const confirmTeeTime = (holdId: string | number, customer: object, player
 /**
  * Give a game's tee-time booking its players: the list the club holds is
  * replaced by this one (V1: syncBookingPlayers). The function behind it finds
- * the booking from the game, so only a game that has one can be sent. With
+ * the booking from the game, so only a game that has one can be sent; with
+ * `flight` («f2» …) it is that flight's own booking. With
  * no answer in time it is not known whether the club took the list; sending
  * the same list again does no harm.
  */
-export const sendBookingPlayers = (gameId: string, players: { name: string; phone?: string }[]): Promise<unknown> =>
-  within(BOOKING_WAIT_MS, updateBookingPlayers(gameId, players));
+export const sendBookingPlayers = (gameId: string, players: { name: string; phone?: string }[], flight?: string): Promise<unknown> =>
+  within(BOOKING_WAIT_MS, updateBookingPlayers(gameId, players, flight ?? null));
 
 /**
  * Ask the club to cancel the tee time booked for a game (V1: cancelBooking,
  * when a game is deleted). The function behind it finds the booking from the
- * game, so only a game that has one can be asked about. A cancel cannot be
+ * game, so only a game that has one can be asked about; with `flight`, one
+ * flight's own booking (@ubgolf/core/flight-booking). A cancel cannot be
  * taken back: the tee time goes to whoever books it next. It rejects when
  * the club refuses; with no answer in time it is not known whether the club
  * cancelled, and the refusal carries no status.
  */
-export const cancelTeeTime = (gameId: string): Promise<unknown> =>
-  within(BOOKING_WAIT_MS, cancelBooking(gameId));
+export const cancelTeeTime = (gameId: string, flight?: string): Promise<unknown> =>
+  within(BOOKING_WAIT_MS, cancelBooking(gameId, flight ?? null));
 
 /** What a booking costs, as the club says it: one seat, a club member's seat, the seats, the whole. */
 export type SeatPrice = { unit: number | null; memberUnit: number | null; seats: number | null; total: number | null };
