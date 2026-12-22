@@ -43,7 +43,13 @@ import { renderTnResultsPage, shareTnResults, sharePlayerResult } from './tourna
 import { renderPublicHome, renderClubStatsPage, holesSectionHTML } from './public-home.js';
 import { shareGame } from './game-share.js';
 import { gameHoleCount } from './handicap.js';
-import { courseTees, coursePar, courseList } from './courses.js';
+import { courseTees, coursePar, courseList, courseFeeText } from './courses.js';
+
+// A course's green fee as a line of plain information (Forest City, Horizon
+// Hills): never charged or booked here. '' for a course with none.
+function courseFeeLine(location) {
+  return courseFeeText(location, { label: t('feeInfo'), weekday: t('feeWeekday'), weekend: t('feeWeekend') }) || '';
+}
 import { courseMapSwitchRecord, courseMapAdminHTML } from './course-map.js';
 import { renderSpFlights } from './strokeplay-flights.js';
 import { renderMatchCenter, stripSummary, historyHTML } from './matchplay-view.js';
@@ -4056,6 +4062,7 @@ async function renderCreateGame() {
                   <span class="course-check">${icon('confirm', { size: 15 })}</span>
                 </button>`).join('')}
             </div>
+            <p class="auto-group-hint" id="course-fee-info" style="margin-top:6px;display:none;"></p>
           </div>
 
           <div class="create-section">
@@ -4398,8 +4405,17 @@ async function renderCreateGame() {
     }
   }
 
+  function updateCourseFeeInfo() {
+    const el = document.getElementById('course-fee-info');
+    if (!el) return;
+    const line = courseFeeLine(document.getElementById('game-location').value);
+    el.textContent = line;
+    el.style.display = line ? '' : 'none';
+  }
+  updateCourseFeeInfo();
   document.getElementById('game-location').addEventListener('change', () => {
     updateMtbogdSectionVisibility();
+    updateCourseFeeInfo();
   });
   // Course picker rows drive the hidden <select>.
   document.querySelectorAll('#course-picker .course-row').forEach(row => {
@@ -4994,6 +5010,7 @@ function renderGameView(game) {
           <span style="display:inline-flex;align-items:center;gap:5px;">${icon('time', { size: 15 })} ${game.time}</span>
           <span style="display:inline-flex;align-items:center;gap:5px;">${icon('profile', { size: 15 })} ${t('createdBy')}: ${esc(game.creatorName || '-')}</span>
         </div>
+        ${courseFeeLine(game.location) ? `<p class="auto-group-hint" style="margin:6px 0 0;">${esc(courseFeeLine(game.location))}</p>` : ''}
         <div id="game-weather"></div>
         <div class="detail-actions">
           ${!isReadOnly && !isJoined && currentUser ? `<button class="btn btn-primary" id="join-btn">${t('join')}</button>` : ''}

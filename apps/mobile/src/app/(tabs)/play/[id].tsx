@@ -45,6 +45,7 @@ import { addableMembers, invitableToGame } from '@ubgolf/core/game-manage';
 import { WEATHER_SOURCE } from '@ubgolf/core/weather';
 import { MainButton, SideButton, Trouble } from '../../../create/parts';
 import { PlayersSheet } from '../../../create/sheets';
+import { courseFeeLine } from '../../../create/wizard-model';
 import { BUILTIN_CIRCLES, loadCircles, type Circle } from '../../../data/circles';
 import { onGame, type Game } from '../../../data/games';
 import { follow, loadMembers, onFollowers, onFollows, unfollow, type PublicMember } from '../../../data/members';
@@ -403,6 +404,11 @@ export default function GameScreen() {
               {[t('waitlistPos', { pos: page.waitingPos }), page.waitingPos > 1 ? t('waitlistAhead', { n: page.waitingPos - 1 }) : null].filter(Boolean).join(' — ')}
             </T>
           </Tile>
+        )}
+
+        {courseFeeLine(game.location, t) && (
+          // A course the app does not book: what a round costs there, to read only.
+          <Tile><T kind="small">{courseFeeLine(game.location, t)}</T></Tile>
         )}
 
         {page.mySeat && (typeof page.mySeat === 'object' ? (
