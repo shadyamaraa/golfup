@@ -260,7 +260,7 @@ export function scoreEntry(game: Game, { viewer, members = {}, flight = null, ho
   const terrain = stage ? withMapTee(courseMapUrl(game, at, '3d'), tee) as string | null : null;
   const own = isOneBallFormat(game) ? undefined : playerRows.find(r => r.id === me && r.editable);
   const kept = own ? shotsOf(game, own.id, at) as number[][] : [];
-  const markUrl = own && flat && terrain ? withMapTee(shotsMapUrl(game, at, kept, '2d'), tee) as string | null : null;
+  const markUrl = own && flat ? withMapTee(shotsMapUrl(game, at, kept, '2d'), tee) as string | null : null;
 
   return {
     // A flight whose every row is locked is still its organiser's to open, to unlock a row.
