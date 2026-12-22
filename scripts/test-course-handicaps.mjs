@@ -98,3 +98,19 @@ test('courseHandicapsHTML: no index to work from — no block', () => {
   // Nothing of GHIN's is markup.
   assert.equal(/<b>/.test(courseHandicapsHTML({ ...HI, hi: '<b>1</b>' }, 'male', H)), false);
 });
+
+// A course's green fee is information only: the owner's prices, or nothing.
+{
+  const { courseFees, courseFeeText } = await import('../packages/core/src/courses.js');
+  const { test } = await import('node:test');
+  const assert = (await import('node:assert/strict')).default;
+  const w = { label: 'Green fee', weekday: 'weekday', weekend: 'weekend' };
+  test('course fees: Forest City both days, Horizon Hills weekday only, the club none', () => {
+    assert.deepEqual(courseFees('forestclassic'), { currency: 'RM', weekday: 400, weekend: 500 });
+    assert.equal(courseFeeText('Forest City Legacy Golf Course', w), 'Green fee: weekday 400 RM · weekend 500 RM');
+    assert.equal(courseFeeText('horizon', w), 'Green fee: weekday 290 RM');
+    assert.equal(courseFees('sky'), null);
+    assert.equal(courseFeeText('chinggis', w), null);
+    assert.equal(courseFeeText('Somewhere else', w), null);
+  });
+}

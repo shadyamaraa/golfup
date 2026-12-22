@@ -15,7 +15,7 @@ import { CalendarIcon, ChevronDownIcon, PlusIcon } from '../ui/icons';
 import { Initials, Tile } from '../ui/kit';
 import { Choice, Choices, LinkWord, Named, NoteBox, OptionRow, PickField, Trouble } from './parts';
 import {
-  COURSES, FORMAT_CHOICES, bookable, courseWords, feeLine, formatName, hasScoreMode, holesChip, holesOffered, invitedInitials,
+  COURSES, FORMAT_CHOICES, bookable, courseFeeLine, courseWords, feeLine, formatName, hasScoreMode, holesChip, holesOffered, invitedInitials,
   flightsOffered, review, scoreMode, sizesOffered, teeChoices, teeLabel, timeLabel, type Audience, type CourseFields, type Draft, type Holes,
   type ReviewRow,
 } from './wizard-model';
@@ -46,6 +46,7 @@ export function StepWhere({ draft, lang, trouble, onCourse, onOpen, onClearSlot,
             />
           ))}
         </View>
+        {courseFeeLine(draft.location, t) ? <Text style={s.small}>{courseFeeLine(draft.location, t)}</Text> : null}
       </Tile>
 
       <Tile title={t('dateTime')} style={s.tile}>

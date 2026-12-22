@@ -8,7 +8,7 @@ import {
   CREATE_DEFAULTS, flightCountChoices, flightsAsked, groupSizeChoices, groupSizeMax, holesAt, holesChoices, isBookableCourse, sameSlot,
   scoreModeFor, slotTeeLabel, startsInPast, teeSheetHoles,
 } from '@ubgolf/core/game-create';
-import { courseList, coursePar, courseTees } from '@ubgolf/core/courses';
+import { courseFeeText, courseList, coursePar, courseTees } from '@ubgolf/core/courses';
 import { FORMATS, FORMAT_LABEL_KEY } from '@ubgolf/core/game-formats';
 import { teeWanted } from '@ubgolf/core/ghin-course';
 import { WEEKDAY_SHORT, briefDay, type Lang } from '../i18n/dates.ts';
@@ -129,6 +129,11 @@ export function clockChoices(list: string[], own: string | undefined, most: numb
 export function timeLabel(d: Draft, t: T): string {
   if (d.slot) return `${d.slot.time} · ${slotTeeLabel(d.slot)}`;
   return bookable(d) && !d.noBooking ? t('bookSelectSlot') : d.time;
+}
+
+/** «Green fee (мэдээлэл): ажлын өдөр 400 RM · амралтын өдөр 500 RM»: a course's price as plain information; null with none. */
+export function courseFeeLine(location: string | null | undefined, t: T): string | null {
+  return courseFeeText(location, { label: t('feeInfo'), weekday: t('feeWeekday'), weekend: t('feeWeekend') });
 }
 
 /** The organiser's own green fee for the tee time picked; null with none, or with no price on it. */
