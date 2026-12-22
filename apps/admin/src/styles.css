@@ -324,3 +324,26 @@ table.members tr.on td.act { background: #FFF7E3; }
 .aside.member .field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .lead .said { margin: 4px 0 0; }
 .lead .said:empty { margin: 0; }
+
+/* «Захиалгын тайлан»: the range's choices, and the table of people by days (src/pages/bookings.tsx). The name stays in view however the days are scrolled. */
+.bk { display: flex; flex-direction: column; gap: 12px; }
+.bk-ask { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.bk-ask label.grow { flex: 1 1 180px; max-width: 320px; }
+.bk-ask input, .bk-ask select { height: 36px; font-size: 14px; }
+table.bk-grid { border-collapse: collapse; font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+table.bk-grid th, table.bk-grid td { border: 1px solid var(--line); padding: 4px 6px; text-align: center; min-width: 44px; height: 30px; }
+table.bk-grid thead th { background: #F3F5F8; font-weight: 700; white-space: nowrap; }
+table.bk-grid thead th small { display: block; font-size: 11px; line-height: 13px; font-weight: 600; color: var(--muted); }
+table.bk-grid .name { position: sticky; left: 0; z-index: 1; min-width: 180px; max-width: 260px; text-align: left; background: var(--white); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+table.bk-grid thead .name, table.bk-grid tfoot .name { background: #F3F5F8; }
+table.bk-grid .name button.link { padding: 0; text-align: left; font-size: 13px; }
+table.bk-grid .name .badge { margin-left: 6px; padding: 1px 6px; font-size: 11px; }
+table.bk-grid .r { text-align: right; }
+table.bk-grid td.we { background: #F4F8FD; }
+table.bk-grid thead th.we { background: #DCE9F8; }
+table.bk-grid td.has { background: #FFF1A8; font-weight: 700; }
+table.bk-grid td.has.we { background: #A9C9EE; }
+table.bk-grid th.today { box-shadow: inset 0 -3px 0 var(--navy); }
+table.bk-grid tr.on .name { background: #FFF7E3; }
+table.bk-grid tfoot td, table.bk-grid tfoot th { background: #F3F5F8; font-weight: 700; }
+table.bk-grid tfoot td.we { background: #DCE9F8; }
