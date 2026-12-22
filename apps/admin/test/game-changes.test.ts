@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addVerdict, moveVerdict, removeVerdict } from '@ubgolf/core/game-manage';
-import { rosterOffer, rosterWritten, waitingWithout } from '../src/model/game-changes.ts';
+import { addVerdict, flightsVerdict, moveVerdict, removeVerdict } from '@ubgolf/core/game-manage';
+import { rosterChangeOnce, rosterKey, rosterOffer, rosterWritten, waitingWithout } from '../src/model/game-changes.ts';
 
 const UB = (at: string) => Date.parse(`${at}:00+08:00`);
 const NOW = UB('2026-12-20T12:00');
@@ -56,4 +56,32 @@ test('a waiting list without one member', () => {
   assert.deepEqual(waitingWithout({ 0: P('x'), 1: P('y') }, 'y'), [P('x')]);
   assert.equal(waitingWithout([P('x')], 'z'), undefined);
   assert.equal(waitingWithout(null, 'x'), undefined);
+});
+
+test('a change run again on its own result is made once and still counts as stored', () => {
+  let asked = 0;
+  const addFlight = (g: any) => { asked += 1; const v = flightsVerdict(g, ADMIN, 'add', NOW) as any; return v.ok ? v : null; };
+  const once = rosterChangeOnce('g1', addFlight);
+  const first = once(GAME) as any;
+  assert.equal(first.flightCount, 3);
+  // The database stores no empty list: the record comes back without the empty third flight.
+  const stored = { ...first, groups: first.groups.filter((g: any[]) => g.length), waitingList: undefined };
+  const again = once(stored) as any;
+  assert.equal(again, stored, 'handed back as it is: not a fourth flight');
+  assert.equal(asked, 1);
+  // Somebody else changed the roster in between: worked out again on that.
+  const other = { ...stored, groups: [[P('a')], [P('e')]], flightCount: 2 };
+  assert.equal((once(other) as any).flightCount, 3);
+  assert.equal(asked, 2);
+
+  const add = (g: any) => { const v = addVerdict(g, ADMIN, P('n'), { flight: 2, beside: ['e'] }, NOW) as any; return v.ok ? v : null; };
+  const addOnce = rosterChangeOnce('g1', add);
+  const added = addOnce(GAME);
+  assert.equal(addOnce(added), added, 'an add found done is not refused as «in»');
+  // A change refused the first time is asked again each run.
+  const refused = rosterChangeOnce('g1', () => null);
+  assert.equal(refused(GAME), undefined);
+  assert.equal(refused(GAME), undefined);
+  assert.equal(rosterKey('g1', 'odd'), '');
+  assert.equal(rosterKey('g1', GAME), rosterKey('g1', { ...GAME, groups: { 0: GAME.groups[0], 1: { x: GAME.groups[1][0] } } }));
 });

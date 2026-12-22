@@ -24,6 +24,37 @@ export function rosterWritten(gameId: string, current: unknown, to: (game: Game)
   return { ...(current as object), groups: next.groups, waitingList: next.waitingList, ...(next.flightCount ? { flightCount: next.flightCount } : {}) };
 }
 
+/**
+ * A record's roster as one word: its flights, waiting list and count of
+ * flights as the game reads them, whatever shape the database keeps them
+ * in. '' for what is no game. Two records with one word have one roster.
+ */
+export function rosterKey(gameId: string, record: unknown): string {
+  const game = gameAt(gameId, record);
+  if (!game) return '';
+  const { groups, waitingList } = rosterOf(game) as { groups: { id?: string }[][]; waitingList: { id?: string }[] };
+  return JSON.stringify([groups.map(g => g.map(p => p.id ?? '')), waitingList.map(p => p.id ?? ''), groups.length]);
+}
+
+/**
+ * `rosterWritten`, for a transaction the database may run again after its
+ * change went in (the connection dropped before the answer came:
+ * src/data/transact.ts). The change is worked out once more only on a
+ * roster that is not the one it wrote: found as it left it, the record is
+ * handed back as it is, so the change is neither made twice (a second
+ * flight added) nor refused as done already (a player «in the game»), and
+ * what follows a stored change (the club is told) still follows.
+ */
+export function rosterChangeOnce(gameId: string, to: (game: Game) => RosterChange): (current: unknown) => unknown {
+  let wrote: string | null = null;
+  return (current) => {
+    if (wrote !== null && wrote !== '' && rosterKey(gameId, current) === wrote) return current;
+    const out = rosterWritten(gameId, current, to);
+    if (out !== undefined) wrote = rosterKey(gameId, out);
+    return out;
+  };
+}
+
 /** A waiting list without one member; undefined (nothing is written) where they are not on it. */
 export function waitingWithout(current: unknown, memberId: string): unknown {
   if (current === null || current === undefined) return undefined;

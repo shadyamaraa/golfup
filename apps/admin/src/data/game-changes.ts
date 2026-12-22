@@ -20,7 +20,7 @@ import { db } from './firebase';
 import { untilStored } from './pending';
 // The club's addresses are set there (setBookingApi).
 import './tee-times';
-import { rosterWritten, waitingWithout } from '../model/game-changes';
+import { rosterChangeOnce, waitingWithout } from '../model/game-changes';
 import { gameAt, gamesOf } from '../model/tee-times';
 
 /** The club is waited for as long as the function behind the call lives (src/data/tee-times.ts). */
@@ -49,7 +49,8 @@ const io = (adminId: string) => ({
   },
   /** The roster changed on the database's own copy of the game; the game as saved, or null: nothing written. */
   changeRoster: async (gameId: string, to: (game: Game) => { groups: unknown; waitingList: unknown; flightCount?: number } | null) => {
-    const done = await change(ref(db, `games/${gameId}`), cur => rosterWritten(gameId, cur, to), { applyLocally: false });
+    // Run again after a dropped connection, it finds its own change and leaves it (rosterChangeOnce).
+    const done = await change(ref(db, `games/${gameId}`), rosterChangeOnce(gameId, to), { applyLocally: false });
     return done.stored ? gameAt(gameId, done.value) : null;
   },
   /** The players' names and phones for the club's list: a number missing would be worse than no list, so a failed read is an error. */
