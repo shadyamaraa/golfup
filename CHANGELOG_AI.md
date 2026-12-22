@@ -21,6 +21,18 @@
   the number of shots (an empty list leaves the strokes alone).
 - V1 `store.saveGame` leaves `shots` and `ownScore` alone; `soundGame` tidies
   both. Tests: scripts/test-game-shots.mjs, app score-model tests.
+## 2026-12-22 (console: «Захиалгын тайлан», bookings by person and day)
+
+- The owner's word of 2026-12-22 (a sheet: a row per person, a column per
+  day, totals): a new admin page in apps/admin, `#/bookings` in «Клубхаус».
+  A range of days (92 at most), a course, a name search; a cell is the games
+  a person has a seat in that day; weekends tinted; a name opens that
+  person's games. «Excel татах» (.xlsx) and «Хуулах» (tab-separated, for a
+  sheet laid out already). Read only (games/, users/). Files:
+  src/model/bookings.ts, src/data/bookings.ts, src/pages/bookings.tsx,
+  test/bookings.test.ts; plain additions to menu.ts, app.tsx, i18n.ts (bk…),
+  styles.css (.bk…), test/menu.test.ts, README. No rules, functions or
+  workflow change.
 
 ## 2026-12-21 (V1 web: any minute in the clock — step 91)
 

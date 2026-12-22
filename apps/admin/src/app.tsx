@@ -8,6 +8,7 @@ import { getLang, setLang, t } from './i18n';
 import { consoleRole, routeOf } from './model/menu';
 import { caddieClubs } from './model/staff';
 import { HomePage } from './pages/home';
+import { BookingsPage } from './pages/bookings';
 import { CaddieBoardPage } from './pages/caddie-board';
 import { CaddieRosterPage } from './pages/caddie-roster';
 import { CourseMapPage } from './pages/course-map';
@@ -66,6 +67,7 @@ export function App() {
         : route === 'ranking' ? <RankingPage />
         : route === 'foodMenu' ? <FoodMenuPage />
         : route === 'teeTimes' ? <TeeTimesPage member={session.member} />
+        : route === 'bookings' ? <BookingsPage />
         : route === 'caddieBoard' && clubs.length ? <CaddieBoardPage member={session.member} clubs={clubs} />
         : route === 'caddieRoster' && clubs.length ? <CaddieRosterPage clubs={clubs} />
         : <HomePage role={role} caddie={caddie} />}
