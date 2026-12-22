@@ -2,10 +2,12 @@
 // (src/model/bookings.ts says what is counted): a line per person, a column
 // per day, totals per person and per day; a person's name opens the list of
 // their games in the range. The table goes out as an Excel file, or onto the
-// clipboard to be pasted into a sheet that is laid out already. Read once
-// when the page opens and again at «Шинэчлэх»; nothing is written.
+// clipboard to be pasted into a sheet that is laid out already. The games
+// are watched: a booking made, changed or cancelled is on the page as it is
+// stored, with no «Шинэчлэх» («Шинэчлэх» reads the members' names again
+// too). Nothing is written.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { readBookings } from '../data/bookings';
+import { watchBookings } from '../data/bookings';
 import { getLang, t, type Lang } from '../i18n';
 import {
   bookingGrid, cellsText, dayAfter, gridCells, rangeFault, shownRows, MOST_DAYS, type BookingGrid, type GridRow, type Sort,
@@ -35,22 +37,21 @@ export function BookingsPage() {
   const [sort, setSort] = useState<Sort>('name');
   const [picked, setPicked] = useState('');
   const [said, setSaid] = useState('');
-  // The answer that counts is the last one asked for.
-  const asked = useRef(0);
-
-  const load = () => {
-    const mine = ++asked.current;
+  // The members' list is worked out once a watch: the games come again at every change.
+  const [watch, setWatch] = useState(0);
+  useEffect(() => {
     setState('reading');
-    readBookings().then(
+    let members: MemberRow[] | null = null;
+    return watchBookings(
       (raw) => {
-        if (mine !== asked.current) return;
-        setRead({ games: raw.games, members: memberRows(raw.users), at: Date.now() });
+        members ??= memberRows(raw.users);
+        setRead({ games: raw.games, members, at: Date.now() });
         setState('ready');
       },
-      () => { if (mine === asked.current) setState('failed'); },
+      () => setState('failed'),
     );
-  };
-  useEffect(() => { load(); return () => { asked.current += 1; }; }, []);
+  }, [watch]);
+  const load = () => setWatch(n => n + 1);
 
   const fault = rangeFault(from, to);
   const grid = useMemo(() => (read && !fault ? bookingGrid(read.games, read.members, { from, to, course }) : null), [read, fault, from, to, course]);
@@ -80,7 +81,7 @@ export function BookingsPage() {
     <>
       <div className="head tools">
         <h1 className="title">{t('navBookings')}</h1>
-        {read ? <span className="count">{t('readAt', { t: clockUB(read.at) })}</span> : null}
+        {read ? <span className="count">{state === 'ready' ? t('bkLive', { t: clockUB(read.at) }) : t('readAt', { t: clockUB(read.at) })}</span> : null}
         <span className="spacer" />
         <button type="button" className="secondary" disabled={state === 'reading'} onClick={load}>{t('refresh')}</button>
       </div>

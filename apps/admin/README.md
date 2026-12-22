@@ -596,9 +596,10 @@ tinted apart from weekdays.
   clipboard as tab-separated text, to paste into a sheet laid out already.
   Both take `gridCells`: the table as plain cells, apart from any format,
   which a sheet kept elsewhere can take too.
-- Read only: games/ and users/, whole, once when the page opens and again
-  at «Шинэчлэх». Never read the real ones from a dev container: swap
-  `src/data/bookings.ts` for a stand-in.
+- Read only. games/ is watched whole (`watchBookings`): a booking made,
+  changed or cancelled is in the table as it is stored. users/ is read once
+  a watch, for the names; «Шинэчлэх» starts the watch again. Never read the
+  real ones from a dev container: swap `src/data/bookings.ts` for a stand-in.
 
 ## Where it is served
 

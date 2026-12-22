@@ -1,5 +1,13 @@
 # CHANGELOG_AI.md
 
+## 2026-12-22 (console: «Захиалгын тайлан» follows bookings live)
+
+- The owner's word of 2026-12-22 ("auto sync hiideg bolgoyoo"): the bookings
+  report watches games/ (src/data/bookings.ts: watchBookings, onValue) where
+  it read it once; the table changes as a booking is made, changed or
+  cancelled. users/ is read once a watch; «Шинэчлэх» starts it again. i18n
+  bkLive. Read only still.
+
 ## 2026-12-22 (console: «Захиалгын тайлан», bookings by person and day)
 
 - The owner's word of 2026-12-22 (a sheet: a row per person, a column per
