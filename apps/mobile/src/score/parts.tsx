@@ -12,7 +12,7 @@ import { t, type Key } from '../i18n';
 import { unbroken } from '../play/results-model';
 import type { Mark } from '../play/scorecard-model';
 import { color, font, radius } from '../theme/tokens';
-import { AddIcon, CheckIcon, ChevronRightIcon, MinusIcon } from '../ui/icons';
+import { AddIcon, CheckIcon, ChevronRightIcon, LockIcon, MinusIcon } from '../ui/icons';
 import type { Board, EntryRow, HoleCell, Running, SaveState } from './score-model';
 
 // The stepper as the design draws it. The canvas also carries a proposal to
@@ -51,11 +51,14 @@ export function PlayerRow({ row, fit = DESIGN, onStep, onHcp, onRelease }: {
       <View style={s.under}>
         <View style={s.chip}><Text style={s.chipText} numberOfLines={1}>{row.hcpLabel}</Text></View>
         {row.totals ? <Text style={s.totals} numberOfLines={1}>{row.totals}</Text> : null}
-        {row.own ? <Text style={s.own} numberOfLines={1}>{t('ownTag')}</Text> : null}
+        {/* Said in words on the member's own row only; another's locked row shows it by its locked stepper (the owner's word of 2026-12-22). */}
+        {row.own && row.editable ? <Text style={s.own} numberOfLines={1}>{t('ownTag')}</Text> : null}
       </View>
     </>
   );
   const said = [row.name, row.hcpLabel, row.totals, row.own ? t('ownTag') : null].filter(Boolean).join(', ');
+  // Another player's row they keep themselves: the stepper is drawn, locked, in its place.
+  const locked = row.own && !row.editable;
   return (
     <View style={[s.row, tight && s.rowTight, compact && s.rowCompact]}>
       {row.editable ? (
@@ -83,6 +86,8 @@ export function PlayerRow({ row, fit = DESIGN, onStep, onHcp, onRelease }: {
         >
           <MinusIcon color={color.ink} />
         </Pressable>
+      ) : locked ? (
+        <View style={[s.step, compact && s.stepCompact, s.minus, s.off]} aria-hidden><MinusIcon color={color.muted} /></View>
       ) : null}
       <View style={[s.value, compact && s.valueCompact]} accessible accessibilityLabel={`${row.name}: ${row.strokes ?? '—'}`} accessibilityLiveRegion="polite">
         <StrokeMark strokes={row.strokes} mark={row.mark} />
@@ -94,6 +99,16 @@ export function PlayerRow({ row, fit = DESIGN, onStep, onHcp, onRelease }: {
           style={({ pressed }) => [s.step, compact && s.stepCompact, s.plus, !row.canPlus && s.off, pressed && s.pressed]}
         >
           <AddIcon color={color.white} />
+        </Pressable>
+      ) : locked ? (
+        // Another player keeps their own score: the «+» stands locked. Whoever may take the lock off does it here too.
+        <Pressable
+          accessibilityRole={row.release && onRelease ? 'button' : undefined}
+          accessibilityLabel={`${row.name}: ${t('ownTag')}${row.release && onRelease ? `, ${t('ownRelease')}` : ''}`}
+          disabled={!(row.release && onRelease)} onPress={onRelease}
+          style={({ pressed }) => [s.step, compact && s.stepCompact, s.lockedStep, pressed && s.pressed]}
+        >
+          <LockIcon size={20} color={color.muted} />
         </Pressable>
       ) : null}
       <View style={[s.net, compact && s.netCompact]} accessible accessibilityLabel={row.running ? `${runningLabel(row.running.kind)} ${row.running.text}` : undefined}>
@@ -243,6 +258,7 @@ const s = StyleSheet.create({
   stepCompact: { width: 44, height: 44 },
   minus: { borderWidth: 1, borderColor: color.field, backgroundColor: color.white },
   plus: { backgroundColor: color.navy },
+  lockedStep: { backgroundColor: color.cell, borderWidth: 1, borderColor: color.line },
   value: { width: VALUE, height: VALUE, alignItems: 'center', justifyContent: 'center' },
   valueCompact: { width: 40, height: 40 },
   strokes: { fontFamily: font.display, fontSize: 34, lineHeight: 38, color: color.ink, textAlign: 'center', includeFontPadding: false, ...numbers },
