@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Game } from '../src/data/games.ts';
 import {
-  OUT_KEY, PLACE_KEY, cartTitle, checkoutPage, dishesOf, gameField, gameLine, menuPage, newForm, pickupLabel, pickupParts, pickupSheet,
+  OUT_KEY, PLACE_KEY, cartTitle, checkoutPage, dishesOf, foodAtCourse, gameField, gameLine, menuPage, newForm, pickupLabel, pickupParts, pickupSheet,
   problemText, tablesOf, type CartLine, type OrderForm, type Problem,
 } from '../src/food/food-model.ts';
 import { setLang, t } from '../src/i18n/index.ts';
@@ -242,23 +242,23 @@ test('the cart\'s title counts the pieces', () => {
 // ---- Whose game the order is for ----
 
 const G = (id: string, date: string, time: string, more: Partial<Game> = {}): Game => ({
-  id, date, time, location: 'Mt Bogd Golf Club', createdBy: 'org', groups: [[{ id: 'org', name: 'Энхбат' }, { id: 'me', name: 'Тэмүүлэн' }]], ...more,
+  id, date, time, location: 'Sky Resort Golf Club', createdBy: 'org', groups: [[{ id: 'org', name: 'Энхбат' }, { id: 'me', name: 'Тэмүүлэн' }]], ...more,
 });
 const GAMES = [
   G('g_sun', '2026-05-17', '14:00'),
-  G('g_other', '2026-05-16', '07:00', { location: 'Sky Resort', groups: [[{ id: 'org', name: 'Энхбат' }]] }),
+  G('g_other', '2026-05-16', '07:00', { location: 'Sky Resort Golf Club', groups: [[{ id: 'org', name: 'Энхбат' }]] }),
   G('g_past', '2026-05-15', '08:00'),
   G('g_sat', '2026-05-16', '09:20'),
 ];
 type FieldAsk = Partial<Parameters<typeof gameField>[0]>;
 const field = (over: FieldAsk = {}) => gameField({ games: GAMES, memberId: 'me', handedId: null, gameId: null, now: FRI, lang: 'mn', t, ...over });
-const SAT_LINE = 'Бя 5/16 · 09:20 · Mt Bogd Golf Club';
-const SUN_LINE = 'Ня 5/17 · 14:00 · Mt Bogd Golf Club';
+const SAT_LINE = 'Бя 5/16 · 09:20 · Sky Resort Golf Club';
+const SUN_LINE = 'Ня 5/17 · 14:00 · Sky Resort Golf Club';
 const NONE = 'Тоглолтгүй захиалах';
 
 test('a game in one line: the day, the tee time, the course', () => {
   assert.equal(gameLine(GAMES[3], 'mn'), SAT_LINE);
-  assert.equal(gameLine(GAMES[3], 'en'), 'Sat 5/16 · 09:20 · Mt Bogd Golf Club');
+  assert.equal(gameLine(GAMES[3], 'en'), 'Sat 5/16 · 09:20 · Sky Resort Golf Club');
   assert.equal(gameLine({ id: 'x', date: '2026-05-16' }, 'mn'), 'Бя 5/16');
 });
 
@@ -278,7 +278,7 @@ test('the member\'s games that have not teed off are offered, soonest first, and
   assert.deepEqual(chosen.choices.map(c => c.on), [false, true, false]);
   inEnglish(() => {
     assert.deepEqual(field({ lang: 'en' }).choices.map(c => c.label), [
-      'Sat 5/16 · 09:20 · Mt Bogd Golf Club', 'Sun 5/17 · 14:00 · Mt Bogd Golf Club', 'Order without a game',
+      'Sat 5/16 · 09:20 · Sky Resort Golf Club', 'Sun 5/17 · 14:00 · Sky Resort Golf Club', 'Order without a game',
     ]);
   });
 });
@@ -286,7 +286,7 @@ test('the member\'s games that have not teed off are offered, soonest first, and
 test('the game whose page the menu was opened from is offered first, whoever plays in it and whenever it tees off', () => {
   const other = field({ handedId: 'g_other', gameId: 'g_other' });
   assert.deepEqual(other.choices.map(c => [c.id, c.on]), [['g_other', true], ['g_sat', false], ['g_sun', false], [null, false]]);
-  assert.equal(other.value, 'Бя 5/16 · 07:00 · Sky Resort');
+  assert.equal(other.value, 'Бя 5/16 · 07:00 · Sky Resort Golf Club');
   // «Тоглолтгүй захиалах» chosen instead: the game is still there to go back to.
   const let_go = field({ handedId: 'g_other', gameId: null });
   assert.deepEqual(let_go.choices.map(c => [c.id, c.on]), [['g_other', false], ['g_sat', false], ['g_sun', false], [null, true]]);
@@ -520,4 +520,14 @@ test('a kept time is taken apart, and said in words', () => {
     assert.equal(pickupLabel('2026-05-15T15:10', now, 'en', t), 'Today · 15:10');
     assert.equal(pickupLabel('2026-05-20T07:30', now, 'en', t), 'Wed 5/20 · 07:30');
   });
+});
+
+test('food is for a game at the restaurant\'s course only: another course\'s game is no choice, handed or not', () => {
+  const away = G('g_away', '2026-05-16', '11:00', { location: 'Chinggis Khaan Golf Course' });
+  const f = gameField({ games: [...GAMES, away], memberId: 'me', handedId: 'g_away', gameId: 'g_away', now: FRI, lang: 'mn', t });
+  assert.ok(!f.choices.some(c => c.id === 'g_away'));
+  assert.equal(f.chosen, null);
+  assert.equal(foodAtCourse('Sky Resort Golf Club'), true);
+  assert.equal(foodAtCourse('Chinggis Khaan Golf Course'), false);
+  assert.equal(foodAtCourse(undefined), false);
 });

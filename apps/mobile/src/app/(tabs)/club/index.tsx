@@ -7,17 +7,19 @@
 // menu (14), and — screens of this tab — the member's orders (15), coaching
 // (16), the members' list (17) and the ranking (18).
 import { useCallback, useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ORDER_WINDOW_MS, RESTAURANT, myOrder, newsRows, type NewsItem, type NewsRow } from '../../../club/club-model';
+import { ORDER_WINDOW_MS, RESTAURANT, myOrder, newsRows, type NewsItem } from '../../../club/club-model';
+import { NewsGap, NewsLine } from '../../../club/news-line';
 import { onNews } from '../../../data/club';
 import { onOrdersSince } from '../../../data/orders';
 import { useSession } from '../../../data/use-session';
-import { V1_URL, openWeb } from '../../../data/web';
+import { V1_URL } from '../../../data/web';
 import { t } from '../../../i18n';
 import { money } from '../../../i18n/money';
-import { color, font } from '../../../theme/tokens';
-import { ChartIcon, ChevronRightIcon, ClubIcon, CoachIcon, ExternalIcon, MembersIcon } from '../../../ui/icons';
+import { PageBanner } from '../../../home/home-banner';
+import { cardBox, color, font } from '../../../theme/tokens';
+import { ChartIcon, ChevronRightIcon, CoachIcon, MembersIcon } from '../../../ui/icons';
 import { Button, TabHeader, Tag, Tile } from '../../../ui/kit';
 import { NavRow } from '../../../ui/rows';
 import { UNDER_BAR } from '../../../ui/tab-bar-model';
@@ -63,7 +65,7 @@ export default function Club() {
     <View style={{ flex: 1, backgroundColor: color.ground }}>
       <TabHeader title={t('tabClub')} />
       <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR }}>
-        <View style={[s.food, order && { borderBottomColor: color.askLine }]}>
+        <View style={s.food}>
           <View style={s.foodBody}>
             <View style={s.head}>
               <Text style={s.title} accessibilityRole="header">{t('svFood')}</Text>
@@ -96,11 +98,13 @@ export default function Club() {
           <NavRow icon={<ChartIcon color={color.navy} />} title={t('clubRanking')} sub={t('clubRankingDesc')} onPress={() => router.push('/club/ranking')} />
         </Tile>
 
+        <PageBanner />
+
         <Tile title={t('newsTag')} style={s.news}>
           <View>
             {/* Until the news is read the tile holds its place with an empty row; with none, V1's own welcome line. */}
-            {rows === null ? <View style={s.newsRow} />
-              : rows.length === 0 ? <NewsLine row={{ id: 'welcome', title: t('newsWelcomeTitle'), image: null, link: null }} />
+            {rows === null ? <NewsGap />
+              : rows.length === 0 ? <NewsLine row={{ id: 'welcome', title: t('newsWelcomeTitle'), image: null, link: null, posX: 50, posY: 50 }} />
                 : rows.map(row => <NewsLine key={row.id} row={row} />)}
           </View>
         </Tile>
@@ -120,47 +124,9 @@ export default function Club() {
   );
 }
 
-/** One piece of news: its picture, its title, and — when it leads somewhere — the page it opens. */
-function NewsLine({ row }: { row: NewsRow }) {
-  const inside = (
-    <>
-      <NewsPicture uri={row.image} />
-      <Text style={s.newsTitle} numberOfLines={2}>{row.title}</Text>
-      {row.link ? <ExternalIcon color={color.muted} /> : null}
-    </>
-  );
-  const link = row.link;
-  if (!link) return <View style={s.newsRow}>{inside}</View>;
-  return (
-    <Pressable
-      accessibilityRole="link" accessibilityHint={t('opensInBrowser')}
-      onPress={() => openWeb(link)} style={({ pressed }) => [s.newsRow, pressed && { opacity: 0.6 }]}
-    >
-      {inside}
-    </Pressable>
-  );
-}
-
-/**
- * The picture beside a piece of news. It says nothing the title does not,
- * so a screen reader passes it by. With no picture, or one that does not
- * load, the box carries the club's mark.
- */
-function NewsPicture({ uri }: { uri: string | null }) {
-  // The address that failed, not a yes or no: a new picture for the same piece of news is tried again.
-  const [failed, setFailed] = useState<string | null>(null);
-  return (
-    <View style={s.picture} aria-hidden>
-      {uri && failed !== uri
-        ? <Image source={{ uri }} style={s.pictureImage} resizeMode="cover" onError={() => setFailed(uri)} />
-        : <ClubIcon size={20} color={color.dash} />}
-    </View>
-  );
-}
-
 const s = StyleSheet.create({
   title: { flexShrink: 0, fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
-  food: { backgroundColor: color.tile, borderTopWidth: 1, borderTopColor: color.line, borderBottomWidth: 1, borderBottomColor: color.line },
+  food: { ...cardBox },
   foodBody: { paddingHorizontal: 16, paddingVertical: 14, gap: 10 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   aside: { flexShrink: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.muted },
@@ -172,10 +138,6 @@ const s = StyleSheet.create({
   rowSub: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, fontVariant: ['tabular-nums'] },
   rows: { paddingVertical: 4, gap: 0 },
   news: { paddingBottom: 0, gap: 8 },
-  newsRow: { minHeight: 64, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: 1, borderTopColor: color.line },
-  newsTitle: { flex: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.ink },
-  picture: { width: 64, height: 48, borderRadius: 4, borderWidth: 1, borderColor: color.line, backgroundColor: color.cell, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  pictureImage: { width: '100%', height: '100%' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   // 56 high as drawn; on a narrow phone the second line wraps and the row of cells grows with it.
   cell: { flexBasis: '48%', flexGrow: 1, minWidth: 0, minHeight: 56, paddingHorizontal: 10, paddingVertical: 10, justifyContent: 'center', borderWidth: 1, borderColor: color.line, borderRadius: 6, backgroundColor: color.cell },

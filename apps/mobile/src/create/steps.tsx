@@ -10,19 +10,20 @@ import { isBookableCourse } from '@ubgolf/core/game-create';
 import type { PublicMember } from '../data/members';
 import { t } from '../i18n';
 import { briefDay, type Lang } from '../i18n/dates';
-import { color, font, radius, touch } from '../theme/tokens';
+import { cardBox, color, font, radius, touch } from '../theme/tokens';
 import { CalendarIcon, ChevronDownIcon, PlusIcon } from '../ui/icons';
 import { Initials, Tile } from '../ui/kit';
 import { Choice, Choices, LinkWord, Named, NoteBox, OptionRow, PickField, Trouble } from './parts';
 import {
-  COURSES, FORMAT_CHOICES, bookable, courseWords, feeLine, formatName, hasScoreMode, holesChip, holesOffered, invitedInitials,
-  review, scoreMode, sizesOffered, teeChoices, teeLabel, timeLabel, type Audience, type CourseFields, type Draft, type Holes,
+  COURSES, FORMAT_CHOICES, bookable, courseFeeLine, courseWords, feeLine, formatName, hasScoreMode, holesChip, holesOffered, invitedInitials,
+  flightsOffered, review, scoreMode, sizesOffered, teeChoices, teeLabel, timeLabel, type Audience, type CourseFields, type Draft, type Holes,
   type ReviewRow,
 } from './wizard-model';
 
 export type Picker = 'date' | 'teeTime' | 'clock' | 'format' | 'tee' | 'players';
 /** A tee time that went when the round changed: not sold for it, or its sheet could not be read. */
-export type Lost = { time: string; unread: boolean };
+/** A tee time the draft lost. `taken`: pressed on the home's row and gone before the wizard read it (step 62). */
+export type Lost = { time: string; unread: boolean; taken?: boolean };
 
 const chevron = <ChevronDownIcon color={color.muted} />;
 
@@ -45,6 +46,7 @@ export function StepWhere({ draft, lang, trouble, onCourse, onOpen, onClearSlot,
             />
           ))}
         </View>
+        {courseFeeLine(draft.location, t) ? <Text style={s.small}>{courseFeeLine(draft.location, t)}</Text> : null}
       </Tile>
 
       <Tile title={t('dateTime')} style={s.tile}>
@@ -73,13 +75,14 @@ export function StepWhere({ draft, lang, trouble, onCourse, onOpen, onClearSlot,
 
 // ---- 2 · Хэлбэр, тоглогчид ----
 
-export function StepFormat({ draft, people, lost, onHoles, onSize, onStrokeMode, onAudience, onOpen }: {
+export function StepFormat({ draft, people, lost, onHoles, onSize, onFlights, onStrokeMode, onAudience, onOpen }: {
   draft: Draft; people: Record<string, PublicMember>; lost: Lost | null;
-  onHoles: (holes: Holes) => void; onSize: (n: number) => void; onStrokeMode: (mode: 'comp' | 'normal') => void;
+  onHoles: (holes: Holes) => void; onSize: (n: number) => void; onFlights: (n: number) => void; onStrokeMode: (mode: 'comp' | 'normal') => void;
   onAudience: (audience: Audience) => void; onOpen: (picker: Picker) => void;
 }) {
   const rounds = holesOffered(draft);
   const sizes = sizesOffered(draft);
+  const flights = flightsOffered(draft);
   // Two rounds and four sizes stand side by side, as drawn; with the late back nine or a larger flight each takes its own row.
   const beside = rounds.length <= 2 && sizes.length <= 4;
   const squares = invitedInitials(draft.invitedIds, people);
@@ -98,10 +101,21 @@ export function StepFormat({ draft, people, lost, onHoles, onSize, onStrokeMode,
             </Choices>
           </Named>
         </View>
+        {/* How many flights: the organiser's on a course not booked through the app; the tee time's at the club (the owner's word of 2026-12-21). */}
+        {flights.length > 1 ? (
+          <Named label={t('flightCount')}>
+            <Choices label={t('flightCount')}>
+              {flights.map(n => <Choice key={n} label={String(n)} on={draft.flights === n} onPress={() => onFlights(n)} />)}
+            </Choices>
+            <Text style={s.flightNote}>{t('flightCountNote')}</Text>
+          </Named>
+        ) : (
+          <Text style={s.flightNote}>{t('flightCountFixed')}</Text>
+        )}
         {lost ? (
           <View accessibilityRole="alert" accessibilityLiveRegion="polite">
             <NoteBox
-              below tone="ask" text={t(lost.unread ? 'slotUnread' : 'slotGoneForHoles', { time: lost.time })}
+              below tone="ask" text={t(lost.taken ? 'homeSlotTaken' : lost.unread ? 'slotUnread' : 'slotGoneForHoles', { time: lost.time })}
               link={t('pickAgain')} onLink={() => onOpen('teeTime')}
             />
           </View>
@@ -127,6 +141,7 @@ export function StepFormat({ draft, people, lost, onHoles, onSize, onStrokeMode,
           <View accessibilityRole="radiogroup" accessibilityLabel={t('gameVisibility')} style={{ gap: 6 }}>
             <OptionRow title={t('visPublic')} sub={t('visPublicSub')} on={draft.audience === 'public'} onPress={() => onAudience('public')} />
             <OptionRow title={t('visFollowers')} sub={t('visFollowersSub')} on={draft.audience === 'followers'} onPress={() => onAudience('followers')} />
+            <OptionRow title={t('visPrivate')} sub={t('visPrivateSub')} on={draft.audience === 'private'} onPress={() => onAudience('private')} />
           </View>
         </Named>
         <Named label={t('invitePlayers')}>
@@ -259,6 +274,7 @@ const NOTES_MAX = 600;
 
 const s = StyleSheet.create({
   tile: { gap: 10 },
+  flightNote: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },
   more: { gap: 8, paddingVertical: 12 },
   half: { flex: 1, minWidth: 0 },
   small: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },
@@ -268,7 +284,7 @@ const s = StyleSheet.create({
   invitedCount: { marginLeft: 5, fontFamily: font.textSemi, fontSize: 12, color: color.muted },
   inviteBtn: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6 },
   inviteBtnText: { fontFamily: font.textSemi, fontSize: 13, color: color.ink },
-  review: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingBottom: 12 },
+  review: { ...cardBox, paddingHorizontal: 16, paddingBottom: 12 },
   group: { paddingTop: 12, gap: 2 },
   groupLine: { borderTopWidth: 1, borderTopColor: color.line, marginTop: 8 },
   groupTitle: { fontFamily: font.textBold, fontSize: 14, lineHeight: 20, color: color.ink, marginBottom: 2, paddingRight: 64 },

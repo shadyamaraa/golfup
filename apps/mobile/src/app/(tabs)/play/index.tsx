@@ -1,7 +1,9 @@
 // 03 · Тоглох — the games list, and the tab's two halves: Тоглолт, drawn
 // here, and Тэмцээн (03b), which is src/play/tournament-list.tsx. Blocks of
 // the games half, in order (screen decisions): the six filters in one
-// scrolling row; the games still to play, a tile per day; the last 7 days,
+// scrolling row; the games still to play, a tile per day, each game a card
+// (a day with more than one scrolls its cards sideways, the owner's word of
+// 2026-12-20: src/play/day-games.tsx); the last 7 days,
 // where a played game shows the member's own score; the archive, folded.
 // Which games a member sees, the filters and the order are V1's own rules,
 // shared through @ubgolf/core/game-list — see src/play/list-model.ts.
@@ -14,22 +16,18 @@ import { onFollows } from '../../../data/members';
 import { useSession } from '../../../data/use-session';
 import { getLang, t } from '../../../i18n';
 import { dayHeading, shortDay } from '../../../i18n/dates';
-import { FILTERS, feed, type Filter, type GameRow, type PastRow, type Tag as RowTag } from '../../../play/list-model';
+import { FILTERS, feed, type Filter, type PastRow } from '../../../play/list-model';
+import { DayGames } from '../../../play/day-games';
 import { TournamentList } from '../../../play/tournament-list';
-import { color, font } from '../../../theme/tokens';
-import { ArchiveIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, LockIcon } from '../../../ui/icons';
+import { PageBanner } from '../../../home/home-banner';
+import { cardBox, color, font } from '../../../theme/tokens';
+import { ArchiveIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon } from '../../../ui/icons';
 import { Button, Chip, T, TabHeader, Tag, Tile } from '../../../ui/kit';
 import { UNDER_BAR } from '../../../ui/tab-bar-model';
+import { Arrive, Skeleton } from '../../../ui/skeleton';
 
 // The archive grows for ever: it is drawn a page at a time.
 const ARCHIVE_PAGE = 30;
-
-const TAG: Record<RowTag, { key: 'tagLive' | 'invite' | 'full' | 'open'; tone: 'live' | 'navy' | 'plain' | 'outline' }> = {
-  live: { key: 'tagLive', tone: 'live' },
-  invite: { key: 'invite', tone: 'navy' },
-  full: { key: 'full', tone: 'plain' },
-  open: { key: 'open', tone: 'outline' },
-};
 
 const HALVES = [{ id: 'games', label: 'playGames' }, { id: 'tournaments', label: 'playTournaments' }] as const;
 type Half = (typeof HALVES)[number]['id'];
@@ -107,18 +105,20 @@ export default function Play() {
 
         <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR }}>
           {games === null ? (
-            <Tile><T kind="muted">{t('loading')}</T></Tile>
+            <Skeleton rows={4} />
           ) : list.days.length === 0 ? (
             <Tile><T kind="muted">{t(filter === 'all' ? 'noGames' : 'noGamesInFilter')}</T></Tile>
           ) : list.days.map(day => (
-            <View key={day.date} style={s.shelf}>
+            <Arrive key={day.date} style={s.dayShelf}>
               <View style={s.dayHead}>
                 <Text style={s.dayTitle} accessibilityRole="header">{dayHeading(day.date, new Date(now), words, lang)}</Text>
                 {day.rows.length > 1 && <Text style={s.dayCount}>{t('gamesCount', { n: day.rows.length })}</Text>}
               </View>
-              {day.rows.map(row => <ActiveRow key={row.id} row={row} onPress={() => openGame(row.id)} />)}
-            </View>
+              <DayGames rows={day.rows} onOpen={openGame} />
+            </Arrive>
           ))}
+
+          {games !== null && <PageBanner />}
 
           {games !== null && (
             <View style={[s.shelf, { paddingTop: 0 }]}>
@@ -151,26 +151,6 @@ export default function Play() {
         </ScrollView>
       </View>
     </View>
-  );
-}
-
-function ActiveRow({ row, onPress }: { row: GameRow; onPress: () => void }) {
-  const tag = TAG[row.tag];
-  return (
-    <Pressable accessibilityRole="link" onPress={onPress} style={({ pressed }) => [s.row, pressed && { opacity: 0.7 }]}>
-      <Text style={s.time}>{row.time}</Text>
-      <View style={s.mid}>
-        <Text style={s.place} numberOfLines={1}>{row.location}</Text>
-        <View style={s.subRow}>
-          {row.locked && <View accessibilityLabel={t('gamePrivate')}><LockIcon color={color.muted} /></View>}
-          <Text style={s.sub} numberOfLines={1}>{row.sub}</Text>
-        </View>
-      </View>
-      <View style={s.right}>
-        <Tag label={t(tag.key)} tone={tag.tone} />
-        <Text style={s.count}>{row.count}</Text>
-      </View>
-    </Pressable>
   );
 }
 
@@ -224,7 +204,9 @@ const s = StyleSheet.create({
   sectionLine: { position: 'absolute', left: 16, right: 16, bottom: 0, height: 3, backgroundColor: color.accent },
   filters: { backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
   filterRow: { paddingHorizontal: 16, paddingTop: 5, paddingBottom: 6, gap: 6 },
-  shelf: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingTop: 14 },
+  shelf: { ...cardBox, paddingHorizontal: 16, paddingTop: 14 },
+  // A day's games stand on the ground, each card lifted on its own: no box round them.
+  dayShelf: { paddingHorizontal: 16, paddingTop: 6 },
   dayHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 },
   dayTitle: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   dayCount: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 22, color: color.muted, fontVariant: ['tabular-nums'] },

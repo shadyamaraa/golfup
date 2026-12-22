@@ -5,7 +5,9 @@ import * as mtbogd from './booking.js';
 import { mnLocal, leftText, verifyErrorKey, passwordErrorKey } from './phone-auth.js';
 import { GHIN_STAGE, ghinVisibleTo, ghinDigits, ghinFor, ghinHiText, ghinStale, ghinHistoryDue, ghinErrorKey, ghinRoster, ghinLinkWhyKey } from './ghin.js';
 import { ARCHIVE_AFTER_MS, gameStartMs, isGameFinished, isGamePast, isGameLive, ensureArray, ensureGroups, countAllPlayers, isPlayerInGame, isMyGame as isMyGameOf } from '../packages/core/src/game-time.js';
-import { seatPlayer, unseatPlayer } from '../packages/core/src/game-roster.js';
+import { flightCountOf, flightSize, rosterOf, seatPlayer, unseatPlayer } from '../packages/core/src/game-roster.js';
+import { canManageRoster, flightsVerdict, moveVerdict } from '../packages/core/src/game-manage.js';
+import { flightCountChoices, flightsAsked } from '../packages/core/src/game-create.js';
 import { BUILTIN_COMMUNITIES, communityOptions, userCommunityIds, gameCommunityIds, canSeeGame, gameBuckets, isFollowersOnly, AUDIENCE_FOLLOWERS } from '../packages/core/src/game-list.js';
 import { activeNoticeCount, noticeExpired, noticeGroups, noticeHasOwnWords, noticePage } from '../packages/core/src/notices.js';
 import { ghinScoresHTML, wireGhinScores, ghinHomeStripHTML, ghinHomeBoardHTML } from './ghin-scores.js';
@@ -41,7 +43,13 @@ import { renderTnResultsPage, shareTnResults, sharePlayerResult } from './tourna
 import { renderPublicHome, renderClubStatsPage, holesSectionHTML } from './public-home.js';
 import { shareGame } from './game-share.js';
 import { gameHoleCount } from './handicap.js';
-import { courseTees, coursePar, courseList } from './courses.js';
+import { courseTees, coursePar, courseList, courseFeeText } from './courses.js';
+
+// A course's green fee as a line of plain information (Forest City, Horizon
+// Hills): never charged or booked here. '' for a course with none.
+function courseFeeLine(location) {
+  return courseFeeText(location, { label: t('feeInfo'), weekday: t('feeWeekday'), weekend: t('feeWeekend') }) || '';
+}
 import { courseMapSwitchRecord, courseMapAdminHTML } from './course-map.js';
 import { renderSpFlights } from './strokeplay-flights.js';
 import { renderMatchCenter, stripSummary, historyHTML } from './matchplay-view.js';
@@ -3144,7 +3152,7 @@ function renderHomeUpcoming(games) {
     return;
   }
   host.innerHTML = up.map(g => {
-    const slots = g.groupSize * ensureGroups(g.groups).length;
+    const slots = g.groupSize * Math.max(ensureGroups(g.groups).length, flightCountOf(g));
     return `
       <a href="#/game/${g.id}" class="list-row">
         <div class="tile-icon">${icon('play', { size: 20 })}</div>
@@ -3287,7 +3295,13 @@ function coachNotify(memberId, title, body, link = '#/coaching') {
 // game so the bell badge matches the grouped list. The count is the mobile
 // app's too (its Account tab), so the rule lives in packages/core (notices.js).
 function activeNotifCount(notifs) {
-  return activeNoticeCount(notifs);
+  return activeNoticeCount((notifs || []).filter(n => !notifRead(n)));
+}
+
+// A notice the member has read (here or in the mobile app): it stays in the
+// list, dimmed, but no longer counts on the bell.
+function notifRead(n) {
+  return !!n && typeof n.readAt === 'number' && n.readAt > 0;
 }
 
 // Unread badge on the header bell (shown on every page).
@@ -3318,17 +3332,25 @@ function renderNotifications(notifs) {
   // Dismiss clears the whole group — kills follower+circle duplicates and the
   // joined/left/updated flood. The mobile app's notices screen folds its rows by
   // the same order, so the rule lives in packages/core (notices.js).
+  const readIds = new Set(active.filter(notifRead).map(n => n.id));
+  const unreadIds = active.filter(n => !readIds.has(n.id)).map(n => n.id);
   active = noticeGroups(active);
+  const rowRead = (n) => n.groupIds.every(id => readIds.has(id));
+  const unreadRows = active.filter(n => !rowRead(n)).length;
 
   // Collapsed by default — the bell badge shows the count; tap to expand.
   const isOpen = container.dataset.open === 'true';
   container.innerHTML = `
     <div class="section">
       <button id="notif-toggle-btn" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:none;border:none;cursor:pointer;padding:0;margin-bottom:${isOpen ? '10px' : '0'};">
-        <h2 class="section-title" style="margin:0;display:flex;align-items:center;gap:8px;">${icon('alerts', { size: 18 })} ${t('pendingNotifications')} <span class="notif-badge">${active.length}</span></h2>
+        <h2 class="section-title" style="margin:0;display:flex;align-items:center;gap:8px;">${icon('alerts', { size: 18 })} ${t('pendingNotifications')}${unreadRows > 0 ? ` <span class="notif-badge">${unreadRows}</span>` : ''}</h2>
         <span style="color:var(--text-secondary);font-size:0.9rem;">${isOpen ? '▲' : '▼'}</span>
       </button>
       <div id="notif-list-wrap" style="display:${isOpen ? 'block' : 'none'};">
+        <div class="notif-bulk" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px;">
+          <button class="btn btn-ghost btn-sm" id="notif-read-all-btn"${unreadIds.length ? '' : ' disabled'}>${t('markAllRead')}</button>
+          <button class="btn btn-ghost btn-sm" id="notif-delete-all-btn" style="color:var(--danger, #d33);">${t('deleteAllNotifs')}</button>
+        </div>
         <div class="notif-list">
           ${active.map(n => {
             // Tournament notifications — an M Cup result, a stroke play tee
@@ -3344,7 +3366,7 @@ function renderNotifications(notifs) {
               const page = noticePage(n);
               const open = !!n.tnId || !!page;
               return `
-              <div class="notif-item glass-card${open ? ' notif-open' : ''}"${open
+              <div class="notif-item glass-card${open ? ' notif-open' : ''}${rowRead(n) ? ' notif-read' : ''}"${open
                 ? ` data-tn="${esc(n.tnId || '')}" data-page="${esc(page)}" data-ids="${n.groupIds.join(',')}" role="button" tabindex="0" style="cursor:pointer;"`
                 : ''}>
                 <div class="notif-content">
@@ -3376,7 +3398,7 @@ function renderNotifications(notifs) {
               : `${isInviteOrNew ? n.from + ' · ' : ''}${formatDate(n.gameDate)} ${n.gameTime} · ${n.gameLocation}`;
             const isDeleted = n.type === 'game_deleted';
             return `
-            <div class="notif-item glass-card">
+            <div class="notif-item glass-card${rowRead(n) ? ' notif-read' : ''}">
               <div class="notif-content">
                 <span class="notif-icon">${icon(icName, { size: 18 })}</span>
                 <div>
@@ -3403,6 +3425,19 @@ function renderNotifications(notifs) {
     wrap.style.display = open ? 'block' : 'none';
     chevron.textContent = open ? '▲' : '▼';
     container.dataset.open = open ? 'true' : 'false';
+  });
+  container.querySelector('#notif-read-all-btn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try { await store.markNotificationsRead(currentUser.id, unreadIds); }
+    catch (err) { console.error(err); showToast(t('notifBulkFailed'), 'error'); btn.disabled = false; }
+  });
+  container.querySelector('#notif-delete-all-btn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    if (!confirm(t('confirmDeleteAllNotifs'))) return;
+    btn.disabled = true;
+    try { await store.deleteAllNotifications(currentUser.id); }
+    catch (err) { console.error(err); showToast(t('notifBulkFailed'), 'error'); btn.disabled = false; }
   });
   container.querySelectorAll('.join-notif-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
@@ -3643,7 +3678,7 @@ function renderNextGameFeature(games) {
   const live = isGameLive(g, now);
   const groups = ensureGroups(g.groups);
   const totalPlayers = countAllPlayers(g);
-  const totalSlots = g.groupSize * groups.length;
+  const totalSlots = g.groupSize * Math.max(groups.length, flightCountOf(g));
   const players = groups.flatMap(grp => ensureArray(grp)).filter(p => p?.id || p?.name);
   const shown = players.slice(0, 4);
   const more = Math.max(0, totalPlayers - shown.length);
@@ -3819,9 +3854,10 @@ function renderGamesCards(games, isPast = false) {
   return games.map(g => {
     const totalPlayers = countAllPlayers(g);
     const groups = ensureGroups(g.groups);
-    const totalSlots = g.groupSize * groups.length;
-    const firstGroup = groups[0] || [];
-    const spotsLeft = Math.max(0, g.groupSize - (Array.isArray(firstGroup) ? firstGroup.length : Object.values(firstGroup).length));
+    const totalSlots = g.groupSize * Math.max(groups.length, flightCountOf(g));
+    // Free seats in every flight, the empty ones the organiser set included (flightCount).
+    const seated = groups.reduce((n, grp) => n + (Array.isArray(grp) ? grp : Object.values(grp || {})).filter(Boolean).length, 0);
+    const spotsLeft = Math.max(0, totalSlots - seated);
     const isFull = spotsLeft === 0;
     const isLive = isGameLive(g);
     const dateStr = formatDate(g.date);
@@ -3904,67 +3940,85 @@ function openTimePickerShell(title, hint) {
   return { overlay, slotsEl: modal.querySelector('#ttp-slots') };
 }
 
-// The clock as a picker, in the tee-time picker's layout: the hours of the
-// morning and the afternoon, and under the hour tapped its starts. `hourSel`
-// and `minSel` are the form's own (hidden) selects — their options are the
-// times offered, their values what the form holds and what a pick writes.
-// It opens on the time held; `onPick` runs after a pick, for the caller to
-// repaint what shows the time.
+// The clock as a picker: the time typed («0907» or «9:07»), or two columns
+// that scroll, the hours and every minute, as a phone's own time wheel.
+// `hourSel` and `minSel` are the form's own (hidden) selects — their options
+// are the times offered, their values what the form holds and what a pick
+// writes. It opens on the time held; `onPick` runs after a pick, for the
+// caller to repaint what shows the time.
 function openClockPicker({ hourSel, minSel, hint, onPick }) {
   const { overlay, slotsEl } = openTimePickerShell(t('bookSelectSlot'), hint);
   const hours = [...hourSel.options].map(o => o.value);
   const minutes = [...minSel.options].map(o => o.value);
-  const groups = { am: hours.filter(h => +h < 12), pm: hours.filter(h => +h >= 12) };
-  const keyOf = h => (+h < 12 ? 'am' : 'pm');
-  const secOpen = { am: keyOf(hourSel.value) === 'am', pm: keyOf(hourSel.value) === 'pm' };
-  let openHour = hourSel.value;
+  let hour = hourSel.value || hours[0];
+  let minute = minSel.value || minutes[0];
 
-  function pick(h, m) {
-    hourSel.value = h;
-    minSel.value = m;
+  // «907», «0907», «9:07», «9.07» → ['09', '07'] when the form offers it; else null.
+  function readTyped(text) {
+    const digits = String(text).trim().replace(/[.,\s]/g, ':');
+    const m = digits.includes(':') ? digits.match(/^(\d{1,2}):(\d{1,2})$/) : digits.match(/^(\d{1,2})(\d{2})$/);
+    if (!m) return null;
+    const h = m[1].padStart(2, '0');
+    const mm = m[2].padStart(2, '0');
+    return hours.includes(h) && minutes.includes(mm) ? [h, mm] : null;
+  }
+
+  const col = (cls, list, on) => `<div class="${cls}" style="flex:1;max-height:220px;overflow-y:auto;scroll-snap-type:y mandatory;border:1px solid var(--border-color);border-radius:10px;padding:4px;">${
+    list.map(v => `<button type="button" data-v="${v}" style="display:block;width:100%;scroll-snap-align:center;padding:9px 0;margin:2px 0;border:none;border-radius:8px;cursor:pointer;font-size:1.05rem;${v === on ? 'background:var(--color-accent);color:#fff;font-weight:700;' : 'background:none;color:var(--text-primary);'}">${v}</button>`).join('')
+  }</div>`;
+
+  slotsEl.innerHTML = `
+    <label style="display:block;font-size:0.8rem;color:var(--text-secondary);margin-bottom:6px;">${t('clockType')}</label>
+    <input type="text" id="clk-typed" inputmode="numeric" autocomplete="off" maxlength="5" value="${hour}:${minute}"
+      style="width:100%;box-sizing:border-box;padding:12px;font-size:1.3rem;text-align:center;letter-spacing:1px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-color);color:var(--text-primary);">
+    <div id="clk-bad" style="display:none;font-size:0.78rem;color:var(--danger-color);margin-top:4px;">${t('clockBad').replace('{from}', hours[0]).replace('{to}', hours[hours.length - 1])}</div>
+    <div style="font-size:0.8rem;color:var(--text-secondary);margin:14px 0 6px;">${t('clockScroll')}</div>
+    <div style="display:flex;gap:10px;align-items:stretch;">
+      ${col('clk-hours', hours, hour)}
+      <div style="align-self:center;font-size:1.4rem;font-weight:700;">:</div>
+      ${col('clk-mins', minutes, minute)}
+    </div>
+    <button type="button" class="btn btn-primary" id="clk-done" style="width:100%;margin-top:14px;"></button>`;
+
+  const typed = slotsEl.querySelector('#clk-typed');
+  const bad = slotsEl.querySelector('#clk-bad');
+  const done = slotsEl.querySelector('#clk-done');
+  const paint = (scroll) => {
+    for (const [cls, on] of [['.clk-hours', hour], ['.clk-mins', minute]]) {
+      const box = slotsEl.querySelector(cls);
+      box.querySelectorAll('button').forEach(b => {
+        const sel = b.dataset.v === on;
+        b.style.background = sel ? 'var(--color-accent)' : 'none';
+        b.style.color = sel ? '#fff' : 'var(--text-primary)';
+        b.style.fontWeight = sel ? '700' : '400';
+        if (sel && scroll) box.scrollTop = b.offsetTop - box.clientHeight / 2 + b.offsetHeight / 2;
+      });
+    }
+    done.textContent = `${t('clockDone')} · ${hour}:${minute}`;
+  };
+  slotsEl.querySelector('.clk-hours').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    hour = b.dataset.v; typed.value = `${hour}:${minute}`; bad.style.display = 'none'; paint(false);
+  });
+  slotsEl.querySelector('.clk-mins').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    minute = b.dataset.v; typed.value = `${hour}:${minute}`; bad.style.display = 'none'; paint(false);
+  });
+  typed.addEventListener('input', () => {
+    const got = readTyped(typed.value);
+    bad.style.display = got || typed.value.replace(/\D/g, '').length < 3 ? 'none' : '';
+    if (got) { [hour, minute] = got; paint(true); }
+  });
+  typed.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); done.click(); } });
+  done.onclick = () => {
+    const got = readTyped(typed.value);
+    if (!got && typed.value.trim() && typed.value.trim() !== `${hour}:${minute}`) { bad.style.display = ''; return; }
+    hourSel.value = hour;
+    minSel.value = minute;
     onPick?.();
     overlay.remove();
-  }
-
-  function sectionHtml(key, label, arr) {
-    if (arr.length === 0) return '';
-    const body = secOpen[key] ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;">${
-      arr.map(h => {
-        const isOpen = openHour === h;
-        const minRow = isOpen ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px 0;">${
-          minutes.map(m => {
-            const sel = hourSel.value === h && minSel.value === m;
-            return `<button type="button" class="ttp-tee btn btn-sm ${sel ? 'btn-primary' : 'btn-outline'}" data-h="${h}" data-m="${m}" style="font-size:0.8rem;padding:5px 12px;">${h}:${m}</button>`;
-          }).join('')
-        }</div>` : '';
-        return `<div style="${isOpen ? 'grid-column:1/-1;' : ''}">
-          <button type="button" class="ttp-time" data-h="${h}" style="width:100%;padding:9px 4px;border-radius:8px;border:1px solid var(--border-color);background:${isOpen ? 'var(--bg-card-hover)' : 'var(--bg-color)'};color:var(--text-primary);cursor:pointer;font-size:0.9rem;text-align:center;">
-            ${h}:00
-          </button>${minRow}
-        </div>`;
-      }).join('')
-    }</div>` : '';
-    return `<div style="margin-bottom:10px;">
-      <button type="button" class="ttp-sec" data-sec="${key}" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:8px;border:none;background:var(--bg-card-hover);color:var(--text-primary);cursor:pointer;font-size:1rem;font-weight:600;">
-        <span>${label} <span style="color:var(--text-secondary);font-weight:400;font-size:0.85rem;">(${arr.length})</span></span>
-        <span style="color:var(--text-secondary);">${secOpen[key] ? '▲' : '▼'}</span>
-      </button>${body}
-    </div>`;
-  }
-
-  function renderHours() {
-    slotsEl.innerHTML = sectionHtml('am', t('bookAM'), groups.am) + sectionHtml('pm', t('bookPM'), groups.pm);
-    slotsEl.querySelectorAll('.ttp-sec').forEach(b => b.onclick = () => {
-      secOpen[b.dataset.sec] = !secOpen[b.dataset.sec];
-      renderHours();
-    });
-    slotsEl.querySelectorAll('.ttp-time').forEach(b => b.onclick = () => {
-      openHour = openHour === b.dataset.h ? null : b.dataset.h;
-      renderHours();
-    });
-    slotsEl.querySelectorAll('.ttp-tee').forEach(b => b.onclick = () => pick(b.dataset.h, b.dataset.m));
-  }
-  renderHours();
+  };
+  paint(true);
 }
 
 async function renderCreateGame() {
@@ -4008,6 +4062,7 @@ async function renderCreateGame() {
                   <span class="course-check">${icon('confirm', { size: 15 })}</span>
                 </button>`).join('')}
             </div>
+            <p class="auto-group-hint" id="course-fee-info" style="margin-top:6px;display:none;"></p>
           </div>
 
           <div class="create-section">
@@ -4026,7 +4081,7 @@ async function renderCreateGame() {
                     <select id="game-hour" required class="dt-sel">
                       ${[6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map(i => `<option value="${i.toString().padStart(2, '0')}" ${i === 8 ? 'selected' : ''}>${i.toString().padStart(2, '0')}</option>`).join('')}
                     </select><span class="dt-colon">:</span><select id="game-minute" required class="dt-sel">
-                      ${[0, 10, 20, 30, 40, 50].map(m => `<option value="${m.toString().padStart(2, '0')}">${m.toString().padStart(2, '0')}</option>`).join('')}
+                      ${Array.from({ length: 60 }, (_, m) => m).map(m => `<option value="${m.toString().padStart(2, '0')}">${m.toString().padStart(2, '0')}</option>`).join('')}
                     </select>
                   </span>
                   <span class="dt-time" id="time-teetime" style="display:none;"><span id="time-teetime-val">${t('bookSelectSlot')}</span></span>
@@ -4097,6 +4152,12 @@ async function renderCreateGame() {
             <div class="chip-row" id="size-chips">
               ${[1, 2, 3, 4].map(n => `<button type="button" class="seg-chip ${n === 4 ? 'active' : ''}" data-size="${n}">${n}</button>`).join('')}
             </div>
+          </div>
+          <div class="create-section" id="flight-count-section">
+            <div class="cs-label">${t('flightCountLabel')}</div>
+            <input type="hidden" id="game-flight-count" value="1">
+            <div class="chip-row" id="flight-count-chips"></div>
+            <div class="cs-hint" style="font-size:0.78rem;color:var(--text-secondary);margin-top:6px;">${t('flightCountHint')}</div>
           </div>
           <div class="create-section">
             <div class="cs-label">${t('invitePlayers')}</div>
@@ -4344,8 +4405,17 @@ async function renderCreateGame() {
     }
   }
 
+  function updateCourseFeeInfo() {
+    const el = document.getElementById('course-fee-info');
+    if (!el) return;
+    const line = courseFeeLine(document.getElementById('game-location').value);
+    el.textContent = line;
+    el.style.display = line ? '' : 'none';
+  }
+  updateCourseFeeInfo();
   document.getElementById('game-location').addEventListener('change', () => {
     updateMtbogdSectionVisibility();
+    updateCourseFeeInfo();
   });
   // Course picker rows drive the hidden <select>.
   document.querySelectorAll('#course-picker .course-row').forEach(row => {
@@ -4456,6 +4526,30 @@ async function renderCreateGame() {
     });
   }
   applyGroupSizeMax(4, +sizeInput.value || 4);
+  // How many flights: the organiser's at any course the app cannot book; at
+  // the club's own course a tee time is one flight, so the row goes away.
+  const flightInput = document.getElementById('game-flight-count');
+  function renderFlightCountChips() {
+    const location = document.getElementById('game-location')?.value || '';
+    const choices = flightCountChoices(location);
+    const section = document.getElementById('flight-count-section');
+    const chipsEl = document.getElementById('flight-count-chips');
+    if (!section || !chipsEl) return;
+    const selected = Math.min(+flightInput.value || 1, choices[choices.length - 1]);
+    flightInput.value = selected;
+    section.style.display = choices.length > 1 ? '' : 'none';
+    chipsEl.innerHTML = choices
+      .map(n => `<button type="button" class="seg-chip ${n === selected ? 'active' : ''}" data-flights="${n}">${n}</button>`).join('');
+    chipsEl.querySelectorAll('.seg-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        chipsEl.querySelectorAll('.seg-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        flightInput.value = chip.dataset.flights;
+      });
+    });
+  }
+  renderFlightCountChips();
+  document.getElementById('game-location').addEventListener('change', renderFlightCountChips);
   // Visibility segmented chips → hidden #game-visibility value.
   const visInput = document.getElementById('game-visibility');
   document.querySelectorAll('#vis-chips .seg-chip').forEach(chip => {
@@ -4515,6 +4609,7 @@ async function renderCreateGame() {
     }
 
     const groupSize = +document.getElementById('game-group-size').value;
+    const flightCount = flightsAsked({ flightCount: document.getElementById('game-flight-count')?.value }, document.getElementById('game-location').value.trim());
     const invitedIds = [...selectedInviteIds];
     const visibility = document.getElementById('game-visibility').value;
     const isPrivate = visibility === 'private';
@@ -4605,6 +4700,7 @@ async function renderCreateGame() {
       location: document.getElementById('game-location').value.trim(),
       description: document.getElementById('game-desc').value.trim(),
       groupSize: groupSize,
+      ...(flightCount > 1 && { flightCount }),
       holes: selectedHoles,
       scoreMode: selectedScoreMode,
       format: selectedFormat,
@@ -4882,7 +4978,9 @@ function renderGameView(game) {
   // Paying one's seat by QPay: while the round is still ahead or under way.
   const canPaySeat = TEE_QPAY_ENABLED && !isReadOnly && !game.bookingCancelled;
 
-  const groups = ensureGroups(game.groups);
+  // The flights the organiser set that nobody sits in yet are drawn with their free seats (flightCount).
+  const groups = Array.from(ensureGroups(game.groups), grp => grp || []);
+  while (groups.length < flightCountOf(game)) groups.push([]);
   const waitingList = ensureArray(game.waitingList);
   const _joinedIdsView = new Set(groups.flatMap(g => ensureArray(g)).map(p => p?.id).filter(Boolean));
   const _waitingIdsView = new Set(waitingList.map(p => p?.id).filter(Boolean));
@@ -4912,6 +5010,7 @@ function renderGameView(game) {
           <span style="display:inline-flex;align-items:center;gap:5px;">${icon('time', { size: 15 })} ${game.time}</span>
           <span style="display:inline-flex;align-items:center;gap:5px;">${icon('profile', { size: 15 })} ${t('createdBy')}: ${esc(game.creatorName || '-')}</span>
         </div>
+        ${courseFeeLine(game.location) ? `<p class="auto-group-hint" style="margin:6px 0 0;">${esc(courseFeeLine(game.location))}</p>` : ''}
         <div id="game-weather"></div>
         <div class="detail-actions">
           ${!isReadOnly && !isJoined && currentUser ? `<button class="btn btn-primary" id="join-btn">${t('join')}</button>` : ''}
@@ -5000,6 +5099,17 @@ function renderGameView(game) {
 
       ${groups.map((grp, i) => renderGroupCard(grp, i, game, isPast)).join('')}
 
+      ${(() => {
+        // A flight added, or the empty last one taken away: not at the club's own course (game-manage.js).
+        const canAdd = flightsVerdict(game, currentUser, 'add').ok;
+        const canDrop = flightsVerdict(game, currentUser, 'drop').ok;
+        if (!canAdd && !canDrop) return '';
+        return `<div class="flight-tools" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;">
+          ${canAdd ? `<button class="btn btn-ghost btn-sm" id="flight-add-btn">${t('flightAdd')}</button>` : ''}
+          ${canDrop ? `<button class="btn btn-ghost btn-sm" id="flight-drop-btn">${t('flightDropLast')}</button>` : ''}
+        </div>`;
+      })()}
+
       ${waitingList.length > 0 ? `
         <div class="group-card glass-card waiting-card">
           <h3 class="group-title" style="display:flex;align-items:center;gap:6px;">${icon('time', { size: 16 })} ${t('waitingList')} (${waitingList.length})</h3>
@@ -5015,7 +5125,8 @@ function renderGameView(game) {
                 <span class="player-order">${idx + 1}</span>
                 <span class="player-avatar-sm${avatarClass}">${avatarInner(allUsersMap[p.id]?.avatar, displayUsername(allUsersMap[p.id] || p).charAt(0).toUpperCase())}</span>
                 <span class="player-name">${displayUsername(allUsersMap[p.id] || p)}${tag}</span>
-                <button class="remove-player-btn" data-id="${p.id}" style="margin-left:auto; background:none; border:none; color:var(--danger-color); cursor:pointer;">${icon('close', { size: 15 })}</button>
+                ${canManageRoster(game, currentUser) ? `<button class="move-player-btn" data-id="${p.id}" title="${t('flightMove')}" aria-label="${t('flightMove')}" style="margin-left:auto; background:none; border:1px solid var(--border-color); border-radius:6px; color:var(--text-secondary); cursor:pointer; padding:1px 7px; font-size:0.85rem;">⇅</button>` : ''}
+                <button class="remove-player-btn" data-id="${p.id}" style="${canManageRoster(game, currentUser) ? '' : 'margin-left:auto; '}background:none; border:none; color:var(--danger-color); cursor:pointer;">${icon('close', { size: 15 })}</button>
               </div>`;
   }).join('')}
           </div>
@@ -5090,6 +5201,11 @@ function renderGameView(game) {
       handleAddToGroup(game, parseInt(e.currentTarget.dataset.group));
     });
   });
+  document.querySelectorAll('.move-player-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => openMovePlayerModal(game, e.currentTarget.dataset.id));
+  });
+  document.getElementById('flight-add-btn')?.addEventListener('click', () => handleFlights(game, 'add'));
+  document.getElementById('flight-drop-btn')?.addEventListener('click', () => handleFlights(game, 'drop'));
   document.querySelectorAll('.copy-bank-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       const uid = e.currentTarget.dataset.id;
@@ -5132,6 +5248,8 @@ function renderGroupCard(players, groupIndex, game, isPast) {
   // (within the 4h live window); players themselves only before start.
   const canManage = game.createdBy === currentUser?.id || currentUser?.role === 'admin';
   const managerCanRemove = canManage && (!isPast || isGameLive(game));
+  // The organiser moves a player into another flight, or swaps two (game-manage.js).
+  const canMove = canManageRoster(game, currentUser) && rosterOf(game).groups.length > 1;
   const slots = [];
   for (let i = 0; i < groupSize; i++) {
     if (players[i]) {
@@ -5150,6 +5268,7 @@ function renderGroupCard(players, groupIndex, game, isPast) {
             <span class="joined-time">${timeAgo(players[i].joinedAt)}</span>
             ${followBtn(players[i].id)}
             ${(allUsersMap[players[i].id]?.bankAccount || allUsersMap[players[i].id]?.bankName) ? `<button class="copy-bank-btn" data-id="${players[i].id}" title="Данс харах" style="background:none; border:none; cursor:pointer; font-size:1.1rem;">${icon('card', { size: 17 })}</button>` : ''}
+            ${canMove ? `<button class="move-player-btn" data-id="${players[i].id}" title="${t('flightMove')}" aria-label="${t('flightMove')}" style="background:none; border:1px solid var(--border-color); border-radius:6px; color:var(--text-secondary); cursor:pointer; padding:1px 7px; font-size:0.85rem;">⇅</button>` : ''}
             ${(managerCanRemove || (!isPast && players[i].id === currentUser?.id)) ? `<button class="remove-player-btn" data-id="${players[i].id}" style="background:none; border:none; color:var(--danger-color); cursor:pointer;">${icon('close', { size: 15 })}</button>` : ''}
           </div>
         </div>`);
@@ -5170,7 +5289,7 @@ function renderGroupCard(players, groupIndex, game, isPast) {
   return `
     <div class="group-card glass-card ${isFull ? 'group-full' : ''}">
       <div class="group-header">
-        <h3 class="group-title" style="display:flex;align-items:center;gap:6px;">${icon('play', { size: 16 })} ${t('group')} ${groupIndex + 1}</h3>
+        <h3 class="group-title" style="display:flex;align-items:center;gap:6px;">${icon('play', { size: 16 })} ${t('flightN').replace('{n}', groupIndex + 1)}</h3>
         <div style="display:flex;align-items:center;gap:8px;">
           ${canDirectAdd ? `<button class="add-to-group-btn" data-group="${groupIndex}" style="background:none;border:1px solid var(--accent-color);color:var(--accent-color);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:0.82rem;">+ Нэмэх</button>` : ''}
           <span class="group-count ${isFull ? 'count-full' : ''}">${filledCount}/${groupSize}</span>
@@ -7075,9 +7194,11 @@ async function renderEditGame(gameId) {
   // start) — so opening the form never moves a time nobody touched.
   const withOwn = (list, v) => (list.includes(v) ? list : [...list, v].sort());
   const editHours = withOwn([6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map(i => String(i).padStart(2, '0')), hour);
-  const editMinutes = withOwn([0, 10, 20, 30, 40, 50].map(i => String(i).padStart(2, '0')), min);
+  const editMinutes = withOwn(Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')), min);
   const isPast = !isNaN(gDate) && gDate < Date.now();
-  const groups = ensureGroups(game.groups);
+  // The flights the organiser set that nobody sits in yet are drawn with their free seats (flightCount).
+  const groups = Array.from(ensureGroups(game.groups), grp => grp || []);
+  while (groups.length < flightCountOf(game)) groups.push([]);
   const waitingList = ensureArray(game.waitingList);
   const myCommunities = userCommunityIds(currentUser);
   const savedTargetCommunities = Array.isArray(game.targetCommunities) ? game.targetCommunities : [];
@@ -7713,7 +7834,10 @@ function openInviteSelectModal(followedUsers, otherUsers, currentSelected, onCon
   });
 }
 
-function openPlayerSearchModal(title, availableUsers, onConfirm) {
+// `most` above one: up to that many are picked, shown as chips under the
+// field, and onConfirm is handed the list; otherwise one member, as before.
+function openPlayerSearchModal(title, availableUsers, onConfirm, most = 1) {
+  const many = most > 1;
   const overlay = document.createElement('div');
   overlay.className = 'popup-overlay';
   overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
@@ -7727,6 +7851,8 @@ function openPlayerSearchModal(title, availableUsers, onConfirm) {
         style="width:100%;padding:12px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-color);color:var(--text-primary);font-size:1rem;box-sizing:border-box;">
       <div id="ps-results" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-card);z-index:10;max-height:200px;overflow-y:auto;"></div>
     </div>
+    ${many ? `<div style="font-size:0.8rem;color:var(--text-secondary);margin-top:8px;">${t('addPickMany').replace('{n}', most)}</div>
+    <div id="ps-picked" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>` : ''}
     <div style="display:flex;gap:10px;margin-top:16px;">
       <button class="btn btn-ghost" id="ps-cancel" style="flex:1;">Болих</button>
       <button class="btn btn-primary" id="ps-confirm" style="flex:1;">Нэмэх</button>
@@ -7736,13 +7862,26 @@ function openPlayerSearchModal(title, availableUsers, onConfirm) {
   document.body.appendChild(overlay);
 
   let selectedUser = null;
+  const picked = [];
+  const pickedEl = modal.querySelector('#ps-picked');
+  const confirmBtn = modal.querySelector('#ps-confirm');
+  function renderPicked() {
+    if (!pickedEl) return;
+    pickedEl.innerHTML = picked.map(u => `<button type="button" class="ps-chip" data-id="${esc(u.id)}" style="font-size:0.85rem;padding:4px 10px;border-radius:14px;border:1px solid var(--color-accent);background:none;color:var(--text-primary);cursor:pointer;">${esc(displayUsername(u))} ×</button>`).join('');
+    pickedEl.querySelectorAll('.ps-chip').forEach(chip => chip.addEventListener('click', () => {
+      const at = picked.findIndex(u => u.id === chip.dataset.id);
+      if (at >= 0) picked.splice(at, 1);
+      renderPicked();
+    }));
+    confirmBtn.textContent = picked.length > 1 ? t('addN').replace('{n}', picked.length) : 'Нэмэх';
+  }
   const inp = modal.querySelector('#ps-input');
   const results = modal.querySelector('#ps-results');
 
   inp.addEventListener('input', () => {
     const q = inp.value.trim().toLowerCase();
     if (!q) { results.style.display = 'none'; return; }
-    const matches = availableUsers.filter(u => `${displayUsername(u)} ${displayFullName(u)}`.toLowerCase().includes(q));
+    const matches = availableUsers.filter(u => !picked.some(x => x.id === u.id) && `${displayUsername(u)} ${displayFullName(u)}`.toLowerCase().includes(q));
     if (!matches.length) { results.style.display = 'none'; return; }
     results.innerHTML = matches.map(u =>
       `<div class="ps-item" data-id="${u.id}" style="padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border-color);font-size:0.95rem;">${displayUsername(u)}<span style="font-size:0.8rem;color:var(--text-secondary);margin-left:6px;">${displayFullName(u) !== displayUsername(u) ? displayFullName(u) : ''}</span></div>`
@@ -7753,15 +7892,26 @@ function openPlayerSearchModal(title, availableUsers, onConfirm) {
       item.addEventListener('mouseleave', () => item.style.background = '');
       item.addEventListener('click', () => {
         selectedUser = availableUsers.find(u => u.id === item.dataset.id);
-        inp.value = displayUsername(selectedUser);
         results.style.display = 'none';
+        if (!many) { inp.value = displayUsername(selectedUser); return; }
+        if (picked.length >= most) { showToast(t('addPickMany').replace('{n}', most), 'warning'); return; }
+        picked.push(selectedUser);
+        inp.value = '';
+        renderPicked();
+        inp.focus();
       });
     });
   });
 
   inp.focus();
   modal.querySelector('#ps-cancel').onclick = () => overlay.remove();
-  modal.querySelector('#ps-confirm').onclick = () => {
+  confirmBtn.onclick = () => {
+    if (many) {
+      if (!picked.length) { showToast('Тоглогч сонгоно уу', 'warning'); return; }
+      overlay.remove();
+      onConfirm([...picked]);
+      return;
+    }
     if (!selectedUser) { showToast('Тоглогч сонгоно уу', 'warning'); return; }
     overlay.remove();
     onConfirm(selectedUser);
@@ -7769,12 +7919,16 @@ function openPlayerSearchModal(title, availableUsers, onConfirm) {
 }
 
 async function handleAddToGroup(game, groupIndex, onSaved = null) {
-  const groups = ensureGroups(game.groups);
+  // The flights the organiser set that nobody sits in yet are there to add to (flightCount).
+  const groups = Array.from(ensureGroups(game.groups), grp => ensureArray(grp).filter(Boolean));
+  while (groups.length < flightCountOf(game)) groups.push([]);
   const group = groups[groupIndex];
   if (!group || group.length >= game.groupSize) {
-    showToast('Групп дүүрсэн байна', 'error');
+    showToast(t('flightWhy_full'), 'error');
     return;
   }
+  const free = game.groupSize - group.length;
+  const title = t('addToFlight').replace('{n}', groupIndex + 1);
 
   const overlay = document.createElement('div');
   overlay.className = 'popup-overlay';
@@ -7782,7 +7936,7 @@ async function handleAddToGroup(game, groupIndex, onSaved = null) {
   const modal = document.createElement('div');
   modal.className = 'glass-card fade-in';
   modal.style.cssText = 'width:100%;max-width:400px;padding:20px;text-align:center;';
-  modal.innerHTML = `<h3>Групп ${groupIndex + 1}-д нэмэх</h3><div class="loading-spinner" style="margin:20px auto;"></div>`;
+  modal.innerHTML = `<h3>${title}</h3><div class="loading-spinner" style="margin:20px auto;"></div>`;
   overlay.appendChild(modal);
   document.body.appendChild(overlay);
 
@@ -7790,22 +7944,113 @@ async function handleAddToGroup(game, groupIndex, onSaved = null) {
   const availableUsers = users.filter(u => u.status !== 'hold' && u.id !== 'admin_uid' && !isPlayerInGame(game, u.id));
 
   if (availableUsers.length === 0) {
-    modal.innerHTML = `<h3>Групп ${groupIndex + 1}-д нэмэх</h3><p style="margin:20px 0;color:var(--text-secondary);">Нэмэх боломжтой хэрэглэгч байхгүй.</p><button class="btn btn-ghost" id="close-atg-btn">Хаах</button>`;
+    modal.innerHTML = `<h3>${title}</h3><p style="margin:20px 0;color:var(--text-secondary);">Нэмэх боломжтой хэрэглэгч байхгүй.</p><button class="btn btn-ghost" id="close-atg-btn">Хаах</button>`;
     document.getElementById('close-atg-btn').onclick = () => overlay.remove();
     return;
   }
   overlay.remove();
 
-  openPlayerSearchModal(`Групп ${groupIndex + 1}-д нэмэх`, availableUsers, async (selectedUser) => {
-    const player = { id: selectedUser.id, name: displayFullName(selectedUser), joinedAt: Date.now() };
-    game.groups[groupIndex].push(player);
+  // Several at once when the flight has the seats: each is seated, then one save and one booking sync.
+  openPlayerSearchModal(title, availableUsers, async (chosen) => {
+    const people = (Array.isArray(chosen) ? chosen : [chosen]).slice(0, free);
+    const now = Date.now();
+    people.forEach((u, i) => groups[groupIndex].push({ id: u.id, name: displayFullName(u), joinedAt: now + i }));
+    game.groups = groups;
     await store.saveGame(game);
-    removeFromConflictingWaitlists(selectedUser.id, game);
+    // One after another: each reads the other games afresh, so one cleanup never restores what the last took out.
+    for (const u of people) await removeFromConflictingWaitlists(u.id, game);
     await syncBookingPlayers(game);
     if (onSaved) onSaved();
     else renderGameView(game);
-    showToast(`✅ ${displayFullName(selectedUser)} Групп ${groupIndex + 1}-д нэмэгдлээ`, 'success');
-  });
+    showToast(people.length > 1
+      ? `✅ ${t('addedN').replace('{n}', people.length)} · ${t('flightN').replace('{n}', groupIndex + 1)}`
+      : `✅ ${displayFullName(people[0])} · ${t('flightN').replace('{n}', groupIndex + 1)}`, 'success');
+  }, free);
+}
+
+// ---- Flights on the game page: move or swap a player, add or drop a flight ----
+// The verdicts are packages/core/src/game-manage.js (the V2 app's rules):
+// a player moves into a flight with a free seat, or off the waiting list;
+// a full flight offers to swap with one of its players; flights are added
+// and the empty last one dropped, never at the club's own course.
+function flightRefusal(why) {
+  const key = 'flightWhy_' + why;
+  return t(key) !== key ? t(key) : t('flightRefused');
+}
+
+function openMovePlayerModal(game, playerId) {
+  const { groups, waitingList } = rosterOf(game);
+  const size = flightSize(game);
+  const fromAt = groups.findIndex(grp => grp.some(p => p.id === playerId));
+  const player = fromAt >= 0 ? groups[fromAt].find(p => p.id === playerId) : waitingList.find(p => p.id === playerId);
+  if (!player) return;
+  const nameOf = (p) => displayUsername(allUsersMap[p.id] || p);
+  const choices = groups.map((grp, i) => {
+    if (i === fromAt) return '';
+    const open = grp.length < size;
+    // A full flight is offered as a swap, and only to a player who has a seat to give.
+    if (!open && fromAt < 0) return '';
+    const head = `<div style="display:flex;justify-content:space-between;font-weight:600;margin:12px 0 6px;">${t('flightN').replace('{n}', i + 1)}<span style="color:var(--text-secondary);font-weight:400;">${grp.length}/${size}</span></div>`;
+    const body = open
+      ? `<button class="btn btn-primary btn-sm mv-pick" data-flight="${i + 1}" style="width:100%;">${t('flightMoveTo').replace('{n}', i + 1)}</button>`
+      : grp.map(p => `<button class="btn btn-ghost btn-sm mv-pick" data-flight="${i + 1}" data-swap="${esc(p.id)}" style="width:100%;margin-top:6px;">${esc(t('flightSwapWith').replace('{name}', nameOf(p)))}</button>`).join('');
+    return `<div>${head}${body}</div>`;
+  }).join('');
+
+  const overlay = document.createElement('div');
+  overlay.className = 'popup-overlay';
+  overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+  const modal = document.createElement('div');
+  modal.className = 'glass-card fade-in';
+  modal.style.cssText = 'width:100%;max-width:400px;max-height:85vh;overflow-y:auto;padding:20px;';
+  modal.innerHTML = `
+    <h3 style="margin:0 0 4px;">${esc(t('flightMoveTitle').replace('{name}', nameOf(player)))}</h3>
+    ${choices || `<p style="margin:16px 0;color:var(--text-secondary);">${t('flightNoTarget')}</p>`}
+    <button class="btn btn-ghost" id="mv-cancel" style="width:100%;margin-top:16px;">Болих</button>`;
+  overlay.appendChild(modal);
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+  modal.querySelector('#mv-cancel').onclick = () => overlay.remove();
+  modal.querySelectorAll('.mv-pick').forEach(btn => btn.addEventListener('click', async () => {
+    const flight = +btn.dataset.flight;
+    const swapId = btn.dataset.swap || null;
+    // Who sat in that flight as the page drew it, so a flight is found again after a change.
+    const beside = (groups[flight - 1] || []).map(p => p.id);
+    const verdict = moveVerdict(game, currentUser, playerId, { flight, beside, swapId });
+    overlay.remove();
+    if (!verdict.ok) { showToast('⚠️ ' + flightRefusal(verdict.why), 'error'); return; }
+    game.groups = verdict.groups;
+    game.waitingList = verdict.waitingList;
+    try {
+      await store.saveGame(game);
+    } catch (err) {
+      showToast('⚠️ ' + t('flightRefused'), 'error');
+      return;
+    }
+    // Off the waiting list is a new seat on a booked tee time; a move between flights is not.
+    if (verdict.from === 'waiting') await syncBookingPlayers(game);
+    renderGameView(game);
+    showToast(swapId ? '✅ ' + t('flightSwapped')
+      : '✅ ' + t('flightMoved').replace('{name}', nameOf(player)).replace('{n}', verdict.flight), 'success');
+  }));
+}
+
+async function handleFlights(game, what) {
+  const verdict = flightsVerdict(game, currentUser, what);
+  if (!verdict.ok) { showToast('⚠️ ' + flightRefusal(verdict.why), 'error'); return; }
+  game.groups = verdict.groups;
+  game.waitingList = verdict.waitingList;
+  game.flightCount = verdict.flightCount;
+  try {
+    await store.saveGame(game);
+  } catch (err) {
+    showToast('⚠️ ' + t('flightRefused'), 'error');
+    return;
+  }
+  // A flight added seats whoever waited longest.
+  if (verdict.promoted.length) await syncBookingPlayers(game);
+  renderGameView(game);
+  showToast('✅ ' + t(what === 'add' ? 'flightAdded' : 'flightDropped'), 'success');
 }
 
 async function handleRemovePlayer(game, playerId, onSaved = null) {

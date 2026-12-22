@@ -10,7 +10,7 @@
 // of players sent after a change replaces the one the club holds: none of
 // this is to be tried against a game someone is in.
 import { joinGame, leaveGame, resyncBooking } from '@ubgolf/core/game-join';
-import { addPlayer, inviteMembers, removePlayer } from '@ubgolf/core/game-manage';
+import { addPlayer, changeFlights, inviteMembers, movePlayer, removePlayer } from '@ubgolf/core/game-manage';
 import { sendBookingPlayers } from './booking';
 import { connectedWithin } from './connection';
 import { appendBookingLog, changeInvited, changeRoster, leaveWaitingList, loadGame, loadGamesOnce, type Game } from './games';
@@ -41,6 +41,8 @@ export type Left = Awaited<ReturnType<typeof leaveGame>> | NotNow;
 export type Added = Awaited<ReturnType<typeof addPlayer>> | NotNow;
 export type Removed = Awaited<ReturnType<typeof removePlayer>> | NotNow;
 export type Invited = Awaited<ReturnType<typeof inviteMembers>> | NotNow;
+export type Moved = Awaited<ReturnType<typeof movePlayer>> | NotNow;
+export type FlightsChanged = Awaited<ReturnType<typeof changeFlights>> | NotNow;
 /** What the club's booking was told: nothing to tell, told, or not told. */
 export type BookingSync = 'none' | 'ok' | 'failed';
 
@@ -112,6 +114,23 @@ export function addToFlight({ onSaved, ...input }: {
  */
 export function removeFromGame({ onSaved, ...input }: { me: Member; game: Game; playerId: string; onSaved?: () => void }): Promise<Removed> {
   return oneAtATime(input.game.id, written => removePlayer({ io, ...input, onSaved: () => { written(); onSaved?.(); } }));
+}
+
+/**
+ * Move a player into another flight, or off the waiting list into a flight
+ * with a free seat (@ubgolf/core/game-manage, movePlayer). `flight` and
+ * `beside` as in addToFlight. One off the waiting list is given to the
+ * tee-time booking. `onSaved` as in addToFlight.
+ */
+export function moveInGame({ onSaved, ...input }: {
+  me: Member; game: Game; playerId: string; flight: number; beside: string[]; swapId?: string | null; onSaved?: () => void;
+}): Promise<Moved> {
+  return oneAtATime(input.game.id, written => movePlayer({ io, ...input, onSaved: () => { written(); onSaved?.(); } }));
+}
+
+/** Add a flight to a game, or take its empty last one away (@ubgolf/core/game-manage, changeFlights). */
+export function flightsOfGame(input: { me: Member; game: Game; what: 'add' | 'drop' }): Promise<FlightsChanged> {
+  return oneAtATime(input.game.id, () => changeFlights({ io, ...input }));
 }
 
 /**

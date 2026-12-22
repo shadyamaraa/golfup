@@ -28,7 +28,8 @@ import type { T, Viewer } from '../play/list-model.ts';
 
 type Player = { id: string; name?: string };
 type Team = { id: string; players: Player[] };
-type Side = Player | Team;
+/** A side of a match: a player, or in a team format a team. */
+export type Side = Player | Team;
 /** A match's hole: won by the side named first ('a'), by the other ('b'), halved ('h'), or not yet. */
 export type HoleMark = 'a' | 'b' | 'h' | null;
 
@@ -122,7 +123,8 @@ export const gameHcps = (game: Game, players: Player[]): Record<string, number> 
     return typeof h === 'number' && Number.isFinite(h) ? [[p.id, h]] : [];
   }));
 
-const sidePlayers = (side: Side): Player[] => ('players' in side ? side.players : [side]);
+/** A side's players: the one, or a team's. */
+export const sidePlayers = (side: Side): Player[] => ('players' in side ? side.players : [side]);
 const canScoreSide = (viewer: Viewer, game: Game, side: Side) =>
   sidePlayers(side).length > 0 && sidePlayers(side).every(p => canScoreGamePlayer(viewer, game, p.id));
 
@@ -167,7 +169,8 @@ function ballLine(line: BallLine, t: T): string {
 }
 
 type Settled = { finished: boolean; winner: 'a' | 'b' | null; leader: 'a' | 'b' | null; dormie: boolean; thru: number };
-type Settlement = {
+/** A match of a flight as the core's rules settle it (matchResult, teamMatchResult). */
+export type Settlement = {
   pair: { key: string; a: Side; b: Side };
   holes: Record<number, 'a' | 'b' | 'h'>;
   source: Record<number, 'override' | 'derived'>;
@@ -177,7 +180,12 @@ type Settlement = {
   lines?: { a: BallLine; b: BallLine } | null;
 };
 
-function settlements(game: Game, players: Player[], flight: number) {
+/**
+ * A flight's matches, settled, with whoever has nobody to play: singles by
+ * the flight's order, or in a team format its teams against each other. The
+ * handicaps are those entered for the game.
+ */
+export function settlements(game: Game, players: Player[], flight: number) {
   const hcps = gameHcps(game, players);
   const groupIdx = flight - 1;
   return isTeamFormat(game)

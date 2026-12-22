@@ -9,7 +9,12 @@
 // V1's printed card uses (@ubgolf/core/scorecard). Every format is drawn
 // here (12b): any other but stroke play has, in place of the contests, its
 // own reading of the flight — matches, skins, points — drawn by score entry's
-// panel (src/score/format-panels), read-only. «Хэвлэх / PDF» lays the card
+// panel (src/score/format-panels), read-only. «Хуваалцах» on a phone opens
+// the game's result as a picture — who leads or has won, of every flight,
+// whichever is on the screen (src/play/game-picture-model.ts) — to share as
+// it is or as the words and the link; in a browser, and while nothing counts
+// yet, the words and the link at once (src/play/use-picture.tsx).
+// «Хэвлэх / PDF» lays the card
 // out for paper in the app (src/play/card-print), every flight on A4, sent to
 // the phone's print sheet or made a PDF and shared; in a browser it opens V1's
 // printable page (#/scorecard/{id}), which the link and the QR code lead to:
@@ -22,7 +27,7 @@
 // and over the whole phone, where score entry (09) opens it, so that «back»
 // leads to the hole being entered (app/scorecard).
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
@@ -32,7 +37,7 @@ import { loadMembers, type PublicMember } from '../data/members';
 import { useSession } from '../data/use-session';
 import { V1_URL } from '../data/web';
 import { getLang, t } from '../i18n';
-import { color, font, touch } from '../theme/tokens';
+import { cardBox, cardWidth, color, font, touch } from '../theme/tokens';
 import { BackIcon } from '../ui/icons';
 import { Button, Chip, IconButton, T, Tag, Tile } from '../ui/kit';
 import { Overlay, Sheet } from '../ui/sheet';
@@ -40,11 +45,14 @@ import { UNDER_BAR } from '../ui/tab-bar-model';
 import { FormatPanelView } from '../score/format-panels';
 import { CardGrid, Legend, PAD_X, markScaleFor } from './card-grid';
 import { cardSheet } from './card-print';
+import { gamePicture } from './game-picture-model';
 import { usePaper } from './use-paper';
+import { usePicture } from './use-picture';
 import {
   cardMemberIds, scorecard, scorecardPath, scorecardShare,
   type Report, type ReportKey, type ReportRow,
 } from './scorecard-model';
+import { Skeleton } from '../ui/skeleton';
 
 // The report's columns as the design draws them, and closed up for a phone narrower than the design.
 const COLS = { place: 28, gross: 46, toPar: 40, hcp: 36, net: 42, gap: 6 };
@@ -95,6 +103,11 @@ export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }
     () => (game && member ? cardSheet(game, { viewer: member, members, t, lang, link }) : null),
     scorecardPath(gameId),
   );
+  // «Хуваалцах»: the game's result as a picture, where there is one to make; else the words and the link.
+  const picture = usePicture(
+    () => (game ? gamePicture(game, V1_URL, { members, now, t, lang }) : null),
+    () => (game ? scorecardShare(game, V1_URL, t, lang) : null),
+  );
 
   // Opened from the game's page, the list or score entry, that is underneath; opened by its address alone, the list is.
   const back = () => (router.canGoBack() ? router.back() : router.replace('/play'));
@@ -112,18 +125,19 @@ export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }
       <View style={{ flex: 1, backgroundColor: color.ground }}>
         {header}
         <View style={{ paddingTop: 8 }}>
-          <Tile>
-            <T kind="muted">{game === undefined ? t('loading') : t('gameNotFound')}</T>
-            {game === null && <Button kind="outline" label={t('toGamesList')} onPress={back} />}
-          </Tile>
+          {game === undefined ? <Skeleton page /> : (
+            <Tile>
+              <T kind="muted">{t('gameNotFound')}</T>
+              {game === null && <Button kind="outline" label={t('toGamesList')} onPress={back} />}
+            </Tile>
+          )}
         </View>
       </View>
     );
   }
 
-  const share = () => { Share.share({ message: scorecardShare(game, V1_URL, t, lang) }).catch(() => {}); };
   const report = card.reports.find(r => r.key === tab) ?? card.reports[0];
-  const markScale = markScaleFor(width);
+  const markScale = markScaleFor(cardWidth(width));
   // The design is drawn 390 wide: on a narrower phone the report's number columns close up, so a name keeps its room.
   const tight = width < 380;
   // The code drawn on whole pixels, so its modules keep sharp edges: about 240 wide, light border included.
@@ -152,7 +166,7 @@ export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }
         </View>
 
         <View style={[s.section, s.actions]}>
-          <ActionButton label={t('share')} onPress={share} small={width < 350} />
+          <ActionButton label={t('share')} onPress={picture.start} small={width < 350} />
           <ActionButton label={t('scPrint')} onPress={paper.start} small={width < 350} />
           <ActionButton label={t('scQr')} onPress={() => setQrOpen(true)} small={width < 350} />
         </View>
@@ -184,8 +198,8 @@ export default function ScorecardScreen({ toEdge = false }: { toEdge?: boolean }
         )}
       </ScrollView>
 
-      <Overlay onClose={() => { setQrOpen(false); paper.close(); }}>
-        {paper.sheet ?? (qrOpen ? (
+      <Overlay onClose={() => { setQrOpen(false); paper.close(); picture.close(); }}>
+        {paper.sheet ?? picture.sheet ?? (qrOpen ? (
           <Sheet title={t('scQr')} onClose={() => setQrOpen(false)}>
             <View style={s.qr}>
               {code ? (
@@ -292,7 +306,7 @@ const s = StyleSheet.create({
   header: { backgroundColor: color.navy, paddingHorizontal: 4 },
   bar: { height: 56, flexDirection: 'row', alignItems: 'center' },
   title: { flex: 1, minWidth: 0, fontFamily: font.display, fontSize: 20, lineHeight: 24, letterSpacing: 0.4, textTransform: 'uppercase', color: color.white },
-  section: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
+  section: { ...cardBox },
   h2: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   game: { paddingHorizontal: PAD_X, paddingVertical: 14, gap: 10 },
   gameHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },

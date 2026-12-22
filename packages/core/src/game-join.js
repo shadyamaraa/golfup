@@ -148,7 +148,7 @@ export function bookingSyncFailed(game) {
  * @typedef {{
  *   loadGames: () => Promise<any[]>,
  *   loadGame: (gameId: string) => Promise<any | null>,
- *   changeRoster: (gameId: string, change: (game: any) => { groups: any[][], waitingList: any[] } | null) => Promise<any | null>,
+ *   changeRoster: (gameId: string, change: (game: any) => { groups: any[][], waitingList: any[], flightCount?: number } | null) => Promise<any | null>,
  *   bookingPeople: (memberIds: string[]) => Promise<Record<string, any>>,
  *   syncPlayers: (gameId: string, players: { name: string, phone?: string }[]) => Promise<any>,
  *   appendLog: (gameId: string, entry: any) => Promise<any>,

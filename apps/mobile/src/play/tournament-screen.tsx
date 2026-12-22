@@ -16,7 +16,8 @@
 //     opens its own page, the card hole by hole (src/play/flight-screen.tsx).
 //   «Хуваарь»: a round's flights, a card for each; in match play the
 //     sessions, each with its matches.
-//   «Мэдээлэл»: the facts, the description and the «Удирдамж».
+//   «Мэдээлэл»: the facts, the description, the «Удирдамж» and the format's
+//     rulebook, «Форматын дүрэм» (src/play/format-rules.tsx).
 //
 // Everything on it is worked out in src/play/tournament-model.ts and
 // src/play/match-model.ts, by V1's rules (@ubgolf/core/tournament-page,
@@ -49,7 +50,7 @@ import type { Tournament } from '../data/tournaments';
 import { useSession } from '../data/use-session';
 import { openV1 } from '../data/web';
 import { getLang, t, type Key, type Lang } from '../i18n';
-import { color, font, radius, touch } from '../theme/tokens';
+import { cardBox, cardWidth, color, font, radius, touch } from '../theme/tokens';
 import { BackIcon, CloseIcon, SearchIcon } from '../ui/icons';
 import { Button, IconButton, T, Tag, Tile } from '../ui/kit';
 import { NavRow } from '../ui/rows';
@@ -59,6 +60,7 @@ import { useSlow } from '../ui/use-slow';
 import { useStill } from '../ui/use-still';
 import { FlightHead, FlightLink, flightFrame } from './flight-card';
 import { FlightsView } from './flights-view';
+import { RulesTile } from './format-rules';
 import { MatchCenterView, MatchScheduleView } from './match-view';
 import { You } from './tournament-list';
 import {
@@ -191,7 +193,7 @@ export default function TournamentScreen() {
     setOpened(o => (o[next] && o[tab] ? o : { ...o, [tab]: true, [next]: true }));
   };
   const match = head.kind !== 'board';
-  const shared = { tn, state: head.state, viewer: member, now, lang, width, focused };
+  const shared = { tn, state: head.state, viewer: member, now, lang, width: cardWidth(width), focused };
   return (
     <View style={s.screen}>
       <Head head={head} top={top} width={width} onBack={back} />
@@ -674,9 +676,10 @@ const InfoView = memo(function InfoView({ tn, now, lang }: ViewProps) {
           {info.guide.image && <Picture uri={info.guide.image} label={t('tnGuide')} />}
         </Tile>
       )}
+      {info.rules && <RulesTile doc={info.rules} />}
       {web && (
         <View style={s.rows}>
-          <NavRow first leaves title={t('openInWeb')} sub={web.sub ?? undefined} onPress={() => openOnV1(web.path)} />
+          <NavRow first leaves title={t('openInWeb')} onPress={() => openOnV1(web.path)} />
         </View>
       )}
       {info.updated && <Text style={[s.updated, { paddingTop: 4 }]}>{info.updated}</Text>}
@@ -747,7 +750,8 @@ const s = StyleSheet.create({
   boardBehind: { fontFamily: font.displaySemi, color: color.onNavyMuted },
   toEnd: { textAlign: 'right' },
 
-  tabs: { height: 44, backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
+  // The tabs, the filter and the member's own place stand as cards like every block (the card look, 2026-12-20).
+  tabs: { ...cardBox, height: 44, marginTop: 8 },
   // At least as wide as the row, so that names that fit share it; as wide as the names where they do not.
   tabsRow: { flexGrow: 1 },
   tab: { flexGrow: 1, height: 43, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
@@ -756,7 +760,7 @@ const s = StyleSheet.create({
 
   // The numbers keep their width and take what room there is; the button has what is left, or the row under them.
   strip: {
-    minHeight: 64, paddingHorizontal: PAD_X, paddingVertical: 10, backgroundColor: color.ask, borderBottomWidth: 1, borderBottomColor: color.askLine,
+    ...cardBox, marginTop: 8, minHeight: 64, paddingHorizontal: PAD_X, paddingVertical: 10, backgroundColor: color.ask, borderWidth: 1, borderColor: color.askLine,
     flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 8,
   },
   stripNumbers: { flexGrow: 1000, flexShrink: 0, flexDirection: 'row', alignItems: 'flex-end', gap: 18 },
@@ -766,7 +770,7 @@ const s = StyleSheet.create({
   stripValue: { fontFamily: font.display, fontSize: 26, lineHeight: 28, color: color.ink, fontVariant: ['tabular-nums'] },
 
   filter: {
-    height: 56, paddingLeft: PAD_X, paddingRight: 4, backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line,
+    ...cardBox, marginTop: 8, height: 56, paddingLeft: PAD_X, paddingRight: 4,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4,
   },
   filterEnd: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 2 },
@@ -782,7 +786,7 @@ const s = StyleSheet.create({
   search: { flex: 1, minWidth: 0, height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchInput: { flex: 1, minWidth: 0, height: 42, fontFamily: font.text, fontSize: 15, color: color.ink, padding: 0 },
 
-  table: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line },
+  table: { ...cardBox },
   tableHeading: { paddingHorizontal: PAD_X, paddingTop: 12, paddingBottom: 8, fontFamily: font.textBold, fontSize: 14, lineHeight: 20, color: color.ink },
   thead: { height: 30, paddingHorizontal: PAD_X, backgroundColor: color.cell, flexDirection: 'row', alignItems: 'center', gap: 6 },
   th: { fontFamily: font.textBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66, color: color.muted },
@@ -815,9 +819,9 @@ const s = StyleSheet.create({
   tableFoot: { paddingHorizontal: PAD_X, paddingTop: 12, paddingBottom: 14, gap: 10, borderTopWidth: 1, borderTopColor: color.line },
   updated: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, textAlign: 'center' },
 
-  rows: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: PAD_X },
+  rows: { ...cardBox, paddingHorizontal: PAD_X },
 
-  shelf: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: PAD_X, paddingTop: 14, paddingBottom: 6 },
+  shelf: { ...cardBox, paddingHorizontal: PAD_X, paddingTop: 14, paddingBottom: 6 },
   shelfHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 },
   shelfTitle: { flexShrink: 1, fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   roundPicks: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 2, marginRight: -6 },

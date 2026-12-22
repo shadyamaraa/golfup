@@ -4,8 +4,9 @@
 // holes either side, and the hole's map, flat and as terrain, where the
 // course has one, opened over the screen in a frame
 // (src/score/hole-map-frame); a row a player, with the stepper; the flight's
-// card, nine holes a page as V1's scorer has it (src/score/flight-card); the
-// line that says the strokes are saved, and ending the round for whoever
+// card, nine holes a page as V1's scorer has it, its two nines slid from one
+// to the other by a finger or stepped by the arrows (src/score/flight-card);
+// the line that says the strokes are saved, and ending the round for whoever
 // may; and, held at the bottom edge, the card, the next hole and the game's
 // standing. The screen stands over the tabs, with no bottom bar.
 //
@@ -49,6 +50,7 @@ import { color, font, radius, touch } from '../../theme/tokens';
 import { ArrowRightIcon, BackIcon, ChevronRightIcon, PennantIcon } from '../../ui/icons';
 import { Button, IconButton, T, Tag, Tile } from '../../ui/kit';
 import { Dialog, Overlay } from '../../ui/sheet';
+import { Skeleton } from '../../ui/skeleton';
 
 /**
  * What is up over the screen: a player's handicap, a team's two players to
@@ -149,10 +151,12 @@ export default function ScoreScreen() {
       <View style={s.screen}>
         {plainHeader}
         <View style={{ paddingTop: 8 }}>
-          <Tile>
-            <T kind="muted">{game === undefined ? t('loading') : t('gameNotFound')}</T>
-            {game === null && <Button kind="outline" label={t('toGamesList')} onPress={back} />}
-          </Tile>
+          {game === undefined ? <Skeleton page /> : (
+            <Tile>
+              <T kind="muted">{t('gameNotFound')}</T>
+              {game === null && <Button kind="outline" label={t('toGamesList')} onPress={back} />}
+            </Tile>
+          )}
         </View>
       </View>
     );
@@ -288,12 +292,12 @@ export default function ScoreScreen() {
           <PlayerRow key={row.id} row={row} fit={fit} onStep={dir => step(row.id, dir)} onHcp={() => setOver({ kind: 'hcp', playerId: row.id })} />
         )))}
 
-        {/* The flight's card, nine holes a page, as V1's scorer has it (the owner's choice, 2026.12.13). */}
+        {/* The flight's card, nine holes a page, as V1's scorer has it (the owner's choice, 2026.12.13); a nine is as wide as the screen. */}
         {card ? (
           <View style={s.cardGap}>
             <FlightCard
               tables={card.tables} hole={entry.hole} current={entry.strip[entry.hole - 1]?.label ?? entry.hole}
-              markScale={markScaleFor(width)} onPick={() => setOver({ kind: 'holes' })}
+              width={width} markScale={markScaleFor(width)} onPick={() => setOver({ kind: 'holes' })}
             />
           </View>
         ) : null}

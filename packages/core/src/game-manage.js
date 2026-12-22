@@ -39,8 +39,8 @@
 // roster afterwards, the invitation — and checks this file against them.
 
 import { gameStartMs, isGameLive, isPlayerInGame } from './game-time.js';
-import { storedUsername, timeConflict } from './game-create.js';
-import { flightSize, rosterLocked, rosterOf, unseatPlayer } from './game-roster.js';
+import { isBookableCourse, storedUsername, timeConflict } from './game-create.js';
+import { FLIGHT_COUNT_MAX, flightCountOf, flightSize, rosterLocked, rosterOf, unseatPlayer } from './game-roster.js';
 import { quietly, rosterNotice, rosterPlayer, syncBooking, waitlistConflicts } from './game-join.js';
 
 const isGame = (game) => !!game && typeof game === 'object' && game.status !== 'deleted';
@@ -192,6 +192,111 @@ export function removeVerdict(game, viewer, playerId, now = Date.now()) {
   return { ok: true, groups: left.groups, waitingList: left.waitingList, was: left.was === 'group' ? 'group' : 'waiting', promoted: left.promoted };
 }
 
+// ---- The flights themselves (the owner's word of 2026-12-21) ----
+//
+// On a course whose tee times are not booked through the app, the organiser
+// says how many flights the game has and puts the players where they like:
+// a player moved from one flight to another, or from the waiting list into a
+// flight with a free seat; a flight added, and an empty last one taken away.
+// At the club's own course a booked tee time is one flight and the club's
+// sheet says how many it seats, so a flight is neither added nor dropped
+// there ('fixed'); a player is still moved off the waiting list into a seat.
+
+/** The game's flights are the tee sheet's to decide: the club's own course. */
+export const flightsFixed = (game) => isBookableCourse(game?.location);
+
+/**
+ * May this viewer move this player into that flight, and what is the roster
+ * then? `target` as for addVerdict: the flight's number on the organiser's
+ * page and who sat in it then (the player being moved aside).
+ *   'gone' | 'denied' | 'closed'   as for addVerdict
+ *   'out'     the player is not in the game
+ *   'same'    they sit in that flight already
+ *   'full'    the flight has no free seat, or is not there any more
+ * `from` says where they were: a flight's number, or 'waiting'.
+ * With `swapId`, a seated player changes places with that player of the
+ * other flight, full or not: both keep a seat, so a booking is told nothing
+ * ('out' when either of them is not where the page saw them).
+ * @param {any} game
+ * @param {any} viewer
+ * @param {string} playerId
+ * @param {{ flight: number, beside?: string[], swapId?: string | null }} target
+ * @returns {{ ok: false, why: 'gone' | 'denied' | 'closed' | 'out' | 'same' | 'full' }
+ *   | { ok: true, groups: any[][], waitingList: any[], from: number | 'waiting', flight: number }}
+ */
+export function moveVerdict(game, viewer, playerId, target, now = Date.now()) {
+  if (!isGame(game)) return { ok: false, why: 'gone' };
+  if (!managesGame(game, viewer)) return { ok: false, why: 'denied' };
+  if (!rosterOpenToOrganiser(game, now)) return { ok: false, why: 'closed' };
+  if (!playerId || !isPlayerInGame(game, playerId)) return { ok: false, why: 'out' };
+  const { groups, waitingList } = rosterOf(game);
+  const them = (p) => p.id === playerId;
+  const beside = (target?.beside || []).filter(id => id && id !== playerId);
+  const at = flightIndex(groups, { flight: target?.flight, beside });
+  if (at < 0) return { ok: false, why: 'full' };
+  const fromAt = groups.findIndex(grp => grp.some(them));
+  if (fromAt === at) return { ok: false, why: 'same' };
+  if (target?.swapId) {
+    const other = groups[at].findIndex(p => p.id === target.swapId);
+    if (fromAt < 0 || other < 0) return { ok: false, why: 'out' };
+    const mine = groups[fromAt].findIndex(them);
+    const swapped = groups.map(grp => grp.slice());
+    [swapped[fromAt][mine], swapped[at][other]] = [swapped[at][other], swapped[fromAt][mine]];
+    return { ok: true, groups: swapped, waitingList, from: fromAt + 1, flight: at + 1 };
+  }
+  if (groups[at].length >= flightSize(game)) return { ok: false, why: 'full' };
+  const player = fromAt >= 0 ? groups[fromAt].find(them) : waitingList.find(them);
+  // Taken out everywhere they are (two joins that crossed), then seated once.
+  const moved = groups.map(grp => grp.filter(p => !them(p)));
+  const waiting = waitingList.filter(p => !them(p));
+  moved[at].push(player);
+  // A flight the move emptied stays when the organiser asked for it, as the first one always does.
+  const kept = flightCountOf(game);
+  const flight = moved.slice(0, at).filter((grp, i) => i < kept || grp.length > 0).length + 1;
+  return {
+    ok: true,
+    groups: moved.filter((grp, i) => i < kept || grp.length > 0),
+    waitingList: waiting,
+    from: fromAt >= 0 ? fromAt + 1 : 'waiting',
+    flight,
+  };
+}
+
+/**
+ * May this viewer add a flight to the game, or take its last one away, and
+ * what is the roster then? A flight added takes whoever has waited longest
+ * into its seats. Only an empty last flight is taken away, and never the
+ * first: a player is moved or removed first, by the organiser's own hand.
+ *   'gone' | 'denied' | 'closed'   as for addVerdict
+ *   'fixed'   the club's own course: its tee sheet decides the flights
+ *   'most'    the game has as many flights as a game can
+ *   'least'   one flight is left
+ *   'taken'   the last flight has players in it
+ * @param {any} game
+ * @param {any} viewer
+ * @param {'add' | 'drop'} what
+ * @returns {{ ok: false, why: 'gone' | 'denied' | 'closed' | 'fixed' | 'most' | 'least' | 'taken' }
+ *   | { ok: true, groups: any[][], waitingList: any[], flightCount: number, promoted: any[] }}
+ */
+export function flightsVerdict(game, viewer, what, now = Date.now()) {
+  if (!isGame(game)) return { ok: false, why: 'gone' };
+  if (!managesGame(game, viewer)) return { ok: false, why: 'denied' };
+  if (!rosterOpenToOrganiser(game, now)) return { ok: false, why: 'closed' };
+  if (flightsFixed(game)) return { ok: false, why: 'fixed' };
+  const { groups, waitingList } = rosterOf(game);
+  if (what === 'add') {
+    if (groups.length >= FLIGHT_COUNT_MAX) return { ok: false, why: 'most' };
+    const fresh = [];
+    while (fresh.length < flightSize(game) && waitingList.length > 0) fresh.push(waitingList.shift());
+    groups.push(fresh);
+    return { ok: true, groups, waitingList, flightCount: groups.length, promoted: [...fresh] };
+  }
+  if (groups.length <= 1) return { ok: false, why: 'least' };
+  if (groups[groups.length - 1].length > 0) return { ok: false, why: 'taken' };
+  groups.pop();
+  return { ok: true, groups, waitingList, flightCount: groups.length, promoted: [] };
+}
+
 /**
  * May this viewer invite these members, and what is the list of the invited
  * then? `fresh` are the ones the list did not have: each once, and neither
@@ -308,6 +413,64 @@ export async function removePlayer({ io, me, game, playerId, now = Date.now(), o
   if (onSaved) quietly(() => onSaved(saved));
   const sync = verdict.was === 'group' ? await syncBooking(io, saved, me.id) : 'none';
   return { ok: true, game: saved, was: verdict.was, promoted: verdict.promoted.map((/** @type {any} */ p) => p.id), sync };
+}
+
+/**
+ * Move a player into another flight, or off the waiting list into a flight
+ * with a free seat (moveVerdict), on the database's copy. Nobody is sent a
+ * notice, as for an add. A player who came off the waiting list has a seat
+ * now, so a booked tee time is given the game's players; a move between
+ * flights changes nobody's seat on the booking.
+ *
+ * `swapId`: changes places with that player of the flight instead (moveVerdict).
+ * @param {{ io: ManageIo, me: any, game: any, playerId: string, flight: number, beside?: string[], swapId?: string | null, now?: number, onSaved?: (game: any) => void }} input
+ * @returns {Promise<
+ *   { ok: true, game: any, from: number | 'waiting', flight: number, sync: BookingSync }
+ *   | { ok: false, why: 'gone' | 'denied' | 'closed' | 'out' | 'same' | 'full' }
+ * >}
+ */
+export async function movePlayer({ io, me, game, playerId, flight, beside = [], swapId = null, now = Date.now(), onSaved }) {
+  const target = { flight, beside, swapId };
+  const seen = moveVerdict(game, me, playerId, target, now);
+  if (!seen.ok) return { ok: false, why: seen.why };
+
+  /** @type {any} */
+  let verdict = null;
+  const saved = await io.changeRoster(game.id, (current) => {
+    verdict = moveVerdict(current, me, playerId, target, now);
+    return verdict.ok ? { groups: verdict.groups, waitingList: verdict.waitingList } : null;
+  });
+  if (!saved || !verdict?.ok) return { ok: false, why: verdict && !verdict.ok ? verdict.why : 'gone' };
+
+  if (onSaved) quietly(() => onSaved(saved));
+  const sync = verdict.from === 'waiting' ? await syncBooking(io, saved, me.id) : 'none';
+  return { ok: true, game: saved, from: verdict.from, flight: verdict.flight, sync };
+}
+
+/**
+ * Add a flight to the game, or take its empty last one away
+ * (flightsVerdict), on the database's copy: the flights, the waiting list
+ * and the count of flights are written together. Never at the club's own
+ * course, so no booking is told.
+ *
+ * @param {{ io: ManageIo, me: any, game: any, what: 'add' | 'drop', now?: number }} input
+ * @returns {Promise<
+ *   { ok: true, game: any, flightCount: number, promoted: string[] }
+ *   | { ok: false, why: 'gone' | 'denied' | 'closed' | 'fixed' | 'most' | 'least' | 'taken' }
+ * >}
+ */
+export async function changeFlights({ io, me, game, what, now = Date.now() }) {
+  const seen = flightsVerdict(game, me, what, now);
+  if (!seen.ok) return { ok: false, why: seen.why };
+
+  /** @type {any} */
+  let verdict = null;
+  const saved = await io.changeRoster(game.id, (current) => {
+    verdict = flightsVerdict(current, me, what, now);
+    return verdict.ok ? { groups: verdict.groups, waitingList: verdict.waitingList, flightCount: verdict.flightCount } : null;
+  });
+  if (!saved || !verdict?.ok) return { ok: false, why: verdict && !verdict.ok ? verdict.why : 'gone' };
+  return { ok: true, game: saved, flightCount: verdict.flightCount, promoted: verdict.promoted.map((/** @type {any} */ p) => p.id) };
 }
 
 /**

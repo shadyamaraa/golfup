@@ -30,6 +30,615 @@ Fourth part, the owner's choice by card («Desktop zagvaryg güitseekh»): cards
 ### Risk
 Low to medium. Styles only, but they touch every console page; not looked at on a real tablet.
 
+## 2026-12-22 (green fee as information: Forest City, Horizon Hills)
+
+- The owner's word of 2026-12-22 («info only»): Forest City (both courses)
+  400 RM weekday, 500 RM weekend; Horizon Hills 290 RM weekday (no weekend
+  price given, none shown). `fees` on the course in packages/core
+  `courses.js`, read by `courseFees` / `courseFeeText`. Shown as one line of
+  text and nothing else (no payment, total or booking): V1's create form
+  under the course picker and a game's page; the app's create wizard step 1
+  and a game's page. i18n: feeInfo, feeWeekday, feeWeekend (V1 mn/en/ko, app
+  mn/en). Test in scripts/test-course-handicaps.mjs.
+## 2026-12-22 (console: «Захиалгын тайлан» follows bookings live)
+
+- The owner's word of 2026-12-22 ("auto sync hiideg bolgoyoo"): the bookings
+  report watches games/ (src/data/bookings.ts: watchBookings, onValue) where
+  it read it once; the table changes as a booking is made, changed or
+  cancelled. users/ is read once a watch; «Шинэчлэх» starts it again. i18n
+  bkLive. Read only still.
+- The owner's words of the same day: Excel by person («Хүн бүрээр Excel»: a
+  sheet a person; a person's own file from their list; the whole file gets a
+  second sheet, every seat a line: personCells, listCells, fileWord), and a
+  game's details in the console where the list opened the site
+  («Дэлгэрэнгүй» opens «Цаг захиалга»'s read-only GamePanel beside the page).
+
+## 2026-12-22 (console: «Захиалгын тайлан», bookings by person and day)
+
+- The owner's word of 2026-12-22 (a sheet: a row per person, a column per
+  day, totals): a new admin page in apps/admin, `#/bookings` in «Клубхаус».
+  A range of days (92 at most), a course, a name search; a cell is the games
+  a person has a seat in that day; weekends tinted; a name opens that
+  person's games. «Excel татах» (.xlsx) and «Хуулах» (tab-separated, for a
+  sheet laid out already). Read only (games/, users/). Files:
+  src/model/bookings.ts, src/data/bookings.ts, src/pages/bookings.tsx,
+  test/bookings.test.ts; plain additions to menu.ts, app.tsx, i18n.ts (bk…),
+  styles.css (.bk…), test/menu.test.ts, README. No rules, functions or
+  workflow change.
+
+## 2026-12-21 (V1 web: any minute in the clock — step 91)
+
+- The owner's word of 2026-12-21 ("minute 1-60"): V1's create and edit forms
+  offer every minute 00–59, not the tens only. Then ("zugeer scroll hiideg
+  eswel garaar bichdeg"): the clock window (create and edit) is a typed field
+  («0907», «9:07», «7:5»; a time the form does not offer is refused in red)
+  over two columns that scroll, hours and minutes, kept in step; «Болсон ·
+  09:07» takes it, Enter too. i18n clockType, clockScroll, clockBad, clockDone.
+  The app's own clock is PR #215; the console's tee-times list is unchanged.
+
+## 2026-12-21 (V1 web: flights like the V2 app — step 90)
+
+- The owner's word of 2026-12-21: the flight features of the V2 app on the
+  web too. Create form: «Флайтын тоо» 1–8 (`flightCountChoices`; hidden at
+  the club's own course, where a tee time is one flight), written as
+  `flightCount` (`flightsAsked`). Game page, for the organiser or an admin
+  while the roster is open (`canManageRoster`): a ⇅ button on each seated and
+  waiting player opens «Шилжүүлэх»: a flight with a free seat takes them, a
+  full one offers «Солих: {name}» (`moveVerdict`, swapId); «+ Флайт нэмэх» and
+  «Сүүлийн хоосон флайтыг хасах» under the flights (`flightsVerdict`, never at
+  the club's course). «+ Нэмэх» on a flight picks as many members as it has
+  free seats and saves once. Flight cards read «{n}-р флайт». Rules are
+  packages/core/src/game-manage.js, shared with the app. i18n flight*, addN,
+  addedN, addPickMany, addToFlight (mn, en; kr in part).
+
+## 2026-12-21 (V1 notices: mark all read, delete all)
+
+- The owner's word of 2026-12-21: V1's home «Мэдэгдлүүд» list gets two buttons
+  above the rows: «Бүгдийг уншсан» writes `readAt` on every unread notice (the
+  field the mobile app writes; a transaction that never makes a record, so no
+  push is sent), and «Бүгдийг устгах» removes the member's whole
+  notifications/{id} after a confirm. A read row stays, dimmed; the bell and
+  the list's badge count unread rows only. store.js markNotificationsRead,
+  deleteAllNotifications; i18n markAllRead, deleteAllNotifs,
+  confirmDeleteAllNotifs, notifBulkFailed (mn, en, ko).
+
+## 2026-12-21 (V2 game page: add several players at once — step 89)
+
+- The owner's word of 2026-12-21: «Нэмэх» on a flight lets the organiser tick
+  as many members as the flight has free seats, and adds them in one press
+  («{n} хүн нэмэх»). They are added one after another, each to the game as the
+  last left it (`addToFlight`, the same rule and club sync as one add); should
+  one not be seated, those before stay and the message names who was not.
+  `PlayersSheet` takes `most`. i18n addHintMany, addN.
+
+## 2026-12-21 (V2 «Тоглох» › «Тэмцээн»: each tournament its own card — step 87)
+
+- The owner's word of 2026-12-21: the tournaments did not look like the new
+  design. The list now looks like the games half: a block's title on the
+  ground, each tournament its own lifted card with its mark's colour down the
+  edge (red live, accent sign-up open, navy soon, grey final), the name in
+  the display face, a press pressed in; a year's button is a white chip.
+  What a row says is unchanged.
+
+## 2026-12-21 (V2 Home: the weather where the member is — step 86)
+
+- The owner's word of 2026-12-21: Home's weather is of the place the phone is
+  at. `data/where.ts` (new package `expo-location`) asks the phone's leave once
+  per phone, reads the place coarsely and keeps it half an hour; the forecast
+  is asked there (`getForecastAt`, the place's own clock, `timezone=auto`).
+  The place is named by a course within 3 km (the next game's course first,
+  where two share one ground), else the town the phone names, else «Таны
+  байршил». No leave, or no answer: the weather of the next game's course or
+  the club's, as before. iOS's location text now names the weather too.
+- Tests: home-weather (herePlace), app 1,359.
+
+## 2026-12-21 (V2 «Тоглох»: a game card names who plays — step 85)
+
+- The owner's word of 2026-12-21: the game cards on the «Тоглох» tab show the
+  players as Home's next-game card does: initials, given names and the seats
+  taken; a press on that line opens each flight's players with their HCP and
+  the open seats (a press elsewhere on the card still opens the game).
+  `HeroRoster` takes `tone="light"` for a white card (5 rings, not 8);
+  `gameRow` carries `roster` (home-model `heroRoster`). The seat dots go.
+- Tests: list-model (roster, own flight first), app 1,358.
+
+## 2026-12-21 (sponsor logo keeps its transparency — step 84)
+
+- The console stored every upload as JPEG, so a logo's see-through corners
+  came out black on the «Presented by» bar. Logo uploads are now PNG (at most
+  600 px wide, `pictureFromFile(file, widest, see)`), drawn straight on the
+  navy bar; a new `sponsor/brand.onWhite` («Цагаан дэвсгэр дээр харуулах»)
+  puts a dark logo on a white chip, in the app's bar and loading page and in
+  the console's preview. Commit 08a1d9f; console 221, app 1,357 tests.
+- A logo uploaded before this must be uploaded again.
+
+## 2026-12-21 (V2 Home: the Handicap Index® once, under the name — step 83)
+
+- The owner's word of 2026-12-21: the Handicap Index® tile (the index and the
+  scores it is worked out from) moves from the bottom of Home to right under
+  the member's name, above «Тоглолт үүсгэх»; the small HI line under the name
+  goes, so it shows once. «…» while GHIN® is read. Same rule for who sees it
+  (`seesHandicapIndex`, GHIN_STAGE).
+
+## 2026-12-21 (flights: V1's web reads the flights set, a player swaps flights — step 82)
+
+- **V1 web** (`src/app.js`): the empty flights a V2 organiser set
+  (`flightCount`) are drawn on the game page and the edit page, counted in
+  the seat totals of Home, the next game and the list, and can be added to
+  («+ Нэмэх» on an empty flight no longer says the group is full). Reaches
+  ubgolf.club only with a `[deploy]` merge.
+- **Swap** (`packages/core/src/game-manage.js`, `moveVerdict` / `movePlayer`
+  `swapId`): a seated player goes to a full flight in exchange for one of its
+  players; both keep their seats, so a booked tee time is told nothing. The
+  app's «Өөр флайт руу шилжүүлэх» lists a full flight's players as «Солих: …».
+- Tests: `apps/mobile/test/flights.test.ts` (swap), app 1,356, root 1,772.
+
+## 2026-12-21 (V2 app: brand bar, loading page, thin banners — step 81)
+
+- **What** (the owner's word of 2026-12-21, after GHIN's app): UB Golf's logo
+  at the top left of every signed-in page and «Presented by» with the
+  sponsor's logo at the top right; the same on a loading page; thin sponsor
+  banners between a page's blocks, rounded like every card.
+- **Record**: `sponsor/brand: { name, logoUrl }`. The console's banner save
+  and delete keep it (`sponsorRecord(d, seen)`, `sponsorCleared`); V1 never
+  reads it. The `sponsor` node's rules are open already: no rules change.
+- **Console**: «Мэдээ» gets a «Presented by» card (name + logo, preview).
+- **App**: `ui/brand-bar.tsx` (`BrandBar`, `WithBrandBar`, `LoadingScreen`),
+  `data/use-sponsor.ts` (one live read for the app), `brandOf` in
+  `home/banner-model.ts`, `PageBanner` in `home/home-banner.tsx` on Play,
+  Club and Account. The bar takes the status bar room; pages under it get a
+  top inset of 0. Logos: V1's `public/logo-cream.svg` / `logo-v-cream.svg`
+  copied into `ui/logo-svg.ts`.
+- **Tests**: mobile banner-model +2, admin news +2.
+
+## 2026-12-21 (V2 app: several flights in one game off Sky Resort — step 80)
+
+- **What** (the owner's word of 2026-12-21): on a course whose tee times are
+  synced through the club's API (Sky Resort) the slot's rules stand — one tee
+  time is one flight, each player pays for their own seat. Elsewhere the
+  organiser says how many flights a game has, and moves players between
+  them, adds and removes them.
+- **Record**: `flightCount` on the game (only when above one, never at Sky
+  Resort). The database keeps no empty list, so the count is what keeps an
+  empty flight. `rosterOf` pads to it, `unseatPlayer` keeps those flights,
+  `gameSeats` counts their seats, `soundGame` reads it. V1 ignores the field:
+  a game it touches keeps only its non-empty flights.
+- **Wizard** (step 2): «Флайтын тоо» 1–8 off Sky Resort; at Sky Resort a line
+  says one tee time is one flight and each player pays their own seat.
+- **Game page**: empty flights show with «Нэмэх»; a player's «⋯» has «Өөр
+  флайт руу шилжүүлэх» (also off the waiting list); «+ Флайт нэмэх» and
+  «Сүүлийн хоосон флайтыг хасах» under the flights (`moveVerdict`,
+  `flightsVerdict`, `movePlayer`, `changeFlights` in game-manage.js).
+- Editing a game onto Sky Resort drops its `flightCount`.
+- Tests: `apps/mobile/test/flights.test.ts`.
+
+## 2026-12-20 (V2 app: booking asked where then when, stats tabs, food only at Sky Resort — steps 77–79)
+
+- **Booking on the home** (step 77, the owner's word: ask "where" and
+  "when" apart, our own way): «Хаана тоглох вэ?», «Хэзээ тоглох вэ?», then
+  the club's tee times or «Тоглолт үүсгэх». `src/home/home-book-view.tsx`.
+- **Stats tabs** (step 78, the owner's word: like GHIN®'s stats, not a
+  copy): «Тойм», «Оноо», «Хандикап», «Нүх бүрээр», «Талбай», sliding.
+  `courseRows`, `holeRows`, `parAverages` in `src/stats/player-stats.ts`.
+- **Food** (step 79, the owner's word): «Хоол захиалах» on a game's page
+  and the order's game choice only for games at Sky Resort
+  (`foodAtCourse` in `src/food/food-model.ts`).
+
+## 2026-12-20 (V2 app: the member's stats in place of the menu on the home — step 75)
+
+- **What**: the owner said the restaurant's menu is one club's and the home
+  must not hang on one club; they chose a «Статистик» link and page. The
+  home's third quick link is now «Статистик», opening «Миний статистик»
+  (`/account/stats`): rounds, the 18-hole average, the best round, the
+  holes' results and the last five rounds, from the member's own games.
+  The menu stays in the club's hub.
+- **Files**: `apps/mobile/src/stats/player-stats.ts` (new, with
+  `test/player-stats.test.ts`), `src/app/(tabs)/account/stats.tsx` (new),
+  `src/home/home-extras.tsx`, `src/app/(tabs)/index.tsx`, i18n `stats*`.
+- **Players on the next game's card** (the owner's comment the same day:
+  show the names as V1 does; a press on the seats opens the card to who
+  has joined): initials, given names and seats on one line; a press opens
+  each flight's players with the game's handicap and the open seats.
+  `src/home/hero-roster.tsx` (new), `heroRoster` in `home-model.ts` (with
+  its test), i18n `hero*`.
+
+## 2026-12-20 (V2 app: the home's new order, the card look on every page — step 74)
+
+- **What**: the owner asked (2026-12-20) for the home in this order:
+  banners, making a game, the member's games, news; «Заавар» on the home;
+  the Handicap Index® beside or under the name; and the new card look,
+  which they liked, on the tournament pages and every page it fits. The
+  quick links are four (making a game first, on navy; «Заавар»; the menu;
+  «Сургалт») and stand with «Слот захиалах» right under the name; the
+  member's games and invitations follow; then «Мэдээ», the three newest
+  pieces. The index is a pill under the name. Every full-width white
+  block with lines over and under it is now a card (`cardBox` in
+  `theme/tokens.ts`): the tournaments list, a tournament's page, results,
+  flights, a match, a player's card, a scorecard, the ranking and season
+  tabs, the profile, the menu's summary, checkout, joining, the guide, a
+  game's page, the wizard's review, notices, an order, the club's hub, the
+  home's tournaments. What is measured by the phone's width inside a card
+  is measured by the card's (`cardWidth`). Score entry, tab bars, bottom
+  button bars and long lists stay edge to edge.
+- **Cover**: the owner then said (same day) the top is for the sponsor's
+  big banner as a cover, not the news. The sponsor's banner is now the
+  home's cover (`SponsorCover`, `coverHeight` in `banner-model.ts`); the
+  news carousel stands there only when there is no sponsor's banner, and
+  the news is listed in «Мэдээ» further down.
+- **Files**: `apps/mobile/src/theme/tokens.ts`, `src/app/(tabs)/index.tsx`,
+  `src/home/home-extras.tsx`, `src/home/home-tournaments-view.tsx`,
+  `src/club/news-line.tsx` (new), `src/app/(tabs)/club/index.tsx`,
+  `src/ui/icons.tsx` (`GuideIcon`), i18n `quickCoach`, `hiAddGhin`, and
+  the style blocks of the pages named above.
+
+## 2026-12-20 (V2 app: tiles as lifted cards, the next game as a navy card — step 73)
+
+- **What**: the owner said (2026-12-20) the app is "neg l tegsh
+  durwuljin" (all the same flat boxes). Every `Tile` is now a card inset
+  12 from the edges, 16 round, with a soft shadow; chips and buttons are
+  rounder (10); the home's next game is a navy card of its own (big time,
+  the course, a dot per seat, a white round button); the quick links have
+  round icons; on «Тоглох» a day's game cards stand on the ground, each
+  lifted. Shown to the owner as before/after pictures first.
+- **Files**: `apps/mobile/src/theme/tokens.ts` (`space.inset`,
+  `radius.card`, `radius.chip`, `shadow`), `src/ui/kit.tsx`,
+  `src/app/(tabs)/index.tsx`, `src/home/home-extras.tsx`,
+  `src/home/home-book-view.tsx`, `src/play/day-games.tsx`,
+  `src/app/(tabs)/play/index.tsx`.
+
+## 2026-12-20 (V2 app: the home's booking chooses its course — step 72)
+
+- **What**: the owner asked (2026-12-20) that the home's booking choose
+  its course. «Слот захиалах» starts with the courses as chips. The club's
+  course works as before (its free tee times, booked by the wizard).
+  Another course is not booked through the app: the day and holes are
+  chosen and «Тоглолт үүсгэх» opens the wizard on that course and day,
+  the time set there.
+- **Files**: `apps/mobile/src/home/home-book.ts` (`courseParams`,
+  `readCourseParams`), `home-book-view.tsx`, `src/app/new-game.tsx`, i18n
+  `homeBookOther`, `test/home-book.test.ts`.
+
+## 2026-12-20 (V2 app: a day's games as a carousel — step 71)
+
+- **What**: the owner asked (2026-12-20) that a day with more than one
+  game scroll sideways. On «Тоглох» each game is now a card; a day with
+  more than one scrolls its cards sideways and stops on each, with dots
+  (or «3/28») under it. Seats are drawn as dots.
+- **Files**: `apps/mobile/src/play/day-games.tsx` (new),
+  `src/play/list-model.ts` (`seats`, `cardWidth`, `cardAt`),
+  `src/app/(tabs)/play/index.tsx`, i18n `cardOf`, `test/list-model.test.ts`.
+
+## 2026-12-20 (V2 app: a private game, invited only — step 70)
+
+- **What**: the owner asked (2026-12-20) for a private game. The create
+  wizard (05) and the edit wizard offer a third audience, «Private»: V1's
+  own «Зөвхөн урьсан» (`isPrivate: true`), seen only by the invited, the
+  players, admins and marshals; the followers get no notice. V1 already
+  honours the field, so nothing on the server changes.
+- **Files**: `packages/core/src/game-edit.js` (`visibility: 'private'`),
+  `apps/mobile/src/create/wizard-model.ts`, `create/steps.tsx`,
+  `edit/edit-model.ts`, i18n `visPrivate`, `visPrivateSub`; tests in
+  `scripts/test-game-edit.mjs`, `test/edit-model.test.ts`,
+  `test/wizard-model.test.ts`.
+
+## 2026-12-20 (V2 app: «слот», «раунд», «хандикап» in Mongolian)
+
+- **What**: the owner asked (2026-12-20) that slot, round and handicap be
+  written as golfers say them, not translated: «слот» where the app said
+  «цаг» for a club tee-time slot (Home's «Слот захиалах», the wizard's
+  picker and its messages), «раунд» where it said «тойрог» for a round
+  («2-р раунд», «Шилдэг раунд», «Раундын дүн»), «хандикап» for
+  «гандикап». «Тойрог» for a member's circles, «цаг» for a clock time
+  and the coach's lesson times are unchanged. English is unchanged.
+- **Files**: `apps/mobile/src/i18n/index.ts` (28 Mongolian values),
+  `apps/mobile/src/guide/guide-content.ts`, the tests that read those
+  words, `apps/mobile/README.md` (quoted words).
+- **Checks**: app tests, tsc, lint, Android export.
+
+## 2026-12-20 (V2 app: the first-run setup, a member's country, the phone's country code — step 68)
+
+- **What**: the welcome (21b) is the first of three steps (language,
+  country; «Алгасах» on both); the country is written to
+  `users/{id}/country` on «Эхлэх». «Улс» in «Тохиргоо». The sign-in has a
+  country code before the number; another country's number signs in with
+  the password, sent as `+<code><figures>`.
+- **Files**: `packages/core/src/countries.js` (new),
+  `packages/core/src/member-settings.js` (`country`, rule 5),
+  `scripts/test-member-settings.mjs`; `apps/mobile/src/welcome/`
+  (`setup-model.ts` new, `welcome-screen.tsx`, `welcome-model.ts`
+  comment), `src/ui/country-sheet.tsx` (new), `src/app/sign-in.tsx`,
+  `src/settings/settings-model.ts`, `settings-screen.tsx`, i18n, tests
+  `countries.test.ts`, `setup-model.test.ts`, `settings-model.test.ts`;
+  README, TASKS.md.
+
+## 2026-12-20 (V2 app: «Заавар», how the app is used — step 67)
+
+- **What**: a row «Заавар» on the Account screen (22) opens a guide of
+  nine topics (booking, making and joining a game, scores, tournaments,
+  food, coaching, handicap, notices): steps in order and «Нээх» to the
+  screen that does it. `?topic=<id>` opens one topic.
+- **Files**: `apps/mobile/src/guide/guide-content.ts`,
+  `apps/mobile/src/app/(tabs)/account/guide.tsx`, the Account screen and
+  its stack's comment, i18n (`guide`, `guideDesc`, `guideLead`,
+  `guideOpen`), `apps/mobile/test/guide.test.ts`; README, TASKS.md.
+
+## 2026-12-20 (V2 app: no «ТА» on a game's page; the map from the game's tee)
+
+- **What**: a game's page (04) no longer tags the member's own row «ТА»
+  (the navy initials say it). The hole's map on a game's score entry (09)
+  is asked for the tee the game was set up on (`&tee=<colour>`), which
+  the course map reads from v33 (golfup-course-map PR #24). The course
+  list's Gold is asked as `yellow`, the map's name of that box (the
+  owner's word of 2026-12-20).
+- **Files**: `apps/mobile/src/app/(tabs)/play/[id].tsx`,
+  `apps/mobile/src/score/score-model.ts`, `packages/core/src/course-map.js`
+  (`courseMapTee`, `withMapTee`; V1 does not call them), tests
+  `apps/mobile/test/map-tee.test.ts`, `score-model.test.ts`; README, TASKS.md.
+
+## 2026-12-20 (V2 app: the home's order, a tee time from the home)
+
+- **What**: the home (01) leads with the banners, then the member's name
+  with the Handicap Index® at its side, then «Миний тоглолтууд» (the next
+  game and three more, each marked «Үүсгэсэн», «Нэгдсэн» or «Хүлээлгэд»),
+  then a new «Цаг захиалах» tile: seven days, 18 or 9 holes, the club's
+  free tee times in a row that slides. A time pressed opens the wizard
+  (05) at its second step with the day, the round and that tee time; a
+  tee time taken meanwhile is said there. Booking is still the wizard's
+  last button.
+- **Files**: `apps/mobile/src/home/home-book.ts` (new, with
+  `test/home-book.test.ts`), `src/home/home-book-view.tsx` (new),
+  `src/app/(tabs)/index.tsx`, `src/app/new-game.tsx`,
+  `src/create/steps.tsx`, `src/i18n/index.ts`; README and TASKS.md.
+- **Checked**: app tests, tsc, lint; a browser run on stand-in data (801
+  checks a language, 0 failed; 12 planted faults caught). Not on a phone.
+
+## 2026-12-18 (V2 app: a picture shared as a story)
+
+- **What**: the share panel of the results (08), of a game's Scorecard (12)
+  and of a card of a tournament (07) has two chips over the picture,
+  «Пост 4:5» and "Story 9:16". A story is the same picture, 1080 by 1920,
+  between two bands of navy that keep it clear of a story's own buttons.
+  The shape chosen last is kept while the app runs.
+- **Files**: `apps/mobile/src/play/results-picture-model.ts` (`STORY`,
+  `PictureShape`, `shapeTall`, `previewFit` for either shape),
+  `results-picture.tsx` (`PictureFrame`), `use-picture.tsx` (the chips),
+  `src/i18n/index.ts` (`tnPicFeed`, `tnPicStory`), tests in
+  `test/results-picture-model.test.ts`; `apps/mobile/README.md` («A picture
+  as a story (08, 12, 07)»), `TASKS.md`.
+- **Checked**: app tests, type check, lint, the Android export; a browser
+  run of the panel on the three screens in both languages over stand-in
+  data and the phone's own run file; planted faults; the screens of the
+  step before compared. Not tried on a phone.
+
+## 2026-12-18 (V2 app: a player's tournament card as a picture)
+
+- **`apps/mobile`: «Миний үр дүн» (or «Хуваалцах») on a card of a
+  tournament shares the card as a picture** — the next of the results'
+  pictures named to the owner on 2026-12-17. On a phone the button opens
+  the panel the results have: the results' own picture (head, sponsors,
+  foot with the card's QR code) with the card in its body — the place,
+  the name, the rounds and the total in a leader's panel; how the holes
+  read against par in five tiles; the round the card is open on, hole by
+  hole; and, where the sponsors leave the room, the pars and a line with
+  the best round and how much of the field stands below. Until now the
+  button shared words and the card's link, which «Холбоос хуваалцах»
+  still does, and the button does at once where there is no picture to
+  make (no hole in, no results yet, a Four-Ball pair's player) and in a
+  browser.
+- **New**: `src/play/card-picture-model.ts` with 23 tests; the picture's
+  measures and views gained a body of kind `card`; one new word in both
+  languages (`tnPicBeat`). Nothing new is read, nothing is written; no
+  file of V1, the console, `packages/core` or the rules changes.
+## 2026-12-19 (V2 app: smooth motion, step 1)
+
+- **`apps/mobile`: the app moves like the phone's own apps** — the
+  owner's ask of 2026-12-18 (not colours: layout, transitions, gestures).
+  Three libraries from Expo SDK 58's own set, all in Expo Go:
+  `react-native-reanimated` 4.7, `react-native-worklets`,
+  `react-native-gesture-handler` 3.3, and `expo-haptics`.
+- **Panels** (`src/ui/sheet.tsx`, every picker and question in the app):
+  a panel slides up on a spring with the screen behind dimming, slides
+  down when it closes (the overlay keeps what it held until it is out of
+  sight), has a grabber, and is pulled down by its top to close. A
+  question grows in. The API is unchanged, so no screen changed for it.
+- **Presses** (`src/ui/press.tsx`, used by `Button`, `Chip`,
+  `IconButton`, `NavRow`): give a little under the finger and spring
+  back, in place of the fade; buttons and chips tap the phone.
+- **Loading** (`src/ui/skeleton.tsx`): the games list and the game's
+  pages (game, score entry, card, join, edit) show grey rows that
+  breathe in place of «Ачаалж байна…», and the list fades in.
+- Nothing read or written changed. Checks: typecheck, 1286 tests, web
+  and iOS bundles, and a browser run of a scratch page (open, drag to
+  close, question, fade in).
+
+## 2026-12-18 (V2 app: a game's result as a picture)
+
+- **`apps/mobile`: «Хуваалцах» on a game's Scorecard shares the result
+  as a picture** — the next of the results' pictures named to the owner
+  on 2026-12-17, after the tournament's own (2026-12-16). On a phone
+  the button now opens the panel a tournament's results have: the
+  picture, 1080 pixels by 1350, over «Зураг хуваалцах» and «Холбоос
+  хуваалцах». It is of the whole game: stroke play and Stableford as
+  one board of everyone, skins as a board a flight, match play and the
+  team formats as a row a match. Until now the button shared the
+  course, the day and the card's link — which is what «Холбоос
+  хуваалцах» still does, and what the button does at once where the
+  game has nothing to show yet, and in a browser.
+- **What it goes by**: only the handicap entered for the game (the app
+  works out none); the names the card writes; «Дууссан» by the card's
+  own rule. Nothing new is read, nothing is written.
+- **The line of the nines is fitted before it is drawn.** In the club's
+  9/9 the leader's panel says who took each nine; two who are level on
+  one are named while the line has room and counted where it has not,
+  so that the line never loses its end. For that the app works out a
+  line's width from its letters (`src/play/picture-letters.ts`: Inter's
+  own advances, held to the font's file by a test).
+- **New in the app**: `src/play/game-picture-model.ts` (what stands on
+  the picture, apart from any screen) and `src/play/picture-letters.ts`,
+  with 41 tests between them. The picture's measures and views
+  (`results-picture-model.ts`, `results-picture.tsx`) gained a body of
+  matches and a line that counts the flights left out; a tournament's
+  picture is as it was. Three things the app's own models already
+  worked out are handed on, not changed (`src/score/format-model.ts`: a
+  side's players and a flight's matches; `src/play/scorecard-model.ts`:
+  the par of the holes played). No new word, no new package.
+- What it shows is in `apps/mobile/README.md`, «A game's result as a
+  picture (12)», with what it was tried on and what is still to be
+  seen on a phone.
+- Nothing of V1 or the console changes — no file of `src/`,
+  `functions/`, `apps/admin`, `packages/core` or `database.rules.json`.
+- For the owner: `TASKS.md`, «V2, a game's result as a picture».
+
+## 2026-12-17 (V2 app: the score card's nines slide under a finger)
+
+- **`apps/mobile`: score entry's card slides from one nine to the
+  other under a finger**, as V1's scorer's does — the owner's word from
+  the phone, 2026-12-17: the eighteen holes still looked as they had, and
+  the two nines ought to slide sideways. In a game of eighteen holes the
+  flight's card under the rows now has its two nines side by side on a
+  track as wide as the screen: a finger slides it, it comes to rest on a
+  nine, the arrows under it step it as before, and the dots say which
+  nine is in sight. Until now the arrows swapped one nine for the other,
+  and a finger did nothing.
+- **What stays as it was**: the card opens on the nine of the hole on
+  the screen and goes with that hole when it crosses to the other nine; a
+  nine put in sight by hand stays until then; pressing the card opens the
+  holes to step to; a game of nine holes has one nine and nothing slides.
+  Nothing new is read or written.
+- **For a phone asked to keep the screen still** (Reduce Motion, or a
+  screen reader on) the arrows and the hole put the card on a nine at
+  once, with no slide. The nine out of sight is not read out, and a
+  keyboard does not stop at it.
+- **New in the app**: `src/score/card-pages.ts` (which nine a hole is
+  on, and which nine is in sight on a track slid so far — apart from any
+  screen, with 7 tests). `src/score/flight-card.tsx` is written anew
+  around the track, and the score screen hands it the screen's width. No
+  new word, no new package.
+- What it does is in `apps/mobile/README.md`, «The flight's card under
+  the rows»; what it was tried on, and what is still to be seen on a
+  phone, in «What the flight's card was tried on» after it.
+- Nothing of V1 or the console changes — no file of `src/`,
+  `functions/`, `apps/admin`, `packages/core` or `database.rules.json`.
+- For the owner: `TASKS.md`, «V2, the score card's nines under a
+  finger».
+
+## 2026-12-17 (V2 app: the home's weather, ways out and last game)
+
+- **`apps/mobile`: the home has the weather, three ways out and the
+  last game** — the owner's choice of 2026-12-17, all three of what was
+  offered beside the banners. The weather now stands at the end of the
+  date's line, over the greeting — the sky, the temperature and the
+  wind — and opens under the greeting when pressed: where it is the
+  weather of, what it feels like, the day's range, the wind, the chance
+  of rain, and the forecast's source with a link. It is the weather of
+  the member's next game's course, the club's own with none. Under the
+  sponsor's strip, three ways out: «Тоглолт үүсгэх», «Хоолны цэс»,
+  «Дасгалжуулагч». Before the handicap, «Сүүлийн тоглолт»: the strokes
+  on the member's card in their last played game, the course, the day
+  and the strokes to par; it opens that game's card, and «Бүгд» the
+  games list.
+- **What is read**: the forecast, by the game page's own request
+  (`src/data/weather.ts`), once the games have been read, while the
+  home is in front, and again when the hour turns — a course's place is
+  all that is sent. And **the home asks for the newest eight pieces of
+  news by their keys** (`src/data/club.ts`: `onLatestNews`), no longer
+  every piece the club keeps with the picture stored in each; the hub
+  reads every piece, as before. Nothing is written.
+- **New in the app**: `src/home/home-weather.ts` and
+  `src/home/last-round.ts` (what the weather and the last game show,
+  apart from any screen, with 30 tests) and `src/home/home-extras.tsx`
+  (`WeatherChip`, `WeatherFold`, `QuickLinks`, `LastRoundTile`); one
+  new word, `lastRound`. No new package.
+- Where they part from V1's home and from the design, and what they
+  were tried on, is in `apps/mobile/README.md`, «The home's weather,
+  ways out and last game».
+- Nothing of V1 or the console changes — no file of `src/`,
+  `functions/`, `apps/admin`, `packages/core` or `database.rules.json`.
+- For the owner: `TASKS.md`, «V2, the home's weather, ways out and last
+  game».
+
+## 2026-12-17 (V2 app: the home's banners)
+
+- **`apps/mobile`: the home has the club's news in a banner and the
+  sponsor's strip** — the owner's word of 2026-12-17: a large banner at
+  the top, as V1's home and the GHIN app have, a thin sponsor's banner,
+  and the news. Under the greeting, one block with it: the newest six
+  pieces of news with a title, each over the whole width of the phone,
+  16 to 9 — its picture, the tag «МЭДЭЭ», its title on three lines at
+  most, on a shade that keeps white letters readable on any picture.
+  Several take the banner in turn every five seconds, as on V1's home,
+  and are swiped by hand; they keep still under a finger, with another
+  tab in front, and on a phone that asks for stillness. Under it the
+  sponsor's banner from side to side, in its own shape, to the design's
+  358 by 100 at most. A piece of news, or the banner, that has an
+  address opens it in the browser inside the app. Until this step the
+  home showed neither.
+- **What is read**: `news/` and `sponsor` — what the console's «Мэдээ»
+  page keeps — by the home, for as long as it is there
+  (`src/data/club.ts`: `onNews`, and the new `onSponsor`). Nothing is
+  written.
+- **New in the app**: `src/home/banner-model.ts` (what the two show,
+  apart from any screen, with 25 tests) and `src/home/home-banner.tsx`
+  (`NewsBanner`, `SponsorStrip`); one new word, `sponsorLabel`. No new
+  package.
+- **`newsRows` reads more** (`src/club/club-model.ts`), for the hub's
+  «Мэдээ» too: a picture uploaded on the admin page — kept as a
+  «data:» address of a JPEG, PNG, WebP or GIF — is a picture now, so
+  **the hub's rows draw an uploaded picture** where they showed the
+  club's mark; the part of a picture the admin chose (`posX`, `posY`)
+  is read; and a title is taken to its 200th letter.
+- **A fault on an iPhone, found and fixed: a tournament's sponsors
+  missed every second turn** (`src/play/tournament-under.tsx`). An
+  iPhone ends every move of a track it was asked to make by saying its
+  glide came to rest, and the card took that for a finger lifted: 7
+  seconds between two plaques instead of 3.5. Where a glide comes to
+  rest is only looked at now. (Read in React Native's own iPhone code;
+  not yet seen on a phone.)
+- Where the banner parts from V1's home and from the design, and what
+  it was tried on, is in `apps/mobile/README.md`, «The home's banners».
+- Nothing of V1 or the console changes — no file of `src/`,
+  `functions/`, `apps/admin`, `packages/core` or `database.rules.json`.
+- For the owner: `TASKS.md`, «V2, the home's banners».
+
+## 2026-12-17 (V2 app: the formats' rulebooks)
+
+- **`apps/mobile`: «Форматын дүрэм» is in the app.** On a tournament's
+  «Мэдээлэл» (06, 06b), a tile under the «Удирдамж»: a cup has the M
+  Cup's own document — its opening lines and six parts, each folded
+  behind its title — a plain draw of singles the primer of match play,
+  and a Scramble, a Four-Ball and a Foursome their format's part. On the
+  page of a game played two a side (04), one row after the notes that
+  opens the format's rulebook. Until this step the app sent the member
+  to V1's page for them.
+- **The words are V1's, kept once.** `packages/core/src/mcup-rules.js` —
+  the HTML V1 shows letter for letter — is not touched. **New in
+  `packages/core`: `src/format-rules.js`**, which reads that HTML into
+  what a screen without HTML draws (opening blocks and folded parts; a
+  paragraph, a line of a list, a worked example, a key line; bold words
+  and line breaks) and says which rulebook a tournament has and which a
+  game has, by V1's own choice. It reads a closed set of tags and
+  attributes and throws on anything else, so an edit of the rulebook
+  that the app would show wrongly fails `scripts/test-format-rules.mjs`
+  (20 tests, in `npm run test:mp`) instead. V1 is not rewired to it: the
+  test keeps V1's three lines beside the file, and fails when
+  `src/app.js` no longer has them.
+- **New in the app**: `src/play/format-rules-model.ts` and
+  `src/play/format-rules.tsx` (`RulesTile`, `RulesShelf`); `infoTab` and
+  `gamePage` carry the rulebook to the screens. No new word, no new
+  package, and nothing read from or written to the database.
+- **«Вебээр нээх» on «Мэдээлэл» names nothing now.** It named the
+  format's rules, as what V1's page held that the app's did not; it
+  leads to V1's page of the tournament as before.
+- The rulebook is Mongolian in both languages, as in V1. Where the app
+  parts from V1 on purpose — a game's rulebook folds once, a team
+  tournament has one copy of it, no button to it under a cup's Match
+  Center, no book sign before the heading — is in
+  `apps/mobile/README.md`, «The format's rulebook».
+- Nothing of V1 changes — no file of `src/`, `functions/` or
+  `database.rules.json`. The root `package.json` names the new test file
+  in `test:mp`.
+- For the owner: `TASKS.md`, «V2, the format's rulebook».
+
 ## 2026-12-17 (V2 app: a coach's program form)
 
 - **`apps/mobile`: the form a coach makes a program with, and changes

@@ -29,6 +29,7 @@ import { isCut, noStanding, userNameKeys } from '@ubgolf/core/tournament-sheet';
 import type { Tournament } from '../data/tournaments.ts';
 import type { Key } from '../i18n/index.ts';
 import { clockOrDay, dayRange, type Lang } from '../i18n/dates.ts';
+import { rulesOfTournament, type RulesDoc } from './format-rules-model.ts';
 import type { T } from './list-model.ts';
 import { sessionLabel } from './match-model.ts';
 import { addressPart, tournamentId, tournamentPath, type Mark, type State, type Tone, type Viewer } from './tournaments-model.ts';
@@ -778,17 +779,20 @@ export type InfoTab = {
   description: string;
   /** The tournament's «Удирдамж»: its text, a picture of it, or both. */
   guide: { text: string; image: string | null } | null;
+  /** «Форматын дүрэм»: the format's rulebook, for a cup, a draw and a team event. null for players each on their own ball. */
+  rules: RulesDoc | null;
   updated: string | null;
-  /** V1's page of the tournament, with what it holds that the app's does not yet (`sub`): null where that is nothing. */
-  web: { path: string; sub: string | null } | null;
+  /** V1's page of the tournament. null for a tournament whose id cannot be written into an address. */
+  web: { path: string } | null;
 };
 
 /**
  * The «Мэдээлэл» tab: V1's rows (tnInfoHTML), worded this app's way — a
  * date as the app writes one, the cut as «1-р тойрог · эхний 8» — with the
- * tournament's description and its «Удирдамж» under them. A row the record
- * has nothing for is left out. A long name leads the rows, whole: the head
- * has three lines for it, and V1's head as many as it takes.
+ * tournament's description, its «Удирдамж» and its format's rulebook under
+ * them (V1: tnInfoHTML's «Форматын дүрэм»; ./format-rules-model). A row the
+ * record has nothing for is left out. A long name leads the rows, whole: the
+ * head has three lines for it, and V1's head as many as it takes.
  */
 export function infoTab(tn: Tournament, { now = Date.now(), t, lang = 'mn' }: Words & { now?: number }): InfoTab {
   type Tee = { label?: string; rating?: unknown; slope?: unknown; same?: boolean } | null;
@@ -825,10 +829,9 @@ export function infoTab(tn: Tournament, { now = Date.now(), t, lang = 'mn' }: Wo
     rows: rows.filter(([, v]) => !blank(v)).map(([label, v]) => ({ label, value: String(v) })),
     description: i.description.trim(),
     guide: guide && (guide.text || guide.image) ? guide : null,
+    rules: rulesOfTournament(tn),
     updated: updatedOf(tn, now, t, lang),
-    // What V1's page still has that this one does not: a format's rules — a cup's, plain match play's, and a
-    // team format's: a Scramble's, a Four-Ball's, a Foursome's (V1: tnInfoHTML, tnTeamRulesHTML). A tournament
-    // of players each on their own ball has no rules there, and the row then names nothing.
-    web: webPath ? { path: webPath, sub: mcKind(tn) || tnIsTeam(tn) ? t('mpRulesTitle') : null } : null,
+    // The way to V1's page of the tournament. It names nothing: what that page's «Мэдээлэл» holds, this tab holds.
+    web: webPath ? { path: webPath } : null,
   };
 }

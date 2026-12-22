@@ -28,7 +28,7 @@ import { onMenu, onTables, saveOrder, type OrderRecord } from '../data/food';
 import { useSession } from '../data/use-session';
 import { getLang, t } from '../i18n';
 import { money } from '../i18n/money';
-import { color, font, radius, touch } from '../theme/tokens';
+import { cardBox, color, font, radius, touch } from '../theme/tokens';
 import { ChevronDownIcon, ClockIcon } from '../ui/icons';
 import { Button, T, Tile } from '../ui/kit';
 import { NavRow } from '../ui/rows';
@@ -388,7 +388,7 @@ export default function CheckoutScreen() {
 }
 
 const s = StyleSheet.create({
-  who: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', gap: 10 },
+  who: { ...cardBox, paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', gap: 10 },
   half: { flex: 1, minWidth: 0 },
   input: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 12, paddingVertical: 0, fontFamily: font.text, fontSize: 15, color: color.ink },
   notes: { height: 72, paddingVertical: 10, lineHeight: 20 },

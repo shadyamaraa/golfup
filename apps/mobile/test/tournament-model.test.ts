@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { coursePars } from '@ubgolf/core/courses';
+import { tournamentRules } from '@ubgolf/core/format-rules';
 import type { Tournament } from '../src/data/tournaments.ts';
 import { setLang, t } from '../src/i18n/index.ts';
 import {
@@ -326,7 +327,7 @@ test('the line under the name: a team event says its size, anything but stroke p
   assert.equal(pageHead(SCRAMBLE({ format: 'fourball' }), { now: 0, t }).facts, '7-р сарын 11 · Four-Ball · 2 хүний баг · 18 нүх');
   assert.equal(pageHead(SCRAMBLE({ format: 'foursome' }), { now: 0, t }).facts, '7-р сарын 11 · Foursomes · 2 хүний баг · 18 нүх');
   assert.equal(pageHead(SCRAMBLE({ spTeamSize: 4 }), { now: 0, t }).facts, '7-р сарын 11 · Scramble · 4 хүний баг · 18 нүх');
-  assert.equal(pageHead(DRAW({ rounds: 3 }), { now: 0, t }).facts, '9-р сарын 5–6 · Match play · 3 тойрог');
+  assert.equal(pageHead(DRAW({ rounds: 3 }), { now: 0, t }).facts, '9-р сарын 5–6 · Match play · 3 раунд');
   // A format the app has no word for is written as the record has it; what the record lacks is left out.
   assert.equal(pageHead({ id: 'tn_x', format: 'texas', rounds: 1, startDate: '2026-08-21' }, { now: 0, t }).facts, '8-р сарын 21 · texas · 18 нүх');
   assert.equal(pageHead({ id: 'tn_x', startDate: '2026-08-21' }, { now: 0, t }).facts, '8-р сарын 21');
@@ -470,7 +471,7 @@ test('beside a cup’s mark: the session, what settles a level cup, and who took
 test('a draw of singles: the board’s two lines under the name, no scoreboard, and the Match Center first', () => {
   assert.deepEqual(pageHead(DRAW({ rounds: 3, city: 'Улаанбаатар' }), { now: CUP_DAY, t }), {
     state: 'live', kind: 'singles', mark: 'live', status: 'Явагдаж байна', name: 'Match Play Championship',
-    where: 'Chinggis Khaan Golf Course · Улаанбаатар', facts: '9-р сарын 5–6 · Match play · 3 тойрог',
+    where: 'Chinggis Khaan Golf Course · Улаанбаатар', facts: '9-р сарын 5–6 · Match play · 3 раунд',
     logo: null, scoreboard: null, tabs: ['match', 'schedule', 'info'],
   });
   // Rounds are not what match play is counted in: no «R1» beside the mark.
@@ -1123,7 +1124,7 @@ test('the sponsors: the organiser’s order, a mark a phone can draw or the name
 test('the way to the results: once there is somebody to name, saying how far the tournament has got', () => {
   // The app's own page of results (08).
   const open = { pathname: '/play/results/[id]', params: { id: 'tn_open' } };
-  assert.deepEqual(underBoard(OPEN(), 'live', { t }).results, { route: open, sub: '2-р тойргийн байдлаар · хуваалцах' });
+  assert.deepEqual(underBoard(OPEN(), 'live', { t }).results, { route: open, sub: '2-р раундын байдлаар · хуваалцах' });
   assert.deepEqual(underBoard(OPEN({ scores: ALL_IN() }), 'final', { t }).results, { route: open, sub: 'Албан ёсны дүн · хуваалцах' });
   // Over with nobody on the board: the page of results is still the place to look.
   assert.deepEqual(underBoard(OPEN({ scores: {} }), 'final', { t }).results?.sub, 'Албан ёсны дүн · хуваалцах');
@@ -1137,8 +1138,8 @@ test('the way to the results: once there is somebody to name, saying how far the
 
 test('how far the results have got, in a word: the round a board is at, and no round where there is none to count', () => {
   // A board over more rounds than one is at a round while it is played: the one the field is in.
-  assert.equal(resultsStage(OPEN(), 'live', true, t), '2-р тойргийн байдлаар');
-  assert.equal(resultsStage(OPEN({ scores: { u_gan: { 1: card(0, 9) } } }), 'live', true, t), '1-р тойргийн байдлаар');
+  assert.equal(resultsStage(OPEN(), 'live', true, t), '2-р раундын байдлаар');
+  assert.equal(resultsStage(OPEN({ scores: { u_gan: { 1: card(0, 9) } } }), 'live', true, t), '1-р раундын байдлаар');
   // One round has none to count, and matches have no rounds at all — whatever number their record names.
   assert.equal(resultsStage(SCRAMBLE(), 'live', true, t), 'Явагдаж байна');
   assert.equal(resultsStage(OPEN(), 'live', false, t), 'Явагдаж байна');
@@ -1383,36 +1384,45 @@ test('the facts of a tournament with everything filled in', () => {
     ['Пар', '72'],
     ['Нүх', '36'],
     ['Онооны систем', 'Цохилт (пар харьцангуй)'],
-    ['Cut хийх тойрог', '1-р тойрог · эхний 2'],
+    ['Cut хийх раунд', '1-р раунд · эхний 2'],
     ['Ангилал', 'Эрэгтэй / Эмэгтэй'],
     ['Тоглогчид', '4'],
   ]);
   assert.equal(i.description, 'Two rounds.\nShotgun on the second day.');
   assert.deepEqual(i.guide, { text: 'Local rules apply.', image: PNG });
   assert.equal(i.updated, 'Сүүлд шинэчилсэн: 09:00');
-  // V1's page of a tournament of players each on their own ball holds nothing the app's does not: the row names nothing.
-  assert.deepEqual(i.web, { path: '/tournament/tn_open', sub: null });
+  // Players each on their own ball: no format's rulebook. The way to V1's page names nothing.
+  assert.equal(i.rules, null);
+  assert.deepEqual(i.web, { path: '/tournament/tn_open' });
 });
 
-test('the way to V1’s page names the format’s rules only where V1’s page has them', () => {
-  const sub = (tn: Tournament) => infoTab(tn, { now: R2, t }).web?.sub;
-  // V1's page carries the rules of the three team formats (tnTeamRulesHTML), whatever else the record says.
-  assert.equal(sub(SCRAMBLE()), 'Форматын дүрэм');
-  assert.equal(sub(OPEN({ format: 'fourball' })), 'Форматын дүрэм');
-  assert.equal(sub(OPEN({ format: 'foursome' })), 'Форматын дүрэм');
+test('a team format’s rulebook is under the facts: its own block, behind its title', () => {
+  const rules = (tn: Tournament) => infoTab(tn, { now: R2, t }).rules;
+  const shape = (tn: Tournament) => [rules(tn)?.lead.length, rules(tn)?.sections.map(s => [s.title.split(' ')[0], s.blocks.length > 2])];
+  // V1's page has the rules of the three team formats (tnTeamRulesHTML), whatever else the record says.
+  assert.deepEqual(shape(SCRAMBLE()), [0, [['SCRAMBLE', true]]]);
+  assert.deepEqual(shape(OPEN({ format: 'fourball' })), [0, [['FOURBALL', true]]]);
+  assert.deepEqual(shape(OPEN({ format: 'foursome' })), [0, [['FOURSOMES', true]]]);
+  // The shared reading's own document, the same one each time: a tile that draws it is not handed a new one every minute.
+  assert.equal(rules(SCRAMBLE()), tournamentRules({ format: 'scramble' }));
+  assert.equal(rules(SCRAMBLE()), rules(SCRAMBLE({ spTeamSize: 4, name: 'Another' })));
+  // The rulebook is the club's words: the same in English.
   setLang('en');
   try {
-    assert.equal(sub(SCRAMBLE()), 'Format rules');
+    assert.equal(infoTab(SCRAMBLE(), { now: R2, t, lang: 'en' }).rules, rules(SCRAMBLE()));
   } finally {
     setLang('mn');
   }
-  // Stroke play and Stableford, each player on their own ball, have no rules there; nor has a board that was typed in.
-  assert.equal(sub(OPEN()), null);
-  assert.equal(sub(OPEN({ format: 'stroke', scoring: 'stableford' })), null);
-  assert.equal(sub(OPEN({ format: 'Scramble' })), null);
-  assert.equal(sub(OPEN({ format: ['scramble'] })), null);
-  assert.equal(sub(SHEET()), null);
-  assert.equal(sub({ id: 'tn_bare' }), null);
+  // Stroke play and Stableford, each player on their own ball, have no rulebook; nor has a board that was typed in.
+  assert.equal(rules(OPEN()), null);
+  assert.equal(rules(OPEN({ format: 'stroke', scoring: 'stableford' })), null);
+  assert.equal(rules(OPEN({ format: 'Scramble' })), null);
+  assert.equal(rules(OPEN({ format: ['scramble'] })), null);
+  assert.equal(rules(OPEN({ format: 'constructor' })), null);
+  assert.equal(rules(SHEET()), null);
+  assert.equal(rules({ id: 'tn_bare' }), null);
+  // The way to V1's page names nothing for any of them.
+  for (const tn of [SCRAMBLE(), OPEN({ format: 'fourball' }), OPEN(), SHEET()]) assert.deepEqual(infoTab(tn, { now: R2, t }).web, { path: `/tournament/${tn.id}` });
 });
 
 test('a fact the record has nothing for is left out', () => {
@@ -1451,9 +1461,9 @@ test('what the kind adds: Stableford, the women on the main tee, a cut with no s
   assert.equal(rowOf(OPEN({ tee: 'blue' }), 'Эмэгтэй tee'), undefined);
   // A tee the tournament has no numbers of its own for is the course list's.
   assert.equal(rowOf(OPEN({ tee: 'white' }), 'Tee'), 'White · 69.4/127');
-  assert.equal(rowOf(OPEN({ cutAfterRound: 1 }), 'Cut хийх тойрог'), '1-р тойрог');
-  assert.equal(rowOf(OPEN({ cutSize: 8 }), 'Cut хийх тойрог'), undefined);
-  assert.equal(rowOf(OPEN({ cutAfterRound: 'x', cutSize: 8 }), 'Cut хийх тойрог'), undefined);
+  assert.equal(rowOf(OPEN({ cutAfterRound: 1 }), 'Cut хийх раунд'), '1-р раунд');
+  assert.equal(rowOf(OPEN({ cutSize: 8 }), 'Cut хийх раунд'), undefined);
+  assert.equal(rowOf(OPEN({ cutAfterRound: 'x', cutSize: 8 }), 'Cut хийх раунд'), undefined);
   // Match play is not scored in strokes or points.
   assert.equal(rowOf(CUP(), 'Онооны систем'), undefined);
   assert.equal(rowOf(SCRAMBLE(), 'Багийн хэмжээ'), '2 хүн');
@@ -1465,21 +1475,30 @@ test('what the kind adds: Stableford, the women on the main tee, a cut with no s
   assert.equal(rowOf({ id: 'tn_max', format: 'stroke', startDate: '2026-10-03', maxPlayers: 48 }, 'Тоглогчид'), '48');
 });
 
-test('match play’s facts: counted in rounds, with the cup’s city, and the format’s rules on the site', () => {
+test('match play’s facts: counted in rounds, with the cup’s city, and the format’s rulebook', () => {
   const rowOf = (tn: Tournament, label: string) => infoTab(tn, { now: CUP_DAY, t }).rows.find(r => r.label === label)?.value;
-  assert.equal(rowOf(DRAW({ rounds: 3 }), 'Тойрог'), '3');
-  assert.equal(rowOf(CUP({ rounds: 2 }), 'Тойрог'), '2');
+  assert.equal(rowOf(DRAW({ rounds: 3 }), 'Раунд'), '3');
+  assert.equal(rowOf(CUP({ rounds: 2 }), 'Раунд'), '2');
   assert.equal(rowOf(DRAW({ rounds: 3 }), 'Нүх'), undefined);
   // A record that keeps no count of rounds has no row; stroke play is counted in holes.
-  assert.equal(rowOf(DRAW(), 'Тойрог'), undefined);
-  assert.equal(rowOf(OPEN(), 'Тойрог'), undefined);
+  assert.equal(rowOf(DRAW(), 'Раунд'), undefined);
+  assert.equal(rowOf(OPEN(), 'Раунд'), undefined);
   assert.equal(rowOf(CUP(), 'Хэлбэр'), 'Ryder Cup');
   assert.equal(rowOf(DRAW(), 'Хэлбэр'), 'Match play');
   // The city a cup's head has no room for.
   assert.equal(rowOf(CUP({ city: 'Улаанбаатар' }), 'Байршил'), 'Chinggis Khaan Golf Course · Улаанбаатар');
-  // What V1's page still has that the app's does not: each format's rules.
-  assert.deepEqual(infoTab(CUP(), { now: CUP_DAY, t }).web, { path: '/tournament/tn_cup', sub: 'Форматын дүрэм' });
-  assert.deepEqual(infoTab(DRAW(), { now: CUP_DAY, t }).web, { path: '/tournament/tn_draw', sub: 'Форматын дүрэм' });
+  // A cup's rulebook is the club's M Cup document: its opening lines, then the four formats and two parts more, each behind its title.
+  const cup = infoTab(CUP(), { now: CUP_DAY, t }).rules;
+  assert.equal(cup, tournamentRules({ format: 'ryder' }));
+  assert.deepEqual([cup?.lead.length, cup?.sections.map(s => s.title.split(' ').slice(0, 2).join(' '))],
+    [6, ['1. FOURBALL', '2. FOURSOMES', '3. SINGLES', '4. PLAYOFF', 'Match play-ийн', 'Гол зарчим']]);
+  // A draw between two teams is a cup too, and a plain draw has the match play primer: a few lines, nothing folded.
+  assert.equal(infoTab({ ...DRAW(), mp: { teams: { a: { name: 'A' }, b: { name: 'B' } } } }, { now: CUP_DAY, t }).rules, cup);
+  const draw = infoTab(DRAW(), { now: CUP_DAY, t }).rules;
+  assert.equal(draw, tournamentRules({ format: 'match' }));
+  assert.deepEqual([draw?.lead.map(b => b.kind), draw?.sections], [['text', 'item', 'item', 'item', 'item', 'item', 'item'], []]);
+  assert.deepEqual(infoTab(CUP(), { now: CUP_DAY, t }).web, { path: '/tournament/tn_cup' });
+  assert.deepEqual(infoTab(DRAW(), { now: CUP_DAY, t }).web, { path: '/tournament/tn_draw' });
 });
 
 test('the «Удирдамж»: its text, a picture a phone can draw, or both', () => {

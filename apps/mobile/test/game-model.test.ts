@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { gameRules, tournamentRules } from '@ubgolf/core/format-rules';
 import type { Game } from '../src/data/games.ts';
-import { t } from '../src/i18n/index.ts';
+import { setLang, t } from '../src/i18n/index.ts';
 import { LOCK_AFTER_MS, gamePage, joinStep, memberIdsOf, moneyDetail, removal, shareText } from '../src/play/game-model.ts';
 
 const at = (iso: string) => new Date(iso).getTime();
@@ -144,12 +145,12 @@ test('a player\'s row: the member\'s own name, and only the HCP entered by hand 
   const p = page(game({ hcp: { a: 14 } }), { members, follows: { a: true }, followers: { org: true } });
   const flight = (n: number) => p.flights.find(f => f.n === n)!;
   assert.deepEqual(flight(1).players, [
-    { id: 'org', name: 'Д. Ганзориг', initials: 'ДГ', you: false, hcp: null, following: false, followsYou: true, score: null, canRemove: false },
-    { id: 'a', name: 'Б. Анар', initials: 'БА', you: false, hcp: 14, following: true, followsYou: false, score: null, canRemove: false },
+    { id: 'org', name: 'Д. Ганзориг', initials: 'ДГ', you: false, hcp: null, following: false, followsYou: true, score: null, canRemove: false, canMove: false },
+    { id: 'a', name: 'Б. Анар', initials: 'БА', you: false, hcp: 14, following: true, followsYou: false, score: null, canRemove: false, canMove: false },
   ]);
   // A player whose record was not read keeps the name the game carries.
   assert.deepEqual(flight(2).players, [
-    { id: 'me', name: 'Би', initials: 'Б', you: true, hcp: null, following: false, followsYou: false, score: null, canRemove: false },
+    { id: 'me', name: 'Би', initials: 'Б', you: true, hcp: null, following: false, followsYou: false, score: null, canRemove: false, canMove: false },
   ]);
 });
 
@@ -260,6 +261,33 @@ test('the organiser\'s notes, trimmed; none when there are none', () => {
   assert.equal(page(game({ description: '  Shotgun 09:20. Карт авна.  ' })).description, 'Shotgun 09:20. Карт авна.');
   assert.equal(page(game({ description: '   ' })).description, null);
   assert.equal(page(game()).description, null);
+});
+
+test('a game played two a side has its format\'s rulebook: a line for the tee group, then the format\'s block', () => {
+  const rules = (format: unknown) => page(game({ format: format as Game['format'] })).rules;
+  for (const [format, title] of [['scramble', 'SCRAMBLE'], ['fourball', 'FOURBALL'], ['foursome', 'FOURSOMES']]) {
+    const doc = rules(format);
+    // The shared reading's own document, the same one each time the page is worked out.
+    assert.equal(doc, gameRules({ format }), format);
+    assert.equal(doc, rules(format), format);
+    assert.deepEqual([doc?.lead.map(b => b.kind), doc?.sections.map(s => s.title.split(' ')[0])], [['text'], [title]], format);
+    // The block is the one a tournament of the format has; the line before it is the game's own.
+    assert.deepEqual(doc?.sections, tournamentRules({ format })?.sections, format);
+    assert.notEqual(doc, tournamentRules({ format }), format);
+  }
+  // Every other format has none: each player's own ball, or a match of two.
+  for (const format of ['stroke', 'match', 'skins', 'stableford', undefined, null, '', 'Scramble', 'ryder', 'constructor', ['scramble'], 7]) {
+    assert.equal(rules(format), null, String(format));
+  }
+  // The rulebook is the club's words: the same in English, to whoever looks, whatever the game is doing.
+  setLang('en');
+  try {
+    assert.equal(page(game({ format: 'fourball' })).rules, gameRules({ format: 'fourball' }));
+  } finally {
+    setLang('mn');
+  }
+  assert.equal(page(game({ format: 'foursome' }), { viewer: { id: 'x' } }).rules, gameRules({ format: 'foursome' }));
+  assert.equal(page(game({ format: 'foursome', date: '2026-01-01' })).rules, gameRules({ format: 'foursome' }));
 });
 
 test('how a game is joined: at a press, or past the seat\'s price when a tee time is booked that the club still holds', () => {

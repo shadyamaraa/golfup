@@ -7,7 +7,8 @@
 //
 // The screen, the notices behind its first row (02, ./notices), the
 // member's own page behind its second (19, ./profile) and the form for
-// their own details behind its third (20, ./settings) are the app's own.
+// their own details behind its third (20, ./settings) and «Заавар» behind
+// its fourth (./guide) are the app's own.
 // The admin console is V1's page, opened in the phone's own browser
 // (src/account/account-model.ts, ACCOUNT_PAGES).
 import { useEffect, useState } from 'react';
@@ -24,6 +25,7 @@ import { seesHandicapIndex } from '../../../home/home-model';
 import { LANGS, getLang, setLang, t, type Lang } from '../../../i18n';
 import { MARK } from '../../../i18n/marks';
 import { useNotices } from '../../../notices/use-notices';
+import { PageBanner } from '../../../home/home-banner';
 import { color, font, radius, touch } from '../../../theme/tokens';
 import { SignOutIcon } from '../../../ui/icons';
 import { TabHeader, Tile } from '../../../ui/kit';
@@ -120,12 +122,15 @@ export default function Account() {
             onPress={() => router.push('/account/profile')}
           />
           <NavRow title={t('settings')} sub={t('settingsDesc', { ghin: MARK.ghin })} onPress={() => router.push('/account/settings')} />
+          <NavRow title={t('guide')} sub={t('guideDesc')} onPress={() => router.push('/account/guide')} />
           <NavRow
             role="button" title={t('language')} sub={LANGS.map(l => l.name).join(' · ')} aside={<RowValue text={speaks.short} />}
             label={`${t('language')}: ${speaks.name}`}
             onPress={() => setOver('language')}
           />
         </Tile>
+
+        <PageBanner />
 
         {seesAdmin(member) ? (
           <Tile style={s.admin}>

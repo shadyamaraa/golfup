@@ -8,7 +8,7 @@
 export const WIDEST = 1200;
 
 /** Rejects for a file that is no picture, or one the browser cannot read or draw. */
-export function pictureFromFile(file: File, widest = WIDEST): Promise<string> {
+export function pictureFromFile(file: File, widest = WIDEST, see = false): Promise<string> {
   return new Promise((resolve, reject) => {
     if (!file.type.startsWith('image/')) { reject(new Error('image required')); return; }
     const reader = new FileReader();
@@ -27,7 +27,8 @@ export function pictureFromFile(file: File, widest = WIDEST): Promise<string> {
         // A picture that says no size of its own (some drawings) has nothing to draw.
         if (!pen || !(w > 0 && h > 0)) { reject(new Error('nothing to draw')); return; }
         pen.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', 0.85));
+        // A logo (`see`) keeps what is see-through in it: a PNG, not V1's JPEG, where it would come out black.
+        resolve(see ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.85));
       };
       img.src = String(reader.result);
     };

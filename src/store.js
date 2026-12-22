@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getDatabase, ref, set, get, update, remove, onValue, push, query, limitToLast, runTransaction } from 'firebase/database';
+import { getDatabase, ref, set, get, update, remove, onValue, push, query, limitToLast, runTransaction, serverTimestamp } from 'firebase/database';
 import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken, signOut } from 'firebase/auth';
 import { isFirebaseConfigured, firebaseConfig } from './config.js';
 import { samePhone, withoutPassword } from './phone-auth.js';
@@ -1174,6 +1174,27 @@ export async function loadNotifications(userId) {
 export async function deleteNotification(userId, notifId) {
   if (useFirebase && db) {
     await remove(ref(db, `notifications/${userId}/${notifId}`));
+  }
+}
+
+// Marks notices read: `readAt`, the field the mobile app writes too. A
+// transaction that never makes a record, because a new record under
+// notifications/ sends a push (functions/index.js sendPushOnNotification).
+export async function markNotificationsRead(userId, notifIds) {
+  if (useFirebase && db && userId) {
+    await Promise.all((notifIds || []).map(id => runTransaction(ref(db, `notifications/${userId}/${id}`), (cur) => {
+      if (cur === null || cur === undefined) return cur;
+      if (typeof cur !== 'object') return undefined;
+      if (typeof cur.readAt === 'number' && cur.readAt > 0) return undefined;
+      return { ...cur, readAt: serverTimestamp() };
+    })));
+  }
+}
+
+// Removes every notice of the member at once.
+export async function deleteAllNotifications(userId) {
+  if (useFirebase && db && userId) {
+    await remove(ref(db, `notifications/${userId}`));
   }
 }
 

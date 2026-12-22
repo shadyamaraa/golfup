@@ -306,9 +306,9 @@ test('the design’s page: three rounds in two divisions, every card in — the 
       { key: 'eagles', label: 'Eagle', value: '0' }, { key: 'birdies', label: 'Birdie', value: '19' },
     ],
     rounds: [
-      { key: 'r1', round: 'R1', gross: '67', toPar: '(−5)', who: 'Энхжин Сараа', avg: '70.4', spoken: 'R1, Шилдэг тойрог 67 (−5), Энхжин Сараа, Талбайн дундаж 70.4' },
-      { key: 'r2', round: 'R2', gross: '68', toPar: '(−4)', who: 'Ганболд Бат', avg: '70.6', spoken: 'R2, Шилдэг тойрог 68 (−4), Ганболд Бат, Талбайн дундаж 70.6' },
-      { key: 'r3', round: 'R3', gross: '71', toPar: '(−1)', who: 'Ганболд Бат', avg: '72.4', spoken: 'R3, Шилдэг тойрог 71 (−1), Ганболд Бат, Талбайн дундаж 72.4' },
+      { key: 'r1', round: 'R1', gross: '67', toPar: '(−5)', who: 'Энхжин Сараа', avg: '70.4', spoken: 'R1, Шилдэг раунд 67 (−5), Энхжин Сараа, Талбайн дундаж 70.4' },
+      { key: 'r2', round: 'R2', gross: '68', toPar: '(−4)', who: 'Ганболд Бат', avg: '70.6', spoken: 'R2, Шилдэг раунд 68 (−4), Ганболд Бат, Талбайн дундаж 70.6' },
+      { key: 'r3', round: 'R3', gross: '71', toPar: '(−1)', who: 'Ганболд Бат', avg: '72.4', spoken: 'R3, Шилдэг раунд 71 (−1), Ганболд Бат, Талбайн дундаж 72.4' },
     ],
     note: null,
   });
@@ -338,7 +338,7 @@ test('whose line it is: the member’s own is marked on the table and among the 
 test('a board being played: who leads, the rounds the field has got to, how far round a line is — and no strokes under a total that is part of the way round', () => {
   const p = page(OPEN(), { now: R2 + 10 * HOUR });
   assert.equal(p.state, 'live');
-  assert.equal(p.bar, 'Үр дүн · 2-р тойргийн байдлаар');
+  assert.equal(p.bar, 'Үр дүн · 2-р раундын байдлаар');
   assert.equal(p.facts, 'Stroke play · 36 нүх · PAR 72');
   // Two level are named, neither with its rounds; both are nine holes into the second round, and the 69 of the first is
   // not what «−3» stands on.
@@ -372,7 +372,7 @@ test('a board being played: who leads, the rounds the field has got to, how far 
       { key: 'lines', label: 'Тоглогч', value: '4' }, { key: 'finished', label: 'Дууссан', value: '0' },
       { key: 'eagles', label: 'Eagle', value: '0' }, { key: 'birdies', label: 'Birdie', value: '8' },
     ],
-    rounds: [{ key: 'r1', round: 'R1', gross: '69', toPar: '(−3)', who: 'Тэмүүлэн Дорж · John Smith', avg: '71.0', spoken: 'R1, Шилдэг тойрог 69 (−3), Тэмүүлэн Дорж · John Smith, Талбайн дундаж 71.0' }],
+    rounds: [{ key: 'r1', round: 'R1', gross: '69', toPar: '(−3)', who: 'Тэмүүлэн Дорж · John Smith', avg: '71.0', spoken: 'R1, Шилдэг раунд 69 (−3), Тэмүүлэн Дорж · John Smith, Талбайн дундаж 71.0' }],
     note: null,
   });
 });
@@ -511,7 +511,7 @@ test('teams: a one-ball team’s line is its own, with its members under its nam
       { key: 'lines', label: 'Баг', value: '3' }, { key: 'finished', label: 'Дууссан', value: '2' },
       { key: 'eagles', label: 'Eagle', value: '0' }, { key: 'birdies', label: 'Birdie', value: '3' },
     ],
-    rounds: [{ key: 'r1', round: 'R1', gross: '70', toPar: '(−2)', who: 'Ганболд / Тэмүүлэн', avg: '70.5', spoken: 'R1, Шилдэг тойрог 70 (−2), Ганболд / Тэмүүлэн, Талбайн дундаж 70.5' }],
+    rounds: [{ key: 'r1', round: 'R1', gross: '70', toPar: '(−2)', who: 'Ганболд / Тэмүүлэн', avg: '70.5', spoken: 'R1, Шилдэг раунд 70 (−2), Ганболд / Тэмүүлэн, Талбайн дундаж 70.5' }],
     note: null,
   });
   // One team alone on the board, home.
@@ -530,7 +530,7 @@ test('teams: a one-ball team’s line is its own, with its members under its nam
   const tied = page(level, { now: day('2026-07-11') + 15 * HOUR });
   assert.deepEqual([tied.champions[0].caption, tied.champions[0].names, tied.champions[0].tied], ['Аварга', [], '3 баг тэнцсэн']);
   assert.equal(tied.champions[0].spoken, 'Аварга, 3 баг тэнцсэн, −2, 70 цохилт');
-  assert.deepEqual(tied.stats?.rounds.map(x => [x.who, x.spoken]), [['3 баг тэнцсэн', 'R1, Шилдэг тойрог 70 (−2), 3 баг тэнцсэн, Талбайн дундаж 70.0']]);
+  assert.deepEqual(tied.stats?.rounds.map(x => [x.who, x.spoken]), [['3 баг тэнцсэн', 'R1, Шилдэг раунд 70 (−2), 3 баг тэнцсэн, Талбайн дундаж 70.0']]);
   assert.equal(resultsShare(level, V1, { now: day('2026-07-11') + 15 * HOUR, t })?.split('\n')[1], 'Аварга: 3 баг тэнцсэн −2');
 });
 
@@ -635,7 +635,7 @@ test('nothing to show yet, and why', () => {
   assert.equal(away.empty, null);
   assert.deepEqual(away.stats, {
     tiles: [{ key: 'lines', label: 'Тоглогч', value: '4' }, { key: 'finished', label: 'Дууссан', value: '2' }],
-    rounds: [{ key: 'r1', round: 'R1', gross: '70', toPar: '(−2)', who: 'Ганболд Бат', avg: '71.5', spoken: 'R1, Шилдэг тойрог 70 (−2), Ганболд Бат, Талбайн дундаж 71.5' }],
+    rounds: [{ key: 'r1', round: 'R1', gross: '70', toPar: '(−2)', who: 'Ганболд Бат', avg: '71.5', spoken: 'R1, Шилдэг раунд 70 (−2), Ганболд Бат, Талбайн дундаж 71.5' }],
     note: 'Энэ талбайн нүх бүрийн пар бүртгэлгүй тул дэлгэрэнгүй статистик гарахгүй.',
   });
   // Match play with nothing drawn has no board either; a draw with no match decided has no standings.
@@ -855,7 +855,7 @@ test('a draw of singles: who heads it, and its standings with their places', () 
   assert.deepEqual([p.teams, p.columns, p.tables, p.stats, p.sessions], [null, null, [], null, []]);
   assert.deepEqual(p.web, { path: '/tnresult/tn_draw', sub: 'Story, carousel зураг' });
   // A draw played over rounds says how many; it has no par to say.
-  assert.equal(page(DRAW(undefined, { rounds: 3, par: 72 }), { now: DRAW_DAY }).facts, 'Match play · 3 тойрог');
+  assert.equal(page(DRAW(undefined, { rounds: 3, par: 72 }), { now: DRAW_DAY }).facts, 'Match play · 3 раунд');
   // Closed, those in front have won it.
   const over = page(DRAW(undefined, { status: 'final' }), { now: DRAW_DAY });
   assert.equal(over.bar, 'Үр дүн · Албан ёсны дүн');
@@ -1023,7 +1023,7 @@ test('on paper: a board’s champions, every line of each table with a column fo
   assert.equal(times(html, 'class="quiet"'), 1);
   // Under par is red; the field's numbers; the QR code of V1's page and its link.
   assert.ok(html.includes('class="net under">−7<'));
-  assert.ok(html.includes('Статистик') && html.includes('Шилдэг тойрог') && html.includes('70.4'));
+  assert.ok(html.includes('Статистик') && html.includes('Шилдэг раунд') && html.includes('70.4'));
   assert.ok(html.includes('<svg') && html.includes('https://ubgolf.club/#/tnresult/tn_three'));
   // The member's own line is not marked: the paper is anybody's.
   assert.ok(!html.includes('ТА<') && !html.includes('[ТА]'));

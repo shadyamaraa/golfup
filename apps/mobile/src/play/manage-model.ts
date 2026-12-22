@@ -7,15 +7,24 @@ import { refusalText, type Refusal } from './join-model.ts';
 import type { T } from './list-model.ts';
 
 /** Why an add, a removal or an invitation did not happen, as the data layer says it (data/roster.ts). */
-export type ManageRefusal = { why: Refusal['why'] | 'denied' | 'closed' | 'full'; game?: { time?: unknown } };
+export type ManageRefusal = {
+  why: Refusal['why'] | 'denied' | 'closed' | 'full' | 'same' | 'fixed' | 'most' | 'least' | 'taken';
+  game?: { time?: unknown };
+};
 
 /**
  * A refusal in the organiser's words; `name` is the member it was about.
  * null: nothing to say — the player was out of the game already, which is
  * what was asked for.
  */
-export function manageRefusalText(what: 'add' | 'remove' | 'invite', out: ManageRefusal, t: T, name = ''): string | null {
+export function manageRefusalText(what: 'add' | 'remove' | 'invite' | 'move' | 'flights', out: ManageRefusal, t: T, name = ''): string | null {
   switch (out.why) {
+    // Moved where they already sit — by another hand a moment ago: what was asked for.
+    case 'same': return null;
+    case 'fixed': return t('flightsFixed');
+    case 'most': return t('flightsMost');
+    case 'least': return null;
+    case 'taken': return t('flightNotEmpty');
     case 'denied': return t('manageDenied');
     case 'closed': return t('manageClosed');
     case 'full': return t('flightFull');

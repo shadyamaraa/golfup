@@ -66,10 +66,17 @@ export type NewsItem = { id: string; title?: string; imageUrl?: string; link?: s
 export type NewsRow = {
   id: string;
   title: string;
-  /** The picture's address, or null: none given, or not one a phone may fetch. */
+  /** The picture's address, or null: none given, or not one a phone may draw. */
   image: string | null;
   /** Where the row leads, or null: a row with no link is not pressed. */
   link: string | null;
+  /**
+   * Which part of the picture shows where it is drawn in a box that is not
+   * its own shape: how far across and how far down, 0 to 100, as the admin
+   * set it by dragging the picture. The middle, 50, where the record gives none.
+   */
+  posX: number;
+  posY: number;
 };
 
 /**
@@ -90,6 +97,43 @@ export function webAddress(value: unknown, site: string): string | null {
 }
 
 /**
+ * The most letters of an uploaded picture the app draws: about 3 MB of
+ * picture. V1's admin page stores an upload as a JPEG 1,200 wide at most,
+ * and the console stores none past half of this.
+ */
+export const MOST_UPLOAD = 4_000_000;
+/** An uploaded picture as the admin pages store it: the picture itself, written out as an address. */
+const UPLOADED = /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+/**
+ * A picture's address an admin stored, as a phone can draw it: a web
+ * address as `webAddress` reads one, or an uploaded picture — the picture
+ * itself, written out as a «data:» address — of the four kinds the admin
+ * pages store. Any other «data:» address (a page, a drawing that can carry
+ * a script) is dropped, and so is one too long to be a picture.
+ */
+export function pictureAddress(value: unknown, site: string): string | null {
+  const s = typeof value === 'string' ? value.trim() : '';
+  if (/^data:/i.test(s)) return s.length <= MOST_UPLOAD && UPLOADED.test(s) ? s : null;
+  return webAddress(value, site);
+}
+
+/** A position as the admin pages store it: 0 to 100, and the middle for anything else. */
+export const positionOf = (value: unknown): number => (typeof value === 'number' && value >= 0 && value <= 100 ? value : 50);
+
+/**
+ * The most letters of a title that are taken: the console stores none
+ * longer. A row shows two lines of a title and the home's banner three,
+ * and neither is handed more than these to lay out.
+ */
+export const MOST_TITLE = 200;
+/** The first `most` letters, never half of a letter that is written in two. */
+const cut = (s: string, most: number) => {
+  const c = s.slice(0, most);
+  return /[\uD800-\uDBFF]$/.test(c) ? c.slice(0, -1) : c;
+};
+
+/**
  * The club's news, newest first, as V1's home shows it in its carousel: a
  * title, a picture when there is one, and a link when there is one. An
  * item with no title is not news. With no news at all the hub says what
@@ -101,8 +145,10 @@ export function newsRows(items: NewsItem[], site: string): NewsRow[] {
     .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))
     .map(n => ({
       id: n.id,
-      title: n.title!.trim(),
-      image: webAddress(n.imageUrl, site),
+      title: cut(n.title!.trim(), MOST_TITLE).trim(),
+      image: pictureAddress(n.imageUrl, site),
       link: webAddress(n.link, site),
+      posX: positionOf(n.posX),
+      posY: positionOf(n.posY),
     }));
 }

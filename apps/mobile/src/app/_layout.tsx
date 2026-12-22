@@ -23,6 +23,7 @@ import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { RobotoCondensed_600SemiBold, RobotoCondensed_700Bold } from '@expo-google-fonts/roboto-condensed';
 import { loadLang } from '../data/lang';
@@ -30,10 +31,14 @@ import { SessionProvider, useSession } from '../data/use-session';
 import { setLang } from '../i18n';
 import { useLang } from '../i18n/use-lang';
 import { color } from '../theme/tokens';
+import { LoadingScreen, WithBrandBar } from '../ui/brand-bar';
 import { useWelcomed } from '../welcome/use-welcome';
 import { doorOf } from '../welcome/welcome-model';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+/** The least the loading page stays, once the app can draw it. */
+const LOADING_MS = 1500;
 
 /** True once the language kept on this phone has been read (and taken up, when there is one). */
 function useSavedLang() {
@@ -61,11 +66,20 @@ function Gate() {
   // The phone is asked for its welcome mark as the app starts, beside the fonts and the language.
   const door = doorOf(state, useWelcomed());
   const ready = fontsReady && langReady && door !== 'wait';
-  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
-  if (!ready) return null;
+  // The loading page (the owner's word of 2026-12-21): once the fonts are in, the phone's own splash gives way to
+  // it, and it stays at least LOADING_MS — long enough for «Presented by» and the sponsor's logo to be seen.
+  const [held, setHeld] = useState(true);
+  useEffect(() => {
+    if (!fontsReady) return;
+    SplashScreen.hideAsync().catch(() => {});
+    const timer = setTimeout(() => setHeld(false), LOADING_MS);
+    return () => clearTimeout(timer);
+  }, [fontsReady]);
+  if (!fontsReady) return null;
+  if (!ready || held) return <><StatusBar style="light" /><LoadingScreen /></>;
 
   return (
-    <>
+    <WithBrandBar on={door === 'app'}>
       <StatusBar style="light" />
       {/* A screen reads its words when it is drawn, so a new language is a new drawing of them all: the key. */}
       <Stack key={lang} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ground } }}>
@@ -96,14 +110,17 @@ function Gate() {
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
       </Stack>
-    </>
+    </WithBrandBar>
   );
 }
 
 export default function RootLayout() {
   return (
-    <SessionProvider>
-      <Gate />
-    </SessionProvider>
+    // A finger's pulls and drags (a panel pulled down to close) are read from the root.
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SessionProvider>
+        <Gate />
+      </SessionProvider>
+    </GestureHandlerRootView>
   );
 }

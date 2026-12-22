@@ -34,3 +34,6 @@ export const changeNewsItem = (key: string, to: Change): Promise<Changed> => cha
 
 /** Change the sponsor banner. Rejects where the database refuses. */
 export const changeSponsor = (to: Change): Promise<Changed> => change(ref(db, 'sponsor'), to);
+
+/** Change the sponsor's «presented by» name and logo (sponsor/brand). Rejects where the database refuses. */
+export const changeBrand = (to: Change): Promise<Changed> => change(child(ref(db, 'sponsor'), 'brand'), to);

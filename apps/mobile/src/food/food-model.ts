@@ -9,6 +9,7 @@ import {
   cartLines, cartQty, deliveryChoices, dishWords, menuCategories, menuDishes, menuList, orderGames, orderProblem, pickupDays,
   searchOf, servedOn, soundMenu, soundTables,
 } from '@ubgolf/core/food-order';
+import { isBookableCourse } from '@ubgolf/core/game-create';
 import { webAddress } from '../club/club-model.ts';
 import type { Game } from '../data/games.ts';
 import { briefDay, type Lang } from '../i18n/dates.ts';
@@ -149,6 +150,14 @@ export type GameField = {
   choices: GameChoice[];
 };
 
+/**
+ * Whether a game's course has the restaurant whose menu the app takes orders
+ * for: the club's own course (the owner's word of 2026-12-20: food is
+ * ordered only for a game at Sky Resort; another course has no «Хоол
+ * захиалах» on its game's page, and its games are no choice for an order).
+ */
+export const foodAtCourse = (location: unknown): boolean => isBookableCourse(location);
+
 /** A game in one line: «Бя 5/16 · 09:20 · Sky Resort Golf Club». */
 export const gameLine = (game: Game, lang: Lang) =>
   [briefDay(game.date, lang), game.time, game.location].filter(Boolean).join(' · ');
@@ -160,13 +169,14 @@ export const gameLine = (game: Game, lang: Lang) =>
  * stays in the list once it has teed off: what the member chose is not let
  * go of because the minutes passed. A game that is not there — deleted
  * since, or no game's id — is no choice. With no game to offer the field is
- * not drawn (V1: the same).
+ * not drawn (V1: the same). Only games at the restaurant's course are
+ * offered (`foodAtCourse`).
  */
 export function gameField({ games, memberId, handedId, gameId, now, lang, t }: {
   games: Game[]; memberId: string; handedId: string | null; gameId: string | null; now: number; lang: Lang; t: T;
 }): GameField {
-  const coming = orderGames(games, memberId, now) as Game[];
-  const there = (id: string | null) => (id ? games.find(g => g && g.id === id && g.status !== 'deleted') : undefined);
+  const coming = (orderGames(games, memberId, now) as Game[]).filter(g => foodAtCourse(g.location));
+  const there = (id: string | null) => (id ? games.find(g => g && g.id === id && g.status !== 'deleted' && foodAtCourse(g.location)) : undefined);
   const list = [...coming];
   // The chosen one, then the handed one, each put before the rest: so the handed one comes first.
   for (const game of [there(gameId), there(handedId)]) {

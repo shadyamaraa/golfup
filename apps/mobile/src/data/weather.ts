@@ -13,6 +13,8 @@ import { forecastUrl, geoForLocation } from '@ubgolf/core/weather';
 
 /** The part of Open-Meteo's answer the app reads. */
 export type Forecast = {
+  /** What the clock the hours are written on is ahead of UTC by, in seconds: the home reads «now» off it. */
+  utc_offset_seconds?: number;
   hourly?: {
     time?: string[];
     temperature_2m?: (number | null)[];
@@ -47,13 +49,13 @@ async function stored(key: string): Promise<Kept | null> {
   }
 }
 
-async function ask(location: string | undefined, key: string, now: number): Promise<Forecast | null> {
+async function ask(url: string, key: string, now: number): Promise<Forecast | null> {
   const old = await stored(key);
   if (old && now - old.at < TTL_MS) { mem.set(key, old); return old.data; }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
-    const res = await fetch(forecastUrl(location), { signal: ctrl.signal });
+    const res = await fetch(url, { signal: ctrl.signal });
     if (!res.ok) throw new Error(`weather http ${res.status}`);
     const kept: Kept = { at: now, data: (await res.json()) as Forecast };
     mem.set(key, kept);
@@ -70,13 +72,31 @@ async function ask(location: string | undefined, key: string, now: number): Prom
 /** The forecast for a game's course, or `null` when it cannot be had. */
 export function getForecast(location: string | undefined, now = Date.now()): Promise<Forecast | null> {
   const { lat, lon } = geoForLocation(location);
-  const key = `ubgolf_wx_${lat}_${lon}`;
+  return forecastFor(`ubgolf_wx_${lat}_${lon}`, forecastUrl(location), now);
+}
+
+/**
+ * The forecast where the phone is (the home's weather), or `null`. The
+ * request is the courses' own, at this place, its hours on the place's own
+ * clock (the answer says how far that is ahead of UTC). Kept by the place to
+ * about a kilometre, so a member walking about asks again only by the hour.
+ */
+export function getForecastAt(lat: number, lon: number, now = Date.now()): Promise<Forecast | null> {
+  const at = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
+  const url = new URL(forecastUrl());
+  url.searchParams.set('latitude', at(lat));
+  url.searchParams.set('longitude', at(lon));
+  url.searchParams.set('timezone', 'auto');
+  return forecastFor(`ubgolf_wx_here_${at(lat)}_${at(lon)}`, url.toString(), now);
+}
+
+function forecastFor(key: string, url: string, now: number): Promise<Forecast | null> {
   const hit = mem.get(key);
   if (hit && now - hit.at < TTL_MS) return Promise.resolve(hit.data);
   // Two screens asking at once share one request.
   const running = asking.get(key);
   if (running) return running;
-  const p = ask(location, key, now).finally(() => asking.delete(key));
+  const p = ask(url, key, now).finally(() => asking.delete(key));
   asking.set(key, p);
   return p;
 }

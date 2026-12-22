@@ -11,7 +11,7 @@ import {
 import { setSubscribed, watchSubscribed } from '../data/tournaments';
 import { openWeb } from '../data/web';
 import { t } from '../i18n';
-import { color, font } from '../theme/tokens';
+import { cardBox, color, font } from '../theme/tokens';
 import { useStill } from '../ui/use-still';
 import type { Sponsor } from './tournament-model';
 
@@ -67,7 +67,9 @@ export function Sponsors({ list, width, live }: { list: Sponsor[]; width: number
       <Text style={s.caption}>{t('tnSponsors')}</Text>
       <ScrollView
         ref={track} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={32}
-        onScroll={see} onMomentumScrollEnd={(e) => { see(e); lift(); }}
+        // Where a glide comes to rest is looked at, and is nobody's finger: an iPhone ends the card's own
+        // move the same way, and a finger counted there would make the card miss its next turn.
+        onScroll={see} onMomentumScrollEnd={see}
         onTouchStart={hold} onTouchEnd={lift} onTouchCancel={lift} onScrollBeginDrag={hold} onScrollEndDrag={lift}
       >
         {list.map(sponsor => <View key={sponsor.key} style={{ width: page }}><Plaque sponsor={sponsor} /></View>)}
@@ -157,7 +159,7 @@ export function Subscribe({ tournamentId: tnId, memberId, watching, first, sub }
 
 const s = StyleSheet.create({
   rule: { borderTopWidth: 1, borderTopColor: color.line },
-  sponsors: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: PAD_X, paddingTop: 12, paddingBottom: 14, gap: 6 },
+  sponsors: { ...cardBox, paddingHorizontal: PAD_X, paddingTop: 12, paddingBottom: 14, gap: 6 },
   caption: { fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.muted },
   plaque: { height: 100, borderRadius: 8, borderWidth: 1, borderColor: color.line, backgroundColor: color.white, paddingHorizontal: 12, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   plaqueLogo: { width: '100%', height: '100%' },

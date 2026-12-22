@@ -9,25 +9,32 @@
 // tournaments-model.ts). The screen writes nothing: a row opens the
 // tournament's own page in the app — a board's (06), or a match-play
 // tournament's Match Center (06b).
+//
+// The look is the games half's (the owner's word of 2026-12-21: the
+// tournaments in the new look too): a block's title on the ground, each
+// tournament its own lifted card with its mark's colour down its edge, a
+// press on it pressed in.
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { watchTournaments, type Tournament } from '../data/tournaments';
 import { getLang, t } from '../i18n';
-import { color, font, radius, touch } from '../theme/tokens';
+import { color, font, radius, shadow, space, touch } from '../theme/tokens';
 import { ChevronDownIcon, ChevronUpIcon } from '../ui/icons';
 import { T, Tag, Tile } from '../ui/kit';
+import { Press } from '../ui/press';
 import { UNDER_BAR } from '../ui/tab-bar-model';
 import { useSlow } from '../ui/use-slow';
 import {
   tournamentFeed, tournamentId, type BoardLine, type CupLine, type Mark, type MineLine, type Tone, type TournamentRow, type Viewer,
 } from './tournaments-model';
 
-const MARK: Record<Mark, { key: 'tagLive' | 'tnRegOpen' | 'tnSoon' | 'tnFinal'; tone: 'live' | 'navy' | 'outline' | 'plain' }> = {
-  live: { key: 'tagLive', tone: 'live' },
-  open: { key: 'tnRegOpen', tone: 'navy' },
-  soon: { key: 'tnSoon', tone: 'outline' },
-  final: { key: 'tnFinal', tone: 'plain' },
+// A card's edge, as a game's card has it: red while it is played, the accent while one can sign up.
+const MARK: Record<Mark, { key: 'tagLive' | 'tnRegOpen' | 'tnSoon' | 'tnFinal'; tone: 'live' | 'navy' | 'outline' | 'plain'; edge: string }> = {
+  live: { key: 'tagLive', tone: 'live', edge: color.red },
+  open: { key: 'tnRegOpen', tone: 'navy', edge: color.accent },
+  soon: { key: 'tnSoon', tone: 'outline', edge: color.navy },
+  final: { key: 'tnFinal', tone: 'plain', edge: color.dash },
 };
 
 // Under par is the red one, as golf writes it; everything else is ink.
@@ -74,14 +81,14 @@ export function TournamentList({ viewer, now, shown }: { viewer: Viewer; now: nu
       {feed.live.length > 0 && <Shelf title={t('liveNow')} rows={feed.live} onOpen={openRow} />}
       {feed.upcoming.length > 0 && <Shelf title={t('upcoming')} rows={feed.upcoming} onOpen={openRow} />}
       {feed.pastCount > 0 && (
-        <View style={[s.shelf, { paddingBottom: 12 }]}>
+        <View style={s.shelf}>
           <ShelfHead title={t('tnPast')} count={feed.pastCount} />
-          <View style={{ gap: 6 }}>
+          <View style={{ gap: 10 }}>
             {feed.past.map((group) => {
               const key = group.year ?? 'none';
               const open = group.rows !== null;
               return (
-                <View key={key}>
+                <View key={key} style={{ gap: 10 }}>
                   <Pressable
                     accessibilityRole="button" accessibilityState={{ expanded: open }}
                     onPress={() => setTurned(v => ({ ...v, [key]: !open }))}
@@ -91,7 +98,7 @@ export function TournamentList({ viewer, now, shown }: { viewer: Viewer; now: nu
                     <Text style={s.yearCount}>{group.count}</Text>
                     {open ? <ChevronUpIcon color={color.muted} /> : <ChevronDownIcon color={color.muted} />}
                   </Pressable>
-                  {group.rows?.map((row, j) => <Row key={`${j}:${row.id}`} row={row} first={j === 0} onOpen={openRow} />)}
+                  {group.rows?.map((row, j) => <Row key={`${j}:${row.id}`} row={row} onOpen={openRow} />)}
                 </View>
               );
             })}
@@ -113,21 +120,21 @@ function ShelfHead({ title, count }: { title: string; count: number }) {
 
 function Shelf({ title, rows, onOpen }: { title: string; rows: TournamentRow[]; onOpen: (row: TournamentRow) => void }) {
   return (
-    <View style={s.shelf}>
+    <View style={[s.shelf, { gap: 10 }]}>
       <ShelfHead title={title} count={rows.length} />
       {rows.map((row, i) => <Row key={`${i}:${row.id}`} row={row} onOpen={onOpen} />)}
     </View>
   );
 }
 
-// `first`: the first row under a year, which has the year's own button over it and no line.
-function Row({ row, first = false, onOpen }: { row: TournamentRow; first?: boolean; onOpen: (row: TournamentRow) => void }) {
+function Row({ row, onOpen }: { row: TournamentRow; onOpen: (row: TournamentRow) => void }) {
   const mark = MARK[row.mark];
   return (
-    <Pressable
-      accessibilityRole={row.opens ? 'link' : undefined} disabled={!row.opens} onPress={() => onOpen(row)}
-      style={({ pressed }) => [s.row, first && { borderTopWidth: 0 }, pressed && { opacity: 0.7 }]}
+    <Press
+      accessibilityRole={row.opens ? 'link' : undefined} disabled={!row.opens} onPress={() => onOpen(row)} scaleTo={0.98}
+      style={s.row}
     >
+      <View style={[s.edge, { backgroundColor: mark.edge }]} />
       <View style={s.top}>
         <Text style={s.name} numberOfLines={2}>{row.name}</Text>
         <View style={s.mark}><Tag label={t(mark.key)} tone={mark.tone} /></View>
@@ -135,7 +142,7 @@ function Row({ row, first = false, onOpen }: { row: TournamentRow; first?: boole
       {row.line ? <Text style={s.line} numberOfLines={2}>{row.line}</Text> : null}
       {row.results.map((line, i) => <ResultLine key={i} line={line} />)}
       {row.mine && <Mine line={row.mine} />}
-    </Pressable>
+    </Press>
   );
 }
 
@@ -204,17 +211,22 @@ function Mine({ line }: { line: MineLine }) {
 }
 
 const s = StyleSheet.create({
-  page: { gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR },
-  shelf: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4 },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 },
-  title: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
+  page: { gap: 18, paddingTop: 14, paddingBottom: 24 + UNDER_BAR },
+  // A block is its title on the ground and its cards under it, as a day of games is.
+  shelf: { paddingHorizontal: space.inset },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 4 },
+  title: { fontFamily: font.textBold, fontSize: 17, lineHeight: 22, color: color.ink },
   count: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 22, color: color.muted, fontVariant: ['tabular-nums'] },
-  year: { height: touch, borderRadius: radius.button, paddingLeft: 12, paddingRight: 10, backgroundColor: color.cell, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  year: { height: touch, borderRadius: radius.chip, paddingLeft: 14, paddingRight: 10, borderWidth: 1, borderColor: color.line, backgroundColor: color.white, flexDirection: 'row', alignItems: 'center', gap: 8 },
   yearText: { flex: 1, fontFamily: font.display, fontSize: 18, lineHeight: 22, letterSpacing: 0.36, color: color.ink, fontVariant: ['tabular-nums'] },
   yearCount: { fontFamily: font.textSemi, fontSize: 13, color: color.muted, fontVariant: ['tabular-nums'] },
-  row: { gap: 6, paddingVertical: 10, borderTopWidth: 1, borderTopColor: color.line },
+  row: {
+    backgroundColor: color.white, borderRadius: radius.card, boxShadow: shadow.card, overflow: 'hidden',
+    gap: 6, paddingVertical: 12, paddingLeft: 18, paddingRight: 14,
+  },
+  edge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },
   top: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
-  name: { flex: 1, minWidth: 0, fontFamily: font.textBold, fontSize: 15, lineHeight: 22, color: color.ink },
+  name: { flex: 1, minWidth: 0, fontFamily: font.display, fontSize: 20, lineHeight: 24, letterSpacing: 0.2, color: color.ink },
   mark: { paddingTop: 2 },
   line: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },
   result: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8 },

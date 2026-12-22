@@ -3,7 +3,8 @@
 // a count, a value — and the sign of where it goes: a chevron for a page,
 // the «leaves the app» arrow for the phone's browser.
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Press } from './press';
 import { color, font } from '../theme/tokens';
 import { ChevronRightIcon, ExternalIcon } from './icons';
 
@@ -24,9 +25,9 @@ export function NavRow({ title, sub, icon, aside, leaves = false, first = false,
   onPress: () => void;
 }) {
   return (
-    <Pressable
-      accessibilityRole={role} accessibilityLabel={label} onPress={onPress}
-      style={({ pressed }) => [s.row, !first && s.rule, pressed && { opacity: 0.6 }]}
+    <Press
+      accessibilityRole={role} accessibilityLabel={label} onPress={onPress} scaleTo={0.985} dim
+      style={[s.row, !first && s.rule]}
     >
       {icon ? <View style={s.icon}>{icon}</View> : null}
       <View style={s.words}>
@@ -35,7 +36,7 @@ export function NavRow({ title, sub, icon, aside, leaves = false, first = false,
       </View>
       {aside}
       {leaves ? <ExternalIcon color={color.muted} /> : <ChevronRightIcon color={color.muted} />}
-    </Pressable>
+    </Press>
   );
 }
 

@@ -10,6 +10,7 @@ import type { Game } from '../data/games.ts';
 import type { Key } from '../i18n/index.ts';
 import { storedName } from './names.ts';
 import { roundOf } from './scorecard-model.ts';
+import { heroRoster, type HeroFlight } from '../home/home-model.ts';
 
 export type T = (key: Key, vars?: Record<string, string | number>) => string;
 export type Filter = 'all' | 'mine' | 'community' | 'recommended' | 'joined' | 'following';
@@ -24,7 +25,9 @@ const FILTER_LABEL: Record<Filter, Key> = {
 export const FILTERS: { id: Filter; label: Key }[] = (GAME_FILTERS as Filter[]).map(id => ({ id, label: FILTER_LABEL[id] }));
 
 export type Tag = 'live' | 'invite' | 'full' | 'open';
-export type GameRow = { id: string; time: string; location: string; sub: string; locked: boolean; tag: Tag; count: string };
+export type GameRow = { id: string; time: string; location: string; sub: string; locked: boolean; tag: Tag; count: string; seats: { taken: number; slots: number };
+  /** Who plays, by flight, as Home's next-game card shows them (the owner's word of 2026-12-21). */
+  roster: { flights: HeroFlight[]; waiting: number } };
 export type PastRow = {
   id: string; date?: string; time: string; location: string; who: string; count: string;
   /** The member's own card, once they have a hole on it — in scramble and foursome their team's ball: gross and to par. */
@@ -97,8 +100,26 @@ export function gameRow(game: Game, { viewer, follows, circles, now = Date.now()
     locked: !!game.isPrivate,
     tag,
     count: countOf(game),
+    seats: (({ taken, slots }) => ({ taken, slots }))(gameSeats(game)),
+    roster: heroRoster(game, id || ''),
   };
 }
+
+/**
+ * How wide a game's card is on a day's shelf (03, the owner's word of
+ * 2026-12-20: a day with more than one game scrolls sideways): the whole
+ * width for a day's only game; else most of it, so the next card shows at
+ * the edge and says there is more, and never wider than a card reads well.
+ */
+export const CARD_GAP = 10;
+export function cardWidth(screen: number, games: number, pad = 16): number {
+  const room = Math.max(0, screen - pad * 2);
+  return games <= 1 ? room : Math.round(Math.min(room * 0.84, 320));
+}
+
+/** Which card a shelf scrolled to `x` shows first: the one its left edge is nearest. */
+export const cardAt = (x: number, width: number, games: number): number =>
+  Math.max(0, Math.min(games - 1, Math.round(x / (width + CARD_GAP))));
 
 export function pastRow(game: Game, { viewer, t }: Ctx): PastRow {
   const line = viewer ? roundOf(game, viewer.id).line : null;

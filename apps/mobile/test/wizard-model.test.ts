@@ -23,7 +23,7 @@ const draft = (over: Partial<Draft> = {}): Draft => ({ ...newDraft(NOW), ...over
 test('the wizard opens on V1\'s form: the club\'s course, today, 18 holes, stroke play 9/9, four, open to all', () => {
   assert.deepEqual(newDraft(NOW), {
     location: SKY, date: '2026-12-07', time: '08:00', slot: null, slotHoles: null, slotEverPicked: false, noBooking: false,
-    holes: 'full18', groupSize: 4, format: 'stroke', strokeMode: 'comp', audience: 'public', invitedIds: [],
+    holes: 'full18', groupSize: 4, flights: 1, format: 'stroke', strokeMode: 'comp', audience: 'public', invitedIds: [],
     tee: null, rating: '', slope: '', par: '', description: '',
   });
   assert.deepEqual(COURSES.map(c => c.name), [SKY, CK, HORIZON, 'Forest City Classic Golf Course', 'Forest City Legacy Golf Course']);
@@ -72,7 +72,7 @@ test('another day or another course drops the tee time, and the group is four at
 });
 
 test('the time field: the tee time, the clock\'s time, or the ask to pick one', () => {
-  assert.equal(timeLabel(draft(), t), 'Цаг сонгох');
+  assert.equal(timeLabel(draft(), t), 'Слот сонгох');
   assert.equal(timeLabel(pickSlot(draft(), T1, 18), t), '10:10 · T1');
   assert.equal(timeLabel(pickSlot(draft(), { ...LATE, teeLabel: undefined }, 18), t), '16:20 · T1');
   assert.equal(timeLabel(pickCourse(draft(), CK), t), '08:00');
@@ -353,6 +353,10 @@ test('what the wizard hands over becomes the record V1 saves for the same choice
   const forFollowers = newGame({ id: 'g1', now: NOW, organiser: me, form: toForm(pickAudience(away, 'followers')) });
   assert.equal(forFollowers.audience, 'followers');
   assert.equal(forFollowers.isPrivate, false);
+  // For the invited only (the owner's word of 2026-12-20): V1's own `isPrivate`, no `audience`.
+  const forInvited = newGame({ id: 'g1', now: NOW, organiser: me, form: toForm(pickAudience(away, 'private')) });
+  assert.equal(forInvited.isPrivate, true);
+  assert.equal(forInvited.audience, undefined);
 });
 
 // ---- When it could not be made ----

@@ -161,7 +161,7 @@ function strokesOn(holes: Record<string, number> | undefined, n: number): number
 }
 
 /** The par of the holes a game plays, or null when the app holds no card for its course. */
-function parOfHoles(game: Game): number | null {
+export function parOfHoles(game: Game): number | null {
   let sum = 0;
   for (let n = 1; n <= gameHoleCount(game); n++) {
     const par = holePar(game, n);

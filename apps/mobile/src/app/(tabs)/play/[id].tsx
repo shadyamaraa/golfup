@@ -34,7 +34,8 @@
 //
 // The pencil opens the game in the wizard's three steps, to be edited or
 // deleted (/edit-game/[id]). «Хоол захиалах» opens the restaurant's menu
-// with this game named as the one the food is for (14, /menu). «Оноо
+// with this game named as the one the food is for (14, /menu), for a game at
+// the restaurant's course only. «Оноо
 // оруулах» opens a flight's score entry (09), in every format.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
@@ -44,41 +45,47 @@ import { addableMembers, invitableToGame } from '@ubgolf/core/game-manage';
 import { WEATHER_SOURCE } from '@ubgolf/core/weather';
 import { MainButton, SideButton, Trouble } from '../../../create/parts';
 import { PlayersSheet } from '../../../create/sheets';
+import { courseFeeLine } from '../../../create/wizard-model';
 import { BUILTIN_CIRCLES, loadCircles, type Circle } from '../../../data/circles';
 import { onGame, type Game } from '../../../data/games';
 import { follow, loadMembers, onFollowers, onFollows, unfollow, type PublicMember } from '../../../data/members';
-import { addToFlight, invite, join, leave, removeFromGame, resendPlayers } from '../../../data/roster';
+import { addToFlight, flightsOfGame, invite, join, leave, moveInGame, removeFromGame, resendPlayers } from '../../../data/roster';
 import { useSession } from '../../../data/use-session';
 import { getForecast, type Forecast } from '../../../data/weather';
 import { V1_URL, openWeb } from '../../../data/web';
 import { getLang, t } from '../../../i18n';
 import { dayHeading, dayLine } from '../../../i18n/dates';
 import { money } from '../../../i18n/money';
-import { gamePage, memberIdsOf, removal, shareText, type Flight, type PlayerRow } from '../../../play/game-model';
+import { RulesShelf } from '../../../play/format-rules';
+import { gamePage, memberIdsOf, moveTargets, playerMenu, removal, shareText, type Flight, type PlayerRow } from '../../../play/game-model';
+import { foodAtCourse } from '../../../food/food-model';
 import { refusalText } from '../../../play/join-model';
 import { manageRefusalText, removeAskText, type ManageRefusal } from '../../../play/manage-model';
 import { shortName } from '../../../play/names';
 import { useBookingMoney } from '../../../play/use-booking-money';
 import { wantsWeather, weatherBlock, type WeatherBlock } from '../../../play/weather-model';
-import { color, font, touch } from '../../../theme/tokens';
+import { cardBox, color, font, touch } from '../../../theme/tokens';
 import { BackIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, DropIcon, EditIcon, FoodIcon, LockIcon, MoreIcon, PlusIcon, ShareIcon, SkyIcon, StarIcon, WindIcon } from '../../../ui/icons';
 import { Button, IconButton, Initials, T, Tag, Tile } from '../../../ui/kit';
 import { Dialog, Overlay, Sheet } from '../../../ui/sheet';
 import { UNDER_BAR } from '../../../ui/tab-bar-model';
 import { useSlow } from '../../../ui/use-slow';
+import { Skeleton } from '../../../ui/skeleton';
 
 /** A change to who is in the game, made from this page: the member's own, or the organiser's. */
-type Change = 'join' | 'leave' | 'add' | 'remove' | 'invite';
+type Change = 'join' | 'leave' | 'add' | 'remove' | 'invite' | 'move' | 'flights';
 /** Where on the page a change was asked for, and so where it is said why it did not happen. */
 type Place = 'join' | 'leave' | 'flights' | 'waiting' | 'invite';
 /** What is open over the page: a question, a picker, a player's menu. One at a time. */
 type Panel =
   | { kind: 'leave'; from: 'seat' | 'waiting' }
   // The flight as the organiser saw it when they pressed: its number, and who sat in it.
-  | { kind: 'add'; flight: number; beside: string[] }
+  | { kind: 'add'; flight: number; beside: string[]; free: number }
   | { kind: 'invite' }
   | { kind: 'player'; id: string }
-  | { kind: 'remove'; id: string };
+  | { kind: 'remove'; id: string }
+  // Where a player goes: a flight with a free seat (the owner's word of 2026-12-21).
+  | { kind: 'move'; id: string };
 
 // The pickers start with nobody chosen.
 const NOBODY: string[] = [];
@@ -175,10 +182,12 @@ export default function GameScreen() {
           </View>
         </View>
         <View style={{ paddingTop: 8 }}>
-          <Tile>
-            <T kind="muted">{game === undefined ? t('loading') : t('gameNotFound')}</T>
-            {game === null && <Button kind="outline" label={t('toGamesList')} onPress={back} />}
-          </Tile>
+          {game === undefined ? <Skeleton page /> : (
+            <Tile>
+              <T kind="muted">{t('gameNotFound')}</T>
+              {game === null && <Button kind="outline" label={t('toGamesList')} onPress={back} />}
+            </Tile>
+          )}
         </View>
       </View>
     );
@@ -228,7 +237,7 @@ export default function GameScreen() {
   // time, and the organiser goes on to the next player meanwhile; `telling`
   // counts the lists still on their way.
   const manage = async (
-    what: 'add' | 'remove' | 'invite', at: Place, on: { flight?: number; id?: string } | null, name: string,
+    what: 'add' | 'remove' | 'invite' | 'move' | 'flights', at: Place, on: { flight?: number; id?: string } | null, name: string,
     work: (saved: () => void) => Promise<{ ok: true } | ({ ok: false } & ManageRefusal)>,
   ) => {
     if (changing.current || !member) return;
@@ -252,9 +261,10 @@ export default function GameScreen() {
     try {
       const out = await work(saved);
       if (!alive.current || out.ok) return;
-      const text = manageRefusalText(what, out, t, name);
+      // A refusal may name whom it is about (of several added at once, the one who could not be).
+      const text = manageRefusalText(what, out, t, (out as { name?: string }).name ?? name);
       if (text) setTrouble({ at, text });
-      if (out.why === 'locked' || out.why === 'closed') setNow(Date.now());
+      if (out.why === 'locked' || out.why === 'closed') setNow(() => Date.now());
     } catch {
       // The database could not be reached, or the member's other games could not be read: nothing was written.
       if (alive.current && !written) setTrouble({ at, text: t('svErrNetwork') });
@@ -264,15 +274,43 @@ export default function GameScreen() {
     }
   };
   const closePanel = () => setPanel(null);
-  const addChosen = (to: { flight: number; beside: string[] }, them: PublicMember | undefined) => {
+  // Members added to the flight that was pressed — several at once (the owner's word of 2026-12-21), one
+  // after another, each to the game as the last one left it. Should one not be seated, those before stay,
+  // and the refusal names who was not.
+  const addChosen = (to: { flight: number; beside: string[] }, people: PublicMember[]) => {
     closePanel();
-    if (!them || !member) return;
-    manage('add', 'flights', { flight: to.flight }, shortName(them), saved => addToFlight({ me: member, game, member: them, flight: to.flight, beside: to.beside, onSaved: saved }));
+    if (!people.length || !member) return;
+    const name = people.length === 1 ? shortName(people[0]) : t('addN', { n: people.length });
+    manage('add', 'flights', { flight: to.flight }, name, async (saved) => {
+      let now: Game = game;
+      const beside = [...to.beside];
+      for (const [i, them] of people.entries()) {
+        const out = await addToFlight({ me: member, game: now, member: them, flight: to.flight, beside, onSaved: i === people.length - 1 ? saved : undefined });
+        if (!out.ok) return { ...out, name: shortName(them) };
+        if (out.game) now = out.game as Game;
+        beside.push(them.id);
+      }
+      return { ok: true };
+    });
   };
   const removeAsked = (id: string, ask: { name: string; from: 'seat' | 'waiting' }) => {
     closePanel();
     if (!member) return;
     manage('remove', ask.from === 'seat' ? 'flights' : 'waiting', { id }, ask.name, saved => removeFromGame({ me: member, game, playerId: id, onSaved: saved }));
+  };
+  // A player put into another flight, or off the waiting list into one with a free seat.
+  // With `swapId`, they change places with that player of a full flight.
+  const moveChosen = (id: string, name: string, from: number | 'waiting', to: Flight, swapId: string | null = null) => {
+    closePanel();
+    if (!member) return;
+    const beside = to.players.map(p => p.id);
+    manage('move', from === 'waiting' ? 'waiting' : 'flights', { id, flight: to.n }, name,
+      saved => moveInGame({ me: member, game, playerId: id, flight: to.n, beside, swapId, onSaved: saved }));
+  };
+  // A flight added to the game, or its empty last one taken away.
+  const changeFlightCount = (what: 'add' | 'drop') => {
+    if (!member) return;
+    manage('flights', 'flights', null, '', () => flightsOfGame({ me: member, game, what }));
   };
   const inviteChosen = (ids: string[]) => {
     closePanel();
@@ -316,18 +354,20 @@ export default function GameScreen() {
   // The organiser's panels, each for as long as the game still lets it be done.
   const adding = panel?.kind === 'add' && page.manages ? panel : null;
   const inviting = panel?.kind === 'invite' && page.can.invite;
-  const menuOf = panel?.kind === 'player' ? removal(page, panel.id) : null;
+  const menuOf = panel?.kind === 'player' ? playerMenu(page, panel.id) : null;
   const removeOf = panel?.kind === 'remove' ? removal(page, panel.id) : null;
+  const moveOf = panel?.kind === 'move' ? moveTargets(page, panel.id) : null;
   // A panel whose subject is gone — the player left, the game closed, the member's place changed — is closed
   // for good: it does not come back up by itself when they return.
-  if (panel && !(leaveAsked || adding || inviting || menuOf || removeOf)) setPanel(null);
+  if (panel && !(leaveAsked || adding || inviting || menuOf || removeOf || moveOf)) setPanel(null);
   // What the organiser's change on its way is doing, said in the shelf it was asked in: the flights, or the waiting list.
-  const removingWaiter = busy === 'remove' && busyOn?.at === 'waiting';
+  const removingWaiter = (busy === 'remove' || busy === 'move') && busyOn?.at === 'waiting';
   const flightsWait = busy === 'add' ? t('adding')
+    : busy === 'move' || busy === 'flights' ? t('moving')
     : busy === 'remove' && !removingWaiter ? t('removing')
     : telling > 0 && page.booked ? t('tellingClub')
     : null;
-  const openAdd = (f: Flight) => setPanel({ kind: 'add', flight: f.n, beside: f.players.map(p => p.id) });
+  const openAdd = (f: Flight) => setPanel({ kind: 'add', flight: f.n, beside: f.players.map(p => p.id), free: f.free });
 
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
@@ -364,6 +404,11 @@ export default function GameScreen() {
               {[t('waitlistPos', { pos: page.waitingPos }), page.waitingPos > 1 ? t('waitlistAhead', { n: page.waitingPos - 1 }) : null].filter(Boolean).join(' — ')}
             </T>
           </Tile>
+        )}
+
+        {courseFeeLine(game.location, t) && (
+          // A course the app does not book: what a round costs there, to read only.
+          <Tile><T kind="small">{courseFeeLine(game.location, t)}</T></Tile>
         )}
 
         {page.mySeat && (typeof page.mySeat === 'object' ? (
@@ -465,7 +510,7 @@ export default function GameScreen() {
               {f.players.map(p => (
                 <PlayerLine
                   key={p.id} p={p} onFollow={() => toggleFollow(p)}
-                  more={page.manages} moreOff={busy !== null} removing={busy === 'remove' && busyOn?.id === p.id}
+                  more={page.manages} moreOff={busy !== null} removing={(busy === 'remove' || busy === 'move') && busyOn?.id === p.id}
                   onMore={() => setPanel({ kind: 'player', id: p.id })}
                 />
               ))}
@@ -500,6 +545,20 @@ export default function GameScreen() {
               </IconButton>
             </View>
           )))}
+          {/* The organiser's hand on the flights themselves, on a course not booked through the app (the owner's word of 2026-12-21). */}
+          {page.flightTools && (page.flightTools.add || page.flightTools.drop) ? (
+            <View style={s.flightTools}>
+              {page.flightTools.add && (
+                <Button
+                  kind="outline" label={t('addFlight')} busy={busy === 'flights'} off={busy !== null}
+                  onPress={() => changeFlightCount('add')}
+                />
+              )}
+              {page.flightTools.drop && (
+                <Button kind="link" label={t('dropFlight')} off={busy !== null} onPress={() => changeFlightCount('drop')} />
+              )}
+            </View>
+          ) : null}
           <View style={{ height: 14 }} />
         </View>
 
@@ -510,16 +569,16 @@ export default function GameScreen() {
               <Text style={s.count}>{page.waiting.length}</Text>
             </View>
             {trouble?.at === 'waiting' ? <View style={s.shelfNote}><Trouble text={trouble.text} /></View> : null}
-            {removingWaiter ? <Waiting text={t('removing')} slow={slow} /> : null}
+            {removingWaiter ? <Waiting text={t(busy === 'move' ? 'moving' : 'removing')} slow={slow} /> : null}
             {page.waiting.map((p, i) => (
               <View key={p.id} style={s.player}>
                 <Text style={[s.count, { width: 16 }]}>{i + 1}</Text>
                 <Initials text={p.initials} tone={p.you ? 'navy' : 'plain'} />
-                <Text style={[s.name, { flex: 1 }]} numberOfLines={1}>{p.name}</Text>
-                {p.you && <Tag label={t('you')} tone="navy" />}
-                {p.canRemove && (
+                {/* The member's own row: the navy initials and the name alone (the owner's word of 2026-12-20: no «ТА» in a game). */}
+                <Text style={[s.name, { flex: 1 }]} numberOfLines={1} accessibilityLabel={p.you ? `${p.name}, ${t('you')}` : undefined}>{p.name}</Text>
+                {(p.canRemove || p.canMove) && (
                   <View style={s.rowEnd}>
-                    <MoreButton name={p.name} off={busy !== null} turning={busy === 'remove' && busyOn?.id === p.id} onPress={() => setPanel({ kind: 'player', id: p.id })} />
+                    <MoreButton name={p.name} off={busy !== null} turning={(busy === 'remove' || busy === 'move') && busyOn?.id === p.id} onPress={() => setPanel({ kind: 'player', id: p.id })} />
                   </View>
                 )}
               </View>
@@ -533,6 +592,8 @@ export default function GameScreen() {
         {page.description && (
           <Tile title={t('description')}><T>{page.description}</T></Tile>
         )}
+
+        {page.rules && <RulesShelf doc={page.rules} />}
 
         {(page.invites || page.can.invite) && (
           <View style={s.shelf}>
@@ -559,18 +620,23 @@ export default function GameScreen() {
           </View>
         )}
 
-        <View style={[s.shelf, { paddingTop: 0 }]}>
-          {page.scorecard && (
-            <LinkRow
-              label={t('scorecard')} first
-              onPress={() => router.push({ pathname: '/play/scorecard/[id]', params: { id: game.id } })}
-            />
-          )}
-          <LinkRow
-            label={t('orderFood')} first={!page.scorecard} icon={<FoodIcon color={color.muted} />}
-            onPress={() => router.push({ pathname: '/menu', params: { game: game.id } })}
-          />
-        </View>
+        {(page.scorecard || foodAtCourse(game.location)) && (
+          <View style={[s.shelf, { paddingTop: 0 }]}>
+            {page.scorecard && (
+              <LinkRow
+                label={t('scorecard')} first
+                onPress={() => router.push({ pathname: '/play/scorecard/[id]', params: { id: game.id } })}
+              />
+            )}
+            {/* Food only for a game at the restaurant's course (the owner's word of 2026-12-20). */}
+            {foodAtCourse(game.location) && (
+              <LinkRow
+                label={t('orderFood')} first={!page.scorecard} icon={<FoodIcon color={color.muted} />}
+                onPress={() => router.push({ pathname: '/menu', params: { game: game.id } })}
+              />
+            )}
+          </View>
+        )}
 
         {leaveTile && (
           <Tile>
@@ -595,10 +661,11 @@ export default function GameScreen() {
         ) : adding ? (
           // One member for the flight that was pressed. Nothing is written until the button under the list is.
           <PlayersSheet
-            key="add" one must title={t('addToFlight', { n: adding.flight })} hint={t('addHint')} among={addable}
-            doneLabel={names => (names.length ? `${t('addPlayer')} · ${names[0]}` : t('addPlayer'))}
+            key="add" one={adding.free <= 1} most={adding.free} must title={t('addToFlight', { n: adding.flight })}
+            hint={adding.free > 1 ? t('addHintMany', { n: adding.free }) : t('addHint')} among={addable}
+            doneLabel={names => (names.length > 1 ? t('addN', { n: names.length }) : names.length ? `${t('addPlayer')} · ${names[0]}` : t('addPlayer'))}
             memberId={member.id} invitedIds={NOBODY} known={members}
-            onDone={(ids, people) => addChosen(adding, people[ids[0]])} onClose={closePanel}
+            onDone={(ids, people) => addChosen(adding, ids.map(id => people[id]).filter((p): p is PublicMember => !!p))} onClose={closePanel}
           />
         ) : inviting ? (
           <PlayersSheet
@@ -608,14 +675,52 @@ export default function GameScreen() {
             onDone={ids => inviteChosen(ids)} onClose={closePanel}
           />
         ) : menuOf && panel?.kind === 'player' ? (
-          // What can be done with a player's row. One thing, for now.
+          // What can be done with a player's row: move them to another flight, take them out.
           <Sheet title={menuOf.name} onClose={closePanel}>
-            <Pressable
-              accessibilityRole="button" onPress={() => setPanel({ kind: 'remove', id: panel.id })}
-              style={({ pressed }) => [s.menuRow, pressed && { opacity: 0.7 }]}
-            >
-              <Text style={s.menuDanger}>{t('removeFromGame')}</Text>
-            </Pressable>
+            {menuOf.move && (
+              <Pressable
+                accessibilityRole="button" onPress={() => setPanel({ kind: 'move', id: panel.id })}
+                style={({ pressed }) => [s.menuRow, pressed && { opacity: 0.7 }]}
+              >
+                <Text style={s.menuPlain}>{t('moveToFlight')}</Text>
+              </Pressable>
+            )}
+            {menuOf.remove && (
+              <Pressable
+                accessibilityRole="button" onPress={() => setPanel({ kind: 'remove', id: panel.id })}
+                style={({ pressed }) => [s.menuRow, pressed && { opacity: 0.7 }]}
+              >
+                <Text style={s.menuDanger}>{t('removeFromGame')}</Text>
+              </Pressable>
+            )}
+          </Sheet>
+        ) : moveOf && panel?.kind === 'move' ? (
+          // The other flights: one with a free seat moves them at a press; a full one offers its players to swap with.
+          <Sheet title={t('moveWhere', { name: moveOf.name })} onClose={closePanel}>
+            {moveOf.to.map(f => (f.free > 0 ? (
+              <Pressable
+                key={f.n} accessibilityRole="button" onPress={() => moveChosen(panel.id, moveOf.name, moveOf.from, f)}
+                style={({ pressed }) => [s.menuRow, { gap: 10 }, pressed && { opacity: 0.7 }]}
+              >
+                <Text style={[s.menuPlain, { flex: 1 }]}>{t('flightN', { n: f.n })}</Text>
+                <Text style={s.small}>{f.count}</Text>
+              </Pressable>
+            ) : (
+              <View key={f.n}>
+                <View style={[s.menuRow, { gap: 10 }]}>
+                  <Text style={[s.menuPlain, { flex: 1 }]}>{t('flightN', { n: f.n })}</Text>
+                  <Text style={s.small}>{f.count}</Text>
+                </View>
+                {f.players.map(o => (
+                  <Pressable
+                    key={o.id} accessibilityRole="button" onPress={() => moveChosen(panel.id, moveOf.name, moveOf.from, f, o.id)}
+                    style={({ pressed }) => [s.menuRow, { paddingLeft: 16 }, pressed && { opacity: 0.7 }]}
+                  >
+                    <Text style={s.menuPlain}>{t('swapWith', { name: o.name })}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            )))}
           </Sheet>
         ) : removeOf && panel?.kind === 'remove' ? (
           <Dialog title={t('removeAsk')} text={removeAskText(removeOf, page.booked, t)} onClose={closePanel}>
@@ -642,8 +747,8 @@ function PlayerLine({ p, onFollow, more, moreOff, removing, onMore }: {
       <Initials text={p.initials} tone={p.you ? 'navy' : 'plain'} />
       <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Text style={[s.name, { flexShrink: 1 }, !p.you && { fontFamily: font.textSemi }]} numberOfLines={1}>{p.name}</Text>
-          {p.you && <Tag label={t('you')} tone="navy" />}
+          {/* The member's own row: the navy initials and the bolder name alone (the owner's word of 2026-12-20: no «ТА» in a game). */}
+          <Text style={[s.name, { flexShrink: 1 }, !p.you && { fontFamily: font.textSemi }]} numberOfLines={1} accessibilityLabel={p.you ? `${p.name}, ${t('you')}` : undefined}>{p.name}</Text>
         </View>
         {sub ? <Text style={s.sub} numberOfLines={1}>{sub}</Text> : null}
       </View>
@@ -665,7 +770,7 @@ function PlayerLine({ p, onFollow, more, moreOff, removing, onMore }: {
             <StarIcon color={p.following ? color.navy : color.muted} filled={p.following} />
           </IconButton>
         )}
-        {more ? (p.canRemove ? <MoreButton name={p.name} off={moreOff} turning={removing} onPress={onMore} /> : <View style={s.starSlot} />) : null}
+        {more ? (p.canRemove || p.canMove ? <MoreButton name={p.name} off={moreOff} turning={removing} onPress={onMore} /> : <View style={s.starSlot} />) : null}
       </View>
     </View>
   );
@@ -795,7 +900,7 @@ const s = StyleSheet.create({
   feeState: { fontFamily: font.textMedium, fontSize: 13, lineHeight: 18, color: color.ink },
   totalLabel: { fontFamily: font.textSemi, fontSize: 14, lineHeight: 20, color: color.ink },
   total: { fontFamily: font.display, fontSize: 20, lineHeight: 24, color: color.ink, fontVariant: ['tabular-nums'] },
-  shelf: { backgroundColor: color.tile, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.line, paddingHorizontal: 16, paddingTop: 14 },
+  shelf: { ...cardBox, paddingHorizontal: 16, paddingTop: 14 },
   shelfHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 },
   count: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 22, color: color.muted, fontVariant: ['tabular-nums'] },
   card: { borderWidth: 1, borderColor: color.line, borderRadius: 8, paddingHorizontal: 12, marginBottom: 8 },
@@ -815,6 +920,8 @@ const s = StyleSheet.create({
   waitingNote: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   menuRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center' },
   menuDanger: { fontFamily: font.textSemi, fontSize: 15, lineHeight: 20, color: color.red },
+  menuPlain: { fontFamily: font.textSemi, fontSize: 15, lineHeight: 20, color: color.ink },
+  flightTools: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10, paddingTop: 2 },
   emptySeat: { width: 28, height: 28, borderRadius: 4, borderWidth: 1, borderStyle: 'dashed', borderColor: color.dash },
   folded: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 4, borderTopWidth: 1, borderTopColor: color.line },
   foldedMain: { flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10 },
