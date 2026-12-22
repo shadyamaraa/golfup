@@ -184,6 +184,20 @@ export function gridCells(grid: BookingGrid, rows: readonly GridRow[], words: { 
   return [head, ...body, ['', words.dayTotal, ...totals, totals.reduce((n, x) => n + x, 0)]];
 }
 
+/** One person's games of the range as plain cells: a heading line, then a line a game (day, time, course, players, the club's code). */
+export function personCells(row: GridRow, words: { day: string; time: string; course: string; players: string; code: string }): Cell[][] {
+  return [[words.day, words.time, words.course, words.players, words.code], ...row.games.map((g): Cell[] => [g.day, g.time, g.course, g.players, g.code])];
+}
+
+/** Every game of the rows given, a line a seat, as plain cells: the name first, then as `personCells`. */
+export function listCells(rows: readonly GridRow[], words: { name: string; day: string; time: string; course: string; players: string; code: string }): Cell[][] {
+  return [[words.name, words.day, words.time, words.course, words.players, words.code],
+    ...rows.flatMap(r => r.games.map((g): Cell[] => [r.name, g.day, g.time, g.course, g.players, g.code]))];
+}
+
+/** A name as a file's name or a sheet's name can hold it: no \ / ? * [ ] : and the like, 31 letters at most; '' for none left. */
+export const fileWord = (name: string) => Array.from(name.replace(/[\\/?*[\]:<>|"']+/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 31).join('');
+
 /** Cells as text a spreadsheet takes when it is pasted: a tab between cells, a line a row; no tab or line break inside a cell. */
 export const cellsText = (cells: Cell[][]) => cells.map(row => row.map(c => String(c).replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n');
 

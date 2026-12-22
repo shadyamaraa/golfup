@@ -10,6 +10,18 @@
   under the course picker and a game's page; the app's create wizard step 1
   and a game's page. i18n: feeInfo, feeWeekday, feeWeekend (V1 mn/en/ko, app
   mn/en). Test in scripts/test-course-handicaps.mjs.
+## 2026-12-22 (console: «Захиалгын тайлан» follows bookings live)
+
+- The owner's word of 2026-12-22 ("auto sync hiideg bolgoyoo"): the bookings
+  report watches games/ (src/data/bookings.ts: watchBookings, onValue) where
+  it read it once; the table changes as a booking is made, changed or
+  cancelled. users/ is read once a watch; «Шинэчлэх» starts it again. i18n
+  bkLive. Read only still.
+- The owner's words of the same day: Excel by person («Хүн бүрээр Excel»: a
+  sheet a person; a person's own file from their list; the whole file gets a
+  second sheet, every seat a line: personCells, listCells, fileWord), and a
+  game's details in the console where the list opened the site
+  («Дэлгэрэнгүй» opens «Цаг захиалга»'s read-only GamePanel beside the page).
 
 ## 2026-12-22 (console: «Захиалгын тайлан», bookings by person and day)
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bookingGrid, cellsText, dayAfter, daysOf, gridCells, rangeFault, shownRows, MOST_DAYS } from '../src/model/bookings.ts';
+import { bookingGrid, cellsText, dayAfter, daysOf, fileWord, gridCells, listCells, personCells, rangeFault, shownRows, MOST_DAYS } from '../src/model/bookings.ts';
 import { memberRows } from '../src/model/members.ts';
 
 const P = (id: string, name = id) => ({ id, name, joinedAt: 1 });
@@ -103,4 +103,23 @@ test('the cells that go out: heading, a line per person, the days’ totals of t
   const one = gridCells(grid, shownRows(grid.rows, 'тэм', 'name'), WORDS);
   assert.deepEqual(one.at(-1), ['', 'Daily TTL', 1, 0, 0, 0, 1]);
   assert.equal(cellsText([['a\tb', 1], ['c\nd', '']]), 'a b\t1\nc d\t');
+});
+
+test('a person’s cells, the list of every seat, and a name a sheet can hold', () => {
+  const grid = bookingGrid(GAMES, MEMBERS, ASK);
+  const gan = grid.rows.find(r => r.id === 'u_gan')!;
+  const W = { name: 'Name', day: 'Day', time: 'Time', course: 'Course', players: 'Players', code: 'Code' };
+  assert.deepEqual(personCells(gan, W), [
+    ['Day', 'Time', 'Course', 'Players', 'Code'],
+    ['2026-12-24', '07:30', 'Mt Bogd Golf Club', 2, ''],
+    ['2026-12-24', '9:05', 'Sky Resort', 2, 'AB12'],
+    ['2026-12-26', '10:00', 'Sky Resort', 2, ''],
+  ]);
+  const list = listCells(grid.rows, W);
+  assert.equal(list.length, 1 + grid.total);
+  assert.deepEqual(list[0], ['Name', 'Day', 'Time', 'Course', 'Players', 'Code']);
+  assert.ok(list.slice(1).every(l => l.length === 6 && typeof l[0] === 'string' && l[0] !== ''));
+  assert.equal(fileWord(' Бат / Ганболд: [1]? '), 'Бат Ганболд 1');
+  assert.equal(Array.from(fileWord('а'.repeat(80))).length, 31);
+  assert.equal(fileWord('//??'), '');
 });
