@@ -10,7 +10,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { onMembers } from '../data/members';
 import type { Member } from '../data/session';
 import { addStaff, onStaff, removeStaff } from '../data/staff';
-import { t, type Key } from '../i18n';
+import { getLang, t, type Key } from '../i18n';
+import { sortedBy } from '../model/list';
+import { Dialog } from '../ui/dialog';
+import { SortTh, useSort } from '../ui/list';
 import { memberRows, type MemberRow } from '../model/members';
 import {
   CLUBS, STAFF_ROLES, memberChoices, staffDraft, staffRows,
@@ -43,6 +46,7 @@ export function StaffPage({ member }: { member: Member }) {
   useEffect(() => onStaff(setRaw, e => setFailed(failWord(e))), []);
   useEffect(() => onMembers(r => setMembers(memberRows(r)), () => setFailed(t('staffMembersFailed'))), []);
   const rows = useMemo(() => (raw !== undefined && members ? staffRows(raw, members) : null), [raw, members]);
+  const { sort, onSort } = useSort<'name' | 'clubName' | 'role' | 'since'>();
 
   const takeAway = async (r: StaffRow) => {
     const key = rowKey(r);
@@ -67,11 +71,11 @@ export function StaffPage({ member }: { member: Member }) {
             <div className="scroll">
               <table className="staff">
                 <thead><tr>
-                  <th scope="col">{t('colMember')}</th><th scope="col">{t('club')}</th><th scope="col">{t('colRole')}</th>
-                  <th scope="col">{t('colSince')}</th><th scope="col"><span className="sr">{t('staffRemove')}</span></th>
+                  <SortTh by="name" sort={sort} onSort={onSort}>{t('colMember')}</SortTh><SortTh by="clubName" sort={sort} onSort={onSort}>{t('club')}</SortTh>
+                  <SortTh by="role" sort={sort} onSort={onSort}>{t('colRole')}</SortTh><SortTh by="since" sort={sort} onSort={onSort}>{t('colSince')}</SortTh><th scope="col"><span className="sr">{t('staffRemove')}</span></th>
                 </tr></thead>
                 <tbody>
-                  {rows.map(r => {
+                  {sortedBy(rows, sort, (r, by) => r[by], getLang()).map(r => {
                     const key = rowKey(r);
                     return (
                       <tr key={key} className={r.missing || r.held ? 'held' : undefined}>
@@ -103,7 +107,11 @@ export function StaffPage({ member }: { member: Member }) {
           </section>
         )}
       </div>
-      {adding && rows && members ? <StaffPanel rows={rows} members={members} by={member.id} onClose={() => setAdding(false)} /> : null}
+      {adding && rows && members ? (
+        <Dialog label={t('staffAddTitle')} onClose={() => setAdding(false)}>
+          <StaffPanel rows={rows} members={members} by={member.id} onClose={() => setAdding(false)} />
+        </Dialog>
+      ) : null}
     </div>
   );
 }

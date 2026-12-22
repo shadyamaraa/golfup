@@ -72,6 +72,7 @@ export function SchedulePage() {
       </div>
       <p className="muted">{t('schedLead')}</p>
 
+      <div className="wide-cols lead">
       <section className="card">
         <div className="head">
           <h2>{t('schedGames')}</h2>
@@ -101,6 +102,7 @@ export function SchedulePage() {
           : tournaments.rows.length === 0 ? <p className="muted pad">{t('schedNoTournaments')}</p>
           : <TournamentsTable rows={tournaments.rows} year={Number(todayUB(tournaments.at).slice(0, 4))} lang={lang} />}
       </section>
+      </div>
     </>
   );
 }

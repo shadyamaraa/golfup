@@ -21,13 +21,15 @@ test('a club\'s caddie master with no console role of their own comes in as club
   assert.equal(consoleRole({ role: 'user', staff: { caddieMaster: 'sky' } as never }), null);
 });
 
-test('an admin’s menu: home, the clubhouse, the caddies, the tournaments and UBGolf admin; what the console has not yet opens V1', () => {
+test('an admin’s menu: home, bookings, people, the caddies, the course, content; the rest folded away last; what the console has not yet opens V1', () => {
   const menu = consoleMenu('admin');
-  assert.deepEqual(menu.map(g => g.key), ['navHome', 'groupClubhouse', 'groupCaddie', 'groupTournaments', 'groupAdmin']);
+  assert.deepEqual(menu.map(g => g.key), ['navHome', 'groupBookings', 'groupPeople', 'groupCaddie', 'groupCourse', 'groupContent', 'groupMore']);
   const pages = menu.flatMap(g => g.items).filter(i => i.kind === 'page').map(i => i.key);
-  assert.deepEqual(pages, ['navHome', 'navTeeTimes', 'navBookings', 'navMenu', 'navCaddieBoard', 'navCaddieRoster', 'navMembers', 'navStaff', 'navStats', 'navSchedule', 'navCourseMap', 'navPins', 'navNews', 'navRanking']);
+  assert.deepEqual(pages, ['navHome', 'navTeeTimes', 'navSchedule', 'navBookings', 'navMembers', 'navStaff', 'navCaddieBoard', 'navCaddieRoster', 'navCourseMap', 'navPins', 'navNews', 'navRanking', 'navStats', 'navMenu']);
   assert.deepEqual(menu.flatMap(g => g.items).filter(i => i.kind === 'v1').map(i => i.key),
-    ['navKitchen', 'navTournaments', 'navMtbogd'], 'what is V1’s still');
+    ['navTournaments', 'navKitchen', 'navMtbogd'], 'what is V1’s still');
+  assert.deepEqual(menu.filter(g => g.fold).map(g => g.key), ['groupMore'], 'one group is folded away: the last');
+  assert.deepEqual(menu[menu.length - 1].items.map(i => i.key), ['navStats', 'navMenu', 'navKitchen', 'navMtbogd'], 'the food menu and the kitchen’s screen are in it');
   for (const item of menu.flatMap(g => g.items)) {
     if (item.kind === 'v1') assert.match(item.href, /^https:\/\/ubgolf\.club\/#\//);
   }
