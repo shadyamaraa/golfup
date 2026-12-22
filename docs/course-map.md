@@ -16,8 +16,12 @@ reloaded.
 - 2D is the hole from straight above; 3D is the terrain, tilted.
 - The hole asked for is the hole **on the ground**: on a back-nine game the
   scorer's hole 1 opens hole 10 (`physicalHole`).
-- A course without a map shows no buttons. Today only Sky Resort / Mt. Bogd
-  has one.
+- A course without a map shows no buttons. Today Sky Resort / Mt. Bogd and
+  Forest City Legacy have one. It is one page with one look for every
+  course (the owner's word of 2026-12-22): the tees, the distances, the
+  target and the marking of shots are the same; only what lies under them
+  differs — Mt. Bogd's drone photograph and terrain, or a course's shapes
+  painted as a plan, on flat ground, with no slope and no «plays».
 
 Every member who is scoring sees the buttons (`COURSE_MAP_STAGE = 'all'` in
 `packages/core/src/course-map.js`, since 2026-11-30 on the owner's word; it
@@ -48,6 +52,11 @@ The only contract between the two is the address:
 https://course.ubgolf.club/?hole=<1..18>&view=<2d|3d>
 ```
 
+with `course=<key>` before them for any course but Mt. Bogd (the key in
+`courses.js`). **A map page older than that ignores `course` and opens
+Mt. Bogd's hole**, so a course's line in `COURSE_MAPS` is merged only after
+the map's site has been published with that course's data.
+
 `hole` selects the hole (an unknown one falls back to the first), `view`
 picks the mode for this visit without changing the mode the player last
 chose on the map itself. The map's own guide (`README.md` in its repository)
@@ -63,7 +72,9 @@ same names):
 - `COURSE_MAP_STAGE` and `courseMapVisibleTo(stage, user)` — the trial
   switch, the shape GHIN's has.
 - `COURSE_MAPS` — course key (`courses.js`) → the address of its map.
-  Adding a course's map is one line here, and both apps have it.
+  Adding a course's map is its data on the map's site (`courses/<key>/`,
+  README 3.14 of the map's repository) and one line here, and both apps have
+  it.
 - `courseMapUrl(game, hole, view)` — the address for one hole, or `null`
   (no map for the course, a hole outside 1–18). `view` is forced to `2d` or
   `3d`; nothing else reaches the address.

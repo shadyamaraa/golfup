@@ -1,7 +1,9 @@
 // The course map, as far as it can be said without a screen: which courses
 // have one, who is shown its buttons, and the address one hole opens at.
-// The map is not part of either app: it is built from Mt. Bogd's drone survey
-// in its own repository and served from its own site (docs/course-map.md).
+// The map is not part of either app: one page for every course, in its own
+// repository and on its own site (docs/course-map.md). Mt. Bogd is drawn
+// from its drone survey, another course as a plan of its shapes; the tees,
+// the distances and the marking of shots are the same page's for all.
 // V1 opens it in a frame over its scorer (src/course-map.js), the V2 mobile
 // app in a frame of its own inside the app
 // (apps/mobile/src/score/hole-map-frame); both ask this file where.
@@ -15,9 +17,14 @@ import { resolveCourse, physicalHole } from './courses.js';
 export const COURSE_MAP_STAGE = 'all';
 
 // Course key (courses.js) → the address of its map. A course without an
-// entry has no map, and its games show no buttons.
+// entry has no map, and its games show no buttons. Mt. Bogd is what the
+// map's page opens by itself; any other course is named to it by its key
+// here, `?course=<key>`, once its data is on the map's site
+// (courses/<key>/ there). To add a course is that data and one line here.
+const MAP_SITE = 'https://course.ubgolf.club/';
 const COURSE_MAPS = {
-  sky: 'https://course.ubgolf.club/',
+  sky: MAP_SITE,
+  forestlegacy: `${MAP_SITE}?course=forestlegacy`,
 };
 
 /** Who sees the course map: 'off', 'admin' (the trial) or 'all'. */

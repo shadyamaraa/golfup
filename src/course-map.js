@@ -1,9 +1,8 @@
 // src/course-map.js
 // The course map on the scorer — the hole the group is on, from above (2D)
 // or as terrain (3D), with the distances to the green and to what lies
-// before it. The map is not part of this app: it is built from Mt. Bogd's
-// drone survey in its own repository and served from its own Firebase
-// Hosting site (docs/course-map.md). Here it is only opened, over the
+// before it. The map is not part of this app: it has its own repository and
+// its own Firebase Hosting site (docs/course-map.md). Here it is only opened, over the
 // scorecard, at the right hole.
 
 import { t } from './i18n.js';
@@ -100,7 +99,12 @@ function mapBase(game) {
   const base = courseMapBase(game);
   if (!base) return null;
   if (typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    try { return localStorage.getItem('courseMapUrl') || base; } catch (_) { }
+    try {
+      const own = new URL(localStorage.getItem('courseMapUrl'));
+      const course = new URL(base).searchParams.get('course');
+      if (course) own.searchParams.set('course', course);   // the same course on the developer's map
+      return own.href;
+    } catch (_) { /* nothing set, or no address */ }
   }
   return base;
 }
