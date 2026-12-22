@@ -1,5 +1,24 @@
 # CHANGELOG_AI.md
 
+## 2026-12-22 (V2 console: «Цаг захиалга» shows every course's day together)
+
+- **`apps/admin`: the tee times of a day, all courses in one list.** The page
+  opened on one course and the others had to be picked one by one. Now the
+  day's games at every course stand together in tee order, each with its
+  course, a course the app's list does not know included; «Талбай» narrows
+  the page to one. The course of a new tee time is chosen in the form, which
+  opens on the course the page is narrowed to, or on the club's own. The
+  club's free tee times (Sky's alone) show with all courses and with Sky.
+- The page no longer remembers a course between visits.
+- No write, rule, function or shared package changed.
+- Checked: `npm run build` (root and `apps/admin`) and `npm test` in
+  `apps/admin` (243 pass); in a browser on the database emulator with
+  made-up data at 1440, 1100 and 390 px: 12 checks (the joint list, the
+  narrowing, the form's course, a cancel that touches its own game alone).
+
+### Risk
+Low. What is booked, saved and cancelled is as it was.
+
 ## 2026-12-22 (V2 console: the home page as a control panel, the menu by priority)
 
 - **`apps/admin`: an admin's home is a control panel.** Four numbers

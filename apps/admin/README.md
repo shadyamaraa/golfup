@@ -506,15 +506,18 @@ course with a map has pins (`PIN_COURSES`: `sky`).
 
 ## Tee times for a member (2026-12-16)
 
-**«Цаг захиалга»** (`#/tee-times`, an admin's, first in «Клубхаус»): a
-course's games of one day, and a tee time made for a member from here (the
+**«Цаг захиалга»** (`#/tee-times`, an admin's, first in «Захиалга»): the
+games of one day at every course, and a tee time made for a member from here (the
 owner's ask of 2026-12-16: a member's tee time made and managed for them
 from the console). `src/model/tee-times.ts`, `src/data/tee-times.ts`,
 `src/pages/tee-times.tsx`; the game in the panel `src/model/game-view.ts`,
 `src/pages/tee-game.tsx`; what outlives the page `src/data/tee-making.ts`.
 
-- **The day**: a course (kept in this browser) and a day (today and the six
-  after it, or any other). Each game in tee order, with its organiser, how
+- **The day** (today and the six after it, or any other): the games of every
+  course together, each naming its course (the owner's ask of 2026-12-22: the
+  course is chosen when a tee time is made, not to see the day). «Талбай»
+  narrows the page to one course; it is not kept, so the page always opens on
+  them all. Each game in tee order, with its organiser, how
   full it is and its round; at the club's own course (Sky) its booking code
   and how the booking stands, in V1's admin words. A game deleted whose
   booking the club did not cancel is listed apart («Клубт үлдсэн захиалга»)

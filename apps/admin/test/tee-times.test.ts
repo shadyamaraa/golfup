@@ -67,6 +67,18 @@ test('a day of a course: its games in tee order, read soundly', () => {
   const other = teeDay({ games, course: 'chinggis', day: '2026-12-20', admin: ADMIN, now: NOW });
   assert.deepEqual(other.rows.map(r => r.id), ['gOther']);
   assert.equal(other.rows[0].booking, 'na', 'no booking at the club for another course');
+
+  // Every course together, in the one tee order, each game with its course.
+  const all = teeDay({
+    games: { ...games, gFar: game('gFar', { time: '10:00', location: 'Far &amp; Away' }), gNone: game('gNone', { time: '11:00', location: undefined }) },
+    course: null, day: '2026-12-20', admin: ADMIN, now: NOW,
+  });
+  assert.deepEqual(all.rows.map(r => [r.id, r.course, r.bookable]), [
+    ['g2', SKY, true], ['g1', SKY, true], ['gOther', 'Chinggis Khaan Golf Course', false], ['g3', SKY, true],
+    ['gFar', 'Far & Away', false], ['gNone', '—', false],
+  ], 'a course the list does not know is there too, as the game words it');
+  assert.deepEqual(all.left.map(r => r.id), ['gLeft']);
+  assert.equal(all.players, all.rows.reduce((n, r) => n + r.players, 0));
   assert.deepEqual(teeDay({ games: null, course: 'sky', day: '2026-12-20', admin: ADMIN }).rows, []);
 });
 
