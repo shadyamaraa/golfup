@@ -14,7 +14,7 @@
 import { bookingState, gamePlayerCount } from '@ubgolf/core/booking-sync';
 import { courseList, coursePar, courseTees, resolveCourse } from '@ubgolf/core/courses';
 import {
-  CREATE_DEFAULTS, CREATE_HOURS, CREATE_MINUTES, groupSizeMax, holesAt, holesChoices, isBookableCourse,
+  CREATE_DEFAULTS, CREATE_HOURS, groupSizeMax, holesAt, holesChoices, isBookableCourse,
   slotTeeLabel, startsInPast, teeSheet, teeSheetHoles, timeConflict,
 } from '@ubgolf/core/game-create';
 import { deleteVerdict } from '@ubgolf/core/game-edit';
@@ -49,10 +49,12 @@ const minutesOf = (time: unknown) => {
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(time ?? ''));
   return m && Number(m[1]) < 24 && Number(m[2]) < 60 ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
-/** A start time off the clock the form offers: an hour of V1's list and a minute of its list ('08:10'). */
+/** The minutes the form offers: every one, '00' to '59', as V1's form and the app's clock do (owner, 2026-12-21). */
+export const EVERY_MINUTE = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+/** A start time off the clock the form offers: an hour of V1's list and any minute ('08:38'). */
 export const isClockTime = (time: string) => {
   const [h, m] = time.split(':');
-  return time.length === 5 && CREATE_HOURS.includes(h) && CREATE_MINUTES.includes(m);
+  return time.length === 5 && CREATE_HOURS.includes(h) && EVERY_MINUTE.includes(m);
 };
 
 // ---- A day of a course ----

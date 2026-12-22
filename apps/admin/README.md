@@ -46,13 +46,14 @@ see «Where it is served» below.
   of a member's record is still changed on V1's admin page.
 
 The menu only shows what a role is for; what a member may read or write is
-the database rules' to decide, as for V1 and the app. Nine parts write:
+the database rules' to decide, as for V1 and the app. Ten parts write:
 the caddie pages (`caddies/`), «Газрын зураг» (`settings/courseMap`),
 «Pin» (`coursePins/`), «Клубын ажилтан» (`clubStaff/`), «Мэдээ» (`news/`,
 `sponsor`), «Меню» (`menu/`, `tables/`), «Чансаа» (`ranking`), «Цаг
 захиалга» (`games/`, `notifications/`, `bookingAttempts/`, and the club's
-booking) and «Гишүүд, эрх» (a member's `role` and `status`). Every other
-page only reads.
+booking), «Гишүүд, эрх» (a member's `role` and `status`) and «Захиалгын
+тайлан» (a game's players: `games/{id}` roster, and the club's booking's
+list of players). Every other page only reads.
 
 ## Caddies (step 2, 2026-12-14)
 
@@ -595,6 +596,19 @@ tinted apart from weekdays.
   («Дэлгэрэнгүй»): «Цаг захиалга»'s read-only game panel
   (`src/pages/tee-game.tsx`, `src/model/game-view.ts`), which follows the
   game as it changes.
+- In that panel an admin changes the game's players (2026-12-22, REAL
+  writes; `src/data/game-changes.ts`, `src/model/game-changes.ts`,
+  `RosterTools` in `src/pages/tee-game.tsx`): a member put into a flight
+  with a free seat, a player removed (asked first), a player moved to
+  another flight or off the waiting list, a flight added or its empty last
+  one dropped. The rules are the app organiser's (`@ubgolf/core/game-manage`:
+  an admin manages any game, until it has teed off and is no longer live; a
+  member with another game near that time is refused; no flight is added at
+  the club's own course). The roster alone is written, in a transaction on
+  the database's copy; where the club holds a tee time for the game its list
+  of players is sent again and the panel says whether that arrived. Day,
+  time and course are not changed here yet. Never call these against the
+  real database from a dev container: the emulator, with the club stood in.
 - «Excel татах» writes `.xlsx` (the `xlsx` package, fetched when first asked
   for; it writes no colours): the table on one sheet (`gridCells`) and every
   seat a line on a second (`listCells`). «Хүн бүрээр Excel» writes one file

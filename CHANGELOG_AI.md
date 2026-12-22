@@ -1,5 +1,20 @@
 # CHANGELOG_AI.md
 
+## 2026-12-22 (console: a game's players changed from the bookings report; any minute in «Цаг захиалга»)
+
+- The owner's word of 2026-12-22 ("zaswariig bas endee hiimeer baina"): the
+  game panel of «Захиалгын тайлан» lets an admin add a member to a flight,
+  remove a player, move one between flights or off the waiting list, add a
+  flight or drop the empty last one. REAL writes, by the app organiser's
+  rules (packages/core game-manage, unchanged): apps/admin
+  src/data/game-changes.ts, src/model/game-changes.ts, RosterTools in
+  src/pages/tee-game.tsx (the panel stays read only in «Цаг захиалга»),
+  i18n ge…, styles .gv-tools…; test/game-changes.test.ts. A booked tee time
+  at the club is sent the players again. Day, time and course: not yet.
+- The owner's "za 2uulang ni hii" (project chat): the console's «Цаг
+  захиалга» form offers every minute 00–59 (model/tee-times.ts EVERY_MINUTE,
+  isClockTime), as V1 and the app do; core's CREATE_MINUTES is untouched.
+
 ## 2026-12-22 (console: «Захиалгын тайлан» follows bookings live)
 
 - The owner's word of 2026-12-22 ("auto sync hiideg bolgoyoo"): the bookings

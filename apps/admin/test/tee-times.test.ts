@@ -191,7 +191,10 @@ test('what stops the form', () => {
   assert.deepEqual(ask(at({ member: 'u_held' })), ['held']);
   assert.deepEqual(ask(at({ course: 'mars' })), ['course']);
   assert.deepEqual(ask(at({ date: '2026-02-30' })), ['date']);
-  assert.deepEqual(ask(at({ time: '08:05' })), ['time'], 'a time off the clock the form offers');
+  assert.deepEqual(ask(at({ time: '08:05' })), [], 'any minute is on the clock');
+  assert.deepEqual(ask(at({ time: '13:47' })), []);
+  assert.deepEqual(ask(at({ time: '08:60' })), ['time'], 'a time off the clock the form offers');
+  assert.deepEqual(ask(at({ time: '8:05' })), ['time']);
   assert.deepEqual(ask(at({ time: '05:00' })), ['time']);
   assert.deepEqual(ask(at({ date: '2026-12-10' })), ['past']);
   assert.deepEqual(ask(at({ groupSize: 5 })), ['size']);

@@ -8,16 +8,19 @@
 // too). Nothing is written.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { watchBookings } from '../data/bookings';
-import { getLang, t, type Lang } from '../i18n';
+import { addToFlight, flightsOfGame, moveInGame, removeFromGame } from '../data/game-changes';
+import type { Member } from '../data/session';
+import { getLang, t, type Key, type Lang } from '../i18n';
 import {
   bookingGrid, cellsText, dayAfter, fileWord, gridCells, listCells, personCells, rangeFault, shownRows, MOST_DAYS, type BookingGrid, type GridRow, type Sort,
 } from '../model/bookings';
 import { todayUB } from '../model/caddies';
+import { rosterOffer } from '../model/game-changes';
 import { gameView } from '../model/game-view';
 import { memberRows, type MemberRow } from '../model/members';
 import { clockUB } from '../model/stats';
 import { gameAt } from '../model/tee-times';
-import { GamePanel } from './tee-game';
+import { GamePanel, type RosterTools } from './tee-game';
 
 type Read = { games: unknown; members: MemberRow[]; at: number };
 
@@ -29,7 +32,7 @@ const WEEKDAY: Record<Lang, string[]> = {
 /** A day as a column heads it: «12.24». */
 const short = (day: string) => `${Number(day.slice(5, 7))}.${day.slice(8, 10)}`;
 
-export function BookingsPage() {
+export function BookingsPage({ member }: { member: Member }) {
   const [read, setRead] = useState<Read | null>(null);
   const [state, setState] = useState<'reading' | 'ready' | 'failed'>('reading');
   const [from, setFrom] = useState(() => todayUB());
@@ -63,10 +66,40 @@ export function BookingsPage() {
   const person = rows.find(r => r.id === picked) ?? null;
   const lang = getLang();
   // The panel follows the game as it changes; a game no longer there is said to be gone.
-  const viewed = useMemo(
-    () => (viewing && read ? gameView(gameAt(viewing, (read.games as Record<string, unknown> | null)?.[viewing]), read.members) : null),
+  const game = useMemo(
+    () => (viewing && read ? gameAt(viewing, (read.games as Record<string, unknown> | null)?.[viewing]) : null),
     [viewing, read],
   );
+  const viewed = useMemo(() => (viewing && read ? gameView(game, read.members) : null), [viewing, read, game]);
+
+  // A change to the game in the panel (src/data/game-changes.ts): REAL. One at a time; the table follows the database.
+  const [busy, setBusy] = useState(false);
+  const [told, setTold] = useState<{ error: boolean; text: string } | null>(null);
+  useEffect(() => { setTold(null); }, [viewing]);
+  const WHY: Record<string, Key> = {
+    gone: 'geWhyGone', denied: 'geWhyDenied', closed: 'geClosed', in: 'geWhyIn', full: 'geWhyFull', out: 'geWhyOut', same: 'geWhySame',
+    conflict: 'geWhyConflict', busy: 'geWhyBusy', admin: 'geWhyDenied', member: 'geWhyMember', fixed: 'geWhyFixed', most: 'geWhyMost',
+    least: 'geWhyLeast', taken: 'geWhyTaken',
+  };
+  const doing = (work: Promise<{ ok: boolean; why?: string; sync?: string }>, done: Key) => {
+    setBusy(true);
+    setTold(null);
+    work.then(
+      (r) => {
+        if (!r.ok) setTold({ error: true, text: t(WHY[r.why ?? ''] ?? 'geFailed') });
+        else setTold(r.sync === 'failed' ? { error: true, text: `${t(done)} ${t('geSyncFailed')}` } : { error: false, text: r.sync === 'ok' ? `${t(done)} ${t('geSyncOk')}` : t(done) });
+      },
+      () => setTold({ error: true, text: t('geFailed') }),
+    ).finally(() => setBusy(false));
+  };
+  const offer = useMemo(() => (game && read ? rosterOffer(game, member.id, read.at) : null), [game, read, member.id]);
+  const tools: RosterTools | null = game && offer && read ? {
+    offer, members: read.members, busy, said: told,
+    onAdd: (memberId, flight) => doing(addToFlight({ adminId: member.id, game, memberId, flight, beside: offer.flights[flight - 1]?.ids ?? [] }), 'geAdded'),
+    onMove: (playerId, flight) => doing(moveInGame({ adminId: member.id, game, playerId, flight, beside: offer.flights[flight - 1]?.ids ?? [] }), 'geMoved'),
+    onRemove: playerId => doing(removeFromGame({ adminId: member.id, game, playerId }), 'geRemoved'),
+    onFlights: what => doing(flightsOfGame({ adminId: member.id, game, what }), what === 'add' ? 'geFlightAdded' : 'geFlightDropped'),
+  } : null;
   // What is said of a copy or a file is of the table as it stood then.
   useEffect(() => { setSaid(''); }, [grid, query, sort]);
 
@@ -167,7 +200,7 @@ export function BookingsPage() {
           onClose={() => setPicked('')} onDownload={() => downloadOne(person)} />
       ) : null}
       </div>
-      {viewing ? <GamePanel view={viewed} onClose={() => setViewing('')} /> : null}
+      {viewing ? <GamePanel view={viewed} onClose={() => setViewing('')} tools={tools} /> : null}
     </div>
   );
 }
