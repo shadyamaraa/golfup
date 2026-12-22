@@ -92,3 +92,14 @@ test('no lock in a format of one ball a team, nor from a value that is no lock',
   assert.deepEqual(s.ownScore, { u1: 5, u3: true });
   assert.equal(soundGame({ id: 'g', createdBy: 'u1', groups: [[{ id: 'u1', name: 'A' }]], ownScore: 'x' }).ownScore, undefined);
 });
+
+import { canOpenScoreRow } from '../packages/core/src/game-card.js';
+
+test('a flight whose every row is locked is still its organiser\'s to open', () => {
+  const g = { id: 'g', createdBy: 'org', format: 'stroke', groups: [[{ id: 'u1' }, { id: 'u2' }]], ownScore: { u1: 1, u2: 1 } };
+  assert.equal(canScoreGamePlayer({ id: 'org' }, g, 'u1'), false);
+  assert.equal(canOpenScoreRow({ id: 'org' }, g, 'u1'), true);
+  assert.equal(canOpenScoreRow({ id: 'x', role: 'admin' }, g, 'u2'), true);
+  assert.equal(canOpenScoreRow({ id: 'u2' }, g, 'u1'), false, 'a flight mate cannot');
+  assert.equal(canOpenScoreRow({ id: 'zz' }, g, 'u1'), false);
+});

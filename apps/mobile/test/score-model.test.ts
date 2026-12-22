@@ -483,3 +483,17 @@ test('own score: the shots marked write the hole\'s strokes', () => {
   assert.equal(shotsWrite(g, me, 'a1', 7, [SHOT]), null, 'another flight');
   assert.equal(shotsWrite(g, me, 'me', 19, [SHOT]), null);
 });
+
+test('own score: a flight whose every row is locked opens for the organiser, to unlock', () => {
+  const org = { id: 'org', role: 'member' };
+  const g = game({ groups: [FLIGHT3], ownScore: { me: 1, gan: 1, nom: 1, bil: 1 } });
+  assert.equal(scoreFlight(g, org), 1);
+  const e = entry(g, { viewer: org });
+  assert.equal(e.refusal, null);
+  assert.ok(e.rows.every(r => !r.editable && r.release && !r.canPlus));
+  // A flight mate who did not organise it: their own row only.
+  const mate = entry(game({ groups: [FLIGHT3], ownScore: { gan: 1, nom: 1, bil: 1 } }));
+  assert.deepEqual(mate.rows.filter(r => r.editable).map(r => r.id), ['me']);
+  // Someone with no part in it: refused.
+  assert.equal(entry(g, { viewer: { id: 'zz', role: 'member' } }).refusal, 'noAccess');
+});

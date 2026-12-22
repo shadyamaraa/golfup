@@ -23,7 +23,7 @@
 import { COURSE_MAP_STAGE, courseMapTee, courseMapUrl, courseMapVisibleTo, withMapTee } from '@ubgolf/core/course-map';
 import { holePar, holeSI, physicalHole } from '@ubgolf/core/courses';
 import {
-  GAME_HCP_MAX, MAX_STROKES, canFinishGame, canReleaseOwnScore, canScoreGamePlayer, firstOpenHole, ownScoreOf, fmtToPar, gameScoreLine, groupsOf, isCompMode,
+  GAME_HCP_MAX, MAX_STROKES, canFinishGame, canOpenScoreRow, canReleaseOwnScore, canScoreGamePlayer, firstOpenHole, ownScoreOf, fmtToPar, gameScoreLine, groupsOf, isCompMode,
   runningFigure, splitHcp, stepStrokes,
 } from '@ubgolf/core/game-card';
 import { isOneBallFormat, isStrokeFormat, teamBallLine, teamHcp, teamStrokesOf } from '@ubgolf/core/game-formats';
@@ -159,7 +159,7 @@ export function scoreFlight(game: Game, viewer: Viewer): number | null {
   const flights = playersOf(game);
   const mine = flights.findIndex(players => players.some(p => p.id === viewer?.id));
   if (mine >= 0) return mine + 1;
-  const first = flights.findIndex(players => players.some(p => canScoreGamePlayer(viewer, game, p.id)));
+  const first = flights.findIndex(players => players.some(p => canOpenScoreRow(viewer, game, p.id)));
   return first >= 0 ? first + 1 : null;
 }
 
@@ -263,7 +263,8 @@ export function scoreEntry(game: Game, { viewer, members = {}, flight = null, ho
   const markUrl = own && flat && terrain ? withMapTee(shotsMapUrl(game, at, kept, '2d'), tee) as string | null : null;
 
   return {
-    refusal: players.length === 0 ? 'empty' : rows.some(r => r.editable) ? null : 'noAccess',
+    // A flight whose every row is locked is still its organiser's to open, to unlock a row.
+    refusal: players.length === 0 ? 'empty' : rows.some(r => r.editable || r.release) ? null : 'noAccess',
     course: String(game.location || '—'),
     flight: shown,
     flightLabel: flights.filter(f => f.length > 0).length > 1 ? t('flightN', { n: shown }) : null,

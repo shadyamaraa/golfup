@@ -41,6 +41,13 @@ export function canReleaseOwnScore(user, game, playerId) {
   return user.id === playerId || game.createdBy === user.id || user.role === 'admin' || user.role === 'marshal';
 }
 
+// Whether a player's row is the member's to open on score entry: to mark, or
+// — a locked row of a player whose phone died — to unlock. A flight whose
+// every player locked their score is still reached by its organiser.
+export function canOpenScoreRow(user, game, playerId) {
+  return canScoreGamePlayer(user, game, playerId) || (ownScoreOf(game, playerId) && canReleaseOwnScore(user, game, playerId));
+}
+
 // Admin and marshal edit anything; the game's creator their game; and group
 // members mark each other — a player's own group is their scoring area, which
 // is how paper scorecards work too. A player entering their own score alone

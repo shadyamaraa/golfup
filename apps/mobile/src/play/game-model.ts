@@ -21,7 +21,7 @@ import { canInvite, canManageRoster, flightsFixed, invitedIdsOf } from '@ubgolf/
 import { FLIGHT_COUNT_MAX, ROSTER_LOCK_AFTER_MS, hasFreeSeat, rosterLocked, rosterOf } from '@ubgolf/core/game-roster';
 import { ensureArray, gameStartMs, isGameLive, isPlayerInGame } from '@ubgolf/core/game-time';
 import { FORMAT_LABEL_KEY, gameFormat, gameHasAnyScore } from '@ubgolf/core/game-formats';
-import { canScoreGamePlayer, fmtToPar, gameScoreLine, groupsOf, isCompMode } from '@ubgolf/core/game-card';
+import { canOpenScoreRow, fmtToPar, gameScoreLine, groupsOf, isCompMode } from '@ubgolf/core/game-card';
 import { gameHoleCount } from '@ubgolf/core/strokes';
 import type { Game, Player } from '../data/games.ts';
 import type { MoneyAsk } from '../data/money-asks.ts';
@@ -222,7 +222,7 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
     mine: !!me && players.some(p => p.id === me),
     count: `${players.length}/${size}`,
     free: Math.max(0, size - players.length),
-    canScore: players.length > 0 && players.some(p => canScoreGamePlayer(viewer, game, p.id)),
+    canScore: players.length > 0 && players.some(p => canOpenScoreRow(viewer, game, p.id)),
     canAdd: players.length < size && manages,
     players: players.map(row),
   }));
