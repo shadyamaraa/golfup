@@ -576,6 +576,30 @@ from the console). `src/model/tee-times.ts`, `src/data/tee-times.ts`,
 - Not yet: adding other players to the game from here, or moving it to
   another time (the member does both in the app).
 
+## Bookings report (2026-12-22)
+
+For an admin: **«Захиалгын тайлан»** (`#/bookings`, in «Клубхаус»;
+`src/pages/bookings.tsx`, `src/model/bookings.ts`, `src/data/bookings.ts`).
+The owner's sheet of 2026-12-22: over a range of days (92 at most) a line per
+person, a column per day, in each cell how many games that person has a seat
+in that day, a total per person and per day. Saturdays and Sundays are
+tinted apart from weekdays.
+
+- A game counts when it is not deleted and its day is in the range; a person
+  counts when they sit in a flight (the waiting list does not). A guest the
+  members' list does not have is listed by the name the game keeps.
+- A course can be chosen, a name searched, the lines ordered by name or by
+  total. A name opens that person's games of the range (day, time, course,
+  players, the club's booking code, the way to the game on the site).
+- «Excel татах» writes the table as `.xlsx` (the `xlsx` package, fetched
+  when first asked for; it writes no colours), «Хуулах» puts it on the
+  clipboard as tab-separated text, to paste into a sheet laid out already.
+  Both take `gridCells`: the table as plain cells, apart from any format,
+  which a sheet kept elsewhere can take too.
+- Read only: games/ and users/, whole, once when the page opens and again
+  at «Шинэчлэх». Never read the real ones from a dev container: swap
+  `src/data/bookings.ts` for a stand-in.
+
 ## Where it is served
 
 `https://admin.ubgolf.club`: a Hosting site of its own in the same Firebase
