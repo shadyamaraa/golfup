@@ -62,13 +62,19 @@ test('courseMapUrl: a back nine opens the hole on the ground', () => {
 test('courseMapUrl: a course other than Mt. Bogd is named to the same map by its key', async () => {
   const FOREST = { id: 'g2', location: 'Forest City Legacy Golf Course', course: { tee: 'blue' } };
   assert.equal(courseMapUrl(FOREST, 7, '2d'), `${MAP}?course=forestlegacy&hole=7&view=2d`);
-  assert.equal(courseMapUrl({ ...FOREST, holes: 'back9' }, 1, '3d'), `${MAP}?course=forestlegacy&hole=10&view=3d`);
-  assert.match(courseMapButtonsHTML(FOREST, MEMBER), /data-view="2d"[\s\S]*data-view="3d"/, 'the same two buttons');
+  assert.equal(courseMapUrl({ ...FOREST, holes: 'back9' }, 1, '2d'), `${MAP}?course=forestlegacy&hole=10&view=2d`);
+  assert.equal(courseMapUrl(FOREST, 7, '3d'), null, 'its ground is not measured: 2D only');
+  assert.match(courseMapButtonsHTML(FOREST, MEMBER), /data-view="2d"/);
+  assert.doesNotMatch(courseMapButtonsHTML(FOREST, MEMBER), /3d/i, 'no 3D button');
   assert.equal(courseMapButtonsHTML({ location: 'Forest City Classic Golf Course' }, MEMBER), '', 'the resort\'s other course has no map yet');
   const core = await import('../packages/core/src/course-map.js');
   assert.equal(core.withMapTee(core.courseMapUrl(FOREST, 7, '2d'), core.courseMapTee(FOREST)), `${MAP}?course=forestlegacy&hole=7&view=2d&tee=blue`, 'and the tee the game was set up on');
   assert.equal(core.tnCourseMapUrl({ course: 'forestlegacy' }, 18, '2d'), `${MAP}?course=forestlegacy&hole=18&view=2d`);
-  assert.equal(core.tnCourseMapUrl({ venue: 'Forest City Legacy Golf Course' }, 1, '3d'), `${MAP}?course=forestlegacy&hole=1&view=3d`);
+  assert.equal(core.tnCourseMapUrl({ venue: 'Forest City Legacy Golf Course' }, 1, '2d'), `${MAP}?course=forestlegacy&hole=1&view=2d`);
+  assert.equal(core.tnCourseMapUrl({ course: 'forestlegacy' }, 18, '3d'), null);
+  assert.equal(core.courseMapHas3d(FOREST), false);
+  assert.equal(core.courseMapHas3d({ location: 'Sky Resort Golf Club' }), true);
+  assert.equal(core.courseMapHas3d({ location: 'Somewhere Else GC' }), false);
 });
 
 test('courseMapUrl: every tee of a mapped course has a colour the map knows', async () => {

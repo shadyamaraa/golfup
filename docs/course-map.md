@@ -21,7 +21,9 @@ reloaded.
   course (the owner's word of 2026-12-22): the tees, the distances, the
   target and the marking of shots are the same; only what lies under them
   differs — Mt. Bogd's drone photograph and terrain, or a course's shapes
-  painted as a plan, on flat ground, with no slope and no «plays».
+  painted as a plan. A course whose ground has not been measured is 2D only
+  (the owner's word, the same day): no 3D button in either app or on the map,
+  no slope and no «plays». `terrain` in `COURSE_MAPS` says which.
 
 Every member who is scoring sees the buttons (`COURSE_MAP_STAGE = 'all'` in
 `packages/core/src/course-map.js`, since 2026-11-30 on the owner's word; it

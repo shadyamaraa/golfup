@@ -1,5 +1,6 @@
 // «Нүхний зураг · 2D · 3D» under a hole's name in the navy head of score
-// entry: the hole on the course's map, flat or as terrain. A press hands the
+// entry: the hole on the course's map, flat or as terrain («2D» alone for a
+// course whose ground has not been measured). A press hands the
 // map's address to the screen, which opens it in a frame inside the app
 // (src/score/hole-map-frame) in its one overlay. A game's score entry (09),
 // a tournament's (10) and a match's (11) all have it, where the course has a
@@ -9,14 +10,15 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { t } from '../i18n';
 import { color, font, radius, touch } from '../theme/tokens';
 import { MapIcon } from '../ui/icons';
+import type { HoleMap } from './tournament-score-model';
 
-export function HoleMapRow({ map, onOpen }: { map: { flat: string; terrain: string }; onOpen: (url: string) => void }) {
+export function HoleMapRow({ map, onOpen }: { map: HoleMap; onOpen: (url: string) => void }) {
   return (
     <View style={s.mapRow}>
       <MapIcon color={color.onNavyMuted} />
       <Text style={s.mapLabel}>{t('cmTitle').toUpperCase()}</Text>
       <MapButton view="2D" onPress={() => onOpen(map.flat)} />
-      <MapButton view="3D" onPress={() => onOpen(map.terrain)} />
+      {map.terrain ? <MapButton view="3D" onPress={() => onOpen(map.terrain as string)} /> : null}
     </View>
   );
 }

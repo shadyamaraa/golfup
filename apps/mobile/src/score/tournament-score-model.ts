@@ -206,8 +206,8 @@ export type ScorePage = {
   summary: { hint: string; rows: SummaryRow[] } | null;
 };
 
-/** The hole on the course's map: the address of it flat, and as terrain. */
-export type HoleMap = { flat: string; terrain: string };
+/** The hole on the course's map: the address of it flat, and as terrain; null terrain for a course whose map is 2D only. */
+export type HoleMap = { flat: string; terrain: string | null };
 
 /**
  * The hole on the map of the tournament's course, for whoever is shown the
@@ -220,7 +220,7 @@ export function holeMap(tn: Tournament, viewer: PageViewer, hole: number | null)
   if (hole === null || !courseMapVisibleTo(COURSE_MAP_STAGE, viewer)) return null;
   const flat = tnCourseMapUrl(tn, hole, '2d') as string | null;
   const terrain = tnCourseMapUrl(tn, hole, '3d') as string | null;
-  return flat && terrain ? { flat, terrain } : null;
+  return flat ? { flat, terrain } : null;
 }
 
 /** How many of the leaders the line along the bottom edge names. */

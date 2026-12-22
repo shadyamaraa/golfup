@@ -7,7 +7,7 @@
 
 import { t } from './i18n.js';
 import {
-  COURSE_MAP_STAGE, courseMapVisibleTo, courseMapBase, courseMapUrl as mapUrlAt,
+  COURSE_MAP_STAGE, courseMapVisibleTo, courseMapBase, courseMapHas3d, courseMapUrl as mapUrlAt,
 } from '../packages/core/src/course-map.js';
 
 // Who is shown the buttons (COURSE_MAP_STAGE), which courses have a map and
@@ -118,14 +118,14 @@ export function courseMapUrl(game, hole, view, base = mapBase(game)) {
   return mapUrlAt(game, hole, view, base);
 }
 
-/** The two buttons under the scorer's hole title — '' when there is no map to open, or no one to show it to. */
+/** The buttons under the scorer's hole title, 2D and, where the course has it, 3D — '' when there is no map to open, or no one to show it to. */
 export function courseMapButtonsHTML(game, user, stage = COURSE_MAP_STAGE) {
   if (!courseMapVisibleTo(stage, user) || !mapBase(game)) return '';
   return `
       <div class="gs-map" role="group" aria-label="${t('cmTitle')}">
         <span class="gs-map-label">${t('cmTitle')}</span>
         <button type="button" data-gs="map" data-view="2d" class="btn btn-outline btn-sm">2D</button>
-        <button type="button" data-gs="map" data-view="3d" class="btn btn-outline btn-sm">3D</button>
+        ${courseMapHas3d(game) ? '<button type="button" data-gs="map" data-view="3d" class="btn btn-outline btn-sm">3D</button>' : ''}
       </div>`;
 }
 
