@@ -6,8 +6,8 @@
 // 'admin', 'marshal', 'user'). A club's own staff are named per club in
 // clubStaff/ (src/model/staff.ts); the only such role so far is the caddie
 // master. So:
-//   admin    every group: the console's own pages, and V1's admin page for
-//            what the console does not have yet; every club's caddies;
+//   admin    every group: the console's own pages by what they are about,
+//            the most used first, the least folded away; every club's caddies;
 //   marshal  the console's home and the tournaments, on V1;
 //   staff    a member with no console role of their own who is a club's
 //            caddie master: the console's home and the caddie pages, for
@@ -32,7 +32,8 @@ export const ROUTES: Record<Route, string> = {
 export type MenuItem =
   | { kind: 'page'; key: Key; route: Route }
   | { kind: 'v1'; key: Key; href: string };
-export type MenuGroup = { key: Key; items: MenuItem[] };
+/** `fold`: the group is of less use than the rest, and the menu keeps it shut until it is asked for or a page of it is open. */
+export type MenuGroup = { key: Key; items: MenuItem[]; fold?: boolean };
 export type ConsoleRole = 'admin' | 'marshal' | 'staff';
 
 /** The role the console goes by: the word on a member's record, else 'staff' for a club's staff; null: no console. */
@@ -57,28 +58,20 @@ export function consoleMenu(role: ConsoleRole, caddie = false): MenuGroup[] {
   };
   if (role === 'marshal') return caddie ? [home, caddies, tournaments] : [home, tournaments];
   if (role === 'staff') return caddie ? [home, caddies] : [home];
+  // An admin's menu goes by what the work is about, the most used first
+  // (owner, 2026-12-22: a tidier menu, sorted by priority; the food menu and
+  // the kitchen's screen are not what an admin opens the console for):
+  // bookings, people, caddies, the course, what members read; and last,
+  // folded away until asked for, the rest.
+  const page = (key: Key, route: Route): MenuItem => ({ kind: 'page', key, route });
   return [
     home,
-    {
-      key: 'groupClubhouse',
-      items: [{ kind: 'page', key: 'navTeeTimes', route: 'teeTimes' }, { kind: 'page', key: 'navBookings', route: 'bookings' }, { kind: 'page', key: 'navMenu', route: 'foodMenu' }, v1('navKitchen', '#/kitchen')],
-    },
+    { key: 'groupBookings', items: [page('navTeeTimes', 'teeTimes'), page('navSchedule', 'schedule'), page('navBookings', 'bookings'), v1('navTournaments', '#/tournaments')] },
+    { key: 'groupPeople', items: [page('navMembers', 'members'), page('navStaff', 'staff')] },
     caddies,
-    tournaments,
-    {
-      key: 'groupAdmin',
-      items: [
-        { kind: 'page', key: 'navMembers', route: 'members' },
-        { kind: 'page', key: 'navStaff', route: 'staff' },
-        { kind: 'page', key: 'navStats', route: 'stats' },
-        { kind: 'page', key: 'navSchedule', route: 'schedule' },
-        { kind: 'page', key: 'navCourseMap', route: 'courseMap' },
-        { kind: 'page', key: 'navPins', route: 'pins' },
-        { kind: 'page', key: 'navNews', route: 'news' },
-        { kind: 'page', key: 'navRanking', route: 'ranking' },
-        v1('navMtbogd', '#/admin'),
-      ],
-    },
+    { key: 'groupCourse', items: [page('navCourseMap', 'courseMap'), page('navPins', 'pins')] },
+    { key: 'groupContent', items: [page('navNews', 'news'), page('navRanking', 'ranking')] },
+    { key: 'groupMore', fold: true, items: [page('navStats', 'stats'), page('navMenu', 'foodMenu'), v1('navKitchen', '#/kitchen'), v1('navMtbogd', '#/admin')] },
   ];
 }
 

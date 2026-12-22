@@ -1,5 +1,33 @@
 # CHANGELOG_AI.md
 
+## 2026-12-22 (V2 console: the home page as a control panel, the menu by priority)
+
+- **`apps/admin`: an admin's home is a control panel.** Four numbers
+  (today's games, the games of the seven days from today, the members, the
+  members on hold), the ways to what is done most (book a tee time, find a
+  member, the bookings report, add news, set pins), today's games in the
+  order they tee off, the week by day, and the members on hold by name.
+  Worked out in `src/model/home.ts` from what «Хуваарь» and «Гишүүд, эрх»
+  already count; read through `src/data/bookings.ts` (the games at every
+  change, the members once). Nothing is written. A marshal and a club's
+  staff keep their pages as tiles.
+- **The admin's menu goes by what the work is about, the most used first:**
+  «Захиалга» (tee times, schedule, bookings report, tournaments on V1),
+  «Гишүүд», «Кэдди», «Талбай», «Контент» (news, ranking), and last «Бусад»,
+  folded until pressed or until one of its pages is open: statistics, the
+  food menu (its menu word is now «Хоолны меню»), the kitchen's screen and
+  MTBogd on V1. No page, address or right changed; a marshal's and a caddie
+  master's menus are as they were.
+- Checked: `npm run build` and `npm test` in `apps/admin` (238 pass, 3 new
+  in `test/home.test.ts`, the admin menu test rewritten); in a browser on
+  the database emulator with made-up data at 1440, 1100 and 390 px: the
+  numbers against the seed, the fold opening on its own page and shutting
+  elsewhere, the quick action's address, no table cut.
+
+### Risk
+Low. The home page now reads games/ and users/ whole for an admin, as
+«Захиалгын тайлан» does. Not looked at on a real tablet or phone.
+
 ## 2026-12-16 (V2 console: desk-sized controls on every page; «Мэдээ», the banner beside its fields)
 
 ### Tool

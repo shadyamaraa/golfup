@@ -26,6 +26,7 @@ const ICONS: Partial<Record<Key, string>> = {
   navNews: 'M5 5h11v14H7a2 2 0 0 1-2-2zM16 9h3v8a2 2 0 0 1-2 2M8 9h5M8 12h5M8 15h3',
   navRanking: 'M4 20h16M6 20v-6h4v6M10 20V8h4v12M14 20v-9h4v9',
   navMtbogd: 'M3 19l6-10 4 6 2-3 6 7z',
+  navBookings: 'M4 5h16v14H4zM4 10h16M9 5v14M14 5v14M4 15h16',
 };
 export function MenuIcon({ name, size = 16 }: { name: Key; size?: number }) {
   const d = ICONS[name];
@@ -46,18 +47,31 @@ export function Shell({ member, role, caddie, route, onLang, children }: {
     <div className="shell">
       <nav className="menu" aria-label={t('menuLabel')}>
         <a className="brand" href={ROUTES.home}>{t('consoleTitle')}</a>
-        {consoleMenu(role, caddie).map(group => (
-          <div className="group" key={group.key}>
-            {group.items.length > 1 || group.key !== group.items[0]?.key ? <span className="group-title">{t(group.key)}</span> : null}
-            {group.items.map(item => (item.kind === 'page' ? (
-              <a key={item.key} href={ROUTES[item.route]} aria-current={item.route === route ? 'page' : undefined}><MenuIcon name={item.key} /><span className="lbl">{t(item.key)}</span></a>
-            ) : (
-              <a key={item.key} href={item.href} target="_blank" rel="noreferrer" className="out">
-                <MenuIcon name={item.key} /><span className="lbl">{t(item.key)}</span><span className="tag">{t('onV1')} ↗</span>
-              </a>
-            )))}
-          </div>
-        ))}
+        {consoleMenu(role, caddie).map((group) => {
+          const rows = group.items.map(item => (item.kind === 'page' ? (
+            <a key={item.key} href={ROUTES[item.route]} aria-current={item.route === route ? 'page' : undefined}><MenuIcon name={item.key} /><span className="lbl">{t(item.key)}</span></a>
+          ) : (
+            <a key={item.key} href={item.href} target="_blank" rel="noreferrer" className="out">
+              <MenuIcon name={item.key} /><span className="lbl">{t(item.key)}</span><span className="tag">{t('onV1')} ↗</span>
+            </a>
+          )));
+          // What is of less use stays shut until it is asked for; with one of its pages open it stands open.
+          if (group.fold) {
+            const here = group.items.some(i => i.kind === 'page' && i.route === route);
+            return (
+              <details className="group fold" key={`${group.key}-${here}`} open={here || undefined}>
+                <summary className="group-title">{t(group.key)}</summary>
+                {rows}
+              </details>
+            );
+          }
+          return (
+            <div className="group" key={group.key}>
+              {group.items.length > 1 || group.key !== group.items[0]?.key ? <span className="group-title">{t(group.key)}</span> : null}
+              {rows}
+            </div>
+          );
+        })}
         <div className="me">
           <span className="me-name">{member.name}</span>
           <span className="me-role">{roleName(role, caddie)}</span>
