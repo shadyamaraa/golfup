@@ -67,6 +67,10 @@ export const COURSE_DATA = {
   'Horizon Hills Golf & Country Club': {
     key: 'horizon',
     city: 'Johor',
+    // What a round costs, as the owner gave it (2026-12-22): shown as plain
+    // information, never charged, summed or booked through the app. No
+    // weekend price was given, so none is shown.
+    fees: { currency: 'RM', weekday: 290 },
     par: 72,
     pars: { 1: 4, 2: 5, 3: 3, 4: 4, 5: 4, 6: 5, 7: 4, 8: 3, 9: 4, 10: 4, 11: 4, 12: 3, 13: 5, 14: 4, 15: 4, 16: 4, 17: 3, 18: 5 },
     si:   { 1: 11, 2: 1, 3: 15, 4: 17, 5: 13, 6: 5, 7: 3, 8: 9, 9: 7, 10: 10, 11: 6, 12: 14, 13: 16, 14: 2, 15: 8, 16: 18, 17: 12, 18: 4 },
@@ -88,6 +92,8 @@ export const COURSE_DATA = {
   'Forest City Classic Golf Course': {   // LGK Classic: out 36, in 36
     key: 'forestclassic',
     city: 'Johor',
+    // The owner's (2026-12-22), information only, as Horizon Hills'.
+    fees: { currency: 'RM', weekday: 400, weekend: 500 },
     par: 72,
     pars: { 1: 4, 2: 5, 3: 3, 4: 4, 5: 4, 6: 3, 7: 4, 8: 5, 9: 4, 10: 4, 11: 3, 12: 4, 13: 5, 14: 4, 15: 4, 16: 4, 17: 3, 18: 5 },
     si:   { 1: 18, 2: 2, 3: 8, 4: 12, 5: 14, 6: 6, 7: 16, 8: 4, 9: 10, 10: 11, 11: 13, 12: 3, 13: 5, 14: 7, 15: 9, 16: 15, 17: 17, 18: 1 },
@@ -101,6 +107,7 @@ export const COURSE_DATA = {
   'Forest City Legacy Golf Course': {   // JN Legacy: out 36, in 36
     key: 'forestlegacy',
     city: 'Johor',
+    fees: { currency: 'RM', weekday: 400, weekend: 500 },
     par: 72,
     pars: { 1: 4, 2: 4, 3: 5, 4: 4, 5: 3, 6: 4, 7: 5, 8: 3, 9: 4, 10: 4, 11: 4, 12: 5, 13: 3, 14: 4, 15: 3, 16: 5, 17: 4, 18: 4 },
     si:   { 1: 13, 2: 9, 3: 5, 4: 3, 5: 17, 6: 15, 7: 1, 8: 11, 9: 7, 10: 8, 11: 14, 12: 2, 13: 16, 14: 12, 15: 18, 16: 4, 17: 6, 18: 10 },
@@ -162,6 +169,28 @@ export function resolveCourse(ref) {
 export function courseList() {
   return Object.entries(COURSE_DATA).map(([name, c]) =>
     ({ key: c.key, name, city: c.city, par: c.par }));
+}
+
+// A course's green fee as plain information: { currency, weekday, weekend },
+// each price a positive number or absent; null for a course with none. Only
+// ever shown — the club's own course has its real prices from the tee sheet.
+export function courseFees(ref) {
+  const f = resolveCourse(ref)?.fees;
+  if (!f) return null;
+  const price = (v) => (Number.isFinite(v) && v > 0 ? v : null);
+  const weekday = price(f.weekday), weekend = price(f.weekend);
+  if (weekday === null && weekend === null) return null;
+  return { currency: String(f.currency || ''), weekday, weekend };
+}
+
+// «Green fee (мэдээлэл): ажлын өдөр 400 RM · амралтын өдөр 500 RM», in the
+// caller's words ({ label, weekday, weekend }); null for a course with none.
+export function courseFeeText(ref, words) {
+  const f = courseFees(ref);
+  if (!f) return null;
+  const part = (word, v) => (v === null ? null : `${word} ${v.toLocaleString('en-US')} ${f.currency}`.trim());
+  const parts = [part(words.weekday, f.weekday), part(words.weekend, f.weekend)].filter(Boolean);
+  return `${words.label}: ${parts.join(' · ')}`;
 }
 
 export const coursePars = (ref) => resolveCourse(ref)?.pars ?? null;

@@ -1,5 +1,15 @@
 # CHANGELOG_AI.md
 
+## 2026-12-22 (green fee as information: Forest City, Horizon Hills)
+
+- The owner's word of 2026-12-22 («info only»): Forest City (both courses)
+  400 RM weekday, 500 RM weekend; Horizon Hills 290 RM weekday (no weekend
+  price given, none shown). `fees` on the course in packages/core
+  `courses.js`, read by `courseFees` / `courseFeeText`. Shown as one line of
+  text and nothing else (no payment, total or booking): V1's create form
+  under the course picker and a game's page; the app's create wizard step 1
+  and a game's page. i18n: feeInfo, feeWeekday, feeWeekend (V1 mn/en/ko, app
+  mn/en). Test in scripts/test-course-handicaps.mjs.
 ## 2026-12-22 (console: «Захиалгын тайлан» follows bookings live)
 
 - The owner's word of 2026-12-22 ("auto sync hiideg bolgoyoo"): the bookings
