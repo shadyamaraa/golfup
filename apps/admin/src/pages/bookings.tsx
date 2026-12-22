@@ -10,12 +10,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { watchBookings } from '../data/bookings';
 import { getLang, t, type Lang } from '../i18n';
 import {
-  bookingGrid, cellsText, dayAfter, gridCells, rangeFault, shownRows, MOST_DAYS, type BookingGrid, type GridRow, type Sort,
+  bookingGrid, cellsText, dayAfter, fileWord, gridCells, listCells, personCells, rangeFault, shownRows, MOST_DAYS, type BookingGrid, type GridRow, type Sort,
 } from '../model/bookings';
 import { todayUB } from '../model/caddies';
+import { gameView } from '../model/game-view';
 import { memberRows, type MemberRow } from '../model/members';
-import { V1_URL } from '../model/menu';
 import { clockUB } from '../model/stats';
+import { gameAt } from '../model/tee-times';
+import { GamePanel } from './tee-game';
 
 type Read = { games: unknown; members: MemberRow[]; at: number };
 
@@ -37,6 +39,8 @@ export function BookingsPage() {
   const [sort, setSort] = useState<Sort>('name');
   const [picked, setPicked] = useState('');
   const [said, setSaid] = useState('');
+  /** The game seen in the panel beside the page, by its key. */
+  const [viewing, setViewing] = useState('');
   // The members' list is worked out once a watch: the games come again at every change.
   const [watch, setWatch] = useState(0);
   useEffect(() => {
@@ -58,6 +62,11 @@ export function BookingsPage() {
   const rows = useMemo(() => (grid ? shownRows(grid.rows, query, sort) : []), [grid, query, sort]);
   const person = rows.find(r => r.id === picked) ?? null;
   const lang = getLang();
+  // The panel follows the game as it changes; a game no longer there is said to be gone.
+  const viewed = useMemo(
+    () => (viewing && read ? gameView(gameAt(viewing, (read.games as Record<string, unknown> | null)?.[viewing]), read.members) : null),
+    [viewing, read],
+  );
   // What is said of a copy or a file is of the table as it stood then.
   useEffect(() => { setSaid(''); }, [grid, query, sort]);
 
@@ -65,20 +74,43 @@ export function BookingsPage() {
   const copy = () => {
     navigator.clipboard.writeText(cellsText(cells())).then(() => setSaid(t('bkCopied')), () => setSaid(t('bkCopyFailed')));
   };
-  const download = () => {
-    // The spreadsheet library is fetched when a file is first asked for.
+  const gameWords = () => ({ name: t('bkName'), day: t('bkDay'), time: t('colTime'), course: t('colPlace'), players: t('colPlayers'), code: t('bkCode') });
+  const GAME_COLS = [{ wch: 12 }, { wch: 7 }, { wch: 28 }, { wch: 9 }, { wch: 16 }];
+  /** Writes a file of the sheets given; the spreadsheet library is fetched when a file is first asked for. */
+  const write = (file: string, sheets: { name: string; cells: (string | number)[][]; cols: { wch: number }[] }[]) => {
     import('xlsx').then(({ utils, writeFile }) => {
-      const sheet = utils.aoa_to_sheet(cells());
-      sheet['!cols'] = [{ wch: 5 }, { wch: 24 }, ...grid!.days.map(() => ({ wch: 11 })), { wch: 8 }];
       const book = utils.book_new();
-      utils.book_append_sheet(book, sheet, 'Bookings');
-      writeFile(book, `ubgolf-bookings-${from}-${to}.xlsx`);
+      for (const s of sheets) {
+        const sheet = utils.aoa_to_sheet(s.cells);
+        sheet['!cols'] = s.cols;
+        utils.book_append_sheet(book, sheet, s.name);
+      }
+      writeFile(book, file);
       setSaid(t('bkDownloaded'));
     }).catch(() => setSaid(t('bkDownloadFailed')));
   };
+  // The whole: the table, then every game a line.
+  const download = () => write(`ubgolf-bookings-${from}-${to}.xlsx`, [
+    { name: 'Bookings', cells: cells(), cols: [{ wch: 5 }, { wch: 24 }, ...grid!.days.map(() => ({ wch: 11 })), { wch: 8 }] },
+    { name: 'List', cells: listCells(rows, gameWords()), cols: [{ wch: 24 }, ...GAME_COLS] },
+  ]);
+  // One file with a sheet a person, in the order of the table. Two of one name are told apart by their place.
+  const downloadEach = () => {
+    const taken = new Set<string>();
+    write(`ubgolf-bookings-by-person-${from}-${to}.xlsx`, rows.map((r, i) => {
+      let name = fileWord(r.name) || String(i + 1);
+      if (taken.has(name.toLowerCase())) name = `${Array.from(name).slice(0, 26).join('')} ${i + 1}`;
+      taken.add(name.toLowerCase());
+      return { name, cells: personCells(r, gameWords()), cols: GAME_COLS };
+    }));
+  };
+  const downloadOne = (r: GridRow) => write(`ubgolf-bookings-${fileWord(r.name).replace(/ /g, '-') || 'person'}-${from}-${to}.xlsx`, [
+    { name: fileWord(r.name) || 'Bookings', cells: personCells(r, gameWords()), cols: GAME_COLS },
+  ]);
 
   return (
-    <>
+    <div className="with-aside">
+      <div className="page-body">
       <div className="head tools">
         <h1 className="title">{t('navBookings')}</h1>
         {read ? <span className="count">{state === 'ready' ? t('bkLive', { t: clockUB(read.at) }) : t('readAt', { t: clockUB(read.at) })}</span> : null}
@@ -121,6 +153,7 @@ export function BookingsPage() {
               <span className="spacer" />
               <span className="quiet" role="status">{said}</span>
               <button type="button" className="secondary" disabled={!rows.length} onClick={copy}>{t('bkCopy')}</button>
+              <button type="button" className="secondary" disabled={!rows.length} onClick={downloadEach}>{t('bkDownloadEach')}</button>
               <button type="button" disabled={!rows.length} onClick={download}>{t('bkDownload')}</button>
             </div>
             {rows.length === 0 ? <p className="muted pad">{t('bkNone')}</p>
@@ -129,8 +162,13 @@ export function BookingsPage() {
         )}
       </section>
 
-      {person ? <Person row={person} lang={lang} onClose={() => setPicked('')} /> : null}
-    </>
+      {person ? (
+        <Person row={person} lang={lang} viewing={viewing} onView={id => setViewing(id === viewing ? '' : id)}
+          onClose={() => setPicked('')} onDownload={() => downloadOne(person)} />
+      ) : null}
+      </div>
+      {viewing ? <GamePanel view={viewed} onClose={() => setViewing('')} /> : null}
+    </div>
   );
 }
 
@@ -175,7 +213,9 @@ function Grid({ grid, rows, picked, onPick, lang, today }: {
   );
 }
 
-function Person({ row, lang, onClose }: { row: GridRow; lang: Lang; onClose: () => void }) {
+function Person({ row, lang, viewing, onView, onClose, onDownload }: {
+  row: GridRow; lang: Lang; viewing: string; onView: (id: string) => void; onClose: () => void; onDownload: () => void;
+}) {
   const at = useRef<HTMLHeadingElement>(null);
   useEffect(() => { at.current?.scrollIntoView({ block: 'nearest' }); }, [row.id]);
   return (
@@ -184,6 +224,7 @@ function Person({ row, lang, onClose }: { row: GridRow; lang: Lang; onClose: () 
         <h2 ref={at}>{row.name}</h2>
         <span className="count">{row.total}</span>
         <span className="spacer" />
+        <button type="button" className="secondary" onClick={onDownload}>{t('bkDownload')}</button>
         <button type="button" className="link" onClick={onClose}>{t('bkClose')}</button>
       </div>
       <div className="scroll">
@@ -194,13 +235,13 @@ function Person({ row, lang, onClose }: { row: GridRow; lang: Lang; onClose: () 
           </tr></thead>
           <tbody>
             {row.games.map(g => (
-              <tr key={g.id}>
+              <tr key={g.id} className={g.id === viewing ? 'on' : undefined}>
                 <td className="num">{g.day} · {WEEKDAY[lang][(new Date(`${g.day}T00:00:00Z`).getUTCDay() + 6) % 7]}</td>
                 <td className="time">{g.time || '—'}</td>
                 <td className="strong"><span className="words">{g.course || '—'}</span>{g.organiser ? <span className="badge">{t('bkOrganiser')}</span> : null}</td>
                 <td className="r">{g.players}</td>
                 <td className="num">{g.code || '—'}</td>
-                <td className="act"><a className="btn" href={`${V1_URL}/#/game/${encodeURIComponent(g.id)}`} target="_blank" rel="noreferrer">{t('bkOpen')} ↗</a></td>
+                <td className="act"><button type="button" className="secondary" aria-pressed={g.id === viewing} onClick={() => onView(g.id)}>{t('bkOpen')}</button></td>
               </tr>
             ))}
           </tbody>

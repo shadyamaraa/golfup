@@ -7,6 +7,11 @@
   it read it once; the table changes as a booking is made, changed or
   cancelled. users/ is read once a watch; «Шинэчлэх» starts it again. i18n
   bkLive. Read only still.
+- The owner's words of the same day: Excel by person («Хүн бүрээр Excel»: a
+  sheet a person; a person's own file from their list; the whole file gets a
+  second sheet, every seat a line: personCells, listCells, fileWord), and a
+  game's details in the console where the list opened the site
+  («Дэлгэрэнгүй» opens «Цаг захиалга»'s read-only GamePanel beside the page).
 
 ## 2026-12-22 (console: «Захиалгын тайлан», bookings by person and day)
 

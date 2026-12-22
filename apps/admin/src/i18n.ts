@@ -600,6 +600,7 @@ const mn = {
   bkCounts: '{people} хүн · {games} тоглолт · {seats} суудал',
   bkCopy: 'Хуулах',
   bkDownload: 'Excel татах',
+  bkDownloadEach: 'Хүн бүрээр Excel',
   bkCopied: 'Хууллаа. Google Sheet эсвэл Excel дээрээ буулгана уу.',
   bkCopyFailed: 'Хуулж чадсангүй.',
   bkDownloaded: 'Файл татагдлаа.',
@@ -613,7 +614,7 @@ const mn = {
   bkClose: 'Хаах',
   bkDay: 'Өдөр',
   bkCode: 'Захиалгын код',
-  bkOpen: 'Сайтад харах',
+  bkOpen: 'Дэлгэрэнгүй',
   bkOrganiser: 'зохион байгуулагч',
 };
 
@@ -1211,6 +1212,7 @@ const en: Words = {
   bkCounts: '{people} people · {games} games · {seats} seats',
   bkCopy: 'Copy',
   bkDownload: 'Download Excel',
+  bkDownloadEach: 'Excel by person',
   bkCopied: 'Copied. Paste it into your Google Sheet or Excel.',
   bkCopyFailed: "Couldn't copy.",
   bkDownloaded: 'File downloaded.',
@@ -1224,7 +1226,7 @@ const en: Words = {
   bkClose: 'Close',
   bkDay: 'Day',
   bkCode: 'Booking code',
-  bkOpen: 'See on the site',
+  bkOpen: 'Details',
   bkOrganiser: 'organiser',
 };
 
