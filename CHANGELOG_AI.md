@@ -1,16 +1,17 @@
 # CHANGELOG_AI.md
 
-## 2026-12-22 (the hole's map on Forest City Legacy)
+## 2026-12-22 (console: «Захиалгын тайлан» follows bookings live)
 
-- The owner's word of 2026-12-22 (one template and one theme; the player's
-  tee and shots are to work the same, courses are only added on top):
-  `COURSE_MAPS` in packages/core/src/course-map.js names Forest City Legacy,
-  `?course=forestlegacy` on the same map page, so «2D», «3D», the game's tee
-  and the marking of shots are there as on Mt. Bogd, in V1 and the V2 app.
-  A developer's own map on localhost keeps the course. Tests in
-  scripts/test-course-map.mjs, docs/course-map.md. **To be merged only after
-  the map's site is published with golfup-course-map PR #26**: the page
-  before it ignores `course` and would show Mt. Bogd's hole.
+- The owner's word of 2026-12-22 ("auto sync hiideg bolgoyoo"): the bookings
+  report watches games/ (src/data/bookings.ts: watchBookings, onValue) where
+  it read it once; the table changes as a booking is made, changed or
+  cancelled. users/ is read once a watch; «Шинэчлэх» starts it again. i18n
+  bkLive. Read only still.
+- The owner's words of the same day: Excel by person («Хүн бүрээр Excel»: a
+  sheet a person; a person's own file from their list; the whole file gets a
+  second sheet, every seat a line: personCells, listCells, fileWord), and a
+  game's details in the console where the list opened the site
+  («Дэлгэрэнгүй» opens «Цаг захиалга»'s read-only GamePanel beside the page).
 
 ## 2026-12-22 (console: «Захиалгын тайлан», bookings by person and day)
 
@@ -24,6 +25,18 @@
   test/bookings.test.ts; plain additions to menu.ts, app.tsx, i18n.ts (bk…),
   styles.css (.bk…), test/menu.test.ts, README. No rules, functions or
   workflow change.
+
+## 2026-12-22 (the hole's map on Forest City Legacy)
+
+- The owner's word of 2026-12-22 (one template and one theme; the player's
+  tee and shots are to work the same, courses are only added on top):
+  `COURSE_MAPS` in packages/core/src/course-map.js names Forest City Legacy,
+  `?course=forestlegacy` on the same map page, so «2D», «3D», the game's tee
+  and the marking of shots are there as on Mt. Bogd, in V1 and the V2 app.
+  A developer's own map on localhost keeps the course. Tests in
+  scripts/test-course-map.mjs, docs/course-map.md. **To be merged only after
+  the map's site is published with golfup-course-map PR #26**: the page
+  before it ignores `course` and would show Mt. Bogd's hole.
 
 ## 2026-12-21 (V1 web: any minute in the clock — step 91)
 

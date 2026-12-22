@@ -347,3 +347,5 @@ table.bk-grid th.today { box-shadow: inset 0 -3px 0 var(--navy); }
 table.bk-grid tr.on .name { background: #FFF7E3; }
 table.bk-grid tfoot td, table.bk-grid tfoot th { background: #F3F5F8; font-weight: 700; }
 table.bk-grid tfoot td.we { background: #DCE9F8; }
+table.sched td.act button.secondary { height: 36px; font-size: 13px; }
+table.sched tr.on td { background: #FFF7E3; }

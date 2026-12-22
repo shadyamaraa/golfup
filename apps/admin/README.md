@@ -591,14 +591,21 @@ tinted apart from weekdays.
 - A course can be chosen, a name searched, the lines ordered by name or by
   total. A name opens that person's games of the range (day, time, course,
   players, the club's booking code, the way to the game on the site).
-- «Excel татах» writes the table as `.xlsx` (the `xlsx` package, fetched
-  when first asked for; it writes no colours), «Хуулах» puts it on the
-  clipboard as tab-separated text, to paste into a sheet laid out already.
-  Both take `gridCells`: the table as plain cells, apart from any format,
-  which a sheet kept elsewhere can take too.
-- Read only: games/ and users/, whole, once when the page opens and again
-  at «Шинэчлэх». Never read the real ones from a dev container: swap
-  `src/data/bookings.ts` for a stand-in.
+- A game in a person's list opens in the panel beside the page
+  («Дэлгэрэнгүй»): «Цаг захиалга»'s read-only game panel
+  (`src/pages/tee-game.tsx`, `src/model/game-view.ts`), which follows the
+  game as it changes.
+- «Excel татах» writes `.xlsx` (the `xlsx` package, fetched when first asked
+  for; it writes no colours): the table on one sheet (`gridCells`) and every
+  seat a line on a second (`listCells`). «Хүн бүрээр Excel» writes one file
+  with a sheet a person (`personCells`); «Excel татах» on a person's list
+  writes that person's file. «Хуулах» puts the table on the clipboard as
+  tab-separated text, to paste into a sheet laid out already. The cells are
+  plain, apart from any format, so a sheet kept elsewhere can take them too.
+- Read only. games/ is watched whole (`watchBookings`): a booking made,
+  changed or cancelled is in the table as it is stored. users/ is read once
+  a watch, for the names; «Шинэчлэх» starts the watch again. Never read the
+  real ones from a dev container: swap `src/data/bookings.ts` for a stand-in.
 
 ## Where it is served
 
