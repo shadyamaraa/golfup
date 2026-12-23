@@ -1,5 +1,27 @@
 # CHANGELOG_AI.md
 
+## 2026-12-22 (own score, shots marked on the map — step 92)
+
+- The owner's word of 2026-12-22: when score entry opens, a player chooses
+  «Зөвхөн өөрийн оноо» or «Бүх тоглогчийн оноо» (asked once a phone, only
+  where others in the flight could mark them). Own score locks the player's
+  row: `games/{id}/ownScore/{playerId}` (ms), read by core
+  `ownScoreOf`; `canScoreGamePlayer` then lets only the player mark it — V1's
+  scorer reads the same rule once deployed. The player takes it off by
+  choosing again; the game's creator or an official may unlock it
+  (`canReleaseOwnScore`, «Түгжээ нээх»). Strokes entered before stay. Not in
+  scramble or foursome (one ball a team). The player still enters the
+  others' totals with +/− (owner's card).
+- Where the course has a map, «Цохилт тэмдэглэх» opens it at `?mark`
+  (golfup-course-map mark.js): each shot's spot by a tap or the phone's
+  position; «Хадгалах» sends `{ type: 'ubgolf-shots', v: 1, hole, shots }`
+  to the app (WebView onMessage; a browser frame's message, its own site
+  only), read by core `readShotsMessage`, kept at
+  `games/{id}/shots/{playerId}/{hole}` and setting the hole's strokes to
+  the number of shots (an empty list leaves the strokes alone).
+- V1 `store.saveGame` leaves `shots` and `ownScore` alone; `soundGame` tidies
+  both. Tests: scripts/test-game-shots.mjs, app score-model tests.
+
 ## 2026-12-22 (V2 console: «Цаг захиалга» shows every course's day together)
 
 - **`apps/admin`: the tee times of a day, all courses in one list.** The page

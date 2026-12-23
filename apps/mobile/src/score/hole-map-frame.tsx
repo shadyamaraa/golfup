@@ -29,7 +29,13 @@ import { ASKS_POSITION_FIRST, HoleMapPage, askPosition } from './hole-map-page';
 
 const START = frameStart(ASKS_POSITION_FIRST);
 
-export function HoleMapFrame({ url, onClose }: { url: string; onClose: () => void }) {
+export function HoleMapFrame({ url, onClose, onMessage, title }: {
+  url: string; onClose: () => void;
+  /** What the map's page sends (step 92: the shots marked on it); left out, nothing is heard. */
+  onMessage?: (data: unknown) => void;
+  /** The bar's words, «НҮХНИЙ ЗУРАГ» where none is given. */
+  title?: string;
+}) {
   const insets = useSafeAreaInsets();
   // The frame as it is at this moment, for what a page says between two drawings; `frame` is the one drawn.
   const held = useRef(START);
@@ -68,7 +74,7 @@ export function HoleMapFrame({ url, onClose }: { url: string; onClose: () => voi
     <View style={s.frame} accessibilityViewIsModal>
       <View style={[s.head, { paddingTop: insets.top }]}>
         <View style={s.bar}>
-          <Text style={s.title} numberOfLines={1} accessibilityRole="header">{t('cmTitle').toUpperCase()}</Text>
+          <Text style={s.title} numberOfLines={1} accessibilityRole="header">{(title ?? t('cmTitle')).toUpperCase()}</Text>
           <IconButton label={t('cmInBrowser')} onPress={inBrowser}><ExternalIcon color={color.white} /></IconButton>
           <IconButton label={t('close')} onPress={onClose}><CloseIcon color={color.white} /></IconButton>
         </View>
@@ -77,7 +83,7 @@ export function HoleMapFrame({ url, onClose }: { url: string; onClose: () => voi
         {phase === 'asking' ? null : phase === 'loading' || phase === 'shown' ? (
           // The page loads under the words that say it is on its way, in the room it will have: a screen reader meets it once it is there.
           <View style={s.page} aria-hidden={waiting}>
-            <HoleMapPage key={run} url={url} onSays={what => happen(what, run)} onOutside={outside} />
+            <HoleMapPage key={run} url={url} onSays={what => happen(what, run)} onOutside={outside} onMessage={onMessage} />
           </View>
         ) : (
           <View style={s.notice}>
