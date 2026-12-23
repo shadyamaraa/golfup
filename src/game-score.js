@@ -17,7 +17,8 @@ import * as store from './store.js';
 import { t, getLang } from './i18n.js';
 import { gameHoleCount, roundFromGame, handicapIndex, courseHandicap } from './handicap.js';
 import { holePar, holeSI, physicalHole } from './courses.js';
-import { courseMapButtonsHTML, courseMapUrl, openCourseMap } from './course-map.js';
+import { courseMapButtonsHTML, courseMapUrl, openCourseMap, refreshCourseMap } from './course-map.js';
+import { readShotsMessage, shotsOf, shotsParam, strokesOfShots } from '../packages/core/src/game-shots.js';
 import { gridHTML, patchGrid, wirePager, pageOfHole } from './flight-grid.js';
 import { holeTimeline, HALVED } from './matchplay.js';
 import {
@@ -980,6 +981,7 @@ export async function renderGameScorePage(gameId, groupIdx, ctx) {
     const key = structureKey(players);
     if (key === paintedKey && host.querySelector('#gs-hole-label')) {
       updateInPlace(players);
+      refreshCourseMap();
       return;
     }
     // Full render only when the screen's structure changed (first paint, or
@@ -988,6 +990,7 @@ export async function renderGameScorePage(gameId, groupIdx, ctx) {
     paintedKey = key;
     wire();
     wirePager(host, pageOfHole(Math.min(viewHole ?? followHole(data, players, groupIdx), gameHoleCount(data))));
+    refreshCourseMap();
   };
 
   // One tap: write the hole, let the listener paint the result. `saving` only
@@ -1021,6 +1024,28 @@ export async function renderGameScorePage(gameId, groupIdx, ctx) {
       ctx.showToast?.('⚠️ ' + t('mpSaveFailed'), 'error');
     } finally {
       saving = false;
+    }
+  };
+
+  // The shots marked on the map for one player's hole, and the strokes they
+  // make: as many as there are. Taking every shot off leaves the strokes as
+  // entered by hand (the V2 app does the same).
+  const writeShots = async (playerId, hole, shots) => {
+    try {
+      const local = await store.saveGameShotsHole(gameId, playerId, hole, shots);
+      if (local) data = local;
+      else {
+        data.shots = data.shots || {};
+        data.shots[playerId] = { ...(data.shots[playerId] || {}) };
+        if (shots.length) data.shots[playerId][hole] = shots; else delete data.shots[playerId][hole];
+      }
+      paint();
+      const strokes = strokesOfShots(shots);
+      while (saving) await new Promise(r => setTimeout(r, 60));   // a tap still being written is not lost, nor is this
+      if (strokes !== null && strokes !== (data.scores?.[playerId]?.holes?.[hole] ?? null)) await write(playerId, hole, strokes);
+    } catch (err) {
+      console.error('[gscore]', err);
+      ctx.showToast?.('⚠️ ' + t('mpSaveFailed'), 'error');
     }
   };
 
@@ -1093,6 +1118,59 @@ export async function renderGameScorePage(gameId, groupIdx, ctx) {
     } finally {
       saving = false;
     }
+  };
+
+  // ---- The hole's map, with the hole's strokes entered on it ----
+  // The map is laid over this screen and shares its hole: moving on there
+  // moves on here. Every tap goes through the same writes as the rows below,
+  // with who may mark whom asked again at the tap.
+  const onScreen = () => Math.min(viewHole ?? followHole(data, groupsOf(data)[groupIdx] || [], groupIdx), gameHoleCount(data));
+  const mapEntries = () => {
+    const players = groupsOf(data)[groupIdx] || [];
+    const hole = onScreen();
+    const entry = (key, name, strokes, shots) => ({ key, name, strokes, atMost: strokes !== null && strokes >= MAX_STROKES, shots });
+    const ofPlayer = (p) => entry(p.id, shortName(p, usersById[p.id]), data.scores?.[p.id]?.holes?.[hole] ?? null, shotsOf(data, p.id, hole).length);
+    const mine = (list) => list.filter(p => canScoreGamePlayer(ctx.user, data, p.id)).map(ofPlayer);
+    if (!isOneBallFormat(data)) return mine(players);
+    const { teams, unpaired } = groupTeams(data, groupIdx, players);
+    return [...teams.filter(tm => canScoreSide(ctx.user, data, tm))
+      .map(tm => entry(tm.id, sideName(tm, usersById), teamStrokesOf(data, tm.id, hole), null)), ...mine(unpaired)];
+  };
+  const openMap = (view) => {
+    const url = courseMapUrl(data, onScreen(), view);
+    if (!url) return;
+    viewHole = onScreen();          // the hole on the map stays: no jump to the next one when the last score is in
+    const at = () => {
+      const hole = onScreen(), par = holePar(data, hole);
+      const ground = physicalHole(data, hole);
+      return { title: `${holeTitle(ground)}${par ? ` · ${t('gsPar')} ${par}` : ''}`, ground, url: courseMapUrl(data, hole, view), first: hole <= 1, last: hole >= gameHoleCount(data) };
+    };
+    const known = (key) => mapEntries().find(e => e.key === key);
+    openCourseMap(url, at().title, {
+      me: ctx.user?.id,
+      hole: at,
+      entries: mapEntries,
+      go: (step) => { viewHole = Math.max(1, Math.min(gameHoleCount(data), onScreen() + step)); paint(); },
+      toGround: (n) => {
+        for (let h = 1; h <= gameHoleCount(data); h++) if (physicalHole(data, h) === n) { viewHole = h; paint(); return true; }
+        return false;
+      },
+      step: (key, dir) => {
+        const e = known(key), hole = onScreen();
+        if (!e) return;
+        viewHole = hole;
+        const next = stepStrokes(e.strokes, holePar(data, hole), dir);
+        if (next === e.strokes) return;
+        if (e.shots === null) writeTeamHole(key, hole, next); else write(key, hole, next);
+      },
+      shots: (key) => shotsParam(shotsOf(data, key, onScreen())),
+      take: (key, msg) => {
+        const hole = onScreen(), list = readShotsMessage(msg, data, hole), e = known(key);
+        if (!list || !e || e.shots === null) return false;
+        writeShots(key, hole, list);
+        return true;
+      },
+    });
   };
 
   const wire = () => {
@@ -1182,9 +1260,7 @@ export async function renderGameScorePage(gameId, groupIdx, ctx) {
       } else if (kind === 'map') {
         // The hole on screen now, as the course numbers it (a back nine's
         // first hole is the 10th on the ground and on the map).
-        const view = b.dataset.view;
-        const url = courseMapUrl(data, hole, view);
-        if (url) openCourseMap(url, `${holeTitle(physicalHole(data, hole))} · ${view.toUpperCase()}`);
+        openMap(b.dataset.view);
       } else if (kind === 'ov-open') {
         const key = b.dataset.key;
         const h = Number(b.dataset.hole);

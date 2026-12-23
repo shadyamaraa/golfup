@@ -14,6 +14,7 @@ globalThis.localStorage = {
 const {
   COURSE_MAP_STAGE, courseMapVisibleTo, courseMapUrl, courseMapButtonsHTML,
   COURSE_MAP_DEFAULTS, courseMapSettings, courseMapSwitchRecord, courseMapAdminHTML,
+  hostedMapUrl, mapScoreHTML, refreshCourseMap,
 } = await import('../src/course-map.js');
 
 import test from 'node:test';
@@ -61,14 +62,14 @@ test('courseMapUrl: a back nine opens the hole on the ground', () => {
 
 test('courseMapUrl: a course other than Mt. Bogd is named to the same map by its key', async () => {
   const FOREST = { id: 'g2', location: 'Forest City Legacy Golf Course', course: { tee: 'blue' } };
-  assert.equal(courseMapUrl(FOREST, 7, '2d'), `${MAP}?course=forestlegacy&hole=7&view=2d`);
-  assert.equal(courseMapUrl({ ...FOREST, holes: 'back9' }, 1, '2d'), `${MAP}?course=forestlegacy&hole=10&view=2d`);
+  assert.equal(courseMapUrl(FOREST, 7, '2d'), `${MAP}?course=forestlegacy&hole=7&view=2d&tee=blue`, 'with the tee the game was set up on');
+  assert.equal(courseMapUrl({ ...FOREST, holes: 'back9', course: {} }, 1, '2d'), `${MAP}?course=forestlegacy&hole=10&view=2d`);
   assert.equal(courseMapUrl(FOREST, 7, '3d'), null, 'its ground is not measured: 2D only');
   assert.match(courseMapButtonsHTML(FOREST, MEMBER), /data-view="2d"/);
   assert.doesNotMatch(courseMapButtonsHTML(FOREST, MEMBER), /3d/i, 'no 3D button');
   assert.equal(courseMapButtonsHTML({ location: 'Forest City Classic Golf Course' }, MEMBER), '', 'the resort\'s other course has no map yet');
   const core = await import('../packages/core/src/course-map.js');
-  assert.equal(core.withMapTee(core.courseMapUrl(FOREST, 7, '2d'), core.courseMapTee(FOREST)), `${MAP}?course=forestlegacy&hole=7&view=2d&tee=blue`, 'and the tee the game was set up on');
+  assert.equal(core.withMapTee(core.courseMapUrl(FOREST, 7, '2d'), core.courseMapTee(FOREST)), `${MAP}?course=forestlegacy&hole=7&view=2d&tee=blue`, 'the V2 app\'s way to the same address');
   assert.equal(core.tnCourseMapUrl({ course: 'forestlegacy' }, 18, '2d'), `${MAP}?course=forestlegacy&hole=18&view=2d`);
   assert.equal(core.tnCourseMapUrl({ venue: 'Forest City Legacy Golf Course' }, 1, '2d'), `${MAP}?course=forestlegacy&hole=1&view=2d`);
   assert.equal(core.tnCourseMapUrl({ course: 'forestlegacy' }, 18, '3d'), null);
@@ -213,4 +214,43 @@ test('admin tab: a failed read says so and locks the switches — a flip would w
   assert.doesNotMatch(fine, / disabled>/, 'read fine: editable');
   assert.doesNotMatch(fine, /data-cm-retry/);
   assert.equal((courseMapAdminHTML(null, { busy: true }).match(/ disabled>/g) || []).length, 4, 'a save in flight locks them too');
+});
+
+// ---- Scoring on the map (the owner's word of 2026-12-23) ----
+
+test('the map measures from the game\'s tee, and is asked to listen only where it is scored on', () => {
+  const blue = { ...SKY, course: { tee: 'blue' } };
+  assert.equal(new URL(courseMapUrl(blue, 7, '2d')).searchParams.get('tee'), 'blue');
+  assert.equal(new URL(courseMapUrl(SKY, 7, '2d')).searchParams.get('tee'), null, 'no tee named: the map\'s own choice');
+  assert.equal(new URL(courseMapUrl(blue, 7, '2d')).searchParams.get('host'), null);
+  const forest = new URL(hostedMapUrl(courseMapUrl({ location: 'Forest City Legacy Golf Course' }, 5, '2d')));
+  assert.equal(forest.searchParams.get('host'), '1');
+  assert.equal(forest.searchParams.get('course'), 'forestlegacy', 'the course and the hole stay');
+  assert.equal(forest.searchParams.get('hole'), '5');
+});
+
+const ROW = [
+  { key: 'a', name: 'Amaraa', strokes: 4, atMost: false, shots: 3 },
+  { key: 'b', name: '<b>"Bold"</b>', strokes: null, atMost: false, shots: 0 },
+];
+
+test('the row over the map: a chip each, the stepper for the one picked, and the shots switch', () => {
+  const html = mapScoreHTML(ROW, 'a', { canMark: true });
+  assert.equal((html.match(/data-cm="who"/g) || []).length, 2);
+  assert.match(html, /data-key="a" aria-pressed="true"/);
+  assert.match(html, /data-key="b" aria-pressed="false"/);
+  assert.match(html, /data-cm="mark" aria-pressed="false">📍 Shots 3</);
+  assert.doesNotMatch(html, /disabled/);
+  assert.doesNotMatch(html, /<b>"Bold"/, 'a name is text, never markup');
+  assert.match(mapScoreHTML(ROW, 'b', { canMark: true }), /data-cm="minus"[^>]*disabled/, 'nothing to take off an empty hole');
+  assert.match(mapScoreHTML([{ ...ROW[0], atMost: true }], 'a'), /data-cm="plus"[^>]*disabled/);
+  assert.match(mapScoreHTML(ROW, 'gone'), /data-key="a" aria-pressed="true"/, 'someone who left the flight: the first one');
+  assert.match(mapScoreHTML(ROW, 'a', { canMark: true, marking: true }), /data-cm="mark" aria-pressed="true"/);
+});
+
+test('no shots switch before the map can listen, nor for a team\'s one ball; no row for no one', () => {
+  assert.doesNotMatch(mapScoreHTML(ROW, 'a'), /data-cm="mark"/);
+  assert.doesNotMatch(mapScoreHTML([{ key: 'a+b', name: 'A + B', strokes: 4, atMost: false, shots: null }], 'a+b', { canMark: true }), /data-cm="mark"/);
+  assert.equal(mapScoreHTML([], 'a'), '');
+  assert.doesNotThrow(refreshCourseMap, 'no map open');
 });
