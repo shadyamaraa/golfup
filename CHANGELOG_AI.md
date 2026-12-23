@@ -1,5 +1,20 @@
 # CHANGELOG_AI.md
 
+## 2026-12-23 (V1: strokes and shots entered on the hole's map)
+
+- The owner's word of 2026-12-23: on the map, pick the hole and the player,
+  enter the hole's strokes there in small, mark and keep the shots, and see
+  them played back. V1's casual scorer now opens the map with a row over it:
+  ‹ hole ›, the players the viewer may mark, − n +, and «📍 Цохилт».
+- src/course-map.js: `openCourseMap(url, title, score)`, `mapScoreHTML`,
+  `hostedMapUrl`, `refreshCourseMap`; the map is told the hole by message
+  (docs/course-map.md, «Scoring on the map»). src/game-score.js: `openMap`,
+  `writeShots`. src/store.js: `saveGameShotsHole` (games/{id}/shots, the
+  path the V2 app writes). The map opens measuring from the game's tee.
+- Works with the map page published today too: strokes and holes, without
+  the marking button until golfup-course-map v35 is published.
+- Tests: scripts/test-course-map.mjs (+3).
+
 ## 2026-12-22 (Sky Resort: a flight on a tee time of its own — step 93)
 
 - The owner's word of 2026-12-22 ("za 2uulang ni hii"): at the club's own

@@ -86,8 +86,9 @@ same names):
 - `courseMapUrl(game, hole, view)` — the same address, from a developer's
   own map on localhost (see «Trying both sides on one PC»).
 - `courseMapButtonsHTML(game, user)` — the two buttons, or `''`.
-- `openCourseMap(url, title)` — the overlay: a bar with the title and the
-  close button over an `<iframe allow="geolocation">`.
+- `openCourseMap(url, title, score)` — the overlay: a bar with the title and
+  the close button over an `<iframe allow="geolocation">`, and with `score`
+  the hole's strokes entered on the map (below).
 
 `src/game-score.js` puts the buttons under the hole header and handles
 `data-gs="map"` in `wire()`, reading the hole at click time like every other
@@ -107,6 +108,40 @@ own site and nothing else, sends a link that leaves the map to the in-app
 browser, says when the map did not open, and on Android asks for the
 phone's position itself before the map is started. It is not V1's overlay,
 below: `apps/mobile/README.md` («The hole's map in a frame») has it whole.
+
+### Scoring on the map (since 2026-12-23)
+
+The owner's word of 2026-12-23: whoever is scoring picks the hole and the
+player on the map, enters the strokes there in a small row, and marks the
+shots. So the casual scorer opens the map with a bar of its own over it:
+‹ hole ›, a chip for each player (or a one-ball team) the viewer may mark,
+the − n + stepper for the one picked, and «📍 Цохилт», which turns the
+marking of that player's shots on and off.
+
+- The scorer behind it does all the reading and writing (`openMap` in
+  `src/game-score.js`): the same writes as its own rows, with who may mark
+  whom asked again at each tap. The two share the hole on screen.
+- Shots are kept at `games/{id}/shots/{playerId}/{hole}`, as the V2 app
+  keeps them (`packages/core/src/game-shots.js`), and make the hole's
+  strokes: as many as there are. Taking them all off leaves the strokes.
+- The map is opened with `host=1` and the two pages talk in messages
+  (JSON text), so a change of hole does not load the map again:
+
+  | From | Message |
+  |---|---|
+  | map | `{ type: 'ubgolf-ready', v: 1 }` — it can listen |
+  | map | `{ type: 'ubgolf-hole', v: 1, hole }` — the player picked a hole there |
+  | map | `{ type: 'ubgolf-shots', v: 1, hole, shots }` — «Хадгалах», as in the V2 app |
+  | app | `{ type: 'ubgolf-show', v: 1, hole, mark, shots }` — show this hole; `mark` with `shots` as «lon,lat;…» |
+
+  Each side reads only its own counterpart (the frame's window and the map
+  site's origin; the parent window). Holes and spots are all that crosses:
+  no name and no score goes to the map's site.
+- A map page that never says `ready` (an older one still published) is
+  opened anew at each hole; the strokes are still entered, the marking
+  button is not shown. Either side can be published first.
+- After «Хадгалах» the map plays the hole's shots back in order (its
+  `recap.js`), and again with «▶ Recap».
 
 How the overlay behaves, and why:
 
@@ -230,8 +265,7 @@ repository:
 
 - V1's tournament scorers (stroke play, match play) have no buttons yet;
   the V2 app's have them.
-- The map does not know the game: no pin position of the day, no player or
-  score is passed to it.
+- The map does not know the game: no player or score is passed to it.
 - Everything was verified in a headless test browser (the scorer in local
   mode against a local copy of the map), not yet on a phone on the course.
 

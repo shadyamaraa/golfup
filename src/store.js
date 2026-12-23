@@ -748,6 +748,28 @@ export async function saveGameScoreHole(gameId, playerId, hole, strokes, by) {
   return game;
 }
 
+// A player's shots on a hole, marked on the course map: each the spot it was
+// played from, [lon, lat], in order (packages/core game-shots.js). The V2 app
+// writes the same path. An empty list takes them off. The hole's strokes are
+// saved apart, with saveGameScoreHole.
+export async function saveGameShotsHole(gameId, playerId, hole, shots) {
+  if (useFirebase && db) {
+    const r = ref(db, `games/${gameId}/shots/${playerId}/${hole}`);
+    if (shots.length) await set(r, shots);
+    else await remove(r);
+    return null;
+  }
+  const games = getLocalGames();
+  const game = games[gameId];
+  if (!game) return null;
+  game.shots = game.shots || {};
+  game.shots[playerId] = game.shots[playerId] || {};
+  if (shots.length) game.shots[playerId][hole] = shots;
+  else delete game.shots[playerId][hole];
+  setLocalGames(games);
+  return game;
+}
+
 // A player's playing handicap for ONE game, entered by hand until the GHIN
 // connection exists. Path-scoped like score taps; null clears it.
 export async function saveGamePlayerHcp(gameId, playerId, hcp) {

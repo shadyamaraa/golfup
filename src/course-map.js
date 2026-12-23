@@ -7,7 +7,7 @@
 
 import { t } from './i18n.js';
 import {
-  COURSE_MAP_STAGE, courseMapVisibleTo, courseMapBase, courseMapHas3d, courseMapUrl as mapUrlAt,
+  COURSE_MAP_STAGE, courseMapVisibleTo, courseMapBase, courseMapHas3d, courseMapUrl as mapUrlAt, courseMapTee, withMapTee,
 } from '../packages/core/src/course-map.js';
 
 // Who is shown the buttons (COURSE_MAP_STAGE), which courses have a map and
@@ -112,10 +112,11 @@ function mapBase(game) {
 /**
  * The map's address for one hole of a game, or null when the course has no
  * map. `hole` is the scorer's hole (1..9 on a back nine); the map is asked
- * for the hole on the ground. `view` is '2d' or '3d'.
+ * for the hole on the ground. `view` is '2d' or '3d'. It measures from the
+ * game's tee, when the game names one the map has.
  */
 export function courseMapUrl(game, hole, view, base = mapBase(game)) {
-  return mapUrlAt(game, hole, view, base);
+  return withMapTee(mapUrlAt(game, hole, view, base), courseMapTee(game));
 }
 
 /** The buttons under the scorer's hole title, 2D and, where the course has it, 3D — '' when there is no map to open, or no one to show it to. */
@@ -129,15 +130,61 @@ export function courseMapButtonsHTML(game, user, stage = COURSE_MAP_STAGE) {
       </div>`;
 }
 
-// The map that is open, if one is: { frame, title, close }.
+// The map that is open, if one is: { frame, title, close, refresh }.
 let open = null;
+
+const attr = (s) => String(s ?? '').replace(/[&<>"']/g,
+  (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/** The map's address asked to listen to this page (the map site's mark.js, `?host`): it is told the hole, and says what is marked. */
+export function hostedMapUrl(url) {
+  const u = new URL(url);
+  u.searchParams.set('host', '1');
+  return u.href;
+}
+
+/**
+ * The row over the map where the hole's strokes are entered: who (a chip for
+ * each the viewer may mark), the stepper for the one picked, and the switch
+ * for marking that player's shots on the map. '' when the viewer may mark
+ * no one. `entries`: [{ key, name, strokes, atMost, shots }] — `shots` is how
+ * many are kept, null for a team's one ball, which has no shots of its own.
+ */
+export function mapScoreHTML(entries, picked, { marking = false, canMark = false } = {}) {
+  const one = entries.find(e => e.key === picked) || entries[0];
+  if (!one) return '';
+  return `
+    <div class="cm-who" role="group" aria-label="${t('cmWho')}">
+      ${entries.map(e => `<button type="button" class="cm-chip" data-cm="who" data-key="${attr(e.key)}" aria-pressed="${e === one}"><span>${attr(e.name)}</span><b>${e.strokes ?? '·'}</b></button>`).join('')}
+    </div>
+    <div class="cm-step" role="group" aria-label="${attr(one.name)}">
+      <button type="button" data-cm="minus" aria-label="−1" ${one.strokes === null ? 'disabled' : ''}>−</button>
+      <b aria-live="polite">${one.strokes ?? '·'}</b>
+      <button type="button" data-cm="plus" aria-label="+1" ${one.atMost ? 'disabled' : ''}>+</button>
+    </div>
+    ${canMark && one.shots !== null ? `<button type="button" class="cm-mark" data-cm="mark" aria-pressed="${marking}">📍 ${t('cmShots')}${one.shots ? ` ${one.shots}` : ''}</button>` : ''}`;
+}
 
 /**
  * Open the map over the page — the whole screen, with a bar to close it.
  * It is its own history entry, so the phone's Back closes the map and leaves
  * the scorecard where it was; Esc and the button do the same.
+ *
+ * `score` — the scorer behind the map, when the hole is to be scored on it:
+ *   hole()            { title, ground, url, first, last } of the hole on screen
+ *   go(step)          one hole on or back
+ *   toGround(n)       the hole the player picked on the map; false: not this game's
+ *   entries()         see mapScoreHTML
+ *   me                the entry picked first
+ *   step(key, dir)    one tap of the stepper
+ *   shots(key)        the shots kept, as the map takes them («lon,lat;…»)
+ *   take(key, data)   what the map sent; true when it was this hole's shots
+ *   closed()          the map was taken down
+ * It says when anything changed with refreshCourseMap(). All that is kept,
+ * and who may keep it, is the scorer's; names and strokes never go to the map.
  */
-export function openCourseMap(url, title) {
+export function openCourseMap(url, title, score = null) {
+  if (score) url = hostedMapUrl(url);
   if (open) {                      // already up: show the other view in it
     open.frame.src = url;
     open.frame.title = open.title.textContent = title;
@@ -152,9 +199,12 @@ export function openCourseMap(url, title) {
   box.setAttribute('aria-modal', 'true');
   box.innerHTML = `
     <div class="cm-bar">
+      ${score ? `<button type="button" class="btn btn-outline btn-sm" data-cm="prev" aria-label="${t('scPrev')}">‹</button>` : ''}
       <span class="cm-title"></span>
+      ${score ? `<button type="button" class="btn btn-outline btn-sm" data-cm="next" aria-label="${t('scNext')}">›</button>` : ''}
       <button type="button" class="btn btn-outline btn-sm cm-close"></button>
     </div>
+    ${score ? '<div class="cm-score"></div>' : ''}
     <iframe class="cm-frame" allow="geolocation"></iframe>`;
   const titleEl = box.querySelector('.cm-title');
   const frame = box.querySelector('iframe');
@@ -162,6 +212,58 @@ export function openCourseMap(url, title) {
   titleEl.textContent = frame.title = title;
   box.setAttribute('aria-label', title);
   btn.textContent = '✕ ' + t('close');
+
+  // ---- Scoring on the map ----
+  // The map answers `ready` once it can listen; a map page that never does
+  // (an older one still published) is opened anew at each hole, and has no
+  // marking. What it shows is sent only when it changes: a repaint of the
+  // scores leaves the shots being marked alone.
+  const site = new URL(url).origin;
+  let ready = false, marking = false, picked = score?.me ?? null, shown = '', shownHole = score?.hole().ground;
+  const draw = () => {
+    const at = score.hole(), entries = score.entries(), row = box.querySelector('.cm-score');
+    if (!entries.some(e => e.key === picked)) picked = entries[0]?.key ?? null;
+    if (marking && !entries.some(e => e.key === picked && e.shots !== null)) marking = false;
+    titleEl.textContent = frame.title = at.title;
+    box.setAttribute('aria-label', at.title);
+    box.querySelector('[data-cm="prev"]').disabled = at.first;
+    box.querySelector('[data-cm="next"]').disabled = at.last;
+    const focus = row.contains(document.activeElement) ? document.activeElement.dataset : null;
+    const left = row.querySelector('.cm-who')?.scrollLeft ?? 0;
+    row.innerHTML = mapScoreHTML(entries, picked, { marking, canMark: ready });
+    row.hidden = !entries.length;
+    if (row.firstElementChild) row.querySelector('.cm-who').scrollLeft = left;
+    if (focus) [...row.querySelectorAll('button')].find(b => b.dataset.cm === focus.cm && b.dataset.key === focus.key)?.focus();
+    if (!ready) {
+      if (at.ground !== shownHole) { shownHole = at.ground; frame.contentWindow?.location.replace(hostedMapUrl(at.url)); }
+      return;
+    }
+    const now = `${at.ground}|${marking ? picked : ''}`;
+    if (now === shown) return;
+    shown = now;
+    frame.contentWindow?.postMessage(JSON.stringify({ type: 'ubgolf-show', v: 1, hole: at.ground, mark: marking, shots: marking ? score.shots(picked) : '' }), site);
+  };
+  const onMessage = (e) => {
+    if (e.source !== frame.contentWindow || e.origin !== site || typeof e.data !== 'string' || e.data.length > 20000) return;
+    let msg = null;
+    try { msg = JSON.parse(e.data); } catch (_) { return; }
+    if (msg?.type === 'ubgolf-ready') { ready = true; shown = ''; draw(); }
+    else if (msg?.type === 'ubgolf-hole') { if (!score.toGround(msg.hole)) shown = ''; draw(); }
+    else if (marking && msg?.type === 'ubgolf-shots') score.take(picked, e.data);
+  };
+  if (score) {
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-cm]');
+      if (!b || b.disabled) return;
+      const kind = b.dataset.cm;
+      if (kind === 'prev' || kind === 'next') score.go(kind === 'next' ? 1 : -1);
+      else if (kind === 'plus' || kind === 'minus') score.step(picked, kind === 'plus' ? 1 : -1);
+      else if (kind === 'who') picked = b.dataset.key;
+      else if (kind === 'mark') marking = !marking;
+      draw();
+    });
+    window.addEventListener('message', onMessage);
+  }
 
   let pushed = false;
   try { history.pushState({ ...(history.state || {}), courseMap: true }, ''); pushed = true; } catch (_) { }
@@ -172,7 +274,9 @@ export function openCourseMap(url, title) {
     window.removeEventListener('popstate', done);
     window.removeEventListener('hashchange', done);
     document.removeEventListener('keydown', onKey);
+    window.removeEventListener('message', onMessage);
     box.remove();
+    score?.closed?.();
     if (app) app.inert = false;
     before?.focus?.();
   };
@@ -192,11 +296,17 @@ export function openCourseMap(url, title) {
   window.addEventListener('popstate', done);
   window.addEventListener('hashchange', done);
   document.addEventListener('keydown', onKey);
-  open = { frame, title: titleEl, close };
+  open = { frame, title: titleEl, close, refresh: score ? draw : null };
   if (app) app.inert = true;       // nothing behind the map takes a tap or the keyboard
   document.body.append(box);
   frame.src = url;
+  if (score) draw();
   btn.focus();
+}
+
+/** The scores behind the map changed: draw its row again. Nothing when no map is up, or it has no row. */
+export function refreshCourseMap() {
+  open?.refresh?.();
 }
 
 export function closeCourseMap() {
