@@ -17,7 +17,7 @@ reloaded.
 - The hole asked for is the hole **on the ground**: on a back-nine game the
   scorer's hole 1 opens hole 10 (`physicalHole`).
 - A course without a map shows no buttons. Today Sky Resort / Mt. Bogd and
-  Forest City Legacy have one. It is one page with one look for every
+  Forest City's two courses, Legacy and Classic, have one. It is one page with one look for every
   course (the owner's word of 2026-12-22): the tees, the distances, the
   target and the marking of shots are the same; only what lies under them
   differs — Mt. Bogd's drone photograph and terrain, or a course's shapes
@@ -122,8 +122,11 @@ marking of that player's shots on and off.
   `src/game-score.js`): the same writes as its own rows, with who may mark
   whom asked again at each tap. The two share the hole on screen.
 - Shots are kept at `games/{id}/shots/{playerId}/{hole}`, as the V2 app
-  keeps them (`packages/core/src/game-shots.js`), and make the hole's
-  strokes: as many as there are. Taking them all off leaves the strokes.
+  keeps them (`packages/core/src/game-shots.js`). Each is kept as it is
+  marked, and the map names the next one («3-р цохилт»); «⛳ Holed», the
+  owner's word of 2026-12-23, says the ball is in: the hole's strokes are
+  then as many as there are shots, and the recap plays. Until then, and with
+  every shot taken off, the strokes stay as they were.
   The two go in one write (`saveGameShotsHole`), so a round with no
   connection never keeps one without the other.
 - **«Зөвхөн өөрийн оноо»** (the owner's word of 2026-12-23): whoever enters
@@ -140,8 +143,8 @@ marking of that player's shots on and off.
   |---|---|
   | map | `{ type: 'ubgolf-ready', v: 1 }` — it can listen |
   | map | `{ type: 'ubgolf-hole', v: 1, hole }` — the player picked a hole there |
-  | map | `{ type: 'ubgolf-shots', v: 1, hole, shots }` — «Хадгалах», as in the V2 app |
-  | app | `{ type: 'ubgolf-show', v: 1, hole, mark, shots }` — show this hole; `mark` with `shots` as «lon,lat;…» |
+  | map | `{ type: 'ubgolf-shots', v: 1, hole, shots, holed }` — after each shot with `holed: false`, and with `true` at «Holed». The V2 app's page sends the second only |
+  | app | `{ type: 'ubgolf-show', v: 1, hole, mark, shots, live, holed }` — show this hole; `mark` with `shots` as «lon,lat;…»; `live`: each shot can be kept at once; `holed`: the strokes are these shots already |
 
   Each side reads only its own counterpart (the frame's window and the map
   site's origin; the parent window). Holes and spots are all that crosses:
@@ -149,7 +152,7 @@ marking of that player's shots on and off.
 - A map page that never says `ready` (an older one still published) is
   opened anew at each hole; the strokes are still entered, the marking
   button is not shown. Either side can be published first.
-- After «Хадгалах» the map plays the hole's shots back in order (its
+- After «Holed» the map plays the hole's shots back in order (its
   `recap.js`), and again with «▶ Recap».
 
 How the overlay behaves, and why:

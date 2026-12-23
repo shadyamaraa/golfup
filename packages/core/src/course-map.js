@@ -27,6 +27,7 @@ const MAP_SITE = 'https://course.ubgolf.club/';
 const COURSE_MAPS = {
   sky: { url: MAP_SITE, terrain: true },
   forestlegacy: { url: `${MAP_SITE}?course=forestlegacy`, terrain: false },
+  forestclassic: { url: `${MAP_SITE}?course=forestclassic`, terrain: false },
 };
 
 /** Who sees the course map: 'off', 'admin' (the trial) or 'all'. */
