@@ -248,9 +248,32 @@ test('the row over the map: a chip each, the stepper for the one picked, and the
   assert.match(mapScoreHTML(ROW, 'a', { canMark: true, marking: true }), /data-cm="mark" aria-pressed="true"/);
 });
 
+test('one entry alone — a member who enters their own score only — is a name, with no one to pick', () => {
+  const html = mapScoreHTML(ROW.slice(1), 'b', { canMark: true });
+  assert.doesNotMatch(html, /data-cm="who"/);
+  assert.match(html, /class="cm-one">&lt;b&gt;&quot;Bold&quot;&lt;\/b&gt;<\/span>/);
+  assert.match(html, /data-cm="plus"/);
+  assert.match(html, /data-cm="mark"/);
+});
+
 test('no shots switch before the map can listen, nor for a team\'s one ball; no row for no one', () => {
   assert.doesNotMatch(mapScoreHTML(ROW, 'a'), /data-cm="mark"/);
   assert.doesNotMatch(mapScoreHTML([{ key: 'a+b', name: 'A + B', strokes: 4, atMost: false, shots: null }], 'a+b', { canMark: true }), /data-cm="mark"/);
   assert.equal(mapScoreHTML([], 'a'), '');
   assert.doesNotThrow(refreshCourseMap, 'no map open');
+});
+
+test('own score only: offered to a player of the flight where the course has a map, and wherever it is on', async () => {
+  const { ownScoreHTML } = await import('../src/game-score.js');
+  const two = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }];
+  const sky = { id: 'g', location: 'Sky Resort Golf Club', groups: [two] };
+  const a = { id: 'a', role: 'user' };
+  assert.match(ownScoreHTML(sky, two, a), /data-own="1" aria-pressed="false"[\s\S]*data-own="0" aria-pressed="true"/);
+  const on = { ...sky, ownScore: { a: 1 } };
+  assert.match(ownScoreHTML(on, two, a), /data-own="1" aria-pressed="true"[\s\S]*gs-own-note/);
+  assert.equal(ownScoreHTML(sky, two, { id: 'z', role: 'admin' }), '', 'not in the flight');
+  assert.equal(ownScoreHTML(sky, two.slice(0, 1), a), '', 'alone: nobody to leave out');
+  assert.equal(ownScoreHTML({ ...on, format: 'scramble' }, two, a), '', 'one ball a team');
+  assert.equal(ownScoreHTML({ ...sky, location: 'Somewhere Else GC' }, two, a), '', 'no map');
+  assert.match(ownScoreHTML({ ...on, location: 'Somewhere Else GC' }, two, a), /data-own="0"/, 'on already: it can be taken off');
 });
