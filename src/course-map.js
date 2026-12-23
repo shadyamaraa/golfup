@@ -178,6 +178,7 @@ export function mapScoreHTML(entries, picked, { marking = false, canMark = false
  *   me                the entry picked first
  *   step(key, dir)    one tap of the stepper
  *   shots(key)        the shots kept, as the map takes them («lon,lat;…»)
+ *   holed(key)        whether those shots are the hole's strokes already
  *   take(key, data)   what the map sent; true when it was this hole's shots
  *   closed()          the map was taken down
  * It says when anything changed with refreshCourseMap(). All that is kept,
@@ -241,7 +242,9 @@ export function openCourseMap(url, title, score = null) {
     const now = `${at.ground}|${marking ? picked : ''}`;
     if (now === shown) return;
     shown = now;
-    frame.contentWindow?.postMessage(JSON.stringify({ type: 'ubgolf-show', v: 1, hole: at.ground, mark: marking, shots: marking ? score.shots(picked) : '' }), site);
+    // `live`: each shot can be kept as it is marked; `holed`: the hole's strokes are these shots already.
+    const kept = marking ? { shots: score.shots(picked), live: true, holed: score.holed(picked) } : { shots: '' };
+    frame.contentWindow?.postMessage(JSON.stringify({ type: 'ubgolf-show', v: 1, hole: at.ground, mark: marking, ...kept }), site);
   };
   const onMessage = (e) => {
     if (e.source !== frame.contentWindow || e.origin !== site || typeof e.data !== 'string' || e.data.length > 20000) return;

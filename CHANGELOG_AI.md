@@ -1,5 +1,16 @@
 # CHANGELOG_AI.md
 
+## 2026-12-23 (V1: a shot at a time on the map, and «Holed»)
+
+- The owner's word of 2026-12-23: it was not clear how to keep one shot and
+  then the next, and a «Holed» button was wanted. On the map each shot is now
+  kept as it is marked, the panel names the next one, and «⛳ Holed» makes
+  the shots the hole's strokes and plays the recap (golfup-course-map v37).
+- Before «Holed» the hole has no strokes of its own from the map, so a hole
+  half played is not on the board as a 1 or a 2.
+- packages/core game-shots.js: `shotsHoled`; src/game-score.js `writeShots`;
+  src/course-map.js sends `live` and `holed`. Either side can go live first.
+
 ## 2026-12-23 (V1: «Зөвхөн өөрийн оноо», and no other names on the map)
 
 - The owner's word of 2026-12-23: with their own score alone chosen, a member

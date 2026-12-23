@@ -109,5 +109,17 @@ export function readShotsMessage(data, game, hole) {
   return list;
 }
 
+/**
+ * Whether the ball was in the hole when the map sent these shots («Holed»):
+ * only then are they the hole's strokes. `holed: false` comes with each shot
+ * as it is marked; a map page from before that button sent the list once, at
+ * the end, and says nothing.
+ */
+export function shotsHoled(data) {
+  let msg = data;
+  if (typeof data === 'string') { try { msg = JSON.parse(data); } catch (_) { return false; } }
+  return msg?.type === 'ubgolf-shots' && msg.holed !== false;
+}
+
 /** The hole's strokes the shots make: how many there are, or null for none. */
 export const strokesOfShots = (list) => (Array.isArray(list) && list.length ? Math.min(list.length, MAX_STROKES) : null);

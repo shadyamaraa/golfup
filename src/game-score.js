@@ -18,7 +18,7 @@ import { t, getLang } from './i18n.js';
 import { gameHoleCount, roundFromGame, handicapIndex, courseHandicap } from './handicap.js';
 import { holePar, holeSI, physicalHole } from './courses.js';
 import { courseMapButtonsHTML, courseMapUrl, openCourseMap, refreshCourseMap } from './course-map.js';
-import { readShotsMessage, shotsOf, shotsParam, strokesOfShots } from '../packages/core/src/game-shots.js';
+import { readShotsMessage, shotsHoled, shotsOf, shotsParam, strokesOfShots } from '../packages/core/src/game-shots.js';
 import { gridHTML, patchGrid, wirePager, pageOfHole } from './flight-grid.js';
 import { holeTimeline, HALVED } from './matchplay.js';
 import {
@@ -1045,14 +1045,15 @@ export async function renderGameScorePage(gameId, groupIdx, ctx) {
     }
   };
 
-  // The shots marked on the map for one player's hole, and the strokes they
-  // make: as many as there are. Taking every shot off leaves the strokes as
-  // entered by hand (the V2 app does the same).
-  const writeShots = async (playerId, hole, shots) => {
+  // The shots marked on the map for one player's hole, each kept as it is
+  // marked, and once the ball is in the hole («Holed») the strokes they make:
+  // as many as there are. Until then, and with every shot taken off, the
+  // strokes stay as they were.
+  const writeShots = async (playerId, hole, shots, holed) => {
     // A tap still on its way goes first, or it could land on top of the shots'
     // strokes. Not for long: with no connection it is queued, never answered.
     for (let i = 0; saving && i < 20; i++) await new Promise(r => setTimeout(r, 50));
-    const strokes = strokesOfShots(shots);
+    const strokes = holed ? strokesOfShots(shots) : null;
     const prev = data.scores?.[playerId]?.holes?.[hole] ?? null;
     const score = strokes !== null && strokes !== prev ? { strokes, prev, by: ctx.user?.id } : null;
     try {
@@ -1215,10 +1216,14 @@ export async function renderGameScorePage(gameId, groupIdx, ctx) {
         if (e.shots === null) writeTeamHole(key, hole, next); else write(key, hole, next);
       },
       shots: (key) => shotsParam(shotsOf(data, key, onScreen())),
+      holed: (key) => {
+        const kept = shotsOf(data, key, onScreen()).length;
+        return kept > 0 && known(key)?.strokes === kept;
+      },
       take: (key, msg) => {
         const hole = onScreen(), list = readShotsMessage(msg, data, hole), e = known(key);
         if (!list || !e || e.shots === null) return false;
-        writeShots(key, hole, list);
+        writeShots(key, hole, list, shotsHoled(msg));
         return true;
       },
     });

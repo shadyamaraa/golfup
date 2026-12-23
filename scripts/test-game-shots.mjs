@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { soundShots, soundShotsRecord, shotsOf, shotsParam, shotsMapUrl, readShotsMessage, strokesOfShots } from '../packages/core/src/game-shots.js';
+import { soundShots, soundShotsRecord, shotsOf, shotsParam, shotsMapUrl, readShotsMessage, shotsHoled, strokesOfShots } from '../packages/core/src/game-shots.js';
 import { soundGame } from '../packages/core/src/game-record.js';
 
 const SKY = 'Sky Resort Golf Club';
@@ -102,4 +102,14 @@ test('a flight whose every row is locked is still its organiser\'s to open', () 
   assert.equal(canOpenScoreRow({ id: 'x', role: 'admin' }, g, 'u2'), true);
   assert.equal(canOpenScoreRow({ id: 'u2' }, g, 'u1'), false, 'a flight mate cannot');
   assert.equal(canOpenScoreRow({ id: 'zz' }, g, 'u1'), false);
+});
+
+test('the shots are the hole\'s strokes only once the ball is in: «Holed»', () => {
+  const msg = { type: 'ubgolf-shots', v: 1, hole: 1, shots: [A, B] };
+  assert.equal(shotsHoled(JSON.stringify({ ...msg, holed: true })), true);
+  assert.equal(shotsHoled(JSON.stringify({ ...msg, holed: false })), false, 'a shot kept as it is marked');
+  assert.equal(shotsHoled(msg), true, 'a map page from before the button: sent once, at the end');
+  assert.equal(shotsHoled('not json'), false);
+  assert.equal(shotsHoled({ type: 'ubgolf-hole', hole: 1 }), false);
+  assert.deepEqual(readShotsMessage({ ...msg, holed: false }, { location: SKY, holes: 'full18' }, 1)?.length, 2, 'read the same either way');
 });
