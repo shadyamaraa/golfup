@@ -2,12 +2,15 @@
 // cut by status; «Засах» or «+ Кэдди нэмэх» opens the form on the right.
 import { useEffect, useMemo, useState } from 'react';
 import { addCaddie, onRoster, removeCaddie, saveCaddie } from '../data/caddies';
-import { t, type Key } from '../i18n';
+import { getLang, t, type Key } from '../i18n';
+import { sortedBy } from '../model/list';
 import {
   ALL_DAYS, caddieDraft, numberWord, phoneShown, rosterTable, soundRoster,
   type Caddie, type CaddieForm, type FormError, type RosterFilter,
 } from '../model/caddies';
 import type { Club } from '../model/staff';
+import { Dialog } from '../ui/dialog';
+import { SortTh, useSort } from '../ui/list';
 import { ClubPicker, failWord, useClub, weekdayKey } from './caddie-common';
 
 const ERR: Record<FormError, Key> = {
@@ -24,6 +27,7 @@ export function CaddieRosterPage({ clubs }: { clubs: readonly Club[] }) {
 
   useEffect(() => { setRoster(null); setFailed(null); setEditing(null); return onRoster(club, raw => setRoster(soundRoster(raw)), e => setFailed(failWord(e))); }, [club]);
   const table = useMemo(() => (roster ? rosterTable(roster, { query, filter }) : null), [roster, query, filter]);
+  const { sort, onSort } = useSort<'number' | 'name' | 'working'>();
   const one = editing && editing !== 'new' ? roster?.find(c => c.id === editing) ?? null : null;
 
   return (
@@ -50,11 +54,11 @@ export function CaddieRosterPage({ clubs }: { clubs: readonly Club[] }) {
             <div className="scroll">
               <table>
                 <thead><tr>
-                  <th scope="col">{t('colNumber')}</th><th scope="col">{t('colName')}</th><th scope="col">{t('colPhone')}</th>
-                  <th scope="col">{t('colStatus')}</th><th scope="col">{t('colDays')}</th><th scope="col"><span className="sr">{t('edit')}</span></th>
+                  <SortTh by="number" sort={sort} onSort={onSort}>{t('colNumber')}</SortTh><SortTh by="name" sort={sort} onSort={onSort}>{t('colName')}</SortTh><th scope="col">{t('colPhone')}</th>
+                  <SortTh by="working" sort={sort} onSort={onSort}>{t('colStatus')}</SortTh><th scope="col">{t('colDays')}</th><th scope="col"><span className="sr">{t('edit')}</span></th>
                 </tr></thead>
                 <tbody>
-                  {table.rows.map(c => (
+                  {sortedBy(table.rows, sort, (c, by) => (by === 'working' ? (c.working ? 0 : 1) : c[by]), getLang()).map(c => (
                     <tr key={c.id} className={editing === c.id ? 'on' : undefined}>
                       <td className="time">{numberWord(c.number)}</td>
                       <td className="strong">{c.name}</td>
@@ -72,12 +76,14 @@ export function CaddieRosterPage({ clubs }: { clubs: readonly Club[] }) {
         )}
       </div>
       {editing && roster ? (
-        <CaddiePanel
-          key={`${club}/${editing}`} caddie={one} roster={roster}
-          onClose={() => setEditing(null)}
-          onSave={async f => { if (one) await saveCaddie(club, one.id, f); else await addCaddie(club, f); }}
-          onRemove={one ? () => removeCaddie(club, one.id) : null}
-        />
+        <Dialog label={one ? t('editTitle') : t('addTitle')} onClose={() => setEditing(null)}>
+          <CaddiePanel
+            key={`${club}/${editing}`} caddie={one} roster={roster}
+            onClose={() => setEditing(null)}
+            onSave={async f => { if (one) await saveCaddie(club, one.id, f); else await addCaddie(club, f); }}
+            onRemove={one ? () => removeCaddie(club, one.id) : null}
+          />
+        </Dialog>
       ) : null}
     </div>
   );

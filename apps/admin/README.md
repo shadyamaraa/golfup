@@ -46,13 +46,14 @@ see «Where it is served» below.
   of a member's record is still changed on V1's admin page.
 
 The menu only shows what a role is for; what a member may read or write is
-the database rules' to decide, as for V1 and the app. Nine parts write:
+the database rules' to decide, as for V1 and the app. Ten parts write:
 the caddie pages (`caddies/`), «Газрын зураг» (`settings/courseMap`),
 «Pin» (`coursePins/`), «Клубын ажилтан» (`clubStaff/`), «Мэдээ» (`news/`,
 `sponsor`), «Меню» (`menu/`, `tables/`), «Чансаа» (`ranking`), «Цаг
 захиалга» (`games/`, `notifications/`, `bookingAttempts/`, and the club's
-booking) and «Гишүүд, эрх» (a member's `role` and `status`). Every other
-page only reads.
+booking), «Гишүүд, эрх» (a member's `role` and `status`) and «Захиалгын
+тайлан» (a game's players: `games/{id}` roster, and the club's booking's
+list of players). Every other page only reads.
 
 ## Caddies (step 2, 2026-12-14)
 
@@ -505,15 +506,18 @@ course with a map has pins (`PIN_COURSES`: `sky`).
 
 ## Tee times for a member (2026-12-16)
 
-**«Цаг захиалга»** (`#/tee-times`, an admin's, first in «Клубхаус»): a
-course's games of one day, and a tee time made for a member from here (the
+**«Цаг захиалга»** (`#/tee-times`, an admin's, first in «Захиалга»): the
+games of one day at every course, and a tee time made for a member from here (the
 owner's ask of 2026-12-16: a member's tee time made and managed for them
 from the console). `src/model/tee-times.ts`, `src/data/tee-times.ts`,
 `src/pages/tee-times.tsx`; the game in the panel `src/model/game-view.ts`,
 `src/pages/tee-game.tsx`; what outlives the page `src/data/tee-making.ts`.
 
-- **The day**: a course (kept in this browser) and a day (today and the six
-  after it, or any other). Each game in tee order, with its organiser, how
+- **The day** (today and the six after it, or any other): the games of every
+  course together, each naming its course (the owner's ask of 2026-12-22: the
+  course is chosen when a tee time is made, not to see the day). «Талбай»
+  narrows the page to one course; it is not kept, so the page always opens on
+  them all. Each game in tee order, with its organiser, how
   full it is and its round; at the club's own course (Sky) its booking code
   and how the booking stands, in V1's admin words. A game deleted whose
   booking the club did not cancel is listed apart («Клубт үлдсэн захиалга»)
@@ -591,14 +595,34 @@ tinted apart from weekdays.
 - A course can be chosen, a name searched, the lines ordered by name or by
   total. A name opens that person's games of the range (day, time, course,
   players, the club's booking code, the way to the game on the site).
-- «Excel татах» writes the table as `.xlsx` (the `xlsx` package, fetched
-  when first asked for; it writes no colours), «Хуулах» puts it on the
-  clipboard as tab-separated text, to paste into a sheet laid out already.
-  Both take `gridCells`: the table as plain cells, apart from any format,
-  which a sheet kept elsewhere can take too.
-- Read only: games/ and users/, whole, once when the page opens and again
-  at «Шинэчлэх». Never read the real ones from a dev container: swap
-  `src/data/bookings.ts` for a stand-in.
+- A game in a person's list opens in the panel beside the page
+  («Дэлгэрэнгүй»): «Цаг захиалга»'s read-only game panel
+  (`src/pages/tee-game.tsx`, `src/model/game-view.ts`), which follows the
+  game as it changes.
+- In that panel an admin changes the game's players (2026-12-22, REAL
+  writes; `src/data/game-changes.ts`, `src/model/game-changes.ts`,
+  `RosterTools` in `src/pages/tee-game.tsx`): a member put into a flight
+  with a free seat, a player removed (asked first), a player moved to
+  another flight or off the waiting list, a flight added or its empty last
+  one dropped. The rules are the app organiser's (`@ubgolf/core/game-manage`:
+  an admin manages any game, until it has teed off and is no longer live; a
+  member with another game near that time is refused; no flight is added at
+  the club's own course). The roster alone is written, in a transaction on
+  the database's copy; where the club holds a tee time for the game its list
+  of players is sent again and the panel says whether that arrived. Day,
+  time and course are not changed here yet. Never call these against the
+  real database from a dev container: the emulator, with the club stood in.
+- «Excel татах» writes `.xlsx` (the `xlsx` package, fetched when first asked
+  for; it writes no colours): the table on one sheet (`gridCells`) and every
+  seat a line on a second (`listCells`). «Хүн бүрээр Excel» writes one file
+  with a sheet a person (`personCells`); «Excel татах» on a person's list
+  writes that person's file. «Хуулах» puts the table on the clipboard as
+  tab-separated text, to paste into a sheet laid out already. The cells are
+  plain, apart from any format, so a sheet kept elsewhere can take them too.
+- Read only. games/ is watched whole (`watchBookings`): a booking made,
+  changed or cancelled is in the table as it is stored. users/ is read once
+  a watch, for the names; «Шинэчлэх» starts the watch again. Never read the
+  real ones from a dev container: swap `src/data/bookings.ts` for a stand-in.
 
 ## Where it is served
 

@@ -67,7 +67,7 @@ export function App() {
         : route === 'ranking' ? <RankingPage />
         : route === 'foodMenu' ? <FoodMenuPage />
         : route === 'teeTimes' ? <TeeTimesPage member={session.member} />
-        : route === 'bookings' ? <BookingsPage />
+        : route === 'bookings' ? <BookingsPage member={session.member} />
         : route === 'caddieBoard' && clubs.length ? <CaddieBoardPage member={session.member} clubs={clubs} />
         : route === 'caddieRoster' && clubs.length ? <CaddieRosterPage clubs={clubs} />
         : <HomePage role={role} caddie={caddie} />}
