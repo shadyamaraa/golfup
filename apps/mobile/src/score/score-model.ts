@@ -91,8 +91,8 @@ export type ScoreEntry = {
   facts: string | null;
   canPrev: boolean;
   canNext: boolean;
-  /** The hole's map, flat and as terrain; null for a course with no map. */
-  map: { flat: string; terrain: string } | null;
+  /** The hole's map, flat and as terrain (null terrain: its map is 2D only); null for a course with no map. */
+  map: { flat: string; terrain: string | null } | null;
   rows: EntryRow[];
   strip: HoleCell[];
   finished: boolean;
@@ -275,7 +275,7 @@ export function scoreEntry(game: Game, { viewer, members = {}, flight = null, ho
     facts: par ? [`${t('par')} ${par}`, si ? `SI ${si}` : null].filter(Boolean).join(' · ') : null,
     canPrev: at > 1,
     canNext: at < holeCount,
-    map: flat && terrain ? { flat, terrain } : null,
+    map: flat ? { flat, terrain } : null,
     rows,
     strip: Array.from({ length: holeCount }, (_, i) => ({ n: i + 1, label: physicalHole(game, i + 1) as number, done: complete(i + 1), on: i + 1 === at })),
     finished: isGameFinished(game),

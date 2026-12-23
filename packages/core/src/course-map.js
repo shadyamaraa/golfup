@@ -1,7 +1,9 @@
 // The course map, as far as it can be said without a screen: which courses
 // have one, who is shown its buttons, and the address one hole opens at.
-// The map is not part of either app: it is built from Mt. Bogd's drone survey
-// in its own repository and served from its own site (docs/course-map.md).
+// The map is not part of either app: one page for every course, in its own
+// repository and on its own site (docs/course-map.md). Mt. Bogd is drawn
+// from its drone survey, another course as a plan of its shapes; the tees,
+// the distances and the marking of shots are the same page's for all.
 // V1 opens it in a frame over its scorer (src/course-map.js), the V2 mobile
 // app in a frame of its own inside the app
 // (apps/mobile/src/score/hole-map-frame); both ask this file where.
@@ -15,9 +17,16 @@ import { resolveCourse, physicalHole } from './courses.js';
 export const COURSE_MAP_STAGE = 'all';
 
 // Course key (courses.js) → the address of its map. A course without an
-// entry has no map, and its games show no buttons.
+// entry has no map, and its games show no buttons. Mt. Bogd is what the
+// map's page opens by itself; any other course is named to it by its key
+// here, `?course=<key>`, once its data is on the map's site
+// (courses/<key>/ there). To add a course is that data and one line here.
+// `terrain`: its ground has been measured, so it is shown in 3D as well; a
+// course without is 2D only (the owner's word of 2026-12-22).
+const MAP_SITE = 'https://course.ubgolf.club/';
 const COURSE_MAPS = {
-  sky: 'https://course.ubgolf.club/',
+  sky: { url: MAP_SITE, terrain: true },
+  forestlegacy: { url: `${MAP_SITE}?course=forestlegacy`, terrain: false },
 };
 
 /** Who sees the course map: 'off', 'admin' (the trial) or 'all'. */
@@ -29,17 +38,24 @@ export function courseMapVisibleTo(stage, user) {
 
 /** Where the map of a game's course is served, or null for a course that has none. */
 export function courseMapBase(game) {
-  return COURSE_MAPS[resolveCourse(game?.location)?.key] || null;
+  return COURSE_MAPS[resolveCourse(game?.location)?.key]?.url || null;
+}
+
+/** Whether the map of a game's course has a 3D view; false for a course with no map. */
+export function courseMapHas3d(game) {
+  return COURSE_MAPS[resolveCourse(game?.location)?.key]?.terrain === true;
 }
 
 /**
  * The map's address for one hole of a game, or null when the course has no
  * map. `hole` is the scorer's hole (1..9 on a back nine); the map is asked
- * for the hole on the ground. `view` is '2d' or '3d'.
+ * for the hole on the ground. `view` is '2d' or '3d'; null for '3d' on a
+ * course whose map is 2D only.
  */
 export function courseMapUrl(game, hole, view, base = courseMapBase(game)) {
   const n = physicalHole(game, Number(hole));
   if (!base || !Number.isInteger(n) || n < 1 || n > 18) return null;
+  if (view === '3d' && COURSE_MAPS[resolveCourse(game?.location)?.key]?.terrain === false) return null;
   let url;
   try { url = new URL(base); } catch (_) { return null; }
   url.searchParams.set('hole', n);
@@ -76,8 +92,11 @@ export function withMapTee(url, tee) {
  * no map. A tournament names its course by `course`, or else by `venue`, as
  * its pars are read (strokeplay.js: tnPars); `hole` is already the hole on the
  * ground, 1..18 (a flight's own order and a match's hole list both say it so).
+ * null for '3d' on a course whose map is 2D only.
  */
 export function tnCourseMapUrl(tn, hole, view) {
   const key = resolveCourse(tn?.course)?.key || resolveCourse(tn?.venue)?.key;
-  return courseMapUrl(null, hole, view, (key && COURSE_MAPS[key]) || null);
+  const map = (key && COURSE_MAPS[key]) || null;
+  if (view === '3d' && !map?.terrain) return null;
+  return courseMapUrl(null, hole, view, map?.url || null);
 }

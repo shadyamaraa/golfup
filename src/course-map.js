@@ -1,14 +1,13 @@
 // src/course-map.js
 // The course map on the scorer — the hole the group is on, from above (2D)
 // or as terrain (3D), with the distances to the green and to what lies
-// before it. The map is not part of this app: it is built from Mt. Bogd's
-// drone survey in its own repository and served from its own Firebase
-// Hosting site (docs/course-map.md). Here it is only opened, over the
+// before it. The map is not part of this app: it has its own repository and
+// its own Firebase Hosting site (docs/course-map.md). Here it is only opened, over the
 // scorecard, at the right hole.
 
 import { t } from './i18n.js';
 import {
-  COURSE_MAP_STAGE, courseMapVisibleTo, courseMapBase, courseMapUrl as mapUrlAt,
+  COURSE_MAP_STAGE, courseMapVisibleTo, courseMapBase, courseMapHas3d, courseMapUrl as mapUrlAt,
 } from '../packages/core/src/course-map.js';
 
 // Who is shown the buttons (COURSE_MAP_STAGE), which courses have a map and
@@ -100,7 +99,12 @@ function mapBase(game) {
   const base = courseMapBase(game);
   if (!base) return null;
   if (typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    try { return localStorage.getItem('courseMapUrl') || base; } catch (_) { }
+    try {
+      const own = new URL(localStorage.getItem('courseMapUrl'));
+      const course = new URL(base).searchParams.get('course');
+      if (course) own.searchParams.set('course', course);   // the same course on the developer's map
+      return own.href;
+    } catch (_) { /* nothing set, or no address */ }
   }
   return base;
 }
@@ -114,14 +118,14 @@ export function courseMapUrl(game, hole, view, base = mapBase(game)) {
   return mapUrlAt(game, hole, view, base);
 }
 
-/** The two buttons under the scorer's hole title — '' when there is no map to open, or no one to show it to. */
+/** The buttons under the scorer's hole title, 2D and, where the course has it, 3D — '' when there is no map to open, or no one to show it to. */
 export function courseMapButtonsHTML(game, user, stage = COURSE_MAP_STAGE) {
   if (!courseMapVisibleTo(stage, user) || !mapBase(game)) return '';
   return `
       <div class="gs-map" role="group" aria-label="${t('cmTitle')}">
         <span class="gs-map-label">${t('cmTitle')}</span>
         <button type="button" data-gs="map" data-view="2d" class="btn btn-outline btn-sm">2D</button>
-        <button type="button" data-gs="map" data-view="3d" class="btn btn-outline btn-sm">3D</button>
+        ${courseMapHas3d(game) ? '<button type="button" data-gs="map" data-view="3d" class="btn btn-outline btn-sm">3D</button>' : ''}
       </div>`;
 }
 

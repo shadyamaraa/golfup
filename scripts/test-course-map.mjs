@@ -59,6 +59,33 @@ test('courseMapUrl: a back nine opens the hole on the ground', () => {
   assert.equal(courseMapUrl(back, 10, '2d'), null, 'there is no 19th');
 });
 
+test('courseMapUrl: a course other than Mt. Bogd is named to the same map by its key', async () => {
+  const FOREST = { id: 'g2', location: 'Forest City Legacy Golf Course', course: { tee: 'blue' } };
+  assert.equal(courseMapUrl(FOREST, 7, '2d'), `${MAP}?course=forestlegacy&hole=7&view=2d`);
+  assert.equal(courseMapUrl({ ...FOREST, holes: 'back9' }, 1, '2d'), `${MAP}?course=forestlegacy&hole=10&view=2d`);
+  assert.equal(courseMapUrl(FOREST, 7, '3d'), null, 'its ground is not measured: 2D only');
+  assert.match(courseMapButtonsHTML(FOREST, MEMBER), /data-view="2d"/);
+  assert.doesNotMatch(courseMapButtonsHTML(FOREST, MEMBER), /3d/i, 'no 3D button');
+  assert.equal(courseMapButtonsHTML({ location: 'Forest City Classic Golf Course' }, MEMBER), '', 'the resort\'s other course has no map yet');
+  const core = await import('../packages/core/src/course-map.js');
+  assert.equal(core.withMapTee(core.courseMapUrl(FOREST, 7, '2d'), core.courseMapTee(FOREST)), `${MAP}?course=forestlegacy&hole=7&view=2d&tee=blue`, 'and the tee the game was set up on');
+  assert.equal(core.tnCourseMapUrl({ course: 'forestlegacy' }, 18, '2d'), `${MAP}?course=forestlegacy&hole=18&view=2d`);
+  assert.equal(core.tnCourseMapUrl({ venue: 'Forest City Legacy Golf Course' }, 1, '2d'), `${MAP}?course=forestlegacy&hole=1&view=2d`);
+  assert.equal(core.tnCourseMapUrl({ course: 'forestlegacy' }, 18, '3d'), null);
+  assert.equal(core.courseMapHas3d(FOREST), false);
+  assert.equal(core.courseMapHas3d({ location: 'Sky Resort Golf Club' }), true);
+  assert.equal(core.courseMapHas3d({ location: 'Somewhere Else GC' }), false);
+});
+
+test('courseMapUrl: every tee of a mapped course has a colour the map knows', async () => {
+  const { COURSE_DATA } = await import('../packages/core/src/courses.js');
+  const { courseMapBase, courseMapTee } = await import('../packages/core/src/course-map.js');
+  for (const [name, c] of Object.entries(COURSE_DATA)) {
+    if (!courseMapBase({ location: name })) continue;
+    for (const tee of Object.keys(c.tees)) assert.ok(courseMapTee({ course: { tee } }), `${name}: ${tee}`);
+  }
+});
+
 test('courseMapUrl: nothing to open → null, never a half-built address', () => {
   assert.equal(courseMapUrl({ location: 'Somewhere Else GC' }, 3, '2d'), null, 'a course without a map');
   assert.equal(courseMapUrl({}, 3, '2d'), null);
@@ -91,6 +118,7 @@ test('a developer\'s own map is used on localhost only', () => {
     assert.equal(courseMapUrl(SKY, 4, '2d'), `${MAP}?hole=4&view=2d`, 'a published build ignores the override');
     globalThis.location = { hostname: 'localhost' };
     assert.equal(courseMapUrl(SKY, 4, '2d'), 'http://localhost:8000/?hole=4&view=2d');
+    assert.equal(courseMapUrl({ location: 'forestlegacy' }, 4, '2d'), 'http://localhost:8000/?course=forestlegacy&hole=4&view=2d', 'the course is kept on it');
     assert.equal(courseMapUrl({ location: 'Somewhere Else GC' }, 4, '2d'), null, 'the override gives no map to a course without one');
     localStorage.removeItem('courseMapUrl');
     assert.equal(courseMapUrl(SKY, 4, '2d'), `${MAP}?hole=4&view=2d`, 'localhost with nothing set: the published map');

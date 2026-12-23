@@ -172,6 +172,20 @@ Low to medium. Styles only, but they touch every console page; not looked at on 
   styles.css (.bk…), test/menu.test.ts, README. No rules, functions or
   workflow change.
 
+## 2026-12-22 (the hole's map on Forest City Legacy)
+
+- The owner's word of 2026-12-22 (one template and one theme; the player's
+  tee and shots are to work the same, courses are only added on top):
+  `COURSE_MAPS` in packages/core/src/course-map.js names Forest City Legacy,
+  `?course=forestlegacy` on the same map page, so the hole's map, the game's
+  tee and the marking of shots are there as on Mt. Bogd, in V1 and the V2 app.
+  2D only: a course whose ground has not been measured has no «3D» button
+  (`terrain` in `COURSE_MAPS`, `courseMapHas3d`; the owner's word, same day).
+  A developer's own map on localhost keeps the course. Tests in
+  scripts/test-course-map.mjs, docs/course-map.md. **To be merged only after
+  the map's site is published with golfup-course-map PR #26**: the page
+  before it ignores `course` and would show Mt. Bogd's hole.
+
 ## 2026-12-21 (V1 web: any minute in the clock — step 91)
 
 - The owner's word of 2026-12-21 ("minute 1-60"): V1's create and edit forms

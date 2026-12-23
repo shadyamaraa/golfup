@@ -819,6 +819,10 @@ test('the hole on the course’s map: the tournament’s course, or its venue; n
   assert.deepEqual(holeMap(tn, GAN, 14), { flat: 'https://course.ubgolf.club/?hole=14&view=2d', terrain: 'https://course.ubgolf.club/?hole=14&view=3d' });
   // A record that names the course only as its venue is read as its pars are.
   assert.equal(holeMap({ ...tn, course: undefined }, GAN, 3)?.flat, 'https://course.ubgolf.club/?hole=3&view=2d');
+  // Another mapped course is named to the same map by its key; its ground is not measured, so there is no 3D.
+  assert.deepEqual(holeMap({ ...tn, course: 'forestlegacy', venue: 'Forest City Legacy Golf Course' }, GAN, 3), {
+    flat: 'https://course.ubgolf.club/?course=forestlegacy&hole=3&view=2d', terrain: null,
+  });
   // Another course has no map; a hole the map cannot name; nobody signed in; no hole at all.
   assert.equal(holeMap({ ...tn, course: 'chinggis', venue: 'Chinggis Khaan Golf Course' }, GAN, 3), null);
   assert.equal(holeMap(tn, GAN, 19), null);
