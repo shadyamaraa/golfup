@@ -87,19 +87,22 @@ export async function getBooking(idOrCode) {
     : data;
 }
 
-// gameId (Firebase) is sent; server looks up bookingId from RTDB.
-export async function updateBookingPlayers(gameId, players) {
+// gameId (Firebase) is sent; server looks up bookingId from RTDB. With
+// `flight` («f2» …) it is that flight's own booking (flight-booking.js).
+/** @param {string} gameId @param {any[]} players @param {string | null} [flight] */
+export async function updateBookingPlayers(gameId, players, flight = null) {
   return checkOk(await fetch(at.syncPlayers, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ gameId, players }),
+    body: JSON.stringify(flight ? { gameId, players, flight } : { gameId, players }),
   }));
 }
 
-export async function cancelBooking(gameId) {
+/** @param {string} gameId @param {string | null} [flight] */
+export async function cancelBooking(gameId, flight = null) {
   return checkOk(await fetch(at.cancel, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ gameId }),
+    body: JSON.stringify(flight ? { gameId, flight } : { gameId }),
   }));
 }

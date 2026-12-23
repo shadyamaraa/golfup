@@ -39,7 +39,9 @@
 // roster afterwards, the invitation — and checks this file against them.
 
 import { gameStartMs, isGameLive, isPlayerInGame } from './game-time.js';
-import { isBookableCourse, storedUsername, timeConflict } from './game-create.js';
+import { bookingCustomer, bookingPlayerOf, isBookableCourse, storedUsername, teeSheetHoles, timeConflict } from './game-create.js';
+import { addFlightVerdict, flightKey, withNewFlight } from './flight-booking.js';
+import { logEntry } from './booking-sync.js';
 import { FLIGHT_COUNT_MAX, flightCountOf, flightSize, rosterLocked, rosterOf, unseatPlayer } from './game-roster.js';
 import { quietly, rosterNotice, rosterPlayer, syncBooking, waitlistConflicts } from './game-join.js';
 
@@ -509,4 +511,94 @@ export async function inviteMembers({ io, me, game, ids, now = Date.now() }) {
   const notice = rosterNotice('invite', saved, storedUsername(me));
   for (const id of verdict.fresh) quietly(() => io.sendNotice(id, notice));
   return { ok: true, game: saved, invited: verdict.fresh };
+}
+
+// ---- A flight on a tee time of its own (the club's own course) ----
+
+/**
+ * @typedef {{
+ *   loadGame: (gameId: string) => Promise<any | null>,
+ *   bookingPeople: (memberIds: string[]) => Promise<Record<string, any>>,
+ *   createHold: (slotId: any, players: number, holes: number) => Promise<any>,
+ *   confirmBooking: (holdId: any, customer: any, players: any[]) => Promise<any>,
+ *   changeFlights: (gameId: string, change: (game: any) => Record<string, any> | null) => Promise<any | null>,
+ *   syncPlayers: (gameId: string, players: any[], flight?: string) => Promise<any>,
+ *   appendLog: (gameId: string, entry: any) => Promise<any>,
+ * }} FlightIo
+ *
+ * `createHold` and `confirmBooking` book a tee time with the club, as the
+ * game's own was booked when it was made (game-create.js). `changeFlights`
+ * is `changeRoster` for the flights and their bookings: it writes what
+ * `change` answers with over the game as the database holds it, or nothing
+ * when it answers null, and resolves with the game as saved or null.
+ */
+
+/**
+ * Add a flight to a game at the club's own course, on a tee time of its own
+ * (the owner's word of 2026-12-20 and 2026-12-22): the organiser picks a
+ * free tee time of the game's day and players from the waiting list; the
+ * tee time is booked with the club for those players, the organiser as the
+ * one who booked it, and each of them pays for their own seat on it; then
+ * the players move from the waiting list into the new flight.
+ *
+ * A booking the club refuses adds no flight ('booking': another tee time can
+ * be picked). Players who left the waiting list in the meantime are not
+ * moved, and the club is given the players who were; if none was left, no
+ * flight is added and the organiser is given the new booking's code to give
+ * it back at the clubhouse ('moved').
+ *
+ * @param {{ io: FlightIo, me: any, game: any, slot: any, ids: string[], now?: number }} input
+ *   `me` is the organiser's own record: the club is told who booked.
+ * @returns {Promise<
+ *   { ok: true, game: any, index: number, bookingCode: string | null, sync: BookingSync }
+ *   | { ok: false, why: 'gone' | 'course' | 'denied' | 'locked' | 'noBooking' | 'most' | 'nobody' }
+ *   | { ok: false, why: 'moved', bookingCode: string }
+ *   | { ok: false, why: 'booking', step: 'hold' | 'confirm', message: string }
+ * >}
+ */
+export async function addBookedFlight({ io, me, game, slot, ids, now = Date.now() }) {
+  const seen = addFlightVerdict(game, me, now);
+  if (!seen.ok) return { ok: false, why: seen.why };
+  const fresh = await io.loadGame(game.id);
+  const verdict = addFlightVerdict(fresh, me, now);
+  if (!verdict.ok) return { ok: false, why: verdict.why };
+  const want = new Set(ids);
+  const picked = verdict.waiting.filter(p => want.has(p.id)).slice(0, verdict.most);
+  if (!picked.length) return { ok: false, why: 'nobody' };
+
+  const people = await io.bookingPeople(picked.map(p => p.id));
+  const players = picked.map(p => bookingPlayerOf(people?.[p.id] || p));
+  /** @type {'hold' | 'confirm'} */
+  let step = 'hold';
+  let booking;
+  try {
+    const hold = await io.createHold(slot.slotId, players.length, teeSheetHoles(fresh.holes));
+    step = 'confirm';
+    const confirmed = await io.confirmBooking(hold?.holdId, bookingCustomer(me), players);
+    if (!confirmed?.bookingId) throw new Error('no booking id');
+    booking = { bookingId: confirmed.bookingId, bookingCode: confirmed.bookingCode || null };
+  } catch (/** @type {any} */ err) {
+    const message = String(err?.message || err);
+    quietly(() => io.appendLog(game.id, logEntry(`flight_${step}_failed`, { by: me.id, slotId: slot.slotId, error: message, httpStatus: err?.status ?? null })));
+    return { ok: false, why: 'booking', step, message };
+  }
+
+  /** @type {any} */
+  let made = null;
+  const saved = await io.changeFlights(game.id, (current) => {
+    made = addFlightVerdict(current, me, now).ok ? withNewFlight(current, { ids: picked.map(p => p.id), booking, slot }) : null;
+    return made ? made.fields : null;
+  });
+  if (!saved || !made) {
+    // Booked for nobody: the club holds a tee time no flight is on. The
+    // organiser is given its code to give it back at the clubhouse, and the
+    // log keeps it for the admin.
+    quietly(() => io.appendLog(game.id, logEntry('flight_unused', { by: me.id, detail: booking.bookingCode || booking.bookingId })));
+    return { ok: false, why: 'moved', bookingCode: String(booking.bookingCode || booking.bookingId) };
+  }
+  const key = flightKey(made.index);
+  quietly(() => io.appendLog(game.id, logEntry('flight_booked', { by: me.id, detail: `${key} ${booking.bookingCode || booking.bookingId}` })));
+  // The club was given the players as picked; if fewer moved, it is told who did.
+  const sync = made.moved.length === picked.length ? 'ok' : await syncBooking(io, saved, me.id);
+  return { ok: true, game: saved, index: made.index, bookingCode: booking.bookingCode ? String(booking.bookingCode) : null, sync };
 }

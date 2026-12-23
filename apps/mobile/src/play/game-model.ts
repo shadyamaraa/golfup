@@ -17,6 +17,7 @@ import { bookingMoneyLine, clubToldAt } from '@ubgolf/core/booking-money';
 import { canEditGame } from '@ubgolf/core/game-edit';
 import { bookingSyncFailed, hasLiveBooking } from '@ubgolf/core/game-join';
 import { gameSeats } from '@ubgolf/core/game-list';
+import { addFlightVerdict, flightGame, flightIndexOf, flightTimeOf, hasFlightBookings } from '@ubgolf/core/flight-booking';
 import { canInvite, canManageRoster, flightsFixed, invitedIdsOf } from '@ubgolf/core/game-manage';
 import { FLIGHT_COUNT_MAX, ROSTER_LOCK_AFTER_MS, hasFreeSeat, rosterLocked, rosterOf } from '@ubgolf/core/game-roster';
 import { ensureArray, gameStartMs, isGameLive, isPlayerInGame } from '@ubgolf/core/game-time';
@@ -64,7 +65,16 @@ export type PlayerRow = {
  * takes on the page. `canAdd`: the member looking may put a member into it —
  * it has a free seat, and they may change the game's players (`manages`).
  */
-export type Flight = { n: number; mine: boolean; count: string; free: number; canScore: boolean; canAdd: boolean; players: PlayerRow[] };
+export type Flight = {
+  n: number; mine: boolean; count: string; free: number; canScore: boolean; canAdd: boolean; players: PlayerRow[];
+  /**
+   * At the club's own course, a game whose flights have tee times of their
+   * own (@ubgolf/core/flight-booking): the flight's tee time, and to the
+   * organiser its booking's code and what it costs. null: one tee time for
+   * the whole game.
+   */
+  tee: { time: string; code: string | null; money: { total: number; detail: string | null } | null } | null;
+};
 export type InviteRow = { id: string; name: string; status: 'joined' | 'waiting' | 'invited' };
 export type GamePage = {
   date?: string; time: string; location: string;
@@ -80,6 +90,12 @@ export type GamePage = {
    * organiser's to change — the club's own course, or not theirs to manage.
    */
   flightTools: { add: boolean; drop: boolean } | null;
+  /**
+   * At the club's own course: the organiser may book another tee time of the
+   * game's day as a flight of its own, for players from the waiting list
+   * (@ubgolf/core/flight-booking, addFlightVerdict).
+   */
+  bookFlight: boolean;
   waiting: PlayerRow[];
   /** The member's own place on the waiting list, from 1; null when not on it. */
   waitingPos: number | null;
@@ -215,6 +231,17 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
   };
 
   const size = Number(game.groupSize) || 4;
+  const split = hasFlightBookings(game);
+  const teeOf = (i: number): Flight['tee'] => {
+    if (!split) return null;
+    const view = flightGame(game, i) as Game;
+    const line = isCreator && view.bookingCode ? bookingMoneyLine(view) : null;
+    return {
+      time: flightTimeOf(game, i),
+      code: isCreator && view.bookingCode ? String(view.bookingCode) : null,
+      money: line ? { total: line.total, detail: moneyDetail(line, t) } : null,
+    };
+  };
   // The roster's flights, the empty ones the organiser asked for among them (@ubgolf/core/game-roster, flightCountOf).
   const seated = rosterOf(game).groups as Player[][];
   const inOrder: Flight[] = seated.map((players, i) => ({
@@ -225,6 +252,7 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
     canScore: players.length > 0 && players.some(p => canOpenScoreRow(viewer, game, p.id)),
     canAdd: players.length < size && manages,
     players: players.map(row),
+    tee: teeOf(i),
   }));
   // A seated player moves when the game has another flight: into a free seat, or in exchange for one of its
   // players (a flight nobody sits in has neither unless it has seats). One waiting, when any flight has a free seat.
@@ -276,7 +304,9 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
   // when the club was last given the game's players: that is when one who
   // moved up from the waiting list — and keeps the time they joined it —
   // got theirs.
-  const quote = game.bookingQuote;
+  // A flight on a tee time of its own: the member's seat is on their flight's booking.
+  const own = split ? flightGame(game, Math.max(0, flightIndexOf(game, me))) as Game : game;
+  const quote = own.bookingQuote;
   const due = me ? Number(quote?.due?.[me]) : 0;
   const mine = me ? (groupsOf(game) as Player[][]).flat().find(p => p.id === me) : undefined;
   const seatsReadAt = Math.max(quote?.paidSeats != null ? Number(quote.at) || 0 : 0, Number(moneyReadAt) || 0);
@@ -298,6 +328,7 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
     seats: `${seats.taken}/${seats.slots}`,
     flights,
     flightTools,
+    bookFlight: addFlightVerdict(game, viewer, now).ok,
     waiting: waitingList.map(p => ({ ...row(p), canMove: manages && !!p.id && inOrder.some(f => f.free > 0) })),
     waitingPos: waitingIdx >= 0 ? waitingIdx + 1 : null,
     invites,
@@ -316,7 +347,7 @@ export function gamePage(game: Game, { viewer, members = {}, follows, followers,
     booked,
     syncFailed: !!failed && !!me && (isCreator || isAdmin || failed.by.includes(me)),
     scorecard: gameHasAnyScore(game) || teedOff,
-    mySeat: joined && game.bookingId && !game.bookingCancelled && due > 0
+    mySeat: joined && own.bookingId && !own.bookingCancelled && due > 0
       ? { amount: due, paid: !!quote?.paid?.[me!] }
       : seatUnasked ? unsaid : null,
     bookingCode: isCreator && game.bookingCode ? String(game.bookingCode) : null,

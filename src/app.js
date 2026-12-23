@@ -7,6 +7,7 @@ import { GHIN_STAGE, ghinVisibleTo, ghinDigits, ghinFor, ghinHiText, ghinStale, 
 import { ARCHIVE_AFTER_MS, gameStartMs, isGameFinished, isGamePast, isGameLive, ensureArray, ensureGroups, countAllPlayers, isPlayerInGame, isMyGame as isMyGameOf } from '../packages/core/src/game-time.js';
 import { flightCountOf, flightSize, rosterOf, seatPlayer, unseatPlayer } from '../packages/core/src/game-roster.js';
 import { canManageRoster, flightsVerdict, moveVerdict } from '../packages/core/src/game-manage.js';
+import { bookingTargets, emptyBookedFlights, flightBookingOf, flightBookingsOf, flightGame, flightIndexOf, flightKey, flightTimeOf, hasFlightBookings, liveBooking, releasedBookingsOf, withoutFlight, withoutReleased } from '../packages/core/src/flight-booking.js';
 import { flightCountChoices, flightsAsked } from '../packages/core/src/game-create.js';
 import { BUILTIN_COMMUNITIES, communityOptions, userCommunityIds, gameCommunityIds, canSeeGame, gameBuckets, isFollowersOnly, AUDIENCE_FOLLOWERS } from '../packages/core/src/game-list.js';
 import { activeNoticeCount, noticeExpired, noticeGroups, noticeHasOwnWords, noticePage } from '../packages/core/src/notices.js';
@@ -4899,33 +4900,59 @@ function mySeatHTML(game, canPay, quote = game.bookingQuote) {
   return `${t('bookYourSeat')}: <strong style="color:var(--text-primary);">${amount.toLocaleString()}₮</strong>${state}`;
 }
 
-// Ask MTBogd what the booking costs and who has paid, and keep the answer on
-// the game (`bookingQuote`) so every player's page shows it. Written only
-// when it changed: the game page repaints on every live update, its own
-// included. The game's paid flag follows MTBogd both ways — a booking paid in
-// full goes back to pending when another player joins it.
-async function refreshBookingMoney(game, canPay = false) {
-  const [st, bk] = await Promise.allSettled([mtbogd.getQpayStatus(game.bookingId), mtbogd.getBooking(game.bookingId)]);
+// The booking the signed-in player's own seat is on, read as a game
+// (flightGame): a flight past the first with a tee time of its own has its
+// own booking, money and paid flag (flightBookings/<flight>); everyone else
+// sits on the game's own booking. `flight` is the key the money is kept
+// under, null for the game's own.
+function seatBookingOf(game) {
+  if (!hasFlightBookings(game)) return { view: game, flight: null };
+  const index = flightIndexOf(game, currentUser?.id);
+  if (index > 0) return { view: flightGame(game, index), flight: flightKey(index) };
+  return { view: flightGame(game, 0), flight: null };
+}
+
+// Ask MTBogd what one booking costs and who has paid, and keep the answer
+// on its record (`bookingQuote`) so every player's page shows it. Written
+// only when it changed: the game page repaints on every live update, its own
+// included. The paid flag follows MTBogd both ways — a booking paid in full
+// goes back to pending when another player joins it.
+async function askBookingMoney(view, flight) {
+  const [st, bk] = await Promise.allSettled([mtbogd.getQpayStatus(view.bookingId), mtbogd.getBooking(view.bookingId)]);
   const s = st.status === 'fulfilled' ? st.value : null;
   const b = bk.status === 'fulfilled' ? bk.value : null;
   // Without the payment status there is nothing new to say about who paid;
   // the booking record alone only fills in a price that is not there yet.
-  if (!s && (!b || game.bookingQuote?.amount)) return null;
-  const quote = bookingQuoteOf(b, s, bookingSeatPlayers(game));
+  if (!s && (!b || view.bookingQuote?.amount)) return null;
+  const quote = bookingQuoteOf(b, s, bookingSeatPlayers(view));
   if (!quote) return null;
   if (s) {
-    if (quote.allPaid && !game.bookingPaid) store.markBookingPaid(game.id, s.paidAmount || s.amount).catch(() => {});
-    else if (!quote.allPaid && game.bookingPaid) store.markBookingUnpaid(game.id).catch(() => {});
+    if (quote.allPaid && !view.bookingPaid) store.markBookingPaid(view.id, s.paidAmount || s.amount, flight).catch(() => {});
+    else if (!quote.allPaid && view.bookingPaid) store.markBookingUnpaid(view.id, flight).catch(() => {});
   }
-  if (!sameQuote(game.bookingQuote, quote)) store.saveBookingQuote(game.id, { ...quote, at: Date.now() }).catch(() => {});
+  if (!sameQuote(view.bookingQuote, quote)) store.saveBookingQuote(view.id, { ...quote, at: Date.now() }, flight).catch(() => {});
+  return quote;
+}
+
+// The game's own booking for the organiser's line, and the booking the
+// signed-in player's seat is on (their flight's own, past the first) for
+// their seat line. Answers with the game's own booking's quote.
+async function refreshBookingMoney(game, canPay = false) {
+  const main = hasFlightBookings(game) ? flightGame(game, 0) : game;
+  const seat = seatBookingOf(game);
+  const [quote, ownQuote] = await Promise.all([
+    askBookingMoney(main, null),
+    seat.flight && liveBooking(seat.view) ? askBookingMoney(seat.view, seat.flight) : null,
+  ]);
+  const seatQuote = seat.flight ? ownQuote : quote;
   // The answer can land after the member has moved on to another game's
   // page, which has blocks by the same ids: paint only this game's.
   if (!(location.hash || '').endsWith('/' + game.id)) return quote;
   const priceEl = document.getElementById('booking-price-check');
-  if (priceEl) priceEl.innerHTML = bookingMoneyHTML(game, quote);
+  if (priceEl && quote) priceEl.innerHTML = bookingMoneyHTML(game, quote);
   const seatEl = document.getElementById('booking-my-seat');
-  if (seatEl) {
-    const html = mySeatHTML(game, canPay, quote);
+  if (seatEl && seatQuote) {
+    const html = mySeatHTML(seat.view, canPay && !seat.view.bookingCancelled, seatQuote);
     seatEl.innerHTML = html;
     seatEl.style.display = html ? '' : 'none';
   }
@@ -4976,7 +5003,9 @@ function renderGameView(game) {
   const isAdmin = currentUser?.role === 'admin';
   const adminTidy = isAdmin && isPast && gameUntouched(game);
   // Paying one's seat by QPay: while the round is still ahead or under way.
-  const canPaySeat = TEE_QPAY_ENABLED && !isReadOnly && !game.bookingCancelled;
+  // A flight past the first with a tee time of its own pays its own booking.
+  const seatBooking = seatBookingOf(game);
+  const canPaySeat = TEE_QPAY_ENABLED && !isReadOnly && !seatBooking.view.bookingCancelled;
 
   // The flights the organiser set that nobody sits in yet are drawn with their free seats (flightCount).
   const groups = Array.from(ensureGroups(game.groups), grp => grp || []);
@@ -5051,10 +5080,10 @@ function renderGameView(game) {
               ${bookingMoneyHTML(game)}
             </div>
           </div>` : ''}
-        ${isJoined && game.bookingId && !game.bookingCancelled ? (() => {
+        ${isJoined && seatBooking.view.bookingId && !seatBooking.view.bookingCancelled ? (() => {
           // Every player pays their own seat: each sees theirs, and the rest
           // of the booking is the organiser's line above.
-          const html = mySeatHTML(game, canPaySeat);
+          const html = mySeatHTML(seatBooking.view, canPaySeat);
           return `<div id="booking-my-seat" class="game-description" style="margin-top:10px; font-size:0.9rem; color:var(--text-secondary);${html ? '' : ' display:none;'}">${html}</div>`;
         })() : ''}
         ${(() => {
@@ -5150,7 +5179,7 @@ function renderGameView(game) {
   if (priceDelay !== null) setTimeout(() => { refreshBookingMoney(game, canPaySeat).catch(() => {}); }, priceDelay);
   // The button lives in a block the refresh repaints, so the block listens.
   document.getElementById('booking-my-seat')?.addEventListener('click', (e) => {
-    if (e.target.closest('#pay-seat-btn')) showMtbogdQpayModal(game);
+    if (e.target.closest('#pay-seat-btn')) showMtbogdQpayModal(game, seatBooking.view);
   });
 
   // Flip normal 18 ↔ competition 9/9 mid-round; the Firebase listener
@@ -5289,7 +5318,7 @@ function renderGroupCard(players, groupIndex, game, isPast) {
   return `
     <div class="group-card glass-card ${isFull ? 'group-full' : ''}">
       <div class="group-header">
-        <h3 class="group-title" style="display:flex;align-items:center;gap:6px;">${icon('play', { size: 16 })} ${t('flightN').replace('{n}', groupIndex + 1)}</h3>
+        <h3 class="group-title" style="display:flex;align-items:center;gap:6px;">${icon('play', { size: 16 })} ${t('flightN').replace('{n}', groupIndex + 1)}${hasFlightBookings(game) ? ` <span style="font-weight:500;color:var(--text-secondary);">· ${esc(flightTimeOf(game, groupIndex))}</span>` : ''}</h3>
         <div style="display:flex;align-items:center;gap:8px;">
           ${canDirectAdd ? `<button class="add-to-group-btn" data-group="${groupIndex}" style="background:none;border:1px solid var(--accent-color);color:var(--accent-color);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:0.82rem;">+ Нэмэх</button>` : ''}
           <span class="group-count ${isFull ? 'count-full' : ''}">${filledCount}/${groupSize}</span>
@@ -5799,6 +5828,20 @@ async function handleDelete(game) {
       // cancel the MTBogd booking manually so the slot is freed.
       store.saveBookingState(game.id, { status: 'cancel_failed' }).catch(() => {});
       store.appendBookingLog(game.id, logEntry('cancel_failed', { by: currentUser.id, error: String(err?.message || err), httpStatus: err?.status ?? null })).catch(() => {});
+      showToast(t('bookingCancelFailed'), 'warning');
+    }
+  }
+  // Each flight's own tee time, at the club's own course (packages/core/src/flight-booking.js).
+  for (const [index, rec] of flightBookingsOf(game)) {
+    if (!rec.bookingId || rec.bookingCancelled) continue;
+    const key = flightKey(index);
+    try {
+      await mtbogd.cancelBooking(game.id, key);
+      store.markBookingCancelled(game.id, key).catch(() => {});
+      store.appendBookingLog(game.id, logEntry('cancel_ok', { by: currentUser.id, detail: key })).catch(() => {});
+    } catch (err) {
+      store.saveBookingState(game.id, { status: 'cancel_failed' }).catch(() => {});
+      store.appendBookingLog(game.id, logEntry('cancel_failed', { by: currentUser.id, detail: key, error: String(err?.message || err), httpStatus: err?.status ?? null })).catch(() => {});
       showToast(t('bookingCancelFailed'), 'warning');
     }
   }
@@ -7401,6 +7444,13 @@ async function renderEditGame(gameId) {
     const hour = document.getElementById('edit-hour').value;
     const min = document.getElementById('edit-minute').value;
     const groupSize = Number(document.getElementById('edit-group-size').value);
+    // Flights that hold tee times of their own keep their players: their
+    // size cannot change (packages/core/src/game-edit.js does the same).
+    const sizeChanged = groupSize !== (Number(game.groupSize) || APP_CONFIG.defaultGroupSize);
+    if (sizeChanged && [...flightBookingsOf(game).values()].some(liveBooking)) {
+      showToast(t('flightSizeLocked'), 'error');
+      return;
+    }
 
     const selectedTime = new Date(`${date}T${hour}:${min}`).getTime();
     if (selectedTime < Date.now()) {
@@ -7436,8 +7486,12 @@ async function renderEditGame(gameId) {
     // Only a followers' game is touched, and only when the organiser moves it
     // to another choice. null, not delete: RTDB clears a key only on null.
     if (followersOnly) game.audience = editVisibility === 'followers' ? AUDIENCE_FOLLOWERS : null;
-    reflowGroupsBySize(game);
-    fillFromWaitingList(game);
+    // Flights are laid out again only when their size changed: an edit of
+    // the text alone leaves everyone in the flight they were put in.
+    if (sizeChanged) {
+      reflowGroupsBySize(game);
+      fillFromWaitingList(game);
+    }
     game.description = document.getElementById('edit-desc').value.trim();
     // Safe to change after scores exist: the format only decides how the
     // stored strokes are read. An untouched old record keeps no format key.
@@ -8161,17 +8215,58 @@ function bookingPlayersOf(game) {
 }
 
 async function syncBookingPlayers(game) {
-  if (!game.bookingId) return;
+  if (!bookingTargets(game).length) return;
   try {
-    const allPlayers = bookingPlayersOf(game);
-    await mtbogd.updateBookingPlayers(game.id, allPlayers);
-    store.appendBookingLog(game.id, logEntry('players_sync_ok', { by: currentUser?.id || null, detail: allPlayers.length })).catch(() => {});
+    // A flight past the first that nobody sits in any more gives its own tee time back first.
+    await dropEmptyBookedFlights(game);
+    // Each booking is given the players of its own flight (packages/core/src/flight-booking.js);
+    // a game with one tee time, all its players, as before.
+    let sent = 0;
+    for (const target of bookingTargets(game)) {
+      const players = bookingPlayersOf(target.game);
+      if (target.key && !players.length) continue;
+      await mtbogd.updateBookingPlayers(game.id, players, target.key);
+      sent += players.length;
+    }
+    store.appendBookingLog(game.id, logEntry('players_sync_ok', { by: currentUser?.id || null, detail: sent })).catch(() => {});
   } catch (err) {
     store.appendBookingLog(game.id, logEntry('players_sync_failed', { by: currentUser?.id || null, error: String(err?.message || err), httpStatus: err?.status ?? null })).catch(() => {});
     showToast('MTBogd sync амжилтгүй: ' + err.message, 'warning');
   }
 }
 
+// An emptied flight's own tee time is given back. The flight comes off the
+// game first, in one write that finds it still empty (the flights after it
+// move up a place), its booking kept aside under releasedBookings; then the
+// club cancels it and it is let go. So nobody is seated on a tee time that
+// is being cancelled. One the club would not cancel stays aside, and is asked
+// about again at the next change. `game` is changed to the game as saved.
+async function dropEmptyBookedFlights(game) {
+  const take = (saved) => {
+    if (!saved) return;
+    game.groups = saved.groups;
+    game.flightCount = saved.flightCount;
+    for (const field of ['flightBookings', 'releasedBookings']) {
+      if (saved[field]) game[field] = saved[field]; else delete game[field];
+    }
+  };
+  for (const index of emptyBookedFlights(game)) {
+    const bookingId = flightBookingOf(game, index)?.bookingId;
+    take(await store.changeGameFlights(game.id, (fresh) => (
+      String(flightBookingOf(fresh, index)?.bookingId) === String(bookingId) ? withoutFlight(fresh, index) : null)));
+  }
+  for (const [key, rec] of releasedBookingsOf(game)) {
+    const detail = String(rec.bookingCode || rec.bookingId);
+    try {
+      await mtbogd.cancelBooking(game.id, key);
+    } catch (err) {
+      store.appendBookingLog(game.id, logEntry('flight_cancel_failed', { by: currentUser?.id || null, detail, error: String(err?.message || err), httpStatus: err?.status ?? null })).catch(() => {});
+      continue;
+    }
+    store.appendBookingLog(game.id, logEntry('flight_cancel_ok', { by: currentUser?.id || null, detail })).catch(() => {});
+    take(await store.changeGameFlights(game.id, (fresh) => withoutReleased(fresh, key)));
+  }
+}
 
 function reflowGroupsBySize(game) {
   const groupSize = Number(game.groupSize) || APP_CONFIG.defaultGroupSize;
@@ -9701,13 +9796,15 @@ async function showQpayModal(orderId, total, opts = {}) {
 // player's seat alone — MTBogd finds it by their phone, else by the name the
 // player sync sent — and it is that seat being paid that ends the wait, not
 // the whole booking.
-async function showMtbogdQpayModal(game) {
-  const bookingId = game.bookingId;
+// `seat` is the booking the player's seat is on, read as a game
+// (seatBookingOf): their own flight's, past the first, or the game itself.
+async function showMtbogdQpayModal(game, seat = game) {
+  const bookingId = seat.bookingId;
   const doneHash = '#/game/' + game.id;
   const me = bookingPlayerOf(allUsersMap[currentUser.id] || currentUser);
   const mySeat = me.phone ? { playerPhone: me.phone } : { playerName: me.name };
   const seatPaid = (s) => {
-    const mine = seatsByPlayer(s, bookingSeatPlayers(game))[currentUser.id];
+    const mine = seatsByPlayer(s, bookingSeatPlayers(seat))[currentUser.id];
     return mine ? mine.paid : s?.paymentStatus === 'paid';
   };
   // Back on the game page with fresh numbers: the page asks MTBogd again at

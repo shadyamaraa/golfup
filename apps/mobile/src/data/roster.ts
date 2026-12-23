@@ -10,10 +10,10 @@
 // of players sent after a change replaces the one the club holds: none of
 // this is to be tried against a game someone is in.
 import { joinGame, leaveGame, resyncBooking } from '@ubgolf/core/game-join';
-import { addPlayer, changeFlights, inviteMembers, movePlayer, removePlayer } from '@ubgolf/core/game-manage';
-import { sendBookingPlayers } from './booking';
+import { addBookedFlight, addPlayer, changeFlights, inviteMembers, movePlayer, removePlayer } from '@ubgolf/core/game-manage';
+import { cancelTeeTime, confirmTeeTime, forgetTeeSheets, holdTeeTime, sendBookingPlayers, type TeeSlot } from './booking';
 import { connectedWithin } from './connection';
-import { appendBookingLog, changeInvited, changeRoster, leaveWaitingList, loadGame, loadGamesOnce, type Game } from './games';
+import { appendBookingLog, changeFlights as changeGameFlights, changeInvited, changeRoster, leaveWaitingList, loadGame, loadGamesOnce, type Game } from './games';
 import { loadBookingPeople, type PublicMember } from './members';
 import { sendNotice } from './notifications';
 import type { Member } from './session';
@@ -29,9 +29,16 @@ const io = {
   changeRoster,
   bookingPeople: loadBookingPeople,
   syncPlayers: sendBookingPlayers,
+  // An emptied flight's own tee time given back (@ubgolf/core/game-join, syncBooking).
+  cancelFlight: (gameId: string, flight: string) => cancelTeeTime(gameId, flight).finally(forgetTeeSheets),
+  dropFlight: changeGameFlights,
   appendLog: appendBookingLog,
   sendNotice,
   leaveWaitingList,
+  // A flight booked on a tee time of its own (@ubgolf/core/game-manage, addBookedFlight).
+  createHold: holdTeeTime,
+  confirmBooking: (holdId: string | number, customer: object, players: object[]) => confirmTeeTime(holdId, customer, players).finally(forgetTeeSheets),
+  changeFlights: changeGameFlights,
 };
 
 /** Refusals of this phone's own: no connection, or a change to that game still on its way. */
@@ -43,6 +50,7 @@ export type Removed = Awaited<ReturnType<typeof removePlayer>> | NotNow;
 export type Invited = Awaited<ReturnType<typeof inviteMembers>> | NotNow;
 export type Moved = Awaited<ReturnType<typeof movePlayer>> | NotNow;
 export type FlightsChanged = Awaited<ReturnType<typeof changeFlights>> | NotNow;
+export type FlightBooked = Awaited<ReturnType<typeof addBookedFlight>> | NotNow;
 /** What the club's booking was told: nothing to tell, told, or not told. */
 export type BookingSync = 'none' | 'ok' | 'failed';
 
@@ -131,6 +139,16 @@ export function moveInGame({ onSaved, ...input }: {
 /** Add a flight to a game, or take its empty last one away (@ubgolf/core/game-manage, changeFlights). */
 export function flightsOfGame(input: { me: Member; game: Game; what: 'add' | 'drop' }): Promise<FlightsChanged> {
   return oneAtATime(input.game.id, () => changeFlights({ io, ...input }));
+}
+
+/**
+ * At the club's own course, add a flight on a tee time of its own for players
+ * from the waiting list (@ubgolf/core/game-manage, addBookedFlight): the
+ * club books that tee time for them, the organiser as the booker, and they
+ * move into the new flight. This makes a REAL booking at the club.
+ */
+export function bookFlight(input: { me: Member; game: Game; slot: TeeSlot; ids: string[] }): Promise<FlightBooked> {
+  return oneAtATime(input.game.id, () => addBookedFlight({ io, ...input }));
 }
 
 /**

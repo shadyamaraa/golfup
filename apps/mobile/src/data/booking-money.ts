@@ -11,6 +11,7 @@
 // too: the booking's quote, and the paid flag that follows the club. None of
 // this is to be tried against a game someone is in.
 import { refreshBookingMoney } from '@ubgolf/core/booking-money';
+import { flightGame, flightIndexOfKey } from '@ubgolf/core/flight-booking';
 import { loadBookingMoney } from './booking';
 import { loadGame, saveBookingMoney } from './games';
 import { loadBookingPeople } from './members';
@@ -28,5 +29,27 @@ const io = {
   saveMoney: saveBookingMoney,
 };
 
+/**
+ * The same, for one flight's own booking: `game` is that flight read as a
+ * game (@ubgolf/core/flight-booking, flightGame), so the game is read again
+ * as that flight, and what the club says is kept on the flight's booking —
+ * on the game itself for the first flight.
+ */
+function flightIo(key: string) {
+  const index = flightIndexOfKey(key);
+  return {
+    ...io,
+    loadGame: async (gameId: string) => {
+      const fresh = await io.loadGame(gameId);
+      return fresh && index >= 0 ? flightGame(fresh, index) : fresh;
+    },
+    saveMoney: (gameId: string, fields: Parameters<typeof saveBookingMoney>[1]) => saveBookingMoney(gameId, fields, index > 0 ? key : undefined),
+  };
+}
+
 /** This phone's questions to the club about games' bookings: one book of them for every screen. */
-export const moneyAsks = createMoneyAsks((game, isLatest) => refreshBookingMoney({ io, game, isLatest }));
+export const moneyAsks = createMoneyAsks((game, isLatest) => refreshBookingMoney({
+  io: typeof game.flightKey === 'string' ? flightIo(game.flightKey) : io,
+  game,
+  isLatest,
+}));
