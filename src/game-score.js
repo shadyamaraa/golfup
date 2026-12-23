@@ -1049,6 +1049,9 @@ export async function renderGameScorePage(gameId, groupIdx, ctx) {
   // make: as many as there are. Taking every shot off leaves the strokes as
   // entered by hand (the V2 app does the same).
   const writeShots = async (playerId, hole, shots) => {
+    // A tap still on its way goes first, or it could land on top of the shots'
+    // strokes. Not for long: with no connection it is queued, never answered.
+    for (let i = 0; saving && i < 20; i++) await new Promise(r => setTimeout(r, 50));
     const strokes = strokesOfShots(shots);
     const prev = data.scores?.[playerId]?.holes?.[hole] ?? null;
     const score = strokes !== null && strokes !== prev ? { strokes, prev, by: ctx.user?.id } : null;
