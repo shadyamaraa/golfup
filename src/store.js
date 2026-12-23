@@ -750,13 +750,21 @@ export async function saveGameScoreHole(gameId, playerId, hole, strokes, by) {
 
 // A player's shots on a hole, marked on the course map: each the spot it was
 // played from, [lon, lat], in order (packages/core game-shots.js). The V2 app
-// writes the same path. An empty list takes them off. The hole's strokes are
-// saved apart, with saveGameScoreHole.
-export async function saveGameShotsHole(gameId, playerId, hole, shots) {
+// writes the same path. An empty list takes them off. `score` — { strokes,
+// prev, by }, when the shots change the hole's strokes — goes in the same
+// write: with no connection both wait in the queue, never the shots alone.
+export async function saveGameShotsHole(gameId, playerId, hole, shots, score = null) {
   if (useFirebase && db) {
-    const r = ref(db, `games/${gameId}/shots/${playerId}/${hole}`);
-    if (shots.length) await set(r, shots);
-    else await remove(r);
+    const saved = update(ref(db, `games/${gameId}`), {
+      [`shots/${playerId}/${hole}`]: shots.length ? shots : null,
+      ...(score ? { [`scores/${playerId}/holes/${hole}`]: score.strokes } : {}),
+    });
+    if (score) {
+      push(ref(db, `games/${gameId}/scoreAudit`), {
+        at: Date.now(), by: score.by || null, playerId, hole, value: score.strokes, prev: score.prev ?? null
+      }).catch(console.warn);
+    }
+    await saved;
     return null;
   }
   const games = getLocalGames();
@@ -766,6 +774,31 @@ export async function saveGameShotsHole(gameId, playerId, hole, shots) {
   game.shots[playerId] = game.shots[playerId] || {};
   if (shots.length) game.shots[playerId][hole] = shots;
   else delete game.shots[playerId][hole];
+  if (score) {
+    game.scores = game.scores || {};
+    game.scores[playerId] = game.scores[playerId] || {};
+    game.scores[playerId].holes = { ...(game.scores[playerId].holes || {}), [hole]: score.strokes };
+  }
+  setLocalGames(games);
+  return game;
+}
+
+// A player entering their own score alone, or no longer: when they chose it.
+// Nobody else marks them while it is there (packages/core game-card.js
+// ownScoreOf). The V2 app writes the same path.
+export async function saveGameOwnScore(gameId, playerId, on) {
+  if (useFirebase && db) {
+    const r = ref(db, `games/${gameId}/ownScore/${playerId}`);
+    if (on) await set(r, Date.now());
+    else await remove(r);
+    return null;
+  }
+  const games = getLocalGames();
+  const game = games[gameId];
+  if (!game) return null;
+  game.ownScore = game.ownScore || {};
+  if (on) game.ownScore[playerId] = Date.now();
+  else delete game.ownScore[playerId];
   setLocalGames(games);
   return game;
 }

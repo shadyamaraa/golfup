@@ -124,6 +124,15 @@ marking of that player's shots on and off.
 - Shots are kept at `games/{id}/shots/{playerId}/{hole}`, as the V2 app
   keeps them (`packages/core/src/game-shots.js`), and make the hole's
   strokes: as many as there are. Taking them all off leaves the strokes.
+  The two go in one write (`saveGameShotsHole`), so a round with no
+  connection never keeps one without the other.
+- **«Зөвхөн өөрийн оноо»** (the owner's word of 2026-12-23): whoever enters
+  their own score alone marks no one else's shots, so the map shows no other
+  player's name. It is the V2 app's choice, on the game
+  (`games/{id}/ownScore/{playerId}`, `ownScoreOf`), and V1's scorer offers it
+  under the map buttons (`ownScoreHTML`): nobody else changes that player's
+  score while it is on. The others' totals are still entered on the rows
+  below the map button.
 - The map is opened with `host=1` and the two pages talk in messages
   (JSON text), so a change of hole does not load the map again:
 

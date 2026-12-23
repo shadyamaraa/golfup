@@ -146,8 +146,8 @@ export function hostedMapUrl(url) {
 /**
  * The row over the map where the hole's strokes are entered: who (a chip for
  * each the viewer may mark), the stepper for the one picked, and the switch
- * for marking that player's shots on the map. '' when the viewer may mark
- * no one. `entries`: [{ key, name, strokes, atMost, shots }] — `shots` is how
+ * for marking that player's shots on the map. One entry alone is a name with
+ * nothing to pick; '' when the viewer may mark no one. `entries`: [{ key, name, strokes, atMost, shots }] — `shots` is how
  * many are kept, null for a team's one ball, which has no shots of its own.
  */
 export function mapScoreHTML(entries, picked, { marking = false, canMark = false } = {}) {
@@ -155,7 +155,7 @@ export function mapScoreHTML(entries, picked, { marking = false, canMark = false
   if (!one) return '';
   return `
     <div class="cm-who" role="group" aria-label="${t('cmWho')}">
-      ${entries.map(e => `<button type="button" class="cm-chip" data-cm="who" data-key="${attr(e.key)}" aria-pressed="${e === one}"><span>${attr(e.name)}</span><b>${e.strokes ?? '·'}</b></button>`).join('')}
+      ${entries.length === 1 ? `<span class="cm-one">${attr(one.name)}</span>` : entries.map(e => `<button type="button" class="cm-chip" data-cm="who" data-key="${attr(e.key)}" aria-pressed="${e === one}"><span>${attr(e.name)}</span><b>${e.strokes ?? '·'}</b></button>`).join('')}
     </div>
     <div class="cm-step" role="group" aria-label="${attr(one.name)}">
       <button type="button" data-cm="minus" aria-label="−1" ${one.strokes === null ? 'disabled' : ''}>−</button>

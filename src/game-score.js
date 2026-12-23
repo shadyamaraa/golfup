@@ -22,7 +22,7 @@ import { readShotsMessage, shotsOf, shotsParam, strokesOfShots } from '../packag
 import { gridHTML, patchGrid, wirePager, pageOfHole } from './flight-grid.js';
 import { holeTimeline, HALVED } from './matchplay.js';
 import {
-  groupsOf, canScoreGamePlayer, canFinishGame, fmtToPar, isCompMode, splitHcp, gameScoreLine,
+  groupsOf, canScoreGamePlayer, ownScoreOf, canFinishGame, fmtToPar, isCompMode, splitHcp, gameScoreLine,
   MAX_STROKES, stepStrokes, firstOpenHole, runningFigure, GAME_HCP_MAX,
 } from '../packages/core/src/game-card.js';
 import {
@@ -774,7 +774,7 @@ function screenHTML(game, groupIdx, user, fade, usersById) {
         </div>
         <button data-gs="next" ${hole >= holeCount ? 'disabled' : ''} class="btn btn-outline btn-sm" style="min-width:52px;">${t('scNext')} ›</button>
       </div>
-${courseMapButtonsHTML(game, user)}
+${courseMapButtonsHTML(game, user)}${ownScoreHTML(game, players, user)}
       <div style="background:var(--bg-card-hover);border:1px solid var(--border-color);border-radius:12px;padding:4px 14px;margin-top:10px;">
         ${scoreRowsHTML(game, groupIdx, players, hole, user, usersById)
           || `<div style="padding:14px 0;color:var(--text-secondary);">${t('emptySlot')}</div>`}
@@ -790,6 +790,23 @@ ${courseMapButtonsHTML(game, user)}
           style="width:100%;margin-top:14px;gap:6px;">🏁 ${game.finishedAt ? t('gsResume') : t('gsFinish')}</button>` : ''}
       <div id="gs-note" style="font-size:0.75rem;color:var(--text-secondary);margin-top:10px;text-align:center;min-height:1.2em;"></div>
     </div>`;
+}
+
+/**
+ * Whose score the member enters: their own alone, or every player's — the
+ * V2 app's choice, kept on the game. Offered where the course has a map (the
+ * shots are marked on it), and wherever it is on already, to take it off.
+ * '' for a viewer outside the flight, alone in it, or in a one-ball format.
+ */
+export function ownScoreHTML(game, players, user) {
+  const me = user?.id;
+  if (!me || players.length < 2 || !players.some(p => p.id === me) || isOneBallFormat(game)) return '';
+  const on = ownScoreOf(game, me);
+  if (!on && !courseMapButtonsHTML(game, user)) return '';
+  const choice = (own, label) => `<button type="button" data-gs="own" data-own="${own ? 1 : 0}" aria-pressed="${on === own}" class="btn btn-outline btn-sm">${label}</button>`;
+  return `
+      <div class="gs-own" role="group" aria-label="${t('smAsk')}">${choice(true, t('smOwn'))}${choice(false, t('smAll'))}</div>
+      ${on ? `<div class="gs-own-note">${t('smOwnNote')}</div>` : ''}`;
 }
 
 // ---- Round completion → handicap ----
@@ -858,7 +875,8 @@ export async function renderGameScorePage(gameId, groupIdx, ctx) {
   const structureKey = (players) =>
     groupIdx + '|' + (data.finishedAt ? 'fin' : 'live') + '|' + gameFormat(data) + '|'
     + groupOrder(data, groupIdx, players).join('>') + '|'
-    + players.map(p => p.id + (canScoreGamePlayer(ctx.user, data, p.id) ? '+' : '-')).join(',');
+    + players.map(p => p.id + (canScoreGamePlayer(ctx.user, data, p.id) ? '+' : '-')).join(',')
+    + (ownScoreOf(data, ctx.user?.id) ? '|own' : '');
 
   const notFound = (msg, back) => {
     paintedKey = null;
@@ -1031,18 +1049,45 @@ export async function renderGameScorePage(gameId, groupIdx, ctx) {
   // make: as many as there are. Taking every shot off leaves the strokes as
   // entered by hand (the V2 app does the same).
   const writeShots = async (playerId, hole, shots) => {
+    const strokes = strokesOfShots(shots);
+    const prev = data.scores?.[playerId]?.holes?.[hole] ?? null;
+    const score = strokes !== null && strokes !== prev ? { strokes, prev, by: ctx.user?.id } : null;
     try {
-      const local = await store.saveGameShotsHole(gameId, playerId, hole, shots);
-      if (local) data = local;
-      else {
+      const saved = store.saveGameShotsHole(gameId, playerId, hole, shots, score);
+      if (store.isUsingFirebase()) {
+        // Shown at once: with no connection the write waits, and so would this.
         data.shots = data.shots || {};
         data.shots[playerId] = { ...(data.shots[playerId] || {}) };
         if (shots.length) data.shots[playerId][hole] = shots; else delete data.shots[playerId][hole];
+        if (score) {
+          data.scores = data.scores || {};
+          data.scores[playerId] = data.scores[playerId] || {};
+          data.scores[playerId].holes = { ...(data.scores[playerId].holes || {}), [hole]: strokes };
+        }
+        paint();
+      }
+      const local = await saved;
+      if (local) { data = local; paint(); }
+      if (score) finalizeRoundIfComplete(data, playerId);
+    } catch (err) {
+      console.error('[gscore]', err);
+      ctx.showToast?.('⚠️ ' + t('mpSaveFailed'), 'error');
+    }
+  };
+
+  // «Зөвхөн өөрийн оноо»: the member's row is theirs alone to mark, and the
+  // map shows no other player. «Бүх тоглогчийн оноо» takes it off again.
+  const writeOwn = async (on) => {
+    const me = ctx.user?.id;
+    if (!me || ownScoreOf(data, me) === on) return;
+    try {
+      const local = await store.saveGameOwnScore(gameId, me, on);
+      if (local) data = local;
+      else {
+        data.ownScore = { ...(data.ownScore || {}) };
+        if (on) data.ownScore[me] = Date.now(); else delete data.ownScore[me];
       }
       paint();
-      const strokes = strokesOfShots(shots);
-      while (saving) await new Promise(r => setTimeout(r, 60));   // a tap still being written is not lost, nor is this
-      if (strokes !== null && strokes !== (data.scores?.[playerId]?.holes?.[hole] ?? null)) await write(playerId, hole, strokes);
     } catch (err) {
       console.error('[gscore]', err);
       ctx.showToast?.('⚠️ ' + t('mpSaveFailed'), 'error');
@@ -1130,6 +1175,9 @@ export async function renderGameScorePage(gameId, groupIdx, ctx) {
     const hole = onScreen();
     const entry = (key, name, strokes, shots) => ({ key, name, strokes, atMost: strokes !== null && strokes >= MAX_STROKES, shots });
     const ofPlayer = (p) => entry(p.id, shortName(p, usersById[p.id]), data.scores?.[p.id]?.holes?.[hole] ?? null, shotsOf(data, p.id, hole).length);
+    // Who enters their own score alone marks no one else's shots: no other name on the map.
+    const own = players.find(p => p.id === ctx.user?.id && ownScoreOf(data, p.id));
+    if (own) return [ofPlayer(own)];
     const mine = (list) => list.filter(p => canScoreGamePlayer(ctx.user, data, p.id)).map(ofPlayer);
     if (!isOneBallFormat(data)) return mine(players);
     const { teams, unpaired } = groupTeams(data, groupIdx, players);
@@ -1261,6 +1309,8 @@ export async function renderGameScorePage(gameId, groupIdx, ctx) {
         // The hole on screen now, as the course numbers it (a back nine's
         // first hole is the 10th on the ground and on the map).
         openMap(b.dataset.view);
+      } else if (kind === 'own') {
+        writeOwn(b.dataset.own === '1');
       } else if (kind === 'ov-open') {
         const key = b.dataset.key;
         const h = Number(b.dataset.hole);

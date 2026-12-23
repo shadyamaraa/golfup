@@ -1,5 +1,17 @@
 # CHANGELOG_AI.md
 
+## 2026-12-23 (V1: «Зөвхөн өөрийн оноо», and no other names on the map)
+
+- The owner's word of 2026-12-23: with their own score alone chosen, a member
+  need not record the others' shots, so the others' names go from the map.
+- V1's casual scorer has the V2 app's choice under the map buttons, on a
+  course with a map: «Зөвхөн өөрийн оноо» / «Бүх тоглогчийн оноо»
+  (games/{id}/ownScore, `store.saveGameOwnScore`, `ownScoreHTML`). On the
+  map only the member is left; the others' totals are still entered below.
+- A hole's shots and the strokes they make are saved in one write (Codex's
+  finding on #226): offline, neither waits for the other.
+- i18n: smAsk, smOwn, smAll, smOwnNote. Tests: scripts/test-course-map.mjs.
+
 ## 2026-12-23 (V1: strokes and shots entered on the hole's map)
 
 - The owner's word of 2026-12-23: on the map, pick the hole and the player,
