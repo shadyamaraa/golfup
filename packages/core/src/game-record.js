@@ -24,6 +24,7 @@
 
 import { soundCopy } from './sound-copy.js';
 import { FLIGHT_COUNT_MAX } from './game-roster.js';
+import { soundShotsRecord } from './game-shots.js';
 import { SP_HOLES } from './strokeplay.js';
 import { MOST_STROKES, MOST_RATING, LAST_MOMENT, MOST_KEY_LETTERS } from './tournament-record.js';
 import { MOST_HCP, isMap, isWord, isShort, isCount, isUpTo, numberOf, keep } from './record-kinds.js';
@@ -181,6 +182,22 @@ function logLine(line) {
   return true;
 }
 
+/**
+ * A flight's own booking, past the first (flight-booking.js): what the club
+ * knows it by, when it tees off, and its money as the game's own is kept.
+ */
+function flightBooking(rec) {
+  if (!isMap(rec)) return false;
+  BOOKING_IDS.forEach(key => keep(rec, key, orNone(isBookingId)));
+  if (rec.bookingId == null && rec.bookingCode == null) return false;
+  keep(rec, 'time', isShort);
+  keep(rec, 'teeLabel', isShort);
+  keep(rec, 'paidAt', orNone(isShort));
+  keep(rec, 'paidAmount', orNone(isMoney));
+  part(rec, 'bookingQuote', quote);
+  return true;
+}
+
 /** Free words: what the organiser wrote, and names. */
 const WORDS = ['location', 'description', 'creatorName', 'targetCommunity'];
 /** Words that are one of a few, or a day or a time: short. */
@@ -230,5 +247,23 @@ export function soundGame(game) {
   part(out, 'bookingQuote', quote);
   part(out, 'booking', booking);
   part(out, 'bookingLog', (log) => keyed(log, logLine));
+  part(out, 'flightBookings', (all) => keyed(all, (rec, key) => /^f[2-9]$/.test(key) && flightBooking(rec)));
+  part(out, 'releasedBookings', (all) => keyed(all, (rec, key) => /^r[\w-]{1,40}$/.test(key) && flightBooking(rec)));
+  // Each player's shots marked on the map (game-shots.js): the spots alone, in order.
+  if (out.shots !== undefined) {
+    const shots = soundShotsRecord(out.shots);
+    if (shots) out.shots = shots; else delete out.shots;
+  }
+  // Who enters their own score alone (game-card.js ownScoreOf): a player's key, with when they chose it.
+  if (out.ownScore !== undefined) {
+    const raw = out.ownScore;
+    const locks = {};
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      for (const [pid, at] of Object.entries(raw)) {
+        if (pid && (at === true || (typeof at === 'number' && Number.isFinite(at) && at > 0))) locks[pid] = at;
+      }
+    }
+    if (Object.keys(locks).length) out.ownScore = locks; else delete out.ownScore;
+  }
   return out;
 }

@@ -7,6 +7,7 @@
 // of the browser's own error page as well — and no link is seen or held
 // back: the browser keeps the frame to its own rules, and gives the map the
 // position only where the member allows the site.
+import { useEffect, useRef } from 'react';
 import { t } from '../i18n';
 import type { HoleMapPageProps } from './hole-map-model';
 
@@ -17,8 +18,20 @@ export function askPosition(): Promise<void> {
   return Promise.resolve();
 }
 
-export function HoleMapPage({ url, onSays }: HoleMapPageProps) {
-  return <iframe src={url} title={t('cmTitle')} allow="geolocation" onLoad={() => onSays('loaded')} style={FILL} />;
+export function HoleMapPage({ url, onSays, onMessage }: HoleMapPageProps) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  // What the map's page sends the app (step 92): only from this frame, and from the map's own site.
+  useEffect(() => {
+    if (!onMessage) return;
+    let site = '';
+    try { site = new URL(url).origin; } catch { return; }
+    const hear = (event: MessageEvent) => {
+      if (event.source === frame.current?.contentWindow && event.origin === site) onMessage(event.data);
+    };
+    window.addEventListener('message', hear);
+    return () => window.removeEventListener('message', hear);
+  }, [url, onMessage]);
+  return <iframe ref={frame} src={url} title={t('cmTitle')} allow="geolocation" onLoad={() => onSays('loaded')} style={FILL} />;
 }
 
 const FILL = { flex: 1, width: '100%', height: '100%', border: 0 } as const;

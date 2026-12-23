@@ -15,6 +15,8 @@
 //   distances from the phone's position. An iPhone asks the member by
 //   itself, when the page first wants the position; on Android the app asks,
 //   before the page is there (`askPosition`, below).
+// - `onMessage`: the map's page has window.ReactNativeWebView.postMessage,
+//   to send the shots marked on it; heard where the frame listens.
 // - `onError` stops the web view's own notice, which is in English: the
 //   frame says it in the member's language.
 // - `dataDetectorTypes`: a figure on the map is a distance, never a number to
@@ -22,7 +24,7 @@
 //   panel, as it did not in the browser. `bounces`, `overScrollMode`: the
 //   page does not scroll, so it does not pull away from the edges either.
 import { PermissionsAndroid, Platform, StyleSheet } from 'react-native';
-import { WebView } from 'react-native-webview';
+import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { stillMap, whereTo, windowTo, type HoleMapPageProps } from './hole-map-model';
 
 /** Whether the phone is to be asked about its position before the page is started (hole-map-model: frameStart). */
@@ -53,7 +55,7 @@ export function askPosition(): Promise<void> {
 
 const EVERY_ADDRESS = ['*'];
 
-export function HoleMapPage({ url, onSays, onOutside }: HoleMapPageProps) {
+export function HoleMapPage({ url, onSays, onOutside, onMessage }: HoleMapPageProps) {
   return (
     <WebView
       source={{ uri: url }}
@@ -72,6 +74,8 @@ export function HoleMapPage({ url, onSays, onOutside }: HoleMapPageProps) {
       onHttpError={() => onSays('failed')}
       onContentProcessDidTerminate={() => onSays('gone')}
       onRenderProcessGone={() => onSays('gone')}
+      // Only a page of the map's own site is heard: one it was sent on to is not.
+      onMessage={(event: WebViewMessageEvent): void => { if (onMessage && stillMap(url, event.nativeEvent.url)) onMessage(event.nativeEvent.data); }}
       geolocationEnabled
       dataDetectorTypes="none"
       textZoom={100}

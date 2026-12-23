@@ -242,3 +242,18 @@ test('one who stopped listening is told nothing more', async () => {
   await turn();
   assert.deepEqual(heard, ['asking']);
 });
+
+test('a flight\'s own booking is asked about apart from the game\'s, under its moneyKey', async () => {
+  const c = club();
+  const asks = createMoneyAsks(c.ask, () => START);
+  asks.look(game(), me);
+  asks.look(game({ moneyKey: 'g1:f2', bookingId: 77 }), me);
+  assert.equal(c.questions.length, 2, 'two bookings, two questions');
+  assert.equal(asks.read('g1'), 'asking');
+  assert.equal(asks.read('g1:f2'), 'asking');
+  c.questions[1].answer('asked');
+  await turn();
+  assert.equal(asks.read('g1:f2'), null);
+  assert.equal(asks.readAt('g1:f2'), START);
+  assert.equal(asks.read('g1'), 'asking');
+});

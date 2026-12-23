@@ -9,7 +9,7 @@
 
 import { gameHoleCount } from './strokes.js';
 import { holePar } from './courses.js';
-import { gameFormat } from './game-formats.js';
+import { gameFormat, isOneBallFormat } from './game-formats.js';
 
 // ---- Group helpers (same array/object tolerance as game-time's ensureGroups) ----
 
@@ -22,11 +22,39 @@ export function groupsOf(game) {
 
 // ---- Access ----
 
+// A player who chose to enter their own score alone (the owner's word of
+// 2026-12-22) holds games/{id}/ownScore/{playerId} — when they chose it, in
+// ms. Nobody else marks them then: not their group, nor the game's creator,
+// nor an official, who may only take the lock off (canReleaseOwnScore), so
+// the round can still be finished for a player whose phone died. Not in a
+// format of one ball a team: a team's ball is one score, marked by either.
+export function ownScoreOf(game, playerId) {
+  if (!game || !playerId || isOneBallFormat(game)) return false;
+  const lock = game.ownScore;
+  return !!(lock && typeof lock === 'object' && !Array.isArray(lock) && lock[playerId]);
+}
+
+// Who may take a player's lock off: the player themselves, the game's
+// creator, and the officials.
+export function canReleaseOwnScore(user, game, playerId) {
+  if (!user || !game || !playerId) return false;
+  return user.id === playerId || game.createdBy === user.id || user.role === 'admin' || user.role === 'marshal';
+}
+
+// Whether a player's row is the member's to open on score entry: to mark, or
+// — a locked row of a player whose phone died — to unlock. A flight whose
+// every player locked their score is still reached by its organiser.
+export function canOpenScoreRow(user, game, playerId) {
+  return canScoreGamePlayer(user, game, playerId) || (ownScoreOf(game, playerId) && canReleaseOwnScore(user, game, playerId));
+}
+
 // Admin and marshal edit anything; the game's creator their game; and group
 // members mark each other — a player's own group is their scoring area, which
-// is how paper scorecards work too.
+// is how paper scorecards work too. A player entering their own score alone
+// is marked by themselves only (ownScoreOf).
 export function canScoreGamePlayer(user, game, playerId) {
   if (!user || !game || !playerId) return false;
+  if (ownScoreOf(game, playerId)) return user.id === playerId;
   if (user.role === 'admin' || user.role === 'marshal') return true;
   if (game.createdBy === user.id) return true;
   if (user.id === playerId) return true;

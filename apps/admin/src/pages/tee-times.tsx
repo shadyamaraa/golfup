@@ -1,6 +1,7 @@
-// «Цаг захиалга» (#/tee-times, an admin's): a course's games of one day, and
-// a tee time made for a member from here (src/model/tee-times.ts). At the
-// club's own course the club's free tee times are listed too; «Захиалах» on
+// «Цаг захиалга» (#/tee-times, an admin's): the games of one day at every
+// course, or at the one it is narrowed to, and a tee time made for a member
+// from here (src/model/tee-times.ts): its course is chosen in the form. The
+// club's own free tee times are listed too; «Захиалах» on
 // one, or «+ Цаг захиалах», opens the form on the right: find the member,
 // choose the time, the round and the flight. The game is the member's own,
 // booked at the club in their name. «Харах» on a game shows it in the panel
@@ -22,14 +23,15 @@ import {
   COURSES, NOTE_MAX, addDays, clearSlot, courseOf, formOf, freeSlots, gameAt, holesOffered, isDay, newTeeDraft, pickCourse, pickDate,
   pickHoles, pickSize, pickSlot, pickTime, setNoBooking, sheetHoles, sizesOffered, slotLine, slotNow, slotParts, teeChoices, teeDay,
   teeProblems, todayUB, weekday,
-  type Holes, type TeeDraft, type TeeProblem, type TeeRow, type TeeSlot,
+  type Holes, type TeeDraft, type TeeProblem, type TeeRow, type TeeSlot, EVERY_MINUTE,
 } from '../model/tee-times';
 import { SLOW_MS } from '../ui/write';
 import { weekdayKey } from './caddie-common';
 import { BOOKING_TONE, BOOKING_WORD, GamePanel, HOLES_WORD, dayWord } from './tee-game';
-import { CREATE_HOURS, CREATE_MINUTES, noSlotsWhy } from '@ubgolf/core/game-create';
+import { CREATE_HOURS, noSlotsWhy } from '@ubgolf/core/game-create';
 
-const KEPT = 'ubgolf.console.teeCourse';
+/** The club's own course: the one whose tee sheet the page reads, and the one a form opens on. */
+const CLUB = COURSES.find(x => x.bookable) ?? COURSES[0];
 const PROBLEM: Record<Exclude<TeeProblem, 'conflict'>, Key> = {
   member: 'ttErrMember', held: 'ttErrHeld', course: 'ttErrCourse', date: 'ttErrDate', needSlot: 'ttErrNeedSlot',
   time: 'ttErrTime', past: 'ttErrPast', size: 'ttErrSize', note: 'ttErrNote',
@@ -43,14 +45,6 @@ function refused(e: unknown): boolean {
 }
 /** The page's word for a failed read or write: the rules' refusal is told apart. */
 const failWord = (e: unknown) => (refused(e) ? t('ttNoRules') : t('saveFailed'));
-
-function useCourse(): [string, (c: string) => void] {
-  const [chosen, setChosen] = useState(() => {
-    try { return localStorage.getItem(KEPT) ?? ''; } catch { return ''; }
-  });
-  const course = courseOf(chosen)?.key ?? COURSES[0].key;
-  return [course, (c: string) => { setChosen(c); try { localStorage.setItem(KEPT, c); } catch { /* not kept */ } }];
-}
 
 type Sheet = { of: string; times: TeeSlot[] | null; failed: boolean };
 
@@ -82,7 +76,8 @@ type Told = { error: boolean; text: string };
 type Opening = { slot: TeeSlot | null; holes: 18 | 9; n: number };
 
 export function TeeTimesPage({ member }: { member: Member }) {
-  const [course, setCourse] = useCourse();
+  // The course the day is narrowed to; null: every course. Not kept: the page always opens on them all.
+  const [course, setCourse] = useState<string | null>(null);
   const today = todayUB();
   const [day, setDay] = useState(today);
   const [games, setGames] = useState<unknown>(undefined);
@@ -112,9 +107,11 @@ export function TeeTimesPage({ member }: { member: Member }) {
     setOpening(o => o ?? { slot: null, holes: 18, n: 1 });
   }, [tee.unsaved]);
 
-  const c = courseOf(course) ?? COURSES[0];
+  const only = course === null ? null : courseOf(course);
+  // The course the form opens on, and whose tee sheet is shown.
+  const c = only ?? CLUB;
   const admin = useMemo(() => ({ id: member.id, role: member.role }), [member.id, member.role]);
-  const board = useMemo(() => (games !== undefined ? teeDay({ games, course: c.key, day, admin }) : null), [games, c.key, day, admin]);
+  const board = useMemo(() => (games !== undefined ? teeDay({ games, course: only?.key ?? null, day, admin }) : null), [games, only, day, admin]);
   const ahead = day >= today;
   const sheet = useSheet(c.bookable && ahead ? day : null, holes, again);
   const slots = sheet?.times ? freeSlots(sheet.times) : null;
@@ -180,13 +177,15 @@ export function TeeTimesPage({ member }: { member: Member }) {
           <span className="spacer" />
           <label className="inline">
             <span>{t('ttCourse')}</span>
-            <select value={c.key} onChange={e => setCourse(e.target.value)}>
+            <select value={only?.key ?? ''} onChange={e => setCourse(e.target.value || null)}>
+              <option value="">{t('ttAllCourses')}</option>
               {COURSES.map(x => <option key={x.key} value={x.key}>{x.name}</option>)}
             </select>
           </label>
           <button type="button" onClick={() => open(null)} disabled={!board || !members || making}>{t('ttAdd')}</button>
         </div>
         <p className="muted">{t('ttLead')}</p>
+        <div className="daybar">
         <div className="days" role="group" aria-label={t('ttDay')}>
           {days.map(d => (
             <button key={d} type="button" aria-pressed={d === day} onClick={() => setDay(d)}>
@@ -199,21 +198,24 @@ export function TeeTimesPage({ member }: { member: Member }) {
           <span>{t('ttOtherDay')}</span>
           <input type="date" value={day} onChange={e => { if (isDay(e.target.value)) setDay(e.target.value); }} />
         </label>
+        </div>
         {failed ? <p className="error" role="alert">{failed}</p> : null}
         {told ? <p className={told.error ? 'error' : 'done'} role={told.error ? 'alert' : 'status'}>{told.text}</p> : null}
         {tee.flying > 0 && !opening ? <p className="muted" role="status">{t('ttStillMaking')}</p> : null}
         {!board ? (failed ? null : <p className="muted">{t('loading')}</p>) : (
-          <>
+          <div className="wide-cols lead">
             <section className="card">
               <div className="head">
                 <h2>{dayWord(day)}</h2>
                 <span className="count">{t('ttPlayersN', { n: board.players })}</span>
               </div>
-              {board.rows.length === 0 ? <p className="muted pad">{t('ttNone')}</p> : (
+              {board.rows.length === 0 ? <p className="muted pad">{t(only ? 'ttNone' : 'ttNoneAll')}</p> : (
                 <div className="scroll">
                   <table className="tee">
                     <thead><tr>
-                      <th scope="col">{t('colTime')}</th><th scope="col">{t('colOrganiser')}</th><th scope="col">{t('ttHoles')}</th>
+                      <th scope="col">{t('colTime')}</th><th scope="col">{t('colOrganiser')}</th>
+                      {only ? null : <th scope="col">{t('ttCourse')}</th>}
+                      <th scope="col">{t('ttHoles')}</th>
                       {c.bookable ? <th scope="col">{t('ttColBooking')}</th> : null}
                       <th scope="col"><span className="sr">{t('ttCancel')}</span></th>
                     </tr></thead>
@@ -229,11 +231,12 @@ export function TeeTimesPage({ member }: { member: Member }) {
                               </span>
                             </span>
                           </td>
+                          {only ? null : <td className="course">{r.course}</td>}
                           <td className="num">{HOLES_WORD[r.holes] ? t(HOLES_WORD[r.holes]) : r.holes || '—'}</td>
                           {c.bookable ? (
                             <td className="num">
                               {r.code ? <><span className="code">{r.code}</span>{' '}</> : null}
-                              {BOOKING_WORD[r.booking] ? <span className={`badge ${BOOKING_TONE[r.booking]}`}>{t(BOOKING_WORD[r.booking]!)}</span> : null}
+                              {r.bookable && BOOKING_WORD[r.booking] ? <span className={`badge ${BOOKING_TONE[r.booking]}`}>{t(BOOKING_WORD[r.booking]!)}</span> : null}
                             </td>
                           ) : null}
                           <td className="act">
@@ -267,7 +270,8 @@ export function TeeTimesPage({ member }: { member: Member }) {
               ) : null}
             </section>
             {board.left.length ? (
-              <section className="card">
+              // Its rows end in the buttons that retry a cancel: it keeps the page's whole width, so that they are in sight.
+              <section className="card full">
                 <div className="head"><h2>{t('ttLeft')}</h2><span className="count">{board.left.length}</span></div>
                 <p className="muted pad">{t('ttLeftLead')}</p>
                 <div className="scroll">
@@ -277,6 +281,7 @@ export function TeeTimesPage({ member }: { member: Member }) {
                         <tr key={r.id} className={viewing === r.id ? 'gone on' : 'gone'}>
                           <td className="time">{r.time || '—'}</td>
                           <td className="strong">{r.organiser}</td>
+                          {only ? null : <td className="course">{r.course}</td>}
                           <td className="num">{r.code ? <span className="code">{r.code}</span> : null}</td>
                           <td className="act">
                             <span className="ask">
@@ -298,7 +303,7 @@ export function TeeTimesPage({ member }: { member: Member }) {
             {c.bookable && ahead ? (
               <section className="card">
                 <div className="head">
-                  <h2>{t('ttSheet')}</h2>
+                  <h2>{only ? t('ttSheet') : `${t('ttSheet')} · ${c.name}`}</h2>
                   {slots ? <span className="count">{slots.length}</span> : null}
                   <span className="spacer" />
                   <div className="pills" role="group" aria-label={t('ttHoles')}>
@@ -333,7 +338,7 @@ export function TeeTimesPage({ member }: { member: Member }) {
                   )}
               </section>
             ) : null}
-          </>
+          </div>
         )}
       </div>
       {opening && board && members ? (
@@ -529,15 +534,15 @@ function TeePanel({ course, day, opening, members, games, adminId, onClose, onDo
           {!c.bookable || draft.noBooking ? (
             <div className="row">
               <label className="narrow">{t('ttHour')}
-                <select value={hour} onChange={e => edit(pickTime(draft, `${e.target.value}:${CREATE_MINUTES.includes(minute) ? minute : '00'}`))}>
+                <select value={hour} onChange={e => edit(pickTime(draft, `${e.target.value}:${EVERY_MINUTE.includes(minute) ? minute : '00'}`))}>
                   {!CREATE_HOURS.includes(hour) ? <option value={hour}>{hour}</option> : null}
                   {CREATE_HOURS.map(h => <option key={h} value={h}>{h}</option>)}
                 </select>
               </label>
               <label className="narrow">{t('ttMinute')}
                 <select value={minute} onChange={e => edit(pickTime(draft, `${CREATE_HOURS.includes(hour) ? hour : '08'}:${e.target.value}`))}>
-                  {!CREATE_MINUTES.includes(minute) ? <option value={minute}>{minute}</option> : null}
-                  {CREATE_MINUTES.map(m => <option key={m} value={m}>{m}</option>)}
+                  {!EVERY_MINUTE.includes(minute) ? <option value={minute}>{minute}</option> : null}
+                  {EVERY_MINUTE.map(m => <option key={m} value={m}>{m}</option>)}
                 </select>
               </label>
             </div>

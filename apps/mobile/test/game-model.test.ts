@@ -552,3 +552,42 @@ test('sharing a game: what, where, when, and V1\'s own invitation link', () => {
     'Гольф тоглолт\nhttps://ubgolf.club/#/join/g1',
   );
 });
+
+// ---- Sky Resort: flights on tee times of their own (the owner's word of 2026-12-22) ----
+
+test('flights on tee times of their own: each flight its time, to the organiser its code and money', () => {
+  setLang('mn');
+  const split = game({
+    bookingId: 1, bookingCode: 'C1', flightCount: 2,
+    bookingQuote: { amount: 360000, unit: 180000, seats: 2, due: { org: 180000, a: 180000 }, paidSeats: 0, at: 1 },
+    flightBookings: { f2: { bookingId: 2, bookingCode: 'C2', time: '09:40', bookingQuote: { amount: 180000, unit: 180000, seats: 1, due: { me: 180000 }, paid: { me: true }, paidSeats: 1, at: 1 } } },
+  });
+  const org = page(split, { viewer: { id: 'org' } });
+  const byN = Object.fromEntries(org.flights.map(f => [f.n, f]));
+  assert.equal(byN[1].tee?.time, '09:20');
+  assert.equal(byN[1].tee?.code, 'C1');
+  assert.equal(byN[1].tee?.money?.total, 360000);
+  assert.equal(byN[2].tee?.time, '09:40');
+  assert.equal(byN[2].tee?.code, 'C2');
+  assert.equal(byN[2].tee?.money?.total, 180000);
+  // A player sees the times, not the codes; their seat is on their own flight's booking.
+  const mine = page(split);
+  assert.equal(mine.flights[0].n, 2);
+  assert.equal(mine.flights[0].tee?.time, '09:40');
+  assert.equal(mine.flights[0].tee?.code, null);
+  assert.deepEqual(mine.mySeat, { amount: 180000, paid: true });
+  assert.deepEqual(page(split, { viewer: { id: 'a' } }).mySeat, { amount: 180000, paid: false });
+  // One tee time for the whole game: no tee line.
+  assert.equal(page(game({ bookingId: 1 })).flights[0].tee, null);
+});
+
+test('«+ Флайт нэмэх» on a booked tee time: the organiser, with somebody waiting', () => {
+  const full = game({
+    bookingId: 1, groups: [[P('org'), P('a'), P('b'), P('c')]], waitingList: [P('w1'), P('w2')],
+  });
+  assert.equal(page(full, { viewer: { id: 'org' } }).bookFlight, true);
+  assert.equal(page(full).bookFlight, false, 'not the organiser');
+  assert.equal(page({ ...full, waitingList: [] }, { viewer: { id: 'org' } }).bookFlight, false, 'nobody waiting');
+  assert.equal(page({ ...full, bookingId: undefined }, { viewer: { id: 'org' } }).bookFlight, false, 'no tee time booked');
+  assert.equal(page({ ...full, location: 'Elsewhere' }, { viewer: { id: 'org' } }).bookFlight, false, 'not the club\'s course');
+});

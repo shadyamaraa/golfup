@@ -23,9 +23,11 @@ import {
   typedPrice,
   type Dish, type DishDraft, type DishError, type DishForm, type Table, type TableError,
 } from '../model/food-menu';
+import { found } from '../model/list';
 import { MOST_ADDRESS, ifSeen, withItem } from '../model/news';
 import { shown } from '../model/schedule';
 import { clockUB } from '../model/stats';
+import { Dialog } from '../ui/dialog';
 import { SETTLE_MS, SLOW_MS, Thumb, held, keyboardAt, useFocusOn, useSettled } from '../ui/write';
 
 /** The two places as the database had them, and when. */
@@ -157,6 +159,9 @@ export function FoodMenuPage() {
   const menu = read ? menuOf(read.menu) : null;
   const tables = read ? tablesOf(read.tables) : null;
   const rows = menu ? menu.groups.flatMap(g => g.dishes) : [];
+  // What is typed to find a dish: the categories with the dishes it is found in, in the menu's own order.
+  const [query, setQuery] = useState('');
+  const groups = menu ? menu.groups.map(g => ({ ...g, dishes: g.dishes.filter(d => found(query, d.name, d.nameEn, g.category)) })).filter(g => g.dishes.length > 0) : [];
   const one = editing?.key != null ? rows.find(d => d.key === editing.key) ?? null : null;
   // The form that is open: a new dish's, or that of a dish the list still has.
   const form = editing && read && !failed && (editing.key === null || one) ? editing : null;
@@ -211,13 +216,17 @@ export function FoodMenuPage() {
               {rows.some(d => !d.whole) ? <p className="quiet">{t('foodNotWhole')}</p> : null}
               {rows.some(d => !d.keyed) ? <p className="quiet">{t('cannotEdit')}</p> : null}
               {rows.length === 0 ? <p className="muted pad">{t('foodEmpty')}</p> : (
+                <>
+                <div className="filters">
+                  <input type="search" aria-label={t('findInList')} placeholder={t('findInList')} value={query} onChange={e => setQuery(e.target.value)} maxLength={80} />
+                </div>
                 <div className="scroll sized">
                   <table className="dishes">
                     <thead><tr>
                       <th scope="col"><span className="sr">{t('colPicture')}</span></th><th scope="col">{t('fName')}</th>
                       <th scope="col" className="r">{t('colPrice')}</th><th scope="col"><span className="sr">{t('edit')}</span></th>
                     </tr></thead>
-                    {menu.groups.map(g => (
+                    {groups.map(g => (
                       <tbody key={g.category}>
                         <tr className="band"><th colSpan={4} scope="rowgroup">{shown(g.category, MOST_NAME)}<span className="count">{g.total}</span></th></tr>
                         {g.dishes.map((d) => {
@@ -260,17 +269,21 @@ export function FoodMenuPage() {
                       </tbody>
                     ))}
                   </table>
+                  {groups.length === 0 ? <p className="muted pad">{t('nothingFound')}</p> : null}
                 </div>
+                </>
               )}
             </section>
           </>
         )}
       </div>
       {form && menu ? (
-        <DishPanel
-          key={form.key ?? ''} dish={one} categories={categoriesNamed(menu)} locked={locked} saving={saving} slow={slow} failed={inForm}
-          onClose={close} onSave={saveDish}
-        />
+        <Dialog label={one ? t('foodEditTitle') : t('foodAddTitle')} onClose={saving ? null : close}>
+          <DishPanel
+            key={form.key ?? ''} dish={one} categories={categoriesNamed(menu)} locked={locked} saving={saving} slow={slow} failed={inForm}
+            onClose={close} onSave={saveDish}
+          />
+        </Dialog>
       ) : null}
     </div>
   );

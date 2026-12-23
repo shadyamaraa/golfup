@@ -41,6 +41,10 @@ export type Game = {
   holeOverrides?: Record<string, Record<string, string>>;
   // Scramble and foursome: a team's one ball, under the team's key (its two players' ids, sorted, joined by «+»).
   teamScores?: Record<string, { holes?: Record<string, number> }>;
+  // A player's shots on a hole, marked on the course map: [lon, lat] each, in order (@ubgolf/core/game-shots).
+  shots?: Record<string, Record<string, number[][]>>;
+  // Who enters their own score alone: a player's id, with when they chose it (@ubgolf/core/game-card ownScoreOf).
+  ownScore?: Record<string, number | true>;
   bookingId?: string | number;
   bookingCode?: string | number;                          // what the clubhouse asks the organiser for
   bookingCancelled?: boolean;
@@ -48,7 +52,23 @@ export type Game = {
   bookingPaid?: boolean;                                  // the club says every seat is paid
   paidAt?: string | null;
   paidAmount?: number | null;
+  // At the club's own course, the flights past the first on tee times of their own, by «f2» … (@ubgolf/core/flight-booking).
+  flightBookings?: Record<string, FlightBooking>;
   [k: string]: unknown;
+};
+
+/** One flight's own tee-time booking, its money kept as the game keeps its own. */
+export type FlightBooking = {
+  bookingId?: string | number;
+  bookingCode?: string | number;
+  bookingSlotId?: string | number;
+  time?: string;
+  teeLabel?: string;
+  bookingCancelled?: boolean;
+  bookingQuote?: BookingQuote;
+  bookingPaid?: boolean;
+  paidAt?: string | null;
+  paidAmount?: number | null;
 };
 
 /**
@@ -219,9 +239,42 @@ const MONEY_FIELDS = ['bookingQuote', 'bookingPaid', 'paidAt', 'paidAmount'] as 
  *
  * This writes on a real game: the app has no test database.
  */
-export function saveBookingMoney(gameId: string, fields: BookingMoneyFields): Promise<void> {
+export function saveBookingMoney(gameId: string, fields: BookingMoneyFields, flight?: string): Promise<void> {
   const kept = Object.fromEntries(MONEY_FIELDS.filter(key => fields[key] !== undefined).map(key => [key, fields[key]]));
-  return Object.keys(kept).length ? update(ref(db, `games/${gameId}`), kept) : Promise.resolve();
+  return Object.keys(kept).length ? update(ref(db, at(gameId, flight)), kept) : Promise.resolve();
+}
+
+/** Where a booking's own fields are kept: on the game, or with `flight` («f2» …) on that flight's booking. */
+function at(gameId: string, flight?: string): string {
+  return flight && /^f[2-9]$/.test(flight) ? `games/${gameId}/flightBookings/${flight}` : `games/${gameId}`;
+}
+
+/**
+ * Change a game's flights together with their own bookings — the flights,
+ * the waiting list, the count of flights and `flightBookings` — on the
+ * database's own copy of the game: `changeRoster` for those fields, and all
+ * that is said of it there holds here. `change` answers with the fields to
+ * write, or null to leave the game alone; a field answered as null comes off
+ * the record.
+ *
+ * This changes a real game: the app has no test database.
+ */
+export async function changeFlights(gameId: string, change: (game: Game) => Record<string, unknown> | null): Promise<Game | null> {
+  const FIELDS = ['groups', 'waitingList', 'flightCount', 'flightBookings', 'releasedBookings'];
+  const result = await runTransaction(ref(db, `games/${gameId}`), (cur: Game | null) => {
+    if (cur === null || cur === undefined) return cur;       // not read yet, or no such game: the database says which
+    const game = gameOf(gameId, cur);
+    const next = game && change(game);
+    if (!next) return undefined;                             // deleted, or refused: nothing is written
+    const out: Record<string, unknown> = { ...cur };
+    for (const key of FIELDS) {
+      if (!(key in next)) continue;
+      if (next[key] === null) delete out[key];
+      else out[key] = next[key];
+    }
+    return out;
+  }, { applyLocally: false });
+  return result.committed ? gameOf(gameId, result.snapshot.val()) : null;
 }
 
 /**
@@ -229,8 +282,8 @@ export function saveBookingMoney(gameId: string, fields: BookingMoneyFields): Pr
  * it (store.markBookingCancelled). The booking's id and code stay, so the
  * page can still show which booking it was.
  */
-export function markBookingCancelled(gameId: string): Promise<void> {
-  return update(ref(db, `games/${gameId}`), { bookingCancelled: true });
+export function markBookingCancelled(gameId: string, flight?: string): Promise<void> {
+  return update(ref(db, at(gameId, flight)), { bookingCancelled: true });
 }
 
 /**

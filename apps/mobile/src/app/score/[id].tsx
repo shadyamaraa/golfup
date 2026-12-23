@@ -21,7 +21,8 @@
 //
 // The app writes the strokes — a player's, or a team's ball — a player's
 // handicap for the game, the game's end, a match's hole set by hand and the
-// flight's pairing, and nothing else. V1 also turns a finished card of a member
+// flight's pairing, a player's lock on their own score and their shots marked
+// on the hole's map (step 92), and nothing else. V1 also turns a finished card of a member
 // with a GHIN® number into a round for its own index; V2 works out no
 // handicap of its own (docs/handicap-terms.md) and leaves that alone.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -31,8 +32,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MainButton, SideButton } from '../../create/parts';
 import { onGame, type Game } from '../../data/games';
 import { loadMembers, type PublicMember } from '../../data/members';
+import { readShotsMessage } from '@ubgolf/core/game-shots';
+import { loadScoreMode, saveScoreMode, type ScoreMode } from '../../data/score-mode';
 import {
-  onConnected, onUnsentScores, saveGameFinished, saveGameHcp, saveGamePairing, saveHoleOverride, saveScoreHole, saveTeamScoreHole,
+  onConnected, onUnsentScores, saveGameFinished, saveGameHcp, saveGamePairing, saveHoleOverride, saveOwnScore, saveScoreHole, saveShotsHole,
+  saveTeamScoreHole,
 } from '../../data/scores';
 import { useSession } from '../../data/use-session';
 import { getLang, t } from '../../i18n';
@@ -43,8 +47,9 @@ import { FormatPanelView, HandSheet } from '../../score/format-panels';
 import { FlightCard } from '../../score/flight-card';
 import { HoleMapRow } from '../../score/hole-map';
 import { HoleMapFrame } from '../../score/hole-map-frame';
+import { OwnShotsBar } from '../../score/own-shots';
 import { BoardStrip, EdgeStrip, PlayerRow, SaveLine, SaveNote, rowFit } from '../../score/parts';
-import { canSetHcp, rowNames, saveState, scoreEntry, tapScore, tapTeamScore } from '../../score/score-model';
+import { canSetHcp, rowNames, saveState, scoreEntry, shotsWrite, tapScore, tapTeamScore } from '../../score/score-model';
 import { HcpSheet, HolesSheet, TeamHcpSheet } from '../../score/sheets';
 import { color, font, radius, touch } from '../../theme/tokens';
 import { ArrowRightIcon, BackIcon, ChevronRightIcon, PennantIcon } from '../../ui/icons';
@@ -60,7 +65,9 @@ import { Skeleton } from '../../ui/skeleton';
  */
 type Over =
   | { kind: 'hcp'; playerId: string } | { kind: 'team'; teamId: string } | { kind: 'holes' } | { kind: 'finish' }
-  | { kind: 'hand'; key: string; hole: number } | { kind: 'map'; url: string };
+  | { kind: 'hand'; key: string; hole: number } | { kind: 'map'; url: string }
+  // The member's own shots on a hole marked on its map (step 92), and the question whose score they enter.
+  | { kind: 'mark'; url: string; hole: number } | { kind: 'mode' } | { kind: 'release'; playerId: string; name: string };
 // A connection that is only being made, or gone for a moment, is not worth a warning.
 const OFFLINE_AFTER_MS = 2500;
 
@@ -86,11 +93,19 @@ export default function ScoreScreen() {
   const [pending, setPending] = useState(0);
   const [failed, setFailed] = useState(false);
   const [offline, setOffline] = useState(false);
+  // Whether the member was asked whose score they enter on this game, as this phone kept their answer: undefined while
+  // it is read, null where they never were. What they chose is on the game (ownScore), for everyone in it.
+  const [mode, setMode] = useState<ScoreMode | null | undefined>(undefined);
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
   useEffect(() => onGame(gameId, (g) => { live.current = g; setGame(g); }), [gameId]);
   useEffect(() => onUnsentScores(setPending), []);
+  useEffect(() => {
+    let on = true;
+    loadScoreMode(gameId).then((m) => { if (on) setMode(m); });
+    return () => { on = false; };
+  }, [gameId]);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const off = onConnected((on) => {
@@ -134,6 +149,11 @@ export default function ScoreScreen() {
   // entered on another phone can move the hole under a finger about to tap
   // — and that tap lands on the wrong hole.
   if (viewHole === null && entry && !entry.refusal) setViewHole(entry.hole);
+
+  // The question whose score is entered is put once a phone, when score entry first opens on a game where others in
+  // the member's flight could mark them; not where they chose already, on this phone or another.
+  const asks = !!entry && !entry.refusal && !!entry.own?.ask && !entry.own.on;
+  if (asks && mode === null && over === null) setOver({ kind: 'mode' });
 
   // Opened from the game's page or from the home screen, that is underneath; opened by its address alone, the games list is put there.
   const back = () => (router.canGoBack() ? router.back() : router.replace('/play'));
@@ -240,6 +260,33 @@ export default function ScoreScreen() {
     if (now && order) track(saveGamePairing(now.id, entry.flight, order));
   };
 
+  // «Зөвхөн өөрийн оноо» locks the member's row for everyone else in the game; «Бүх тоглогчийн оноо» takes the lock off.
+  const choose = (m: ScoreMode) => {
+    setMode(m);
+    saveScoreMode(game.id, m);
+    setOver(null);
+    if (entry.own && entry.own.on !== (m === 'own')) track(saveOwnScore(game.id, member.id, m === 'own'));
+  };
+  const release = (playerId: string) => {
+    setOver(null);
+    const now = live.current;
+    const row = now ? entry.rows.find(r => r.id === playerId && r.release) : undefined;
+    if (now && row) track(saveOwnScore(now.id, playerId, false));
+  };
+  // Alone in the flight, the member's own score is theirs anyway: the shots are there to mark, with nothing to lock.
+  const own = entry.own;
+  const ownMode: ScoreMode | null = !own ? null : own.on || !own.ask ? 'own' : 'all';
+  // What the map's page sent for the hole it was opened on: the shots kept, and the hole's strokes they make.
+  const takeShots = (hole: number) => (data: unknown) => {
+    const now = live.current;
+    const list = now ? readShotsMessage(data, now, hole) as number[][] | null : null;
+    const write = now && list ? shotsWrite(now, member, member.id, hole, list) : null;
+    if (!now || !write) return;
+    track(saveShotsHole({ gameId: now.id, playerId: member.id, hole, shots: write.shots }));
+    if (write.strokes) track(saveScoreHole({ gameId: now.id, playerId: member.id, hole, by: member.id, ...write.strokes }));
+    setOver(null);
+  };
+
   const state = saveState({ pending, failed, offline });
   // The hole's name fills the room between the arrows on a phone of the design's width, and is drawn smaller on a narrower one.
   const titleSize = Math.min(60, Math.floor((width - 140) / 3.9));
@@ -289,8 +336,18 @@ export default function ScoreScreen() {
         {entry.rows.map(row => (row.kind === 'team' ? (
           <PlayerRow key={row.id} row={row} fit={fit} onStep={dir => stepTeam(row.id, dir)} onHcp={() => setOver({ kind: 'team', teamId: row.id })} />
         ) : (
-          <PlayerRow key={row.id} row={row} fit={fit} onStep={dir => step(row.id, dir)} onHcp={() => setOver({ kind: 'hcp', playerId: row.id })} />
+          <PlayerRow
+            key={row.id} row={row} fit={fit} onStep={dir => step(row.id, dir)} onHcp={() => setOver({ kind: 'hcp', playerId: row.id })}
+            onRelease={() => setOver({ kind: 'release', playerId: row.id, name: row.name })}
+          />
         )))}
+        {own && ownMode && (own.ask || own.shots) ? (
+          <OwnShotsBar
+            shots={own.shots ? own.shots.count : null} mode={ownMode} canChoose={own.ask}
+            onMark={() => own.shots && setOver({ kind: 'mark', url: own.shots.url, hole: entry.hole })}
+            onChoose={() => setOver({ kind: 'mode' })}
+          />
+        ) : null}
 
         {/* The flight's card, nine holes a page, as V1's scorer has it (the owner's choice, 2026.12.13); a nine is as wide as the screen. */}
         {card ? (
@@ -364,6 +421,18 @@ export default function ScoreScreen() {
           </Dialog>
         ) : over?.kind === 'map' ? (
           <HoleMapFrame url={over.url} onClose={() => setOver(null)} />
+        ) : over?.kind === 'mark' ? (
+          <HoleMapFrame url={over.url} title={t('shotsMark')} onMessage={takeShots(over.hole)} onClose={() => setOver(null)} />
+        ) : over?.kind === 'mode' ? (
+          <Dialog title={t('smAsk')} text={t(own?.shots ? 'smAskText' : 'smAskNoMap')} onClose={() => choose(ownMode ?? 'all')}>
+            <MainButton label={t('smOwn')} onPress={() => choose('own')} />
+            <SideButton wide label={t('smAll')} onPress={() => choose('all')} />
+          </Dialog>
+        ) : over?.kind === 'release' ? (
+          <Dialog title={t('ownReleaseAsk', { name: over.name })} text={t('ownReleaseText')} onClose={() => setOver(null)}>
+            <MainButton label={t('ownRelease')} onPress={() => release(over.playerId)} />
+            <SideButton wide label={t('notNow')} onPress={() => setOver(null)} />
+          </Dialog>
         ) : null}
       </Overlay>
     </View>

@@ -70,6 +70,29 @@ export function saveTeamScoreHole({ gameId, teamKey, hole, strokes, prev, by }: 
   return unsent.track(done);
 }
 
+/**
+ * A player's shots on a hole, marked on the course map (step 92):
+ * games/{id}/shots/{playerId}/{hole}, each the spot it was played from as
+ * [lon, lat]; an empty list takes them away. V1 keeps them as they are
+ * (src/store.js saveGame leaves `shots` alone). The hole's strokes they make
+ * go through saveScoreHole, with its audit line.
+ */
+export function saveShotsHole({ gameId, playerId, hole, shots }: { gameId: string; playerId: string; hole: number; shots: number[][] }): Promise<void> {
+  const holeRef = ref(db, `games/${gameId}/shots/${playerId}/${hole}`);
+  return unsent.track(shots.length ? set(holeRef, shots) : remove(holeRef));
+}
+
+/**
+ * A player entering their own score alone, or no longer (step 92):
+ * games/{id}/ownScore/{playerId} holds when they chose it. Nobody else marks
+ * them while it is there (@ubgolf/core/game-card ownScoreOf) — V1 reads the
+ * same rule. The player, the game's creator or an official takes it off.
+ */
+export function saveOwnScore(gameId: string, playerId: string, on: boolean): Promise<void> {
+  const lockRef = ref(db, `games/${gameId}/ownScore/${playerId}`);
+  return unsent.track(on ? set(lockRef, Date.now()) : remove(lockRef));
+}
+
 /** The handicap a player plays this one game off, entered by hand; null takes it away. */
 export function saveGameHcp(gameId: string, playerId: string, hcp: number | null): Promise<void> {
   const hcpRef = ref(db, `games/${gameId}/hcp/${playerId}`);
