@@ -1,5 +1,15 @@
 # CHANGELOG_AI.md
 
+## 2026-12-23 (the hole's map on Forest City Classic)
+
+- The owner's word of 2026-12-23 («the same on the other Forest»):
+  `COURSE_MAPS` in packages/core/src/course-map.js names Forest City Classic,
+  `?course=forestclassic` on the same map page, as Legacy: the tees, the
+  distances, the marking of shots, «Holed» and the recap, in V1 and the V2
+  app; 2D only. Tests in scripts/test-course-map.mjs, docs/course-map.md.
+  **To be merged only after the map's site is published with
+  golfup-course-map PR #29**: before it the site has no data for the course.
+
 ## 2026-12-23 (V1: a shot at a time on the map, and «Holed»)
 
 - The owner's word of 2026-12-23: it was not clear how to keep one shot and

@@ -17,7 +17,7 @@ reloaded.
 - The hole asked for is the hole **on the ground**: on a back-nine game the
   scorer's hole 1 opens hole 10 (`physicalHole`).
 - A course without a map shows no buttons. Today Sky Resort / Mt. Bogd and
-  Forest City Legacy have one. It is one page with one look for every
+  Forest City's two courses, Legacy and Classic, have one. It is one page with one look for every
   course (the owner's word of 2026-12-22): the tees, the distances, the
   target and the marking of shots are the same; only what lies under them
   differs — Mt. Bogd's drone photograph and terrain, or a course's shapes

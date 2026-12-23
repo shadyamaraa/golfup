@@ -67,7 +67,11 @@ test('courseMapUrl: a course other than Mt. Bogd is named to the same map by its
   assert.equal(courseMapUrl(FOREST, 7, '3d'), null, 'its ground is not measured: 2D only');
   assert.match(courseMapButtonsHTML(FOREST, MEMBER), /data-view="2d"/);
   assert.doesNotMatch(courseMapButtonsHTML(FOREST, MEMBER), /3d/i, 'no 3D button');
-  assert.equal(courseMapButtonsHTML({ location: 'Forest City Classic Golf Course' }, MEMBER), '', 'the resort\'s other course has no map yet');
+  const CLASSIC = { id: 'g3', location: 'Forest City Classic Golf Course', course: { tee: 'red' } };
+  assert.equal(courseMapUrl(CLASSIC, 6, '2d'), `${MAP}?course=forestclassic&hole=6&view=2d&tee=red`, 'the resort\'s other course by its own key');
+  assert.equal(courseMapUrl(CLASSIC, 6, '3d'), null);
+  assert.match(courseMapButtonsHTML(CLASSIC, MEMBER), /data-view="2d"/);
+  assert.equal(courseMapButtonsHTML({ location: 'Horizon Hills Golf & Country Club' }, MEMBER), '', 'a course with no map has no button');
   const core = await import('../packages/core/src/course-map.js');
   assert.equal(core.withMapTee(core.courseMapUrl(FOREST, 7, '2d'), core.courseMapTee(FOREST)), `${MAP}?course=forestlegacy&hole=7&view=2d&tee=blue`, 'the V2 app\'s way to the same address');
   assert.equal(core.tnCourseMapUrl({ course: 'forestlegacy' }, 18, '2d'), `${MAP}?course=forestlegacy&hole=18&view=2d`);
