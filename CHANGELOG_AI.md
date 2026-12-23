@@ -21,6 +21,120 @@
   markBookingUnpaid take a flight).
 - Tests: scripts/test-flight-booking.mjs (27).
 
+## 2026-12-22 (own score, shots marked on the map — step 92)
+
+- The owner's word of 2026-12-22: when score entry opens, a player chooses
+  «Зөвхөн өөрийн оноо» or «Бүх тоглогчийн оноо» (asked once a phone, only
+  where others in the flight could mark them). Own score locks the player's
+  row: `games/{id}/ownScore/{playerId}` (ms), read by core
+  `ownScoreOf`; `canScoreGamePlayer` then lets only the player mark it — V1's
+  scorer reads the same rule once deployed. The player takes it off by
+  choosing again; the game's creator or an official may unlock it
+  (`canReleaseOwnScore`, «Түгжээ нээх»). Strokes entered before stay. Not in
+  scramble or foursome (one ball a team). The player still enters the
+  others' totals with +/− (owner's card).
+- Where the course has a map, «Цохилт тэмдэглэх» opens it at `?mark`
+  (golfup-course-map mark.js): each shot's spot by a tap or the phone's
+  position; «Хадгалах» sends `{ type: 'ubgolf-shots', v: 1, hole, shots }`
+  to the app (WebView onMessage; a browser frame's message, its own site
+  only), read by core `readShotsMessage`, kept at
+  `games/{id}/shots/{playerId}/{hole}` and setting the hole's strokes to
+  the number of shots (an empty list leaves the strokes alone).
+- V1 `store.saveGame` leaves `shots` and `ownScore` alone; `soundGame` tidies
+  both. Tests: scripts/test-game-shots.mjs, app score-model tests.
+
+## 2026-12-22 (V2 console: «Цаг захиалга» shows every course's day together)
+
+- **`apps/admin`: the tee times of a day, all courses in one list.** The page
+  opened on one course and the others had to be picked one by one. Now the
+  day's games at every course stand together in tee order, each with its
+  course, a course the app's list does not know included; «Талбай» narrows
+  the page to one. The course of a new tee time is chosen in the form, which
+  opens on the course the page is narrowed to, or on the club's own. The
+  club's free tee times (Sky's alone) show with all courses and with Sky.
+- The page no longer remembers a course between visits.
+- No write, rule, function or shared package changed.
+- Checked: `npm run build` (root and `apps/admin`) and `npm test` in
+  `apps/admin` (243 pass); in a browser on the database emulator with
+  made-up data at 1440, 1100 and 390 px: 12 checks (the joint list, the
+  narrowing, the form's course, a cancel that touches its own game alone).
+
+### Risk
+Low. What is booked, saved and cancelled is as it was.
+
+## 2026-12-22 (V2 console: the home page as a control panel, the menu by priority)
+
+- **`apps/admin`: an admin's home is a control panel.** Four numbers
+  (today's games, the games of the seven days from today, the members, the
+  members on hold), the ways to what is done most (book a tee time, find a
+  member, the bookings report, add news, set pins), today's games in the
+  order they tee off, the week by day, and the members on hold by name.
+  Worked out in `src/model/home.ts` from what «Хуваарь» and «Гишүүд, эрх»
+  already count; read through `src/data/bookings.ts` (the games at every
+  change, the members once). Nothing is written. A marshal and a club's
+  staff keep their pages as tiles.
+- **The admin's menu goes by what the work is about, the most used first:**
+  «Захиалга» (tee times, schedule, bookings report, tournaments on V1),
+  «Гишүүд», «Кэдди», «Талбай», «Контент» (news, ranking), and last «Бусад»,
+  folded until pressed or until one of its pages is open: statistics, the
+  food menu (its menu word is now «Хоолны меню»), the kitchen's screen and
+  MTBogd on V1. No page, address or right changed; a marshal's and a caddie
+  master's menus are as they were.
+- Checked: `npm run build` and `npm test` in `apps/admin` (238 pass, 3 new
+  in `test/home.test.ts`, the admin menu test rewritten); in a browser on
+  the database emulator with made-up data at 1440, 1100 and 390 px: the
+  numbers against the seed, the fold opening on its own page and shutting
+  elsewhere, the quick action's address, no table cut.
+
+### Risk
+Low. The home page now reads games/ and users/ whole for an admin, as
+«Захиалгын тайлан» does. Not looked at on a real tablet or phone.
+
+## 2026-12-16 (V2 console: desk-sized controls on every page; «Мэдээ», the banner beside its fields)
+
+### Tool
+Claude Code
+
+### Branch
+claude/project-thread-ewf3ta
+
+### Changed Files
+- `apps/admin/src/styles.css`
+- `apps/admin/src/pages/news.tsx`
+- `apps/admin/src/model/list.ts`, `src/ui/list.tsx`, `src/ui/dialog.tsx`, `test/list.test.ts` (new)
+- `apps/admin/src/ui/shell.tsx`, `src/i18n.ts`, and the pages `food-menu`, `members`, `stats`, `staff`, `caddie-roster`, `ranking`
+- `CHANGELOG_AI.md`
+
+### Summary
+The owner found the console phone-like. The shared styles now size every page for a mouse and a keyboard: three sizes in `:root` (`--ctl` 36px for a control, `--ctl-sm` 30px for a button in a row or a chip, `--cell` 7px for a table cell) replace the 44 to 56px touch targets, and `@media (pointer: coarse)` puts the touch sizes back for a finger, so a phone or tablet keeps its targets. Tables have a shaded header and a hover on a row; the menu is 224px; a side panel 400px. «Pin» keeps its own large targets (it is used outdoors). On «Мэдээ» the sponsor banner stands beside its fields instead of in one narrow column, and a picture's address or uploaded file shares a line with the upload button (also in an item's form). No behaviour, data module, rule or word changed.
+
+Second part, at the owner's word. Lists: a column head orders its list when pressed (up, down, the page's own order; `model/list.ts`: `sortedBy`, `nextSort`; `ui/list.tsx`: `SortTh`, `useSort`) on «Мэдээ», «Гишүүд, эрх», «Статистик», «Клубын ажилтан», «Кэддигийн жагсаалт»; a search field (`found`) on «Мэдээ», «Меню» and «Чансаа». Neither changes what is stored. Forms that add or edit one record open in a window at the middle of the page (`ui/dialog.tsx`: the page behind is dimmed and cannot be pressed, Escape closes it unless a save is on its way, Tab stays inside, a press outside does not close it): a news item (fields beside the preview), a dish, a club's staff, a caddie. The panels that work with the list beside them stay at the side: a member's role, a tee time's form and game, a caddie's assignment. The menu's rows have small pictures drawn in `ui/shell.tsx`. Two new words in both languages: `findInList`, `nothingFound`.
+
+Third part: the home page lists every page of the member's role as tiles under the menu's groups (`pages/home.tsx`), in place of two bulleted lists of links; main merged in (step 51 of the app).
+
+Fourth part, the owner's choice by card («Desktop zagvaryg güitseekh»): cards stand beside each other where the page has room (`.wide-cols`; `.lead` gives a list the larger share): on «Цаг захиалга» the day's games and the club's free tee times, on «Хуваарь» the games and the tournaments, on «Статистик» the places and the players, on «Чансаа» a chosen file and the present ranking. With a panel open or a narrow window they stand one under the other as before. On «Цаг захиалга» the day's buttons and «Өөр өдөр» share a line (`.daybar`). Markup wrappers only in `tee-times.tsx`, `schedule.tsx`, `stats.tsx`, `ranking.tsx`.
+
+### Verification
+`npm run build` and `npm test` in `apps/admin` (224 pass, 5 new in `test/list.test.ts`). The second part in a browser on the same emulator: search and sort on «Мэдээ», Tab kept inside the window, Escape closing it with the keyboard back on «Мэдээ нэмэх», the four windows, the phone. Every page pictured before and after at 1440px on a local database emulator with made-up data; side panels of «Мэдээ», «Гишүүд, эрх», «Цаг захиалга», «Меню»; «Мэдээ» at 1100px and on an emulated phone.
+
+### Risk
+Low to medium. Styles only, but they touch every console page; not looked at on a real tablet.
+
+## 2026-12-22 (console: a game's players changed from the bookings report; any minute in «Цаг захиалга»)
+
+- The owner's word of 2026-12-22 ("zaswariig bas endee hiimeer baina"): the
+  game panel of «Захиалгын тайлан» lets an admin add a member to a flight,
+  remove a player, move one between flights or off the waiting list, add a
+  flight or drop the empty last one. REAL writes, by the app organiser's
+  rules (packages/core game-manage, unchanged): apps/admin
+  src/data/game-changes.ts, src/model/game-changes.ts, RosterTools in
+  src/pages/tee-game.tsx (the panel stays read only in «Цаг захиалга»),
+  i18n ge…, styles .gv-tools…; test/game-changes.test.ts. A booked tee time
+  at the club is sent the players again. Day, time and course: not yet.
+- The owner's "za 2uulang ni hii" (project chat): the console's «Цаг
+  захиалга» form offers every minute 00–59 (model/tee-times.ts EVERY_MINUTE,
+  isClockTime), as V1 and the app do; core's CREATE_MINUTES is untouched.
+
 ## 2026-12-22 (green fee as information: Forest City, Horizon Hills)
 
 - The owner's word of 2026-12-22 («info only»): Forest City (both courses)
@@ -31,6 +145,7 @@
   under the course picker and a game's page; the app's create wizard step 1
   and a game's page. i18n: feeInfo, feeWeekday, feeWeekend (V1 mn/en/ko, app
   mn/en). Test in scripts/test-course-handicaps.mjs.
+
 ## 2026-12-22 (console: «Захиалгын тайлан» follows bookings live)
 
 - The owner's word of 2026-12-22 ("auto sync hiideg bolgoyoo"): the bookings

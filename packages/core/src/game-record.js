@@ -24,6 +24,7 @@
 
 import { soundCopy } from './sound-copy.js';
 import { FLIGHT_COUNT_MAX } from './game-roster.js';
+import { soundShotsRecord } from './game-shots.js';
 import { SP_HOLES } from './strokeplay.js';
 import { MOST_STROKES, MOST_RATING, LAST_MOMENT, MOST_KEY_LETTERS } from './tournament-record.js';
 import { MOST_HCP, isMap, isWord, isShort, isCount, isUpTo, numberOf, keep } from './record-kinds.js';
@@ -248,5 +249,21 @@ export function soundGame(game) {
   part(out, 'bookingLog', (log) => keyed(log, logLine));
   part(out, 'flightBookings', (all) => keyed(all, (rec, key) => /^f[2-9]$/.test(key) && flightBooking(rec)));
   part(out, 'releasedBookings', (all) => keyed(all, (rec, key) => /^r[\w-]{1,40}$/.test(key) && flightBooking(rec)));
+  // Each player's shots marked on the map (game-shots.js): the spots alone, in order.
+  if (out.shots !== undefined) {
+    const shots = soundShotsRecord(out.shots);
+    if (shots) out.shots = shots; else delete out.shots;
+  }
+  // Who enters their own score alone (game-card.js ownScoreOf): a player's key, with when they chose it.
+  if (out.ownScore !== undefined) {
+    const raw = out.ownScore;
+    const locks = {};
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      for (const [pid, at] of Object.entries(raw)) {
+        if (pid && (at === true || (typeof at === 'number' && Number.isFinite(at) && at > 0))) locks[pid] = at;
+      }
+    }
+    if (Object.keys(locks).length) out.ownScore = locks; else delete out.ownScore;
+  }
   return out;
 }

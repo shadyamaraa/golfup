@@ -1,5 +1,6 @@
-// «Цаг захиалга» (#/tee-times, an admin's): a course's games of one day — the
-// tee times members play — and a tee time made for a member from here, apart
+// «Цаг захиалга» (#/tee-times, an admin's): the games of one day at every
+// course, or at one — the tee times members play — and a tee time made for a
+// member from here, apart
 // from any screen. The page (src/pages/tee-times.tsx) and the data module
 // (src/data/tee-times.ts) stand on it.
 //
@@ -14,7 +15,7 @@
 import { bookingState, gamePlayerCount } from '@ubgolf/core/booking-sync';
 import { courseList, coursePar, courseTees, resolveCourse } from '@ubgolf/core/courses';
 import {
-  CREATE_DEFAULTS, CREATE_HOURS, CREATE_MINUTES, groupSizeMax, holesAt, holesChoices, isBookableCourse,
+  CREATE_DEFAULTS, CREATE_HOURS, groupSizeMax, holesAt, holesChoices, isBookableCourse,
   slotTeeLabel, startsInPast, teeSheet, teeSheetHoles, timeConflict,
 } from '@ubgolf/core/game-create';
 import { deleteVerdict } from '@ubgolf/core/game-edit';
@@ -49,13 +50,15 @@ const minutesOf = (time: unknown) => {
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(time ?? ''));
   return m && Number(m[1]) < 24 && Number(m[2]) < 60 ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
-/** A start time off the clock the form offers: an hour of V1's list and a minute of its list ('08:10'). */
+/** The minutes the form offers: every one, '00' to '59', as V1's form and the app's clock do (owner, 2026-12-21). */
+export const EVERY_MINUTE = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+/** A start time off the clock the form offers: an hour of V1's list and any minute ('08:38'). */
 export const isClockTime = (time: string) => {
   const [h, m] = time.split(':');
-  return time.length === 5 && CREATE_HOURS.includes(h) && CREATE_MINUTES.includes(m);
+  return time.length === 5 && CREATE_HOURS.includes(h) && EVERY_MINUTE.includes(m);
 };
 
-// ---- A day of a course ----
+// ---- A day's games ----
 
 /** How a game's booking stands with the club, as V1's admin keeps it (@ubgolf/core/booking-sync: bookingState). */
 export type BookingWord = 'na' | 'none' | 'unverified' | 'synced' | 'mismatch' | 'cancelled_remote' | 'cancel_failed';
@@ -68,6 +71,10 @@ export type TeeRow = {
   /** The organiser as the game names them, made plain again. */
   organiser: string;
   organiserId: string;
+  /** The course's name; a course the app's list does not know as the game words it. */
+  course: string;
+  /** At the club's own course: how its booking stands is worth showing. */
+  bookable: boolean;
   /** Players in the flights (the waiting list apart). */
   players: number;
   /** Places in a flight. */
@@ -115,18 +122,21 @@ export function gamesOf(raw: unknown): Record<string, any>[] {
 }
 
 /**
- * A course's games of one day in tee order, for an admin: who organises
- * each, how full it is, its booking with the club and whether it can still
+ * The games of one day in tee order, for an admin, at one course or (null)
+ * at all of them, one the app's list does not know included: who organises
+ * each, where, how full it is, its booking with the club and whether it can still
  * be cancelled. A game deleted with a booking the club did not cancel is
  * listed apart: the club still holds that tee time.
  */
 export function teeDay({ games, course, day, admin, now = Date.now() }: {
-  games: unknown; course: string; day: string; admin: { id: string; role: string }; now?: number;
+  games: unknown; course: string | null; day: string; admin: { id: string; role: string }; now?: number;
 }): TeeDay {
   const rows: TeeRow[] = [];
   const left: TeeRow[] = [];
   for (const g of gamesOf(games)) {
-    if (g.date !== day || resolveCourse(g.location)?.key !== course) continue;
+    if (g.date !== day) continue;
+    const at = courseOf(resolveCourse(g.location)?.key ?? '');
+    if (course !== null && at?.key !== course) continue;
     const booking = bookingState(g) as BookingWord;
     const deleted = g.status === 'deleted';
     if (deleted && booking !== 'cancel_failed') continue;
@@ -138,6 +148,8 @@ export function teeDay({ games, course, day, admin, now = Date.now() }: {
       start: minutesOf(time),
       organiser: plainName(g.creatorName) || '—',
       organiserId: typeof g.createdBy === 'string' ? g.createdBy : '',
+      course: at?.name ?? (plainName(g.location) || '—'),
+      bookable: !!at?.bookable,
       players: gamePlayerCount(g) ?? 0,
       size: Number(g.groupSize) || 0,
       waiting: list(g.waitingList).filter(p => isMap(p) && p.id).length,

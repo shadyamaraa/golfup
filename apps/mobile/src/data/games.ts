@@ -41,6 +41,10 @@ export type Game = {
   holeOverrides?: Record<string, Record<string, string>>;
   // Scramble and foursome: a team's one ball, under the team's key (its two players' ids, sorted, joined by «+»).
   teamScores?: Record<string, { holes?: Record<string, number> }>;
+  // A player's shots on a hole, marked on the course map: [lon, lat] each, in order (@ubgolf/core/game-shots).
+  shots?: Record<string, Record<string, number[][]>>;
+  // Who enters their own score alone: a player's id, with when they chose it (@ubgolf/core/game-card ownScoreOf).
+  ownScore?: Record<string, number | true>;
   bookingId?: string | number;
   bookingCode?: string | number;                          // what the clubhouse asks the organiser for
   bookingCancelled?: boolean;

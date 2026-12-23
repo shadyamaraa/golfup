@@ -121,6 +121,8 @@ export type HoleMapPageProps = {
   onSays: (what: PageSays) => void;
   /** A page that is not to load in the frame was asked for: where it goes, and whether as the page itself or as a window of its own. */
   onOutside: (where: Where, kind: 'page' | 'window', url: string) => void;
+  /** What the map's page sent the app (step 92: the shots marked on it), unread; left out, the page can send nothing. */
+  onMessage?: (data: unknown) => void;
 };
 
 const again = (frame: Frame): Frame => ({ phase: 'loading', run: frame.run + 1, away: false });

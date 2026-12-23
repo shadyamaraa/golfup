@@ -18,6 +18,7 @@ import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode, 
 import { changeBrand, changeNewsItem, changeSponsor, readNews, type Changed } from '../data/news';
 import { getLang, t, type Key } from '../i18n';
 import { momentWords } from '../model/course-map';
+import { found, sortedBy } from '../model/list';
 import {
   MIDDLE, MOST_ADDRESS, MOST_LISTED, MOST_PICTURE, MOST_TITLE,
   bannerCuts, dragged, ifSeen, newsDraft, newsForm, newsKey, newsOf, newsRecord, overflowOf, pictureForm, pictureSrc,
@@ -27,6 +28,8 @@ import {
 } from '../model/news';
 import { shown } from '../model/schedule';
 import { clockUB } from '../model/stats';
+import { Dialog } from '../ui/dialog';
+import { SortTh, useSort } from '../ui/list';
 import { pictureFromFile } from '../ui/picture';
 import { SETTLE_MS, SLOW_MS, Thumb, held, keyboardAt, useFocusOn, useSettled } from '../ui/write';
 
@@ -56,6 +59,9 @@ export function NewsPage() {
   const addId = `${id}-add`;
   const bannerId = `${id}-banner`;
   const focusOn = useFocusOn();
+  // What is typed to find an item, and the column the list is ordered by: neither changes what is stored.
+  const [query, setQuery] = useState('');
+  const { sort, onSort } = useSort<'title' | 'added'>();
 
   const load = () => {
     const mine = ++asked.current;
@@ -175,6 +181,11 @@ export function NewsPage() {
   const open = (key: string | null, from: string) => { setEditing({ key, from }); setAsking(null); setSaid(null); };
   const close = () => { if (editing) focusOn(editing.from); setEditing(null); };
   const news = on('news');
+  // The rows shown: those the typed words are found in, in the order asked for. A row keeps the number it has in the whole list, which names its buttons.
+  const rows = list ? sortedBy(
+    list.items.map((n, i) => ({ n, i })).filter(({ n }) => found(query, n.title, n.link)), sort,
+    ({ n }, by) => (by === 'title' ? n.title : n.createdAt), getLang(),
+  ) : [];
   // A save from the form that was refused is said in the form, while it is open.
   const inForm = news?.came === 'refused' && news.doing.what === 'save' && form !== null;
 
@@ -216,14 +227,18 @@ export function NewsPage() {
               {list.total > list.items.length ? <p className="quiet">{t('newsMore', { n: MOST_LISTED, total: list.total })}</p> : null}
               {list.items.some(n => !n.keyed) ? <p className="quiet">{t('cannotEdit')}</p> : null}
               {list.items.length === 0 ? <p className="muted pad">{t('newsEmpty')}</p> : (
+                <>
+                <div className="filters">
+                  <input type="search" aria-label={t('findInList')} placeholder={t('findInList')} value={query} onChange={e => setQuery(e.target.value)} maxLength={80} />
+                </div>
                 <div className="scroll">
                   <table className="news">
                     <thead><tr>
-                      <th scope="col"><span className="sr">{t('colPicture')}</span></th><th scope="col">{t('newsTitle')}</th>
-                      <th scope="col">{t('colAdded')}</th><th scope="col"><span className="sr">{t('edit')}</span></th>
+                      <th scope="col"><span className="sr">{t('colPicture')}</span></th><SortTh by="title" sort={sort} onSort={onSort}>{t('newsTitle')}</SortTh>
+                      <SortTh by="added" sort={sort} onSort={onSort}>{t('colAdded')}</SortTh><th scope="col"><span className="sr">{t('edit')}</span></th>
                     </tr></thead>
                     <tbody>
-                      {list.items.map((n, i) => {
+                      {rows.map(({ n, i }) => {
                         const src = pictureSrc(n.image);
                         const title = n.title ? shown(n.title, MOST_TITLE) : t('newsNoTitle');
                         const editId = `${id}-edit-${i}`;
@@ -260,17 +275,21 @@ export function NewsPage() {
                       })}
                     </tbody>
                   </table>
+                  {rows.length === 0 ? <p className="muted pad">{t('nothingFound')}</p> : null}
                 </div>
+                </>
               )}
             </section>
           </>
         )}
       </div>
       {form ? (
-        <NewsPanel
-          key={form.key ?? ''} item={one} locked={locked} saving={doing('news')?.what === 'save'} slow={slow} failed={inForm}
-          onClose={close} onSave={saveItem}
-        />
+        <Dialog label={one ? t('newsEditTitle') : t('newsAdd')} wide onClose={doing('news')?.what === 'save' ? null : close}>
+          <NewsPanel
+            key={form.key ?? ''} item={one} locked={locked} saving={doing('news')?.what === 'save'} slow={slow} failed={inForm}
+            onClose={close} onSave={saveItem}
+          />
+        </Dialog>
       ) : null}
     </div>
   );
@@ -383,6 +402,8 @@ function PictureField({ id, form, set, errors, logo = false }: { id: string; for
   const wrong = errors.length > 0;
   return (
     <div className="field">
+      {/* One line at a desk: the address or the uploaded file, and beside it the button that takes a file. */}
+      <div className="picture-row">
       {form.upload !== null ? (
         <div className="picked">
           <span className="two strong">{t('pictureUploaded', { kb: uploadKB(form.upload) })}</span>
@@ -400,7 +421,6 @@ function PictureField({ id, form, set, errors, logo = false }: { id: string; for
           />
         </label>
       )}
-      <div>
         <button type="button" className="secondary" onClick={() => file.current?.click()}>{t('pictureUpload')}</button>
         <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const picked = e.target.files?.[0]; e.target.value = ''; void take(picked); }} />
       </div>
@@ -453,16 +473,25 @@ function SponsorCard({ sponsor, locked, doing, said, saveId, onSave, onClear }: 
     <section className="card" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>{t('sponsorManage')}</h2>
       <form className="form banner" noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        {src ? <BannerPreview key={src} src={src} form={form} set={set} move={move} /> : (sponsor.image === '' && form.address.trim() === '' ? <p className="muted">{t('sponsorNone')}</p> : null)}
-        <PictureField id={`${id}-picture`} form={form} set={set} errors={fieldErrors(['picture', 'upload', 'picture-needed'], refused, badPicture)} />
-        <label>
-          {t('newsLink')}
-          <input
-            id={`${id}-link`} value={form.link} onChange={e => set({ link: e.target.value })} maxLength={MOST_ADDRESS} inputMode="url" autoComplete="off" spellCheck={false}
-            placeholder="https://" aria-invalid={linkWrong.length > 0 || undefined}
-          />
-          {linkWrong}
-        </label>
+        {/* At a desk the banner as members see it stands beside its fields; where there is no room for both, above them. */}
+        <div className="banner-cols">
+          <div className="banner-show">
+            {src ? <BannerPreview key={src} src={src} form={form} set={set} move={move} /> : (
+              <div className="banner-none">{sponsor.image === '' && form.address.trim() === '' ? <p className="muted">{t('sponsorNone')}</p> : null}</div>
+            )}
+          </div>
+          <div className="banner-fields">
+            <PictureField id={`${id}-picture`} form={form} set={set} errors={fieldErrors(['picture', 'upload', 'picture-needed'], refused, badPicture)} />
+            <label>
+              {t('newsLink')}
+              <input
+                id={`${id}-link`} value={form.link} onChange={e => set({ link: e.target.value })} maxLength={MOST_ADDRESS} inputMode="url" autoComplete="off" spellCheck={false}
+                placeholder="https://" aria-invalid={linkWrong.length > 0 || undefined}
+              />
+              {linkWrong}
+            </label>
+          </div>
+        </div>
         <div className="head foot">
           <button id={saveId} type="submit" {...held(locked, doing === 'save')}>{doing === 'save' ? t('saving') : t('save')}</button>
           {sponsor.raw === null ? null : asking ? (
@@ -565,7 +594,7 @@ function CardPreview({ src, title, form, set, move }: { src: string | null; titl
   const loaded = useLoaded();
   const pictured = src !== null && !loaded.broken;
   return (
-    <div className="field">
+    <div className="field preview">
       <span className="field-label">{t('newsPreview')}</span>
       <div className={pictured ? 'news-preview pictured' : 'news-preview'} {...(pictured ? drag.on : {})}>
         {pictured ? <img ref={drag.img} src={src} alt="" draggable={false} referrerPolicy="no-referrer" style={{ objectPosition: `${form.posX}% ${form.posY}%` }} {...loaded.on} /> : null}
@@ -619,7 +648,7 @@ function NewsPanel({ item, locked, saving, slow, failed, onClose, onSave }: {
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
-      <form className="form" noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      <form className="form cols" noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
         <label>
           {t('newsTitle')}
           <input id={`${id}-title`} value={form.title} onChange={e => set({ title: e.target.value })} maxLength={MOST_TITLE} autoComplete="off" autoFocus aria-invalid={titleWrong.length > 0 || undefined} />
