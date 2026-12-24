@@ -10,38 +10,46 @@
 // member picks another. The SMS works with Mongolian numbers alone, so a
 // number of another country signs in with the password, which the server
 // finds the member by however the number is written (phone-auth.js).
+//
+// Signing up (step 94; the owner's choice of 2026-12-20: anyone may, with no
+// admin to approve): a new person gives their name and Mongolian number and
+// sends the same SMS. Once it has arrived the server writes them as a member
+// (functions/sign-up.js) and they are signed in, to the welcome steps.
 import { useEffect, useState } from 'react';
 import { AppState, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HOME_COUNTRY, countryFlag, countryOf, phoneWithCountry } from '@ubgolf/core/countries';
 import { leftText, passwordErrorKey, verifyErrorKey } from '@ubgolf/core/phone-auth';
-import { checkPhoneVerify, passwordSignIn, startPhoneVerify, takeIdentity } from '../data/session';
+import { checkPhoneVerify, checkSignUp, passwordSignIn, startPhoneVerify, startSignUp, takeIdentity } from '../data/session';
 import { getLang, t, type Key } from '../i18n';
-import { expiryMs, smsLink, type VerifySession } from '../sign-in/model';
+import { expiryMs, signUpErrorKey, smsLink, type VerifySession } from '../sign-in/model';
 import { color, font, radius, touch } from '../theme/tokens';
 import { ChevronDownIcon } from '../ui/icons';
 import { CountrySheet } from '../ui/country-sheet';
 import { Button, T, Tile } from '../ui/kit';
 import { Overlay } from '../ui/sheet';
 
-type Mode = 'sms-phone' | 'sms-wait' | 'password';
+type Mode = 'sms-phone' | 'sms-wait' | 'password' | 'sign-up';
 // One opened verification. `expAt` is read from the server's date once, so
 // the clock and the checks agree on it.
-type Wait = { session: VerifySession; expAt: number };
+// `up`: a sign-up's, asked with signUpCheck.
+type Wait = { session: VerifySession; expAt: number; up: boolean };
 // 'sending' offers the SMS; 'arrived' — the server has it, nothing more to
 // send; 'expired' — the code is dead, a new one is one tap away.
 type Step = 'sending' | 'arrived' | 'expired';
 
 // A refusal that asking again will not change.
 const FINAL = ['BAD_TICKET', 'NOT_CONFIGURED', 'NO_TOKEN'];
-const signInErrorKey = (e: any, by: 'sms' | 'password') =>
-  e?.code === 'NO_TOKEN' ? 'svErrNoIdentity' : by === 'sms' ? verifyErrorKey(e) : passwordErrorKey(e);
+const signInErrorKey = (e: any, by: 'sms' | 'password' | 'up') =>
+  e?.code === 'NO_TOKEN' ? 'svErrNoIdentity' : by === 'up' ? signUpErrorKey(e) : by === 'sms' ? verifyErrorKey(e) : passwordErrorKey(e);
 
 export default function SignIn() {
   const top = useSafeAreaInsets().top;
   const [mode, setMode] = useState<Mode>('sms-phone');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [wait, setWait] = useState<Wait | null>(null);
@@ -54,20 +62,27 @@ export default function SignIn() {
   const pick = (code: string) => {
     setPicking(false); setCountry(code); setError('');
     // A number of another country has no SMS: the password is the way in.
-    if (code !== HOME_COUNTRY) setMode('password');
+    // Signing up stays where it is and says it needs a Mongolian number.
+    if (code !== HOME_COUNTRY && mode !== 'sign-up') setMode('password');
   };
 
   const fail = (key: string, vars?: Record<string, string | number>) => setError(t(key as Key, vars));
 
-  async function startSms() {
+  async function startSms(up = wait?.up ?? mode === 'sign-up') {
     setError(''); setBusy(true);
     try {
-      const session = await startPhoneVerify(phone.trim());
+      const session = up
+        ? await startSignUp(phone.trim(), firstName.trim(), lastName.trim())
+        : await startPhoneVerify(phone.trim());
       setStep('sending'); setNow(Date.now());
-      setWait({ session, expAt: expiryMs(session) });
+      setWait({ session, expAt: expiryMs(session), up });
       setMode('sms-wait');
-    } catch (e) {
-      fail(signInErrorKey(e, 'sms'));
+    } catch (e: any) {
+      const key = signInErrorKey(e, up ? 'up' : 'sms');
+      // No member has this number: the sign-up below is the way in.
+      fail(!up && key === 'userNotFound' ? 'svErrNoMember' : key);
+      // Already a member: the way in is signing in, with the number kept.
+      if (up && key === 'suErrMember') { setWait(null); setMode('sms-phone'); }
     } finally { setBusy(false); }
   }
 
@@ -100,7 +115,7 @@ export default function SignIn() {
       if (over || asking) return;
       asking = true;
       try {
-        const out = await checkPhoneVerify(session);
+        const out = await (wait.up ? checkSignUp(session) : checkPhoneVerify(session));
         if (over) return;
         if (out.status === 'VERIFIED') {
           // Through: nothing more to send, whatever becomes of the token.
@@ -117,8 +132,8 @@ export default function SignIn() {
         }
       } catch (e: any) {
         if (over) return;
-        if (FINAL.includes(e?.code)) {
-          stop(); fail(signInErrorKey(e, 'sms')); setWait(null); setMode('sms-phone');
+        if (FINAL.includes(e?.code) || (wait.up && e?.code === 'ALREADY_MEMBER')) {
+          stop(); fail(signInErrorKey(e, wait.up ? 'up' : 'sms')); setWait(null); setMode('sms-phone');
         } else if (last && !arrived) {
           stop(); setStep('expired');
         }
@@ -136,17 +151,35 @@ export default function SignIn() {
   }, [mode, wait]);
 
   const leave = (to: Mode) => { setError(''); setWait(null); setMode(to); };
+  const signingUp = mode === 'sign-up';
+  const nameField = (label: string, id: string, value: string, set: (v: string) => void, complete: 'given-name' | 'family-name') => (
+    <>
+      <Text style={s.label} nativeID={id}>{label}</Text>
+      <TextInput
+        accessibilityLabelledBy={id}
+        style={s.input}
+        value={value}
+        onChangeText={set}
+        autoComplete={complete}
+        textContentType={complete === 'given-name' ? 'givenName' : 'familyName'}
+        autoCapitalize="words"
+        maxLength={40}
+      />
+    </>
+  );
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView style={{ flex: 1, backgroundColor: color.ground }} contentContainerStyle={{ gap: 8, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
         <View style={[s.header, { paddingTop: top + 32 }]}>
           <Text style={s.brand}>{t('appName')}</Text>
-          <Text style={s.title} accessibilityRole="header">{t('signInTitle')}</Text>
+          <Text style={s.title} accessibilityRole="header">{t(signingUp || wait?.up ? 'suTitle' : 'signInTitle')}</Text>
         </View>
 
         {mode !== 'sms-wait' && (
           <Tile>
+            {signingUp && nameField(t('firstName'), 'first-label', firstName, setFirstName, 'given-name')}
+            {signingUp && nameField(t('lastName'), 'last-label', lastName, setLastName, 'family-name')}
             <Text style={s.label} nativeID="phone-label">{t('phone')}</Text>
             <View style={s.phoneRow}>
               <Pressable
@@ -169,7 +202,7 @@ export default function SignIn() {
                 placeholderTextColor={color.muted}
               />
             </View>
-            {foreign ? <T kind="muted">{t('svForeignPassword')}</T> : null}
+            {foreign ? <T kind="muted">{t(signingUp ? 'suForeign' : 'svForeignPassword')}</T> : null}
             {mode === 'password' && (
               <>
                 <Text style={s.label} nativeID="pw-label">{t('password')}</Text>
@@ -185,10 +218,16 @@ export default function SignIn() {
               </>
             )}
             {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
-            {mode === 'sms-phone' ? (
+            {signingUp ? (
+              <>
+                <T kind="muted">{t('suHint')}</T>
+                <Button label={t('svContinue')} disabled={busy || foreign || phone.trim().length < 8 || !firstName.trim() || !lastName.trim()} onPress={() => startSms(true)} />
+                <Button kind="link" label={t('suHaveAccount')} onPress={() => leave('sms-phone')} />
+              </>
+            ) : mode === 'sms-phone' ? (
               <>
                 <T kind="muted">{t('svHint')}</T>
-                <Button label={t('svContinue')} disabled={busy || phone.trim().length < 8} onPress={startSms} />
+                <Button label={t('svContinue')} disabled={busy || phone.trim().length < 8} onPress={() => startSms(false)} />
                 <Button kind="link" label={t('svUsePassword')} onPress={() => { setError(''); setMode('password'); }} />
               </>
             ) : (
@@ -199,6 +238,14 @@ export default function SignIn() {
             )}
           </Tile>
         )}
+
+        {/* A new person: one tap from signing in to signing up. */}
+        {mode === 'sms-phone' || mode === 'password' ? (
+          <Tile>
+            <T kind="strong">{t('suNew')}</T>
+            <Button kind="outline" label={t('suStart')} onPress={() => leave('sign-up')} />
+          </Tile>
+        ) : null}
 
         {mode === 'sms-wait' && wait && (
           <Tile>
@@ -221,15 +268,17 @@ export default function SignIn() {
               <>
                 <Text style={s.error} accessibilityLiveRegion="polite">{t('svExpired')}</Text>
                 {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
-                <Button label={t('svNewCode')} disabled={busy} onPress={startSms} />
+                <Button label={t('svNewCode')} disabled={busy} onPress={() => startSms(wait.up)} />
               </>
             )}
-            <Pressable accessibilityRole="button" onPress={() => leave('sms-phone')} style={s.linkRow}>
+            <Pressable accessibilityRole="button" onPress={() => leave(wait.up ? 'sign-up' : 'sms-phone')} style={s.linkRow}>
               <Text style={s.link}>{t('svChangePhone')}</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => leave('password')} style={s.linkRow}>
-              <Text style={s.link}>{t('svUsePassword')}</Text>
-            </Pressable>
+            {wait.up ? null : (
+              <Pressable accessibilityRole="button" onPress={() => leave('password')} style={s.linkRow}>
+                <Text style={s.link}>{t('svUsePassword')}</Text>
+              </Pressable>
+            )}
           </Tile>
         )}
       </ScrollView>

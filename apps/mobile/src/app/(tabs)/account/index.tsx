@@ -2,7 +2,8 @@
 // order (screen decisions): the member's card, with their Handicap Index®
 // when GHIN® gives one; the rows — the notices with how many are unread,
 // the profile, the settings, the language; for an admin, the way to the web
-// console; and the way out, the app's version and the trademark notice the
+// console; and the way out (and, under it, deleting one's own account:
+// step 94, as the App Store asks of an app one can sign up in), the app's version and the trademark notice the
 // USGA guide asks for wherever its marks are used.
 //
 // The screen, the notices behind its first row (02, ./notices), the
@@ -19,16 +20,18 @@ import { ACCOUNT_PAGES, accountCard, accountHandicap, badgeText, seesAdmin } fro
 import { Choice, Choices, MainButton, SideButton } from '../../../create/parts';
 import { loadGhinIndexFor } from '../../../data/ghin';
 import { saveLang } from '../../../data/lang';
+import { deleteOwnAccount } from '../../../data/session';
+import { deleteErrorKey } from '../../../sign-in/model';
 import { useSession } from '../../../data/use-session';
 import { openV1, openV1Outside } from '../../../data/web';
 import { seesHandicapIndex } from '../../../home/home-model';
-import { LANGS, getLang, setLang, t, type Lang } from '../../../i18n';
+import { LANGS, getLang, setLang, t, type Key, type Lang } from '../../../i18n';
 import { MARK } from '../../../i18n/marks';
 import { useNotices } from '../../../notices/use-notices';
 import { PageBanner } from '../../../home/home-banner';
 import { color, font, radius, touch } from '../../../theme/tokens';
 import { SignOutIcon } from '../../../ui/icons';
-import { TabHeader, Tile } from '../../../ui/kit';
+import { Button, TabHeader, Tile } from '../../../ui/kit';
 import { CountBadge, NavRow, RowValue } from '../../../ui/rows';
 import { Dialog, Overlay, Sheet } from '../../../ui/sheet';
 import { UNDER_BAR } from '../../../ui/tab-bar-model';
@@ -40,7 +43,9 @@ export default function Account() {
   const { member, signOut } = useSession();
   const router = useRouter();
   const count = useNotices().list.unread;
-  const [over, setOver] = useState<'language' | 'leave' | null>(null);
+  const [over, setOver] = useState<'language' | 'leave' | 'delete' | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   const [ghin, setGhin] = useState<{ of: string; record: unknown } | null>(null);
   // The language picked in the sheet, until the app speaks it.
   const [chosen, setChosen] = useState<Lang | null>(null);
@@ -86,6 +91,18 @@ export default function Account() {
     setOver(null);
     signOut().catch((e) => console.warn('sign out:', (e as { code?: string })?.code || e));
   };
+  // The server deletes the account and this phone signs out: the session
+  // takes the member back to signing in. A refusal is said in the dialog.
+  const removeAccount = async () => {
+    setDeleteError(''); setDeleting(true);
+    try {
+      await deleteOwnAccount();
+      setOver(null);
+    } catch (e) {
+      setDeleteError(t(deleteErrorKey(e) as Key));
+    } finally { setDeleting(false); }
+  };
+  const askDelete = () => { setDeleteError(''); setOver('delete'); };
   // The admin console belongs in the phone's own browser; if the phone will not open one, the one inside the app.
   const openAdmin = () => { openV1Outside(ACCOUNT_PAGES.admin).catch(() => openV1(ACCOUNT_PAGES.admin)).catch(() => {}); };
 
@@ -144,6 +161,7 @@ export default function Account() {
             <SignOutIcon color={color.ink} />
             <Text style={s.outText}>{t('signOut')}</Text>
           </Pressable>
+          <Button kind="link" label={t('delRow')} onPress={askDelete} />
           <Text style={s.version}>{version ? t('appVersion', { app: t('appName'), v: version }) : t('appName')}</Text>
           <Text style={s.marks}>{t('marksNotice')}</Text>
         </Tile>
@@ -160,6 +178,12 @@ export default function Account() {
           <Dialog title={t('confirmLogout')} onClose={() => setOver(null)}>
             <MainButton label={t('signOut')} onPress={leave} />
             <SideButton wide label={t('notNow')} onPress={() => setOver(null)} />
+          </Dialog>
+        ) : over === 'delete' ? (
+          <Dialog title={t('delTitle')} text={t('delLead')} onClose={() => { if (!deleting) setOver(null); }}>
+            {deleteError ? <Text style={s.error} accessibilityLiveRegion="polite">{deleteError}</Text> : null}
+            <Button kind="danger" label={t('delBtn')} busy={deleting} onPress={removeAccount} />
+            <SideButton wide label={t('delKeep')} disabled={deleting} onPress={() => setOver(null)} />
           </Dialog>
         ) : null}
       </Overlay>
@@ -182,5 +206,6 @@ const s = StyleSheet.create({
   out: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   outText: { fontFamily: font.textSemi, fontSize: 13, color: color.ink },
   version: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, textAlign: 'center' },
+  error: { fontFamily: font.textMedium, fontSize: 14, lineHeight: 20, color: color.red },
   marks: { fontFamily: font.text, fontSize: 11, lineHeight: 15, color: color.muted, textAlign: 'center' },
 });

@@ -1,5 +1,26 @@
 # CHANGELOG_AI.md
 
+## 2026-12-24 (V2 app: sign up from the app, delete one's own account — step 94)
+
+- The owner's word of 2026-12-24 ("bvrtgeliig bas ehlvvl"; their card of
+  2026-12-20: anyone may sign up and use the app at once). The sign-in
+  screen has «Шинээр бүртгүүлэх»: first name, last name and a Mongolian
+  number, then the same SMS to 144773 as signing in. Once it has arrived
+  the server writes the member (users/{id} and userPrivate/{id}, as V1's
+  «add member» does; role user, signedUpFrom app) and signs them in to the
+  welcome steps. A number that is already a member's is told to sign in; a
+  sign-in with a number no one has is pointed at sign-up.
+- Account: «Бүртгэлээ устгах» (the App Store asks it of an app one can sign
+  up in). Refused while the member is in, waits for or made a game still to
+  come, and for staff. Deletes users, userPrivate, userSecrets, ghin,
+  ghinScores, follows, followers, notifications and the sign-in identity;
+  games and tournaments already played keep the name.
+- functions/sign-up.js (signUpStart, signUpCheck, deleteAccount; the ticket
+  signs the session, the new id, the phone and the name; a second poll makes
+  no second member). New functions: the owner deploys functions. No rules
+  change (the Admin SDK writes).
+- Tests: scripts/test-sign-up.mjs (12), in test:mp.
+
 ## 2026-12-23 (the hole's map on Forest City Classic)
 
 - The owner's word of 2026-12-23 («the same on the other Forest»):
