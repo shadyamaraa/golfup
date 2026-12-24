@@ -93,9 +93,9 @@ export default function Club() {
         </View>
 
         <Tile style={s.rows}>
-          <NavRow first icon={<CoachIcon color={color.navy} />} title={t('svCoach')} sub={t('svCoachDesc')} onPress={() => router.push('/club/coaching')} />
-          <NavRow icon={<MembersIcon color={color.navy} />} title={t('clubMembers')} sub={t('clubMembersDesc')} onPress={() => router.push('/club/members')} />
-          <NavRow icon={<ChartIcon color={color.navy} />} title={t('clubRanking')} sub={t('clubRankingDesc')} onPress={() => router.push('/club/ranking')} />
+          <NavRow first icon={<CoachIcon color={color.navyInk} />} title={t('svCoach')} sub={t('svCoachDesc')} onPress={() => router.push('/club/coaching')} />
+          <NavRow icon={<MembersIcon color={color.navyInk} />} title={t('clubMembers')} sub={t('clubMembersDesc')} onPress={() => router.push('/club/members')} />
+          <NavRow icon={<ChartIcon color={color.navyInk} />} title={t('clubRanking')} sub={t('clubRankingDesc')} onPress={() => router.push('/club/ranking')} />
         </Tile>
 
         <PageBanner />

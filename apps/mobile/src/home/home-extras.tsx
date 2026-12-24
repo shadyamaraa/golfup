@@ -82,9 +82,9 @@ export function WeatherFold({ w }: { w: HomeWeather }) {
 export function QuickLinks({ onCreate, onGuide, onStats, onCoach }: { onCreate: () => void; onGuide: () => void; onStats: () => void; onCoach: () => void }) {
   const links = [
     { key: 'create', label: t('createGame'), icon: <PlusIcon size={22} color={color.white} />, onPress: onCreate, lead: true },
-    { key: 'guide', label: t('guide'), icon: <GuideIcon size={22} color={color.navy} />, onPress: onGuide, lead: false },
-    { key: 'stats', label: t('statsLink'), icon: <ChartIcon size={22} color={color.navy} />, onPress: onStats, lead: false },
-    { key: 'coach', label: t('quickCoach'), icon: <CoachIcon size={22} color={color.navy} />, onPress: onCoach, lead: false },
+    { key: 'guide', label: t('guide'), icon: <GuideIcon size={22} color={color.navyInk} />, onPress: onGuide, lead: false },
+    { key: 'stats', label: t('statsLink'), icon: <ChartIcon size={22} color={color.navyInk} />, onPress: onStats, lead: false },
+    { key: 'coach', label: t('quickCoach'), icon: <CoachIcon size={22} color={color.navyInk} />, onPress: onCoach, lead: false },
   ];
   return (
     <View style={s.quick}>

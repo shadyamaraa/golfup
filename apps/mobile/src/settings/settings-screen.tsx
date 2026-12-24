@@ -25,7 +25,7 @@ import { Choice, Choices, MainButton, Named, PickField, SideButton } from '../cr
 import { useSession } from '../data/use-session';
 import { TopBar } from '../food/food-parts';
 import { ListSheet } from '../food/food-sheets';
-import { getLang, t } from '../i18n';
+import { contentLang, getLang, t } from '../i18n';
 import { color } from '../theme/tokens';
 import { ChevronDownIcon } from '../ui/icons';
 import { Button, T, Tile } from '../ui/kit';
@@ -145,7 +145,7 @@ function SettingsForm({ memberId, refresh }: { memberId: string; refresh: () => 
               </Named>
               <Named label={t('country')}>
                 <PickField
-                  label={t('country')} value={countryOf(form.country)?.[getLang()] ?? t('countryUnset')}
+                  label={t('country')} value={countryOf(form.country)?.[contentLang()] ?? t('countryUnset')}
                   icon={<ChevronDownIcon size={18} color={color.muted} />}
                   onPress={() => { Keyboard.dismiss(); setOver('country'); }}
                 />

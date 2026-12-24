@@ -203,7 +203,7 @@ function CardPage({ ask, toEdge }: { ask: Ask | null; toEdge: boolean }) {
       <View style={s.tools}>
         {choices.length > 0 ? <Choices items={choices} onChoose={setChoice} /> : <View />}
         <Pressable accessibilityRole="button" onPress={picture.start} style={({ pressed }) => [s.share, pressed && { opacity: 0.7 }]}>
-          <ShareIcon size={18} color={color.navy} />
+          <ShareIcon size={18} color={color.navyInk} />
           <Text style={s.shareText} numberOfLines={1}>{card.shareLabel}</Text>
         </Pressable>
       </View>
@@ -531,33 +531,33 @@ const s = StyleSheet.create({
   // The small upper-case word over a figure, and before a row of the card.
   caption: { fontFamily: font.textBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66, color: color.muted },
   cellRule: { borderLeftWidth: 1, borderLeftColor: color.line },
-  strip: { height: 64, flexDirection: 'row', backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
+  strip: { height: 64, flexDirection: 'row', backgroundColor: color.tile, borderBottomWidth: 1, borderBottomColor: color.line },
   stripCell: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   stripValue: { fontFamily: font.display, fontSize: 26, lineHeight: 28, color: color.ink, ...numbers },
 
-  tabs: { height: 44, flexDirection: 'row', backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
+  tabs: { height: 44, flexDirection: 'row', backgroundColor: color.tile, borderBottomWidth: 1, borderBottomColor: color.line },
   tab: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   tabText: { fontFamily: font.textBold, fontSize: 12, letterSpacing: 0.72, color: color.muted },
   tabLine: { position: 'absolute', left: 16, right: 16, bottom: 0, height: 3, backgroundColor: color.accent },
 
   tools: {
-    height: 56, paddingHorizontal: PAD_X, backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line,
+    height: 56, paddingHorizontal: PAD_X, backgroundColor: color.tile, borderBottomWidth: 1, borderBottomColor: color.line,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8,
   },
   // The row takes the room the button leaves, and no more height than its buttons.
   choices: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
-  segment: { height: touch, minWidth: 56, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.field, backgroundColor: color.white },
+  segment: { height: touch, minWidth: 56, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.field, backgroundColor: color.tile },
   segmentFirst: { borderTopLeftRadius: 4, borderBottomLeftRadius: 4 },
   // Two that touch share the line between them.
   segmentNext: { marginLeft: -1 },
   segmentLast: { borderTopRightRadius: 4, borderBottomRightRadius: 4 },
-  segmentOn: { backgroundColor: color.navy, borderColor: color.navy, zIndex: 1 },
+  segmentOn: { backgroundColor: color.navy, borderColor: color.navyInk, zIndex: 1 },
   segmentText: { fontFamily: font.textBold, fontSize: 12, letterSpacing: 0.72, color: color.ink },
   share: {
-    flexShrink: 0, height: touch, paddingHorizontal: 12, borderRadius: radius.button, borderWidth: 1, borderColor: color.navy, backgroundColor: color.white,
+    flexShrink: 0, height: touch, paddingHorizontal: 12, borderRadius: radius.button, borderWidth: 1, borderColor: color.navyInk, backgroundColor: color.tile,
     flexDirection: 'row', alignItems: 'center', gap: 6,
   },
-  shareText: { fontFamily: font.textBold, fontSize: 13, color: color.navy },
+  shareText: { fontFamily: font.textBold, fontSize: 13, color: color.navyInk },
 
   nine: { ...cardBox, paddingHorizontal: PAD_X, paddingVertical: 14, gap: GAP },
   gridRow: { flexDirection: 'row', gap: GAP },

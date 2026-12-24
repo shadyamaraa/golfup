@@ -318,7 +318,7 @@ const s = StyleSheet.create({
   statLabel: { fontFamily: font.textBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66, color: color.muted },
   statValue: { fontFamily: font.display, fontSize: 26, lineHeight: 28, color: color.ink, ...numbers },
   actions: { flexDirection: 'row', gap: 8, paddingHorizontal: PAD_X, paddingVertical: 12 },
-  action: { flex: 1, minWidth: 0, height: touch, borderWidth: 1, borderColor: color.field, borderRadius: 6, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  action: { flex: 1, minWidth: 0, height: touch, borderWidth: 1, borderColor: color.field, borderRadius: 6, backgroundColor: color.tile, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   actionText: { fontFamily: font.textSemi, fontSize: 13, color: color.ink },
   flights: { paddingHorizontal: PAD_X, paddingVertical: 6, gap: 6 },
   mine: { backgroundColor: color.ask },

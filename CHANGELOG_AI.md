@@ -24,6 +24,76 @@
   tournament-draft.test.ts.
 - Not brought over: V1's «HCP — WHS индексээс» button (an HCP is typed in).
 
+## 2026-12-24 (V2 app: the dark look — step 97)
+
+- The owner's word of 2026-12-24 (the profile and language rest). The app
+  follows the phone's light or dark setting (app.json userInterfaceStyle
+  automatic; expo-system-ui ~58.0.7 so Android passes it on). The setting
+  is read when the app opens: styles are made once, so a change shows the
+  next time the app is opened.
+- src/theme/tokens.ts: lightColor (the brand's, as before) and a dark set
+  with the same names; new `navyInk` (navy as words, icons and outlines on
+  a tile: the same navy in the light look, light blue in the dark). Screens
+  now use `tile` for a surface where they wrote `white`, and `navyInk` for
+  navy that is not a ground; white chips and navy words on the navy header
+  stay. Nothing changes in the light look. The results picture (and the
+  pictures made from it) keeps the light colours. `touch` moved to
+  theme/sizes.ts so a model tested outside the phone needs no React Native.
+- test/dark-look.test.ts.
+
+## 2026-12-24 (V2 app: Korean — step 96)
+
+- The owner's word of 2026-12-24 ("hel zergiig ehlvvl"). Account → «Хэл»
+  has 한국어 beside Монгол and English (code 'ko'; V1 calls its Korean
+  'kr', and the two keep their choices apart). apps/mobile
+  src/i18n/ko.ts has every word of the app: where V1 says the same English
+  words its Korean is taken as it is (567), the rest is new (755). A Korean
+  speaker should read it over. Trademarks are kept as written.
+- Dates in Korean (5월 19일 · 수요일, 일 5/16, 5월 8–9일, 2026년 5월 14일,
+  2일차). What the app keeps in two languages only (the guide, countries'
+  names, dishes' English names, banks) shows in English (contentLang()).
+- test/lang.test.ts: every Korean word is there and has the English one's
+  blanks; t() and the dates in Korean.
+
+## 2026-12-24 (V2 app: the member's picture — step 95)
+
+- The owner's word of 2026-12-24 ("vldsen profile ... ehlvvl"). Account:
+  the member's square opens «Профайл зураг»: choose a picture on the phone
+  (cut to its middle square, 256 px JPEG, as V1's fileToAvatarDataURL) or
+  remove it. Kept at users/{id}/avatar, where V1 keeps it and reads it. The
+  picture shows on Account and on the member's own profile page.
+- packages/core avatar.js (avatarOf reads a picture soundly: an image data
+  address of JPEG, PNG or WebP up to 200 000 characters, or https; an emoji
+  is no picture; squareCrop). The session's member carries `avatar`.
+  apps/mobile data/avatar.ts (pickAvatar, saveAvatar), ui/avatar.tsx.
+
+## 2026-12-24 (V2 app: sign up from the app, delete one's own account — step 94)
+
+- The owner's word of 2026-12-24 ("bvrtgeliig bas ehlvvl"; their card of
+  2026-12-20: anyone may sign up and use the app at once). The sign-in
+  screen has «Шинээр бүртгүүлэх»: first name, last name and a Mongolian
+  number, then the same SMS to 144773 as signing in. Once it has arrived
+  the server writes the member (users/{id} and userPrivate/{id}, as V1's
+  «add member» does; role user, signedUpFrom app) and signs them in to the
+  welcome steps. A number that is already a member's is told to sign in; a
+  sign-in with a number no one has is pointed at sign-up.
+- Account: «Бүртгэлээ устгах» (the App Store asks it of an app one can sign
+  up in). Refused while the member is in, waits for or made a game still to
+  come, and for staff. Deletes users, userPrivate, userSecrets, ghin,
+  ghinScores, follows, followers, notifications and the sign-in identity;
+  games and tournaments already played keep the name.
+- Review fixes: two sign-ups of one phone verified at once make one member
+  (signUpPhones/{phone}, claimed in a transaction before the member is
+  written; server only, no rule names it; a claim that made no member ten
+  minutes ago gives way). Deleting is also refused while a lesson is to come
+  or a program request stands (IN_LESSON), so no coach's slot is left booked
+  for no one.
+- functions/sign-up.js (signUpStart, signUpCheck, deleteAccount; the ticket
+  signs the session, the new id, the phone and the name; a second poll makes
+  no second member). New functions: the owner deploys functions. No rules
+  change (the Admin SDK writes).
+- Tests: scripts/test-sign-up.mjs (12), in test:mp.
+
 ## 2026-12-23 (the hole's map on Forest City Classic)
 
 - The owner's word of 2026-12-23 («the same on the other Forest»):

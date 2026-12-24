@@ -390,7 +390,7 @@ export default function CheckoutScreen() {
 const s = StyleSheet.create({
   who: { ...cardBox, paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', gap: 10 },
   half: { flex: 1, minWidth: 0 },
-  input: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 12, paddingVertical: 0, fontFamily: font.text, fontSize: 15, color: color.ink },
+  input: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingHorizontal: 12, paddingVertical: 0, fontFamily: font.text, fontSize: 15, color: color.ink },
   notes: { height: 72, paddingVertical: 10, lineHeight: 20 },
   choices: { flexDirection: 'row', gap: 6 },
   rows: { paddingVertical: 4, gap: 0 },

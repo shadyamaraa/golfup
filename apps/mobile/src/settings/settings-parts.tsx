@@ -80,7 +80,7 @@ export function GhinField({ block, value, onChange, most, onCheck, narrow }: {
             accessibilityRole="button" accessibilityState={{ disabled: check.off, busy: check.busy }} disabled={check.off} onPress={onCheck}
             style={({ pressed }) => [s.check, check.off && !check.busy && { opacity: 0.5 }, pressed && { opacity: 0.75 }]}
           >
-            {check.busy ? <ActivityIndicator color={color.navy} /> : null}
+            {check.busy ? <ActivityIndicator color={color.navyInk} /> : null}
             <Text style={s.checkText} numberOfLines={1}>{check.label}</Text>
           </Pressable>
         ) : null}
@@ -88,7 +88,7 @@ export function GhinField({ block, value, onChange, most, onCheck, narrow }: {
       {block.result ? (
         block.result.found ? (
           <View style={s.found} accessibilityLiveRegion="polite">
-            <View style={{ paddingTop: 1 }}><CheckIcon size={14} color={color.navy} /></View>
+            <View style={{ paddingTop: 1 }}><CheckIcon size={14} color={color.navyInk} /></View>
             <View style={{ flex: 1, minWidth: 0 }}><DotLine line={block.result.words} style={s.foundText} /></View>
           </View>
         ) : <Text style={s.failed} accessibilityRole="alert" accessibilityLiveRegion="polite">{block.result.words}</Text>
@@ -138,21 +138,21 @@ export function SaveWord({ label, busyLabel, off, busy, onPress }: { label: stri
 export function Band({ tone, children }: { tone: 'trouble' | 'saved' | 'wait'; children: ReactNode }) {
   return (
     <View style={s.band} accessibilityLiveRegion="polite" {...(tone === 'trouble' ? { accessibilityRole: 'alert' as const } : null)}>
-      {tone === 'saved' ? <View style={{ paddingTop: 1 }}><CheckIcon size={16} color={color.navy} /></View> : null}
+      {tone === 'saved' ? <View style={{ paddingTop: 1 }}><CheckIcon size={16} color={color.navyInk} /></View> : null}
       <Text style={[s.bandText, tone === 'trouble' && { color: color.red }, tone === 'wait' && s.bandWait]}>{children}</Text>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  input: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 12, paddingVertical: 0, fontFamily: font.text, fontSize: 15, color: color.ink },
+  input: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingHorizontal: 12, paddingVertical: 0, fontFamily: font.text, fontSize: 15, color: color.ink },
   fixed: { minHeight: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.line, backgroundColor: color.cell, paddingHorizontal: 12, paddingVertical: 11, justifyContent: 'center' },
   fixedText: { fontFamily: font.text, fontSize: 15, lineHeight: 20, color: color.muted },
   beside: { flexDirection: 'row', gap: 8 },
-  check: { height: touch, borderRadius: radius.button, borderWidth: 1.5, borderColor: color.navy, backgroundColor: color.white, paddingHorizontal: 14, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
-  checkText: { flexShrink: 1, fontFamily: font.textBold, fontSize: 13, color: color.navy },
+  check: { height: touch, borderRadius: radius.button, borderWidth: 1.5, borderColor: color.navyInk, backgroundColor: color.tile, paddingHorizontal: 14, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
+  checkText: { flexShrink: 1, fontFamily: font.textBold, fontSize: 13, color: color.navyInk },
   found: { flexDirection: 'row', gap: 6, alignItems: 'flex-start' },
-  foundText: { fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.navy },
+  foundText: { fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.navyInk },
   failed: { fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.red },
   hint: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },
   switchRow: { minHeight: 52, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: color.line },
@@ -160,6 +160,6 @@ const s = StyleSheet.create({
   save: { height: touch, minWidth: 64, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
   saveText: { fontFamily: font.textBold, fontSize: 13, color: color.white },
   band: { backgroundColor: color.tile, borderBottomWidth: 1, borderBottomColor: color.line, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', gap: 6, alignItems: 'flex-start' },
-  bandText: { flex: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.navy },
+  bandText: { flex: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.navyInk },
   bandWait: { fontFamily: font.textMedium, color: color.muted },
 });

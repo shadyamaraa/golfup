@@ -136,7 +136,7 @@ export const DishLine = memo(function DishLine({ row, narrow, onAdd, onTake }: {
       <View style={s.dishWords} accessible accessibilityLabel={said}>
         <View style={s.dishHead}>
           <Text style={[s.dishName, ink]} numberOfLines={3}>{row.name}</Text>
-          {row.popular ? <View style={s.star}><StarIcon size={12} color={row.held ? color.muted : color.navy} filled /></View> : null}
+          {row.popular ? <View style={s.star}><StarIcon size={12} color={row.held ? color.muted : color.navyInk} filled /></View> : null}
         </View>
         {row.second ? <Text style={s.dishSub} numberOfLines={1}>{row.second}</Text> : null}
         {row.description ? <Text style={s.dishSub} numberOfLines={1}>{row.description}</Text> : null}
@@ -234,7 +234,7 @@ const s = StyleSheet.create({
   header: { backgroundColor: color.navy },
   bar: { height: 56, flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 4 },
   title: { flex: 1, minWidth: 0, fontFamily: font.display, fontSize: 20, lineHeight: 24, letterSpacing: 0.4, color: color.white, textTransform: 'uppercase' },
-  search: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  search: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchInput: { flex: 1, minWidth: 0, height: touch - 2, fontFamily: font.text, fontSize: 15, color: color.ink, padding: 0 },
   tabs: { height: 44, backgroundColor: color.tile, borderBottomWidth: 1, borderBottomColor: color.line },
   tabsRow: { paddingHorizontal: 6 },
@@ -257,7 +257,7 @@ const s = StyleSheet.create({
   heldText: { fontFamily: font.textSemi, fontSize: 12, lineHeight: 16, color: color.muted, textAlign: 'right' },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   step: { width: touch, height: touch, borderRadius: radius.button, alignItems: 'center', justifyContent: 'center' },
-  minus: { borderWidth: 1, borderColor: color.field, backgroundColor: color.white },
+  minus: { borderWidth: 1, borderColor: color.field, backgroundColor: color.tile },
   plus: { backgroundColor: color.navy },
   off: { opacity: 0.5 },
   pressed: { opacity: 0.75 },

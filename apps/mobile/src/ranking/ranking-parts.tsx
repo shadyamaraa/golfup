@@ -166,7 +166,7 @@ const RankLine = memo(function RankLine({ row, placeWidth, pointsWidth, hasMoves
 });
 
 const s = StyleSheet.create({
-  tabs: { height: 44, backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
+  tabs: { height: 44, backgroundColor: color.tile, borderBottomWidth: 1, borderBottomColor: color.line },
   // At least as wide as the row, so that names that fit share it; as wide as the names where they do not.
   tabsRow: { flexGrow: 1 },
   tab: { flexGrow: 1, height: 43, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
@@ -175,7 +175,7 @@ const s = StyleSheet.create({
 
   updated: {
     minHeight: 36, paddingHorizontal: PAD_X, paddingVertical: 8, justifyContent: 'center',
-    backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line,
+    backgroundColor: color.tile, borderBottomWidth: 1, borderBottomColor: color.line,
   },
   updatedText: { fontFamily: font.textMedium, fontSize: 12, lineHeight: 16, color: color.muted },
 

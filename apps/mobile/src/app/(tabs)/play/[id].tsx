@@ -802,7 +802,7 @@ function PlayerLine({ p, onFollow, more, moreOff, removing, onMore }: {
           <View style={s.starSlot} />
         ) : (
           <IconButton label={`${p.name}: ${t(p.following ? 'stopFollowing' : 'follow')}`} accessibilityState={{ selected: p.following }} onPress={onFollow}>
-            <StarIcon color={p.following ? color.navy : color.muted} filled={p.following} />
+            <StarIcon color={p.following ? color.navyInk : color.muted} filled={p.following} />
           </IconButton>
         )}
         {more ? (p.canRemove || p.canMove ? <MoreButton name={p.name} off={moreOff} turning={removing} onPress={onMore} /> : <View style={s.starSlot} />) : null}
@@ -956,14 +956,14 @@ const s = StyleSheet.create({
   menuRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center' },
   menuDanger: { fontFamily: font.textSemi, fontSize: 15, lineHeight: 20, color: color.red },
   menuPlain: { fontFamily: font.textSemi, fontSize: 15, lineHeight: 20, color: color.ink },
-  teeLine: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.navy, marginTop: -8, paddingBottom: 8 },
+  teeLine: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.navyInk, marginTop: -8, paddingBottom: 8 },
   flightTools: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10, paddingTop: 2 },
   emptySeat: { width: 28, height: 28, borderRadius: 4, borderWidth: 1, borderStyle: 'dashed', borderColor: color.dash },
   folded: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 4, borderTopWidth: 1, borderTopColor: color.line },
   foldedMain: { flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  scoreBtn: { height: 44, borderRadius: 6, borderWidth: 1, borderColor: color.navy, backgroundColor: color.white, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
-  scoreBtnText: { fontFamily: font.textBold, fontSize: 13, color: color.navy },
-  addBtn: { height: 44, borderRadius: 6, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  scoreBtn: { height: 44, borderRadius: 6, borderWidth: 1, borderColor: color.navyInk, backgroundColor: color.tile, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
+  scoreBtnText: { fontFamily: font.textBold, fontSize: 13, color: color.navyInk },
+  addBtn: { height: 44, borderRadius: 6, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 4 },
   addBtnText: { fontFamily: font.textSemi, fontSize: 13, color: color.ink },
   link: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 10 },
   wxRow: { height: 52, flexDirection: 'row', alignItems: 'center', gap: 8 },

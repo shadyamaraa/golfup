@@ -1,16 +1,18 @@
-// How the app writes a day, in its two languages. A game's date is the
+// How the app writes a day, in its three languages (Korean since step 96). A game's date is the
 // 'YYYY-MM-DD' the organiser picked, read on the phone's own calendar.
-export type Lang = 'mn' | 'en';
+export type Lang = 'mn' | 'en' | 'ko';
 export type DayWords = { today: string; tomorrow: string };
 
 const WEEKDAY: Record<Lang, string[]> = {
   mn: ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'],
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  ko: ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'],
 };
 /** The weekday in two letters, where a line has no room for the word: «Ня 5/16». */
 export const WEEKDAY_SHORT: Record<Lang, string[]> = {
   mn: ['Ня', 'Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя'],
   en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  ko: ['일', '월', '화', '수', '목', '금', '토'],
 };
 const MONTH_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -31,7 +33,9 @@ const weekday = (d: Date, lang: Lang) => WEEKDAY[lang][d.getDay()];
 /** A weekday by its number as a date has it — 0 Sunday … 6 Saturday — said whole: «Даваа», "Monday". '' for what is none. */
 export const weekdayName = (day: number, lang: Lang = 'mn'): string => WEEKDAY[lang][day] ?? '';
 // «5-р сарын 19»: the month takes its ending, as the date is said aloud.
-const monthDay = (d: Date, lang: Lang) => (lang === 'en' ? `${MONTH_EN[d.getMonth()]} ${d.getDate()}` : `${d.getMonth() + 1}-р сарын ${d.getDate()}`);
+// «5월 19일» in Korean.
+const monthDay = (d: Date, lang: Lang) => (lang === 'en' ? `${MONTH_EN[d.getMonth()]} ${d.getDate()}`
+  : lang === 'ko' ? `${d.getMonth() + 1}월 ${d.getDate()}일` : `${d.getMonth() + 1}-р сарын ${d.getDate()}`);
 
 /**
  * A day's heading in the games list, the way V1's feed writes it:
@@ -98,6 +102,7 @@ export function dayRange(start: string | undefined, end: string | undefined, lan
   const last = parse(end);
   if (!last || last.getTime() <= first.getTime()) return monthDay(first, lang);
   const sameMonth = last.getMonth() === first.getMonth() && last.getFullYear() === first.getFullYear();
+  if (sameMonth && lang === 'ko') return `${first.getMonth() + 1}월 ${first.getDate()}–${last.getDate()}일`;
   return sameMonth ? `${monthDay(first, lang)}–${last.getDate()}` : `${monthDay(first, lang)} – ${monthDay(last, lang)}`;
 }
 
@@ -124,6 +129,7 @@ export function plainDay(ms: unknown, now: Date, lang: Lang = 'mn'): string {
   const d = momentOf(ms);
   if (!d) return '';
   if (d.getFullYear() === now.getFullYear()) return monthDay(d, lang);
+  if (lang === 'ko') return `${d.getFullYear()}년 ${monthDay(d, lang)}`;
   return lang === 'en' ? `${monthDay(d, lang)}, ${d.getFullYear()}` : `${d.getFullYear()} оны ${monthDay(d, lang)}`;
 }
 
@@ -172,7 +178,7 @@ export function briefMoment(ms: unknown, now: number, lang: Lang = 'mn'): string
  */
 export function briefMonth(month: unknown, lang: Lang = 'mn'): string {
   if (typeof month !== 'number' || !Number.isInteger(month) || month < 1 || month > 12) return '';
-  return lang === 'en' ? MONTH_EN[month - 1] : `${month} сар`;
+  return lang === 'en' ? MONTH_EN[month - 1] : lang === 'ko' ? `${month}월` : `${month} сар`;
 }
 
 /** A moment as a day of the calendar, or null for what is none. */
@@ -192,5 +198,6 @@ const takesDeh = (n: number) => {
 
 /** A day counted from the first one: «1 дэх өдөр», «2 дахь өдөр»; "Day 2". */
 export function nthDay(n: number, lang: Lang = 'mn'): string {
+  if (lang === 'ko') return `${n}일차`;
   return lang === 'en' ? `Day ${n}` : `${n} ${takesDeh(n) ? 'дэх' : 'дахь'} өдөр`;
 }

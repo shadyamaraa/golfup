@@ -250,7 +250,7 @@ export default function DeskScreen() {
                 <DotLine line={page.summary} style={s.summary} />
                 <View>
                   <NavRow
-                    icon={<PlusIcon size={20} color={color.navy} />} title={t('coOpenTimes')} sub={t('coOpenTimesSub')}
+                    icon={<PlusIcon size={20} color={color.navyInk} />} title={t('coOpenTimes')} sub={t('coOpenTimesSub')}
                     onPress={() => router.push(COACHING_ROUTES.openTimes)}
                   />
                 </View>
@@ -271,7 +271,7 @@ export default function DeskScreen() {
               <Tile title={t('cpMine')} style={{ paddingBottom: 4, gap: 8 }}>
                 <View>
                   <NavRow
-                    first icon={<PlusIcon size={20} color={color.navy} />} title={t('cpAddNew')} sub={t('cpEditSub')}
+                    first icon={<PlusIcon size={20} color={color.navyInk} />} title={t('cpAddNew')} sub={t('cpEditSub')}
                     onPress={() => router.push(COACHING_ROUTES.newProgram)}
                   />
                   {page.programs.map(block => (
@@ -295,7 +295,7 @@ export default function DeskScreen() {
                 {page.profile.prices ? <DotLine line={page.profile.prices} style={s.prices} /> : <T kind="muted">{t('coPriceUnset')}</T>}
                 <View>
                   <NavRow
-                    icon={<EditIcon size={20} color={color.navy} />} title={t('cpEdit')} sub={t('coProfileSub')}
+                    icon={<EditIcon size={20} color={color.navyInk} />} title={t('cpEdit')} sub={t('coProfileSub')}
                     onPress={() => router.push(COACHING_ROUTES.words)}
                   />
                 </View>

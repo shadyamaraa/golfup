@@ -102,5 +102,5 @@ const s = StyleSheet.create({
   name: { flex: 1, fontFamily: font.text, fontSize: 15, lineHeight: 20, color: color.ink },
   nameOn: { fontFamily: font.textSemi },
   box: { width: 22, height: 22, borderRadius: radius.chip / 2, borderWidth: 1.5, borderColor: color.field, alignItems: 'center', justifyContent: 'center' },
-  boxOn: { backgroundColor: color.navy, borderColor: color.navy },
+  boxOn: { backgroundColor: color.navy, borderColor: color.navyInk },
 });

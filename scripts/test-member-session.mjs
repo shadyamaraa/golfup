@@ -42,7 +42,7 @@ const PRIVATE = { phone: '99119007', bankName: 'Хаан банк', bankAccount:
 const RECORD = mergeMember(PUBLIC, PRIVATE);
 
 /** Every place of the copy, and nothing besides. */
-const PLACES = ['communities', 'createdAt', 'firstName', 'fullName', 'gender', 'ghinNumber', 'id', 'lastName', 'mtbogdCode', 'name', 'phone', 'role', 'status', 'username'];
+const PLACES = ['avatar', 'communities', 'createdAt', 'firstName', 'fullName', 'gender', 'ghinNumber', 'id', 'lastName', 'mtbogdCode', 'name', 'phone', 'role', 'status', 'username'];
 
 /** A source of numbers that gives the same ones every run. */
 function numbers(seed) {
@@ -116,13 +116,13 @@ test('V1 still has the lines kept here', () => {
 test('soundMember: a member\'s record, both halves, as far as the app reads it', () => {
   assert.deepEqual(soundMember(frozen({ ...RECORD }), ME), {
     id: ME, firstName: 'Тэмүүлэн', lastName: 'Бат', username: 'temuulen', name: '', fullName: '', gender: 'male', ghinNumber: '1234567', role: 'user',
-    createdAt: Date.UTC(2026, 2, 14), communities: ['men', 'seniors'], status: 'active', phone: '99119007', mtbogdCode: 'MB-0042',
+    createdAt: Date.UTC(2026, 2, 14), communities: ['men', 'seniors'], status: 'active', phone: '99119007', mtbogdCode: 'MB-0042', avatar: '',
   });
-  // It is the member as their own page reads them, and four places more.
-  const { communities, status, phone, mtbogdCode, ...rest } = soundMember(RECORD, ME);
+  // It is the member as their own page reads them, and five places more.
+  const { communities, status, phone, mtbogdCode, avatar, ...rest } = soundMember(RECORD, ME);
   assert.deepEqual({ ...rest, communities }, soundViewer(RECORD, ME));
   assert.deepEqual([status, phone, mtbogdCode], ['active', '99119007', 'MB-0042']);
-  // What the record holds besides — a bank, a picture, a password, a switch, a place nobody knows — is not carried.
+  // What the record holds besides — a bank, a password, a switch, a place nobody knows — is not carried.
   const more = soundMember({ ...RECORD, password: 'x', passwordHash: 'y', hcpIndex: 12.3, fcmToken: 't', notifySms: true, anything: { deep: [1, 2] } }, ME);
   assert.deepEqual(Object.keys(more).sort(), PLACES);
   // A member with one half only: a visitor's copy has no private places, and reads as having none.
@@ -131,7 +131,7 @@ test('soundMember: a member\'s record, both halves, as far as the app reads it',
   for (const none of [undefined, null, 'x', 7, true, [], [RECORD], Object.assign([], RECORD)]) {
     assert.deepEqual(soundMember(none, ME), {
       id: ME, firstName: '', lastName: '', username: '', name: '', fullName: '', gender: '', ghinNumber: '', role: '', createdAt: null,
-      communities: [], status: '', phone: '', mtbogdCode: '',
+      communities: [], status: '', phone: '', mtbogdCode: '', avatar: '',
     }, show(none));
   }
 });
@@ -176,7 +176,7 @@ test('sameMember: two readings of a member are the same where every place is', (
   // Any one place read otherwise, and they are not.
   const others = {
     firstName: 'Тэмка', lastName: 'Болд', username: 'temka', name: 'x', fullName: 'x', gender: 'female', ghinNumber: '7654321', role: 'admin', status: 'hold',
-    createdAt: 5, phone: '88001122', mtbogdCode: 'MB-0099',
+    createdAt: 5, phone: '88001122', mtbogdCode: 'MB-0099', avatar: 'data:image/jpeg;base64,AAAA',
   };
   assert.deepEqual(Object.keys(others).sort(), PLACES.filter(place => place !== 'id' && place !== 'communities'));
   for (const [place, v] of Object.entries(others)) assert.equal(sameMember(a, soundMember({ ...RECORD, [place]: v }, ME)), false, place);
@@ -307,6 +307,7 @@ test('every place is held to its kind, whatever it holds', () => {
       assert.ok(Array.isArray(got.communities) && got.communities.length <= MOST_CIRCLES && got.communities.every(c => typeof c === 'string' && c && c.length <= 64), said);
       assert.ok(isWhole(MOST_PHONE)(got.phone), said);
       assert.ok(isWhole(MOST_CLUB_CODE)(got.mtbogdCode), said);
+      assert.ok(got.avatar === '' || /^(data:image\/|https:\/\/)/.test(got.avatar), said);
       // The other places are read as they were.
       for (const other of places) if (other !== place) assert.deepEqual(got[other], whole[other], `${said}: ${other}`);
       // And every rule that reads the member has an answer of the copy.
@@ -316,6 +317,18 @@ test('every place is held to its kind, whatever it holds', () => {
       assert.ok(typeof of.customer.phone === 'string' && typeof of.order.phone === 'string', said);
     }
   }
+});
+
+test('a picture: a small image data address or an https address, nothing else (avatar.js)', async () => {
+  const { avatarOf, squareCrop, MOST_AVATAR } = await import('../packages/core/src/avatar.js');
+  const jpeg = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+  assert.equal(soundMember({ ...RECORD, avatar: jpeg }, ME).avatar, jpeg);
+  assert.equal(soundMember(RECORD, ME).avatar, '', 'an emoji is no picture');
+  assert.equal(avatarOf('https://example.org/a.jpg'), 'https://example.org/a.jpg');
+  for (const bad of ['http://example.org/a.jpg', 'data:image/svg+xml;base64,PHN2Zz4=', 'data:text/html;base64,PGI+', 'data:image/jpeg;base64,<b>',
+    'javascript:alert(1)', 'https://a b', 'data:image/png;base64,' + 'A'.repeat(MOST_AVATAR), 7, null]) assert.equal(avatarOf(bad), '', show(bad));
+  assert.deepEqual(squareCrop(400, 300), { originX: 50, originY: 0, width: 300, height: 300 });
+  assert.deepEqual(squareCrop(300, 500), { originX: 0, originY: 100, width: 300, height: 300 });
 });
 
 test('what the rule is given is not changed, and a very long record is read in the time a short one takes', () => {

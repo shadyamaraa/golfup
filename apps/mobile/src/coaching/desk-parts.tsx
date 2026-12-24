@@ -261,7 +261,7 @@ const s = StyleSheet.create({
   // The square's right edge stands where the row's words would end.
   cross: { width: touch, height: touch, marginRight: -6, alignItems: 'center', justifyContent: 'center' },
   crossBox: {
-    width: 32, height: 32, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white,
+    width: 32, height: 32, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile,
     alignItems: 'center', justifyContent: 'center',
   },
 
@@ -276,7 +276,7 @@ const s = StyleSheet.create({
   endCall: { marginLeft: -8 },
   end: {
     minHeight: touch, minWidth: 96, marginLeft: 'auto', paddingHorizontal: 14, borderRadius: radius.button, borderWidth: 1, borderColor: color.field,
-    backgroundColor: color.white, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: color.tile, alignItems: 'center', justifyContent: 'center',
   },
   endText: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 17, color: color.ink },
   buttons: { flexDirection: 'row', alignItems: 'stretch', gap: 8 },

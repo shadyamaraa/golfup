@@ -28,6 +28,7 @@
 //
 // Pure: nothing here reads a clock or a database by itself, and what it is
 // given is not changed.
+import { avatarOf } from './avatar.js';
 import { isAddress } from './member-coaching.js';
 import { circleIdsOf, wholeOf } from './member-list.js';
 import { soundViewer } from './member-profile.js';
@@ -65,6 +66,8 @@ export function soundMember(record, id) {
     status: typeof u.status === 'string' && u.status.length <= MOST_KEY ? u.status : '',
     phone: wholeOf(u.phone, MOST_PHONE),
     mtbogdCode: wholeOf(u.mtbogdCode, MOST_CLUB_CODE),
+    // Their picture (avatar.js), or ''.
+    avatar: avatarOf(u.avatar),
   };
 }
 

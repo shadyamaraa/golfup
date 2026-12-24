@@ -68,6 +68,7 @@ function loadFunctions(db, pushed = []) {
     if (name === './qpay') return {};
     if (name === './phone-verify') return {};
     if (name === './passwords') return {};
+    if (name === './sign-up') return {};
     if (name === './member-private') return {};
     if (name === './ghin') return {};
     if (name === './coaching') return {};

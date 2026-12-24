@@ -11,6 +11,7 @@ import type { Lang } from '../i18n/dates';
 import { cardBox, color, font, radius, space } from '../theme/tokens';
 import { ChevronDownIcon, ChevronUpIcon } from '../ui/icons';
 import { Button, Tag } from '../ui/kit';
+import { Avatar } from '../ui/avatar';
 import {
   CHART_HEIGHT, chartNearest, historyChart,
   type Anchor, type Card, type CourseTile, type HistoryTile, type IndexTile, type ScoreRow, type ScoresTile, type StatCell,
@@ -38,11 +39,11 @@ export function Block({ children, flush = false }: { children: ReactNode; flush?
 }
 
 /** Who the page is of: their initials, their name, since when and — where the record says — whether a man or a woman. */
-export function MemberCard({ card }: { card: Card }) {
+export function MemberCard({ card, avatar }: { card: Card; avatar?: string }) {
   return (
     <Block>
       <View style={s.card}>
-        <View style={s.square} aria-hidden><Text style={s.squareText}>{card.initials}</Text></View>
+        <Avatar avatar={avatar} initials={card.initials} style={s.square} textStyle={s.squareText} />
         <View style={s.cardWords}>
           <Text style={s.name} numberOfLines={1} accessibilityRole="header">{card.name}</Text>
           {card.line ? <Text style={s.sub}>{card.line}</Text> : null}
@@ -203,7 +204,7 @@ export function ScoresBlock({ tile, onMore, onAgain }: { tile: ScoresTile; onMor
           style={({ pressed }) => [s.more, pressed && { opacity: 0.6 }]}
         >
           <Text style={s.moreText}>{tile.more.label}</Text>
-          {tile.more.open ? <ChevronUpIcon color={color.navy} /> : <ChevronDownIcon color={color.navy} />}
+          {tile.more.open ? <ChevronUpIcon color={color.navyInk} /> : <ChevronDownIcon color={color.navyInk} />}
         </Pressable>
       ) : null}
       <View style={s.scoresLegend}>
@@ -253,12 +254,12 @@ export function HistoryBlock({ tile, lang }: { tile: HistoryTile; lang: Lang }) 
                 {chart.grid.map(k => <Path key={k.text} d={`M${chart.left},${k.y}H${chart.right}`} stroke={color.line} strokeWidth={1} />)}
                 <Path d={`M${chart.left},${chart.bottom}H${chart.right}`} stroke={color.line} strokeWidth={1} />
                 {at !== null ? <Path d={`M${chart.xs[at]},${chart.top}V${chart.bottom}`} stroke={color.field} strokeWidth={1} /> : null}
-                <Path d={chart.path} stroke={color.navy} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                {chart.high ? <Circle cx={chart.high.x} cy={chart.high.dotY} r={4} fill={color.white} stroke={color.navy} strokeWidth={2} /> : null}
-                {chart.low ? <Circle cx={chart.low.x} cy={chart.low.dotY} r={4} fill={color.white} stroke={color.navy} strokeWidth={2} /> : null}
-                {chart.end ? <Circle cx={chart.end.x} cy={chart.end.y} r={4.5} fill={color.navy} /> : null}
+                <Path d={chart.path} stroke={color.navyInk} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                {chart.high ? <Circle cx={chart.high.x} cy={chart.high.dotY} r={4} fill={color.white} stroke={color.navyInk} strokeWidth={2} /> : null}
+                {chart.low ? <Circle cx={chart.low.x} cy={chart.low.dotY} r={4} fill={color.white} stroke={color.navyInk} strokeWidth={2} /> : null}
+                {chart.end ? <Circle cx={chart.end.x} cy={chart.end.y} r={4.5} fill={color.navyInk} /> : null}
                 {/* A time with no index has a day and no place on the line: no dot there. */}
-                {at !== null && chart.ys[at] !== null ? <Circle cx={chart.xs[at]} cy={chart.ys[at] as number} r={5} fill={color.navy} stroke={color.white} strokeWidth={2} /> : null}
+                {at !== null && chart.ys[at] !== null ? <Circle cx={chart.xs[at]} cy={chart.ys[at] as number} r={5} fill={color.navyInk} stroke={color.white} strokeWidth={2} /> : null}
               </Svg>
               {/* Up to the frame's left and as long as it is: «14.5» is wider than the margin, and is not to be folded. */}
               {chart.grid.map(k => <Text key={k.text} style={[s.tick, { top: k.y - 7 }, placed(chart.left - 7, 'end', chart.width, 0)]} numberOfLines={1}>{k.text}</Text>)}
@@ -381,7 +382,7 @@ const s = StyleSheet.create({
   diffTextUsed: { fontFamily: font.display, color: color.white },
   adjust: { paddingRight: 6, fontFamily: font.text, fontSize: 11, lineHeight: 14, color: color.muted, fontVariant: ['tabular-nums'] },
   more: { height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, borderBottomWidth: 1, borderBottomColor: color.line },
-  moreText: { fontFamily: font.textBold, fontSize: 13, lineHeight: 18, color: color.navy },
+  moreText: { fontFamily: font.textBold, fontSize: 13, lineHeight: 18, color: color.navyInk },
   scoresLegend: { marginHorizontal: space.padX, marginTop: 10, marginBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendMark: { width: 10, height: 10, borderRadius: 2, backgroundColor: color.navy },
 
@@ -390,7 +391,7 @@ const s = StyleSheet.create({
   tick: { position: 'absolute', fontFamily: font.text, fontSize: 11, lineHeight: 14, color: color.muted, fontVariant: ['tabular-nums'] },
   chartLabel: { position: 'absolute', fontFamily: font.textSemi, fontSize: 11, lineHeight: 14, color: color.ink, fontVariant: ['tabular-nums'] },
   chartNow: { position: 'absolute', fontFamily: font.textBold, fontSize: 12, lineHeight: 16, color: color.ink, fontVariant: ['tabular-nums'] },
-  note: { position: 'absolute', top: 0, width: NOTE_WIDTH, height: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: color.white, borderWidth: 1, borderColor: color.line, borderRadius: radius.tag },
+  note: { position: 'absolute', top: 0, width: NOTE_WIDTH, height: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: color.tile, borderWidth: 1, borderColor: color.line, borderRadius: radius.tag },
   noteIndex: { fontFamily: font.textBold, fontSize: 12, lineHeight: 16, color: color.ink, fontVariant: ['tabular-nums'] },
   noteDay: { fontFamily: font.text, fontSize: 11, lineHeight: 14, color: color.muted, fontVariant: ['tabular-nums'] },
   listRow: { marginHorizontal: space.padX, marginTop: 10, height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderTopWidth: 1, borderTopColor: color.line },

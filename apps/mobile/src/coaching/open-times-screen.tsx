@@ -376,11 +376,11 @@ const s = StyleSheet.create({
   days: { flexDirection: 'row', gap: 6 },
   chip: {
     flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field,
-    backgroundColor: color.white, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: color.tile, alignItems: 'center', justifyContent: 'center',
   },
   // A chip's own border is part of its width: the spacer has one too, unseen, or the rows would not line up.
   pad: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, borderWidth: 1, borderColor: 'transparent' },
-  chipOn: { backgroundColor: color.navy, borderColor: color.navy },
+  chipOn: { backgroundColor: color.navy, borderColor: color.navyInk },
   chipText: { fontFamily: font.textBold, fontSize: 13, color: color.ink },
   count: { fontFamily: font.textBold, fontSize: 15, lineHeight: 21, color: color.ink, fontVariant: ['tabular-nums'] },
   dayTitle: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.ink, fontVariant: ['tabular-nums'] },

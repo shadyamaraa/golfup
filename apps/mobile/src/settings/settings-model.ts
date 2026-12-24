@@ -288,7 +288,7 @@ function bankRows(base: Settings, form: Form, lang: Lang, t: T): BankRow[] {
   const listed = (BANKS as { mn: string }[]).map(bank => bank.mn);
   // A bank the list does not have stays the member's until they choose another, and can be chosen back until they save.
   const names = ['', ...(base.bankName && !listed.includes(base.bankName) ? [base.bankName] : []), ...listed];
-  return names.map(name => ({ name, label: name ? bankLabel(name, lang) as string : t('selectBank'), on: name === form.bankName }));
+  return names.map(name => ({ name, label: name ? bankLabel(name, lang === 'mn' ? 'mn' : 'en') as string : t('selectBank'), on: name === form.bankName }));
 }
 
 function ghinBlock(base: Settings, form: Form, check: Check, stage: string, mark: Marks, t: T): GhinBlock {
@@ -330,7 +330,7 @@ export function settingsPage({ base, form, circles, check, refused, lang, t, sta
     trouble,
     changed: isChanged(base, form),
     circles: names.length ? names.join(', ') : t('noCommunitiesAssigned'),
-    bank: { value: chosen ? bankLabel(chosen, lang) as string : t('selectBank'), rows: bankRows(base, form, lang, t) },
+    bank: { value: chosen ? bankLabel(chosen, lang === 'mn' ? 'mn' : 'en') as string : t('selectBank'), rows: bankRows(base, form, lang, t) },
     ghin: ghinBlock(base, form, check, stage, mark, t),
   };
 }

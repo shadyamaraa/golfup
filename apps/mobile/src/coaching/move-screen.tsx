@@ -316,7 +316,7 @@ const s = StyleSheet.create({
   when: { fontFamily: font.textSemi, fontSize: 14, lineHeight: 20, color: color.ink, fontVariant: ['tabular-nums'] },
   from: { fontFamily: font.text, fontSize: 13, lineHeight: 18, color: color.muted, fontVariant: ['tabular-nums'] },
   facts: { fontFamily: font.text, fontSize: 13, lineHeight: 18, color: color.muted, fontVariant: ['tabular-nums'] },
-  input: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 12, paddingVertical: 0, fontFamily: font.text, fontSize: 15, color: color.ink },
+  input: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingHorizontal: 12, paddingVertical: 0, fontFamily: font.text, fontSize: 15, color: color.ink },
   notes: { height: 72, paddingVertical: 10, lineHeight: 20 },
   bottom: { backgroundColor: color.tile, borderTopWidth: 1, borderTopColor: color.line, paddingHorizontal: 16, paddingTop: 10, gap: 8 },
   hint: { fontFamily: font.textMedium, fontSize: 12, lineHeight: 16, color: color.muted },
