@@ -10,13 +10,18 @@ import { t } from './i18n.js';
 import { tnWriteError } from './tn-errors.js';
 import { wireNamePicker } from './name-picker.js';
 import {
-  drawGroups, spGroupList, tnIsTeam, tnOneBall, tnTeamSize, teamKeyOf, isTeamEntry, teamMemberIds, spTeams, tnHasDivisions, entryDivision, teamDerivedDivision, tnTeeFor, DIVISIONS, spScoredRemovals, shotgunSlots, tnPars
+  spGroupList, tnIsTeam, tnOneBall, tnTeamSize, teamKeyOf, isTeamEntry, teamMemberIds, spTeams, tnHasDivisions, entryDivision, teamDerivedDivision, tnTeeFor, DIVISIONS, spScoredRemovals, tnPars
 } from './strokeplay.js';
 import { isGender, genderKey } from './gender.js';
 import { courseHandicap } from './handicap.js';
-import { addMinutesHHMM } from './matchplay.js';
-import { nameKey, nameMatches } from './tournament-sheet.js';
 import { rosterHTML, wireRoster, addedAtText } from './roster-admin.js';
+import {
+  appendGroups, drawnFlights, groupsFromRows, groupsNeedRenumber, importedFlights, rechainTees, renumberGroups, teamsPerFlight
+} from './tournament-setup.js';
+
+// How a round's flights are drawn, added to, numbered and read out of a
+// table is shared with the V2 console (packages/core).
+export { appendGroups, groupsFromRows, groupsNeedRenumber, renumberGroups };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
   (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,8 +43,6 @@ const drawCtlFor = new Map();
 // A team event: the players ticked for the next team, and the teams fold.
 const teamPickFor = new Map();
 const teamsOpenFor = new Map();
-// How many teams fit a flight of four: one four-player team, two of two.
-const teamsPerFlight = (tn) => Math.max(1, Math.floor(4 / tnTeamSize(tn)));
 const drawCtl = (tnId) => {
   let c = drawCtlFor.get(tnId);
   if (!c) {
@@ -82,82 +85,11 @@ const groupList = (d, round) => Object.entries(d.groups[round] || {})
   .map(([gid, g]) => ({ gid, ...g }))
   .sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0));
 
-// After a flight is deleted the rest close the gap: Group 1, 3, 4 read as
-// 1, 2, 3 again, in the order they stood. Only the label moves — tee times
-// and start holes stay where the admin put them, and the tee-time notice
-// reads neither the number, so nobody is told anything.
-// Whether the round's numbers have a gap or a double — what a flight
-// deleted before the gap closed itself leaves behind (Group 1, 3, 4). The
-// editor offers «Дахин дугаарлах» only then; a round in order shows nothing.
-export function groupsNeedRenumber(groups) {
-  const list = Object.values(groups || {}).filter(Boolean)
-    .sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0));
-  return list.some((g, i) => Number(g.number) !== i + 1);
-}
-
-export function renumberGroups(groups) {
-  Object.entries(groups || {})
-    .filter(([, g]) => g)
-    .sort((a, b) => (Number(a[1].number) || 0) - (Number(b[1].number) || 0))
-    .forEach(([, g], i) => { g.number = i + 1; });
-  return groups;
-}
-
-// Appends `count` empty flights to a round — the map of the round's
-// flights, mutated — numbered after the last one, on the next slots, for
-// the admin who fills a flight by hand on top of a draw: the four a deleted
-// flight held, a late entry. A shotgun round — the control says so, or the
-// round's flights already carry start holes (the control forgets after a
-// reload; the round does not) — takes the shotgunSlots after the ones
-// drawn, timed from the earliest tee time on the round, so a flight added
-// to a 10:00 shotgun reads 10:10 and not the control's default. A
-// sequential round follows the last flight ten minutes on. The flights
-// already there are not touched. Returns the new gids; the gid carries the
-// clock, and that is the only thing here that is not pure.
-export function appendGroups(groups, { round = 1, count = 1, shotgun = false, firstTee = '', pars = null } = {}) {
-  const list = Object.values(groups || {}).filter(Boolean)
-    .sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0));
-  const n = Math.min(40, Math.max(1, Number(count) || 1));
-  let number = list.reduce((m, g) => Math.max(m, Number(g.number) || 0), 0);
-  const shot = shotgun || list.some(g => g.startHole);
-  const base = list.map(g => g.teeTime).filter(Boolean).sort()[0] || firstTee || '';
-  const slots = shot ? shotgunSlots(pars, list.length + n, { firstTee: base }).slice(list.length) : [];
-  let clock = list.length ? (list.at(-1).teeTime || '') : (firstTee || '');
-  const gids = [];
-  for (let i = 0; i < n; i++) {
-    number += 1;
-    if (!shot && clock && (list.length || i > 0)) clock = addMinutesHHMM(clock, 10);
-    const gid = `g_${round}_${Date.now().toString(36)}${number}`;
-    groups[gid] = {
-      number,
-      teeTime: (shot ? slots[i]?.teeTime : clock) || '',
-      ...(shot && slots[i] ? { startHole: slots[i].startHole } : {}),
-      players: {}
-    };
-    gids.push(gid);
-  }
-  return gids;
-}
-
 const groupOfPid = (d, round, pid) => {
   const hit = Object.entries(d.groups[round] || {})
     .find(([, g]) => g?.players?.[pid]);
   return hit ? hit[0] : null;
 };
-
-// Re-time the procession: from the group holding `fromGid` (or the first),
-// every later group goes off `step` minutes behind the one before it.
-function rechainTees(d, round, fromGid, step = 10) {
-  const list = groupList(d, round);
-  const at = fromGid ? list.findIndex(g => g.gid === fromGid) : 0;
-  if (at < 0) return;
-  let clock = list[at]?.teeTime;
-  if (!/^\d{1,2}:\d{2}$/.test(String(clock || ''))) return;
-  for (let i = at + 1; i < list.length; i++) {
-    clock = addMinutesHHMM(clock, step);
-    d.groups[round][list[i].gid].teeTime = clock;
-  }
-}
 
 // ---- Rendering ----
 
@@ -768,36 +700,14 @@ function wireGroups(host, tn, ctx, d, markDirty) {
     }
 
     if (Object.keys(d.groups[round] || {}).length && !confirm(t('spRedrawConfirm'))) return;
-    // The size control remembers "4" from an individual event; a team event
-    // can never seat more teams than fit a flight of four.
-    const size = tnIsTeam(tn)
-      ? Math.max(1, Math.min(Number(c.size) || teamsPerFlight(tn), teamsPerFlight(tn)))
-      : (Number(c.size) || 4);
     // The draw reads the DRAFT roster (unsaved adds included) but the live
     // scores, so a standings draw ranks on what the board shows.
     // Who a roster entry is, for the women-apart rule when the roster
     // carries no division: the member's profile answers.
     const genderOf = (pid) => (ctx.users || []).find(u => u?.id && u.id === d.players[pid]?.userId)?.gender || null;
-    const draw = drawGroups(
+    d.groups[round] = drawnFlights(
       { ...tn, sp: { ...(tn.sp || {}), players: d.players, scores: tn.sp?.scores || {} } },
-      { method, size, round, genderOf });
-    const groups = {};
-    let clock = firstTee;
-    // Shotgun: the slots skip the par 3s and double up the par 5s ten
-    // minutes apart once the course is full. Sequential: the 10-minute
-    // procession off the 1st.
-    const slots = shotgun ? shotgunSlots(tnPars(tn), draw.length, { firstTee }) : [];
-    draw.forEach((pids, i) => {
-      const gid = `g_${round}_${i + 1}`;
-      groups[gid] = {
-        number: i + 1,
-        teeTime: shotgun ? (slots[i]?.teeTime || '') : (clock || ''),
-        ...(shotgun && slots[i] ? { startHole: slots[i].startHole } : {}),
-        players: Object.fromEntries(pids.map(pid => [pid, true]))
-      };
-      if (!shotgun && clock) clock = addMinutesHHMM(clock, 10);
-    });
-    d.groups[round] = groups;
+      { round, method, size: c.size, firstTee, shotgun, genderOf });
     repaint();
   };
 
@@ -809,7 +719,7 @@ function wireGroups(host, tn, ctx, d, markDirty) {
     // (a second group off the same hole 10 minutes later is a hand edit).
     // Sequential groups still re-chain — the ones behind follow at
     // 10-minute steps, a procession, not a sheet of independent times.
-    if (!g.startHole) rechainTees(d, round, inp.dataset.gid);
+    if (!g.startHole) rechainTees(d.groups[round], inp.dataset.gid);
     repaint();
   });
 
@@ -906,15 +816,7 @@ function wireGroups(host, tn, ctx, d, markDirty) {
         const summary = `${res.groups.length} ${t('spGroups')} · ${res.matched} ${t('tnPlayers')}`
           + (res.unmatched.length ? ` · ${t('spImportUnmatched')}: ${res.unmatched.join(', ')}` : '');
         if (!confirm(`${summary}\n\n${t('tnConfirmImport')}`)) return;
-        const groups = {};
-        res.groups.forEach((g, i) => {
-          groups[`g_${round}_${i + 1}`] = {
-            number: i + 1,
-            teeTime: g.teeTime || '',
-            players: Object.fromEntries(g.pids.map(pid => [pid, true]))
-          };
-        });
-        d.groups[round] = groups;
+        d.groups[round] = importedFlights(res.groups, round);
         repaint();
       } catch (err) {
         console.error('[sp-groups-import]', err);
@@ -934,51 +836,6 @@ async function readTableFile(file) {
   const sheet = wb.Sheets[wb.SheetNames[0]];
   return XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' })
     .map(r => r.map(c => String(c ?? '').trim()));
-}
-
-// Read a draw out of pasted table rows. Understood shapes, per row:
-//   [group №, player name, tee time?]  — the common export;
-//   [player name] under a "Групп 1" / "Group 1"-style heading row.
-// Rows whose name matches nothing on the roster are reported, not guessed.
-export function groupsFromRows(rows, players) {
-  const roster = Object.entries(players || {})
-    .filter(([, p]) => p)
-    .map(([pid, p]) => ({ pid, key: nameKey(p.name || '') }));
-  const findPid = (name) => {
-    const k = nameKey(name);
-    if (!k) return null;
-    return roster.find(r => r.key && nameMatches(k, [r.key]))?.pid || null;
-  };
-  const timeIn = (cells) => {
-    const hit = cells.map(c => /^(\d{1,2}):(\d{2})$/.exec(c)).find(Boolean);
-    return hit ? `${hit[1].padStart(2, '0')}:${hit[2]}` : '';
-  };
-
-  const byNumber = new Map();
-  let heading = 0;
-  (rows || []).forEach(cells => {
-    if (!Array.isArray(cells)) return;
-    const text = cells.filter(Boolean);
-    if (!text.length) return;
-    // A "Group 3" heading row switches the bucket the bare names below fill.
-    const head = /(?:групп|group|flight)\s*№?\s*(\d+)/i.exec(text.join(' '));
-    const numCell = text.find(c => /^\d{1,2}$/.test(c));
-    if (head && !text.some(c => findPid(c))) { heading = Number(head[1]); return; }
-    const names = text.map(c => ({ c, pid: findPid(c) })).filter(x => x.pid);
-    if (!names.length) return;
-    const n = numCell ? Number(numCell) : (heading || 1);
-    const g = byNumber.get(n) || { pids: [], teeTime: '' };
-    names.forEach(x => { if (!g.pids.includes(x.pid)) g.pids.push(x.pid); });
-    g.teeTime = g.teeTime || timeIn(text);
-    byNumber.set(n, g);
-  });
-
-  const groups = [...byNumber.entries()].sort((a, b) => a[0] - b[0]).map(([, g]) => g);
-  const matchedSet = new Set(groups.flatMap(g => g.pids));
-  const unmatched = (rows || []).flatMap(cells => (Array.isArray(cells) ? cells : []))
-    .filter(c => c && /[^\d:.\s]/.test(c) && nameKey(c) && !findPid(c)
-      && !/групп|group|flight|нэр|name|tee|цаг/i.test(c));
-  return { groups, matched: matchedSet.size, unmatched: [...new Set(unmatched)].slice(0, 8) };
 }
 
 /** Render the stroke play player section into `host`. */

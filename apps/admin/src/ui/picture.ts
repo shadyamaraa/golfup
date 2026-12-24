@@ -35,3 +35,41 @@ export function pictureFromFile(file: File, widest = WIDEST, see = false): Promi
     reader.readAsDataURL(file);
   });
 }
+
+/** What a picture kept inside a record may be: its longest side in pixels, the most letters it may take there, and what it is written as. */
+export type Bounds = { side: number; most: number; as: 'image/webp' | 'image/jpeg'; quality: number };
+
+/**
+ * A picture file as a tournament keeps one (V1: src/media.js,
+ * readImageFile): its longest side brought down to `side`, its shape kept. A
+ * mark is written as WebP, which keeps what is see-through, and as PNG by a
+ * browser that cannot; a photograph or a scan as JPEG, on white. Rejects
+ * with 'too-big' where it still takes more than a record has room for, and
+ * for a file that is no picture.
+ */
+export function pictureWithin(file: File, { side, most, as, quality }: Bounds): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) { reject(new Error('not-image')); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad-image')); };
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, side / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const pen = canvas.getContext('2d');
+      if (!pen || !(img.width > 0 && img.height > 0)) { reject(new Error('bad-image')); return; }
+      if (as === 'image/jpeg') { pen.fillStyle = '#fff'; pen.fillRect(0, 0, w, h); }
+      pen.drawImage(img, 0, 0, w, h);
+      let out = canvas.toDataURL(as, quality);
+      if (!out.startsWith(`data:${as}`)) out = canvas.toDataURL('image/png');
+      if (out.length > most) reject(new Error('too-big'));
+      else resolve(out);
+    };
+    img.src = url;
+  });
+}
