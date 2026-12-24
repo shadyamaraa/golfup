@@ -21,7 +21,7 @@ import { onGames, type Game } from '../../../data/games';
 import { loadGhinFor } from '../../../data/ghin';
 import { useSession } from '../../../data/use-session';
 import { handicapBlock, seesHandicapIndex } from '../../../home/home-model';
-import { getLang, t } from '../../../i18n';
+import { getLang, t, type Lang } from '../../../i18n';
 import { plainDay } from '../../../i18n/dates';
 import { MARK } from '../../../i18n/marks';
 import {
@@ -136,7 +136,7 @@ export default function StatsScreen() {
   );
 }
 
-type PageProps = { now: number; lang: 'mn' | 'en'; onOpen: (id: string) => void };
+type PageProps = { now: number; lang: Lang; onOpen: (id: string) => void };
 
 function OverviewPage({ st, now, lang, onOpen }: PageProps & { st: PlayerStats }) {
   const pa = parAverages(st.rounds);

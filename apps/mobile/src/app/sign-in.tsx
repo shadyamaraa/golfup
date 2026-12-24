@@ -21,7 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HOME_COUNTRY, countryFlag, countryOf, phoneWithCountry } from '@ubgolf/core/countries';
 import { leftText, passwordErrorKey, verifyErrorKey } from '@ubgolf/core/phone-auth';
 import { checkPhoneVerify, checkSignUp, passwordSignIn, startPhoneVerify, startSignUp, takeIdentity } from '../data/session';
-import { getLang, t, type Key } from '../i18n';
+import { contentLang, t, type Key } from '../i18n';
 import { expiryMs, signUpErrorKey, smsLink, type VerifySession } from '../sign-in/model';
 import { color, font, radius, touch } from '../theme/tokens';
 import { ChevronDownIcon } from '../ui/icons';
@@ -183,7 +183,7 @@ export default function SignIn() {
             <Text style={s.label} nativeID="phone-label">{t('phone')}</Text>
             <View style={s.phoneRow}>
               <Pressable
-                accessibilityRole="button" accessibilityLabel={`${t('phoneCountry')}: ${countryOf(country)?.[getLang()] ?? ''}, +${dial}`}
+                accessibilityRole="button" accessibilityLabel={`${t('phoneCountry')}: ${countryOf(country)?.[contentLang()] ?? ''}, +${dial}`}
                 onPress={() => setPicking(true)} style={({ pressed }) => [s.dialBox, pressed && { opacity: 0.7 }]}
               >
                 <Text style={s.dialFlag} aria-hidden>{countryFlag(country)}</Text>

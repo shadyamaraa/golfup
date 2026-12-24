@@ -1,5 +1,19 @@
 # CHANGELOG_AI.md
 
+## 2026-12-24 (V2 app: Korean — step 96)
+
+- The owner's word of 2026-12-24 ("hel zergiig ehlvvl"). Account → «Хэл»
+  has 한국어 beside Монгол and English (code 'ko'; V1 calls its Korean
+  'kr', and the two keep their choices apart). apps/mobile
+  src/i18n/ko.ts has every word of the app: where V1 says the same English
+  words its Korean is taken as it is (567), the rest is new (755). A Korean
+  speaker should read it over. Trademarks are kept as written.
+- Dates in Korean (5월 19일 · 수요일, 일 5/16, 5월 8–9일, 2026년 5월 14일,
+  2일차). What the app keeps in two languages only (the guide, countries'
+  names, dishes' English names, banks) shows in English (contentLang()).
+- test/lang.test.ts: every Korean word is there and has the English one's
+  blanks; t() and the dates in Korean.
+
 ## 2026-12-24 (V2 app: the member's picture — step 95)
 
 - The owner's word of 2026-12-24 ("vldsen profile ... ehlvvl"). Account:

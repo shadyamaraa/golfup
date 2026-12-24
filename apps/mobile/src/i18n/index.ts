@@ -1,5 +1,6 @@
 // The app's words, Mongolian first. Keys that V1 also has keep V1's key and
 // text (src/i18n.js), so a refusal from the server reads the same in both.
+import { ko } from './ko.ts';
 
 const mn = {
   appName: 'UB Golf',
@@ -1392,7 +1393,7 @@ const mn = {
   photoFailed: 'Хадгалж чадсангүй. Холболтоо шалгаад дахин оролдоно уу.',
 };
 
-type Dict = typeof mn;
+export type Dict = typeof mn;
 
 const en: Dict = {
   appName: 'UB Golf',
@@ -2723,19 +2724,17 @@ const en: Dict = {
 };
 
 export type Key = keyof Dict;
-export type Lang = 'mn' | 'en';
+export type Lang = 'mn' | 'en' | 'ko';
 
-/**
- * The languages the app speaks, each named in its own words. V1 has Korean
- * as well; this app has no Korean dictionary yet.
- */
+/** The languages the app speaks, each named in its own words. */
 export const LANGS: { code: Lang; name: string; short: string }[] = [
   { code: 'mn', name: 'Монгол', short: 'MN' },
   { code: 'en', name: 'English', short: 'EN' },
+  { code: 'ko', name: '한국어', short: 'KO' },
 ];
 export const isLang = (v: unknown): v is Lang => LANGS.some(l => l.code === v);
 
-let lang: 'mn' | 'en' = 'mn';
+let lang: Lang = 'mn';
 const watchers = new Set<() => void>();
 /** Speak this language from now on. Whoever watches (the root layout) is told, and draws every screen again. */
 export function setLang(l: Lang) {
@@ -2744,12 +2743,17 @@ export function setLang(l: Lang) {
   for (const tell of [...watchers]) tell();
 }
 export function getLang() { return lang; }
+/**
+ * The language of words the app keeps in two languages only (the guide,
+ * the names of countries): Mongolian, or English for everyone else.
+ */
+export function contentLang(): 'mn' | 'en' { return lang === 'mn' ? 'mn' : 'en'; }
 export function onLangChanged(cb: () => void) {
   watchers.add(cb);
   return () => { watchers.delete(cb); };
 }
 export function t(key: Key, vars?: Record<string, string | number>): string {
-  let s = (lang === 'en' ? en : mn)[key] ?? mn[key] ?? key;
+  let s = (lang === 'en' ? en : lang === 'ko' ? ko : mn)[key] ?? mn[key] ?? key;
   // Put in as it is: a name is not a pattern, whatever signs it holds («$&»).
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, () => String(v));
   return s;

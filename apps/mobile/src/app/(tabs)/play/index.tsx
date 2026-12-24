@@ -14,7 +14,7 @@ import { BUILTIN_CIRCLES, loadCircles, type Circle } from '../../../data/circles
 import { onGames, type Game } from '../../../data/games';
 import { onFollows } from '../../../data/members';
 import { useSession } from '../../../data/use-session';
-import { getLang, t } from '../../../i18n';
+import { getLang, t, type Lang } from '../../../i18n';
 import { dayHeading, shortDay } from '../../../i18n/dates';
 import { FILTERS, feed, type Filter, type PastRow } from '../../../play/list-model';
 import { DayGames } from '../../../play/day-games';
@@ -154,7 +154,7 @@ export default function Play() {
   );
 }
 
-function HistoryRow({ row, lang, onPress }: { row: PastRow; lang: 'mn' | 'en'; onPress: () => void }) {
+function HistoryRow({ row, lang, onPress }: { row: PastRow; lang: Lang; onPress: () => void }) {
   const d = shortDay(row.date, lang);
   return (
     <Pressable accessibilityRole="link" onPress={onPress} style={({ pressed }) => [s.row, pressed && { opacity: 0.7 }]}>

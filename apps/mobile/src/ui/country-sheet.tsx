@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { countryFlag, countryList } from '@ubgolf/core/countries';
-import { getLang, t } from '../i18n';
+import { contentLang, t } from '../i18n';
 import { color, font, radius, touch } from '../theme/tokens';
 import { CheckIcon, CloseIcon, SearchIcon } from './icons';
 import { IconButton } from './kit';
@@ -23,7 +23,8 @@ export function CountrySheet({ title, value, dial = true, onPick, onClose }: {
   onClose: () => void;
 }) {
   const [find, setFind] = useState('');
-  const lang = getLang();
+  // Countries are named in Mongolian and English (core countries.js).
+  const lang = contentLang();
   const list = countryList(lang, find);
   return (
     <Sheet

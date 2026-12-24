@@ -261,7 +261,7 @@ export function memberSheet({ entry, record, bank, circles, viewerId, lang, t }:
   if (bank.state !== 'read') return { ...head, bank: { state: bank.state } };
   const sound = soundBank(mergeMember(isMap(record) ? record : null, isMap(bank.kept) ? bank.kept : null)) as Bank;
   if (noBank(sound)) return { ...head, bank: { state: 'none' } };
-  const named = bankLabel(sound.bank, lang) as string;
+  const named = bankLabel(sound.bank, lang === 'mn' ? 'mn' : 'en') as string;
   return {
     ...head,
     bank: {

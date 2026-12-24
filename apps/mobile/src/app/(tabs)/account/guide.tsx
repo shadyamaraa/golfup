@@ -10,7 +10,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GUIDE, guideTopic, type GuideTopic, type GuideTopicId } from '../../../guide/guide-content';
-import { getLang, t } from '../../../i18n';
+import { contentLang, t } from '../../../i18n';
 import { cardBox, color, font, touch } from '../../../theme/tokens';
 import { BackIcon, ChevronDownIcon, ChevronUpIcon } from '../../../ui/icons';
 import { Button, IconButton } from '../../../ui/kit';
@@ -21,7 +21,8 @@ export default function GuideScreen() {
   const top = useSafeAreaInsets().top;
   const asked = useLocalSearchParams<{ topic?: string | string[] }>().topic;
   const [openId, setOpenId] = useState<GuideTopicId | null>(() => guideTopic(Array.isArray(asked) ? asked[0] : asked)?.id ?? null);
-  const lang = getLang();
+  // The guide is written in Mongolian and English (guide-content.ts): English for Korean.
+  const lang = contentLang();
   const back = () => (router.canGoBack() ? router.back() : router.replace('/account'));
   // Home and the games list are tabs: the app goes to them. The rest open over their own tab or the app.
   const go = (to: string) => {

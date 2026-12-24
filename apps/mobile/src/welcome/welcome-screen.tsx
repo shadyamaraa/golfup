@@ -25,7 +25,7 @@ import { saveLang } from '../data/lang';
 import { writeOwnHalves } from '../data/settings';
 import { useSession } from '../data/use-session';
 import { within } from '../data/within';
-import { LANGS, getLang, setLang, t, type Lang } from '../i18n';
+import { LANGS, contentLang, getLang, setLang, t, type Lang } from '../i18n';
 import { color, font, space } from '../theme/tokens';
 import { CountrySheet } from '../ui/country-sheet';
 import { ChevronDownIcon } from '../ui/icons';
@@ -105,7 +105,7 @@ export default function WelcomeScreen() {
           <Text style={s.lead}>{t('setupCountryBody')}</Text>
           <Named label={t('country')}>
             <PickField
-              label={t('country')} value={named ? `${countryFlag(named.code)}  ${named[lang]}` : t('countryUnset')}
+              label={t('country')} value={named ? `${countryFlag(named.code)}  ${named[contentLang()]}` : t('countryUnset')}
               icon={<ChevronDownIcon size={18} color={color.muted} />} onPress={() => setPicking(true)} disabled={saving}
             />
           </Named>
