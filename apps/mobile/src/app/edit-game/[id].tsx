@@ -283,7 +283,7 @@ export default function EditGameScreen() {
     // The club is asked, then the game is marked: neither is stopped halfway, so there is nothing to press.
     <Dialog title={t('deleteGame')} onClose={nothing}>
       <View style={s.wait} accessibilityLiveRegion="polite">
-        <ActivityIndicator color={color.navy} />
+        <ActivityIndicator color={color.navyInk} />
         <Text style={s.waitText}>{t(deleting.step === 'cancel' ? 'cancellingBooking' : 'deletingGame')}</Text>
       </View>
       {slow ? <Text style={s.slow} accessibilityLiveRegion="polite">{t('slowNetwork')}</Text> : null}

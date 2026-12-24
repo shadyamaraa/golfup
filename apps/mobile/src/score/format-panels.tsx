@@ -222,7 +222,7 @@ export function HandSheet({ card, hole, onPick, onClose }: {
             style={({ pressed }) => [s.option, on === o.value && s.optionOn, pressed && s.pressed]}
           >
             <Text style={s.optionText} numberOfLines={2}>{o.label}</Text>
-            {on === o.value ? <CheckIcon color={color.navy} /> : null}
+            {on === o.value ? <CheckIcon color={color.navyInk} /> : null}
           </Pressable>
         ))}
       </View>
@@ -246,7 +246,7 @@ const s = StyleSheet.create({
   side: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   sideText: { flex: 1, minWidth: 0 },
   names: { fontFamily: font.textSemi, fontSize: 15, lineHeight: 20, color: color.ink },
-  status: { fontFamily: font.display, fontSize: 20, lineHeight: 24, color: color.navy, ...numbers },
+  status: { fontFamily: font.display, fontSize: 20, lineHeight: 24, color: color.navyInk, ...numbers },
   strip: { gap: 2 },
   stripRow: { flexDirection: 'row', gap: 2 },
   cell: { borderRadius: 3, alignItems: 'center', justifyContent: 'center' },
@@ -256,15 +256,15 @@ const s = StyleSheet.create({
   cellMark: { fontFamily: font.textBold, fontSize: 14, lineHeight: 17, ...numbers },
   pot: { fontSize: 9 },
   pairing: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  swap: { minHeight: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 12, justifyContent: 'center' },
+  swap: { minHeight: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingHorizontal: 12, justifyContent: 'center' },
   swapText: { fontFamily: font.textSemi, fontSize: 13, color: color.ink },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { borderWidth: 1, borderColor: color.field, borderRadius: radius.tag, paddingHorizontal: 8, paddingVertical: 3 },
   chipText: { fontFamily: font.textSemi, fontSize: 13, color: color.ink, ...numbers },
   line: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32, borderTopWidth: 1, borderTopColor: color.line },
   lineName: { flex: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 15, color: color.ink },
-  points: { fontFamily: font.display, fontSize: 20, color: color.navy, ...numbers },
+  points: { fontFamily: font.display, fontSize: 20, color: color.navyInk, ...numbers },
   option: { minHeight: 52, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  optionOn: { borderColor: color.navy, borderWidth: 2 },
+  optionOn: { borderColor: color.navyInk, borderWidth: 2 },
   optionText: { flex: 1, fontFamily: font.textSemi, fontSize: 15, color: color.ink },
 });

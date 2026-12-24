@@ -52,7 +52,7 @@ export function T({ style, kind = 'body', ...rest }: TextProps & { kind?: 'body'
 export function Button({ label, kind = 'primary', busy = false, off = false, style, ...rest }: Omit<PressableProps, 'style'> & {
   label: string; kind?: 'primary' | 'outline' | 'link' | 'danger'; busy?: boolean; off?: boolean; style?: StyleProp<ViewStyle>;
 }) {
-  const ink = kind === 'primary' ? color.white : kind === 'link' ? color.navy : kind === 'danger' ? color.red : color.ink;
+  const ink = kind === 'primary' ? color.white : kind === 'link' ? color.navyInk : kind === 'danger' ? color.red : color.ink;
   return (
     <Press
       accessibilityRole="button"
@@ -143,8 +143,8 @@ const s = StyleSheet.create({
   tagOutline: { borderWidth: 1, borderColor: color.field, paddingHorizontal: 5, paddingVertical: 1 },
   tagWarn: { borderWidth: 1, borderColor: color.red, paddingHorizontal: 5, paddingVertical: 1 },
   tagText: { fontFamily: font.textBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66 },
-  chip: { height: touch, paddingHorizontal: 12, borderRadius: radius.chip, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
-  chipOn: { backgroundColor: color.navy, borderColor: color.navy },
+  chip: { height: touch, paddingHorizontal: 12, borderRadius: radius.chip, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, alignItems: 'center', justifyContent: 'center' },
+  chipOn: { backgroundColor: color.navy, borderColor: color.navyInk },
   chipText: { fontFamily: font.textBold, fontSize: 13, color: color.ink },
   iconBtn: { width: touch, height: touch, alignItems: 'center', justifyContent: 'center' },
   // The room between two parts is set where the line is drawn: a space of the line's own size (`spaceOf`).
@@ -160,7 +160,7 @@ const s = StyleSheet.create({
   },
   plain: { backgroundColor: color.tile, borderColor: color.tile },
   ask: { backgroundColor: color.ask, borderColor: color.askLine },
-  live: { backgroundColor: color.navy, borderColor: color.navy },
+  live: { backgroundColor: color.navy, borderColor: color.navyInk },
   tileHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   tileTitle: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   body: { fontFamily: font.text, fontSize: 15, lineHeight: 21, color: color.ink },
@@ -169,7 +169,7 @@ const s = StyleSheet.create({
   small: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },
   display: { fontFamily: font.display, fontSize: 42, lineHeight: 44, color: color.ink, fontVariant: ['tabular-nums'] },
   btn: { minHeight: touch, borderRadius: radius.chip, backgroundColor: color.navy, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
-  btnOutline: { backgroundColor: color.white, borderWidth: 1, borderColor: color.field },
+  btnOutline: { backgroundColor: color.tile, borderWidth: 1, borderColor: color.field },
   btnLink: { backgroundColor: 'transparent', paddingHorizontal: 0 },
   btnBusy: { flexDirection: 'row', gap: 8 },
   btnOff: { opacity: 0.5 },

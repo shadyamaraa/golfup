@@ -36,7 +36,7 @@ import { UNDER_BAR } from '../../../ui/tab-bar-model';
 
 const KIND_WORD: Record<HoleKind, string> = { eagle: 'Eagle', birdie: 'Birdie', par: 'Par', bogey: 'Bogey', other: '' };
 // Under par in red, as golf writes it; par in navy; over it quieter.
-const KIND_INK: Record<HoleKind, string> = { eagle: color.red, birdie: color.red, par: color.navy, bogey: color.dash, other: color.field };
+const KIND_INK: Record<HoleKind, string> = { eagle: color.red, birdie: color.red, par: color.navyInk, bogey: color.dash, other: color.field };
 
 const TABS = ['overview', 'scores', 'handicap', 'holes', 'courses'] as const;
 type Tab = typeof TABS[number];
@@ -337,7 +337,7 @@ function CoursesPage({ rounds, now, lang, onOpen }: PageProps & { rounds: StatRo
           </View>
           <Pressable accessibilityRole="link" disabled={!c.best} onPress={() => c.best && onOpen(c.best.id)} style={({ pressed }) => [s.courseFig, pressed && { opacity: 0.6 }]}>
             <Text style={s.courseLabel}>{t('statsBest')}</Text>
-            <Text style={[s.courseValue, { color: color.navy }]}>{c.best ? c.best.total : '—'}</Text>
+            <Text style={[s.courseValue, { color: color.navyInk }]}>{c.best ? c.best.total : '—'}</Text>
           </Pressable>
         </View>
       ))}

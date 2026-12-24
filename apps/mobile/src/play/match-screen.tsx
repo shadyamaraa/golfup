@@ -179,7 +179,7 @@ const s = StyleSheet.create({
   legend: { flexShrink: 1, fontFamily: font.textMedium, fontSize: 11, lineHeight: 14, color: color.muted },
   grid: { gap: CELL_GAP },
   gridRow: { flexDirection: 'row', gap: CELL_GAP },
-  cell: { height: 38, borderRadius: 3, borderWidth: 1, borderColor: color.line, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
+  cell: { height: 38, borderRadius: 3, borderWidth: 1, borderColor: color.line, backgroundColor: color.tile, alignItems: 'center', justifyContent: 'center' },
   cellCurrent: { borderWidth: 2, borderColor: color.ink },
   cellNo: { fontFamily: font.textMedium, fontSize: 11, lineHeight: 14, ...numbers },
   cellNoCurrent: { fontFamily: font.display, fontSize: 15, lineHeight: 18, color: color.ink },

@@ -212,12 +212,12 @@ const s = StyleSheet.create({
   // The link's own 44 px to press begin at the tile's left edge, as its words do.
   linkLeft: { alignSelf: 'flex-start', marginLeft: -8 },
   input: {
-    height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white,
+    height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile,
     paddingHorizontal: 12, paddingVertical: 0, fontFamily: font.text, fontSize: 15, color: color.ink,
   },
   // What the program says of itself: several lines of it in sight at once, and the rest scrolled to.
   words: {
-    height: 152, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white,
+    height: 152, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile,
     paddingHorizontal: 12, paddingVertical: 10, fontFamily: font.text, fontSize: 15, lineHeight: 21, color: color.ink,
   },
   // A price's row: its name takes what the amount and the cross leave.
@@ -226,7 +226,7 @@ const s = StyleSheet.create({
   priceSum: { width: 112, fontVariant: ['tabular-nums'] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: {
-    height: touch, paddingHorizontal: 12, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white,
+    height: touch, paddingHorizontal: 12, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile,
     alignItems: 'center', justifyContent: 'center', maxWidth: '100%',
   },
   chipText: { fontFamily: font.textBold, fontSize: 13, color: color.ink },

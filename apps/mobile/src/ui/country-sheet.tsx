@@ -56,7 +56,7 @@ export function CountrySheet({ title, value, dial = true, onPick, onClose }: {
             <Text style={s.flag} aria-hidden>{countryFlag(c.code)}</Text>
             <Text style={[s.name, on && s.nameOn]} numberOfLines={1}>{name}</Text>
             {dial ? <Text style={s.dial}>{`+${c.dial}`}</Text> : null}
-            {on ? <CheckIcon color={color.navy} /> : <View style={{ width: 18 }} />}
+            {on ? <CheckIcon color={color.navyInk} /> : <View style={{ width: 18 }} />}
           </Pressable>
         );
       })}
@@ -66,7 +66,7 @@ export function CountrySheet({ title, value, dial = true, onPick, onClose }: {
 
 const s = StyleSheet.create({
   searchWrap: { paddingHorizontal: 16, paddingBottom: 10 },
-  search: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  search: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchInput: { flex: 1, minWidth: 0, height: touch - 2, fontFamily: font.text, fontSize: 15, color: color.ink, padding: 0 },
   none: { fontFamily: font.text, fontSize: 14, lineHeight: 20, color: color.muted, paddingVertical: 12 },
   row: { minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: 10 },

@@ -373,7 +373,7 @@ const s = StyleSheet.create({
   heroBtnText: { fontFamily: font.textBold, fontSize: 14, color: color.navy },
   listRow: { minHeight: 44, borderTopWidth: 1, borderTopColor: color.line, paddingTop: 8 },
   rowTime: { fontFamily: font.display, fontSize: 20, color: color.ink, width: 56, fontVariant: ['tabular-nums'] },
-  iconBtn: { width: 44, height: 44, borderRadius: 6, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 44, height: 44, borderRadius: 6, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, alignItems: 'center', justifyContent: 'center' },
   tileTitle: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   index: { fontFamily: font.display, fontSize: 44, lineHeight: 46, color: color.ink, fontVariant: ['tabular-nums'] },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 2 },

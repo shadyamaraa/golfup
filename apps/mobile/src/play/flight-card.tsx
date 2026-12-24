@@ -38,7 +38,7 @@ export function FlightLink({ label, onPress }: { label: string; onPress: () => v
       style={({ pressed }) => [s.link, pressed && { opacity: 0.6 }]}
     >
       <Text style={s.linkText}>{label}</Text>
-      <ChevronRightIcon color={color.navy} />
+      <ChevronRightIcon color={color.navyInk} />
     </Pressable>
   );
 }
@@ -52,7 +52,7 @@ const s = StyleSheet.create({
   teeTime: { fontFamily: font.display, fontSize: 18, lineHeight: 22, color: color.ink, fontVariant: ['tabular-nums'] },
   from: { fontFamily: font.textMedium, fontSize: 12, lineHeight: 16, color: color.muted },
   link: { minHeight: touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderTopWidth: 1, borderTopColor: color.line },
-  linkText: { fontFamily: font.textBold, fontSize: 13, lineHeight: 18, color: color.navy },
+  linkText: { fontFamily: font.textBold, fontSize: 13, lineHeight: 18, color: color.navyInk },
 });
 
 /** The line round a flight's card. */

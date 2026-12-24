@@ -148,7 +148,7 @@ const s = StyleSheet.create({
   failed: { fontFamily: font.textMedium, fontSize: 14, lineHeight: 20, color: color.red },
   point: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, paddingVertical: 20 },
   pointLine: { borderTopWidth: 1, borderTopColor: color.line },
-  figure: { width: 40, fontFamily: font.display, fontSize: 52, lineHeight: 52, color: color.navy, fontVariant: ['tabular-nums'] },
+  figure: { width: 40, fontFamily: font.display, fontSize: 52, lineHeight: 52, color: color.navyInk, fontVariant: ['tabular-nums'] },
   words: { flex: 1, minWidth: 0, gap: 4 },
   pointTitle: { fontFamily: font.textBold, fontSize: 17, lineHeight: 24, color: color.ink },
   pointBody: { minHeight: 60, fontFamily: font.text, fontSize: 14, lineHeight: 20, color: color.muted },

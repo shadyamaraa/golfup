@@ -220,7 +220,7 @@ function ChampionRow({ champion: c, first }: { champion: Champion; first: boolea
   return (
     // Read out as one line: «Аварга · эрэгтэй, Б. Ганбат, R1 −2 · R2 −4 · R3 −1, −7, 209 цохилт».
     <View style={[s.champion, !first && s.rule]} accessible accessibilityLabel={c.spoken}>
-      <TrophyIcon color={color.navy} />
+      <TrophyIcon color={color.navyInk} />
       <View style={s.championWords}>
         <Text style={s.championCaption} numberOfLines={2}>{c.caption}</Text>
         {c.tied ? <Text style={s.championName}>{c.tied}</Text> : null}
@@ -268,7 +268,7 @@ function TeamRow({ side, taken, first = false }: { side: CupTeam; taken: boolean
   return (
     <View style={[s.champion, !first && s.rule]}>
       {/* The cup keeps its column on both rows, so that the two names start in line. */}
-      {taken && <View style={s.trophy}>{side.won && <TrophyIcon color={color.navy} />}</View>}
+      {taken && <View style={s.trophy}>{side.won && <TrophyIcon color={color.navyInk} />}</View>}
       <View style={s.championWords}>
         {side.caption ? <Text style={s.championCaption} numberOfLines={1}>{side.caption}</Text> : null}
         <View style={s.nameLine}>

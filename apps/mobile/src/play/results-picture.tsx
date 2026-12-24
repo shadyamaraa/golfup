@@ -27,7 +27,8 @@ import { useMemo, useState, type ComponentRef, type ReactNode, type Ref } from '
 import { Image, StyleSheet, Text, View, type ColorValue, type StyleProp, type TextStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { qrCode, qrPath } from '@ubgolf/core/qr';
-import { color, font } from '../theme/tokens';
+// A picture to share keeps the light look whatever the phone is set to.
+import { lightColor as color, font } from '../theme/tokens';
 import { TrophyIcon } from '../ui/icons';
 import type { CupTeam } from './results-model';
 import {

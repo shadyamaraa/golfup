@@ -108,7 +108,7 @@ export function TeeTimeSheet({ date, holes, picked, onPick, onSkip, onClose }: {
   return (
     <Sheet title={t('timeTeeTime')} hint={hint} onClose={onClose}>
       {!answer ? (
-        <View style={s.waiting}><ActivityIndicator color={color.navy} /><Text style={s.muted}>{t('loading')}</Text></View>
+        <View style={s.waiting}><ActivityIndicator color={color.navyInk} /><Text style={s.muted}>{t('loading')}</Text></View>
       ) : !sheet ? (
         <View style={s.empty}>
           <Text style={s.emptyText} accessibilityRole="alert">{t('teeSheetFailed')}</Text>
@@ -263,7 +263,7 @@ function PickRow({ title, sub, on, first = false, onPress }: { title: string; su
     >
       <Text style={[s.rowTitle, { flex: 1 }, on && { fontFamily: font.textBold }]} numberOfLines={1}>{title}</Text>
       {sub ? <Text style={s.rowSub}>{sub}</Text> : null}
-      <View style={{ width: 20 }}>{on ? <CheckIcon size={20} color={color.navy} /> : null}</View>
+      <View style={{ width: 20 }}>{on ? <CheckIcon size={20} color={color.navyInk} /> : null}</View>
     </Pressable>
   );
 }
@@ -393,7 +393,7 @@ export function PlayersSheet({ memberId, invitedIds, known, onDone, onClose, tit
       )}
 
       {mine === null ? (
-        <View style={s.waiting}><ActivityIndicator color={color.navy} /><Text style={s.muted}>{t('loading')}</Text></View>
+        <View style={s.waiting}><ActivityIndicator color={color.navyInk} /><Text style={s.muted}>{t('loading')}</Text></View>
       ) : lists.followed.length > 0 ? (
         <Named label={t('followedGroup')}>
           <View accessibilityRole={one ? 'radiogroup' : undefined}>
@@ -410,7 +410,7 @@ export function PlayersSheet({ memberId, invitedIds, known, onDone, onClose, tit
           <SideButton wide label={t('tryAgain')} onPress={() => setAttempt(a => a + 1)} />
         </View>
       ) : everyone === null ? (
-        <View style={s.waiting}><ActivityIndicator color={color.navy} /><Text style={s.muted}>{t('loading')}</Text></View>
+        <View style={s.waiting}><ActivityIndicator color={color.navyInk} /><Text style={s.muted}>{t('loading')}</Text></View>
       ) : lists.others.length > 0 ? (
         <Named label={t('othersGroup')}>
           <View accessibilityRole={one ? 'radiogroup' : undefined}>
@@ -444,11 +444,11 @@ function PersonRow({ p, on, one = false, first, onPress }: { p: Person; on: bool
 
 const s = StyleSheet.create({
   wheels: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 4 },
-  wheelColon: { fontFamily: font.display, fontSize: 26, color: color.navy },
+  wheelColon: { fontFamily: font.display, fontSize: 26, color: color.navyInk },
   typedRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   typedLabel: { fontFamily: font.textMedium, fontSize: 13, color: color.muted },
   typed: {
-    width: 96, height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white,
+    width: 96, height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile,
     textAlign: 'center', fontFamily: font.textSemi, fontSize: 17, color: color.ink, padding: 0,
   },
   typedWrong: { textAlign: 'center', fontFamily: font.text, fontSize: 12, color: color.red },
@@ -459,13 +459,13 @@ const s = StyleSheet.create({
   weekHead: { flex: 1, textAlign: 'center', fontFamily: font.textSemi, fontSize: 12, lineHeight: 28, color: color.muted },
   day: { flex: 1, height: touch, alignItems: 'center', justifyContent: 'center', borderRadius: radius.button, borderWidth: 1, borderColor: 'transparent' },
   dayToday: { borderColor: color.field },
-  dayOn: { backgroundColor: color.navy, borderColor: color.navy },
+  dayOn: { backgroundColor: color.navy, borderColor: color.navyInk },
   dayText: { fontFamily: font.textSemi, fontSize: 15, color: color.ink, fontVariant: ['tabular-nums'] },
   waiting: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56 },
   empty: { gap: 8, paddingVertical: 8, alignItems: 'stretch' },
   emptyText: { fontFamily: font.textSemi, fontSize: 14, lineHeight: 20, color: color.ink },
-  slot: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, minHeight: 52, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  slotOn: { backgroundColor: color.navy, borderColor: color.navy },
+  slot: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, minHeight: 52, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  slotOn: { backgroundColor: color.navy, borderColor: color.navyInk },
   slotTime: { fontFamily: font.display, fontSize: 20, lineHeight: 24, color: color.ink, fontVariant: ['tabular-nums'] },
   slotTee: { fontFamily: font.textBold, fontSize: 13, lineHeight: 18, color: color.ink },
   slotSub: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, fontVariant: ['tabular-nums'] },
@@ -474,12 +474,12 @@ const s = StyleSheet.create({
   rowTitle: { fontFamily: font.textSemi, fontSize: 14, lineHeight: 20, color: color.ink },
   rowSub: { fontFamily: font.textMedium, fontSize: 13, color: color.muted, fontVariant: ['tabular-nums'] },
   searchWrap: { paddingHorizontal: 16, paddingBottom: 10 },
-  search: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  search: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchInput: { flex: 1, minWidth: 0, height: touch - 2, fontFamily: font.text, fontSize: 15, color: color.ink, padding: 0 },
   picked: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   pickedChip: { minHeight: 36, maxWidth: '100%', borderRadius: radius.button, backgroundColor: color.cell, paddingLeft: 10, paddingRight: 8, flexDirection: 'row', alignItems: 'center', gap: 6 },
   pickedName: { flexShrink: 1, fontFamily: font.textSemi, fontSize: 13, color: color.ink },
   box: { width: 22, height: 22, borderRadius: 4, borderWidth: 1.5, borderColor: color.field, alignItems: 'center', justifyContent: 'center' },
   boxRound: { borderRadius: 11 },
-  boxOn: { backgroundColor: color.navy, borderColor: color.navy },
+  boxOn: { backgroundColor: color.navy, borderColor: color.navyInk },
 });

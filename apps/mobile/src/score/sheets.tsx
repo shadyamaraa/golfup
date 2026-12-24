@@ -84,7 +84,7 @@ export function HolesSheet({ cells, onPick, onClose }: { cells: HoleCell[]; onPi
 
 const s = StyleSheet.create({
   buttons: { gap: 8 },
-  input: { height: touch + 8, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 12, paddingVertical: 0, fontFamily: font.display, fontSize: 24, color: color.ink, fontVariant: ['tabular-nums'] },
+  input: { height: touch + 8, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingHorizontal: 12, paddingVertical: 0, fontFamily: font.display, fontSize: 24, color: color.ink, fontVariant: ['tabular-nums'] },
   partner: { minHeight: 52, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
   partnerName: { flex: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 15, color: color.ink },
   partnerHcp: { fontFamily: font.textBold, fontSize: 13, color: color.muted, fontVariant: ['tabular-nums'] },

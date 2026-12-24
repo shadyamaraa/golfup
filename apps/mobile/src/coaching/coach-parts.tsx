@@ -129,10 +129,10 @@ const s = StyleSheet.create({
   place: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 },
   cell: {
     flexGrow: 1, minHeight: 52, borderRadius: radius.button, borderWidth: 1, borderColor: color.field,
-    backgroundColor: color.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, paddingVertical: 6, gap: 1,
+    backgroundColor: color.tile, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, paddingVertical: 6, gap: 1,
   },
   cellTaken: { backgroundColor: color.cell, borderColor: color.line },
-  cellOn: { backgroundColor: color.navy, borderColor: color.navy },
+  cellOn: { backgroundColor: color.navy, borderColor: color.navyInk },
   cellTime: { fontFamily: font.textBold, fontSize: 15, lineHeight: 20, color: color.ink, fontVariant: ['tabular-nums'] },
   cellFacts: { fontFamily: font.textMedium, fontSize: 11, lineHeight: 14, color: color.muted, fontVariant: ['tabular-nums'] },
   facts: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignSelf: 'stretch' },

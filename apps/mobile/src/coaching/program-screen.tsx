@@ -231,11 +231,11 @@ export default function ProgramScreen() {
               <T kind="muted">{t('cpOwn')}</T>
               <View>
                 <NavRow
-                  icon={<EditIcon size={20} color={color.navy} />} title={t('cpEdit')} sub={t('cpEditSub')}
+                  icon={<EditIcon size={20} color={color.navyInk} />} title={t('cpEdit')} sub={t('cpEditSub')}
                   onPress={() => router.push(COACHING_ROUTES.editProgram(programId))}
                 />
                 <NavRow
-                  icon={<ClockIcon size={20} color={color.navy} />} title={t('coMyDesk')} sub={t('coMyDeskSub')}
+                  icon={<ClockIcon size={20} color={color.navyInk} />} title={t('coMyDesk')} sub={t('coMyDeskSub')}
                   onPress={() => router.push(COACHING_ROUTES.desk)}
                 />
               </View>

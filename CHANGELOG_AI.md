@@ -1,5 +1,22 @@
 # CHANGELOG_AI.md
 
+## 2026-12-24 (V2 app: the dark look — step 97)
+
+- The owner's word of 2026-12-24 (the profile and language rest). The app
+  follows the phone's light or dark setting (app.json userInterfaceStyle
+  automatic; expo-system-ui ~58.0.7 so Android passes it on). The setting
+  is read when the app opens: styles are made once, so a change shows the
+  next time the app is opened.
+- src/theme/tokens.ts: lightColor (the brand's, as before) and a dark set
+  with the same names; new `navyInk` (navy as words, icons and outlines on
+  a tile: the same navy in the light look, light blue in the dark). Screens
+  now use `tile` for a surface where they wrote `white`, and `navyInk` for
+  navy that is not a ground; white chips and navy words on the navy header
+  stay. Nothing changes in the light look. The results picture (and the
+  pictures made from it) keeps the light colours. `touch` moved to
+  theme/sizes.ts so a model tested outside the phone needs no React Native.
+- test/dark-look.test.ts.
+
 ## 2026-12-24 (V2 app: Korean — step 96)
 
 - The owner's word of 2026-12-24 ("hel zergiig ehlvvl"). Account → «Хэл»

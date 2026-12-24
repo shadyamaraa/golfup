@@ -196,13 +196,13 @@ function ShelfHead({ icon, title, count, open, onPress }: { icon: ReactNode; tit
 }
 
 const s = StyleSheet.create({
-  sections: { height: 44, flexDirection: 'row', backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
+  sections: { height: 44, flexDirection: 'row', backgroundColor: color.tile, borderBottomWidth: 1, borderBottomColor: color.line },
   half: { flex: 1 },
   aside: { display: 'none' },   // the half that is not looked at: kept as it was left, and not drawn
   section: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   sectionText: { fontFamily: font.textBold, fontSize: 12, letterSpacing: 0.72, color: color.muted },
   sectionLine: { position: 'absolute', left: 16, right: 16, bottom: 0, height: 3, backgroundColor: color.accent },
-  filters: { backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
+  filters: { backgroundColor: color.tile, borderBottomWidth: 1, borderBottomColor: color.line },
   filterRow: { paddingHorizontal: 16, paddingTop: 5, paddingBottom: 6, gap: 6 },
   shelf: { ...cardBox, paddingHorizontal: 16, paddingTop: 14 },
   // A day's games stand on the ground, each card lifted on its own: no box round them.

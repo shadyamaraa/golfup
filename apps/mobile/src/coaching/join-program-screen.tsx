@@ -271,7 +271,7 @@ export default function JoinScreen() {
 const s = StyleSheet.create({
   title: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   what: { fontFamily: font.textSemi, fontSize: 14, lineHeight: 20, color: color.ink, fontVariant: ['tabular-nums'] },
-  input: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 12, paddingVertical: 0, fontFamily: font.text, fontSize: 15, color: color.ink },
+  input: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingHorizontal: 12, paddingVertical: 0, fontFamily: font.text, fontSize: 15, color: color.ink },
   notes: { height: 72, paddingVertical: 10, lineHeight: 20 },
   bottom: { backgroundColor: color.tile, borderTopWidth: 1, borderTopColor: color.line, paddingHorizontal: 16, paddingTop: 10, gap: 8 },
   buttons: { flexDirection: 'row', gap: 8 },

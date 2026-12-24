@@ -151,7 +151,7 @@ const s = StyleSheet.create({
   half: { flex: 1, minWidth: 0 },
   // The coach's own words: several lines of them in sight at once, and the rest scrolled to.
   words: {
-    height: 152, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white,
+    height: 152, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile,
     paddingHorizontal: 12, paddingVertical: 10, fontFamily: font.text, fontSize: 15, lineHeight: 21, color: color.ink,
   },
   hint: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },

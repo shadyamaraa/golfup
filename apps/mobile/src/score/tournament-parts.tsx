@@ -226,7 +226,7 @@ const s = StyleSheet.create({
   thru: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted, ...numbers },
   step: { width: STEP, height: STEP, borderRadius: radius.button, alignItems: 'center', justifyContent: 'center' },
   stepCompact: { width: 44, height: 44 },
-  minus: { borderWidth: 1, borderColor: color.field, backgroundColor: color.white },
+  minus: { borderWidth: 1, borderColor: color.field, backgroundColor: color.tile },
   plus: { backgroundColor: color.navy },
   value: { width: VALUE, height: VALUE, alignItems: 'center', justifyContent: 'center' },
   valueCompact: { width: 40, height: 40 },
@@ -247,6 +247,6 @@ const s = StyleSheet.create({
   note: { backgroundColor: color.ask, borderTopWidth: 1, borderTopColor: color.askLine, paddingHorizontal: 16, paddingVertical: 10, gap: 8 },
   noteLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   noteText: { flex: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.ink },
-  noteBtn: { alignSelf: 'flex-start', minHeight: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 14, justifyContent: 'center' },
+  noteBtn: { alignSelf: 'flex-start', minHeight: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingHorizontal: 14, justifyContent: 'center' },
   noteBtnText: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.ink },
 });

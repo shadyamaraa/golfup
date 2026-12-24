@@ -23,7 +23,7 @@ export function ListSheet({ title, hint, rows, onPick, onClose }: {
             style={({ pressed }) => [s.row, i > 0 && s.rowLine, pressed && { opacity: 0.7 }]}
           >
             <Text style={[s.rowTitle, row.on && { fontFamily: font.textBold }]} numberOfLines={2}>{row.label}</Text>
-            <View style={{ width: 20 }}>{row.on ? <CheckIcon size={20} color={color.navy} /> : null}</View>
+            <View style={{ width: 20 }}>{row.on ? <CheckIcon size={20} color={color.navyInk} /> : null}</View>
           </Pressable>
         ))}
       </View>

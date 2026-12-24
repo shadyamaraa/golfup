@@ -200,8 +200,8 @@ const s = StyleSheet.create({
   // width its own sample — «9-р нүх: ТЭНЦСЭН → WELLCOM» — is a pixel too long for the line otherwise.
   approve: { height: touch, borderRadius: radius.button, backgroundColor: color.navy, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center' },
   approveText: { fontFamily: font.textBold, fontSize: 13, color: color.white },
-  reject: { width: touch, height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
-  bandOutline: { flexShrink: 0, height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
+  reject: { width: touch, height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, alignItems: 'center', justifyContent: 'center' },
+  bandOutline: { flexShrink: 0, height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
   bandOutlineText: { fontFamily: font.textBold, fontSize: 13, color: color.ink },
 
   strip: { gap: CELL_GAP },
@@ -217,7 +217,7 @@ const s = StyleSheet.create({
 
   keys: { flexDirection: 'row', gap: 8 },
   key: {
-    flex: 1, minWidth: 0, minHeight: 100, borderRadius: 8, borderWidth: 2, borderColor: color.navy, backgroundColor: color.white,
+    flex: 1, minWidth: 0, minHeight: 100, borderRadius: 8, borderWidth: 2, borderColor: color.navyInk, backgroundColor: color.tile,
     paddingHorizontal: 4, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', gap: 8,
   },
   keyEven: { borderColor: color.field },
@@ -230,7 +230,7 @@ const s = StyleSheet.create({
 
   steps: { flexDirection: 'row', gap: 8 },
   step: {
-    minHeight: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 10, paddingVertical: 4,
+    minHeight: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingHorizontal: 10, paddingVertical: 4,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
   },
   stepWide: { flex: 1, minWidth: 0 },
