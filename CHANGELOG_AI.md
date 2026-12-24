@@ -15,7 +15,8 @@
   and record, and the draw, moved out of src/tournament-wizard.js and
   src/strokeplay-admin.js, which import them. V1's admin tab stays as it was:
   built from main and from this branch and walked side by side on the
-  emulator, all five kinds made and every draw, the stored records are equal.
+  emulator, five of the six types made and every kind of draw, the stored
+  records are equal.
 - The menu's «Тэмцээнүүд» opens the page in place of V1's tab; the home
   page's «Тэмцээн үүсгэх» opens the wizard.
 - No database rule, function, workflow or package changed. Tests:
