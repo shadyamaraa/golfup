@@ -21,6 +21,8 @@ import { Choice, Choices, MainButton, SideButton } from '../../../create/parts';
 import { loadGhinIndexFor } from '../../../data/ghin';
 import { saveLang } from '../../../data/lang';
 import { deleteOwnAccount } from '../../../data/session';
+import { pickAvatar, saveAvatar } from '../../../data/avatar';
+import { Avatar } from '../../../ui/avatar';
 import { deleteErrorKey } from '../../../sign-in/model';
 import { useSession } from '../../../data/use-session';
 import { openV1, openV1Outside } from '../../../data/web';
@@ -43,7 +45,9 @@ export default function Account() {
   const { member, signOut } = useSession();
   const router = useRouter();
   const count = useNotices().list.unread;
-  const [over, setOver] = useState<'language' | 'leave' | 'delete' | null>(null);
+  const [over, setOver] = useState<'language' | 'leave' | 'delete' | 'photo' | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [ghin, setGhin] = useState<{ of: string; record: unknown } | null>(null);
@@ -103,6 +107,22 @@ export default function Account() {
     } finally { setDeleting(false); }
   };
   const askDelete = () => { setDeleteError(''); setOver('delete'); };
+  // The member's picture (step 95): chosen on the phone and kept on their
+  // record, where V1 keeps it; the session reads it back from there.
+  const choosePhoto = async () => {
+    if (!member) return;
+    setPhotoError('');
+    const picked = await pickAvatar();
+    if (picked.kind === 'none') return;
+    if (picked.kind === 'failed') { setPhotoError(t('photoBad')); return; }
+    setPhotoBusy(true);
+    try { await saveAvatar(member.id, picked.avatar); setOver(null); } catch { setPhotoError(t('photoFailed')); } finally { setPhotoBusy(false); }
+  };
+  const removePhoto = async () => {
+    if (!member) return;
+    setPhotoError(''); setPhotoBusy(true);
+    try { await saveAvatar(member.id, ''); setOver(null); } catch { setPhotoError(t('photoFailed')); } finally { setPhotoBusy(false); }
+  };
   // The admin console belongs in the phone's own browser; if the phone will not open one, the one inside the app.
   const openAdmin = () => { openV1Outside(ACCOUNT_PAGES.admin).catch(() => openV1(ACCOUNT_PAGES.admin)).catch(() => {}); };
 
@@ -112,7 +132,13 @@ export default function Account() {
       <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR }}>
         <Tile style={{ gap: 8 }}>
           <View style={s.card}>
-            <View style={s.square} aria-hidden><Text style={s.squareText}>{card.initials}</Text></View>
+            <Pressable
+              accessibilityRole="button" accessibilityLabel={t(member?.avatar ? 'photoChange' : 'photoAdd')}
+              onPress={() => { setPhotoError(''); setOver('photo'); }} style={({ pressed }) => pressed && { opacity: 0.8 }}
+            >
+              <Avatar avatar={member?.avatar} initials={card.initials} style={s.square} textStyle={s.squareText} />
+              <View style={s.cam} aria-hidden><Text style={s.camText}>＋</Text></View>
+            </Pressable>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.name} numberOfLines={1} accessibilityRole="header">{card.name}</Text>
               {card.since ? <Text style={s.sub}>{t('memberSince', { year: card.since })}</Text> : null}
@@ -179,6 +205,13 @@ export default function Account() {
             <MainButton label={t('signOut')} onPress={leave} />
             <SideButton wide label={t('notNow')} onPress={() => setOver(null)} />
           </Dialog>
+        ) : over === 'photo' ? (
+          <Dialog title={t('photoTitle')} text={t('photoLead')} onClose={() => { if (!photoBusy) setOver(null); }}>
+            {photoError ? <Text style={s.error} accessibilityLiveRegion="polite">{photoError}</Text> : null}
+            <MainButton label={t(member?.avatar ? 'photoChange' : 'photoAdd')} busy={photoBusy} onPress={choosePhoto} />
+            {member?.avatar ? <Button kind="danger" label={t('photoRemove')} disabled={photoBusy} onPress={removePhoto} /> : null}
+            <SideButton wide label={t('notNow')} disabled={photoBusy} onPress={() => setOver(null)} />
+          </Dialog>
         ) : over === 'delete' ? (
           <Dialog title={t('delTitle')} text={t('delLead')} onClose={() => { if (!deleting) setOver(null); }}>
             {deleteError ? <Text style={s.error} accessibilityLiveRegion="polite">{deleteError}</Text> : null}
@@ -194,6 +227,8 @@ export default function Account() {
 const s = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   square: { width: 56, height: 56, borderRadius: 4, backgroundColor: color.navy, alignItems: 'center', justifyContent: 'center' },
+  cam: { position: 'absolute', right: -4, bottom: -4, width: 20, height: 20, borderRadius: 10, backgroundColor: color.white, borderWidth: 1, borderColor: color.field, alignItems: 'center', justifyContent: 'center' },
+  camText: { fontFamily: font.textBold, fontSize: 12, lineHeight: 14, color: color.navy },
   squareText: { fontFamily: font.textBold, fontSize: 20, lineHeight: 24, color: color.white },
   name: { fontFamily: font.textBold, fontSize: 16, lineHeight: 22, color: color.ink },
   sub: { fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },

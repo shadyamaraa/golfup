@@ -56,7 +56,7 @@ export default function ProfileScreen() {
         aside={<IconButton label={t('pfEdit')} onPress={edit}><EditIcon color={color.white} /></IconButton>}
       />
       <ScrollView contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 24 + UNDER_BAR }}>
-        <MemberCard card={page.card} />
+        <MemberCard card={page.card} avatar={member?.avatar} />
         {page.ghin === null ? null : page.ghin.state === 'reading' ? (
           <PlainBlock title={page.ghin.title} words={t(slow ? 'slowNetwork' : 'loading')} />
         ) : page.ghin.state === 'failed' ? (

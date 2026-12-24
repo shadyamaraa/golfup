@@ -1383,6 +1383,13 @@ const mn = {
   delErrSignIn: 'Дахин нэвтэрч байгаад оролдоно уу.',
   delErrNotEnabled: 'Бүртгэл устгах одоогоор идэвхжээгүй байна.',
   delErrGeneric: 'Устгаж чадсангүй. Дахин оролдоно уу.',
+  photoTitle: 'Профайл зураг',
+  photoLead: 'Утсан дээрх зургаасаа сонгоно. Дунд хэсгийг дөрвөлжин тайрч хадгална. Бусад гишүүд, V1 сайт ч харна.',
+  photoAdd: 'Зураг сонгох',
+  photoChange: 'Зураг солих',
+  photoRemove: 'Зургаа устгах',
+  photoBad: 'Энэ зургийг уншиж чадсангүй. Өөр зураг сонгоно уу.',
+  photoFailed: 'Хадгалж чадсангүй. Холболтоо шалгаад дахин оролдоно уу.',
 };
 
 type Dict = typeof mn;
@@ -2706,6 +2713,13 @@ const en: Dict = {
   delErrSignIn: 'Sign in again and try once more.',
   delErrNotEnabled: 'Deleting an account is not switched on yet.',
   delErrGeneric: 'Could not delete. Please try again.',
+  photoTitle: 'Profile picture',
+  photoLead: 'Choose one of the pictures on your phone. Its middle is cut square and kept. Other members and the V1 site see it too.',
+  photoAdd: 'Choose a picture',
+  photoChange: 'Change picture',
+  photoRemove: 'Remove picture',
+  photoBad: 'This picture could not be read. Please choose another.',
+  photoFailed: 'Could not save. Check your connection and try again.',
 };
 
 export type Key = keyof Dict;

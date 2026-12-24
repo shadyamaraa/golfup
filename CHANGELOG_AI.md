@@ -1,5 +1,17 @@
 # CHANGELOG_AI.md
 
+## 2026-12-24 (V2 app: the member's picture — step 95)
+
+- The owner's word of 2026-12-24 ("vldsen profile ... ehlvvl"). Account:
+  the member's square opens «Профайл зураг»: choose a picture on the phone
+  (cut to its middle square, 256 px JPEG, as V1's fileToAvatarDataURL) or
+  remove it. Kept at users/{id}/avatar, where V1 keeps it and reads it. The
+  picture shows on Account and on the member's own profile page.
+- packages/core avatar.js (avatarOf reads a picture soundly: an image data
+  address of JPEG, PNG or WebP up to 200 000 characters, or https; an emoji
+  is no picture; squareCrop). The session's member carries `avatar`.
+  apps/mobile data/avatar.ts (pickAvatar, saveAvatar), ui/avatar.tsx.
+
 ## 2026-12-24 (V2 app: sign up from the app, delete one's own account — step 94)
 
 - The owner's word of 2026-12-24 ("bvrtgeliig bas ehlvvl"; their card of

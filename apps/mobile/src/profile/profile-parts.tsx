@@ -11,6 +11,7 @@ import type { Lang } from '../i18n/dates';
 import { cardBox, color, font, radius, space } from '../theme/tokens';
 import { ChevronDownIcon, ChevronUpIcon } from '../ui/icons';
 import { Button, Tag } from '../ui/kit';
+import { Avatar } from '../ui/avatar';
 import {
   CHART_HEIGHT, chartNearest, historyChart,
   type Anchor, type Card, type CourseTile, type HistoryTile, type IndexTile, type ScoreRow, type ScoresTile, type StatCell,
@@ -38,11 +39,11 @@ export function Block({ children, flush = false }: { children: ReactNode; flush?
 }
 
 /** Who the page is of: their initials, their name, since when and — where the record says — whether a man or a woman. */
-export function MemberCard({ card }: { card: Card }) {
+export function MemberCard({ card, avatar }: { card: Card; avatar?: string }) {
   return (
     <Block>
       <View style={s.card}>
-        <View style={s.square} aria-hidden><Text style={s.squareText}>{card.initials}</Text></View>
+        <Avatar avatar={avatar} initials={card.initials} style={s.square} textStyle={s.squareText} />
         <View style={s.cardWords}>
           <Text style={s.name} numberOfLines={1} accessibilityRole="header">{card.name}</Text>
           {card.line ? <Text style={s.sub}>{card.line}</Text> : null}
