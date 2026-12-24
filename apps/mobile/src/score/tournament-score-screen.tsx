@@ -351,11 +351,11 @@ const s = StyleSheet.create({
   // As high as the design's line; the summary's button, once it stands here, brings its own height.
   saveRow: { minHeight: 20, flexDirection: 'row', alignItems: 'center', gap: 8 },
   marker: { flexShrink: 1, minWidth: 0, fontFamily: font.textMedium, fontSize: 12, lineHeight: 16, color: color.muted },
-  summary: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  summary: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6 },
   summaryText: { fontFamily: font.textSemi, fontSize: 13, color: color.ink },
   bottom: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: color.tile, borderTopWidth: 1, borderTopColor: color.line },
-  card: { width: 124, height: 50, borderRadius: radius.button, borderWidth: 1.5, borderColor: color.navy, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  cardText: { fontFamily: font.textBold, fontSize: 14, letterSpacing: 0.56, color: color.navy },
+  card: { width: 124, height: 50, borderRadius: radius.button, borderWidth: 1.5, borderColor: color.navyInk, backgroundColor: color.tile, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  cardText: { fontFamily: font.textBold, fontSize: 14, letterSpacing: 0.56, color: color.navyInk },
   // On a narrow phone the two buttons' words are set a size down, and the card's button gives room to the next hole's.
   cardCompact: { width: 100 },
   textCompact: { fontSize: 13, letterSpacing: 0.26 },

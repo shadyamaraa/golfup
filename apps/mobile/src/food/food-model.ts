@@ -109,7 +109,7 @@ export function menuPage({ dishes, category, search, cart, now, lang, site, t }:
   ];
   const list = menuList(dishes, { category: shown, search }) as Dish[];
   const rows = list.map((dish): DishRow => {
-    const words = dishWords(dish, lang) as { name: string; second: string; description: string };
+    const words = dishWords(dish, lang === 'mn' ? 'mn' : 'en') as { name: string; second: string; description: string };
     const qty = cartQty(cart, dish.id) as number;
     return {
       id: dish.id,
@@ -245,7 +245,7 @@ export function checkoutPage({ dishes, tables, cart, form, now, lang }: {
   return {
     lines: sums.lines.map((line): SummaryLine => ({
       id: line.id,
-      name: line.dish ? (dishWords(line.dish, lang) as { name: string }).name : line.name,
+      name: line.dish ? (dishWords(line.dish, lang === 'mn' ? 'mn' : 'en') as { name: string }).name : line.name,
       qty: line.qty,
       sum: line.out ? '' : money(line.sum),
       out: line.out,

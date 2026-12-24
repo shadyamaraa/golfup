@@ -15,7 +15,7 @@ import { COURSE_GEO, pickDay, pickHour, wmoInfo } from '@ubgolf/core/weather';
 import type { Forecast } from '../data/weather.ts';
 import type { T } from '../play/list-model.ts';
 import type { WeatherIcon } from '../play/weather-model.ts';
-import { touch } from '../theme/tokens.ts';
+import { touch } from '../theme/sizes.ts';
 
 /** The clock a forecast's hours are written on is Ulaanbaatar's — the request names it — eight hours ahead of UTC. */
 const UB_AHEAD_S = 8 * 60 * 60;

@@ -65,5 +65,5 @@ const s = StyleSheet.create({
   },
   row: { height: WHEEL_ROW, alignItems: 'center', justifyContent: 'center' },
   text: { fontFamily: font.textMedium, fontSize: 20, color: color.muted, fontVariant: ['tabular-nums'] },
-  on: { fontFamily: font.display, fontSize: 26, color: color.navy },
+  on: { fontFamily: font.display, fontSize: 26, color: color.navyInk },
 });

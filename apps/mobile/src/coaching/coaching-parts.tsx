@@ -33,7 +33,7 @@ function Square({ text }: { text: string }) {
 export function LessonButton({ label, tone = 'plain', busy = false, off = false, hint, onPress }: {
   label: string; tone?: 'plain' | 'navy'; busy?: boolean; off?: boolean; hint?: string; onPress: () => void;
 }) {
-  const ink = tone === 'navy' ? color.navy : color.ink;
+  const ink = tone === 'navy' ? color.navyInk : color.ink;
   return (
     <Pressable
       accessibilityRole="button" accessibilityHint={hint} onPress={onPress}
@@ -196,11 +196,11 @@ const s = StyleSheet.create({
   buttons: { flexDirection: 'row', alignItems: 'stretch', gap: 8 },
   button: {
     flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, minHeight: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field,
-    backgroundColor: color.white, paddingHorizontal: 8, paddingVertical: 4, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: color.tile, paddingHorizontal: 8, paddingVertical: 4, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center',
   },
-  buttonNavy: { borderColor: color.navy },
+  buttonNavy: { borderColor: color.navyInk },
   buttonText: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 17, color: color.ink, textAlign: 'center' },
-  buttonTextNavy: { fontFamily: font.textBold, color: color.navy },
+  buttonTextNavy: { fontFamily: font.textBold, color: color.navyInk },
   // The link's own 44 px to press begin at the line's left edge, as its words do.
   call: { alignSelf: 'flex-start', marginLeft: -8 },
   slow: { fontFamily: font.textMedium, fontSize: 12, lineHeight: 16, color: color.muted },

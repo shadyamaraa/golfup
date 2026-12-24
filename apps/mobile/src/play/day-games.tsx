@@ -20,7 +20,7 @@ const TAG: Record<RowTag, { key: 'tagLive' | 'invite' | 'full' | 'open'; tone: '
   live: { key: 'tagLive', tone: 'live', edge: color.red },
   invite: { key: 'invite', tone: 'navy', edge: color.accent },
   full: { key: 'full', tone: 'plain', edge: color.dash },
-  open: { key: 'open', tone: 'outline', edge: color.navy },
+  open: { key: 'open', tone: 'outline', edge: color.navyInk },
 };
 
 // Past this many cards a day's dots would not fit a line: «3/28» says where the shelf is.
@@ -81,7 +81,7 @@ const s = StyleSheet.create({
   // Room above and below for the cards' shadow, which a scrolling row would cut.
   track: { paddingHorizontal: 16, paddingVertical: 6, gap: CARD_GAP },
   card: {
-    backgroundColor: color.white, borderRadius: 16, boxShadow: '0px 3px 12px rgba(11, 31, 51, 0.08)',
+    backgroundColor: color.tile, borderRadius: 16, boxShadow: '0px 3px 12px rgba(11, 31, 51, 0.08)',
     paddingVertical: 12, paddingLeft: 18, paddingRight: 14, gap: 6, overflow: 'hidden',
   },
   edge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },

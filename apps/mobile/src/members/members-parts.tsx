@@ -108,14 +108,14 @@ export const MemberLine = memo(function MemberLine({ row, showsIndex, onOpen, on
         {showsIndex ? <Text style={[s.index, row.index === '–' && s.indexNone]} numberOfLines={1}>{row.index}</Text> : null}
       </Pressable>
       <IconButton label={row.you ? t('mbViewMine') : `${row.name}: ${t('viewBank')}`} onPress={() => onOpen(row.id)}>
-        <CardIcon color={color.navy} />
+        <CardIcon color={color.navyInk} />
       </IconButton>
       {row.you ? <View style={s.noStar} /> : (
         <IconButton
           label={`${row.name}: ${t(row.following ? 'stopFollowing' : 'follow')}`} accessibilityState={{ selected: row.following }}
           onPress={() => onFollow(row.id, row.following)}
         >
-          <StarIcon color={row.following ? color.navy : color.muted} filled={row.following} />
+          <StarIcon color={row.following ? color.navyInk : color.muted} filled={row.following} />
         </IconButton>
       )}
     </View>

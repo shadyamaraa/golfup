@@ -119,7 +119,7 @@ export default function CoachScreen() {
               {state.page.own ? (
                 <Tile style={{ paddingVertical: 4, gap: 0 }}>
                   <NavRow
-                    first icon={<ClockIcon size={20} color={color.navy} />} title={t('coMyDesk')} sub={t('coMyDeskSub')}
+                    first icon={<ClockIcon size={20} color={color.navyInk} />} title={t('coMyDesk')} sub={t('coMyDeskSub')}
                     onPress={() => router.push(COACHING_ROUTES.desk)}
                   />
                 </Tile>

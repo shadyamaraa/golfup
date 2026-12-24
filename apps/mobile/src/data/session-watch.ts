@@ -27,6 +27,8 @@ export type Member = {
   /** Whole, or ''. */
   phone: string;
   mtbogdCode: string;
+  /** Their picture to draw (@ubgolf/core/avatar), or ''. */
+  avatar: string;
 };
 
 export type Session =

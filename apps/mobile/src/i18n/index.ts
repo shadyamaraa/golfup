@@ -1,5 +1,6 @@
 // The app's words, Mongolian first. Keys that V1 also has keep V1's key and
 // text (src/i18n.js), so a refusal from the server reads the same in both.
+import { ko } from './ko.ts';
 
 const mn = {
   appName: 'UB Golf',
@@ -1360,9 +1361,40 @@ const mn = {
   stLeaveStay: 'Үргэлжлүүлэн засах',
   stSlowLeave: 'Гарвал хадгалагдсан эсэхийг дараа нь «Тохиргоо»-г дахин нээж шалгана уу.',
   loading: 'Ачаалж байна…',
+  // Signing up from the app and deleting one's own account (step 94).
+  suTitle: 'Бүртгүүлэх',
+  suNew: 'Анх удаа байна уу?',
+  suStart: 'Шинээр бүртгүүлэх',
+  suHint: 'Нэр, овог, утасны дугаараа бичээд, өөрийн дугаараас 144773 руу нэг SMS илгээж бүртгүүлнэ. Нууц үг хэрэггүй.',
+  suForeign: 'Одоогоор зөвхөн Монголын дугаараар бүртгүүлэх боломжтой.',
+  suHaveAccount: 'Бүртгэлтэй юу? Нэвтрэх',
+  suErrMember: 'Энэ дугаар аль хэдийн бүртгэлтэй байна. Нэвтэрнэ үү.',
+  suErrName: 'Нэр, овгоо үсгээр бичнэ үү (40 тэмдэгт хүртэл).',
+  suErrForeign: 'Зөвхөн Монголын дугаараар бүртгүүлэх боломжтой.',
+  suErrNotEnabled: 'Апп-аас бүртгүүлэх одоогоор идэвхжээгүй байна.',
+  suErrGeneric: 'Алдаа гарлаа. Дахин оролдоно уу.',
+  svErrNoMember: 'Энэ дугаар бүртгэлгүй байна. Доороос шинээр бүртгүүлнэ үү.',
+  delRow: 'Бүртгэлээ устгах',
+  delTitle: 'Бүртгэлээ устгах уу?',
+  delLead: 'Таны мэдээлэл, утасны дугаар, нууц үг, GHIN холбоос, дагагчид, мэдэгдлүүд устана. Өмнө тоглосон тоглолт, тэмцээнд таны нэр үлдэнэ. Буцаах боломжгүй.',
+  delBtn: 'Бүрмөсөн устгах',
+  delKeep: 'Болих',
+  delErrInGame: 'Удахгүй болох тоглолтод байна. Эхлээд тэр тоглолтоос гарна уу.',
+  delErrInLesson: 'Удахгүй болох хичээл эсвэл сургалтын хүсэлт байна. Эхлээд «Дасгалжуулагч» хэсэгт цуцална уу.',
+  delErrStaff: 'Ажилтны бүртгэлийг зөвхөн админ устгана.',
+  delErrSignIn: 'Дахин нэвтэрч байгаад оролдоно уу.',
+  delErrNotEnabled: 'Бүртгэл устгах одоогоор идэвхжээгүй байна.',
+  delErrGeneric: 'Устгаж чадсангүй. Дахин оролдоно уу.',
+  photoTitle: 'Профайл зураг',
+  photoLead: 'Утсан дээрх зургаасаа сонгоно. Дунд хэсгийг дөрвөлжин тайрч хадгална. Бусад гишүүд, V1 сайт ч харна.',
+  photoAdd: 'Зураг сонгох',
+  photoChange: 'Зураг солих',
+  photoRemove: 'Зургаа устгах',
+  photoBad: 'Энэ зургийг уншиж чадсангүй. Өөр зураг сонгоно уу.',
+  photoFailed: 'Хадгалж чадсангүй. Холболтоо шалгаад дахин оролдоно уу.',
 };
 
-type Dict = typeof mn;
+export type Dict = typeof mn;
 
 const en: Dict = {
   appName: 'UB Golf',
@@ -2660,22 +2692,51 @@ const en: Dict = {
   stLeaveStay: 'Keep editing',
   stSlowLeave: 'If you leave, open Settings again later to see whether it was saved.',
   loading: 'Loading…',
+  // Signing up from the app and deleting one's own account (step 94).
+  suTitle: 'Sign up',
+  suNew: 'New here?',
+  suStart: 'Create an account',
+  suHint: 'Type your name and number, then send one SMS from your own number to 144773. No password needed.',
+  suForeign: 'For now you can sign up with a Mongolian number only.',
+  suHaveAccount: 'Have an account? Sign in',
+  suErrMember: 'This number already has an account. Please sign in.',
+  suErrName: 'Type your first and last name in letters (up to 40 characters).',
+  suErrForeign: 'Only a Mongolian number can sign up.',
+  suErrNotEnabled: 'Signing up in the app is not switched on yet.',
+  suErrGeneric: 'Something went wrong. Please try again.',
+  svErrNoMember: 'No account has this number. Create one below.',
+  delRow: 'Delete my account',
+  delTitle: 'Delete your account?',
+  delLead: 'Your details, phone number, password, GHIN link, followers and notices are deleted. Your name stays on games and tournaments already played. This cannot be undone.',
+  delBtn: 'Delete for good',
+  delKeep: 'Cancel',
+  delErrInGame: 'You are in a game still to come. Leave that game first.',
+  delErrInLesson: 'You have a lesson to come or a program request. Cancel it first in «Coaching».',
+  delErrStaff: 'Staff accounts are deleted by an admin only.',
+  delErrSignIn: 'Sign in again and try once more.',
+  delErrNotEnabled: 'Deleting an account is not switched on yet.',
+  delErrGeneric: 'Could not delete. Please try again.',
+  photoTitle: 'Profile picture',
+  photoLead: 'Choose one of the pictures on your phone. Its middle is cut square and kept. Other members and the V1 site see it too.',
+  photoAdd: 'Choose a picture',
+  photoChange: 'Change picture',
+  photoRemove: 'Remove picture',
+  photoBad: 'This picture could not be read. Please choose another.',
+  photoFailed: 'Could not save. Check your connection and try again.',
 };
 
 export type Key = keyof Dict;
-export type Lang = 'mn' | 'en';
+export type Lang = 'mn' | 'en' | 'ko';
 
-/**
- * The languages the app speaks, each named in its own words. V1 has Korean
- * as well; this app has no Korean dictionary yet.
- */
+/** The languages the app speaks, each named in its own words. */
 export const LANGS: { code: Lang; name: string; short: string }[] = [
   { code: 'mn', name: 'Монгол', short: 'MN' },
   { code: 'en', name: 'English', short: 'EN' },
+  { code: 'ko', name: '한국어', short: 'KO' },
 ];
 export const isLang = (v: unknown): v is Lang => LANGS.some(l => l.code === v);
 
-let lang: 'mn' | 'en' = 'mn';
+let lang: Lang = 'mn';
 const watchers = new Set<() => void>();
 /** Speak this language from now on. Whoever watches (the root layout) is told, and draws every screen again. */
 export function setLang(l: Lang) {
@@ -2684,12 +2745,17 @@ export function setLang(l: Lang) {
   for (const tell of [...watchers]) tell();
 }
 export function getLang() { return lang; }
+/**
+ * The language of words the app keeps in two languages only (the guide,
+ * the names of countries): Mongolian, or English for everyone else.
+ */
+export function contentLang(): 'mn' | 'en' { return lang === 'mn' ? 'mn' : 'en'; }
 export function onLangChanged(cb: () => void) {
   watchers.add(cb);
   return () => { watchers.delete(cb); };
 }
 export function t(key: Key, vars?: Record<string, string | number>): string {
-  let s = (lang === 'en' ? en : mn)[key] ?? mn[key] ?? key;
+  let s = (lang === 'en' ? en : lang === 'ko' ? ko : mn)[key] ?? mn[key] ?? key;
   // Put in as it is: a name is not a pattern, whatever signs it holds («$&»).
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, () => String(v));
   return s;

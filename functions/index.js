@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const qpay = require('./qpay');
 const phoneVerify = require('./phone-verify');
 const passwords = require('./passwords');
+const signUp = require('./sign-up');
 const memberPrivate = require('./member-private');
 const ghin = require('./ghin');
 const coaching = require('./coaching');
@@ -441,6 +442,46 @@ exports.phoneVerifyCheck = signInEndpoint((body) => phoneVerify.checkVerify({
   fetch,
   mintToken: mintPhoneToken,
 }, body), VERIFY_MN);
+
+// ---- Sign-up from the app, and deleting one's own account ----
+// The logic is in ./sign-up.js. A new person proves their phone by the same
+// SMS as sign-in; the member record is written here with the Admin SDK, as
+// an admin's «add member» writes it, so no database rule changes.
+
+exports.signUpStart = signInEndpoint((body) => signUp.signUpStart({
+  apiKey: process.env.VERIFY_MN_API_KEY,
+  fetch,
+  loadUsers: loadAllUsers,
+}, body), VERIFY_MN);
+
+exports.signUpCheck = signInEndpoint((body) => signUp.signUpCheck({
+  apiKey: process.env.VERIFY_MN_API_KEY,
+  fetch,
+  loadUsers: loadAllUsers,
+  // signUpPhones/{phone}: server only (no rule names it, so no client reads or writes it).
+  claimPhone: async (phone, memberId, now) => {
+    const done = await admin.database().ref(`signUpPhones/${phone}`).transaction(cur => signUp.claimStep(cur, memberId, now));
+    const held = done.snapshot.val();
+    return held && held.memberId ? String(held.memberId) : '';
+  },
+  // Both halves in one write: there is never a member without a phone.
+  createMember: (memberId, { pub, priv }) => admin.database().ref().update({
+    [`users/${memberId}`]: pub,
+    [`userPrivate/${memberId}`]: priv,
+  }),
+  mintToken: mintPhoneToken,
+}, body), VERIFY_MN);
+
+exports.deleteAccount = signInEndpoint((body) => signUp.deleteAccount({
+  verifyIdToken: (idToken) => admin.auth().verifyIdToken(idToken),
+  loadUser: async (memberId) => (await admin.database().ref(`users/${memberId}`).once('value')).val(),
+  loadGamesFrom: async (day) => (await admin.database().ref('games').orderByChild('date').startAt(day).once('value')).val(),
+  loadLessons: async (memberId) => (await admin.database().ref(`playerLessons/${memberId}`).once('value')).val(),
+  loadPrograms: async (memberId) => (await admin.database().ref(`playerPrograms/${memberId}`).once('value')).val(),
+  removeMember: (memberId) => admin.database().ref().update(
+    Object.fromEntries(signUp.MEMBER_PATHS(memberId).map(path => [path, null]))),
+  deleteIdentity: (uid) => admin.auth().deleteUser(uid),
+}, body));
 
 // ---- Passwords, where only the server reads them ----
 // The fallback sign-in. A member's password is a scrypt hash under

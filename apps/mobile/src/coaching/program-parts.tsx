@@ -199,10 +199,10 @@ const s = StyleSheet.create({
   priceSum: { flexShrink: 0, fontFamily: font.textBold, fontSize: 14, lineHeight: 20, color: color.ink, fontVariant: ['tabular-nums'], textAlign: 'right' },
 
   choice: {
-    minHeight: 52, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white,
+    minHeight: 52, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile,
     paddingHorizontal: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12,
   },
-  choiceOn: { backgroundColor: color.navy, borderColor: color.navy },
+  choiceOn: { backgroundColor: color.navy, borderColor: color.navyInk },
   choiceDead: { backgroundColor: color.cell, borderColor: color.line },
   choiceName: { flex: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 14, lineHeight: 20, color: color.ink },
   choiceSum: { flexShrink: 0, fontFamily: font.textBold, fontSize: 14, lineHeight: 20, color: color.ink, fontVariant: ['tabular-nums'], textAlign: 'right' },

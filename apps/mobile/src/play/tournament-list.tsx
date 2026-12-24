@@ -33,7 +33,7 @@ import {
 const MARK: Record<Mark, { key: 'tagLive' | 'tnRegOpen' | 'tnSoon' | 'tnFinal'; tone: 'live' | 'navy' | 'outline' | 'plain'; edge: string }> = {
   live: { key: 'tagLive', tone: 'live', edge: color.red },
   open: { key: 'tnRegOpen', tone: 'navy', edge: color.accent },
-  soon: { key: 'tnSoon', tone: 'outline', edge: color.navy },
+  soon: { key: 'tnSoon', tone: 'outline', edge: color.navyInk },
   final: { key: 'tnFinal', tone: 'plain', edge: color.dash },
 };
 
@@ -217,11 +217,11 @@ const s = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 4 },
   title: { fontFamily: font.textBold, fontSize: 17, lineHeight: 22, color: color.ink },
   count: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 22, color: color.muted, fontVariant: ['tabular-nums'] },
-  year: { height: touch, borderRadius: radius.chip, paddingLeft: 14, paddingRight: 10, borderWidth: 1, borderColor: color.line, backgroundColor: color.white, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  year: { height: touch, borderRadius: radius.chip, paddingLeft: 14, paddingRight: 10, borderWidth: 1, borderColor: color.line, backgroundColor: color.tile, flexDirection: 'row', alignItems: 'center', gap: 8 },
   yearText: { flex: 1, fontFamily: font.display, fontSize: 18, lineHeight: 22, letterSpacing: 0.36, color: color.ink, fontVariant: ['tabular-nums'] },
   yearCount: { fontFamily: font.textSemi, fontSize: 13, color: color.muted, fontVariant: ['tabular-nums'] },
   row: {
-    backgroundColor: color.white, borderRadius: radius.card, boxShadow: shadow.card, overflow: 'hidden',
+    backgroundColor: color.tile, borderRadius: radius.card, boxShadow: shadow.card, overflow: 'hidden',
     gap: 6, paddingVertical: 12, paddingLeft: 18, paddingRight: 14,
   },
   edge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },

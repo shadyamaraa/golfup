@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { leftText } from '@ubgolf/core/phone-auth';
-import { expiryMs, smsLink, SESSION_TTL_MS } from '../src/sign-in/model.ts';
+import { deleteErrorKey, expiryMs, signUpErrorKey, smsLink, SESSION_TTL_MS } from '../src/sign-in/model.ts';
 
 // The server's half of the sign-in, as deployed (functions/phone-verify.js).
 const server = createRequire(import.meta.url)('../../../functions/phone-verify.js');
@@ -64,4 +64,13 @@ test('in step with the server: its answer is read, and goes back unchanged', asy
   const out = await server.checkVerify(noToken, { sessionId, memberId, phone, expiresAt, ticket });
   assert.equal(out.body.status, 'VERIFIED');
   assert.equal(out.body.token, null);
+});
+
+test('a refusal of the server is said in the member\'s words', () => {
+  assert.equal(signUpErrorKey({ code: 'ALREADY_MEMBER' }), 'suErrMember');
+  assert.equal(deleteErrorKey({ code: 'IN_GAME' }), 'delErrInGame');
+  assert.equal(deleteErrorKey({ code: 'IN_LESSON' }), 'delErrInLesson');
+  assert.equal(deleteErrorKey({ code: 'STAFF' }), 'delErrStaff');
+  assert.equal(deleteErrorKey({ status: 404 }), 'delErrNotEnabled');
+  assert.equal(deleteErrorKey({ code: 'X' }), 'delErrGeneric');
 });

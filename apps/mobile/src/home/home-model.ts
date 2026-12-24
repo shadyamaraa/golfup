@@ -27,7 +27,7 @@ export function greetingKey(now: Date): 'goodMorning' | 'goodDay' | 'goodEvening
 }
 
 /** «Маргааш · Ня 5/16», «Өнөөдөр · Бя 5/15», «Да 5/18». */
-export function dayLabel(date: string, now: Date, words: { today: string; tomorrow: string }, lang: 'mn' | 'en' = 'mn') {
+export function dayLabel(date: string, now: Date, words: { today: string; tomorrow: string }, lang: 'mn' | 'en' | 'ko' = 'mn') {
   const d = new Date(`${date}T00:00:00`);
   if (isNaN(d.getTime())) return date;
   const today = new Date(now); today.setHours(0, 0, 0, 0);

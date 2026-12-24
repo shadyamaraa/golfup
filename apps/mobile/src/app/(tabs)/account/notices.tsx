@@ -230,7 +230,7 @@ const s = StyleSheet.create({
   btn: { flex: 1, height: touch, borderRadius: radius.button, alignItems: 'center', justifyContent: 'center' },
   btnMain: { backgroundColor: color.navy },
   btnMainText: { fontFamily: font.textBold, fontSize: 14, color: color.white },
-  btnSide: { backgroundColor: color.white, borderWidth: 1, borderColor: color.field },
+  btnSide: { backgroundColor: color.tile, borderWidth: 1, borderColor: color.field },
   btnSideText: { fontFamily: font.textSemi, fontSize: 13, color: color.ink },
   none: { fontFamily: font.textMedium, fontSize: 13, lineHeight: 18, color: color.muted },
   foot: { paddingHorizontal: 16, paddingTop: 4, minHeight: 32, fontFamily: font.text, fontSize: 12, lineHeight: 16, color: color.muted },

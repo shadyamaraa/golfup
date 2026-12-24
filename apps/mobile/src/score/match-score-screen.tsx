@@ -351,7 +351,7 @@ const s = StyleSheet.create({
   // The title, and after it what the match is doing and the way back to the hole being played: under it, whole, where they do not fit beside it.
   entryHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 6 },
   entryTitle: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
-  follow: { minHeight: 32, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 10, justifyContent: 'center' },
+  follow: { minHeight: 32, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingHorizontal: 10, justifyContent: 'center' },
   followText: { fontFamily: font.textSemi, fontSize: 13, lineHeight: 16, color: color.ink },
   hint: { fontFamily: font.textMedium, fontSize: 12, lineHeight: 16, color: color.muted },
   done: { fontFamily: font.textMedium, fontSize: 13, lineHeight: 18, color: color.muted },

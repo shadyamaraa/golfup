@@ -282,7 +282,7 @@ const s = StyleSheet.create({
   inviteRow: { minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: 8 },
   invited: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 3, overflow: 'hidden' },
   invitedCount: { marginLeft: 5, fontFamily: font.textSemi, fontSize: 12, color: color.muted },
-  inviteBtn: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  inviteBtn: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6 },
   inviteBtnText: { fontFamily: font.textSemi, fontSize: 13, color: color.ink },
   review: { ...cardBox, paddingHorizontal: 16, paddingBottom: 12 },
   group: { paddingTop: 12, gap: 2 },
@@ -292,6 +292,6 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
   rowLabel: { width: 126, fontFamily: font.text, fontSize: 12, lineHeight: 18, color: color.muted },
   rowValue: { flex: 1, minWidth: 0, fontFamily: font.textSemi, fontSize: 13, lineHeight: 18, color: color.ink },
-  input: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 12, paddingVertical: 0, fontFamily: font.text, fontSize: 15, color: color.ink },
+  input: { height: touch, borderRadius: radius.button, borderWidth: 1, borderColor: color.field, backgroundColor: color.tile, paddingHorizontal: 12, paddingVertical: 0, fontFamily: font.text, fontSize: 15, color: color.ink },
   notes: { height: 64, paddingVertical: 10, lineHeight: 20 },
 });

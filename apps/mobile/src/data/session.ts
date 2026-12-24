@@ -8,7 +8,7 @@ import { get, ref } from 'firebase/database';
 import { isAddress } from '@ubgolf/core/member-coaching';
 import { sessionMember } from '@ubgolf/core/member-session';
 import { auth, db } from './firebase';
-import { callFunction } from './functions';
+import { callAsMember, callFunction } from './functions';
 import { privateHalf, type Member } from './session-watch';
 import type { VerifySession } from '../sign-in/model';
 
@@ -75,6 +75,32 @@ export async function checkPhoneVerify(s: VerifySession): Promise<VerifyAnswer> 
   const out = await callFunction<{ status: string; token?: string | null }>('phoneVerifyCheck', { sessionId, memberId, phone, expiresAt, ticket });
   if (out.status === 'VERIFIED') return { status: 'VERIFIED', token: out.token || null };
   return { status: out.status === 'EXPIRED' ? 'EXPIRED' : 'PENDING' };
+}
+
+/**
+ * Open a sign-up (functions/sign-up.js): a new person's name and Mongolian
+ * number. The SMS step that follows is sign-in's own; the server writes the
+ * member once the SMS has arrived.
+ */
+export function startSignUp(phone: string, firstName: string, lastName: string) {
+  return callFunction<VerifySession>('signUpStart', { phone, firstName, lastName });
+}
+
+/** Ask whether a sign-up's SMS has arrived: VERIFIED comes with the new member's token. */
+export async function checkSignUp(s: VerifySession): Promise<VerifyAnswer> {
+  const { sessionId, memberId, phone, expiresAt, ticket, firstName, lastName } = s;
+  const out = await callFunction<{ status: string; token?: string | null }>('signUpCheck', { sessionId, memberId, phone, expiresAt, ticket, firstName, lastName });
+  if (out.status === 'VERIFIED') return { status: 'VERIFIED', token: out.token || null };
+  return { status: out.status === 'EXPIRED' ? 'EXPIRED' : 'PENDING' };
+}
+
+/**
+ * Delete the signed-in member's own account (functions/sign-up.js). The
+ * server refuses while they are in a game still to come, and for staff.
+ */
+export async function deleteOwnAccount() {
+  await callAsMember('deleteAccount');
+  await signOut(auth).catch(() => {});
 }
 
 export async function passwordSignIn(phone: string, password: string) {

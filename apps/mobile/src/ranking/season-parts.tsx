@@ -136,7 +136,7 @@ export function ChampionRow({ row, onOpen }: { row: Champion; onOpen: (row: Cham
       <View style={s.crest}>
         {logo
           ? <Image source={{ uri: logo }} style={s.logo} resizeMode="contain" accessible={false} onError={() => setFailed(logo)} />
-          : <TrophyIcon color={color.navy} />}
+          : <TrophyIcon color={color.navyInk} />}
       </View>
       <View style={s.championWords}>
         <Text style={s.championName} numberOfLines={2}>{row.name}</Text>
@@ -240,7 +240,7 @@ function Count({ heat, value, figure }: { heat: number; value: string; figure: {
 
 const numbers = { fontVariant: ['tabular-nums' as const] };
 const s = StyleSheet.create({
-  years: { backgroundColor: color.white, borderBottomWidth: 1, borderBottomColor: color.line },
+  years: { backgroundColor: color.tile, borderBottomWidth: 1, borderBottomColor: color.line },
   yearsRow: { paddingHorizontal: PAD_X, paddingTop: 5, paddingBottom: 6, gap: 6 },
 
   section: { ...cardBox },

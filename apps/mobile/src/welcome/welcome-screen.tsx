@@ -25,7 +25,7 @@ import { saveLang } from '../data/lang';
 import { writeOwnHalves } from '../data/settings';
 import { useSession } from '../data/use-session';
 import { within } from '../data/within';
-import { LANGS, getLang, setLang, t, type Lang } from '../i18n';
+import { LANGS, contentLang, getLang, setLang, t, type Lang } from '../i18n';
 import { color, font, space } from '../theme/tokens';
 import { CountrySheet } from '../ui/country-sheet';
 import { ChevronDownIcon } from '../ui/icons';
@@ -105,7 +105,7 @@ export default function WelcomeScreen() {
           <Text style={s.lead}>{t('setupCountryBody')}</Text>
           <Named label={t('country')}>
             <PickField
-              label={t('country')} value={named ? `${countryFlag(named.code)}  ${named[lang]}` : t('countryUnset')}
+              label={t('country')} value={named ? `${countryFlag(named.code)}  ${named[contentLang()]}` : t('countryUnset')}
               icon={<ChevronDownIcon size={18} color={color.muted} />} onPress={() => setPicking(true)} disabled={saving}
             />
           </Named>
@@ -148,7 +148,7 @@ const s = StyleSheet.create({
   failed: { fontFamily: font.textMedium, fontSize: 14, lineHeight: 20, color: color.red },
   point: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, paddingVertical: 20 },
   pointLine: { borderTopWidth: 1, borderTopColor: color.line },
-  figure: { width: 40, fontFamily: font.display, fontSize: 52, lineHeight: 52, color: color.navy, fontVariant: ['tabular-nums'] },
+  figure: { width: 40, fontFamily: font.display, fontSize: 52, lineHeight: 52, color: color.navyInk, fontVariant: ['tabular-nums'] },
   words: { flex: 1, minWidth: 0, gap: 4 },
   pointTitle: { fontFamily: font.textBold, fontSize: 17, lineHeight: 24, color: color.ink },
   pointBody: { minHeight: 60, fontFamily: font.text, fontSize: 14, lineHeight: 20, color: color.muted },
