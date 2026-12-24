@@ -6,7 +6,7 @@ import { courseTees } from '@ubgolf/core/courses';
 import { COURSES } from '@ubgolf/core/strokeplay';
 import { readPeople } from '../data/tournaments';
 import { t, type Key } from '../i18n';
-import { MOST_HCP, MOST_TEAM_HCP } from '../model/tournament-draft';
+import { wrongHcp } from '../model/tournament-draft';
 import { offered, peopleFrom, type Person } from '../model/tournaments';
 import { Find, type Offer } from '../ui/find';
 import { pictureWithin, type Bounds } from '../ui/picture';
@@ -88,10 +88,9 @@ export function Choose<V extends string>({ word, value, options, onChange, disab
 export function HcpField({ value, team, label, onChange, disabled }: { value: number | null | undefined; team?: boolean; label: string; onChange: (hcp: number | null) => void; disabled?: boolean }) {
   const [typed, setTyped] = useState<string | null>(null);
   const shown = typed ?? (value === null || value === undefined ? '' : String(value));
-  const wrong = value !== null && value !== undefined && !(value >= 0 && value <= (team ? MOST_TEAM_HCP : MOST_HCP));
   return (
     <input
-      className="hcp" inputMode="decimal" aria-label={label} aria-invalid={wrong || undefined} maxLength={5} value={shown} disabled={disabled} placeholder="–"
+      className="hcp" inputMode="decimal" aria-label={label} aria-invalid={wrongHcp(value, team) || undefined} maxLength={5} value={shown} disabled={disabled} placeholder="–"
       onChange={(e) => {
         const next = e.target.value.replace(',', '.');
         if (!/^\d{0,3}(\.\d?)?$/.test(next)) return;

@@ -5,6 +5,7 @@ import {
   addGuest, addMatch, addMember, addPlayoff, addSession, again, changed, draftOf, draws, flightList, flightOf, hasScores, makeTeam, matchesOf, merge, movePlayer, patchOf,
   pickCourse, pickFormat, pickRounds, pickTee, problemsOf, removeFlight, removePlayer, removeSession, scoredRemovals, sessionList, setFormat, setHoles, setMatchTime, setSide, setTeeTime,
   stillClashing, yielded, type Draft,
+  wrongHcp,
 } from '../src/model/tournament-draft.ts';
 
 const strokeRecord = () => ({
@@ -287,4 +288,9 @@ test('whether anything has been scored', () => {
   assert.equal(hasScores(cupRecord()), true);
   assert.equal(hasScores({ ...strokeRecord(), sp: { players: {} } }), false);
   assert.equal(hasScores(null), false);
+});
+
+test('an HCP there can be: 0 to 54, a team’s to 72, and none at all', () => {
+  assert.deepEqual([null, undefined, 0, 54, -1, 54.1, 99, 999, NaN].map(n => wrongHcp(n)), [false, false, false, false, true, true, true, true, true]);
+  assert.deepEqual([54.1, 72, 72.1].map(n => wrongHcp(n, true)), [false, false, true]);
 });

@@ -362,6 +362,8 @@ export type Problem = { tab: 'info' | 'players' | 'draw' | 'media'; what: 'name'
 /** The most a handicap entered by hand can be: a player's, and a team's (V1's fields: 54 and 72). */
 export const MOST_HCP = 54;
 export const MOST_TEAM_HCP = 72;
+/** An HCP nobody has: below 0, or over the most there is. None at all is right. */
+export const wrongHcp = (hcp: number | null | undefined, team = false) => hcp !== null && hcp !== undefined && !(hcp >= 0 && hcp <= (team ? MOST_TEAM_HCP : MOST_HCP));
 const whole = (n: number, from: number, to: number) => Number.isInteger(n) && n >= from && n <= to;
 
 /** What keeps the draft from being saved: only what the admin changed is looked at, so that an old record that says something odd elsewhere can still be mended. */
@@ -377,7 +379,7 @@ export function problemsOf(base: Draft, mine: Draft): Problem[] {
     for (const [pid, p] of Object.entries(is)) {
       const hcp = p.hcp ?? null;
       if (hcp === null || sameValue(was[pid]?.hcp ?? null, hcp)) continue;
-      if (!(hcp >= 0 && hcp <= (isTeamEntry(p) ? MOST_TEAM_HCP : MOST_HCP))) out.push({ tab: 'players', what: 'hcp', who: p.name });
+      if (wrongHcp(hcp, isTeamEntry(p))) out.push({ tab: 'players', what: 'hcp', who: p.name });
     }
   }
   for (const flights of Object.values(mine.flights)) {

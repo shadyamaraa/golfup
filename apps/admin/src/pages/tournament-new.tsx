@@ -19,6 +19,7 @@ import type { Member } from '../data/session';
 import { getLang, t, type Key } from '../i18n';
 import { todayUB } from '../model/caddies';
 import { dayRange } from '../model/days';
+import { wrongHcp } from '../model/tournament-draft';
 import { addressOf, type Person } from '../model/tournaments';
 import { SLOW_MS } from '../ui/write';
 import { Choose, CourseSelect, FORMAT_WORDS, HcpField, LOGO, Labelled, MemberFind, NumberField, PictureField, TeeSelect, indexWord, teeWord, teesOf, usePeople, type People } from './tournament-parts';
@@ -33,9 +34,11 @@ type Wiz = Record<string, any> & {
   mpPlan: Plan[]; mpSingles: string; mpSinglesStart: string; roster: Record<string, Entry>; teamPick: 'a' | 'b';
 };
 
-// What has been typed, and the key it will be kept under: asked twice, the same tournament is stored, not a second.
-type Kept = { d: Wiz; id: string };
-const blank = (): Kept => ({ d: tnWizardDraft() as Wiz, id: newTournamentId() });
+// What has been typed, the key it will be kept under (asked twice, the same
+// tournament is stored, not a second), and the save on its way, if there is
+// one: the page can be left and come back to before it has ended.
+type Kept = { d: Wiz; id: string; making: Promise<void> | null };
+const blank = (): Kept => ({ d: tnWizardDraft() as Wiz, id: newTournamentId(), making: null });
 let kept: Kept = blank();
 
 const STEP_WORDS: Key[] = ['tnStepName', 'tnType', 'tnStepWhen', 'tnStepSettings', 'tnTabPlayers', 'tnStepReview'];
@@ -47,13 +50,17 @@ const TYPES: { value: string; word: Key; hint: Key }[] = [
 const stroke = (d: Wiz) => d.format !== '' && d.format !== 'match' && d.format !== 'ryder';
 /** The last day stands before the first. */
 const backwards = (d: Wiz) => d.endDate !== '' && (d.startDate === '' || d.endDate < d.startDate);
-/** Whether a step says all it must. V1's rule, and the dates the right way round, a cut that says how many, a par there can be. */
-const ready = (d: Wiz, step: number) => tnWizardReady(d, step) && !(step === 3 && (backwards(d) || !(Number(d.par) >= 27 && Number(d.par) <= 90)))
+/** Somebody's HCP is none there can be. A cup's roster has none. */
+const badHcp = (d: Wiz) => d.format !== 'ryder' && Object.values(d.roster).some(p => wrongHcp(p.hcp));
+/** What is stored for a draft: V1's record. An HCP typed before the type became a cup is not on its page, and does not go with it. */
+const recordOf = (d: Wiz) => tnWizardRecord(d.format === 'ryder' ? { ...d, roster: Object.fromEntries(Object.entries(d.roster).map(([pid, { hcp: _, ...rest }]) => [pid, rest])) } : d) as Record<string, unknown>;
+/** Whether a step says all it must. V1's rule, and the dates the right way round, a cut that says how many, a par and an HCP there can be. */
+const ready = (d: Wiz, step: number) => tnWizardReady(d, step) && !(step === 5 && badHcp(d)) && !(step === 3 && (backwards(d) || !(Number(d.par) >= 27 && Number(d.par) <= 90)))
   && !(step === 4 && stroke(d) && d.cutAfterRound !== '' && !(Number(d.cutSize) >= 1));
 
 export function TournamentNew({ member }: { member: Member }) {
   const [d, setD] = useState<Wiz>(kept.d);
-  const [writing, setWriting] = useState(false);
+  const [writing, setWriting] = useState(kept.making !== null);
   const [slow, setSlow] = useState(false);
   const [refused, setRefused] = useState(false);
   const people = usePeople();
@@ -73,17 +80,23 @@ export function TournamentNew({ member }: { member: Member }) {
     const timer = setTimeout(() => setSlow(true), SLOW_MS);
     return () => clearTimeout(timer);
   }, [writing]);
-  const create = () => {
-    if (writing || !reach(TN_WIZARD_STEPS)) return;
-    const { id } = kept;
+  // What the page does when the save has ended, whether it was begun here or before the page was left.
+  const follow = (making: Promise<void>, id: string) => {
     setWriting(true); setRefused(false);
-    createTournament(member, id, tnWizardRecord(d) as Record<string, unknown>).then(
-      () => {
-        if (kept.id === id) kept = blank();
-        if (open.current) window.location.hash = addressOf(id);
-      },
+    making.then(
+      () => { if (open.current) window.location.hash = addressOf(id); },
       () => { if (open.current) { setWriting(false); setRefused(true); } },
     );
+  };
+  useEffect(() => { if (kept.making) follow(kept.making, kept.id); }, []);
+  const create = () => {
+    if (kept.making || !reach(TN_WIZARD_STEPS)) return;
+    const { id } = kept;
+    const making = createTournament(member, id, recordOf(d));
+    kept = { ...kept, making };
+    // The draft is let go of once it is stored, with the page here or not.
+    making.then(() => { if (kept.id === id) kept = blank(); }, () => { if (kept.id === id) kept = { ...kept, making: null }; });
+    follow(making, id);
   };
   const drop = () => { kept = blank(); setD(kept.d); };
 
@@ -295,6 +308,7 @@ function PlayersStep({ d, set, people }: Step & { people: People }) {
       <p className="muted">{t('tnPlayersHint')}</p>
       {cup ? <Choose word={t('tnInto')} value={d.teamPick} options={(['a', 'b'] as const).map(k => ({ value: k, label: `${teamWord(d, k)} · ${list.filter(([, p]) => p.teamId === k).length}` }))} onChange={teamPick => set({ teamPick })} /> : null}
       <MemberFind people={people} taken={id => !!d.roster[id]} label={t('tnAddPlayer')} onPick={addMember} onGuest={stroke(d) ? addGuest : undefined} />
+      {badHcp(d) ? <p className="error" role="alert">{t('tnWrongHcp')}</p> : null}
       {list.length === 0 ? <p className="muted">{t('tnNoPlayers')}</p> : (
         <div className="scroll">
           <table className="tight tn-roster">
