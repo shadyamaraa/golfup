@@ -19,8 +19,9 @@ export function HomePage({ role, caddie }: { role: ConsoleRole; caddie: boolean 
 }
 
 /** What is done most, each a way to the page that does it. */
-const QUICK: { key: Key; icon: Key; route: Route }[] = [
+const QUICK: { key: Key; icon: Key; route: Route; sub?: string }[] = [
   { key: 'hbBook', icon: 'navTeeTimes', route: 'teeTimes' },
+  { key: 'tnCreate', icon: 'navTournaments', route: 'tournaments', sub: '/new' },
   { key: 'hbFindMember', icon: 'navMembers', route: 'members' },
   { key: 'hbReport', icon: 'navBookings', route: 'bookings' },
   { key: 'hbAddNews', icon: 'navNews', route: 'news' },
@@ -67,7 +68,7 @@ function Panel() {
 
       <nav className="hb-quick" aria-label={t('hbQuick')}>
         {QUICK.map((q, i) => (
-          <a key={q.key} className={`hb-act${i ? '' : ' main'}`} href={ROUTES[q.route]}><MenuIcon name={q.icon} />{t(q.key)}</a>
+          <a key={q.key} className={`hb-act${i ? '' : ' main'}`} href={`${ROUTES[q.route]}${q.sub ?? ''}`}><MenuIcon name={q.icon} />{t(q.key)}</a>
         ))}
       </nav>
 

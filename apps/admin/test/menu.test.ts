@@ -25,9 +25,9 @@ test('an admin’s menu: home, bookings, people, the caddies, the course, conten
   const menu = consoleMenu('admin');
   assert.deepEqual(menu.map(g => g.key), ['navHome', 'groupBookings', 'groupPeople', 'groupCaddie', 'groupCourse', 'groupContent', 'groupMore']);
   const pages = menu.flatMap(g => g.items).filter(i => i.kind === 'page').map(i => i.key);
-  assert.deepEqual(pages, ['navHome', 'navTeeTimes', 'navSchedule', 'navBookings', 'navMembers', 'navStaff', 'navCaddieBoard', 'navCaddieRoster', 'navCourseMap', 'navPins', 'navNews', 'navRanking', 'navStats', 'navMenu']);
+  assert.deepEqual(pages, ['navHome', 'navTeeTimes', 'navSchedule', 'navBookings', 'navTournaments', 'navMembers', 'navStaff', 'navCaddieBoard', 'navCaddieRoster', 'navCourseMap', 'navPins', 'navNews', 'navRanking', 'navStats', 'navMenu']);
   assert.deepEqual(menu.flatMap(g => g.items).filter(i => i.kind === 'v1').map(i => i.key),
-    ['navTournaments', 'navKitchen', 'navMtbogd'], 'what is V1’s still');
+    ['navKitchen', 'navMtbogd'], 'what is V1’s still');
   assert.deepEqual(menu.filter(g => g.fold).map(g => g.key), ['groupMore'], 'one group is folded away: the last');
   assert.deepEqual(menu[menu.length - 1].items.map(i => i.key), ['navStats', 'navMenu', 'navKitchen', 'navMtbogd'], 'the food menu and the kitchen’s screen are in it');
   for (const item of menu.flatMap(g => g.items)) {
@@ -88,6 +88,16 @@ test('the page an address names, where the role has it; anything else is home', 
   assert.equal(routeOf('#/bookings', 'admin'), 'bookings');
   assert.equal(routeOf('#/bookings', 'marshal'), 'home', 'nor the bookings report');
   assert.equal(routeOf('#/tee-times', 'staff', true), 'home', 'nor has a caddie master');
+  // The tournaments have pages of their own under them; no other page does.
+  assert.equal(routeOf('#/tournaments', 'admin'), 'tournaments');
+  assert.equal(routeOf('#/tournaments/new', 'admin'), 'tournaments');
+  assert.equal(routeOf('#/tournaments/tn_1_ab/players', 'admin'), 'tournaments');
+  assert.equal(routeOf('#/tournamentsx', 'admin'), 'home');
+  assert.equal(routeOf('#/members/m1', 'admin'), 'home');
+  // A marshal keeps V1's tournaments, and is shown home at the console's address.
+  assert.equal(routeOf('#/tournaments', 'marshal'), 'home');
+  assert.equal(routeOf('#/tournaments/tn_1_ab', 'marshal'), 'home');
+  assert.ok(consoleMenu('marshal').flatMap(g => g.items).some(i => i.kind === 'v1' && i.key === 'navTournaments'));
   assert.equal(routeOf('#/menu', 'admin'), 'foodMenu');
   assert.equal(routeOf('#/menu/', 'admin'), 'foodMenu');
   // The menu is what members order from: a marshal or a club's staff who is sent its address is shown home.

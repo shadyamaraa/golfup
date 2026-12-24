@@ -46,14 +46,15 @@ see «Where it is served» below.
   of a member's record is still changed on V1's admin page.
 
 The menu only shows what a role is for; what a member may read or write is
-the database rules' to decide, as for V1 and the app. Ten parts write:
+the database rules' to decide, as for V1 and the app. Eleven parts write:
 the caddie pages (`caddies/`), «Газрын зураг» (`settings/courseMap`),
 «Pin» (`coursePins/`), «Клубын ажилтан» (`clubStaff/`), «Мэдээ» (`news/`,
 `sponsor`), «Меню» (`menu/`, `tables/`), «Чансаа» (`ranking`), «Цаг
 захиалга» (`games/`, `notifications/`, `bookingAttempts/`, and the club's
-booking), «Гишүүд, эрх» (a member's `role` and `status`) and «Захиалгын
+booking), «Гишүүд, эрх» (a member's `role` and `status`), «Захиалгын
 тайлан» (a game's players: `games/{id}` roster, and the club's booking's
-list of players). Every other page only reads.
+list of players) and «Тэмцээнүүд» (`tournaments/`, and this browser's own
+line in `mpDevices/`). Every other page only reads.
 
 ## Caddies (step 2, 2026-12-14)
 
@@ -624,6 +625,49 @@ tinted apart from weekdays.
   a watch, for the names; «Шинэчлэх» starts the watch again. Never read the
   real ones from a dev container: swap `src/data/bookings.ts` for a stand-in.
 
+## Tournaments (2026-12-24)
+
+For an admin: **«Тэмцээнүүд»** (`#/tournaments`, in «Клубхаус»), V1's admin
+tab of the same name in the console. REAL writes to `tournaments/`: the site
+and the app show what is saved at once, and the server tells the players
+whose tee time or first hole changed. Never read or write the real ones from
+a dev container: the emulator (below).
+
+- **The list** (`src/pages/tournaments.tsx`, `src/model/tournaments.ts`): the
+  live, the upcoming, the finished and the deleted, searched, sorted and cut
+  by band. In a row: the status (by its dates, or pinned), whether the home
+  page shows it, delete (asked first) and bring back. It is read once; what a
+  row changes is read again first, and nothing is stored where somebody has
+  changed it meanwhile.
+- **«Тэмцээн үүсгэх»** (`#/tournaments/new`, `tournament-new.tsx`): V1's six
+  steps (name and logo, type, dates and course, settings, players, a look
+  over it). The defaults, each step's gate and the record made are V1's own:
+  `@ubgolf/core/tournament-setup`, which V1's wizard now imports too. A half
+  filled draft is kept while the console is open.
+- **A tournament's page** (`#/tournaments/{id}`, `tournament-edit.tsx`), four
+  tabs over one draft and one «Хадгалах»:
+  - «Мэдээлэл»: name, days, status, course and tee, rounds, cut, divisions;
+    the type is held once there is a score;
+  - «Тоглогчид»: members found by name, guests, the HCP, WD/DQ, the two's or
+    four's teams; a cup's two teams and their rosters;
+  - «Флайт»: a draw at random, by HCP or by the standings, 10 minutes apart
+    or a shotgun start (`tournament-setup.js`, V1's own), from an Excel or
+    CSV file (`tournament-sheet.js`), players moved by a press or dragged;
+    «Матч» for a cup or match play: sessions, pairings, scorers, a playoff;
+  - «Зураг, удирдамж»: the logo, the cover, sponsors, the regulations.
+- **What a save writes** (`src/model/tournament-draft.ts`): the places the
+  admin changed and nothing else, so a stroke entered on the course is never
+  written over. The tournament is watched while it is open: another admin's
+  change comes into the draft; where both changed the same thing the page
+  asks whose stays, and saves nothing until told. Taking out a player, a
+  flight's round or a match that has a score is asked about by name first.
+- The HCP is typed in by hand; the member's GHIN index stands beside the name
+  as a hint and is not copied. V1's «HCP — WHS индексээс» button was not
+  brought over.
+- The database takes a tournament from a listed device alone, so the console
+  lists its own browser under the signed-in admin (`mpDevices/`), as V1 does.
+  No rule was changed.
+
 ## Where it is served
 
 `https://admin.ubgolf.club`: a Hosting site of its own in the same Firebase
@@ -672,8 +716,8 @@ container, nor read or change `clubStaff/`, `coursePins/`, `news/`,
 there: a tee time asked for is a real one. Build with stand-ins for the
 files under `src/data/` a page reads through (`session.ts`, `members.ts`,
 `stats.ts`, `schedule.ts`, `caddies.ts`, `course-map.ts`, `pins.ts`,
-`staff.ts`, `news.ts`, `food-menu.ts`, `ranking.ts`, `tee-times.ts`: a
-Vite plugin that swaps them) and look at the pages with Playwright.
+`staff.ts`, `news.ts`, `food-menu.ts`, `ranking.ts`, `tee-times.ts`,
+`tournaments.ts`: a Vite plugin that swaps them) and look at the pages with Playwright.
 
 A page that writes can be run whole, its own data file with it, on the
 database emulator and the repository's rules: at the root,
@@ -686,6 +730,7 @@ answers those requests as a made-up club (Playwright's `route`).
 
 ## Next
 
-V1's admin tabs, one at a time (MTBogd, the tournaments); the rest of a
+V1's admin tabs, one at a time (MTBogd); a tournament's open registration
+(new rules and app screens with it); the rest of a
 member's record; the clubhouse's own role, then the rest of the clubhouse
 pages (the kitchen, the orders).
