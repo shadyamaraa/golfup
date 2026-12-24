@@ -152,8 +152,8 @@ function newMemberRecord(s, now) {
 
 /**
  * Ask whether the SMS has arrived; once it has, make the member.
- * deps: { apiKey, fetch, loadUsers(), createMember(memberId, {pub, priv}): 'made' | 'there',
- *         mintToken(e164, memberId): {token, uid}, now?() }
+ * deps: { apiKey, fetch, loadUsers(), claimPhone(phone, memberId, now): winner's memberId,
+ *         createMember(memberId, {pub, priv}), mintToken(e164, memberId): {token, uid}, now?() }
  * → { status, body: { status: 'PENDING' | 'VERIFIED' | 'EXPIRED', ... } }
  */
 async function signUpCheck(deps, body) {
@@ -192,7 +192,14 @@ async function signUpCheck(deps, body) {
   // second sign-up got there first): theirs stands, and this one signs in.
   const owner = memberWithPhone(await loadUsers(), s.phone);
   if (owner && owner !== s.memberId) return fail(409, 'ALREADY_MEMBER', 'This phone is already a member\'s: sign in');
-  if (!owner) await createMember(s.memberId, newMemberRecord(s, now()));
+  if (!owner) {
+    // Two sign-ups for one phone verified at once both find no owner: the
+    // phone is claimed in one transaction first, and the one that loses
+    // signs in to the winner's account instead of making a second member.
+    const winner = await deps.claimPhone(s.phone, s.memberId, now());
+    if (winner !== s.memberId) return fail(409, 'ALREADY_MEMBER', 'This phone is already a member\'s: sign in');
+    await createMember(s.memberId, newMemberRecord(s, now()));
+  }
 
   const e164 = '+976' + s.phone;
   let token = null; let uid = null; let tokenError = null;
@@ -206,6 +213,25 @@ async function signUpCheck(deps, body) {
     status: 200,
     body: { status: 'VERIFIED', phone: e164, memberId: s.memberId, created: !owner, token, uid, ...(tokenError && { tokenError }) },
   };
+}
+
+/** A claim on a phone that made no member this long ago (it was deleted, or its number changed) gives way. */
+const CLAIM_STALE_MS = 10 * 60 * 1000;
+
+/**
+ * The transaction's step on signUpPhones/{phone}: take the phone, keep it,
+ * or leave it to the sign-up that holds it (undefined: no change).
+ */
+function claimStep(cur, memberId, now) {
+  if (!cur || typeof cur !== 'object' || cur.memberId === memberId) return { memberId, at: now };
+  if (!(Number(cur.at) > now - CLAIM_STALE_MS)) return { memberId, at: now };
+  return undefined;
+}
+
+/** Whether the member has a lesson still to come, or a request to join a program. */
+function inLessonToCome(lessons, programs, now) {
+  if (Object.values(lessons || {}).some(l => l && Number(l.start) + (Number(l.minutes) || 0) * 60000 > now)) return true;
+  return Object.keys(programs || {}).length > 0;
 }
 
 /** A day as YYYY-MM-DD in Ulaanbaatar (UTC+8, no summer time). */
@@ -227,6 +253,7 @@ function inGameToCome(games, memberId, now) {
 /**
  * A member deletes their own account.
  * deps: { verifyIdToken(idToken): {uid, memberId}, loadUser(id), loadGamesFrom(day): {id: game},
+ *         loadLessons(id): playerLessons/{id}, loadPrograms(id): playerPrograms/{id},
  *         removeMember(memberId), deleteIdentity(uid), now?() }
  * body: { idToken }
  */
@@ -247,6 +274,11 @@ async function deleteAccount(deps, body) {
   if (inGameToCome(await deps.loadGamesFrom(ubDay(now())), memberId, now())) {
     return fail(409, 'IN_GAME', 'Leave the games to come first');
   }
+  // A booked lesson keeps the coach's slot and its reminders, and a request
+  // to join keeps a place on the coach's list: both are undone first.
+  if (inLessonToCome(await deps.loadLessons(memberId), await deps.loadPrograms(memberId), now())) {
+    return fail(409, 'IN_LESSON', 'Cancel the lessons and program requests to come first');
+  }
   await deps.removeMember(memberId);
   try { await deps.deleteIdentity(claims.uid); } catch (_) { /* the record is gone; a stray identity names no one */ }
   return { status: 200, body: { ok: true, memberId } };
@@ -260,5 +292,5 @@ const MEMBER_PATHS = (id) => [
 
 module.exports = {
   NAME_MAX, cleanName, newMemberId, signTicket, ticketOk, signUpStart, signUpCheck, newMemberRecord,
-  inGameToCome, deleteAccount, MEMBER_PATHS, ubDay,
+  inGameToCome, deleteAccount, MEMBER_PATHS, ubDay, claimStep, inLessonToCome, CLAIM_STALE_MS,
 };

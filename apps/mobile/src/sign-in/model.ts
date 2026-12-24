@@ -56,6 +56,7 @@ export function signUpErrorKey(err: any): string {
 export function deleteErrorKey(err: any): string {
   switch (String(err?.code ?? '')) {
     case 'IN_GAME': return 'delErrInGame';
+    case 'IN_LESSON': return 'delErrInLesson';
     case 'STAFF': return 'delErrStaff';
     case 'BAD_TOKEN': case 'UNAUTHENTICATED': return 'delErrSignIn';
     default:

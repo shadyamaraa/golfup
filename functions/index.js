@@ -458,6 +458,12 @@ exports.signUpCheck = signInEndpoint((body) => signUp.signUpCheck({
   apiKey: process.env.VERIFY_MN_API_KEY,
   fetch,
   loadUsers: loadAllUsers,
+  // signUpPhones/{phone}: server only (no rule names it, so no client reads or writes it).
+  claimPhone: async (phone, memberId, now) => {
+    const done = await admin.database().ref(`signUpPhones/${phone}`).transaction(cur => signUp.claimStep(cur, memberId, now));
+    const held = done.snapshot.val();
+    return held && held.memberId ? String(held.memberId) : '';
+  },
   // Both halves in one write: there is never a member without a phone.
   createMember: (memberId, { pub, priv }) => admin.database().ref().update({
     [`users/${memberId}`]: pub,
@@ -470,6 +476,8 @@ exports.deleteAccount = signInEndpoint((body) => signUp.deleteAccount({
   verifyIdToken: (idToken) => admin.auth().verifyIdToken(idToken),
   loadUser: async (memberId) => (await admin.database().ref(`users/${memberId}`).once('value')).val(),
   loadGamesFrom: async (day) => (await admin.database().ref('games').orderByChild('date').startAt(day).once('value')).val(),
+  loadLessons: async (memberId) => (await admin.database().ref(`playerLessons/${memberId}`).once('value')).val(),
+  loadPrograms: async (memberId) => (await admin.database().ref(`playerPrograms/${memberId}`).once('value')).val(),
   removeMember: (memberId) => admin.database().ref().update(
     Object.fromEntries(signUp.MEMBER_PATHS(memberId).map(path => [path, null]))),
   deleteIdentity: (uid) => admin.auth().deleteUser(uid),

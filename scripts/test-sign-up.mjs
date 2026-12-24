@@ -39,10 +39,16 @@ const start = (body, over = {}) => {
 };
 
 function db(initial = users()) {
-  const state = { users: structuredClone(initial), priv: {}, made: 0 };
+  const state = { users: structuredClone(initial), priv: {}, made: 0, claims: {} };
   return {
     state,
     loadUsers: async () => Object.fromEntries(Object.entries(state.users).map(([k, u]) => [k, { ...u, ...(state.priv[k] || {}) }])),
+    // As the transaction does: one step on the claim as it stands.
+    claimPhone: async (phone, id, now) => {
+      const next = su.claimStep(state.claims[phone], id, now);
+      if (next !== undefined) state.claims[phone] = next;
+      return state.claims[phone].memberId;
+    },
     createMember: async (id, { pub, priv }) => { state.made++; state.users[id] = pub; state.priv[id] = priv; },
     mintToken: async (e164, memberId) => ({ token: `tok:${memberId}:${e164}`, uid: 'uid-' + memberId }),
   };
@@ -51,7 +57,7 @@ function db(initial = users()) {
 const check = (session, over = {}) => {
   const p = over.provider || provider('VERIFIED');
   const d = over.db || db();
-  return su.signUpCheck({ apiKey: KEY, fetch: p.fetch, loadUsers: d.loadUsers, createMember: d.createMember, mintToken: d.mintToken, now: () => over.now || NOW }, session);
+  return su.signUpCheck({ apiKey: KEY, fetch: p.fetch, loadUsers: d.loadUsers, claimPhone: d.claimPhone, createMember: d.createMember, mintToken: d.mintToken, now: () => over.now || NOW }, session);
 };
 
 // ---- Names ----
@@ -148,12 +154,14 @@ test('check: long after the session, EXPIRED', async () => {
 
 // ---- Deleting one's own account ----
 
-function account({ role = 'user', games = {}, badToken = false } = {}) {
+function account({ role = 'user', games = {}, badToken = false, lessons = null, programs = null } = {}) {
   const done = [];
   const deps = {
     verifyIdToken: async () => { if (badToken) throw new Error('bad'); return { uid: 'uid-1', memberId: 'u_a' }; },
     loadUser: async (id) => (id === 'u_a' ? { id, role } : null),
     loadGamesFrom: async (day) => { done.push(['games', day]); return games; },
+    loadLessons: async () => lessons,
+    loadPrograms: async () => programs,
     removeMember: async (id) => { done.push(['remove', id]); },
     deleteIdentity: async (uid) => { done.push(['identity', uid]); },
     now: () => NOW,
@@ -184,6 +192,36 @@ test('delete: refused while in a game to come (seated, waiting or theirs), for s
   assert.equal((await su.deleteAccount(gone.deps, { idToken: 't' })).status, 200, 'a deleted game holds no one');
   assert.equal((await su.deleteAccount(account({ role: 'admin' }).deps, { idToken: 't' })).body.error.code, 'STAFF');
   assert.equal((await su.deleteAccount(account({ badToken: true }).deps, { idToken: 't' })).body.error.code, 'BAD_TOKEN');
+});
+
+test('check: two sign-ups for one phone verified at once make one member; the other is told to sign in', async () => {
+  const d = db();
+  // Both polls find no owner before either writes: the claim decides.
+  const loadUsers = d.loadUsers;
+  const seen = await loadUsers();
+  d.loadUsers = async () => seen;
+  const one = (await start({ phone: '99112233', firstName: 'Болд', lastName: 'Бат' })).body;
+  const first = await check({ ...one, memberId: 'u_1_aaaaaa', ticket: su.signTicket(KEY, { ...one, memberId: 'u_1_aaaaaa' }) }, { db: d });
+  const second = await check({ ...one, memberId: 'u_2_bbbbbb', ticket: su.signTicket(KEY, { ...one, memberId: 'u_2_bbbbbb' }) }, { db: d });
+  assert.equal(first.body.status, 'VERIFIED');
+  assert.equal(second.status, 409);
+  assert.equal(second.body.error.code, 'ALREADY_MEMBER');
+  assert.equal(d.state.made, 1);
+  // The winner's second poll keeps its claim.
+  assert.equal(su.claimStep({ memberId: 'u_1_aaaaaa', at: NOW }, 'u_1_aaaaaa', NOW + 5000).memberId, 'u_1_aaaaaa');
+  // A claim that made no member long ago (deleted, or the number changed) gives way.
+  assert.equal(su.claimStep({ memberId: 'u_1_aaaaaa', at: NOW }, 'u_3_cccccc', NOW + su.CLAIM_STALE_MS + 1).memberId, 'u_3_cccccc');
+  assert.equal(su.claimStep({ memberId: 'u_1_aaaaaa', at: NOW }, 'u_3_cccccc', NOW + 1000), undefined);
+});
+
+test('delete: refused while a lesson is to come or a program request stands; a past lesson holds no one', async () => {
+  const soon = account({ lessons: { c_s1: { coachId: 'c', slotId: 's1', start: NOW + 3600000, minutes: 60 } } });
+  assert.equal((await su.deleteAccount(soon.deps, { idToken: 't' })).body.error.code, 'IN_LESSON');
+  assert.ok(!soon.done.some(d => d[0] === 'remove'));
+  const asked = account({ programs: { c_p1: { coachId: 'c', programId: 'p1', at: NOW - 1000 } } });
+  assert.equal((await su.deleteAccount(asked.deps, { idToken: 't' })).body.error.code, 'IN_LESSON');
+  const past = account({ lessons: { c_s0: { coachId: 'c', slotId: 's0', start: NOW - 2 * 3600000, minutes: 60 } } });
+  assert.equal((await su.deleteAccount(past.deps, { idToken: 't' })).status, 200);
 });
 
 test('a game day is read in Ulaanbaatar time', () => {

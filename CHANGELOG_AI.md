@@ -58,6 +58,12 @@
   come, and for staff. Deletes users, userPrivate, userSecrets, ghin,
   ghinScores, follows, followers, notifications and the sign-in identity;
   games and tournaments already played keep the name.
+- Review fixes: two sign-ups of one phone verified at once make one member
+  (signUpPhones/{phone}, claimed in a transaction before the member is
+  written; server only, no rule names it; a claim that made no member ten
+  minutes ago gives way). Deleting is also refused while a lesson is to come
+  or a program request stands (IN_LESSON), so no coach's slot is left booked
+  for no one.
 - functions/sign-up.js (signUpStart, signUpCheck, deleteAccount; the ticket
   signs the session, the new id, the phone and the name; a second poll makes
   no second member). New functions: the owner deploys functions. No rules

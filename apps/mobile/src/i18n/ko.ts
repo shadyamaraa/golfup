@@ -1316,6 +1316,7 @@ export const ko: Dict = {
   delBtn: '영구 삭제',
   delKeep: '취소',
   delErrInGame: '예정된 게임에 참가 중입니다. 먼저 그 게임에서 나가세요.',
+  delErrInLesson: '예정된 레슨이나 프로그램 신청이 있습니다. 먼저 «코칭»에서 취소하세요.',
   delErrStaff: '직원 계정은 관리자만 삭제할 수 있습니다.',
   delErrSignIn: '다시 로그인한 뒤 한 번 더 시도하세요.',
   delErrNotEnabled: '계정 삭제가 아직 켜져 있지 않습니다.',
