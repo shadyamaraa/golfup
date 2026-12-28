@@ -19,14 +19,17 @@ import { t } from './i18n.js';
 import { tnWriteError } from './tn-errors.js';
 import { ryderRulesHTML, matchRulesHTML, scrambleRulesHTML, fourballRulesHTML, foursomesRulesHTML } from './mcup-rules.js';
 
-// The 2 v 2 tournament types, all on the stroke play rails.
-const TEAM_TYPES = ['scramble', 'fourball', 'foursome'];
 import { COURSES, courseByKey } from './strokeplay.js';
-import { readImageFile, validImageData } from './media.js';
+import { readImageFile } from './media.js';
 import { courseTees } from './courses.js';
-import { FORMATS, TEAM_COLORS, mpTemplate } from './matchplay.js';
+import { FORMATS } from './matchplay.js';
 import { rosterHTML, wireRoster } from './roster-admin.js';
 import { whsHcp, profileDivision } from './strokeplay-admin.js';
+import { tnWizardDraft, tnWizardRecord, tnWizardReady, tnWizardCourse, tnWizardRounds } from './tournament-setup.js';
+
+// The draft's defaults, a step's gate and the record a draft becomes are
+// shared with the V2 console (packages/core); what a test reads stays here.
+export { tnWizardDraft, tnWizardRecord };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
   (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -36,43 +39,13 @@ const LABEL = 'font-size:0.72rem;color:var(--text-secondary);font-weight:700;dis
 
 const STEPS = 6;
 
-// The cup's draw as the club plays it — M Cup 2026's own layout. A row per
-// session: the day, the format, how many matches, when the first tees off.
-// The admin edits the rows in step 4; mpTemplate() turns them into sessions
-// and matches on create.
-const M_CUP_PLAN = () => [
-  { day: 1, format: 'FOURSOMES', matches: 6, startTime: '09:30' },
-  { day: 1, format: 'FOURBALL', matches: 6, startTime: '14:00' },
-  { day: 2, format: 'SINGLES', matches: 12, startTime: '10:00' }
-];
-
-const blank = () => ({
-  step: 1,
-  name: '', format: '', logo: null,
-  startDate: '', endDate: '', venue: '', city: '',
-  course: '', tee: '', par: '72',
-  rounds: '1', spScoring: 'strokes', cutAfterRound: '', cutSize: '',
-  spDivisions: '', womenTee: '',
-  spTeamSize: '4', spTeamRank: 'board',
-  teamAName: '', teamAShort: '', teamAColor: TEAM_COLORS.a,
-  teamBName: '', teamBShort: '', teamBColor: TEAM_COLORS.b,
-  mpPlan: M_CUP_PLAN(),
-  // A singles draw: how many matches to lay out, and when the first goes.
-  mpSingles: '8', mpSinglesStart: '',
-  // Who is in — optional here, the editor has the same list. Entries in the
-  // one roster shape; a cup's carry the team they were filed under.
-  roster: {}, teamPick: 'a'
-});
-
 // The members, for the roster step's picker: loaded once, on first need.
 let wizUsers = null;
 let wizUsersLoading = null;
 
-let draft = blank();
+let draft = tnWizardDraft();
 
-export function resetTnWizard() { draft = blank(); }
-
-const validColor = (c, fallback) => (/^#[0-9a-fA-F]{6}$/.test(String(c || '')) ? c : fallback);
+export function resetTnWizard() { draft = tnWizardDraft(); }
 
 // ---- Steps ----
 
@@ -351,93 +324,7 @@ function summaryHTML() {
             ? line(t('spTeamSize'), draft.spTeamSize === '2' ? t('spTeamSize2') : t('spTeamSize4')) : '')}`;
 }
 
-// A step's gate: what must be filled before Үргэлжлүүлэх works.
-function stepValid() {
-  if (draft.step === 1) return !!draft.name.trim();
-  if (draft.step === 2) return ['stroke', 'scramble', 'fourball', 'foursome', 'match', 'ryder'].includes(draft.format);
-  if (draft.step === 4 && draft.format === 'ryder') {
-    // Two named teams and a draw with something in it — a cup with neither
-    // would open as an empty Match Center.
-    return !!draft.teamAName.trim() && !!draft.teamBName.trim()
-      && draft.mpPlan.some(r => Math.floor(Number(r.matches)) >= 1);
-  }
-  if (draft.step === 4 && draft.format === 'match') return Math.floor(Number(draft.mpSingles)) >= 1;
-  return true;
-}
-
 // ---- Create ----
-
-// The record a draft becomes — pure, so a test can read what each type
-// writes without a store. create() below is this plus the write.
-export function tnWizardRecord(d) {
-  const num = (v) => { const n = parseInt(v, 10); return isNaN(n) ? null : n; };
-  const teeInfo = courseTees(d.course).find(x => x.key === d.tee) || null;
-  const data = {
-    name: d.name.trim(),
-    format: d.format,
-    startDate: d.startDate, endDate: d.endDate,
-    venue: d.venue.trim(), city: d.city.trim(),
-    ...(validImageData(d.logo) ? { logo: d.logo } : {}),
-    // The course and its tee, for every type: rating and slope are what a
-    // stroke play card posts against; a cup only names them.
-    course: d.course,
-    tee: teeInfo ? d.tee : null,
-    rating: teeInfo?.rating ?? null,
-    slope: teeInfo?.slope ?? null,
-    par: num(d.par) || 72,
-    entries: [],
-    createdAt: Date.now()
-  };
-  if (d.format === 'ryder') {
-    // The two teams as the editor's boxes hold them, and the draw laid out
-    // from the plan — the editor reads both as if it had built them. The
-    // roster and the lineups are the admin's, in the editor.
-    const { sessions, matches } = mpTemplate(d.mpPlan);
-    data.mp = {
-      teams: {
-        a: { name: d.teamAName.trim(), short: d.teamAShort.trim(), color: validColor(d.teamAColor, TEAM_COLORS.a) },
-        b: { name: d.teamBName.trim(), short: d.teamBShort.trim(), color: validColor(d.teamBColor, TEAM_COLORS.b) }
-      },
-      sessions, matches
-    };
-  } else if (d.format === 'match') {
-    // A flat singles list and nothing else: no teams, no sessions — an
-    // empty teams node would make tnKind read the draw as a cup.
-    const { matches } = mpTemplate(
-      [{ matches: Math.max(1, num(d.mpSingles) || 1), startTime: d.mpSinglesStart }],
-      { singles: true });
-    data.mp = { matches };
-  } else {
-    // Scores are entered in the app (sp node); the round being played starts
-    // at 1 and the admin advances it from the editor. A scramble is the same
-    // stroke play pipeline with teams as its entries, plus the two choices
-    // that shape those teams.
-    const womenTeeInfo = courseTees(d.course).find(x => x.key === d.womenTee) || null;
-    Object.assign(data, {
-      // Gender divisions, and the tee the women's one plays: nulls mean the
-      // main tee, exactly as the edit form stores them.
-      spDivisions: d.spDivisions === 'gender' ? 'gender' : '',
-      womenTee: womenTeeInfo ? d.womenTee : null,
-      womenRating: womenTeeInfo?.rating ?? null,
-      womenSlope: womenTeeInfo?.slope ?? null,
-      rounds: num(d.rounds) || 1, currentRound: 1,
-      spScoring: d.spScoring === 'stableford' ? 'stableford' : 'strokes',
-      cutAfterRound: num(d.cutAfterRound), cutSize: num(d.cutSize)
-    });
-    if (TEAM_TYPES.includes(d.format)) {
-      // Fourball and foursome are pairs by definition; only a scramble asks.
-      data.spTeamSize = d.format === 'scramble' && d.spTeamSize !== '2' ? 4 : 2;
-      data.spTeamRank = data.spTeamSize === 2 && d.spTeamRank === 'match' ? 'match' : 'board';
-    }
-  }
-  // The roster, where the kind keeps it — only when somebody was picked, so
-  // a stroke event with nobody yet does not grow an empty sp node.
-  if (Object.keys(d.roster || {}).length) {
-    if (data.mp) data.mp.roster = d.roster;
-    else data.sp = { players: d.roster };
-  }
-  return data;
-}
 
 async function create() {
   const data = tnWizardRecord(draft);
@@ -445,10 +332,6 @@ async function create() {
   resetTnWizard();
   return { id, data };
 }
-
-// A draft with the wizard's defaults under it — what a test hands to
-// tnWizardRecord to read one type's record.
-export const tnWizardDraft = (d = {}) => ({ ...blank(), ...d });
 
 // ---- Mount ----
 
@@ -476,7 +359,7 @@ function paint(host, ctx) {
     <div style="display:flex;gap:8px;margin-top:14px;">
       ${draft.step > 1 ? `<button data-wz-nav="back" class="btn btn-outline btn-sm">${t('wzBack')}</button>` : ''}
       <button data-wz-nav="${draft.step === STEPS ? 'create' : 'next'}"
-        class="btn btn-primary btn-sm" style="margin-left:auto;" ${stepValid() ? '' : 'disabled'}>
+        class="btn btn-primary btn-sm" style="margin-left:auto;" ${tnWizardReady(draft) ? '' : 'disabled'}>
         ${draft.step === STEPS ? t('wzCreate') : t('wzNext')}
       </button>
     </div>`;
@@ -484,7 +367,7 @@ function paint(host, ctx) {
   // Only the gate button reacts while typing; repainting would drop focus.
   const gate = () => {
     const btn = host.querySelector('button[data-wz-nav="next"], button[data-wz-nav="create"]');
-    if (btn) btn.disabled = !stepValid();
+    if (btn) btn.disabled = !tnWizardReady(draft);
   };
 
   host.querySelectorAll('input[data-wz]').forEach(inp => {
@@ -518,19 +401,9 @@ function paint(host, ctx) {
       // are respected — only blanks are filled). Round count reshapes the
       // cut options, so both repaint; a select loses nothing to that.
       if (sel.dataset.wz === 'course') {
-        draft.tee = '';
-        draft.womenTee = '';
-        const c = courseByKey(sel.value);
-        if (c) {
-          draft.par = String(c.par);
-          if (!draft.venue.trim()) draft.venue = c.name;
-          if (!draft.city.trim()) draft.city = c.city;
-        }
+        Object.assign(draft, tnWizardCourse(draft, sel.value));
       }
-      if (sel.dataset.wz === 'rounds'
-        && Number(draft.cutAfterRound) >= Number(draft.rounds || 1)) {
-        draft.cutAfterRound = '';
-      }
+      if (sel.dataset.wz === 'rounds') Object.assign(draft, tnWizardRounds(draft, sel.value));
       paint(host, ctx);
     };
   });
@@ -567,7 +440,7 @@ function paint(host, ctx) {
   host.querySelectorAll('button[data-wz-nav]').forEach(b => b.onclick = async () => {
     const nav = b.dataset.wzNav;
     if (nav === 'back') { draft.step--; paint(host, ctx); return; }
-    if (!stepValid()) return;
+    if (!tnWizardReady(draft)) return;
     if (nav === 'next') { draft.step++; paint(host, ctx); return; }
     b.disabled = true;
     try {

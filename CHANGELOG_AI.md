@@ -1,5 +1,29 @@
 # CHANGELOG_AI.md
 
+## 2026-12-24 (console: tournaments made and managed there)
+
+- The owner's word of 2026-12-24: do the tournament management on the admin
+  console. **«Тэмцээнүүд»** (`#/tournaments`) is V1's admin tab in the
+  console: the list with status, home page, delete and bring back; the
+  six-step wizard; a tournament's own page (details, players and teams,
+  flights or matches, pictures and regulations). See apps/admin/README.md,
+  «Tournaments». **REAL writes to `tournaments/`** by an admin.
+- A save writes only what the admin changed, never a score. Another admin's
+  change made meanwhile comes into the open page; where both changed the same
+  thing the page asks whose stays.
+- packages/core/src/tournament-setup.js (new): the wizard's defaults, gates
+  and record, and the draw, moved out of src/tournament-wizard.js and
+  src/strokeplay-admin.js, which import them. V1's admin tab stays as it was:
+  built from main and from this branch and walked side by side on the
+  emulator, five of the six types made and every kind of draw, the stored
+  records are equal.
+- The menu's «Тэмцээнүүд» opens the page in place of V1's tab; the home
+  page's «Тэмцээн үүсгэх» opens the wizard.
+- No database rule, function, workflow or package changed. Tests:
+  scripts/test-tournament-setup.mjs, apps/admin/test/tournaments.test.ts,
+  tournament-draft.test.ts.
+- Not brought over: V1's «HCP — WHS индексээс» button (an HCP is typed in).
+
 ## 2026-12-24 (V2 app: the dark look — step 97)
 
 - The owner's word of 2026-12-24 (the profile and language rest). The app

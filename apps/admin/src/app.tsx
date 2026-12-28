@@ -23,6 +23,7 @@ import { SignIn } from './pages/sign-in';
 import { StaffPage } from './pages/staff';
 import { StatsPage } from './pages/stats';
 import { TeeTimesPage } from './pages/tee-times';
+import { TournamentsPage } from './pages/tournaments';
 import { Shell } from './ui/shell';
 
 function useHash() {
@@ -68,6 +69,7 @@ export function App() {
         : route === 'foodMenu' ? <FoodMenuPage />
         : route === 'teeTimes' ? <TeeTimesPage member={session.member} />
         : route === 'bookings' ? <BookingsPage member={session.member} />
+        : route === 'tournaments' ? <TournamentsPage member={session.member} hash={hash} />
         : route === 'caddieBoard' && clubs.length ? <CaddieBoardPage member={session.member} clubs={clubs} />
         : route === 'caddieRoster' && clubs.length ? <CaddieRosterPage clubs={clubs} />
         : <HomePage role={role} caddie={caddie} />}

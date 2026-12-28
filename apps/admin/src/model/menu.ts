@@ -21,12 +21,12 @@ import { hasStaff, type Staff } from './staff.ts';
 export const V1_URL = 'https://ubgolf.club';
 
 /** A page of the console's own, by the hash it stands at. */
-export type Route = 'home' | 'members' | 'stats' | 'schedule' | 'courseMap' | 'news' | 'ranking' | 'foodMenu' | 'caddieBoard' | 'caddieRoster' | 'staff' | 'pins' | 'teeTimes' | 'bookings';
+export type Route = 'home' | 'members' | 'stats' | 'schedule' | 'courseMap' | 'news' | 'ranking' | 'foodMenu' | 'caddieBoard' | 'caddieRoster' | 'staff' | 'pins' | 'teeTimes' | 'bookings' | 'tournaments';
 export const ROUTES: Record<Route, string> = {
   home: '#/', members: '#/members', stats: '#/stats', schedule: '#/schedule', courseMap: '#/course-map', news: '#/news', ranking: '#/ranking',
   foodMenu: '#/menu',
   caddieBoard: '#/caddie', caddieRoster: '#/caddie/roster', staff: '#/staff', pins: '#/pins',
-  teeTimes: '#/tee-times', bookings: '#/bookings',
+  teeTimes: '#/tee-times', bookings: '#/bookings', tournaments: '#/tournaments',
 };
 
 export type MenuItem =
@@ -66,7 +66,7 @@ export function consoleMenu(role: ConsoleRole, caddie = false): MenuGroup[] {
   const page = (key: Key, route: Route): MenuItem => ({ kind: 'page', key, route });
   return [
     home,
-    { key: 'groupBookings', items: [page('navTeeTimes', 'teeTimes'), page('navSchedule', 'schedule'), page('navBookings', 'bookings'), v1('navTournaments', '#/tournaments')] },
+    { key: 'groupBookings', items: [page('navTeeTimes', 'teeTimes'), page('navSchedule', 'schedule'), page('navBookings', 'bookings'), page('navTournaments', 'tournaments')] },
     { key: 'groupPeople', items: [page('navMembers', 'members'), page('navStaff', 'staff')] },
     caddies,
     { key: 'groupCourse', items: [page('navCourseMap', 'courseMap'), page('navPins', 'pins')] },
@@ -77,9 +77,16 @@ export function consoleMenu(role: ConsoleRole, caddie = false): MenuGroup[] {
 
 const pathOf = (hash: string) => hash.replace(/^#/, '').replace(/\/+$/, '') || '/';
 
+// A page with pages of its own under it: a tournament's stands under the tournaments' (src/model/tournaments.ts: placeOf).
+const UNDER: readonly Route[] = ['tournaments'];
+
 /** The console's page a hash names, where the role has it; any other hash is the home page. */
 export function routeOf(hash: string, role: ConsoleRole, caddie = false): Route {
   const want = pathOf(hash);
-  const page = consoleMenu(role, caddie).flatMap(g => g.items).find(i => i.kind === 'page' && pathOf(ROUTES[i.route]) === want);
+  const page = consoleMenu(role, caddie).flatMap(g => g.items).find((i) => {
+    if (i.kind !== 'page') return false;
+    const path = pathOf(ROUTES[i.route]);
+    return path === want || (UNDER.includes(i.route) && want.startsWith(`${path}/`));
+  });
   return page?.kind === 'page' ? page.route : 'home';
 }
